@@ -1,0 +1,1473 @@
+schema_version: 1
+state: 'IN'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://www.in.gov/counties/clarkcountyclerkofcourts/voting-and-elections/important-dates'
+    scope: 'county'
+    notes: 'Clark County Clerk of Courts: important election dates, with the candidate filing deadlines'
+county_sets:
+  - id: 'in-prosecutor-dearborn-ohio'
+    name: 'Dearborn and Ohio counties (one judicial circuit)'
+    counties:
+      - '18029'
+      - '18115'
+    source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf'
+    quote: 'Early ballot vacancies for circuit court judge and prosecuting attorney in a circuit containing more than one county (Dearborn County and Ohio County only) must be filled by a caucus of eligible precinct committeemen or committeepersons.'
+    citation: 'IC 3-13-1-6(c)'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+      quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+      citation: 'Ind. Const. art. 6, § 2'
+    offices:
+      - key: 'harrison-board-of-commissioners'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Harrison County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://www.in.gov/counties/harrison/leadership/commissioners'
+            quote: 'The executive body of Harrison County consists of three commissioners.'
+            citation: 'Harrison County, Commissioners'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://www.in.gov/counties/harrison/leadership/commissioners'
+          quote: 'The executive body of Harrison County consists of three commissioners.'
+          citation: 'Harrison County, Commissioners'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.in.gov/counties/harrison/leadership/commissioners'
+          quote: 'The three commissioners are elected county-wide and serve a four-year term.'
+          citation: 'Harrison County, Commissioners'
+        term_limit_terms: null
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana; and'
+            citation: 'IC 3-8-1-21(a)(1)'
+          - kind: 'residency'
+            value: 'resident of the district for six months before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'have resided in the district in which seeking election for at least six (6) months before the election.'
+            citation: 'IC 3-8-1-21(a)(2)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'board-of-commissioners'
+        office_type: 'county-executive'
+        applies_to: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana; and'
+            citation: 'IC 3-8-1-21(a)(1)'
+          - kind: 'residency'
+            value: 'resident of the district for six months before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'have resided in the district in which seeking election for at least six (6) months before the election.'
+            citation: 'IC 3-8-1-21(a)(2)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'harrison-county-council-at-large'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Harrison County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, At Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://www.in.gov/counties/harrison/leadership/council'
+            quote: 'Four of the representatives are elected from county districts, and the other three representatives are elected at large.'
+            citation: 'Harrison County, Council'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.in.gov/counties/harrison/leadership/council'
+          quote: 'A seven-member county council forms the legislative wing of the government.'
+          citation: 'Harrison County, Council'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.in.gov/counties/harrison/leadership/council'
+          quote: 'The council members serve four-year terms.'
+          citation: 'Harrison County, Council'
+        term_limit_terms: null
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana; and'
+            citation: 'IC 3-8-1-22(1)'
+          - kind: 'residency'
+            value: 'resident of the district, if any, for six months before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Have resided in the district in which seeking election, if applicable, for at least six (6) months before the election.'
+            citation: 'IC 3-8-1-22(2)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'harrison-county-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Harrison County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 4
+            source_url: 'https://www.in.gov/counties/harrison/leadership/council'
+            quote: 'Four of the representatives are elected from county districts, and the other three representatives are elected at large.'
+            citation: 'Harrison County, Council'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://www.in.gov/counties/harrison/leadership/council'
+          quote: 'A seven-member county council forms the legislative wing of the government.'
+          citation: 'Harrison County, Council'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.in.gov/counties/harrison/leadership/council'
+          quote: 'The council members serve four-year terms.'
+          citation: 'Harrison County, Council'
+        term_limit_terms: null
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana; and'
+            citation: 'IC 3-8-1-22(1)'
+          - kind: 'residency'
+            value: 'resident of the district, if any, for six months before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Have resided in the district in which seeking election, if applicable, for at least six (6) months before the election.'
+            citation: 'IC 3-8-1-22(2)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-council'
+        office_type: 'county-commission'
+        applies_to: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana; and'
+            citation: 'IC 3-8-1-22(1)'
+          - kind: 'residency'
+            value: 'resident of the district, if any, for six months before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Have resided in the district in which seeking election, if applicable, for at least six (6) months before the election.'
+            citation: 'IC 3-8-1-22(2)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'auditor'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+            citation: 'Ind. Const. art. 6, § 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'A candidate for the office of county auditor, recorder, treasurer, sheriff, coroner or surveyor must have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-20'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'recorder'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Recorder'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+            citation: 'Ind. Const. art. 6, § 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'A candidate for the office of county auditor, recorder, treasurer, sheriff, coroner or surveyor must have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-20'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'treasurer'
+        office_type: 'county-treasurer'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+            citation: 'Ind. Const. art. 6, § 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'A candidate for the office of county auditor, recorder, treasurer, sheriff, coroner or surveyor must have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-20'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+            citation: 'Ind. Const. art. 6, § 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        schedule: 'in_county_general'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'A candidate for the office of county auditor, recorder, treasurer, sheriff, coroner or surveyor must have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-20'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coroner'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+            citation: 'Ind. Const. art. 6, § 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'A candidate for the office of county auditor, recorder, treasurer, sheriff, coroner or surveyor must have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-20'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'surveyor'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Surveyor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+            citation: 'Ind. Const. art. 6, § 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        term_limit_terms: null
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'A candidate for the office of county auditor, recorder, treasurer, sheriff, coroner or surveyor must have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-20'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clerk-of-the-circuit-court'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Clerk of the Circuit Court'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+            citation: 'Ind. Const. art. 6, § 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'assessor'
+        office_type: 'county-assessor'
+        applies_to: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Sec. 23. A candidate for the office of county assessor must satisfy the following:'
+            citation: 'IC 3-8-1-23'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Sec. 23. A candidate for the office of county assessor must satisfy the following:'
+          citation: 'IC 3-8-1-23'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years: null
+        term_limit_terms: null
+        schedule: 'in_county_general'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'The candidate must have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-23(1)'
+          - kind: 'other'
+            value: 'owns real property in the county on taking office'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'The candidate must own real property located in the county upon taking office.'
+            citation: 'IC 3-8-1-23(2)'
+          - kind: 'other'
+            value: 'level two assessor-appraiser certification before taking office (level three if a former county assessor)'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'If the individual has never held the office of county assessor, the individual must have attained a level two assessor-appraiser certification under IC 6-1.1-35.5.'
+            citation: 'IC 36-2-15-2(b)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'prosecuting-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^(?!(Dearborn County|Ohio County)$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Prosecuting Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'A candidate for the office of prosecuting attorney must be admitted to the practice of law in the state before the election, as provided in Article 7, Section 16 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-19'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'A candidate for the office of prosecuting attorney must be admitted to the practice of law in the state before the election, as provided in Article 7, Section 16 of the Constitution of the State of Indiana.'
+          citation: 'IC 3-8-1-19'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to the practice of law in Indiana before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'A candidate for the office of prosecuting attorney must be admitted to the practice of law in the state before the election, as provided in Article 7, Section 16 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-19'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'dearborn-ohio-prosecuting-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Dearborn County$'
+          population_min: null
+          population_max: null
+        title: 'Prosecuting Attorney, Dearborn and Ohio Counties'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'A candidate for the office of prosecuting attorney must be admitted to the practice of law in the state before the election, as provided in Article 7, Section 16 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-19'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'A candidate for the office of prosecuting attorney must be admitted to the practice of law in the state before the election, as provided in Article 7, Section 16 of the Constitution of the State of Indiana.'
+          citation: 'IC 3-8-1-19'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to the practice of law in Indiana before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'A candidate for the office of prosecuting attorney must be admitted to the practice of law in the state before the election, as provided in Article 7, Section 16 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-19'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district:
+          county_union: 'in-prosecutor-dearborn-ohio'
+        wikidata_position: null
+        roster_url: null
+  - key: 'municipality'
+    offices:
+      - key: 'marion-auditor'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^Indianapolis city \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Marion County Auditor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+            citation: 'Ind. Const. art. 6, § 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'A candidate for the office of county auditor, recorder, treasurer, sheriff, coroner or surveyor must have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-20'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'marion-recorder'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Indianapolis city \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Marion County Recorder'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+            citation: 'Ind. Const. art. 6, § 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'A candidate for the office of county auditor, recorder, treasurer, sheriff, coroner or surveyor must have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-20'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'marion-treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^Indianapolis city \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Marion County Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+            citation: 'Ind. Const. art. 6, § 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'A candidate for the office of county auditor, recorder, treasurer, sheriff, coroner or surveyor must have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-20'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'marion-sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^Indianapolis city \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Marion County Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+            citation: 'Ind. Const. art. 6, § 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        schedule: 'in_county_general'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'A candidate for the office of county auditor, recorder, treasurer, sheriff, coroner or surveyor must have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-20'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'marion-coroner'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Indianapolis city \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Marion County Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+            citation: 'Ind. Const. art. 6, § 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'A candidate for the office of county auditor, recorder, treasurer, sheriff, coroner or surveyor must have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-20'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'marion-surveyor'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Indianapolis city \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Marion County Surveyor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+            citation: 'Ind. Const. art. 6, § 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        term_limit_terms: null
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'A candidate for the office of county auditor, recorder, treasurer, sheriff, coroner or surveyor must have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-20'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'marion-clerk-of-the-circuit-court'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Indianapolis city \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Marion County Clerk of the Circuit Court'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+            citation: 'Ind. Const. art. 6, § 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'There shall be elected, in each county by the voters thereof, at the time of holding general elections, a Clerk of the Circuit Court, Auditor, Recorder, Treasurer, Sheriff, Coroner, and Surveyor, who shall, severally, hold their offices for four years; and no person shall be eligible to the office of Clerk, Auditor, Recorder, Treasurer, Sheriff, or Coroner more than eight years in any period of twelve years.'
+          citation: 'Ind. Const. art. 6, § 2'
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'marion-assessor'
+        office_type: 'county-assessor'
+        applies_to:
+          name_pattern: '^Indianapolis city \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Marion County Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Sec. 23. A candidate for the office of county assessor must satisfy the following:'
+            citation: 'IC 3-8-1-23'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Sec. 23. A candidate for the office of county assessor must satisfy the following:'
+          citation: 'IC 3-8-1-23'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years: null
+        term_limit_terms: null
+        schedule: 'in_county_general'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for one year before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'The candidate must have resided in the county for at least one (1) year before the election, as provided in Article 6, Section 4 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-23(1)'
+          - kind: 'other'
+            value: 'owns real property in the county on taking office'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'The candidate must own real property located in the county upon taking office.'
+            citation: 'IC 3-8-1-23(2)'
+          - kind: 'other'
+            value: 'level two assessor-appraiser certification before taking office (level three if a former county assessor)'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'If the individual has never held the office of county assessor, the individual must have attained a level two assessor-appraiser certification under IC 6-1.1-35.5.'
+            citation: 'IC 36-2-15-2(b)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'marion-prosecuting-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Indianapolis city \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Marion County Prosecuting Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'A candidate for the office of prosecuting attorney must be admitted to the practice of law in the state before the election, as provided in Article 7, Section 16 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-19'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'A candidate for the office of prosecuting attorney must be admitted to the practice of law in the state before the election, as provided in Article 7, Section 16 of the Constitution of the State of Indiana.'
+          citation: 'IC 3-8-1-19'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'in_county_cycle'
+        track_set: 'in_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+          quote: 'Candidates for the office of circuit court clerk and county offices from the Democratic or Republican Party will be nominated at the primary election to be held on Tuesday, May 5, 2026.'
+          citation: 'IC 3-8-2-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'admitted to the practice of law in Indiana before the election'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'A candidate for the office of prosecuting attorney must be admitted to the practice of law in the state before the election, as provided in Article 7, Section 16 of the Constitution of the State of Indiana.'
+            citation: 'IC 3-8-1-19'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the election district by the filing deadline'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.'
+            citation: 'IC 3-8-1-1(b)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the same county'
+            source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+            quote: 'Indiana law does not permit an elected officeholder to be a government employee of the same unit of government where “unit” means a county, city, town, or township.'
+            citation: 'IC 3-5-9'
+        district: null
+        wikidata_position: null
+        roster_url: null
