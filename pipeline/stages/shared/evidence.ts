@@ -87,12 +87,15 @@ function originKind(origin: StageId, meta: FieldMetaRow | undefined): EvidenceKi
     case 's02-known':
     case 's02-coops':
     case 's09-people':
+    case 's09-local':
       return 'dataset';
     case 's04-expand':
       return meta !== undefined && meta.confidence !== 'low' ? 'statute' : 'template_default';
     case 's05-deadlines':
       return 'computed';
     case 's03-templates':
+    case 's03-contests':
+    case 's03-pay':
     case 's06-crawl':
     case 's06-extract':
     case 's07-results':
@@ -102,7 +105,9 @@ function originKind(origin: StageId, meta: FieldMetaRow | undefined): EvidenceKi
     case 's07-money-conduits':
     case 's07-money-raw':
     case 's07-funding':
+    case 's07-registration':
     case 's08-filings':
+    case 's10-derive':
     case 's10-bundle':
     case 's11-lean':
     case 's12-forms':

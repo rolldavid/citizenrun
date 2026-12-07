@@ -72,10 +72,19 @@ export type KeyedApiHost = {
   readonly limitPerHour: number;
 };
 
+/** A results host whose terms allow reading live returns on election night, from its poll-closing hour (D-945). */
+export type ElectionNightHost = {
+  readonly host: string;
+  /** `HH:MM`, local time of the request's state. */
+  readonly pollsCloseLocal: string;
+};
+
 export type SourceHostRules = {
   readonly forbiddenHosts: readonly string[];
   readonly resultsHosts: readonly string[];
   readonly keyedApis: readonly KeyedApiHost[];
+  /** Results hosts with `election_night_reads: true` (D-945); absent: none. */
+  readonly electionNightHosts?: readonly ElectionNightHost[];
 };
 
 /** The share of a keyed API's published hourly limit the fetcher uses (D-981). */

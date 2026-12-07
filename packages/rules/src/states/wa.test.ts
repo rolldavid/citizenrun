@@ -6,6 +6,14 @@ import { runStateRulesSuite } from '../testing/check-fixtures.ts';
 import type { RuleDeclaration } from '../testing/check-fixtures.ts';
 import type { ContestRef, OfficeRef, TrackOut } from '../types.ts';
 import { waRules } from './wa.ts';
+import {
+  PROBE_CYCLES,
+  contestsByYear,
+  fixtureDerivedCycle,
+  fixtureRef,
+  generalYears,
+  withDerivedCycle,
+} from '../testing/derived-cycle.ts';
 
 /**
  * The filing week is RCW 29A.24.050's Monday to Friday in early May, a week no legal holiday of
@@ -51,6 +59,7 @@ function office(overrides: Partial<OfficeRef>): OfficeRef {
     termYears: 4,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
     ...overrides,
   };
 }
@@ -573,6 +582,60 @@ describe('WA trial courts', () => {
       expect(track.whereToFile?.citation.quote).toBe(
         '(b) The county auditor for all other offices.',
       );
+    });
+  });
+});
+
+describe('result-derived cycles (D-942)', () => {
+  it('a derived cycle gives contests when no cited cycle does, and a cited cycle wins', async () => {
+    await eachZone(() => {
+      const uncited = fixtureRef('WA', {
+        templateKey: 'county-commission',
+        officeTypeId: 'county-commission',
+        jurisdictionKind: 'county',
+        schedule: 'wa_state_general',
+        trackSet: 'wa_filing_week',
+      });
+      const derived = withDerivedCycle(uncited, fixtureDerivedCycle(2024, 4));
+      expect(generalYears(waRules, uncited, [2026, 2028])).toEqual([]);
+      expect(generalYears(waRules, derived, [2026, 2028])).toEqual([2028]);
+      // The general's date cites the schedule's own day, never the result.
+      for (const contest of waRules.contests({ office: derived, year: 2028 })) {
+        expect(contest.dateCitation.sourceUrl).not.toBe(derived.derivedCycle?.citation.sourceUrl);
+      }
+      const cited = fixtureRef('WA', {
+        templateKey: 'county-commission',
+        officeTypeId: 'county-commission',
+        jurisdictionKind: 'county',
+        schedule: 'wa_state_general',
+        trackSet: 'wa_filing_week',
+        termYears: 4,
+      });
+      const years = [2024, 2026, 2028];
+      expect(generalYears(waRules, cited, years).length).toBeGreaterThan(0);
+      for (const cycle of PROBE_CYCLES) {
+        expect(contestsByYear(waRules, withDerivedCycle(cited, cycle), years)).toEqual(
+          contestsByYear(waRules, cited, years),
+        );
+      }
+    });
+  });
+});
+
+describe('result-derived cycles in the other uncited branches (D-942)', () => {
+  it('a public utility district key with no cited year is elected in its derived cycle', async () => {
+    await eachZone(() => {
+      const office = fixtureRef('WA', {
+        templateKey: 'fixture-pud-commissioner-district-1',
+        officeTypeId: 'utility-commission',
+        jurisdictionKind: 'special_district',
+        schedule: 'wa_public_utility_district',
+        trackSet: 'wa_filing_week',
+        termYears: 6,
+      });
+      const derived = withDerivedCycle(office, fixtureDerivedCycle(2024, 4));
+      expect(generalYears(waRules, office, [2026, 2028])).toEqual([]);
+      expect(generalYears(waRules, derived, [2026, 2028])).toEqual([2028]);
     });
   });
 });

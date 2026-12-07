@@ -56,6 +56,9 @@ const KNOWN: OfficeSummary = {
   payKind: 'salary',
   payAmountCents: 5290000,
   payPeriod: 'year',
+  payMaxCents: null,
+  payMaxPeriod: null,
+  payMaxAnnualCents: null,
   hoursPerWeek: 20,
   fitsDayJob: 'likely',
   fullTime: false,
@@ -219,6 +222,13 @@ const RESULT_2024 = {
   certified: true,
   sourceUrl: 'https://elections.wrencounty.example/results-2024',
   checkedAt: '2026-11-09T15:00:00Z',
+  turnoutRate: null,
+  turnoutBasis: null,
+  turnoutDenominator: null,
+  turnoutAsOf: null,
+  turnoutPopulationYear: null,
+  turnoutSourceUrl: null,
+  turnoutConflict: null,
 } as const;
 
 /** The treasurer with a last general on record: won by a margin, and with one candidate. */

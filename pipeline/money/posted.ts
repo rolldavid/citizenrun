@@ -137,6 +137,7 @@ function disallowedResult(
       logOutcome(ctx, req, 'refused', { reason });
       return { kind: 'refused', host: DOCQUERY_HOST, status: null };
     case 'election_night':
+    case 'election_night_pace':
     case 'not_https':
     case 'retry_later':
       logOutcome(ctx, req, 'unavailable', { reason: 'fetch_error' });

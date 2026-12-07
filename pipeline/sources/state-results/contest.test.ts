@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseContextFromFile } from '../../testing/filings.ts';
-import { contestRow, kindFromLabel, resolveResultContest } from './contest.ts';
+import type { ParseContext } from '../../filings/types.ts';
+import { contestRow, inventoryGroup, kindFromLabel, resolveResultContest } from './contest.ts';
+import type { InventoryResolveContext } from './contest.ts';
 import { STATE_RESULTS_SOURCES } from './index.ts';
 import type { ContestTally, ResultsState } from './types.ts';
 
@@ -14,7 +16,9 @@ function context(state: ResultsState) {
 }
 
 async function tallies(state: ResultsState, file: string, date: string) {
-  return STATE_RESULTS_SOURCES[state].parse(
+  const [source] = STATE_RESULTS_SOURCES[state] ?? [];
+  if (source === undefined) throw new Error(`no results source for ${state}`);
+  return source.parse(
     new Uint8Array(readFileSync(join(FIXTURES, state.toLowerCase(), file))),
     date,
   );
@@ -199,6 +203,185 @@ describe('contestRow', () => {
       election_date: '2025-11-04',
       source_url: URL_OF,
       status: 'filed',
+    });
+  });
+});
+
+describe('resolveResultContest through the contest inventory', () => {
+  /** A fixture state code, outside StateCode (00 section 4.8). */
+  const ZZ = 'ZZ' as ResultsState; // a made-up state no StateCode names
+  const SLUG = 'zz-fixtureville-city-council-ward-3';
+  const ELECTION = `${SLUG}|2024-11-05|general|`;
+  const INVENTORY_SOURCE = { id: 'mn-sos-results', resolver: 'inventory' } as const;
+
+  function zzContext(placeholder = false): ParseContext {
+    return {
+      state: 'ZZ',
+      today: '2026-12-01',
+      checkedAt: '2026-12-01T00:00:00.000Z',
+      jurisdictions: [],
+      districts: [],
+      offices: [
+        {
+          slug: SLUG,
+          title: 'Fixtureville city Council, Ward 3',
+          jurisdictionKey: 'census:900010',
+          districtKey: 'parent_fallback:census:900010:ward-3',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder,
+        },
+      ],
+      elections: [
+        { key: ELECTION, officeSlug: SLUG, date: '2024-11-05', kind: 'general', party: null },
+      ],
+      tracks: [],
+      officeholders: [],
+    };
+  }
+
+  const inventory: InventoryResolveContext = {
+    rules: [
+      {
+        state: 'ZZ',
+        source: 'mn-sos-results',
+        office_pattern: '^CITY OF (?<unit>.+) COUNCIL$',
+        office_type_id: 'city-council',
+        unit_kind: 'city',
+        unit_from: 'unit',
+        strip_words: ['city'],
+        district_from: 'district',
+        title: 'Council',
+      },
+    ],
+    units: [
+      {
+        key: 'census:900010',
+        kind: 'city',
+        name: 'Fixtureville city',
+        folded: 'fixtureville city',
+        countyGeoids: ['99001'],
+        active: true,
+      },
+    ],
+    offices: [
+      {
+        slug: SLUG,
+        identity: 'census:900010|council|parent_fallback:census:900010:ward-3',
+        jurisdiction_key: 'census:900010',
+        office_type_id: 'city-council',
+        district_key: 'parent_fallback:census:900010:ward-3',
+      },
+    ],
+  };
+
+  /** A made-up tally of a non-pilot source. */
+  const tally: ContestTally = {
+    contestName: 'CITY OF FIXTUREVILLE COUNCIL',
+    jurisdictionText: 'FIXTURE',
+    districtText: 'WARD 3',
+    partyText: null,
+    electionLabel: 'General',
+    magnitude: 1,
+    candidates: [
+      { name: 'Fixture Candidate A', partyText: null, votes: 120, writeIn: false },
+      { name: 'Fixture Candidate B', partyText: null, votes: 80, writeIn: false },
+    ],
+    writeInTotal: 2,
+  };
+
+  it('an inventory source resolves through the inventory', () => {
+    expect(
+      resolveResultContest(
+        ZZ,
+        tally,
+        '2024-11-05',
+        URL_OF,
+        zzContext(),
+        INVENTORY_SOURCE,
+        inventory,
+      ),
+    ).toEqual({ officeSlug: SLUG, kind: 'general', party: null, electionKey: ELECTION });
+    // Outside the window the source's own election label gives the kind.
+    expect(
+      resolveResultContest(
+        ZZ,
+        tally,
+        '2022-11-08',
+        URL_OF,
+        zzContext(),
+        INVENTORY_SOURCE,
+        inventory,
+      ),
+    ).toEqual({ officeSlug: SLUG, kind: 'general', party: null, electionKey: null });
+  });
+
+  it('an inventory source places nothing without the inventory, off it, or on a placeholder', () => {
+    expect(
+      resolveResultContest(ZZ, tally, '2024-11-05', URL_OF, zzContext(), INVENTORY_SOURCE),
+    ).toBeNull();
+    const elsewhere: ContestTally = { ...tally, districtText: 'WARD 9' };
+    expect(
+      resolveResultContest(
+        ZZ,
+        elsewhere,
+        '2024-11-05',
+        URL_OF,
+        zzContext(),
+        INVENTORY_SOURCE,
+        inventory,
+      ),
+    ).toBeNull();
+    expect(
+      resolveResultContest(
+        ZZ,
+        tally,
+        '2024-11-05',
+        URL_OF,
+        zzContext(true),
+        INVENTORY_SOURCE,
+        inventory,
+      ),
+    ).toBeNull();
+  });
+
+  it('the four pilot sources still resolve through their filing maps', async () => {
+    const list = await tallies('NC', 'results_pct_20251104.zip', '2025-11-04');
+    const mayor = find(list, 'CITY OF CHARLOTTE MAYOR');
+    const expected = resolveResultContest('NC', mayor, '2025-11-04', URL_OF, context('NC'));
+    expect(expected?.officeSlug).toBe('nc-charlotte-city-mayor-of-charlotte');
+    for (const state of ['NC', 'WA', 'LA', 'VA'] as const) {
+      const sources = STATE_RESULTS_SOURCES[state] ?? [];
+      expect(sources.map((source) => source.resolver ?? 'filing_map')).toEqual(['filing_map']);
+    }
+    const [nc] = STATE_RESULTS_SOURCES.NC ?? [];
+    expect(
+      resolveResultContest('NC', mayor, '2025-11-04', URL_OF, context('NC'), nc, inventory),
+    ).toEqual(expected);
+    expect(
+      resolveResultContest('NC', mayor, '2025-11-04', URL_OF, context('NC'), {
+        id: 'nc-enrs',
+        resolver: 'filing_map',
+      }),
+    ).toEqual(expected);
+  });
+
+  it('a filing-map source of a state with no contest map places nothing', () => {
+    expect(
+      resolveResultContest(ZZ, tally, '2024-11-05', URL_OF, zzContext(), {
+        id: 'mn-sos-results',
+        resolver: 'filing_map',
+      }),
+    ).toBeNull();
+  });
+
+  it('builds the resolver’s contest from the tally’s texts', () => {
+    expect(inventoryGroup(INVENTORY_SOURCE, tally)).toEqual({
+      source: 'mn-sos-results',
+      officeText: 'CITY OF FIXTUREVILLE COUNCIL',
+      districtText: 'WARD 3',
+      jurisdictionText: 'FIXTURE',
+      countyFips: null,
     });
   });
 });

@@ -158,6 +158,45 @@ function lastResultOf(row: OfficeSummaryRow): OfficeSummary['lastResult'] {
     certified: row.lastResultCertified ?? false,
     sourceUrl: row.lastResultSourceUrl,
     checkedAt: row.lastResultCheckedAt,
+    ...turnoutOf(total, row),
+  };
+}
+
+/** The turnout keys of a last result (step 8b, D-942): the denominator as the row states it, the rate in TypeScript (L-rounding). */
+function turnoutOf(
+  totalVotes: number | null,
+  row: OfficeSummaryRow,
+): Pick<
+  NonNullable<OfficeSummary['lastResult']>,
+  | 'turnoutRate'
+  | 'turnoutBasis'
+  | 'turnoutDenominator'
+  | 'turnoutAsOf'
+  | 'turnoutPopulationYear'
+  | 'turnoutSourceUrl'
+  | 'turnoutConflict'
+> {
+  const denominator = row.lastResultTurnoutDenominator;
+  const conflict = row.lastResultTurnoutConflict;
+  return {
+    turnoutRate:
+      totalVotes !== null && denominator !== null && denominator > 0
+        ? roundHalfAwayFromZero((100 * totalVotes) / denominator, 1)
+        : null,
+    turnoutBasis: row.lastResultTurnoutBasis,
+    turnoutDenominator: denominator,
+    turnoutAsOf: row.lastResultTurnoutAsOf,
+    turnoutPopulationYear: row.lastResultTurnoutPopulationYear,
+    turnoutSourceUrl: row.lastResultTurnoutSourceUrl,
+    turnoutConflict:
+      conflict === null
+        ? null
+        : {
+            registered: conflict.registered,
+            basis: conflict.basis,
+            asOf: conflict.asOf,
+            sourceUrl: conflict.sourceUrl,
+          },
   };
 }
 
@@ -303,6 +342,7 @@ function toOfficeSummary(
     [
       ['payAnnualCents', 'pay_annual_cents', row.payAnnualCents],
       ['payAmountCents', 'pay_amount_cents', row.payAmountCents],
+      ['payMaxCents', 'pay_max_cents', row.payMaxCents],
       ['hoursPerWeek', 'hours_per_week', row.hoursPerWeek],
       ['filingFeeCents', 'filing_fee_cents', row.filingFeeCents],
     ],
@@ -391,6 +431,9 @@ function toOfficeSummary(
     payKind: row.payKind,
     payAmountCents: row.payAmountCents,
     payPeriod: row.payPeriod,
+    payMaxCents: row.payMaxCents,
+    payMaxPeriod: row.payMaxPeriod,
+    payMaxAnnualCents: row.payMaxAnnualCents,
     hoursPerWeek: row.hoursPerWeek,
     fitsDayJob: row.fitsDayJob,
     fullTime: row.fullTime,

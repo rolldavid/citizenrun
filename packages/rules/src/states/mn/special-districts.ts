@@ -27,6 +27,7 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
 
 const REVISOR = 'https://www.revisor.mn.gov/statutes/cite/';
 const REVISOR_2022 = 'https://www.revisor.mn.gov/statutes/2022/cite/';
@@ -185,10 +186,16 @@ function swcdContests(year: number): readonly ContestOut[] {
 
 function threeRiversContests(office: OfficeRef, year: number): readonly ContestOut[] {
   const years = THREE_RIVERS_YEARS[office.templateKey];
-  if (years === undefined || year % 2 !== 0 || year < THREE_RIVERS_FIRST_YEAR) {
+  if (year % 2 !== 0 || year < THREE_RIVERS_FIRST_YEAR) {
     return [];
   }
-  if (!years.includes(year % 10)) {
+  if (years === undefined) {
+    // A key with no cited years: its derived cycle's years (D-942), else none (D-923).
+    const cycle = cycleOf(office, undefined);
+    if (cycle === undefined || !inCycle(cycle, year)) {
+      return [];
+    }
+  } else if (!years.includes(year % 10)) {
     return [];
   }
   // Elected "at the same time and in the same manner as elections for the office of county

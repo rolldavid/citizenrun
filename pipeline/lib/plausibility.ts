@@ -1,5 +1,6 @@
 // PIPE-plausibility (P8-45): a value that fails is dropped and reported; it never becomes a stand-in.
 // Every check is pure: it reads no clock, and `today` is an argument.
+import type { ConflictRow } from './conflicts.ts';
 
 export type PlausibilityFailure = { check: string; detail: string };
 
@@ -226,6 +227,87 @@ export function checkPay(
     );
   }
   return null;
+}
+
+/** An office's pay as stage 4 resolved it, with its proof. */
+export type PayForMaximum = {
+  readonly pay_amount_cents: number;
+  readonly pay_period: 'year' | 'month' | 'meeting';
+  readonly pay_annual_cents: number | null;
+  readonly source_url: string | null;
+  readonly quote: string | null;
+  readonly checked_at: string;
+};
+
+/** An office's statutory pay maximum (D-942 O-C), with its proof. */
+export type MaximumForPay = {
+  readonly pay_max_cents: number;
+  readonly pay_max_period: 'meeting' | 'day' | 'month' | 'year';
+  readonly pay_max_annual_cents: number | null;
+  readonly source_url: string | null;
+  readonly checked_at: string;
+};
+
+/**
+ * PIPE-plausibility, "Pay within statutory limits": a pay above the office's maximum, compared only
+ * like with like (the annual pay with `pay_max_annual_cents`, a per-meeting pay with a per-meeting
+ * maximum, a monthly pay with a monthly maximum), is dropped. The drop comes back as a conflict
+ * row of the office (`rowKey`): the field `pay_max_cents`, the maximum as the chosen value and the
+ * dropped pay as the other, both in cents of the compared period. Null when the pay is within the
+ * maximum or no like period is known.
+ */
+export function checkPayAgainstMaximum(
+  pay: PayForMaximum,
+  maximum: MaximumForPay,
+  rowKey: string,
+): { readonly failure: PlausibilityFailure; readonly conflict: ConflictRow } | null {
+  let compared: { check: string; pay: number; limit: number } | null = null;
+  if (
+    pay.pay_period !== 'meeting' &&
+    pay.pay_annual_cents !== null &&
+    maximum.pay_max_annual_cents !== null
+  ) {
+    compared = {
+      check: 'pay_max_annual',
+      pay: pay.pay_annual_cents,
+      limit: maximum.pay_max_annual_cents,
+    };
+  } else if (pay.pay_period === 'meeting' && maximum.pay_max_period === 'meeting') {
+    compared = {
+      check: 'pay_max_meeting',
+      pay: pay.pay_amount_cents,
+      limit: maximum.pay_max_cents,
+    };
+  } else if (pay.pay_period === 'month' && maximum.pay_max_period === 'month') {
+    compared = { check: 'pay_max_month', pay: pay.pay_amount_cents, limit: maximum.pay_max_cents };
+  }
+  if (compared === null || compared.pay <= compared.limit) {
+    return null;
+  }
+  return {
+    failure: fail(
+      compared.check,
+      `pay ${String(compared.pay)} cents is above the maximum ${String(compared.limit)}`,
+    ),
+    conflict: {
+      table: 'offices',
+      row_key: rowKey,
+      field: 'pay_max_cents',
+      chosen: {
+        value: String(compared.limit),
+        source_url: maximum.source_url,
+        checked_at: maximum.checked_at,
+      },
+      others: [
+        {
+          value: String(compared.pay),
+          source_url: pay.source_url,
+          quote: pay.quote,
+          checked_at: pay.checked_at,
+        },
+      ],
+    },
+  };
 }
 
 /** Within the rule's range when there is one; otherwise from 1 to 250,000. */

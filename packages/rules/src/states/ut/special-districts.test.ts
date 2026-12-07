@@ -74,6 +74,7 @@ const STRAY: OfficeRef = {
   termYears: 4,
   payAnnualCents: null,
   population: null,
+  derivedCycle: null,
 };
 const GENERAL_2025: ContestRef = { date: '2025-11-04', kind: 'general', party: null };
 

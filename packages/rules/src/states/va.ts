@@ -28,6 +28,7 @@ import type {
   StateRules,
   TrackOut,
 } from '../types.ts';
+import { cycleOf, inCycle } from '../cycles.ts';
 import { VA_RUN_PLANS } from './va.run-plan.ts';
 import { selectRunPlan } from './run-plan-table.ts';
 
@@ -326,13 +327,15 @@ function mod(a: number, n: number): number {
 
 /**
  * Whether the office is elected in `year`. A council, school board or board of supervisors is
- * elected only in its key's schedule years, and never when no schedule gives its key (D-923). Any
- * other office whose years no statewide cycle sets is asked every year, and its template's stagger
- * groups say which years are its own (PIPE-expand step 8).
+ * elected only in its key's schedule years; when no schedule gives its key, only in its derived
+ * cycle's years (D-942), and with none never (D-923). Any other office whose years no statewide
+ * cycle sets is asked every year, and its template's stagger groups say which years are its own
+ * (PIPE-expand step 8).
  */
 function electedIn(office: OfficeRef, year: number): boolean {
   if (KEYED_TYPES.has(office.officeTypeId)) {
-    return keyCycleIn(office, year) !== null;
+    const cycle = cycleOf(office, KEY_CYCLES.get(office.templateKey));
+    return cycle !== undefined && inCycle(cycle, year);
   }
   const cycle = STATE_CYCLES[office.officeTypeId];
   if (cycle !== undefined) {

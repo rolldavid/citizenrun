@@ -1,0 +1,426 @@
+import type { BJurisdiction } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import type { ContestGroup } from './inventory.ts';
+import {
+  foldUnitName,
+  inventoryKey,
+  inventoryOfficeSlug,
+  parseInventoryKey,
+  placeGroup,
+  resolveInventoryContest,
+  unitIndex,
+} from './resolve.ts';
+import type { InventoryOfficeRef } from './resolve.ts';
+import type { LocalContestRule } from './rules.ts';
+
+/** A made-up unit of the fixture state ZZ. */
+function jurisdiction(
+  pid6: string,
+  kind: BJurisdiction['kind'],
+  name: string,
+  active: boolean | null = true,
+): BJurisdiction {
+  return {
+    source_key: `census:${pid6}`,
+    kind,
+    name,
+    state: 'ZZ',
+    census_id: pid6,
+    parent_key: null,
+    population: null,
+    website: null,
+    timezone: null,
+    budget_cents: null,
+    budget_year: null,
+    census_active: active,
+    label_lng: null,
+    label_lat: null,
+    field_meta: {},
+  };
+}
+
+const JURISDICTIONS: readonly BJurisdiction[] = [
+  jurisdiction('900001', 'county', 'Fixture County'),
+  jurisdiction('900002', 'county', 'Fixture Lake County'),
+  jurisdiction('900010', 'city', 'Fixtureville city'),
+  jurisdiction('900011', 'city', 'Twinford city'),
+  jurisdiction('900012', 'city', 'Twinford town'),
+  jurisdiction('900013', 'city', 'Samename city'),
+  jurisdiction('900014', 'city', 'Samename town'),
+  jurisdiction('900015', 'city', 'Closedburg city', false),
+  jurisdiction('900020', 'school_district', 'Fixture County Schools'),
+  jurisdiction('900000', 'state', 'Fixture State'),
+];
+
+/** The listing's county of each unit, by PID6 (FIPS state 99). */
+const LISTING = new Map(
+  [
+    ['900001', '001'],
+    ['900002', '003'],
+    ['900010', '001'],
+    ['900011', '001'],
+    ['900012', '003'],
+    ['900013', '001'],
+    ['900014', '001'],
+    ['900015', '001'],
+    ['900020', '001'],
+  ].map(([pid6, county]) => [pid6 ?? '', { fips_state: '99', fips_county: county ?? null }]),
+);
+
+const UNITS = unitIndex(JURISDICTIONS, LISTING);
+
+function rule(overrides: Partial<LocalContestRule>): LocalContestRule {
+  return {
+    state: 'ZZ',
+    source: 'medsl',
+    office_pattern: '^CITY OF (?<unit>.+) COUNCIL$',
+    office_type_id: 'city-council',
+    unit_kind: 'city',
+    unit_from: 'unit',
+    strip_words: ['city', 'town'],
+    district_from: 'district',
+    title: 'Council',
+    ...overrides,
+  };
+}
+
+const COUNCIL = rule({});
+const COMMISSION = rule({
+  office_pattern: '^COUNTY COMMISSIONER$',
+  office_type_id: 'county-commission',
+  unit_kind: 'county',
+  unit_from: 'county',
+  strip_words: [],
+  title: 'Commissioner',
+});
+const SCHOOLS = rule({
+  office_pattern: '^(?<unit>.+) BOARD OF EDUCATION$',
+  office_type_id: 'school-board',
+  unit_kind: 'school_district',
+  strip_words: ['county schools', 'county'],
+  title: 'Board of Education',
+});
+const RULES: readonly LocalContestRule[] = [COUNCIL, COMMISSION, SCHOOLS];
+
+function group(overrides: Partial<ContestGroup>): ContestGroup {
+  return {
+    source: 'medsl',
+    electionDate: '2024-11-05',
+    kind: 'general',
+    special: false,
+    officeText: 'CITY OF FIXTUREVILLE COUNCIL',
+    districtText: null,
+    jurisdictionText: 'FIXTURE',
+    countyFips: '99001',
+    magnitude: 1,
+    sourceUrl: 'https://example.test/medsl',
+    rows: 4,
+    ...overrides,
+  };
+}
+
+describe('foldUnitName', () => {
+  it('folds as the slugs do: accents, apostrophes and case', () => {
+    expect(foldUnitName('Cañon City', [])).toBe('canon city');
+    expect(foldUnitName("O'FALLON", [])).toBe('o fallon');
+    expect(foldUnitName('O’Fallon city', ['city'])).toBe('o fallon');
+    expect(foldUnitName('Saint-José  &  Fixture', [])).toBe('saint jose and fixture');
+  });
+
+  it('removes one leading and one trailing kind word, the longest first', () => {
+    expect(foldUnitName('City of Fixtureville', ['city of', 'city'])).toBe('fixtureville');
+    expect(foldUnitName('Fixture County Schools', ['county', 'county schools', 'schools'])).toBe(
+      'fixture',
+    );
+    expect(foldUnitName('City Fixture City', ['city'])).toBe('fixture');
+  });
+
+  it('never removes the whole name', () => {
+    expect(foldUnitName('City', ['city'])).toBe('city');
+  });
+});
+
+describe('unitIndex', () => {
+  it('keeps the five unit kinds with their county, sorted by key', () => {
+    expect(UNITS.map((u) => u.key)).toEqual([
+      'census:900001',
+      'census:900002',
+      'census:900010',
+      'census:900011',
+      'census:900012',
+      'census:900013',
+      'census:900014',
+      'census:900015',
+      'census:900020',
+    ]);
+    expect(UNITS.find((u) => u.key === 'census:900012')).toEqual({
+      key: 'census:900012',
+      kind: 'city',
+      name: 'Twinford town',
+      folded: 'twinford town',
+      countyGeoids: ['99003'],
+      active: true,
+    });
+    expect(UNITS.find((u) => u.key === 'census:900015')?.active).toBe(false);
+  });
+
+  it('a unit the listing does not hold has no county', () => {
+    expect(unitIndex(JURISDICTIONS).every((u) => u.countyGeoids.length === 0)).toBe(true);
+  });
+});
+
+describe('placeGroup', () => {
+  it('a city named in the office string is placed', () => {
+    expect(placeGroup(group({}), RULES, UNITS, 'ZZ')).toEqual({
+      key: 'ZZ|census:900010|city-council|all',
+      rule: COUNCIL,
+      unitKey: 'census:900010',
+      label: null,
+    });
+  });
+
+  it('a ward label is read from the district column', () => {
+    const placed = placeGroup(group({ districtText: '  WARD   3 ' }), RULES, UNITS, 'ZZ');
+    expect(placed).toMatchObject({ key: 'ZZ|census:900010|city-council|ward-3', label: 'WARD 3' });
+    expect(placeGroup(group({ districtText: '004' }), RULES, UNITS, 'ZZ')).toMatchObject({
+      key: 'ZZ|census:900010|city-council|004',
+      label: '004',
+    });
+  });
+
+  it('two units with one name in different counties are told apart by county', () => {
+    const office = 'CITY OF TWINFORD COUNCIL';
+    expect(
+      placeGroup(group({ officeText: office, countyFips: '99003' }), RULES, UNITS, 'ZZ'),
+    ).toMatchObject({ unitKey: 'census:900012' });
+    expect(
+      placeGroup(group({ officeText: office, countyFips: '99001' }), RULES, UNITS, 'ZZ'),
+    ).toMatchObject({ unitKey: 'census:900011' });
+    expect(
+      placeGroup(group({ officeText: office, countyFips: null }), RULES, UNITS, 'ZZ'),
+    ).toMatchObject({ reason: 'unit_ambiguous' });
+  });
+
+  it('two in one county are ambiguous', () => {
+    const contest = group({ officeText: 'CITY OF SAMENAME COUNCIL', countyFips: '99001' });
+    expect(placeGroup(contest, RULES, UNITS, 'ZZ')).toEqual({
+      group: contest,
+      reason: 'unit_ambiguous',
+    });
+  });
+
+  it('one unit of the name is placed whatever county the row is in', () => {
+    // A city that reaches into a second county keeps that county's rows.
+    expect(placeGroup(group({ countyFips: '99003' }), RULES, UNITS, 'ZZ')).toMatchObject({
+      unitKey: 'census:900010',
+    });
+  });
+
+  it('an inactive unit or a unit of another kind is not found', () => {
+    expect(
+      placeGroup(group({ officeText: 'CITY OF CLOSEDBURG COUNCIL' }), RULES, UNITS, 'ZZ'),
+    ).toMatchObject({ reason: 'unit_not_found' });
+    expect(
+      placeGroup(group({ officeText: 'CITY OF FIXTURE LAKE COUNCIL' }), RULES, UNITS, 'ZZ'),
+    ).toMatchObject({ reason: 'unit_not_found' });
+  });
+
+  it('an unreadable label is refused', () => {
+    expect(placeGroup(group({ districtText: 'NORTH SIDE' }), RULES, UNITS, 'ZZ')).toMatchObject({
+      reason: 'label_unreadable',
+    });
+    expect(placeGroup(group({ districtText: 'Ward 3' }), RULES, UNITS, 'ZZ')).toMatchObject({
+      reason: 'label_unreadable',
+    });
+    expect(placeGroup(group({ districtText: '1234' }), RULES, UNITS, 'ZZ')).toMatchObject({
+      reason: 'label_unreadable',
+    });
+  });
+
+  it('a generic role word alone is not placed', () => {
+    expect(placeGroup(group({ officeText: 'COUNCIL MEMBER' }), RULES, UNITS, 'ZZ')).toMatchObject({
+      reason: 'no_rule',
+    });
+    // A rule reading the unit from the place column places nothing when the column is empty.
+    const byPlace = rule({ office_pattern: '^COUNCIL MEMBER$', unit_from: 'jurisdiction_name' });
+    expect(
+      placeGroup(
+        group({ officeText: 'COUNCIL MEMBER', jurisdictionText: null }),
+        [byPlace],
+        UNITS,
+        'ZZ',
+      ),
+    ).toMatchObject({ reason: 'unit_not_found' });
+  });
+
+  it('only a rule of the state and source applies, and the first that matches', () => {
+    expect(placeGroup(group({}), RULES, UNITS, 'YY')).toMatchObject({ reason: 'no_rule' });
+    expect(placeGroup(group({ source: 'zz-results' }), RULES, UNITS, 'ZZ')).toMatchObject({
+      reason: 'no_rule',
+    });
+    const first = rule({ office_type_id: 'mayor', district_from: 'none' });
+    expect(placeGroup(group({}), [first, COUNCIL], UNITS, 'ZZ')).toMatchObject({
+      key: 'ZZ|census:900010|mayor|all',
+    });
+  });
+
+  it('the county code names the county', () => {
+    const contest = group({ officeText: 'COUNTY COMMISSIONER', districtText: '002' });
+    expect(placeGroup(contest, RULES, UNITS, 'ZZ')).toMatchObject({
+      key: 'ZZ|census:900001|county-commission|002',
+    });
+    expect(placeGroup({ ...contest, countyFips: null }, RULES, UNITS, 'ZZ')).toMatchObject({
+      reason: 'unit_not_found',
+    });
+  });
+
+  it('a school system is found with its kind words stripped on both sides', () => {
+    const contest = group({ officeText: 'FIXTURE COUNTY BOARD OF EDUCATION', districtText: '001' });
+    expect(placeGroup(contest, RULES, UNITS, 'ZZ')).toMatchObject({
+      key: 'ZZ|census:900020|school-board|001',
+    });
+  });
+
+  it('a rule may name its unit outright', () => {
+    const named = rule({ office_pattern: '^FIXTURE BOARD$', unit_key: 'census:900010' });
+    expect(placeGroup(group({ officeText: 'FIXTURE BOARD' }), [named], UNITS, 'ZZ')).toMatchObject({
+      unitKey: 'census:900010',
+    });
+    const wrongKind = rule({ office_pattern: '^FIXTURE BOARD$', unit_key: 'census:900001' });
+    expect(
+      placeGroup(group({ officeText: 'FIXTURE BOARD' }), [wrongKind], UNITS, 'ZZ'),
+    ).toMatchObject({ reason: 'unit_not_found' });
+  });
+
+  it('a label may come from a group of the pattern', () => {
+    const seat = rule({
+      office_pattern: '^CITY OF (?<unit>.+) COUNCIL SEAT (?<seat>\\d+)$',
+      district_from: 'seat',
+    });
+    expect(
+      placeGroup(group({ officeText: 'CITY OF FIXTUREVILLE COUNCIL SEAT 2' }), [seat], UNITS, 'ZZ'),
+    ).toMatchObject({ key: 'ZZ|census:900010|city-council|2', label: '2' });
+  });
+});
+
+describe('inventory keys', () => {
+  it('round-trip through their parts', () => {
+    const key = inventoryKey('ZZ', 'census:900010', 'city-council', 'WARD 3');
+    expect(key).toBe('ZZ|census:900010|city-council|ward-3');
+    expect(parseInventoryKey(key)).toEqual({
+      state: 'ZZ',
+      unitKey: 'census:900010',
+      officeTypeId: 'city-council',
+      label: 'ward-3',
+    });
+    expect(parseInventoryKey('ZZ|census:900010|city-council')).toBeNull();
+  });
+});
+
+function office(overrides: Partial<InventoryOfficeRef> & { slug: string }): InventoryOfficeRef {
+  return {
+    identity: `census:900010|council|tiger:place:9900010`,
+    jurisdiction_key: 'census:900010',
+    office_type_id: 'city-council',
+    district_key: 'tiger:place:9900010',
+    ...overrides,
+  };
+}
+
+describe('inventoryOfficeSlug', () => {
+  it('inventoryOfficeSlug finds the stage 4 office by identity, then the template office by unit, type and label', () => {
+    const key = 'ZZ|census:900010|city-council|003';
+    const own = office({ slug: 'zz-fixtureville-council-3', identity: `contest:${key}` });
+    const ward = office({
+      slug: 'zz-fixtureville-council-district-3',
+      identity: 'census:900010|council|parent_fallback:census:900010:district-3',
+      district_key: 'parent_fallback:census:900010:district-3',
+    });
+    const other = office({
+      slug: 'zz-fixtureville-council-district-4',
+      identity: 'census:900010|council|parent_fallback:census:900010:district-4',
+      district_key: 'parent_fallback:census:900010:district-4',
+    });
+    expect(inventoryOfficeSlug(key, [ward, other, own])).toBe('zz-fixtureville-council-3');
+    expect(inventoryOfficeSlug(key, [ward, other])).toBe('zz-fixtureville-council-district-3');
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|ward-3', [ward, other])).toBe(
+      'zz-fixtureville-council-district-3',
+    );
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|005', [ward, other])).toBeNull();
+    expect(inventoryOfficeSlug('ZZ|census:900010|mayor|all', [ward, other])).toBeNull();
+  });
+
+  it('a ward district and a title label name the seat too', () => {
+    const ward = office({ slug: 'zz-ward-2', district_key: 'ward:9900010:ward-2' });
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|002', [ward])).toBe('zz-ward-2');
+    const titled = [1, 2].map((n) =>
+      office({
+        slug: `zz-election-commissioner-${String(n)}`,
+        identity: `census:900001|election-commissioner-district-${String(n)}|tiger:county:99001`,
+        jurisdiction_key: 'census:900001',
+        office_type_id: 'county-clerk',
+        district_key: 'tiger:county:99001',
+        title: `Fixture County Election Commissioner, District ${String(n)}`,
+      }),
+    );
+    expect(inventoryOfficeSlug('ZZ|census:900001|county-clerk|002', titled)).toBe(
+      'zz-election-commissioner-2',
+    );
+    // With no title the two seats cannot be told apart.
+    expect(
+      inventoryOfficeSlug(
+        'ZZ|census:900001|county-clerk|002',
+        titled.map((ref) => ({ ...ref, title: null })),
+      ),
+    ).toBeNull();
+  });
+
+  it('the whole unit is the office on the unit’s own district, and several are none', () => {
+    const atLarge = office({ slug: 'zz-fixtureville-council' });
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|all', [atLarge])).toBe(
+      'zz-fixtureville-council',
+    );
+    const second = office({
+      slug: 'zz-fixtureville-council-2',
+      identity: 'census:900010|council-b|x',
+    });
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|all', [atLarge, second])).toBeNull();
+  });
+
+  it('a placeholder is never the office', () => {
+    const placeholder = office({
+      slug: 'zz-fixtureville',
+      identity: 'census:900010|placeholder|tiger:place:9900010',
+    });
+    expect(inventoryOfficeSlug('ZZ|census:900010|city-council|all', [placeholder])).toBeNull();
+  });
+});
+
+describe('resolveInventoryContest', () => {
+  const offices = [office({ slug: 'zz-fixtureville-council' })];
+
+  it('gives the key and the office slug', () => {
+    expect(
+      resolveInventoryContest(group({}), { rules: RULES, units: UNITS, offices, state: 'ZZ' }),
+    ).toEqual({ officeSlug: 'zz-fixtureville-council', key: 'ZZ|census:900010|city-council|all' });
+  });
+
+  it('a placed contest with no office says so, and an unplaced one gives its reason', () => {
+    expect(
+      resolveInventoryContest(group({ districtText: '001' }), {
+        rules: RULES,
+        units: UNITS,
+        offices,
+        state: 'ZZ',
+      }),
+    ).toEqual({ reason: 'no_office' });
+    expect(
+      resolveInventoryContest(group({ officeText: 'FIXTURE QUESTION 1' }), {
+        rules: RULES,
+        units: UNITS,
+        offices,
+        state: 'ZZ',
+      }),
+    ).toMatchObject({ reason: 'no_rule' });
+  });
+});

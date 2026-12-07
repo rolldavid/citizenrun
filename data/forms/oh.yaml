@@ -1,8 +1,9 @@
-# Ohio's official candidate forms (PIPE-forms, D-334): the Secretary of State's prescribed forms. The Secretary of
-# State's host refuses automated requests, so each URL is the link to the Secretary of State's own file that an Ohio
-# county board of elections publishes: the candidate forms from the links in the Secretary of State's 2026 Candidate
-# Requirement Guide as the Trumbull County Board of Elections posts it, and the treasurer designation from the Union
-# County Board of Elections' forms page. Every entry is link only until the owner seeds the file.
+# Ohio's official candidate forms (PIPE-forms, D-334): the Secretary of State's prescribed forms. The candidate forms'
+# URLs are the Secretary of State's own addresses as its Forms and Petitions page links them (each file saved from a
+# web archive capture, because the Secretary of State's host refuses automated requests); the change of party
+# affiliation form keeps the address the Secretary of State's 2026 Candidate Requirement Guide links, and the treasurer
+# designation is from the Union County Board of Elections' forms page. Every entry is link only until the owner seeds
+# the file.
 - id: oh-declaration-governor
   kind: declaration
   title: Form 2-A (party candidates for Governor and Lieutenant Governor)
@@ -10,7 +11,7 @@
     - governor
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-A.pdf
+  source_url: https://www.ohiosos.gov/assets/2-a.pdf
   field_map: null
 - id: oh-declaration-state-executive
   kind: declaration
@@ -22,7 +23,7 @@
     - state-treasurer
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-B.pdf
+  source_url: https://www.ohiosos.gov/assets/2-b.pdf
   field_map: null
 - id: oh-declaration-us-senate
   kind: declaration
@@ -31,7 +32,7 @@
     - us-senate
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-C.pdf
+  source_url: https://www.ohiosos.gov/assets/2-c.pdf
   field_map: null
 - id: oh-declaration-supreme-court
   kind: declaration
@@ -40,7 +41,7 @@
     - state-appellate-judge
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-D.pdf
+  source_url: https://www.ohiosos.gov/assets/2-d.pdf
   field_map: null
 - id: oh-declaration-us-house
   kind: declaration
@@ -49,7 +50,7 @@
     - us-house
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-E.pdf
+  source_url: https://www.ohiosos.gov/assets/2-e.pdf
   field_map: null
 - id: oh-declaration-general-assembly
   kind: declaration
@@ -59,7 +60,7 @@
     - state-house
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-F.pdf
+  source_url: https://www.ohiosos.gov/assets/2-f.pdf
   field_map: null
 - id: oh-declaration-court-of-appeals
   kind: declaration
@@ -68,7 +69,7 @@
     - state-appellate-judge
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-FJ.pdf
+  source_url: https://www.ohiosos.gov/assets/2-fj.pdf
   field_map: null
 - id: oh-declaration-county-office
   kind: declaration
@@ -78,7 +79,7 @@
     - county-clerk
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-G.pdf
+  source_url: https://www.ohiosos.gov/assets/2-g.pdf
   field_map: null
 - id: oh-declaration-common-pleas
   kind: declaration
@@ -87,7 +88,7 @@
     - trial-judge
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-GJ.pdf
+  source_url: https://www.ohiosos.gov/assets/2-gj.pdf
   field_map: null
 - id: oh-declaration-state-central-committee
   kind: declaration
@@ -96,7 +97,7 @@
     - party-committee
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-J.pdf
+  source_url: https://www.ohiosos.gov/assets/2-j.pdf
   field_map: null
 - id: oh-declaration-county-central-committee-petition
   kind: declaration
@@ -105,7 +106,7 @@
     - party-precinct-committee
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-L.pdf
+  source_url: https://www.ohiosos.gov/assets/2-l.pdf
   field_map: null
 - id: oh-declaration-county-central-committee-no-petition
   kind: declaration
@@ -114,7 +115,7 @@
     - party-precinct-committee
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/2-M.pdf
+  source_url: https://www.ohiosos.gov/assets/2-m.pdf
   field_map: null
 - id: oh-petition-governor
   kind: petition
@@ -123,7 +124,7 @@
     - governor
   jurisdiction_key: null
   ballot_line: independent
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/3-B.pdf
+  source_url: https://www.ohiosos.gov/assets/3-b.pdf
   field_map: null
 - id: oh-petition-state-executive
   kind: petition
@@ -135,7 +136,7 @@
     - state-treasurer
   jurisdiction_key: null
   ballot_line: independent
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/3-C.pdf
+  source_url: https://www.ohiosos.gov/assets/3-c.pdf
   field_map: null
 - id: oh-petition-us-senate
   kind: petition
@@ -144,7 +145,7 @@
     - us-senate
   jurisdiction_key: null
   ballot_line: independent
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/3-D.pdf
+  source_url: https://www.ohiosos.gov/assets/3-d.pdf
   field_map: null
 - id: oh-petition-supreme-court
   kind: petition
@@ -153,7 +154,7 @@
     - state-appellate-judge
   jurisdiction_key: null
   ballot_line: independent
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/3-E.pdf
+  source_url: https://www.ohiosos.gov/assets/3-e.pdf
   field_map: null
 - id: oh-petition-us-house
   kind: petition
@@ -162,7 +163,7 @@
     - us-house
   jurisdiction_key: null
   ballot_line: independent
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/3-F.pdf
+  source_url: https://www.ohiosos.gov/assets/3-f.pdf
   field_map: null
 - id: oh-petition-district-office
   kind: petition
@@ -173,7 +174,7 @@
     - state-appellate-judge
   jurisdiction_key: null
   ballot_line: independent
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/3-G.pdf
+  source_url: https://www.ohiosos.gov/assets/3-g.pdf
   field_map: null
 - id: oh-petition-county-office
   kind: petition
@@ -184,7 +185,7 @@
     - trial-judge
   jurisdiction_key: null
   ballot_line: independent
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/3-H.pdf
+  source_url: https://www.ohiosos.gov/assets/3-h.pdf
   field_map: null
 - id: oh-petition-county-court-judge
   kind: petition
@@ -193,7 +194,7 @@
     - trial-judge
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/3-J.pdf
+  source_url: https://www.ohiosos.gov/assets/3-j.pdf
   field_map: null
 - id: oh-write-in
   kind: declaration
@@ -221,7 +222,7 @@
     - school-board
   jurisdiction_key: null
   ballot_line: write_in
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/13.pdf
+  source_url: https://www.ohiosos.gov/assets/13.pdf
   field_map: null
 - id: oh-write-in-governor
   kind: declaration
@@ -230,7 +231,7 @@
     - governor
   jurisdiction_key: null
   ballot_line: write_in
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/13-B.pdf
+  source_url: https://www.ohiosos.gov/assets/13-b.pdf
   field_map: null
 - id: oh-write-in-congress
   kind: declaration
@@ -240,7 +241,7 @@
     - us-house
   jurisdiction_key: null
   ballot_line: write_in
-  source_url: https://www.sos.state.oh.us/globalassets/elections/forms/13-C.pdf
+  source_url: https://www.ohiosos.gov/assets/13-c.pdf
   field_map: null
 - id: oh-circulator-compensation-statement
   kind: other
@@ -253,7 +254,7 @@
     - state-treasurer
   jurisdiction_key: null
   ballot_line: null
-  source_url: https://www.ohiosos.gov/globalassets/elections/forms/14.pdf
+  source_url: https://www.ohiosos.gov/assets/14.pdf
   field_map: null
 - id: oh-change-of-party-affiliation
   kind: other

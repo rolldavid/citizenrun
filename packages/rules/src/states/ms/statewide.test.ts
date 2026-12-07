@@ -88,6 +88,7 @@ function office(
     termYears: 4,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
     ...partial,
   };
 }

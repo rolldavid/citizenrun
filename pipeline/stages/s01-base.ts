@@ -10,6 +10,7 @@ import type {
   FieldMetaRow,
 } from '@citizenrun/shared';
 import { BDistrictSchema, BGeometrySchema, BJurisdictionSchema } from '@citizenrun/shared';
+import { z } from 'zod';
 import { validateWebsite, websiteOutcome } from '../crawlers/website-validate.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import { loadBoundarySources, loadUnitOverrides } from '../lib/data-files.ts';
@@ -46,10 +47,11 @@ import {
   DatasetUnavailableError,
   datasetEntry,
   datasetTempFile,
-  ensureDatasetFile,
   openDatasetFile,
   readEditionRecord,
 } from '../sources/dataset.ts';
+import { readGovFinance } from '../sources/gov-finance.ts';
+import type { GovFinanceInputs } from '../sources/gov-finance.ts';
 import {
   PL_DATASET,
   PL_EDITION,
@@ -78,15 +80,9 @@ import {
 import type { TigerLayer } from '../sources/tiger.ts';
 import { runBlockSums } from './base/block-sums.ts';
 import type { BlockSum } from './base/block-sums.ts';
-import {
-  GOV_FINANCE,
-  GOV_FINANCE_DATASET,
-  GOV_FINANCE_YEAR,
-  budgetFields,
-  readBudgets,
-} from './base/budgets.ts';
-import type { Budget } from './base/budgets.ts';
-import { Coverage } from './base/coverage.ts';
+import { BUDGET_COUNTER, stateBudgets, writeBudgetConflicts } from './base/budgets.ts';
+import type { Budget, StateBudgets } from './base/budgets.ts';
+import { Coverage, CoverageRowSchema } from './base/coverage.ts';
 import {
   NAME_ONLY_LAYERS,
   STATE_WIDE_LAYERS,
@@ -146,7 +142,13 @@ import { assignZctas, stateGeometryRow, stateShape } from './base/zip-centroids.
 import type { StateShape } from './base/zip-centroids.ts';
 import { NATION_KEY, NATION_NAME, NATION_STATE } from './national.ts';
 
-export const BLOCKING_CHECKS = ['listing_header', 'unit_counts', 'join_rate', 'geometry_valid'];
+export const BLOCKING_CHECKS = [
+  'listing_header',
+  'unit_counts',
+  'join_rate',
+  'geometry_valid',
+  'finance_item_codes',
+];
 /** Website checks run at once; each host keeps its own pace in the fetcher. */
 const WEBSITE_CONCURRENCY = 8;
 const INVALID_DETAIL_KEYS = 20;
@@ -187,7 +189,7 @@ type RunInputs = {
   register?: Promise<TimezoneRegister>;
   overrides?: Promise<readonly UnitOverride[]>;
   boundaries?: Promise<readonly BoundarySource[]>;
-  budgets?: Promise<ReadonlyMap<string, Budget>>;
+  finance?: Promise<GovFinanceInputs>;
 };
 
 const runInputs = new WeakMap<RunContext, RunInputs>();
@@ -311,35 +313,6 @@ async function loadAcs(
     for await (const row of readParsedAcs(ctx)) rows.push(row);
   }
   return { rows, fileUrl, needsSeed: false };
-}
-
-/**
- * The budgets of a qualifying government-finance file (PIPE-budgets), by PID6; empty while no file
- * qualifies, so every `budget_cents` stays null.
- */
-async function loadBudgets(ctx: RunContext): Promise<ReadonlyMap<string, Budget>> {
-  if (GOV_FINANCE === null) return new Map();
-  const spec = GOV_FINANCE;
-  const file = spec.url.slice(spec.url.lastIndexOf('/') + 1);
-  const result = await ensureDatasetFile(ctx, {
-    dataset: GOV_FINANCE_DATASET,
-    edition: String(GOV_FINANCE_YEAR),
-    url: spec.url,
-    file,
-  });
-  const key =
-    'key' in result
-      ? result.key
-      : await storedFile(ctx, GOV_FINANCE_DATASET, String(GOV_FINANCE_YEAR), file);
-  if (key === null) {
-    ctx.log.warn('budgets.unavailable', {
-      reason: 'needsSeed' in result ? 'needs_seed' : 'failed',
-    });
-    return new Map();
-  }
-  const read = await readBudgets(await openDatasetFile(ctx, key), spec, ctx.now.toISOString());
-  if (read.reason !== null) ctx.log.warn('budgets.file_unusable', { reason: read.reason });
-  return read.budgets;
 }
 
 function once<K extends keyof RunInputs>(
@@ -485,7 +458,7 @@ async function pool<T>(
 
 function datasetEntries(
   ctx: RunContext,
-  used: readonly [string, string][],
+  used: readonly (readonly [string, string])[],
 ): StageResult['datasets'] {
   const out: Record<string, { edition: string; downloaded_on: string; source_url: string }> = {};
   for (const [id, edition] of used) {
@@ -541,7 +514,7 @@ export async function runState(
   const register = await once(ctx, 'register', () => loadTimezoneRegister());
   const overrides = await once(ctx, 'overrides', () => loadUnitOverrides());
   const boundaries = await once(ctx, 'boundaries', () => loadBoundarySources());
-  const budgets = await once(ctx, 'budgets', () => loadBudgets(ctx));
+  const finance = await once(ctx, 'finance', () => readGovFinance(ctx));
 
   const layers = await readStateLayers(ctx, state, fips);
   const maskKey = await ensureMaskFile(ctx);
@@ -868,13 +841,15 @@ export async function runState(
     if (key === undefined) return null;
     return geometry.rows.get(key)?.label_point ?? null;
   };
-  const schoolBudgets = await readSchoolBudgets(ctx);
-  const budgetOf = (pid6: string, kind: UnitKind) => {
-    const found = budgetFields(budgets, schoolBudgets, { pid6, kind });
-    return found.budget_cents === null || found.budget_year === null || found.meta === null
-      ? null
-      : { cents: found.budget_cents, year: found.budget_year, meta: found.meta };
-  };
+  const budgeted = stateBudgets({
+    state,
+    fips,
+    units: units.map((unit) => ({ pid6: unit.row.pid6, kind: unit.kind })),
+    finance,
+    schoolBudgets: await readSchoolBudgets(ctx),
+    now: ctx.now,
+  });
+  recordBudgets(ctx, state, budgeted, coverage, checks);
   let parentUnmatched = 0;
   const jurisdictions: BJurisdiction[] = [];
   for (const unit of units) {
@@ -896,7 +871,7 @@ export async function runState(
         parentKey,
         website: websites.get(pid6) ?? null,
         register,
-        budget: budgetOf(pid6, unit.kind),
+        budget: budgeted.budgets.get(pid6) ?? null,
         label: labelOf(exactByPid6.get(pid6)),
         checkedAt,
       }),
@@ -937,6 +912,7 @@ export async function runState(
     await opts.out.writeRows('geometry', geometryRows),
     await opts.out.writeRows('coverage', coverage.rows()),
   ];
+  await writeBudgetConflicts(ctx, state, budgeted.conflicts);
   const used: [string, string][] = [
     [LISTING_DATASET, LISTING_EDITION],
     [TIGER_DATASET, TIGER_EDITION],
@@ -945,9 +921,157 @@ export async function runState(
     [ACS_DATASET, ACS_EDITION],
     [PL_DATASET, PL_EDITION],
   ];
-  if (GOV_FINANCE !== null && budgets.size > 0)
-    used.push([GOV_FINANCE_DATASET, String(GOV_FINANCE_YEAR)]);
+  for (const [dataset, edition] of finance.used) used.push([dataset, edition]);
   return { files, checks, datasets: datasetEntries(ctx, used) };
+}
+
+/** The budget step's checks and counters, added to the state's; the outcome is logged. */
+function recordBudgets(
+  ctx: RunContext,
+  state: string,
+  budgeted: StateBudgets,
+  coverage: Coverage,
+  checks: Check[],
+): void {
+  for (const [name, value] of budgeted.counters) coverage.set(name, value);
+  checks.push(...budgeted.checks);
+  ctx.log.info('budgets.state', {
+    state,
+    stateTotalPassed: budgeted.stateTotal.passed,
+    diffPermille: budgeted.stateTotal.diffPermille,
+    computedThousands: budgeted.stateTotal.computedThousands,
+    publishedThousands: budgeted.stateTotal.publishedThousands,
+    budgets: budgeted.budgets.size,
+    computed: budgeted.counters.get('budgets:computed') ?? 0,
+    schoolFile: budgeted.counters.get('budgets:school_file') ?? 0,
+    conflicts: budgeted.conflicts.length,
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// The budget refresh
+
+/** `base --refresh budgets` for a state with no complete stage 1 output, or for the nation. */
+export class BudgetRefreshError extends Error {
+  override readonly name = 'BudgetRefreshError';
+}
+
+/** Any stored row, passed through unchanged. */
+const StoredRowSchema = z.custom<Record<string, unknown>>(
+  (value) => typeof value === 'object' && value !== null && !Array.isArray(value),
+);
+
+/**
+ * A jurisdiction row with its three budget fields replaced: `budget_cents`, `budget_year` and the
+ * `budget_cents` entry of `field_meta`, which keeps its place among the other entries.
+ */
+export function withBudget(row: BJurisdiction, budget: Budget | null): BJurisdiction {
+  const fieldMeta: FieldMetaMap = {};
+  let placed = false;
+  for (const [key, value] of Object.entries(row.field_meta)) {
+    if (key === 'budget_cents') {
+      if (budget !== null) fieldMeta[key] = budget.meta;
+      placed = true;
+    } else {
+      fieldMeta[key] = value;
+    }
+  }
+  if (!placed && budget !== null) fieldMeta['budget_cents'] = budget.meta;
+  return BJurisdictionSchema.parse({
+    ...row,
+    budget_cents: budget?.cents ?? null,
+    budget_year: budget?.year ?? null,
+    field_meta: fieldMeta,
+  });
+}
+
+/**
+ * `base --refresh budgets` (PIPE-budgets): from the state's newest complete stage 1 output,
+ * recomputes the budgets and writes the same files, in the same order, with only the three budget
+ * fields of `jurisdictions` and the budget counters of `coverage` changed; writes the state's
+ * conflict rows. The runner writes the new `_meta.json`, whose checks and datasets are the old
+ * ones with the budget step's replaced. Every stored file is checked against its sha256 as it is
+ * read.
+ */
+export async function refreshBudgets(
+  ctx: RunContext,
+  state: string,
+  opts: StageOptions,
+): Promise<StageResult> {
+  if (state === NATION_STATE) {
+    throw new BudgetRefreshError('the nation has no budget to refresh');
+  }
+  const { fips } = stateByCode(state);
+  const meta = await readStageMeta(ctx.bucket, 's01-base', state);
+  if (meta === null) {
+    throw new BudgetRefreshError(`${state} has no complete stage 1 output`);
+  }
+  const rows: BJurisdiction[] = [];
+  for await (const row of readStageRows(
+    ctx.bucket,
+    's01-base',
+    state,
+    'jurisdictions',
+    BJurisdictionSchema,
+  )) {
+    rows.push(row);
+  }
+  const unitKinds: ReadonlySet<string> = new Set(UNIT_KINDS);
+  const units = rows.flatMap((row) =>
+    row.census_id !== null && unitKinds.has(row.kind)
+      ? [{ pid6: row.census_id, kind: row.kind as UnitKind }]
+      : [],
+  );
+  const finance = await once(ctx, 'finance', () => readGovFinance(ctx));
+  const budgeted = stateBudgets({
+    state,
+    fips,
+    units,
+    finance,
+    schoolBudgets: await readSchoolBudgets(ctx),
+    now: ctx.now,
+  });
+  const coverage = new Coverage();
+  for await (const row of readStageRows(
+    ctx.bucket,
+    's01-base',
+    state,
+    'coverage',
+    CoverageRowSchema,
+  )) {
+    if (!BUDGET_COUNTER.test(row.name)) coverage.set(row.name, row.value);
+  }
+  const checks: Check[] = meta.checks.filter((check) => !check.name.startsWith('finance_'));
+  recordBudgets(ctx, state, budgeted, coverage, checks);
+
+  const files: StageResult['files'][number][] = [];
+  for (const file of meta.files) {
+    if (file.name === 'jurisdictions') {
+      files.push(
+        await opts.out.writeRows(
+          file.name,
+          rows.map((row) =>
+            row.census_id === null || !unitKinds.has(row.kind)
+              ? row
+              : withBudget(row, budgeted.budgets.get(row.census_id) ?? null),
+          ),
+        ),
+      );
+    } else if (file.name === 'coverage') {
+      files.push(await opts.out.writeRows(file.name, coverage.rows()));
+    } else {
+      files.push(
+        await opts.out.writeRows(
+          file.name,
+          readStageRows(ctx.bucket, 's01-base', state, file.name, StoredRowSchema),
+        ),
+      );
+    }
+  }
+  await writeBudgetConflicts(ctx, state, budgeted.conflicts);
+  const datasets: Record<string, StageResult['datasets'][string]> = { ...meta.datasets };
+  Object.assign(datasets, datasetEntries(ctx, finance.used));
+  return { files, checks, datasets };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1201,5 +1325,8 @@ export const s01Base: StageModule = {
   milestone: 2,
   blockingChecks: BLOCKING_CHECKS,
   states: () => Promise.resolve(PIPELINE_STATES.map((row) => row.code)),
-  run: (ctx, state, opts) => (state === 'US' ? runNational(ctx, opts) : runState(ctx, state, opts)),
+  run: (ctx, state, opts) => {
+    if (opts.refresh === 'budgets') return refreshBudgets(ctx, state, opts);
+    return state === 'US' ? runNational(ctx, opts) : runState(ctx, state, opts);
+  },
 };

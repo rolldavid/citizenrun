@@ -1,0 +1,12 @@
+{
+  "url": "https://www.coloradosos.gov/pubs/elections/vote/generalCandidates.html",
+  "fetchedAt": "2026-12-06T18:00:32.000Z",
+  "sha256": "d850dd63b80f3a794345bb709fef119c8c83fff85aee42fae5d4c9c27af0f149",
+  "contentType": "text/csv",
+  "originalSha256": "5fa347f86d81b2cc7e1dcf4dcc4f77657e7670478a1eaf10910fb4264c79c463",
+  "transformations": [
+    "the original is the combined body of the general list page (saved 2026-12-06T18:00:32Z) and the primary list page (18:00:30Z), as combineCoParts writes it",
+    "kept the header line and data rows 1, 2, 7, 14, 133, 136, 137, 288, 353, 420, 426, 434, 435, 471, 472 of 655, in file order",
+    "CRLF line ends converted to LF; no column holds personal data"
+  ]
+}

@@ -51,6 +51,7 @@ const OFFICE: OfficeRef = {
   termYears: 4,
   payAnnualCents: null,
   population: null,
+  derivedCycle: null,
 };
 
 describe('partRulesForTest', () => {

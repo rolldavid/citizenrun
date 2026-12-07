@@ -55,6 +55,7 @@ export const record = {
       wrong_value: 'The value shown is wrong',
       wrong_person: 'This belongs to another person',
       not_netted: 'A refund or a voided contribution is not taken off',
+      missing: 'Something is missing',
     },
   },
 } as const;

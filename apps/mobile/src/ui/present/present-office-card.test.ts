@@ -72,6 +72,9 @@ const OFFICE: OfficeSummary = {
   payKind: 'salary',
   payAmountCents: 5290000,
   payPeriod: 'year',
+  payMaxCents: null,
+  payMaxPeriod: null,
+  payMaxAnnualCents: null,
   hoursPerWeek: 20,
   fitsDayJob: 'likely',
   fullTime: false,
@@ -178,6 +181,13 @@ describe('presentOfficeCard', () => {
       certified: true,
       sourceUrl: 'https://wrencounty.example/results-2024',
       checkedAt: '2026-11-09T15:00:00.000Z',
+      turnoutRate: null,
+      turnoutBasis: null,
+      turnoutDenominator: null,
+      turnoutAsOf: null,
+      turnoutPopulationYear: null,
+      turnoutSourceUrl: null,
+      turnoutConflict: null,
     };
     expect(present({ lastResult: wonBy }).resultLine).toBe(
       'Won by 10.4 points (5,400 votes) in 2024.',

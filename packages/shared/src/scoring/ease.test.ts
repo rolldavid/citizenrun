@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { eachZone } from '../testing/zones.ts';
 import type { FilingWindowState } from '../time/filing-window.ts';
 import { ease, easeConfidence, type EaseInputs, type EaseProofs } from './ease.ts';
-import type { EaseInputKey, EaseInputRow } from './ease-inputs.ts';
+import type { EaseInputKey, EaseInputRow, HolderUpNextProofs } from './ease-inputs.ts';
 import { EASE_WEIGHTS } from './ease-weights.ts';
 import type { HolderUpNext } from './holders.ts';
 import { fixtureNowE4, fixtureOfficeE4 } from './score-office.fixtures.ts';
@@ -43,7 +43,15 @@ function result(overrides: Partial<ScoringResult> = {}): ScoringResult {
   };
 }
 
-function holder(overrides: Partial<HolderUpNext> = {}): HolderUpNext {
+const TERM_LIMIT = { sourceUrl: 'https://example.test/fixture-term-limit', checkedAt: CHECKED_AT };
+const NOT_RUNNING = {
+  sourceUrl: 'https://example.test/fixture-candidate-list',
+  checkedAt: CHECKED_AT,
+};
+
+function holder(
+  overrides: Partial<HolderUpNext & HolderUpNextProofs> = {},
+): HolderUpNext & HolderUpNextProofs {
   return {
     personId: 'fixture-holder',
     since: null,
@@ -282,6 +290,89 @@ describe('ease, each row', () => {
       'open_seat',
     );
     expect(r.value).toBe(1);
+  });
+
+  it("open seat by a term-limited holder carries that holder's proof", () => {
+    const r = row(
+      scored({
+        vacantSeatsUpNext: 0,
+        holdersUpNext: [
+          holder({ personId: 'staying', termLimited: false, notRunning: false }),
+          holder({
+            personId: 'limited',
+            termLimited: true,
+            notRunning: null,
+            termLimitedProof: TERM_LIMIT,
+            notRunningProof: NOT_RUNNING,
+          }),
+          holder({ personId: 'leaving', notRunning: true, notRunningProof: VACANCY }),
+        ],
+      }).inputs,
+      'open_seat',
+    );
+    expect(r).toEqual({
+      key: 'open_seat',
+      value: 1,
+      known: true,
+      source_url: 'https://example.test/fixture-term-limit',
+      checked_at: CHECKED_AT,
+      contribution: 0.7,
+    });
+  });
+
+  it("open seat by a holder not running carries that holder's proof", () => {
+    const r = row(
+      scored({
+        holdersUpNext: [
+          holder({
+            termLimited: null,
+            notRunning: true,
+            termLimitedProof: TERM_LIMIT,
+            notRunningProof: NOT_RUNNING,
+          }),
+        ],
+      }).inputs,
+      'open_seat',
+    );
+    expect(r.value).toBe(1);
+    expect(r.source_url).toBe('https://example.test/fixture-candidate-list');
+    expect(r.checked_at).toBe(CHECKED_AT);
+  });
+
+  it('open seat by a vacancy keeps the vacancy proof', () => {
+    const r = row(
+      scored({
+        vacantSeatsUpNext: 1,
+        holdersUpNext: [holder({ termLimited: true, termLimitedProof: TERM_LIMIT })],
+        proofs: { ...NO_PROOFS, vacancy: VACANCY },
+      }).inputs,
+      'open_seat',
+    );
+    expect(r.value).toBe(1);
+    expect(r.source_url).toBe('https://example.test/fixture-vacancy');
+    expect(r.checked_at).toBe(CHECKED_AT);
+  });
+
+  it('open seat 0 has no proof', () => {
+    const r = row(
+      scored({
+        vacantSeatsUpNext: 0,
+        holdersUpNext: [
+          holder({
+            termLimited: false,
+            notRunning: false,
+            termLimitedProof: TERM_LIMIT,
+            notRunningProof: NOT_RUNNING,
+          }),
+        ],
+        proofs: { ...NO_PROOFS, vacancy: VACANCY },
+      }).inputs,
+      'open_seat',
+    );
+    expect(r.known).toBe(true);
+    expect(r.value).toBe(0);
+    expect(r.source_url).toBeNull();
+    expect(r.checked_at).toBeNull();
   });
 
   it('a missing holder is not a vacancy', () => {

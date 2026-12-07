@@ -1,6 +1,6 @@
 import type { FilingWindowState } from '../time/filing-window.ts';
 import type { EaseWeights } from './ease-weights.ts';
-import type { EaseInputKey, EaseInputRow, EaseNote } from './ease-inputs.ts';
+import type { EaseInputKey, EaseInputRow, EaseNote, HolderUpNextProofs } from './ease-inputs.ts';
 import type { HolderUpNext } from './holders.ts';
 import type { ScoringResult, VotesOutput } from './votes.ts';
 
@@ -53,7 +53,8 @@ export type EaseInputs = {
   votes: VotesOutput;
   /** Newest first, from stageResults(). */
   stageResults: readonly ScoringResult[];
-  holdersUpNext: readonly HolderUpNext[];
+  /** With the proof of each holder's term_limited and not_running, where it is stored. */
+  holdersUpNext: readonly (HolderUpNext & HolderUpNextProofs)[];
   /** offices.vacant_seats_up_next */
   vacantSeatsUpNext: number | null;
   signaturesRequired: number | null;
@@ -139,14 +140,17 @@ function uncontestedRow(input: EaseInputs, weights: EaseWeights): EaseInputRow {
 function openSeatRow(input: EaseInputs, weights: EaseWeights): EaseInputRow {
   const holders = input.holdersUpNext;
   const vacant = input.vacantSeatsUpNext !== null && input.vacantSeatsUpNext >= 1;
-  if (vacant || holders.some((h) => h.termLimited === true || h.notRunning === true)) {
-    // Only the vacancy has a stored proof; term_limited and not_running have none.
-    return knownRow(
-      'open_seat',
-      1,
-      weights.weights.open_seat * 1,
-      vacant ? input.proofs.vacancy : null,
-    );
+  if (vacant) {
+    return knownRow('open_seat', 1, weights.weights.open_seat * 1, input.proofs.vacancy);
+  }
+  // The first holder up next, in L-holders-up-next order, whose fact opens the seat gives the proof.
+  const opener = holders.find((h) => h.termLimited === true || h.notRunning === true);
+  if (opener !== undefined) {
+    const proof =
+      (opener.termLimited === true ? opener.termLimitedProof : null) ??
+      (opener.notRunning === true ? opener.notRunningProof : null) ??
+      null;
+    return knownRow('open_seat', 1, weights.weights.open_seat * 1, proof);
   }
   if (
     holders.length > 0 &&

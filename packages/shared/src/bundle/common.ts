@@ -4,8 +4,10 @@ import { SOURCE_URL_MAX, parseSafeUrl } from '../policy/links.ts'; // L-links
 export const BUNDLE_SCHEMA_VERSION = 1;
 /** Raised for each additive change: a new file or a new field. r0 first, r1 adds results, power_phrases and search_synonyms, r2 adds forms;
  *  r3 filings, r4 field_report_resolutions, r6 the money kind (D-958), r7 term end, retention and holder proof (D-968),
- *  r8 the people's party proof and the parties file (D-944), r9 the nation jurisdiction and the elector_contests file (D-943). */
-export const BUNDLE_SCHEMA_REVISION = 9;
+ *  r8 the people's party proof and the parties file (D-944), r9 the nation jurisdiction and the elector_contests file (D-943),
+ *  r10 the office pay maximum (D-942), r11 the district_registrations file (D-942), r12 the officeholder's person proof (D-968),
+ *  r13 the derived mark and the officeholder's not_running and term_limited proofs (D-942 O-A). */
+export const BUNDLE_SCHEMA_REVISION = 13;
 /** The highest schema_revision the load core in this build accepts; J-bundle.poll writes it to loader.json (D-458). */
 export const LOADER_SCHEMA_REVISION = BUNDLE_SCHEMA_REVISION;
 
@@ -87,7 +89,22 @@ export const FieldConflictSchema = z.strictObject({
   checked_at: IsoInstantSchema,
 });
 
-/** The stored proof of one field value, with the optional keys rule_citation, population_source, population_year, second_source_url and conflict (D-439, D-944). */
+/** The rules a derived value is worked out by (D-942 O-A). */
+export const DERIVED_RULES = [
+  'result_cycle',
+  'result_winner',
+  'no_filing_after_close',
+  'term_count',
+] as const;
+export const DerivedRuleSchema = z.enum(DERIVED_RULES);
+
+/** The mark of a value worked out from sourced rows by a stated rule: the rule and the source keys of its inputs (D-942 O-A). */
+export const DerivedMarkSchema = z.strictObject({
+  rule: DerivedRuleSchema,
+  inputs: z.array(SourceKeySchema).min(1).max(10),
+});
+
+/** The stored proof of one field value, with the optional keys rule_citation, population_source, population_year, second_source_url, conflict and derived (D-439, D-944, D-942 O-A). */
 export const FieldMetaRowSchema = z
   .strictObject({
     source_url: SafeUrlSchema.nullable(),
@@ -99,16 +116,24 @@ export const FieldMetaRowSchema = z
     population_year: z.int().min(2000).max(2100).optional(),
     second_source_url: SafeUrlSchema.optional(), // D-944: the second distinct source that agreed
     conflict: z.array(FieldConflictSchema).max(5).optional(), // D-944: grounded values of other sources that disagree
+    derived: DerivedMarkSchema.optional(), // D-942 O-A: worked out from the named rows
   })
   .refine(
     (m) => m.confidence === 'low' || (m.source_url !== null && m.quote !== null),
     'high and medium need source_url and quote',
+  )
+  .refine(
+    // A derived value is never above low, except a term count (Congress has no limit).
+    (m) => m.derived === undefined || m.confidence === 'low' || m.derived.rule === 'term_count',
+    'a derived value is low unless it is a term count',
   );
 export const FieldMetaMapSchema = z.record(
   z.string().regex(/^[a-z][a-z0-9_]*$/),
   FieldMetaRowSchema,
 );
 
+export type DerivedRule = z.infer<typeof DerivedRuleSchema>;
+export type DerivedMark = z.infer<typeof DerivedMarkSchema>;
 export type FieldConflict = z.infer<typeof FieldConflictSchema>;
 export type FieldMetaRow = z.infer<typeof FieldMetaRowSchema>;
 export type FieldMetaMap = z.infer<typeof FieldMetaMapSchema>;
