@@ -115,7 +115,7 @@ afterAll(async () => {
 /** The court offices of one jurisdiction: title, type, seats, district, placeholder. */
 function courtOffices(key: string) {
   return officesOf(run, key)
-    .filter((o) => (FAMILY_OFFICE_TYPES.courts as readonly string[]).includes(o.office_type_id))
+    .filter((o) => FAMILY_OFFICE_TYPES.courts.includes(o.office_type_id))
     .map((o) => [o.title, o.office_type_id, o.seats, o.district_key, o.placeholder]);
 }
 
