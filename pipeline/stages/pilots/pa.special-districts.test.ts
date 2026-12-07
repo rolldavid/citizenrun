@@ -1,12 +1,16 @@
-// Pennsylvania's special-district fragment checked alone, and its classifier run over every
-// Pennsylvania special district of the 2026 Government Units Listing (saved with its sidecar), before
-// the folder is the state (D-950, D-951). Every expected value below is worked by hand from the
-// fragment and the saved listing rows. The expansion over saved stage 1 units is not here yet.
+// Pennsylvania's special-district fragment checked alone, its classifier run over every
+// Pennsylvania special district of the 2026 Government Units Listing (saved with its sidecar), and
+// the fragment expanded over ten saved stage 1 units (one of each block and one no block
+// classifies), before the folder is the state (D-950, D-951). Every expected value below is worked
+// by hand from the fragment and the saved rows.
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRulesPart } from '@citizenrun/rules';
 import { paSpecialDistrictsPart } from '@citizenrun/rules/states/pa/special-districts';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
@@ -15,6 +19,8 @@ import { matchUnit } from '../expand/match.ts';
 import type { ExpandUnit } from '../expand/units.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
+import type { PilotRun, PilotUnits } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'pa', 'special-districts.yaml');
 const FIXTURE = join(
@@ -70,6 +76,62 @@ async function blockByPid6(): Promise<ReadonlyMap<string, string | null>> {
   const { template } = await fragmentTemplateForTest(FRAGMENT);
   return new Map((await listing()).map((row) => [row.pid6, blockOf(row, template)]));
 }
+
+/** The saved stage 1 units: one of each block, then one no block classifies. */
+const BLOCK_UNITS: readonly (readonly [string, string])[] = [
+  ['census:112322', 'Bonneauville Borough Municipal (sewer and Water) Authority'],
+  ['census:155376', 'Doylestown Hospital Authority'],
+  ['census:183664', 'Allegheny County Airport Authority'],
+  ['census:155206', 'Allegheny County Industrial Development Authority'],
+  ['census:156205', 'Philadelphia Housing Authority'],
+  ['census:133935', 'Pittsburgh Public Parking Authority'],
+  ['census:196319', 'Duquesne City Redevelopment Authority'],
+  ['census:187404', 'Philadelphia Parking Authority'],
+  ['census:156210', 'Southeastern Pennsylvania Transportation Authority'],
+];
+const PORT_AUTHORITY = 'census:155195';
+
+/**
+ * The sections fragmentTemplateForTest takes from the fixture template name ids no part of this
+ * family exports; a test-only part answers them with no contest and no track.
+ */
+const stubSections: StateRulesPart = {
+  family: 'stubbed-sections',
+  schedules: ['pa_state_general', 'pa_state_primary'],
+  trackSets: ['pa_partisan', 'pa_party'],
+  runPlanOfficeTypes: [],
+  contests: () => [],
+  filingTracks: () => [],
+  certificationDate: () => null,
+  runPlan: () => null,
+};
+
+let run: PilotRun;
+let units: PilotUnits;
+let dir: string;
+
+beforeAll(async () => {
+  const fragment = await fragmentTemplateForTest(FRAGMENT);
+  dir = await mkdtemp(join(tmpdir(), 'pa-special-districts-'));
+  const templatePath = join(dir, 'pa.yaml');
+  await writeFile(templatePath, fragment.text);
+  const rules = composeStateRules({
+    state: 'PA',
+    holidays: (year) => ({ state: 'PA', year, holidays: federalHolidays(year) }),
+    parts: [paSpecialDistrictsPart, stubSections],
+  });
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: (units = await loadPilotUnits(join(FIXTURE, 'units'))),
+    today: '2026-12-07',
+    now: new Date('2026-12-07T12:00:00.000Z'),
+  });
+}, 120_000);
+
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
 
 describe('Pennsylvania special districts', () => {
   it('the fragment checks alone', async () => {
@@ -210,5 +272,57 @@ describe('Pennsylvania special districts', () => {
     );
     expect(meta.transformations?.join(' ')).toContain('1697 rows');
     expect(createHash('sha256').update(text).digest('hex')).toBe(meta.sha256);
+  });
+
+  it('each saved unit expands to its offices', () => {
+    // Every block is elected: false (each enabling act has the board appointed), so a unit of a
+    // block gets no office and no placeholder.
+    expect(units.jurisdictions.map((j) => [j.source_key, j.name])).toEqual(
+      [
+        ...BLOCK_UNITS,
+        [PORT_AUTHORITY, 'Allegheny County Port Authority'],
+        ['state:PA', 'Pennsylvania'],
+      ].sort((a, b) => (a[0] < b[0] ? -1 : 1)),
+    );
+    for (const [key, name] of BLOCK_UNITS) {
+      expect(officesOf(run, key), name).toEqual([]);
+    }
+    // The second class county port authority falls in no block: PIPE-expand step 3's
+    // placeholder of the special-district kind, on the unit's county_approx district, with every
+    // act-on field null.
+    expect(
+      officesOf(run, PORT_AUTHORITY).map((o) => [
+        o.title,
+        o.office_type_id,
+        o.seats,
+        o.district_key,
+        o.placeholder,
+        o.term_years,
+        o.seats_up_next,
+      ]),
+    ).toEqual([
+      [
+        'Allegheny County Port Authority',
+        'special-district-other',
+        1,
+        'county_approx:census:155195',
+        true,
+        null,
+        null,
+      ],
+    ]);
+  });
+
+  it('elections follow the schedules', () => {
+    // No block has an office, and the placeholder has no schedule: no election.
+    const [placeholder] = officesOf(run, PORT_AUTHORITY);
+    expect(electionsOf(run, placeholder?.slug ?? '')).toEqual([]);
+    expect(
+      run.expand.elections.filter((e) =>
+        [...BLOCK_UNITS.map(([key]) => key), PORT_AUTHORITY].some((key) =>
+          officesOf(run, key).some((o) => o.slug === e.office_key),
+        ),
+      ),
+    ).toEqual([]);
   });
 });
