@@ -1,0 +1,181 @@
+// PIPE-derived step 2: "not running" from a candidate list read in full after the filing window of
+// the office's next election closed. Absence proves nothing unless every list that covers the
+// office's level ended `full` (PIPE-filings) and the window has closed; a list's incumbency flag
+// (D-325) wins when both speak. Pure.
+import { SafeUrlSchema, nameKey, parseName } from '@citizenrun/shared';
+import type {
+  BElection,
+  BFiling,
+  BFilingTrack,
+  BOffice,
+  BOfficeholder,
+  BPerson,
+  FieldMetaRow,
+} from '@citizenrun/shared';
+import {
+  DERIVE_STAGE,
+  bump,
+  byteOrder,
+  isCurrentHolder,
+  isSingleSeat,
+  proofEvidence,
+} from './output.ts';
+import type { Counts, DerivedFact } from './output.ts';
+
+/** An office's level for list coverage: local takes a list that covers local offices (PIPE-filings). */
+export type CoverageLevel = 'federal' | 'state' | 'local';
+
+/** One registered filings source of the state, with its newest `full` snapshot when it has one. */
+export type FilingSourceView = {
+  readonly id: string;
+  /** The levels the source's list covers. */
+  readonly covers: ReadonlySet<CoverageLevel>;
+  /** The newest attempt ended `full`: a snapshot exists and no failure is newer. */
+  readonly full: boolean;
+  readonly url: string | null;
+  readonly fetchedAt: string | null;
+  readonly rows: readonly BFiling[];
+};
+
+export type NotRunningInput = {
+  readonly today: string;
+  readonly offices: readonly BOffice[];
+  readonly levelOf: (office: BOffice) => CoverageLevel;
+  readonly elections: readonly BElection[];
+  readonly tracks: readonly BFilingTrack[];
+  /** Every holder of the state, sourced and derived. */
+  readonly holders: readonly BOfficeholder[];
+  readonly people: ReadonlyMap<string, BPerson>;
+  readonly sources: readonly FilingSourceView[];
+  /** The keys of the holders stage 8's incumbency rule gave a `not_running` fact. */
+  readonly stage8: ReadonlySet<string>;
+};
+
+const MAX_INPUTS = 10;
+
+function words(key: string | null): string[] {
+  return key === null ? [] : key.split(' ');
+}
+
+/** The folded keys of a filing row's name: from its name parts, and from its whole name. */
+function rowKeys(row: BFiling): { full: Set<string>; words: Set<string> } {
+  const parts = parseName(row.raw.name, 'auto');
+  const keys = [
+    nameKey(row.raw.first_name, row.raw.last_name),
+    nameKey(parts.first, parts.last),
+    nameKey(row.raw.name, null),
+  ];
+  return {
+    full: new Set(keys.slice(0, 2).filter((key): key is string => key !== null)),
+    words: new Set(keys.flatMap(words)),
+  };
+}
+
+function holderKey(person: BPerson | undefined): string | null {
+  if (person === undefined) return null;
+  if (person.first_name !== null || person.last_name !== null) {
+    return nameKey(person.first_name, person.last_name);
+  }
+  const parts = parseName(person.name, 'auto');
+  return nameKey(parts.first, parts.last);
+}
+
+/** The office's elections on its next election day (today or later), by key. */
+function nextElections(elections: readonly BElection[], today: string): BElection[] {
+  const upcoming = elections.filter((election) => election.election_date >= today);
+  const day = upcoming.map((election) => election.election_date).sort()[0];
+  return upcoming
+    .filter((election) => election.election_date === day)
+    .sort((a, b) => byteOrder(a.source_key, b.source_key));
+}
+
+/**
+ * `not_running` facts on the current holders whose seat is up at their office's next election
+ * (PIPE-derived step 2), each with its derived proof.
+ */
+export function notRunning(input: NotRunningInput): { facts: DerivedFact[]; counts: Counts } {
+  const counts: Counts = {};
+  const offices = new Map(input.offices.map((office) => [office.slug, office]));
+  const electionsByOffice = new Map<string, BElection[]>();
+  for (const election of input.elections) {
+    const list = electionsByOffice.get(election.office_key) ?? [];
+    list.push(election);
+    electionsByOffice.set(election.office_key, list);
+  }
+  const tracksByElection = new Map<string, BFilingTrack[]>();
+  for (const track of input.tracks) {
+    const list = tracksByElection.get(track.election_key) ?? [];
+    list.push(track);
+    tracksByElection.set(track.election_key, list);
+  }
+  const sources = [...input.sources].sort((a, b) => byteOrder(a.id, b.id));
+  const facts: DerivedFact[] = [];
+  const holders = [...input.holders]
+    .filter((holder) => isCurrentHolder(holder, input.today))
+    .sort((a, b) => byteOrder(a.source_key, b.source_key));
+
+  for (const holder of holders) {
+    if (input.stage8.has(holder.source_key)) continue;
+    const office = offices.get(holder.office_key);
+    if (office === undefined) continue;
+    if (holder.seat_up_next !== true && !isSingleSeat(office)) continue;
+    const next = nextElections(electionsByOffice.get(office.slug) ?? [], input.today);
+    const first = next[0];
+    if (first === undefined) continue;
+    const day = first.election_date;
+    const tracks = next.flatMap((election) => tracksByElection.get(election.source_key) ?? []);
+    if (
+      tracks.length === 0 ||
+      !tracks.every((track) => track.closes_on !== null && track.closes_on < input.today)
+    ) {
+      continue;
+    }
+    const level = input.levelOf(office);
+    const covering = sources.filter((source) => source.covers.has(level));
+    if (covering.length === 0 || !covering.every((source) => source.full)) continue;
+    const onDay = sources.flatMap((source) =>
+      source.full ? source.rows.filter((row) => row.raw.election_date === day) : [],
+    );
+    const listing = covering.find((source) =>
+      source.rows.some((row) => row.raw.election_date === day && row.office_hint === office.slug),
+    );
+    if (listing === undefined) continue;
+    const key = holderKey(input.people.get(holder.person_key));
+    if (key === null) continue;
+    const officeRows = onDay.filter((row) => row.office_hint === office.slug);
+    let value: boolean | null = null;
+    if (officeRows.some((row) => rowKeys(row).full.has(key))) {
+      value = false;
+    } else {
+      const last = words(key).at(-1);
+      if (last !== undefined && !onDay.some((row) => rowKeys(row).words.has(last))) value = true;
+    }
+    if (value === null) {
+      bump(counts, 'not_running_unknown');
+      continue;
+    }
+    const url =
+      listing.url !== null && SafeUrlSchema.safeParse(listing.url).success ? listing.url : null;
+    const meta: FieldMetaRow = {
+      source_url: url,
+      quote: null,
+      confidence: 'low',
+      checked_at: listing.fetchedAt ?? `${input.today}T00:00:00.000Z`,
+      derived: {
+        rule: 'no_filing_after_close',
+        inputs: next.slice(0, MAX_INPUTS).map((election) => election.source_key),
+      },
+    };
+    facts.push({
+      table: 'officeholders',
+      key: holder.source_key,
+      field: 'not_running',
+      value,
+      evidence: proofEvidence(value, meta),
+      origin: DERIVE_STAGE,
+      meta,
+    });
+    bump(counts, value ? 'not_running_true' : 'not_running_false');
+  }
+  return { facts, counts };
+}

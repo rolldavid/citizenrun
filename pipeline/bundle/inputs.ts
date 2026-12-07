@@ -66,6 +66,8 @@ import { LISTING_DATASET, PARSED_LISTING_FILE, readParsedListing } from '../sour
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import { loadStageRows, newestFailure } from '../stages/shared/stage-io.ts';
+import { DerivedFactSchema, S10_DERIVE_FILES } from '../stages/derive/output.ts';
+import type { DerivedFact } from '../stages/derive/output.ts';
 import { QuoteRowSchema, S03_FILES, readTemplateOutput } from '../templates/output.ts';
 import type { QuoteRow, TemplateOutput } from '../templates/output.ts';
 import type { StateFilings } from './filings-inputs.ts';
@@ -178,6 +180,14 @@ export type StateInputs = {
     readonly officeholders: readonly BOfficeholder[];
     readonly facts: readonly Fact[];
     readonly assets: readonly AssetRow[];
+  };
+  /** PIPE-derived's derived holders, their people and its facts; absent or empty without an output. */
+  readonly derive?: {
+    readonly meta: StageMeta | null;
+    readonly people: readonly BPerson[];
+    readonly person_aliases: readonly BPersonAlias[];
+    readonly officeholders: readonly BOfficeholder[];
+    readonly facts: readonly DerivedFact[];
   };
   /** Hosts marked `blocked_from_ci` whose queue names the state, and challenged quote hosts. */
   readonly blockedHosts: readonly string[];
@@ -350,6 +360,7 @@ async function readState(
   const deadlines = await stageReader(ctx, 's05-deadlines', state);
   const people = await stageReader(ctx, 's09-people', state);
   const local = await stageReader(ctx, 's09-local', state);
+  const derive = await stageReader(ctx, 's10-derive', state);
   const extract = await stageReader(ctx, 's06-extract', state);
   const results = await stageReader(ctx, 's07-results', state);
   const money = await stageReader(ctx, 's07-money', state);
@@ -440,6 +451,13 @@ async function readState(
       officeholders: await local.rows('officeholders', BOfficeholderSchema),
       facts: await local.rows('facts', FactSchema),
       assets: await local.rows('assets', AssetRowSchema),
+    },
+    derive: {
+      meta: derive.meta,
+      people: await derive.rows(S10_DERIVE_FILES.people, BPersonSchema),
+      person_aliases: await derive.rows(S10_DERIVE_FILES.personAliases, BPersonAliasSchema),
+      officeholders: await derive.rows(S10_DERIVE_FILES.officeholders, BOfficeholderSchema),
+      facts: await derive.rows(S10_DERIVE_FILES.facts, DerivedFactSchema),
     },
     blockedHosts: [...hosts].sort(byteOrder),
     extractFacts: await extract.rows(S06_EXTRACT_FILES.facts, FactSchema),

@@ -878,3 +878,128 @@ describe('district registrations', () => {
     expect(out.states[0]?.rows.district_registrations).toEqual([]);
   });
 });
+
+describe('derived facts', () => {
+  it('derived holders and facts are assembled with origin s10-derive', () => {
+    const open = 'zz-fixture-open-seat';
+    const held = 'zz-fixture-held-seat';
+    const finished = '2027-03-19T06:00:00.000Z';
+    const derivedKey = `result:${open}:pat rivera`;
+    const winner = person(derivedKey, {
+      name: 'Pat Rivera',
+      origin: { created_by: 'bundle', key: derivedKey, datasets: ['zz-results'] },
+    });
+    const sourced = holder(held, 'legistar:fixtureville:7', { since: '2025-01-01' });
+    const listed = holder(held, 'legistar:fixtureville:8');
+    const derivedProof = {
+      source_url: 'https://example.test/zz/candidates',
+      quote: null,
+      confidence: 'low' as const,
+      checked_at: finished,
+      derived: { rule: 'no_filing_after_close' as const, inputs: [`${held}|2027-11-02|general|`] },
+    };
+    const holderFact = (key: string, field: string, value: boolean) => ({
+      table: 'officeholders' as const,
+      key,
+      field,
+      value,
+      evidence: {
+        kind: 'dataset' as const,
+        value,
+        source_url: derivedProof.source_url,
+        quote: null,
+        rule_citation: null,
+        checked_at: finished,
+      },
+      origin: 's10-derive' as const,
+    });
+    const vacancy = {
+      table: 'offices' as const,
+      key: open,
+      field: 'vacant_seats_up_next',
+      value: 1,
+      evidence: {
+        kind: 'dataset' as const,
+        value: 1,
+        source_url: 'https://webapi.legistar.com/v1/fixtureville/Bodies/7/OfficeRecords',
+        quote: 'Vacant, Council Member, 2027-02-01 to ',
+        rule_citation: null,
+        checked_at: finished,
+      },
+      origin: 's10-derive' as const,
+    };
+    const input: StateInputs = {
+      ...stateInputs({
+        expand: { meta: stageMeta('s04-expand'), offices: [office(open), office(held)] },
+      }),
+      local: {
+        meta: stageMeta('s09-local'),
+        people: [person('legistar:fixtureville:7'), person('legistar:fixtureville:8')],
+        person_aliases: [],
+        officeholders: [sourced, listed],
+        facts: [],
+        assets: [],
+      },
+      derive: {
+        meta: stageMeta('s10-derive', 'ZZ', { finished_at: finished }),
+        people: [winner, person(`result:${held}:dana fox`)],
+        person_aliases: [
+          { source_key: `${derivedKey}|Pat Rivera`, person_key: derivedKey, alias: 'Pat Rivera' },
+        ],
+        officeholders: [
+          holder(open, derivedKey),
+          // A sourced holder of the office keeps a derived one out.
+          holder(held, `result:${held}:dana fox`),
+        ],
+        facts: [
+          { ...holderFact(sourced.source_key, 'not_running', true), meta: derivedProof },
+          { ...holderFact(sourced.source_key, 'term_limited', false), meta: derivedProof },
+          // Stage 8's incumbency fact on this holder wins over the derived one.
+          { ...holderFact(listed.source_key, 'not_running', true), meta: derivedProof },
+          {
+            ...holderFact('zz-gone|legistar:fixtureville:9|', 'not_running', true),
+            meta: derivedProof,
+          },
+          { ...vacancy, meta: { ...proof(), checked_at: finished } },
+        ],
+      },
+      filings: {
+        sources: [],
+        failures: [],
+        facts: [{ ...holderFact(listed.source_key, 'not_running', false), origin: 's08-filings' }],
+      },
+    };
+    const state = assemble(inputs(input)).states[0];
+    expect(state?.rows.officeholders.map((row) => row.source_key)).toEqual([
+      sourced.source_key,
+      listed.source_key,
+      `${open}|${derivedKey}|`,
+    ]);
+    expect(state?.rows.people.map((row) => row.source_key)).toContain(derivedKey);
+    expect(state?.rows.people.map((row) => row.source_key)).not.toContain(
+      `result:${held}:dana fox`,
+    );
+    expect(state?.rows.person_aliases.map((row) => row.alias)).toEqual(['Pat Rivera']);
+    expect(state?.origins.get(`officeholders|${open}|${derivedKey}|`)).toEqual({
+      origin: 's10-derive',
+      finishedAt: finished,
+    });
+    expect(state?.origins.get(`people|${derivedKey}`)?.origin).toBe('s10-derive');
+    expect(state?.counts['derived_holder_superseded']).toBe(1);
+    // A holder's not_running and term_limited are set with their derived proof.
+    const withFacts = state?.rows.officeholders.find(
+      (row) => row.source_key === sourced.source_key,
+    );
+    expect(withFacts).toMatchObject({
+      not_running: true,
+      term_limited: false,
+      field_meta: { not_running: derivedProof, term_limited: derivedProof },
+    });
+    const untouched = state?.rows.officeholders.find((row) => row.source_key === listed.source_key);
+    expect(untouched).toMatchObject({ not_running: null, field_meta: {} });
+    // The office fact reaches the merge as an ordinary fact, with no stored proof of its own,
+    // after stage 8's.
+    expect(state?.facts).toEqual([...(input.filings?.facts ?? []), vacancy]);
+    expect(state?.counts['fact_row_missing']).toBe(1);
+  });
+});
