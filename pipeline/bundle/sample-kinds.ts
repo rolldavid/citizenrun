@@ -40,7 +40,7 @@ import type { GateContext } from '../money/gates.ts';
 import type { BMoneyComparison } from '../money/types.ts';
 import { encodeFile, sha256Hex } from './files.ts';
 
-export const SAMPLE_KINDS = ['money'] as const; // 'records' joins in milestone 15 (PIPE-sample-money-records)
+export const SAMPLE_KINDS = ['money'] as const; // 'records' joins with the records bundle (PIPE-sample-money-records)
 export type SampleKind = (typeof SAMPLE_KINDS)[number];
 
 /** `--kinds`: a comma-separated list, each value once. */
