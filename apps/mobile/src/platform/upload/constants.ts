@@ -9,3 +9,15 @@ export const PHOTO_JPEG_QUALITY = 0.85;
 
 /** The JPEG quality of the one second encode, when the first is over `PHOTO_MAX_BYTES`. */
 export const PHOTO_JPEG_QUALITY_RETRY = 0.7;
+
+/** The phone compressor's settings (D-176): maxSize is the longer side, so 720p is 1280; preserveMetadata false drops location. */
+export const VIDEO_COMPRESS_OPTIONS = {
+  compressionMethod: 'manual',
+  maxSize: 1280,
+  bitrate: 2_500_000,
+  preserveMetadata: false,
+} as const;
+/** How long the web waits for a video's metadata (PM-upload-post-media). */
+export const VIDEO_METADATA_TIMEOUT_MS = 5000;
+/** Video types the web sends as they are (PM-upload-post-media). */
+export const WEB_VIDEO_TYPES = ['video/mp4', 'video/quicktime', 'video/webm'] as const;

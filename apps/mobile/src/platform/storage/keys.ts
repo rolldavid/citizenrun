@@ -1,4 +1,6 @@
-import type { StorageKey, ThemeChoice } from './types';
+import { LIMITS } from '@citizenrun/shared';
+
+import type { DraftText, StorageKey, ThemeChoice } from './types';
 
 export type StorageScope = 'persistent' | 'visit';
 
@@ -10,6 +12,8 @@ export type StorageKeyRule = Readonly<{
   isValid: (value: unknown) => boolean;
   /** True when a valid stored value has expired at `now`. */
   isExpired: (value: unknown, now: Date) => boolean;
+  /** The value as it is written: set() applies it before storing. */
+  normalize: (value: unknown) => unknown;
 }>;
 
 const THEME_CHOICES: readonly unknown[] = ['system', 'light', 'dark'] satisfies ThemeChoice[];
@@ -26,20 +30,83 @@ function neverExpires(): boolean {
   return false;
 }
 
+function asIs(value: unknown): unknown {
+  return value;
+}
+
+/** An ISO 8601 UTC instant as the app writes it. */
+const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/;
+
+/** A draft is dropped this long after it was saved. */
+export const DRAFT_MAX_AGE_MS = 30 * 86_400_000; // PM-storage
+
+function isDraftText(value: unknown): value is DraftText {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  if (!('text' in value) || !('savedAt' in value)) {
+    return false;
+  }
+  const { text, savedAt } = value;
+  return (
+    typeof text === 'string' &&
+    typeof savedAt === 'string' &&
+    ISO_INSTANT.test(savedAt) &&
+    Number.isFinite(Date.parse(savedAt))
+  );
+}
+
+function draftExpired(value: unknown, now: Date): boolean {
+  return isDraftText(value) && now.getTime() - Date.parse(value.savedAt) > DRAFT_MAX_AGE_MS;
+}
+
+/** The first `max` UTF-16 units of a text, never ending on the first half of a pair. */
+function cutText(text: string, max: number): string {
+  if (text.length <= max) {
+    return text;
+  }
+  const cut = text.slice(0, max);
+  const last = cut.charCodeAt(cut.length - 1);
+  // a lone high surrogate: the second half of its character was cut away
+  return last >= 0xd800 && last <= 0xdbff ? cut.slice(0, -1) : cut;
+}
+
+function cutCaption(value: unknown): unknown {
+  if (!isDraftText(value)) {
+    return value;
+  }
+  return { text: cutText(value.text, LIMITS.captionChars), savedAt: value.savedAt };
+}
+
 /** PM-storage's key table. */
 export const STORAGE_KEY_RULES = {
-  theme: { scope: 'persistent', userData: false, isValid: isThemeChoice, isExpired: neverExpires },
+  theme: {
+    scope: 'persistent',
+    userData: false,
+    isValid: isThemeChoice,
+    isExpired: neverExpires,
+    normalize: asIs,
+  },
   'reload.chunkReloaded': {
     scope: 'visit',
     userData: false,
     isValid: isTrue,
     isExpired: neverExpires,
+    normalize: asIs,
   },
   'reload.upgradeReloaded': {
     scope: 'visit',
     userData: false,
     isValid: isTrue,
     isExpired: neverExpires,
+    normalize: asIs,
+  },
+  'draft:post': {
+    scope: 'persistent',
+    userData: true,
+    isValid: isDraftText,
+    isExpired: draftExpired,
+    normalize: cutCaption,
   },
 } as const satisfies Record<StorageKey, StorageKeyRule>;
 

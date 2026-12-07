@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type * as StorageFakeModule from '@/test/platform/storage';
+
 import type * as NativeIndex from './index.native';
 import type * as WebIndex from './index.web';
 import type { AppStorage } from './types';
@@ -443,5 +445,110 @@ describe('storage', () => {
     web.remove('reload.chunkReloaded');
     expect(session.getItem('s1:reload.chunkReloaded')).toBeNull();
     expect(web.get('reload.chunkReloaded')).toBeNull();
+  });
+});
+
+describe('draft:post', () => {
+  const CAPTION_MAX = 2_200;
+
+  function draftAt(daysAgo: number, text = 'fixture caption'): { text: string; savedAt: string } {
+    return { text, savedAt: new Date(NOW.getTime() - daysAgo * DAY_MS).toISOString() };
+  }
+
+  it('expiry rules', async () => {
+    vi.setSystemTime(NOW);
+    fs.files.set(FILE_NAME, JSON.stringify({ 'draft:post': draftAt(31) }));
+    local.setItem('s1:draft:post', JSON.stringify(draftAt(31)));
+    const native = await freshNative();
+    await native.hydrate();
+    expect(native.get('draft:post')).toBeNull();
+    await native.flush();
+    expect(storedFile()).toEqual({});
+    const web = await freshWeb();
+    await web.hydrate();
+    expect(web.get('draft:post')).toBeNull();
+    expect(local.getItem('s1:draft:post')).toBeNull();
+
+    fs.files.set(FILE_NAME, JSON.stringify({ 'draft:post': draftAt(30) }));
+    local.setItem('s1:draft:post', JSON.stringify(draftAt(30)));
+    const nativeAgain = await freshNative();
+    await nativeAgain.hydrate();
+    expect(nativeAgain.get('draft:post')).toEqual(draftAt(30));
+    const webAgain = await freshWeb();
+    await webAgain.hydrate();
+    expect(webAgain.get('draft:post')).toEqual(draftAt(30));
+
+    // A draft kept at start reads as absent once it passes its age.
+    vi.setSystemTime(new Date(NOW.getTime() + 2 * DAY_MS));
+    expect(nativeAgain.get('draft:post')).toBeNull();
+    expect(webAgain.get('draft:post')).toBeNull();
+  });
+
+  it('invalid values are dropped', async () => {
+    vi.setSystemTime(NOW);
+    const noInstant = { text: 'fixture caption' };
+    const numberText = { text: 4, savedAt: NOW.toISOString() };
+    for (const stored of [noInstant, numberText]) {
+      fs.files.set(FILE_NAME, JSON.stringify({ 'draft:post': stored }));
+      local.setItem('s1:draft:post', JSON.stringify(stored));
+      const native = await freshNative();
+      await native.hydrate();
+      expect(native.get('draft:post')).toBeNull();
+      const web = await freshWeb();
+      await web.hydrate();
+      expect(web.get('draft:post')).toBeNull();
+      expect(local.getItem('s1:draft:post')).toBeNull();
+    }
+  });
+
+  it('clearUserData removes drafts only', async () => {
+    vi.setSystemTime(NOW);
+    for (const storage of [await freshNative(), await freshWeb()]) {
+      await storage.hydrate();
+      storage.set('theme', 'dark');
+      storage.set('draft:post', draftAt(0));
+      storage.clearUserData();
+      expect(storage.get('draft:post')).toBeNull();
+      expect(storage.get('theme')).toBe('dark');
+    }
+    expect(local.getItem('s1:draft:post')).toBeNull();
+    expect(local.getItem('s1:theme')).toBe('"dark"');
+  });
+
+  it('drafts are cut to their maximum', async () => {
+    vi.setSystemTime(NOW);
+    const long = 'a'.repeat(3_000);
+    // The 2,200th unit is the first half of an emoji: the whole emoji goes.
+    const split = `${'b'.repeat(CAPTION_MAX - 1)}\u{1F5F3}tail`;
+    for (const storage of [await freshNative(), await freshWeb()]) {
+      await storage.hydrate();
+      storage.set('draft:post', { text: long, savedAt: NOW.toISOString() });
+      expect(storage.get('draft:post')?.text).toBe('a'.repeat(CAPTION_MAX));
+      storage.set('draft:post', { text: split, savedAt: NOW.toISOString() });
+      const kept = storage.get('draft:post')?.text;
+      expect(kept).toHaveLength(CAPTION_MAX - 1);
+      expect(kept).toBe('b'.repeat(CAPTION_MAX - 1));
+      // A short text is kept whole.
+      storage.set('draft:post', { text: 'short \u{1F5F3}', savedAt: NOW.toISOString() });
+      expect(storage.get('draft:post')?.text).toBe('short \u{1F5F3}');
+    }
+    const onWeb: unknown = JSON.parse(local.getItem('s1:draft:post') ?? 'null');
+    expect(onWeb).toEqual({ text: 'short \u{1F5F3}', savedAt: NOW.toISOString() });
+  });
+
+  it('the fake keeps no draft text', async () => {
+    const { storage: fake, storageFake } =
+      await vi.importActual<typeof StorageFakeModule>('@/test/platform/storage');
+    storageFake.reset();
+    const text = 'fixture private caption words';
+    fake.set('draft:post', { text, savedAt: NOW.toISOString() });
+    expect(storageFake.calls).toEqual([{ op: 'set', key: 'draft:post' }]);
+    expect(JSON.stringify(storageFake.calls)).not.toContain(text);
+    // The fake applies the key's rules too.
+    fake.set('draft:post', { text: 'c'.repeat(3_000), savedAt: NOW.toISOString() });
+    expect(fake.get('draft:post')?.text).toHaveLength(CAPTION_MAX);
+    fake.clearUserData();
+    expect(fake.get('draft:post')).toBeNull();
+    storageFake.reset();
   });
 });
