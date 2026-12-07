@@ -354,6 +354,7 @@ describe('California courts fragment', () => {
       termYears: entry.term_years?.value ?? null,
       payAnnualCents: null,
       population: null,
+      derivedCycle: null,
     });
     // Cal. Const. art. VI, § 16(d)(1): the declaration closes on 15 August before the general.
     const retention = caRules.filingTracks({

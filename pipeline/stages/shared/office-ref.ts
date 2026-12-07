@@ -90,5 +90,6 @@ export function toRulesOfficeRef(row: OfficeRefRow, state: string): OfficeRef {
     termYears: row.term_years,
     payAnnualCents: row.pay_annual_cents,
     population: row.population,
+    derivedCycle: null,
   };
 }
