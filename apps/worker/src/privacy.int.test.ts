@@ -2,7 +2,10 @@ import { generateKeyPairSync } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import {
   dataExports,
+  dataOwnerUploads,
   deadlineChangedRow,
+  ingestSnapshot,
+  insertRunRecords,
   fieldReports,
   markAccountDeleting,
   notifications,
@@ -33,6 +36,7 @@ import {
   insertUpload,
   insertUser,
   listTestKeys,
+  putTestObject,
   writeFixtureBundle,
   zzBundle,
   zzGeometry,
@@ -52,6 +56,16 @@ import { bundlePoll } from './jobs/bundle/poll.ts';
 import { bundleRevert } from './jobs/bundle/revert.ts';
 import { cleanupRetention } from './jobs/cleanup/retention.ts';
 import { uploadsCleanup } from './jobs/cleanup/uploads-cleanup.ts';
+import {
+  fixtureBlocker,
+  fixtureRunRecord,
+  fixtureSchedule,
+  fixtureSnapshot,
+  jsonBytes,
+} from './jobs/data-ops/data-ops.fixtures.ts';
+import { dataOpsDigest } from './jobs/data-ops/digest.ts';
+import { OPS_LATEST_KEY, dataOpsIngest } from './jobs/data-ops/ingest.ts';
+import { dataOpsSaveCopy } from './jobs/data-ops/save-copy.ts';
 import { createDbSizeCheckJob } from './jobs/db/size-check.ts';
 import { avatarUpload, setAvatarColumns } from './lib/media/testing/avatar-upload.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
@@ -855,6 +869,161 @@ async function dbSizeCheckPaths(): Promise<void> {
   expect(await alertJobData()).not.toContain(marker());
 }
 
+// The data operations jobs: no log line holds a saved file's name, a key's name part, an email
+// address or a URL; their values are ids, counts, keys of invalid pipeline files and dates.
+function expectNoFileDetailLogged(names: readonly string[]): void {
+  expect(captureLogs().lines.length).toBeGreaterThan(0);
+  for (const name of [marker(), ...names]) {
+    expect(anyLineHolds(name), name).toBe(false);
+  }
+  expect(anyLineHolds('owner-saves/')).toBe(false);
+  expect(anyLineHolds('@')).toBe(false);
+  expect(anyLineHolds('http')).toBe(false);
+}
+
+// A run record whose free fields carry the marker, under the day of BUNDLE_NOW.
+async function putMarkedRunRecord(): Promise<void> {
+  const record = fixtureRunRecord(BUNDLE_NOW, {
+    scope: `fixture ${marker()}`,
+    error_class: `Fixture${marker()}`,
+  });
+  await putTestObject(
+    'data',
+    `reports/runs/${BUNDLE_TODAY}/${record.record_id}.json`,
+    jsonBytes(record),
+    'application/json',
+  );
+}
+
+async function dataOpsIngestPaths(): Promise<void> {
+  const clock = new FakeClock(BUNDLE_NOW);
+  await putTestObject(
+    'data',
+    OPS_LATEST_KEY,
+    jsonBytes(
+      fixtureSnapshot(BUNDLE_NOW, {
+        blockers: [
+          fixtureBlocker('owner_file:zz-roster', {
+            title: `Fixture ${marker()}`,
+            reason: `fixture ${marker()}`,
+          }),
+        ],
+      }),
+    ),
+    'application/json',
+  );
+  await putMarkedRunRecord();
+  // An invalid record whose bytes carry the marker is logged by its key only.
+  await putTestObject(
+    'data',
+    `reports/runs/${BUNDLE_TODAY}/${newId()}.json`,
+    new TextEncoder().encode(`{"scope":"${marker()}"`),
+    'application/json',
+  );
+  // Retry: the data bucket does not exist, so the snapshot read throws.
+  const retried = await runJob(
+    dataOpsIngest,
+    {},
+    { clock, storage: { data: await missingDataBucket() } },
+  );
+  expect(retried.outcome).toBe('failed');
+  // Success: the snapshot and the record are stored; nothing of them is logged.
+  expect((await runJob(dataOpsIngest, {}, { clock })).outcome).toBe('completed');
+  await expectNoMarkerOutsideRows();
+  expectNoFileDetailLogged([]);
+}
+
+async function insertMarkedUpload(): Promise<{ id: string; mediaKey: string; fileName: string }> {
+  const id = newId();
+  const mediaKey = `owner-saves/u-${id}.pdf`;
+  const fileName = `Fixture ${marker()} roster.pdf`;
+  await getTestDb().insert(dataOwnerUploads).values({
+    id,
+    folder: 'zz',
+    fileName,
+    contentType: 'application/pdf',
+    declaredBytes: 14,
+    mediaKey,
+    createdAt: BUNDLE_NOW,
+    completedAt: BUNDLE_NOW,
+  });
+  await putTestObject(
+    'media',
+    mediaKey,
+    new TextEncoder().encode('fixture object'),
+    'application/pdf',
+  );
+  return { id, mediaKey, fileName };
+}
+
+async function dataOpsSaveCopyPaths(): Promise<void> {
+  const clock = new FakeClock(BUNDLE_NOW);
+  const upload = await insertMarkedUpload();
+  // Retry: the data bucket does not exist, so the copy throws.
+  const retried = await runJob(
+    dataOpsSaveCopy,
+    { uploadId: upload.id },
+    { clock, storage: { data: await missingDataBucket() } },
+  );
+  expect(retried.outcome).toBe('failed');
+  // Success: copied beside its sidecar, which holds the name; no log line does.
+  expect((await runJob(dataOpsSaveCopy, { uploadId: upload.id }, { clock })).outcome).toBe(
+    'completed',
+  );
+  expect(await listTestKeys('data', 'owner-saves/zz/')).toHaveLength(2);
+  // A missing object completes with its reason.
+  const gone = await insertMarkedUpload();
+  await getTestDb().delete(dataOwnerUploads).where(eq(dataOwnerUploads.id, gone.id));
+  const unknown = await runJob(dataOpsSaveCopy, { uploadId: gone.id }, { clock });
+  expect(unknown.outcome).toBe('completed');
+  await expectNoMarkerOutsideRows();
+  expectNoFileDetailLogged([upload.fileName, `u-${upload.id}.pdf`, `u-${gone.id}.pdf`]);
+}
+
+async function dataOpsDigestPaths(): Promise<void> {
+  const clock = new FakeClock(BUNDLE_NOW);
+  // Free text sits where the digest never reads: a blocker's reason and host, a record's scope
+  // and error class, an upload's file name. Titles and states are the digest's own lines.
+  await getTestDb().transaction((tx) =>
+    ingestSnapshot(
+      tx,
+      fixtureSnapshot(BUNDLE_NOW, {
+        blockers: [
+          fixtureBlocker('owner_file:zz-roster', {
+            reason: `fixture ${marker()}`,
+            host: `${marker().toLowerCase()}.example.test`,
+          }),
+        ],
+        schedules: [fixtureSchedule()],
+      }),
+      BUNDLE_NOW,
+    ),
+  );
+  await insertRunRecords(getTestDb(), [
+    fixtureRunRecord(new Date(BUNDLE_NOW.getTime() - 3_600_000), {
+      outcome: 'failure',
+      exit_code: 1,
+      scope: `fixture ${marker()}`,
+      error_class: `Fixture${marker()}`,
+    }),
+  ]);
+  const upload = await insertMarkedUpload();
+  // Retry: the alert cannot be sent.
+  const retried = await runJob(dataOpsDigest, {}, { clock, enqueue: failingEnqueue });
+  expect(retried.outcome).toBe('failed');
+  // Success: one alert whose strings are lines, a date and the link only.
+  expect((await runJob(dataOpsDigest, {}, { clock })).outcome).toBe('completed');
+  const alerts = await peekQueue('ops.alert');
+  expect(alerts).toHaveLength(1);
+  const data = JSON.stringify(alerts[0]?.data);
+  expect(data).not.toContain(marker());
+  expect(data).not.toContain(marker().toLowerCase());
+  expect(data).not.toContain('@');
+  expect(data.match(/https?:/g)).toHaveLength(1);
+  await expectNoMarkerOutsideRows();
+  expectNoFileDetailLogged([upload.fileName]);
+}
+
 // A 14-day reminder: 2027-04-01 is 14 days after 2027-03-18 in New York.
 const DEADLINE_RUN_AT = '2027-03-18T16:05:00.000Z';
 const DEADLINE_CLOSES_ON = '2027-04-01';
@@ -1209,6 +1378,22 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     run: recordReportsSlaPaths,
     noPermanentPath: 'a scheduled scan has no subject that can vanish; a failed send is retried',
   },
+  'data-ops.ingest': {
+    covered: true,
+    run: dataOpsIngestPaths,
+    noPermanentPath: 'an invalid file is skipped and logged by its key; a store error is retried',
+  },
+  'data-ops.save-copy': {
+    covered: true,
+    run: dataOpsSaveCopyPaths,
+    noPermanentPath:
+      'an upload that cannot be copied is marked failed and the job completes; a store error is retried',
+  },
+  'data-ops.digest': {
+    covered: true,
+    run: dataOpsDigestPaths,
+    noPermanentPath: 'a scheduled scan has no subject that can vanish; a failed send is retried',
+  },
 };
 
 async function runCovered(name: JobName): Promise<void> {
@@ -1292,6 +1477,18 @@ describe('worker privacy', () => {
 
   it('record override exports carry no admin and no note', async () => {
     await runCovered('record-overrides.export');
+  });
+
+  it('no file names in logs: the data ingest', async () => {
+    await runCovered('data-ops.ingest');
+  });
+
+  it('no file names in logs: the copy of an owner upload', async () => {
+    await runCovered('data-ops.save-copy');
+  });
+
+  it('no file names in logs: the data digest', async () => {
+    await runCovered('data-ops.digest');
   });
 
   it('the moderation clock names requests by id and sends counts only', async () => {

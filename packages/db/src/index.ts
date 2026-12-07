@@ -21,6 +21,36 @@ export {
   type AdminActionTarget,
 } from './admin-actions.ts';
 export { markAccountDeleting } from './accounts/index.ts';
+export {
+  BLOCKERS_CLEARED_RECENT_DAYS,
+  BLOCKERS_PAGE_MAX,
+  completeOwnerUpload,
+  dataDigestFacts,
+  getBlocker,
+  getOwnerUpload,
+  ingestSnapshot,
+  insertOwnerUpload,
+  insertRunRecords,
+  knownRunRecordIds,
+  listBlockers,
+  listScheduleRuns,
+  listUploadsFor,
+  markUploadCopied,
+  markUploadFailed,
+  newestSnapshot,
+  newestSnapshotAt,
+  setBlockerStatus,
+} from './data-ops.ts';
+export type {
+  BlockerCursor,
+  BlockerListFilter,
+  BlockerListRow,
+  BlockerStatusValues,
+  DataDigestFacts,
+  DigestBlocker,
+  DigestSection,
+  IngestSnapshotResult,
+} from './data-ops.ts';
 export type { MarkDeletingResult } from './accounts/index.ts';
 export * from './notifications/index.ts';
 export * from './schema/index.ts';

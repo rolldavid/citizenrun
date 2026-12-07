@@ -520,4 +520,55 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 10, // J-record-reports.sla
     },
   },
+  'data-ops.ingest': {
+    queue: {
+      policy: JOB_POLICIES['data-ops.ingest'], // J-data-ops.ingest
+      retryLimit: 2, // D-238
+      retryDelay: 60, // J-data-ops.ingest
+      retryBackoff: true, // D-238
+      retryDelayMax: 900, // J-data-ops.ingest
+      expireInSeconds: 900, // J-data-ops.ingest
+      heartbeatSeconds: 60, // J-data-ops.ingest
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-data-ops.ingest
+      pollingIntervalSeconds: 10, // J-data-ops.ingest
+    },
+  },
+  'data-ops.save-copy': {
+    queue: {
+      policy: JOB_POLICIES['data-ops.save-copy'], // J-data-ops.save-copy
+      retryLimit: 2, // D-238
+      retryDelay: 60, // J-data-ops.save-copy
+      retryBackoff: true, // D-238
+      retryDelayMax: 900, // J-data-ops.save-copy
+      expireInSeconds: 3600, // J-data-ops.save-copy
+      heartbeatSeconds: 60, // J-data-ops.save-copy
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-data-ops.save-copy
+      pollingIntervalSeconds: 5, // J-data-ops.save-copy
+    },
+  },
+  'data-ops.digest': {
+    queue: {
+      policy: JOB_POLICIES['data-ops.digest'], // J-data-ops.digest
+      retryLimit: 2, // D-238
+      retryDelay: 300, // J-data-ops.digest
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600, // J-data-ops.digest
+      expireInSeconds: 300, // J-data-ops.digest
+      heartbeatSeconds: null, // J-data-ops.digest
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-data-ops.digest
+      pollingIntervalSeconds: 10, // J-data-ops.digest
+    },
+  },
 };

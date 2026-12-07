@@ -74,6 +74,12 @@ export const RECORD_HOLD_KEEP_YEARS = 1; // J-cleanup.retention N32
 export const RECORD_OVERRIDE_KEEP_YEARS = 1; // J-cleanup.retention N33
 /** Record-report export folders are kept ninety days after their date. */
 export const RECORD_REPORT_EXPORTS_KEEP_DAYS = 90; // J-cleanup.retention N34
+/** An owner upload never completed loses its media object and is marked abandoned after a day. */
+export const OWNER_UPLOAD_ABANDON_MS = 24 * HOUR_MS; // T-data_owner_uploads
+/** A pipeline run record is kept 400 days after it started. */
+export const DATA_OPS_RUN_KEEP_DAYS = 400; // T-data_ops_runs
+/** An ops snapshot is kept thirty days after it was generated. */
+export const DATA_OPS_SNAPSHOT_KEEP_DAYS = 30; // T-data_ops_snapshots
 
 // The largest manifest N9 reads.
 const MANIFEST_MAX_BYTES = 10_000_000; // J-cleanup.retention N9
@@ -101,6 +107,7 @@ export type RetentionRuleId =
   | 'H5'
   | 'H6'
   | 'H9'
+  | 'H10'
   | 'N1'
   | 'N2'
   | 'N3'
@@ -120,7 +127,9 @@ export type RetentionRuleId =
   | 'N31'
   | 'N32'
   | 'N33'
-  | 'N34';
+  | 'N34'
+  | 'N36'
+  | 'N37';
 
 /** One retention rule: the tables whose rows it ages, and its run, which returns the rows it changed. */
 export type RetentionRule = {
@@ -957,6 +966,84 @@ const N34: RetentionRule = {
     deleteOldExportFolders(ctx, now, RECORD_REPORTS_PREFIX, RECORD_REPORT_EXPORTS_KEEP_DAYS),
 };
 
+// T-data_owner_uploads: an upload never completed within a day is abandoned; its media object is
+// deleted first, then the row is marked, re-checked so one completed since the select is kept.
+const H10: RetentionRule = {
+  id: 'H10',
+  scope: 'hourly',
+  tables: ['data_owner_uploads'],
+  run: (ctx, now) => {
+    const cutoff = before(now, OWNER_UPLOAD_ABANDON_MS);
+    // A batch is the most keys one DeleteObjects call takes.
+    return runBatches(async () => {
+      // index: data_owner_uploads_pending
+      const rows = await ctx.db.execute<{ id: string; media_key: string }>(
+        sql`select id::text as id, media_key from data_owner_uploads
+            where copied_at is null and failed_reason is null and completed_at is null
+              and created_at < ${cutoff}
+            order by created_at limit ${DELETE_BATCH_MAX}`,
+        'objects',
+      );
+      if (rows.length === 0) {
+        return 0;
+      }
+      await deleteKeys(
+        ctx.storage.media,
+        rows.map((row) => row.media_key),
+        { signal: ctx.signal, afterBatch: () => ctx.touch() },
+      );
+      return changed(
+        ctx,
+        sql`update data_owner_uploads set failed_reason = 'abandoned'
+            where id in ${rows.map((row) => row.id)}
+              and completed_at is null and copied_at is null and failed_reason is null`,
+      );
+    }, ctx);
+  },
+};
+
+// T-data_ops_runs: run records 400 days after they started.
+const N36: RetentionRule = {
+  id: 'N36',
+  scope: 'nightly',
+  tables: ['data_ops_runs'],
+  run: (ctx, now) => {
+    const cutoff = before(now, DATA_OPS_RUN_KEEP_DAYS * DAY_MS);
+    return runBatches(
+      () =>
+        // index: data_ops_runs_started
+        changed(
+          ctx,
+          sql`delete from data_ops_runs where id in (
+                select id from data_ops_runs where started_at < ${cutoff}
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+  },
+};
+
+// T-data_ops_snapshots: snapshots thirty days after they were generated.
+const N37: RetentionRule = {
+  id: 'N37',
+  scope: 'nightly',
+  tables: ['data_ops_snapshots'],
+  run: (ctx, now) => {
+    const cutoff = before(now, DATA_OPS_SNAPSHOT_KEEP_DAYS * DAY_MS);
+    return runBatches(
+      () =>
+        // index: data_ops_snapshots_generated_key
+        changed(
+          ctx,
+          sql`delete from data_ops_snapshots where id in (
+                select id from data_ops_snapshots where generated_at < ${cutoff}
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+  },
+};
+
 /** Every retention rule, in the order a run applies them. */
 export const RETENTION_RULES: readonly RetentionRule[] = [
   H1,
@@ -966,6 +1053,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   H5,
   H6,
   H9,
+  H10,
   N1,
   N2,
   N3,
@@ -986,6 +1074,8 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   N32,
   N33,
   N34,
+  N36,
+  N37,
 ];
 
 /**

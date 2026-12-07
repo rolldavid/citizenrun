@@ -12,6 +12,9 @@ import { bundleLoad } from './jobs/bundle/load.ts';
 import { bundlePoll } from './jobs/bundle/poll.ts';
 import { bundleRevert } from './jobs/bundle/revert.ts';
 import { cleanupRetention } from './jobs/cleanup/retention.ts';
+import { dataOpsDigest } from './jobs/data-ops/digest.ts';
+import { dataOpsIngest } from './jobs/data-ops/ingest.ts';
+import { dataOpsSaveCopy } from './jobs/data-ops/save-copy.ts';
 import { uploadsCleanup } from './jobs/cleanup/uploads-cleanup.ts';
 import { dbSizeCheck } from './jobs/db/size-check.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
@@ -81,6 +84,9 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   recordReportsExport,
   recordOverridesExport,
   recordReportsSla,
+  dataOpsIngest,
+  dataOpsSaveCopy,
+  dataOpsDigest,
 ];
 
 /** Every schedule, crons in UTC; nothing else calls pg-boss `schedule`. */
@@ -249,6 +255,24 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     data: {},
     key: '',
     missed: 'skip',
+  },
+  // Hourly, after the pipeline's ops job writes its snapshot (D-986); the next tick comes soon.
+  {
+    id: 'S-data-ops.ingest',
+    queue: 'data-ops.ingest',
+    cron: '35 * * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
+  },
+  // The weekly data digest, Monday morning Eastern (D-986).
+  {
+    id: 'S-data-ops.digest',
+    queue: 'data-ops.digest',
+    cron: '5 13 * * 1',
+    data: {},
+    key: '',
+    missed: 'once',
   },
 ];
 

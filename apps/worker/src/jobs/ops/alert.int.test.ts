@@ -44,6 +44,19 @@ const SAMPLES = {
     recordReportsOverdue: 1,
     recordHolds: 2,
   },
+  data_digest: {
+    since: '2027-01-04',
+    failures: 1,
+    failure1: 'pipeline-crawl.yml · crawl: failure 2027-01-08',
+    newBlockers: 0,
+    cleared: 0,
+    received: 0,
+    ownerOpen: 1,
+    ownerEmailed: 0,
+    ownerReceived: 0,
+    owner1: 'ZZ · Fixture item',
+    link: 'https://admin.example.test/admin/data',
+  },
 } as const satisfies Record<OpsAlertKind, Readonly<Record<string, string | number | null>>>;
 
 class RejectingMailer extends CaptureMailer {

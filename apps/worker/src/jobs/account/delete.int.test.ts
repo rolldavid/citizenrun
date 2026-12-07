@@ -144,6 +144,11 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
     'requests from the public forms, which hold no user id; the admin column is cleared by its foreign key',
   suppressions:
     'removal records keyed by civic rows; the admin column is cleared by its foreign key',
+  data_ops_runs: 'pipeline run records with no user id',
+  data_ops_snapshots: 'pipeline snapshots with no user id',
+  data_blockers: 'pipeline blockers; the admin column is cleared by its foreign key',
+  data_owner_uploads:
+    'files the operator saved for the pipeline; the admin column is cleared by its foreign key',
 };
 
 function testKeys(): KeyRing {
