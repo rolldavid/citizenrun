@@ -1,0 +1,613 @@
+schema_version: 1
+state: 'WV'
+county_pay: 'mixed'
+calendar_pages:
+  - url: 'https://www.monongaliacountyclerk.com/index.php/elections'
+    scope: 'county'
+    notes: 'Monongalia County Clerk: the current election, its dates and the offices on the ballot'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+      quote: 'The voters of each county shall elect a surveyor of lands, a prosecuting attorney, a sheriff, and one and not more than two assessors, who shall hold their respective offices for the term of four years.'
+      citation: 'W. Va. Const. art. IX, § 1'
+    offices:
+      - key: 'county-commission'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?!(Berkeley County|Jefferson County)$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commission'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+            quote: 'Except as otherwise provided in section eleven or thirteen of this article, there shall be in each county of the state a county commission, composed of three commissioners, and two of said commissioners shall be a quorum for the transaction of business.'
+            citation: 'W. Va. Const. art. IX, § 9'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+          quote: 'Except as otherwise provided in section eleven or thirteen of this article, there shall be in each county of the state a county commission, composed of three commissioners, and two of said commissioners shall be a quorum for the transaction of business.'
+          citation: 'W. Va. Const. art. IX, § 9'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 1990
+          - group: 'B'
+            seats: 1
+            every: 6
+            first: 1992
+          - group: 'C'
+            seats: 1
+            every: 6
+            first: 1994
+        term_years:
+          value: 6
+          source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+          quote: 'The commissioners shall be elected by the voters of the county, and hold their office for a term of six years, except that at the first meeting of said commissioners they shall designate by lot, or otherwise in such manner as they may determine, one of their number, who shall hold his office for a term of two years, one for four years, and one for six years, so that one shall be elected every two years; but no two of said commissioners shall be elected from the same magisterial district.'
+          citation: 'W. Va. Const. art. IX, § 10'
+        term_limit_terms: null
+        schedule: 'wv_county_partisan'
+        track_set: 'wv_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://code.wvlegislature.gov/3-5-4/'
+          quote: 'At each primary election, the candidate or candidates of each political party for all offices to be filled at the ensuing general election by the voters of the entire state, of each congressional district, of each state senatorial district, of each delegate district, and of each county in the state shall be nominated by the voters of the different political parties, except that no presidential elector shall be nominated at a primary election.'
+          citation: 'W. Va. Code § 3-5-4(a)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range:
+          min_cents: 2561400
+          max_cents: 4781200
+          source_url: 'https://code.wvlegislature.gov/7-7-4/'
+          quote: 'After June 30, 2026: COUNTY COMMISSIONERS Class I $47,812 Class II $46,958 Class III $46,104 Class IV $45,251 Class V $44,396 Class VI $36,713 Class VII $35,859 Class VIII $32,444 Class IX $31,589 Class X $25,614'
+          citation: 'W. Va. Code § 7-7-4(2)'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'citizen entitled to vote'
+            source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+            quote: 'No person, except citizens entitled to vote, shall be elected or appointed to any state, county or municipal office'
+            citation: 'W. Va. Const. art. IV, § 4'
+          - kind: 'residency'
+            value: 'resides in the magisterial district sought by the last day to file'
+            source_url: 'https://code.wvlegislature.gov/7-1-1b/'
+            quote: 'A candidate for the office of county commissioner shall be a resident from the magisterial district for which he or she is seeking election:'
+            citation: 'W. Va. Code § 7-1-1b(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'berkeley-county-commission'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Berkeley County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commission'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://berkeleywv.org/160/County-Commission'
+            quote: 'The Berkeley County Commission is comprised of five members elected by countywide vote to serve six-year terms.'
+            citation: 'Berkeley County Commission, County Commission page'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://berkeleywv.org/160/County-Commission'
+          quote: 'The Berkeley County Commission is comprised of five members elected by countywide vote to serve six-year terms.'
+          citation: 'Berkeley County Commission, County Commission page'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://berkeleywv.org/160/County-Commission'
+          quote: 'The Berkeley County Commission is comprised of five members elected by countywide vote to serve six-year terms.'
+          citation: 'Berkeley County Commission, County Commission page'
+        term_limit_terms: null
+        schedule: 'wv_county_partisan'
+        track_set: 'wv_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://code.wvlegislature.gov/3-5-4/'
+          quote: 'At each primary election, the candidate or candidates of each political party for all offices to be filled at the ensuing general election by the voters of the entire state, of each congressional district, of each state senatorial district, of each delegate district, and of each county in the state shall be nominated by the voters of the different political parties, except that no presidential elector shall be nominated at a primary election.'
+          citation: 'W. Va. Code § 3-5-4(a)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range:
+          min_cents: 2561400
+          max_cents: 4781200
+          source_url: 'https://code.wvlegislature.gov/7-7-4/'
+          quote: 'After June 30, 2026: COUNTY COMMISSIONERS Class I $47,812 Class II $46,958 Class III $46,104 Class IV $45,251 Class V $44,396 Class VI $36,713 Class VII $35,859 Class VIII $32,444 Class IX $31,589 Class X $25,614'
+          citation: 'W. Va. Code § 7-7-4(2)'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'citizen entitled to vote'
+            source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+            quote: 'No person, except citizens entitled to vote, shall be elected or appointed to any state, county or municipal office'
+            citation: 'W. Va. Const. art. IV, § 4'
+          - kind: 'residency'
+            value: 'each member from a different magisterial district'
+            source_url: 'https://berkeleywv.org/160/County-Commission'
+            quote: 'Each county commissioner must be elected from different Magisterial Districts of the County.'
+            citation: 'Berkeley County Commission, County Commission page'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-county-commission'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Jefferson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commission'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.jeffersoncountywv.org/county-government/elected-officials/county-commission/commissoners'
+            quote: 'Jefferson County is served by five county commissioners each representing a different magisterial district of the county.'
+            citation: 'Jefferson County Commission, Commissioners page'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.jeffersoncountywv.org/county-government/elected-officials/county-commission/commissoners'
+          quote: 'Jefferson County is served by five county commissioners each representing a different magisterial district of the county.'
+          citation: 'Jefferson County Commission, Commissioners page'
+        stagger:
+          - group: 'A'
+            seats: 2
+            every: 6
+            first: 2020
+          - group: 'B'
+            seats: 2
+            every: 6
+            first: 2022
+          - group: 'C'
+            seats: 1
+            every: 6
+            first: 2024
+        term_years:
+          value: 6
+          source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+          quote: 'The commissioners shall be elected by the voters of the county, and hold their office for a term of six years, except that at the first meeting of said commissioners they shall designate by lot, or otherwise in such manner as they may determine, one of their number, who shall hold his office for a term of two years, one for four years, and one for six years, so that one shall be elected every two years; but no two of said commissioners shall be elected from the same magisterial district.'
+          citation: 'W. Va. Const. art. IX, § 10'
+        term_limit_terms: null
+        schedule: 'wv_county_partisan'
+        track_set: 'wv_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://code.wvlegislature.gov/3-5-4/'
+          quote: 'At each primary election, the candidate or candidates of each political party for all offices to be filled at the ensuing general election by the voters of the entire state, of each congressional district, of each state senatorial district, of each delegate district, and of each county in the state shall be nominated by the voters of the different political parties, except that no presidential elector shall be nominated at a primary election.'
+          citation: 'W. Va. Code § 3-5-4(a)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range:
+          min_cents: 2561400
+          max_cents: 4781200
+          source_url: 'https://code.wvlegislature.gov/7-7-4/'
+          quote: 'After June 30, 2026: COUNTY COMMISSIONERS Class I $47,812 Class II $46,958 Class III $46,104 Class IV $45,251 Class V $44,396 Class VI $36,713 Class VII $35,859 Class VIII $32,444 Class IX $31,589 Class X $25,614'
+          citation: 'W. Va. Code § 7-7-4(2)'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'citizen entitled to vote'
+            source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+            quote: 'No person, except citizens entitled to vote, shall be elected or appointed to any state, county or municipal office'
+            citation: 'W. Va. Const. art. IV, § 4'
+          - kind: 'residency'
+            value: 'each member from a different magisterial district'
+            source_url: 'https://www.jeffersoncountywv.org/county-government/elected-officials/county-commission/commissoners'
+            quote: 'Jefferson County is served by five county commissioners each representing a different magisterial district of the county.'
+            citation: 'Jefferson County Commission, Commissioners page'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-clerk'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+            quote: 'The voters of each county shall elect a clerk of the county commission, whose term of office shall be six years.'
+            citation: 'W. Va. Const. art. IX, § 12'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+          quote: 'The voters of each county shall elect a clerk of the county commission, whose term of office shall be six years.'
+          citation: 'W. Va. Const. art. IX, § 12'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 1992
+        term_years:
+          value: 6
+          source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+          quote: 'The voters of each county shall elect a clerk of the county commission, whose term of office shall be six years.'
+          citation: 'W. Va. Const. art. IX, § 12'
+        term_limit_terms: null
+        schedule: 'wv_county_partisan'
+        track_set: 'wv_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://code.wvlegislature.gov/3-5-4/'
+          quote: 'At each primary election, the candidate or candidates of each political party for all offices to be filled at the ensuing general election by the voters of the entire state, of each congressional district, of each state senatorial district, of each delegate district, and of each county in the state shall be nominated by the voters of the different political parties, except that no presidential elector shall be nominated at a primary election.'
+          citation: 'W. Va. Code § 3-5-4(a)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range:
+          min_cents: 5464200
+          max_cents: 7171700
+          source_url: 'https://code.wvlegislature.gov/7-7-4/'
+          quote: 'After June 30, 2026: OTHER ELECTED OFFICIALS Sheriff County Clerk Circuit Clerk Assessor Prosecuting Attorney Class I $59,633 $71,717 $71,717 $59,633 $124,962 Class II $58,778 $70,863 $70,863 $58,778 $122,116 Class III $58,352 $69,156 $69,156 $58,352 $119,270 Class IV $57,924 $68,759 $68,759 $57,924 $116,424 Class V $57,498 $68,303 $68,303 $57,498 $113,579 Class VI $57,071 $64,033 $64,033 $56,546 $76,840 Class VII $56,643 $63,180 $63,180 $56,118 $73,424 Class VIII $55,167 $62,326 $62,326 $55,587 $70,009 Class IX $55,790 $61,471 $61,471 $55,160 $64,887 Class X $51,094 $54,642 $54,642 $50,202 $59,764'
+          citation: 'W. Va. Code § 7-7-4(4)'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'citizen entitled to vote'
+            source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+            quote: 'No person, except citizens entitled to vote, shall be elected or appointed to any state, county or municipal office'
+            citation: 'W. Va. Const. art. IV, § 4'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'full time to the office in a Class I to V county'
+            source_url: 'https://code.wvlegislature.gov/7-7-4/'
+            quote: 'Any county clerk, circuit clerk, county assessor, prosecuting attorney, or sheriff of a Class I through Class V county, inclusive, any assessor or any sheriff of a Class VI through Class IX county, inclusive, shall devote full time to his or her public duties to the exclusion of any other employment'
+            citation: 'W. Va. Code § 7-7-4(5)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'circuit-clerk'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Circuit Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+            quote: 'The voters of each county shall elect a clerk of the circuit court, whose term of office shall be six years'
+            citation: 'W. Va. Const. art. VIII, § 9'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+          quote: 'The voters of each county shall elect a clerk of the circuit court, whose term of office shall be six years'
+          citation: 'W. Va. Const. art. VIII, § 9'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 6
+            first: 1992
+        term_years:
+          value: 6
+          source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+          quote: 'The voters of each county shall elect a clerk of the circuit court, whose term of office shall be six years'
+          citation: 'W. Va. Const. art. VIII, § 9'
+        term_limit_terms: null
+        schedule: 'wv_county_partisan'
+        track_set: 'wv_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://code.wvlegislature.gov/3-5-4/'
+          quote: 'At each primary election, the candidate or candidates of each political party for all offices to be filled at the ensuing general election by the voters of the entire state, of each congressional district, of each state senatorial district, of each delegate district, and of each county in the state shall be nominated by the voters of the different political parties, except that no presidential elector shall be nominated at a primary election.'
+          citation: 'W. Va. Code § 3-5-4(a)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range:
+          min_cents: 5464200
+          max_cents: 7171700
+          source_url: 'https://code.wvlegislature.gov/7-7-4/'
+          quote: 'After June 30, 2026: OTHER ELECTED OFFICIALS Sheriff County Clerk Circuit Clerk Assessor Prosecuting Attorney Class I $59,633 $71,717 $71,717 $59,633 $124,962 Class II $58,778 $70,863 $70,863 $58,778 $122,116 Class III $58,352 $69,156 $69,156 $58,352 $119,270 Class IV $57,924 $68,759 $68,759 $57,924 $116,424 Class V $57,498 $68,303 $68,303 $57,498 $113,579 Class VI $57,071 $64,033 $64,033 $56,546 $76,840 Class VII $56,643 $63,180 $63,180 $56,118 $73,424 Class VIII $55,167 $62,326 $62,326 $55,587 $70,009 Class IX $55,790 $61,471 $61,471 $55,160 $64,887 Class X $51,094 $54,642 $54,642 $50,202 $59,764'
+          citation: 'W. Va. Code § 7-7-4(4)'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'citizen entitled to vote'
+            source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+            quote: 'No person, except citizens entitled to vote, shall be elected or appointed to any state, county or municipal office'
+            citation: 'W. Va. Const. art. IV, § 4'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'full time to the office in a Class I to V county'
+            source_url: 'https://code.wvlegislature.gov/7-7-4/'
+            quote: 'Any county clerk, circuit clerk, county assessor, prosecuting attorney, or sheriff of a Class I through Class V county, inclusive, any assessor or any sheriff of a Class VI through Class IX county, inclusive, shall devote full time to his or her public duties to the exclusion of any other employment'
+            citation: 'W. Va. Code § 7-7-4(5)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+            quote: 'The voters of each county shall elect a surveyor of lands, a prosecuting attorney, a sheriff, and one and not more than two assessors, who shall hold their respective offices for the term of four years.'
+            citation: 'W. Va. Const. art. IX, § 1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+          quote: 'The voters of each county shall elect a surveyor of lands, a prosecuting attorney, a sheriff, and one and not more than two assessors, who shall hold their respective offices for the term of four years.'
+          citation: 'W. Va. Const. art. IX, § 1'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+          quote: 'The voters of each county shall elect a surveyor of lands, a prosecuting attorney, a sheriff, and one and not more than two assessors, who shall hold their respective offices for the term of four years.'
+          citation: 'W. Va. Const. art. IX, § 1'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+          quote: 'A person who has been elected or who has served as sheriff during all or any part of two consecutive terms shall be ineligible for the office of sheriff during any part of the term immediately following the second of the two consecutive terms.'
+          citation: 'W. Va. Const. art. IX, § 3'
+        schedule: 'wv_county_partisan'
+        track_set: 'wv_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://code.wvlegislature.gov/3-5-4/'
+          quote: 'At each primary election, the candidate or candidates of each political party for all offices to be filled at the ensuing general election by the voters of the entire state, of each congressional district, of each state senatorial district, of each delegate district, and of each county in the state shall be nominated by the voters of the different political parties, except that no presidential elector shall be nominated at a primary election.'
+          citation: 'W. Va. Code § 3-5-4(a)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range:
+          min_cents: 5109400
+          max_cents: 5963300
+          source_url: 'https://code.wvlegislature.gov/7-7-4/'
+          quote: 'After June 30, 2026: OTHER ELECTED OFFICIALS Sheriff County Clerk Circuit Clerk Assessor Prosecuting Attorney Class I $59,633 $71,717 $71,717 $59,633 $124,962 Class II $58,778 $70,863 $70,863 $58,778 $122,116 Class III $58,352 $69,156 $69,156 $58,352 $119,270 Class IV $57,924 $68,759 $68,759 $57,924 $116,424 Class V $57,498 $68,303 $68,303 $57,498 $113,579 Class VI $57,071 $64,033 $64,033 $56,546 $76,840 Class VII $56,643 $63,180 $63,180 $56,118 $73,424 Class VIII $55,167 $62,326 $62,326 $55,587 $70,009 Class IX $55,790 $61,471 $61,471 $55,160 $64,887 Class X $51,094 $54,642 $54,642 $50,202 $59,764'
+          citation: 'W. Va. Code § 7-7-4(4)'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'citizen entitled to vote'
+            source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+            quote: 'No person, except citizens entitled to vote, shall be elected or appointed to any state, county or municipal office'
+            citation: 'W. Va. Const. art. IV, § 4'
+          - kind: 'residency'
+            value: 'resides in the county'
+            source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+            quote: 'The foregoing officers, except the prosecuting attorneys, shall reside in the county and district for which they shall be respectively elected.'
+            citation: 'W. Va. Const. art. IX, § 2'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'full time to the office in a Class I to IX county'
+            source_url: 'https://code.wvlegislature.gov/7-7-4/'
+            quote: 'Any county clerk, circuit clerk, county assessor, prosecuting attorney, or sheriff of a Class I through Class V county, inclusive, any assessor or any sheriff of a Class VI through Class IX county, inclusive, shall devote full time to his or her public duties to the exclusion of any other employment'
+            citation: 'W. Va. Code § 7-7-4(5)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'prosecuting-attorney'
+        office_type: 'district-attorney'
+        applies_to: null
+        title: '{jurisdiction} Prosecuting Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+            quote: 'The voters of each county shall elect a surveyor of lands, a prosecuting attorney, a sheriff, and one and not more than two assessors, who shall hold their respective offices for the term of four years.'
+            citation: 'W. Va. Const. art. IX, § 1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+          quote: 'The voters of each county shall elect a surveyor of lands, a prosecuting attorney, a sheriff, and one and not more than two assessors, who shall hold their respective offices for the term of four years.'
+          citation: 'W. Va. Const. art. IX, § 1'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+          quote: 'The voters of each county shall elect a surveyor of lands, a prosecuting attorney, a sheriff, and one and not more than two assessors, who shall hold their respective offices for the term of four years.'
+          citation: 'W. Va. Const. art. IX, § 1'
+        term_limit_terms: null
+        schedule: 'wv_county_partisan'
+        track_set: 'wv_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://code.wvlegislature.gov/3-5-4/'
+          quote: 'At each primary election, the candidate or candidates of each political party for all offices to be filled at the ensuing general election by the voters of the entire state, of each congressional district, of each state senatorial district, of each delegate district, and of each county in the state shall be nominated by the voters of the different political parties, except that no presidential elector shall be nominated at a primary election.'
+          citation: 'W. Va. Code § 3-5-4(a)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range:
+          min_cents: 5976400
+          max_cents: 12496200
+          source_url: 'https://code.wvlegislature.gov/7-7-4/'
+          quote: 'After June 30, 2026: OTHER ELECTED OFFICIALS Sheriff County Clerk Circuit Clerk Assessor Prosecuting Attorney Class I $59,633 $71,717 $71,717 $59,633 $124,962 Class II $58,778 $70,863 $70,863 $58,778 $122,116 Class III $58,352 $69,156 $69,156 $58,352 $119,270 Class IV $57,924 $68,759 $68,759 $57,924 $116,424 Class V $57,498 $68,303 $68,303 $57,498 $113,579 Class VI $57,071 $64,033 $64,033 $56,546 $76,840 Class VII $56,643 $63,180 $63,180 $56,118 $73,424 Class VIII $55,167 $62,326 $62,326 $55,587 $70,009 Class IX $55,790 $61,471 $61,471 $55,160 $64,887 Class X $51,094 $54,642 $54,642 $50,202 $59,764'
+          citation: 'W. Va. Code § 7-7-4(4)'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'citizen entitled to vote'
+            source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+            quote: 'No person, except citizens entitled to vote, shall be elected or appointed to any state, county or municipal office'
+            citation: 'W. Va. Const. art. IV, § 4'
+          - kind: 'other'
+            value: 'admitted to practice law by the time the term begins'
+            source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
+            quote: 'Admitted to practice law by the time the term begins'
+            citation: 'West Virginia Secretary of State, 2024 Running for Office Guide (county clerk copy): Prosecuting Attorney'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'full time to the office in a Class I to V county'
+            source_url: 'https://code.wvlegislature.gov/7-7-4/'
+            quote: 'Any county clerk, circuit clerk, county assessor, prosecuting attorney, or sheriff of a Class I through Class V county, inclusive, any assessor or any sheriff of a Class VI through Class IX county, inclusive, shall devote full time to his or her public duties to the exclusion of any other employment'
+            citation: 'W. Va. Code § 7-7-4(5)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'assessor'
+        office_type: 'county-assessor'
+        applies_to: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://code.wvlegislature.gov/11-2-1/'
+            quote: 'Each county in this state shall constitute one assessment district and shall elect one assessor, whose term of office shall be four years.'
+            citation: 'W. Va. Code § 11-2-1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://code.wvlegislature.gov/11-2-1/'
+          quote: 'Each county in this state shall constitute one assessment district and shall elect one assessor, whose term of office shall be four years.'
+          citation: 'W. Va. Code § 11-2-1'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://code.wvlegislature.gov/11-2-1/'
+          quote: 'Each county in this state shall constitute one assessment district and shall elect one assessor, whose term of office shall be four years.'
+          citation: 'W. Va. Code § 11-2-1'
+        term_limit_terms: null
+        schedule: 'wv_county_partisan'
+        track_set: 'wv_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://code.wvlegislature.gov/3-5-4/'
+          quote: 'At each primary election, the candidate or candidates of each political party for all offices to be filled at the ensuing general election by the voters of the entire state, of each congressional district, of each state senatorial district, of each delegate district, and of each county in the state shall be nominated by the voters of the different political parties, except that no presidential elector shall be nominated at a primary election.'
+          citation: 'W. Va. Code § 3-5-4(a)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range:
+          min_cents: 5020200
+          max_cents: 5963300
+          source_url: 'https://code.wvlegislature.gov/7-7-4/'
+          quote: 'After June 30, 2026: OTHER ELECTED OFFICIALS Sheriff County Clerk Circuit Clerk Assessor Prosecuting Attorney Class I $59,633 $71,717 $71,717 $59,633 $124,962 Class II $58,778 $70,863 $70,863 $58,778 $122,116 Class III $58,352 $69,156 $69,156 $58,352 $119,270 Class IV $57,924 $68,759 $68,759 $57,924 $116,424 Class V $57,498 $68,303 $68,303 $57,498 $113,579 Class VI $57,071 $64,033 $64,033 $56,546 $76,840 Class VII $56,643 $63,180 $63,180 $56,118 $73,424 Class VIII $55,167 $62,326 $62,326 $55,587 $70,009 Class IX $55,790 $61,471 $61,471 $55,160 $64,887 Class X $51,094 $54,642 $54,642 $50,202 $59,764'
+          citation: 'W. Va. Code § 7-7-4(4)'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'citizen entitled to vote'
+            source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+            quote: 'No person, except citizens entitled to vote, shall be elected or appointed to any state, county or municipal office'
+            citation: 'W. Va. Const. art. IV, § 4'
+          - kind: 'residency'
+            value: 'resident of the county when elected'
+            source_url: 'https://code.wvlegislature.gov/11-2-1/'
+            quote: 'No person shall be eligible to the office of assessor who is not a resident of the county at the time of his election.'
+            citation: 'W. Va. Code § 11-2-1'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'full time to the office in a Class I to IX county'
+            source_url: 'https://code.wvlegislature.gov/7-7-4/'
+            quote: 'Any county clerk, circuit clerk, county assessor, prosecuting attorney, or sheriff of a Class I through Class V county, inclusive, any assessor or any sheriff of a Class VI through Class IX county, inclusive, shall devote full time to his or her public duties to the exclusion of any other employment'
+            citation: 'W. Va. Code § 7-7-4(5)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'surveyor'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Surveyor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+            quote: 'The voters of each county shall elect a surveyor of lands, a prosecuting attorney, a sheriff, and one and not more than two assessors, who shall hold their respective offices for the term of four years.'
+            citation: 'W. Va. Const. art. IX, § 1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+          quote: 'The voters of each county shall elect a surveyor of lands, a prosecuting attorney, a sheriff, and one and not more than two assessors, who shall hold their respective offices for the term of four years.'
+          citation: 'W. Va. Const. art. IX, § 1'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+          quote: 'The voters of each county shall elect a surveyor of lands, a prosecuting attorney, a sheriff, and one and not more than two assessors, who shall hold their respective offices for the term of four years.'
+          citation: 'W. Va. Const. art. IX, § 1'
+        term_limit_terms: null
+        schedule: 'wv_county_partisan'
+        track_set: 'wv_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://code.wvlegislature.gov/3-5-4/'
+          quote: 'At each primary election, the candidate or candidates of each political party for all offices to be filled at the ensuing general election by the voters of the entire state, of each congressional district, of each state senatorial district, of each delegate district, and of each county in the state shall be nominated by the voters of the different political parties, except that no presidential elector shall be nominated at a primary election.'
+          citation: 'W. Va. Code § 3-5-4(a)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
+          quote: 'Each county elects a county surveyor, but the office carries no official duties and no salary, unless the county commission contracts with the elected surveyor for specific work.'
+          citation: 'West Virginia Secretary of State, 2024 Running for Office Guide (county clerk copy): Surveyor'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'citizen entitled to vote'
+            source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+            quote: 'No person, except citizens entitled to vote, shall be elected or appointed to any state, county or municipal office'
+            citation: 'W. Va. Const. art. IV, § 4'
+          - kind: 'residency'
+            value: 'resides in the county'
+            source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+            quote: 'The foregoing officers, except the prosecuting attorneys, shall reside in the county and district for which they shall be respectively elected.'
+            citation: 'W. Va. Const. art. IX, § 2'
+          - kind: 'other'
+            value: 'licensed surveyor'
+            source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
+            quote: 'Must be licensed'
+            citation: 'West Virginia Secretary of State, 2024 Running for Office Guide (county clerk copy): Surveyor'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+county_sets: []
