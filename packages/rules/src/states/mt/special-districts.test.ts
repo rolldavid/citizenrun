@@ -57,6 +57,33 @@ const declaredRules: readonly RuleDeclaration[] = [
       direction: 'next_business_day',
     },
   },
+  {
+    id: 'mt.mt_district_conservation.nonpartisan',
+    trackSet: MT_DISTRICT_CONSERVATION,
+    track: 'nonpartisan',
+    rolled: {
+      never: true,
+      fields: ['opensOn', 'closesOn'],
+      reason:
+        'The window opens 105 days (a Tuesday, February 17 to 23) and closes 90 days (a Wednesday, March 4 to 10) before the June primary, a Tuesday from June 2 to 8; Presidents Day is a Monday and no other holiday of 1-1-216 or of the federal list falls on those days.',
+    },
+    years: {
+      newRegime: true,
+      since: '2025-05-12',
+      statute: {
+        citation: 'MCA 13-1-502(1)',
+        sourceUrl:
+          'https://mca.legmt.gov/bills/mca/title_0130/chapter_0010/part_0050/section_0020/0130-0010-0050-0020.html',
+        quote:
+          'the candidate filing deadline for election to a special purpose district office is no sooner than 105 days and no later than 90 days before the election.',
+        validFrom: '2025-05-12',
+        validTo: null,
+      },
+      fields: ['closesOn'],
+      reason:
+        "Chapter 643 of 2025 set the 105-to-90-day window; the supervisors first file under it for the 2026 general, fixtured from Lake County's 2026 notice.",
+    },
+  },
 ];
 
 const suite: StateSuiteInput = {
@@ -118,7 +145,13 @@ describe('MT special-district rules', () => {
             contest: fixtureCase.contest,
           })
           .map((t) => t.track);
-        expect(kinds, fixtureCase.id).toEqual(['nonpartisan', 'write_in']);
+        // The May boards have a declaration and a write-in track; the conservation supervisors a
+        // declaration only (no write-in deadline for them is stated in the sections read).
+        const expected =
+          fixtureCase.office.trackSet === MT_DISTRICT_CONSERVATION
+            ? ['nonpartisan']
+            : ['nonpartisan', 'write_in'];
+        expect(kinds, fixtureCase.id).toEqual(expected);
       }
     }
   });
@@ -186,13 +219,21 @@ describe('MT special-district rules', () => {
     expect(rules.contests({ office: SUPERVISOR, year: 2028 })[0]?.dateCitation.citation).toBe(
       'MCA 76-15-304(1)',
     );
-    // No window is written for them yet: the published calendar that sets it was not read.
-    expect(
-      rules.filingTracks({
-        office: SUPERVISOR,
-        contest: { date: '2026-11-03', kind: 'general', party: null },
-      }),
-    ).toEqual([]);
+    // From Chapter 643 they file in the primary's window (13-1-502(1), (2), as the Secretary of
+    // State's 2026 calendar applies it): 105 and 90 days before the June primary. 2028: the primary
+    // is Tuesday 6 June, so Tuesday 22 February to Wednesday 8 March (a leap year). Before Chapter
+    // 643, no window is written.
+    const track = (date: string) =>
+      rules
+        .filingTracks({ office: SUPERVISOR, contest: { date, kind: 'general', party: null } })
+        .map((t) => [t.track, t.opensOn?.value, t.closesOn.value, t.withdrawalDeadline?.value]);
+    expect(track('2026-11-03')).toEqual([
+      ['nonpartisan', '2026-02-17', '2026-03-04', '2026-03-04'],
+    ]);
+    expect(track('2028-11-07')).toEqual([
+      ['nonpartisan', '2028-02-22', '2028-03-08', '2028-03-08'],
+    ]);
+    expect(track('2024-11-05')).toEqual([]);
   });
 
   it('no track for another contest kind', () => {

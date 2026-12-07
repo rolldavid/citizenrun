@@ -8,7 +8,8 @@
 // to the 90th, so each rule is versioned (D-330). A deadline that falls on a Saturday or a Sunday
 // (a legal holiday, 1-1-216) moves to the next business day (1-1-307), as the 2023 and 2025
 // calendars show for the 65th day. Conservation district supervisors are elected at the general
-// election of each even year (76-15-304); their filing window is not written (see filingTracks).
+// election of each even year (76-15-304) and, from Chapter 643, file in the primary's window, as
+// the Secretary of State's 2026 calendar applies 13-1-502(1) and (2) (see conservationTracks).
 import {
   MONDAY,
   TUESDAY,
@@ -258,6 +259,62 @@ function mayTracks(
   return [declaration, writeIn];
 }
 
+/** The first Tuesday after the first Monday in June (13-1-107(1)). */
+function primaryDay(year: number): IsoDate {
+  return firstWeekdayAfter(nthWeekdayOfMonth(year, 6, MONDAY, 1), TUESDAY);
+}
+
+const CALENDAR_2026 =
+  'https://beaverheadcountymt.gov/wp-content/uploads/2026/02/2026FederalElectionCalendar.pdf';
+const CONSERVATION_OPENS = cite(
+  '',
+  "MCA 13-1-502(1), (2), Secretary of State's 2026 Primary and General Election Calendar",
+  'Tuesday, February 17 Candidate filing opens – 8:00 a.m. No sooner than 105 days before the election 13-10-201(7); 13-1-403(1,2); 13-1-502(1,2), HB 207',
+  HB207_FROM,
+  null,
+  CALENDAR_2026,
+);
+const CONSERVATION_CLOSES = cite(
+  '',
+  "MCA 13-1-502(1), (2), Secretary of State's 2026 Primary and General Election Calendar",
+  'Wednesday, March 4 Candidate filing closes – 5:00 p.m. DEADLINE.',
+  HB207_FROM,
+  null,
+  CALENDAR_2026,
+);
+
+/**
+ * A conservation district supervisor's declaration (from Chapter 643 of 2025): 13-1-502(1) sets
+ * the special purpose district window "Consistent with the candidate filing deadline in
+ * 13-10-201(7) for primary elections", and the Secretary of State's 2026 calendar cites 13-1-502(1)
+ * and (2) for the candidate filing that opens 105 days and closes 90 days before the June primary;
+ * Lake County's 2026 notice lists its conservation district seats in that window. A candidate may
+ * not withdraw after the close (13-1-502(2)). Where the declaration is filed, and a write-in
+ * deadline for these seats, are not stated in the sections read. Before Chapter 643, no track.
+ */
+function conservationTracks(contestRef: ContestRef, holidays: StateHolidays): readonly TrackOut[] {
+  if (contestRef.kind !== 'general' || contestRef.date < HB207_FROM) {
+    return [];
+  }
+  const primary = primaryDay(yearOf(contestRef.date));
+  const closes = deadline(primary, 90, holidays);
+  return [
+    {
+      track: 'nonpartisan',
+      opensOn: computed(daysBefore(primary, 105), CONSERVATION_OPENS),
+      closesOn: computed(closes, CONSERVATION_CLOSES),
+      closesTime: null,
+      petitionOpens: null,
+      petitionDue: null,
+      fee: null,
+      signatures: null,
+      alternatives: [],
+      whereToFile: null,
+      withdrawalDeadline: computed(closes, CONSERVATION_CLOSES),
+    },
+  ];
+}
+
 // The run plan (PIPE-runplan-format, D-479): the generic steps in their order with their generic
 // anchors; the declaration step quotes the 13-1-502 window in force. No registration step: the
 // campaign-finance chapter was not read for this family, and the step is optional.
@@ -345,10 +402,7 @@ export const mtSpecialDistrictsPart: StateRulesPart = {
       case MT_DISTRICT_MAY:
         return mayTracks(office, contestRef, holidays);
       case MT_DISTRICT_CONSERVATION:
-        // 13-1-502(1) counts the window back from "the election", and the supervisors are elected
-        // at the general election (76-15-304), but the county notices read file them in the
-        // primary's window: no window is written until a published calendar settles it.
-        return [];
+        return conservationTracks(contestRef, holidays);
       default:
         throw new RangeError(`mt special districts: unknown track set ${office.trackSet}`);
     }

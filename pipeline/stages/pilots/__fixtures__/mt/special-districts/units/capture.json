@@ -1,0 +1,25 @@
+{
+  "state": "MT",
+  "counties": [
+    "30001",
+    "30031"
+  ],
+  "captured_at": "2026-12-07T15:52:10.490Z",
+  "stage1_finished_at": "2026-12-06T18:19:03.670Z",
+  "stage2_finished_at": "2026-12-04T11:38:39.049Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 10,
+    "districts": 12,
+    "district_fallbacks": 9,
+    "geometry": 12,
+    "listing": 9,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 30001, 30031 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept only 9 special districts: one per block of the fragment and three no block classifies.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

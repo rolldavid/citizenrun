@@ -1,20 +1,27 @@
 // Montana's special-district fragment checked alone, and its classifier run over every Montana
 // special district of the 2026 Government Units Listing (saved with its sidecar), before the folder
 // is the state (D-950, D-951). Every expected value below is worked by hand from the fragment and
-// the saved listing rows. The expansion over saved stage 1 units is not here yet.
+// the saved listing rows; then the fragment expanded over captured stage 1 units of Beaverhead
+// (30001) and Gallatin (30031) counties: one district of each block and three no block classifies.
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { mtSpecialDistrictsPart } from '@citizenrun/rules/states/mt/special-districts';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import { SidecarSchema } from '../../testing/saved-sample.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { templateOfficeEntries } from '../../templates/validate.ts';
 import { matchUnit } from '../expand/match.ts';
 import type { ExpandUnit } from '../expand/units.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
+import type { PilotRun } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'mt', 'special-districts.yaml');
 const FIXTURE = join(
@@ -69,6 +76,70 @@ function blockOf(row: ListingRow, template: StateTemplate): string | null {
 async function blockByPid6(): Promise<ReadonlyMap<string, string | null>> {
   const { template } = await fragmentTemplateForTest(FRAGMENT);
   return new Map((await listing()).map((row) => [row.pid6, blockOf(row, template)]));
+}
+
+const UNITS = join(FIXTURE, 'units');
+const TODAY = '2026-12-07';
+const NOW = new Date('2026-12-07T12:00:00.000Z');
+
+/** The part with the ids of the sections fragmentTemplateForTest stubs, which give nothing. */
+function withStubbedIds(template: StateTemplate): StateRules {
+  const entries = [
+    ...template.legislature,
+    template.federal.us_house,
+    template.federal.us_senate,
+    ...templateOfficeEntries(template).map(({ entry }) => entry),
+  ];
+  const stubs: StateRulesPart = {
+    family: 'stubbed sections',
+    schedules: [...new Set(entries.map((e) => e.schedule))].filter(
+      (id) => !mtSpecialDistrictsPart.schedules.includes(id),
+    ),
+    trackSets: [...new Set(entries.map((e) => e.track_set))].filter(
+      (id) => !mtSpecialDistrictsPart.trackSets.includes(id),
+    ),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+  return composeStateRules({
+    state: 'MT',
+    holidays: (year) => ({ state: 'MT', year, holidays: federalHolidays(year) }),
+    parts: [mtSpecialDistrictsPart, stubs],
+  });
+}
+
+let run: PilotRun;
+let tmp: string;
+
+beforeAll(async () => {
+  const whole = await fragmentTemplateForTest(FRAGMENT);
+  tmp = await mkdtemp(join(tmpdir(), 'mt-special-districts-'));
+  const templatePath = join(tmp, 'mt.yaml');
+  await writeFile(templatePath, whole.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules: withStubbedIds(whole.template),
+    units: await loadPilotUnits(UNITS),
+    today: TODAY,
+    now: NOW,
+  });
+}, 60_000);
+
+afterAll(async () => {
+  await rm(tmp, { recursive: true, force: true });
+});
+
+function unitOffices(pid6: string) {
+  return officesOf(run, `census:${pid6}`).map((o) => [
+    o.title,
+    o.office_type_id,
+    o.seats,
+    o.placeholder,
+    o.district_key,
+  ]);
 }
 
 describe('Montana special districts', () => {
@@ -197,5 +268,93 @@ describe('Montana special districts', () => {
     );
     expect(meta.transformations?.join(' ')).toContain('740 rows');
     expect(createHash('sha256').update(text).digest('hex')).toBe(meta.sha256);
+  });
+  it('a special district of each block gets its board', () => {
+    expect(unitOffices('219163')).toEqual([
+      [
+        'Amsterdam Rural Fire District Board of Trustees',
+        'fire-district-board',
+        5,
+        false,
+        'county_approx:census:219163',
+      ],
+    ]);
+    expect(unitOffices('219165')).toEqual([
+      [
+        'Rae Subdivision County Water and Sewer District Board of Directors',
+        'water-district-board',
+        5,
+        false,
+        'county_approx:census:219165',
+      ],
+    ]);
+    expect(unitOffices('130059')).toEqual([
+      [
+        'Gallatin Valley Soil and Water Conservation District Board of Supervisors',
+        'soil-water-conservation-board',
+        5,
+        false,
+        'county_approx:census:130059',
+      ],
+    ]);
+    expect(unitOffices('216800')).toEqual([
+      [
+        'Big Sky Resort Area District Board of Directors',
+        'special-district-other',
+        5,
+        false,
+        'county_approx:census:216800',
+      ],
+    ]);
+  });
+
+  it('a landowner-voter district gets no office', () => {
+    // Irrigation (85-7-1710) and drainage (85-8-305) districts: votes by acreage, not by electors.
+    expect(unitOffices('151084')).toEqual([]);
+    expect(unitOffices('151181')).toEqual([]);
+  });
+
+  it('an unclassified special district gets a placeholder', () => {
+    // A cemetery district, a fire service area and a hospital district: each body's size or
+    // choice is the governing body's or the bylaws' (7-11-1021, 7-33-2403, 7-34-2115), so
+    // PIPE-expand step 3's placeholder.
+    expect(unitOffices('151182')).toEqual([
+      [
+        'Meadow View Cemetery District',
+        'special-district-other',
+        1,
+        true,
+        'county_approx:census:151182',
+      ],
+    ]);
+    expect(unitOffices('219167')).toEqual([
+      [
+        'Clarkston Fire Service Area',
+        'special-district-other',
+        1,
+        true,
+        'county_approx:census:219167',
+      ],
+    ]);
+    expect(unitOffices('195037')).toEqual([
+      [
+        'Public Hospital District of Beaverhead County',
+        'special-district-other',
+        1,
+        true,
+        'county_approx:census:195037',
+      ],
+    ]);
+  });
+
+  it('elections follow the schedules', () => {
+    // Every board is staggered (7-33-2106, 7-13-2234, 7-6-1543, 76-15-304) with no cited groups,
+    // so its election years are unknown (D-923) and no election is written; a placeholder office
+    // has no schedule.
+    const offices = run.expand.offices.filter((o) => o.jurisdiction_key.startsWith('census:'));
+    expect(offices).toHaveLength(7);
+    for (const office of offices) {
+      expect(electionsOf(run, office.slug), office.title).toEqual([]);
+    }
   });
 });
