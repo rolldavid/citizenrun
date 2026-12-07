@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'WV'
+name: 'West Virginia'
+rules_module: 'wv'
+notes: null

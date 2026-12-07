@@ -1,0 +1,27 @@
+{
+  "state": "WV",
+  "counties": [
+    "54003",
+    "54011",
+    "54025",
+    "54039"
+  ],
+  "captured_at": "2026-12-07T15:55:17.900Z",
+  "stage1_finished_at": "2026-12-06T18:20:30.564Z",
+  "stage2_finished_at": null,
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 15,
+    "districts": 19,
+    "district_fallbacks": 14,
+    "geometry": 19,
+    "listing": 14,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept only 14 special districts and the state jurisdiction and district.",
+    "The units: four conservation districts, the park district, one unit of each appointed block but the sanitary and Hatfield-McCoy ones, and one special district no block classifies.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

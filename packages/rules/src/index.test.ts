@@ -51,6 +51,13 @@ import { utPartyPart } from './states/ut/party.ts';
 import { utSchoolsPart } from './states/ut/schools.ts';
 import { utSpecialDistrictsPart } from './states/ut/special-districts.ts';
 import { utStatewidePart } from './states/ut/statewide.ts';
+import { wvCountiesPart } from './states/wv/counties.ts';
+import { wvCourtsPart } from './states/wv/courts.ts';
+import { wvMunicipalPart } from './states/wv/municipal.ts';
+import { wvPartyPart } from './states/wv/party.ts';
+import { wvSchoolsPart } from './states/wv/schools.ts';
+import { wvSpecialDistrictsPart } from './states/wv/special-districts.ts';
+import { wvStatewidePart } from './states/wv/statewide.ts';
 
 describe('@citizenrun/rules', () => {
   it('the five pilot states have modules', async () => {
@@ -62,7 +69,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(15);
+      expect(STATE_MODULES.size).toBe(16);
     });
   });
 
@@ -92,6 +99,7 @@ describe('@citizenrun/rules', () => {
         'UT',
         'VA',
         'WA',
+        'WV',
       ]);
     });
   });
@@ -303,6 +311,36 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ut_legislature');
       expect(rules?.trackSets).toContain('ut_qpp');
+    });
+  });
+
+  it('rulesFor returns WV', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('WV');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('WV');
+      expect(STATE_MODULES.get('WV')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...wvStatewidePart.schedules,
+        ...wvCountiesPart.schedules,
+        ...wvMunicipalPart.schedules,
+        ...wvSchoolsPart.schedules,
+        ...wvSpecialDistrictsPart.schedules,
+        ...wvCourtsPart.schedules,
+        ...wvPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...wvStatewidePart.trackSets,
+        ...wvCountiesPart.trackSets,
+        ...wvMunicipalPart.trackSets,
+        ...wvSchoolsPart.trackSets,
+        ...wvSpecialDistrictsPart.trackSets,
+        ...wvCourtsPart.trackSets,
+        ...wvPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('wv_senate');
+      expect(rules?.trackSets).toContain('wv_county_partisan');
     });
   });
 
