@@ -10,7 +10,7 @@ government_types:
     elected:
       value: true
       source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
-      quote: 'The full term of office of a member of a local school board shall be four years succeeding the member''s election to office at a regular local election held pursuant to the Local Election Act'
+      quote: "The full term of office of a member of a local school board shall be four years succeeding the member's election to office at a regular local election held pursuant to the Local Election Act"
       citation: 'NMSA 1978, § 22-5-8(A)'
     offices:
       # Five members at large (22-5-1); a board elects from single-member districts when its district has more than 16,000 people, or by choice (22-5-1.1).
@@ -39,13 +39,13 @@ government_types:
         term_years:
           value: 4
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
-          quote: 'The full term of office of a member of a local school board shall be four years succeeding the member''s election to office at a regular local election held pursuant to the Local Election Act'
+          quote: "The full term of office of a member of a local school board shall be four years succeeding the member's election to office at a regular local election held pursuant to the Local Election Act"
           citation: 'NMSA 1978, § 22-5-8(A)'
         term_limit_terms: null
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
-          quote: 'The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate''s election'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
           citation: 'NMSA 1978, § 1-22-18'
         schedule: 'nm_school_local_election'
         track_set: 'nm_school_local_nonpartisan'
@@ -73,7 +73,7 @@ government_types:
           - kind: 'registered_voter'
             value: 'registered to vote in the area to be represented on the date the proclamation calling the election is filed'
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
-            quote: 'No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person''s record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state.'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
             citation: 'NMSA 1978, § 1-22-3(B)'
         job_restrictions:
           - kind: 'outside_employment_ban'
@@ -115,13 +115,13 @@ government_types:
         term_years:
           value: 4
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
-          quote: 'The full term of office of a member of a local school board shall be four years succeeding the member''s election to office at a regular local election held pursuant to the Local Election Act'
+          quote: "The full term of office of a member of a local school board shall be four years succeeding the member's election to office at a regular local election held pursuant to the Local Election Act"
           citation: 'NMSA 1978, § 22-5-8(A)'
         term_limit_terms: null
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
-          quote: 'The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate''s election'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
           citation: 'NMSA 1978, § 1-22-18'
         schedule: 'nm_school_local_election'
         track_set: 'nm_school_local_nonpartisan'
@@ -149,7 +149,7 @@ government_types:
           - kind: 'registered_voter'
             value: 'registered to vote in the area to be represented on the date the proclamation calling the election is filed'
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
-            quote: 'No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person''s record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state.'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
             citation: 'NMSA 1978, § 1-22-3(B)'
         job_restrictions:
           - kind: 'outside_employment_ban'
@@ -191,13 +191,13 @@ government_types:
         term_years:
           value: 4
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
-          quote: 'The full term of office of a member of a local school board shall be four years succeeding the member''s election to office at a regular local election held pursuant to the Local Election Act'
+          quote: "The full term of office of a member of a local school board shall be four years succeeding the member's election to office at a regular local election held pursuant to the Local Election Act"
           citation: 'NMSA 1978, § 22-5-8(A)'
         term_limit_terms: null
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
-          quote: 'The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate''s election'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
           citation: 'NMSA 1978, § 1-22-18'
         schedule: 'nm_school_local_election'
         track_set: 'nm_school_local_nonpartisan'
@@ -225,7 +225,7 @@ government_types:
           - kind: 'registered_voter'
             value: 'registered to vote in the area to be represented on the date the proclamation calling the election is filed'
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
-            quote: 'No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person''s record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state.'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
             citation: 'NMSA 1978, § 1-22-3(B)'
         job_restrictions:
           - kind: 'outside_employment_ban'
@@ -262,13 +262,13 @@ government_types:
         term_years:
           value: 4
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
-          quote: 'The full term of office of a member of a local school board shall be four years succeeding the member''s election to office at a regular local election held pursuant to the Local Election Act'
+          quote: "The full term of office of a member of a local school board shall be four years succeeding the member's election to office at a regular local election held pursuant to the Local Election Act"
           citation: 'NMSA 1978, § 22-5-8(A)'
         term_limit_terms: null
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
-          quote: 'The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate''s election'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
           citation: 'NMSA 1978, § 1-22-18'
         schedule: 'nm_school_local_election'
         track_set: 'nm_school_local_nonpartisan'
@@ -296,7 +296,7 @@ government_types:
           - kind: 'registered_voter'
             value: 'registered to vote in the area to be represented on the date the proclamation calling the election is filed'
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
-            quote: 'No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person''s record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state.'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
             citation: 'NMSA 1978, § 1-22-3(B)'
         job_restrictions:
           - kind: 'outside_employment_ban'
@@ -333,13 +333,13 @@ government_types:
         term_years:
           value: 4
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
-          quote: 'The full term of office of a member of a local school board shall be four years succeeding the member''s election to office at a regular local election held pursuant to the Local Election Act'
+          quote: "The full term of office of a member of a local school board shall be four years succeeding the member's election to office at a regular local election held pursuant to the Local Election Act"
           citation: 'NMSA 1978, § 22-5-8(A)'
         term_limit_terms: null
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
-          quote: 'The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate''s election'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
           citation: 'NMSA 1978, § 1-22-18'
         schedule: 'nm_school_local_election'
         track_set: 'nm_school_local_nonpartisan'
@@ -367,7 +367,7 @@ government_types:
           - kind: 'registered_voter'
             value: 'registered to vote in the area to be represented on the date the proclamation calling the election is filed'
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
-            quote: 'No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person''s record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state.'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
             citation: 'NMSA 1978, § 1-22-3(B)'
         job_restrictions:
           - kind: 'outside_employment_ban'
@@ -423,7 +423,7 @@ government_types:
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
-          quote: 'The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate''s election'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
           citation: 'NMSA 1978, § 1-22-18'
         schedule: 'nm_school_local_election'
         track_set: 'nm_school_local_nonpartisan'
@@ -445,7 +445,7 @@ government_types:
           - kind: 'registered_voter'
             value: 'registered to vote in the area to be represented on the date the proclamation calling the election is filed'
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
-            quote: 'No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person''s record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state.'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
             citation: 'NMSA 1978, § 1-22-3(B)'
         job_restrictions: []
         district: null
@@ -483,7 +483,7 @@ government_types:
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
-          quote: 'The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate''s election'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
           citation: 'NMSA 1978, § 1-22-18'
         schedule: 'nm_school_local_election'
         track_set: 'nm_school_local_nonpartisan'
@@ -510,7 +510,7 @@ government_types:
           - kind: 'registered_voter'
             value: 'registered to vote in the area to be represented on the date the proclamation calling the election is filed'
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
-            quote: 'No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person''s record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state.'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
             citation: 'NMSA 1978, § 1-22-3(B)'
         job_restrictions: []
         district: null
@@ -548,7 +548,7 @@ government_types:
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
-          quote: 'The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate''s election'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
           citation: 'NMSA 1978, § 1-22-18'
         schedule: 'nm_school_local_election'
         track_set: 'nm_school_local_nonpartisan'
@@ -575,7 +575,7 @@ government_types:
           - kind: 'registered_voter'
             value: 'registered to vote in the area to be represented on the date the proclamation calling the election is filed'
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
-            quote: 'No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person''s record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state.'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
             citation: 'NMSA 1978, § 1-22-3(B)'
         job_restrictions: []
         district: null
@@ -613,7 +613,7 @@ government_types:
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
-          quote: 'The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate''s election'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
           citation: 'NMSA 1978, § 1-22-18'
         schedule: 'nm_school_local_election'
         track_set: 'nm_school_local_nonpartisan'
@@ -640,7 +640,7 @@ government_types:
           - kind: 'registered_voter'
             value: 'registered to vote in the area to be represented on the date the proclamation calling the election is filed'
             source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
-            quote: 'No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person''s record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state.'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
             citation: 'NMSA 1978, § 1-22-3(B)'
         job_restrictions: []
         district: null
