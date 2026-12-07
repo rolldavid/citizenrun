@@ -1,0 +1,855 @@
+schema_version: 1
+state: 'CO'
+calendar_pages:
+  - url: 'https://www.coloradosos.gov/pubs/elections/Resources/ElectionCalendars.html'
+    scope: 'state'
+    notes: "Secretary of State: the election calendars page, linking each year's election calendar. The host's terms forbid automated collection, so the crawl reads it only once the Secretary of State permits it."
+parties_with_primaries:
+  - 'democratic'
+  - 'libertarian'
+  - 'republican'
+  - 'unity'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Colorado'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'The executive department shall include the governor, lieutenant governor, secretary of state, state treasurer, and attorney general, each of whom shall hold his office for the term of four years,'
+        citation: 'Colo. Const. art. IV, sec. 1(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'The executive department shall include the governor, lieutenant governor, secretary of state, state treasurer, and attorney general, each of whom shall hold his office for the term of four years,'
+      citation: 'Colo. Const. art. IV, sec. 1(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'The executive department shall include the governor, lieutenant governor, secretary of state, state treasurer, and attorney general, each of whom shall hold his office for the term of four years,'
+      citation: 'Colo. Const. art. IV, sec. 1(1)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'no governor, lieutenant governor, secretary of state, state treasurer, or attorney general shall serve more than two consecutive terms in such office.'
+      citation: 'Colo. Const. art. IV, sec. 1(2)'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'each of whom shall hold his office for the term of four years, commencing on the second Tuesday of January in the year 1967, and each fourth year thereafter.'
+      citation: 'Colo. Const. art. IV, sec. 1(1)'
+    schedule: 'co_state_executive'
+    track_set: 'co_major_party'
+    partisan:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+      quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
+      citation: 'C.R.S. 1-4-502(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'No person shall be eligible to the office of governor or lieutenant governor unless he shall have attained the age of thirty years,'
+        citation: 'Colo. Const. art. IV, sec. 4'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'he shall be a citizen of the United States, and have resided within the limits of the state two years next preceding his election.'
+        citation: 'Colo. Const. art. IV, sec. 4'
+      - kind: 'residency'
+        value: 'resident of Colorado for the two years before the election'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'he shall be a citizen of the United States, and have resided within the limits of the state two years next preceding his election.'
+        citation: 'Colo. Const. art. IV, sec. 4'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Colorado'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'The executive department shall include the governor, lieutenant governor, secretary of state, state treasurer, and attorney general, each of whom shall hold his office for the term of four years,'
+        citation: 'Colo. Const. art. IV, sec. 1(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'The executive department shall include the governor, lieutenant governor, secretary of state, state treasurer, and attorney general, each of whom shall hold his office for the term of four years,'
+      citation: 'Colo. Const. art. IV, sec. 1(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'The executive department shall include the governor, lieutenant governor, secretary of state, state treasurer, and attorney general, each of whom shall hold his office for the term of four years,'
+      citation: 'Colo. Const. art. IV, sec. 1(1)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'no governor, lieutenant governor, secretary of state, state treasurer, or attorney general shall serve more than two consecutive terms in such office.'
+      citation: 'Colo. Const. art. IV, sec. 1(2)'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'each of whom shall hold his office for the term of four years, commencing on the second Tuesday of January in the year 1967, and each fourth year thereafter.'
+      citation: 'Colo. Const. art. IV, sec. 1(1)'
+    schedule: 'co_state_executive'
+    track_set: 'co_major_party'
+    partisan:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+      quote: "The nomination of a major political party for lieutenant governor shall be made by the party's candidate for governor."
+      citation: 'C.R.S. 1-4-502(3)(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'No person shall be eligible to the office of governor or lieutenant governor unless he shall have attained the age of thirty years,'
+        citation: 'Colo. Const. art. IV, sec. 4'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'he shall be a citizen of the United States, and have resided within the limits of the state two years next preceding his election.'
+        citation: 'Colo. Const. art. IV, sec. 4'
+      - kind: 'residency'
+        value: 'resident of Colorado for the two years before the election'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'he shall be a citizen of the United States, and have resided within the limits of the state two years next preceding his election.'
+        citation: 'Colo. Const. art. IV, sec. 4'
+      - kind: 'other'
+        value: "chosen jointly with the governor; a major party's nominee is named by its candidate for governor, not at the primary"
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'The governor and the lieutenant governor shall be chosen jointly by the casting by each voter of a single vote applicable to both offices.'
+        citation: 'Colo. Const. art. IV, sec. 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Colorado Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'The executive department shall include the governor, lieutenant governor, secretary of state, state treasurer, and attorney general, each of whom shall hold his office for the term of four years,'
+        citation: 'Colo. Const. art. IV, sec. 1(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'The executive department shall include the governor, lieutenant governor, secretary of state, state treasurer, and attorney general, each of whom shall hold his office for the term of four years,'
+      citation: 'Colo. Const. art. IV, sec. 1(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'The executive department shall include the governor, lieutenant governor, secretary of state, state treasurer, and attorney general, each of whom shall hold his office for the term of four years,'
+      citation: 'Colo. Const. art. IV, sec. 1(1)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'no governor, lieutenant governor, secretary of state, state treasurer, or attorney general shall serve more than two consecutive terms in such office.'
+      citation: 'Colo. Const. art. IV, sec. 1(2)'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'each of whom shall hold his office for the term of four years, commencing on the second Tuesday of January in the year 1967, and each fourth year thereafter.'
+      citation: 'Colo. Const. art. IV, sec. 1(1)'
+    schedule: 'co_state_executive'
+    track_set: 'co_major_party'
+    partisan:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+      quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
+      citation: 'C.R.S. 1-4-502(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'nor to the office of secretary of state or state treasurer unless he shall have attained the age of twenty-five years,'
+        citation: 'Colo. Const. art. IV, sec. 4'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'he shall be a citizen of the United States, and have resided within the limits of the state two years next preceding his election.'
+        citation: 'Colo. Const. art. IV, sec. 4'
+      - kind: 'residency'
+        value: 'resident of Colorado for the two years before the election'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'he shall be a citizen of the United States, and have resided within the limits of the state two years next preceding his election.'
+        citation: 'Colo. Const. art. IV, sec. 4'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Colorado Attorney General'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'The executive department shall include the governor, lieutenant governor, secretary of state, state treasurer, and attorney general, each of whom shall hold his office for the term of four years,'
+        citation: 'Colo. Const. art. IV, sec. 1(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'The executive department shall include the governor, lieutenant governor, secretary of state, state treasurer, and attorney general, each of whom shall hold his office for the term of four years,'
+      citation: 'Colo. Const. art. IV, sec. 1(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'The executive department shall include the governor, lieutenant governor, secretary of state, state treasurer, and attorney general, each of whom shall hold his office for the term of four years,'
+      citation: 'Colo. Const. art. IV, sec. 1(1)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'no governor, lieutenant governor, secretary of state, state treasurer, or attorney general shall serve more than two consecutive terms in such office.'
+      citation: 'Colo. Const. art. IV, sec. 1(2)'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'each of whom shall hold his office for the term of four years, commencing on the second Tuesday of January in the year 1967, and each fourth year thereafter.'
+      citation: 'Colo. Const. art. IV, sec. 1(1)'
+    schedule: 'co_state_executive'
+    track_set: 'co_major_party'
+    partisan:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+      quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
+      citation: 'C.R.S. 1-4-502(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'nor to the office of attorney general unless he shall have attained the age of twenty-five years and be a licensed attorney of the supreme court of the state in good standing,'
+        citation: 'Colo. Const. art. IV, sec. 4'
+      - kind: 'other'
+        value: 'licensed attorney of the Colorado Supreme Court in good standing'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'nor to the office of attorney general unless he shall have attained the age of twenty-five years and be a licensed attorney of the supreme court of the state in good standing,'
+        citation: 'Colo. Const. art. IV, sec. 4'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'he shall be a citizen of the United States, and have resided within the limits of the state two years next preceding his election.'
+        citation: 'Colo. Const. art. IV, sec. 4'
+      - kind: 'residency'
+        value: 'resident of Colorado for the two years before the election'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'he shall be a citizen of the United States, and have resided within the limits of the state two years next preceding his election.'
+        citation: 'Colo. Const. art. IV, sec. 4'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Colorado State Treasurer'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'The executive department shall include the governor, lieutenant governor, secretary of state, state treasurer, and attorney general, each of whom shall hold his office for the term of four years,'
+        citation: 'Colo. Const. art. IV, sec. 1(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'The executive department shall include the governor, lieutenant governor, secretary of state, state treasurer, and attorney general, each of whom shall hold his office for the term of four years,'
+      citation: 'Colo. Const. art. IV, sec. 1(1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'The executive department shall include the governor, lieutenant governor, secretary of state, state treasurer, and attorney general, each of whom shall hold his office for the term of four years,'
+      citation: 'Colo. Const. art. IV, sec. 1(1)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'no governor, lieutenant governor, secretary of state, state treasurer, or attorney general shall serve more than two consecutive terms in such office.'
+      citation: 'Colo. Const. art. IV, sec. 1(2)'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'each of whom shall hold his office for the term of four years, commencing on the second Tuesday of January in the year 1967, and each fourth year thereafter.'
+      citation: 'Colo. Const. art. IV, sec. 1(1)'
+    schedule: 'co_state_executive'
+    track_set: 'co_major_party'
+    partisan:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+      quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
+      citation: 'C.R.S. 1-4-502(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'nor to the office of secretary of state or state treasurer unless he shall have attained the age of twenty-five years,'
+        citation: 'Colo. Const. art. IV, sec. 4'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'he shall be a citizen of the United States, and have resided within the limits of the state two years next preceding his election.'
+        citation: 'Colo. Const. art. IV, sec. 4'
+      - kind: 'residency'
+        value: 'resident of Colorado for the two years before the election'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'he shall be a citizen of the United States, and have resided within the limits of the state two years next preceding his election.'
+        citation: 'Colo. Const. art. IV, sec. 4'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q5148956'
+    roster_url: null
+  - key: 'pera-trustee-state-division'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Colorado PERA Board of Trustees, State Division Trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'Three members of the state division elected by the members of that division, at least one of whom shall be an employee of a state institution of higher education and at least one of whom shall not be an employee of a state institution of higher education;'
+        citation: 'C.R.S. 24-51-203(1)(b)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 16
+      source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+      quote: 'The board consists of the following sixteen trustees:'
+      citation: 'C.R.S. 24-51-203(1)'
+    stagger: []
+    term_years: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+      quote: 'Elected trustees may be reelected to the board but shall not serve more than two consecutive terms.'
+      citation: 'C.R.S. 24-51-203(2)(a)'
+    schedule: 'co_pension_board'
+    track_set: 'co_pension_trustee'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+      quote: 'The elected trustees shall serve without compensation but shall be reimbursed by the association for any necessary expenses incurred in the conduct of their official duties'
+      citation: 'C.R.S. 24-51-203(6)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a member of the state division, elected by its members'
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'Three members of the state division elected by the members of that division, at least one of whom shall be an employee of a state institution of higher education and at least one of whom shall not be an employee of a state institution of higher education;'
+        citation: 'C.R.S. 24-51-203(1)(b)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'pera-trustee-school-division'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Colorado PERA Board of Trustees, School Division Trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'Four members of the school division elected by the members of that division;'
+        citation: 'C.R.S. 24-51-203(1)(c)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 16
+      source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+      quote: 'The board consists of the following sixteen trustees:'
+      citation: 'C.R.S. 24-51-203(1)'
+    stagger: []
+    term_years: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+      quote: 'Elected trustees may be reelected to the board but shall not serve more than two consecutive terms.'
+      citation: 'C.R.S. 24-51-203(2)(a)'
+    schedule: 'co_pension_board'
+    track_set: 'co_pension_trustee'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+      quote: 'The elected trustees shall serve without compensation but shall be reimbursed by the association for any necessary expenses incurred in the conduct of their official duties'
+      citation: 'C.R.S. 24-51-203(6)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a member of the school division, elected by its members'
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'Four members of the school division elected by the members of that division;'
+        citation: 'C.R.S. 24-51-203(1)(c)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'pera-trustee-local-government-division'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Colorado PERA Board of Trustees, Local Government Division Trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'One member of the local government division elected by the members of that division;'
+        citation: 'C.R.S. 24-51-203(1)(d)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 16
+      source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+      quote: 'The board consists of the following sixteen trustees:'
+      citation: 'C.R.S. 24-51-203(1)'
+    stagger: []
+    term_years: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+      quote: 'Elected trustees may be reelected to the board but shall not serve more than two consecutive terms.'
+      citation: 'C.R.S. 24-51-203(2)(a)'
+    schedule: 'co_pension_board'
+    track_set: 'co_pension_trustee'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+      quote: 'The elected trustees shall serve without compensation but shall be reimbursed by the association for any necessary expenses incurred in the conduct of their official duties'
+      citation: 'C.R.S. 24-51-203(6)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a member of the local government division, elected by its members'
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'One member of the local government division elected by the members of that division;'
+        citation: 'C.R.S. 24-51-203(1)(d)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'pera-trustee-judicial-division'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Colorado PERA Board of Trustees, Judicial Division Trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'One member of the judicial division elected by the members of that division;'
+        citation: 'C.R.S. 24-51-203(1)(e)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 16
+      source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+      quote: 'The board consists of the following sixteen trustees:'
+      citation: 'C.R.S. 24-51-203(1)'
+    stagger: []
+    term_years: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+      quote: 'Elected trustees may be reelected to the board but shall not serve more than two consecutive terms.'
+      citation: 'C.R.S. 24-51-203(2)(a)'
+    schedule: 'co_pension_board'
+    track_set: 'co_pension_trustee'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+      quote: 'The elected trustees shall serve without compensation but shall be reimbursed by the association for any necessary expenses incurred in the conduct of their official duties'
+      citation: 'C.R.S. 24-51-203(6)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a member of the judicial division, elected by its members'
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'One member of the judicial division elected by the members of that division;'
+        citation: 'C.R.S. 24-51-203(1)(e)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'pera-trustee-retiree'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Colorado PERA Board of Trustees, Retiree Trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'Two retirees, one of whom shall be elected by those members who have retired from the local government division, the judicial division, or from the state division and one of whom shall be elected by those members who have retired from the local government division, the judicial division, or the school division;'
+        citation: 'C.R.S. 24-51-203(1)(f)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 16
+      source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+      quote: 'The board consists of the following sixteen trustees:'
+      citation: 'C.R.S. 24-51-203(1)'
+    stagger: []
+    term_years: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+      quote: 'Elected trustees may be reelected to the board but shall not serve more than two consecutive terms.'
+      citation: 'C.R.S. 24-51-203(2)(a)'
+    schedule: 'co_pension_board'
+    track_set: 'co_pension_trustee'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+      quote: 'The elected trustees shall serve without compensation but shall be reimbursed by the association for any necessary expenses incurred in the conduct of their official duties'
+      citation: 'C.R.S. 24-51-203(6)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a retiree of the association, elected by retirees of the divisions the paragraph names; both retiree trustees cannot have retired from the same division'
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'except that both retiree trustees cannot have retired from the same division;'
+        citation: 'C.R.S. 24-51-203(1)(f)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'pera-trustee-denver-public-schools'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Colorado PERA Board of Trustees, Denver Public Schools Division Trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'One trustee elected by the Denver public schools division through a Denver public schools election administered by the association.'
+        citation: 'C.R.S. 24-51-203(1)(h)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 16
+      source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+      quote: 'The board consists of the following sixteen trustees:'
+      citation: 'C.R.S. 24-51-203(1)'
+    stagger: []
+    term_years: null
+    term_limit_terms:
+      value: 2
+      source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+      quote: 'Elected trustees may be reelected to the board but shall not serve more than two consecutive terms.'
+      citation: 'C.R.S. 24-51-203(2)(a)'
+    schedule: 'co_pension_board'
+    track_set: 'co_pension_trustee'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+      quote: 'The elected trustees shall serve without compensation but shall be reimbursed by the association for any necessary expenses incurred in the conduct of their official duties'
+      citation: 'C.R.S. 24-51-203(6)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a member or retiree of the Denver public schools division'
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'The trustee elected pursuant to this subsection (1)(h) must be a member or retiree of the Denver public schools division.'
+        citation: 'C.R.S. 24-51-203(1)(h)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'Colorado State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts:
+          [
+            '1',
+            '3',
+            '4',
+            '7',
+            '8',
+            '9',
+            '11',
+            '15',
+            '20',
+            '22',
+            '24',
+            '25',
+            '27',
+            '30',
+            '32',
+            '34',
+            '35',
+          ]
+        every: 4
+        first: 2026
+      - group: 'B'
+        districts:
+          [
+            '2',
+            '5',
+            '6',
+            '10',
+            '12',
+            '13',
+            '14',
+            '16',
+            '17',
+            '18',
+            '19',
+            '21',
+            '23',
+            '26',
+            '28',
+            '29',
+            '31',
+            '33',
+          ]
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'Senators shall be elected for the term of four years and representatives for the term of two years.'
+      citation: 'Colo. Const. art. V, sec. 3(1)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'no senator shall serve more than two consecutive terms in the senate, and no representative shall serve more than four consecutive terms in the house of representatives.'
+      citation: 'Colo. Const. art. V, sec. 3(2)'
+    partisan:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+      quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
+      citation: 'C.R.S. 1-4-502(1)'
+    pay: null
+    schedule: 'co_legislature'
+    track_set: 'co_major_party'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'No person shall be a representative or senator who shall not have attained the age of twenty- five years, who shall not be a citizen of the United States,'
+        citation: 'Colo. Const. art. V, sec. 4'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'No person shall be a representative or senator who shall not have attained the age of twenty- five years, who shall not be a citizen of the United States,'
+        citation: 'Colo. Const. art. V, sec. 4'
+      - kind: 'residency'
+        value: 'resident of the district for the twelve months before the election'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'who shall not for at least twelve months next preceding his election, have resided within the territory included in the limits of the district in which he shall be chosen.'
+        citation: 'Colo. Const. art. V, sec. 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold another office under the United States or Colorado, except attorney-at-law, notary public or in the militia'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'no member of congress, or other person holding any office (except of attorney-at- law, notary public, or in the militia) under the United States or this state, shall be a member of either house during his continuance in office.'
+        citation: 'Colo. Const. art. V, sec. 8'
+  - office_type: 'state-house'
+    title: 'Colorado State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2026
+    term_years:
+      value: 2
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'Senators shall be elected for the term of four years and representatives for the term of two years.'
+      citation: 'Colo. Const. art. V, sec. 3(1)'
+    term_limit_terms:
+      value: 4
+      source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      quote: 'no senator shall serve more than two consecutive terms in the senate, and no representative shall serve more than four consecutive terms in the house of representatives.'
+      citation: 'Colo. Const. art. V, sec. 3(2)'
+    partisan:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+      quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
+      citation: 'C.R.S. 1-4-502(1)'
+    pay: null
+    schedule: 'co_legislature'
+    track_set: 'co_major_party'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'No person shall be a representative or senator who shall not have attained the age of twenty- five years, who shall not be a citizen of the United States,'
+        citation: 'Colo. Const. art. V, sec. 4'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'No person shall be a representative or senator who shall not have attained the age of twenty- five years, who shall not be a citizen of the United States,'
+        citation: 'Colo. Const. art. V, sec. 4'
+      - kind: 'residency'
+        value: 'resident of the district for the twelve months before the election'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'who shall not for at least twelve months next preceding his election, have resided within the territory included in the limits of the district in which he shall be chosen.'
+        citation: 'Colo. Const. art. V, sec. 4'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold another office under the United States or Colorado, except attorney-at-law, notary public or in the militia'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'no member of congress, or other person holding any office (except of attorney-at- law, notary public, or in the militia) under the United States or this state, shall be a member of either house during his continuance in office.'
+        citation: 'Colo. Const. art. V, sec. 8'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+      quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
+      citation: 'C.R.S. 1-4-502(1)'
+    schedule: 'co_federal'
+    track_set: 'co_major_party'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+      quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
+      citation: 'C.R.S. 1-4-502(1)'
+    schedule: 'co_federal'
+    track_set: 'co_major_party'
+eligibility_common:
+  - kind: 'registered_voter'
+    value: 'eligible elector'
+    source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+    quote: 'No person except an eligible elector who is at least eighteen years old, unless another age is required by law, is eligible to hold any office in this state.'
+    citation: 'C.R.S. 1-4-501(1)'
+  - kind: 'min_age'
+    value: '18'
+    source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+    quote: 'No person except an eligible elector who is at least eighteen years old, unless another age is required by law, is eligible to hold any office in this state.'
+    citation: 'C.R.S. 1-4-501(1)'
