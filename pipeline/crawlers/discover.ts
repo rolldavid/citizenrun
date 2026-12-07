@@ -9,6 +9,7 @@ import type { DataBucket } from '../lib/bucket.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { pageScore } from './select.ts';
+import { decodeHtml } from './text-decode.ts';
 import { SOURCE_IDS as WEBSITE_SOURCE_IDS } from './website-validate.ts';
 
 /** The unit websites register entry the crawl reads its sites from. */
@@ -174,10 +175,6 @@ export function refusalReason(result: FetchResult): string {
   }
 }
 
-function decode(bytes: Uint8Array): string {
-  return new TextDecoder('utf-8').decode(bytes);
-}
-
 /**
  * One crawl-class request with the previous row's conditional values. `page` is null only for an
  * `ok` answer that is not HTML or PDF (not a page); `html` is the body of an HTML page, from the
@@ -210,7 +207,7 @@ export async function fetchPage(
       return { page: null, html: null };
     }
     const bytes = kind === 'html' ? await ctx.bucket.getBytes(result.cacheKey) : null;
-    const html = bytes === null ? null : decode(bytes);
+    const html = bytes === null ? null : decodeHtml(bytes, result.contentType);
     return {
       page: {
         ...base,
@@ -228,7 +225,12 @@ export async function fetchPage(
     const bodyKey = await rawBodyKey(ctx.bucket, previous.raw_sha256, previous.kind);
     const bytes =
       bodyKey !== null && previous.kind === 'html' ? await ctx.bucket.getBytes(bodyKey) : null;
-    const html = bytes === null ? null : decode(bytes);
+    // The cached body keeps the response's Content-Type, whose charset names the encoding.
+    const contentType =
+      bytes === null || bodyKey === null
+        ? null
+        : ((await ctx.bucket.head(bodyKey))?.contentType ?? null);
+    const html = bytes === null ? null : decodeHtml(bytes, contentType);
     return {
       page: {
         ...base,

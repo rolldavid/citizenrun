@@ -12,6 +12,7 @@ import type { BrowserSession } from '../lib/fetch/browser.ts';
 import { extForContentType } from '../lib/fetch/cache.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import { chooseListLink, listExtension } from '../lib/reachability.ts';
+import { decodeHtml } from './text-decode.ts';
 import type { RunContext } from '../lib/runner.ts';
 
 // The archiver reads no fixed source: its ids are the `source` values of data/snapshot-sources.yaml.
@@ -332,7 +333,7 @@ async function runEntry(
       const link =
         html === null
           ? null
-          : chooseListLink(Buffer.from(html).toString('utf8'), page.finalUrl, recipe.link_pattern);
+          : chooseListLink(decodeHtml(html, page.contentType), page.finalUrl, recipe.link_pattern);
       if (link === null) {
         return [{ ...base, result: 'error', reason: 'no_link' }];
       }

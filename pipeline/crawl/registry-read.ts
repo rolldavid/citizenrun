@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { load } from 'cheerio';
 import { IsoDateSchema, IsoInstantSchema, SafeUrlSchema } from '@citizenrun/shared';
 import { z } from 'zod';
+import { decodeHtml, decodeText } from '../crawlers/text-decode.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -151,7 +152,7 @@ export async function readRegistryList(
   let pageText: string;
   let links: readonly RegistryLink[] = [];
   if (HTML_TYPE.test(contentType)) {
-    const html = new TextDecoder('utf-8').decode(bytes);
+    const html = decodeHtml(bytes, contentType);
     pageText = extractHtmlText(html);
     links = listLinks(html, result.finalUrl);
   } else if (PDF_TYPE.test(contentType)) {
@@ -164,7 +165,7 @@ export async function readRegistryList(
       throw error;
     }
   } else if (TEXT_TYPE.test(contentType)) {
-    pageText = new TextDecoder('utf-8').decode(bytes).normalize('NFC');
+    pageText = decodeText(bytes, contentType).normalize('NFC');
   } else {
     return { kind: 'refused', reason: 'unsupported_type' };
   }

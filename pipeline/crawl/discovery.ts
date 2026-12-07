@@ -17,6 +17,7 @@ import {
   refusalOf,
 } from '../crawlers/discover.ts';
 import type { FetchedPage, Link, StopReason } from '../crawlers/discover.ts';
+import { decodeHtml } from '../crawlers/text-decode.ts';
 import { decodedPathAndQuery, pageScore } from '../crawlers/select.ts';
 import { BucketKeyError } from '../lib/bucket.ts';
 import { PAGE_MAX_BYTES } from '../lib/fetch/fetcher.ts';
@@ -268,7 +269,7 @@ export async function discoverWithin(
       const kind = kindOfType(result.contentType);
       if (kind === null || body === null) return { stop: null, links: [] };
       if (depth === 0) bounds = withHost(bounds, new URL(result.finalUrl).hostname);
-      const html = kind === 'html' ? new TextDecoder('utf-8').decode(body.bytes) : null;
+      const html = kind === 'html' ? decodeHtml(body.bytes, body.contentType) : null;
       const title = html === null ? null : (pageTitle(html)?.slice(0, TITLE_MAX) ?? null);
       const links = html === null ? [] : boundedLinks(html, result.finalUrl, bounds);
       pages.push({
