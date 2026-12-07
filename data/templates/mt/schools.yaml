@@ -243,7 +243,10 @@ government_types:
     offices:
       - key: 'county-superintendent-of-schools'
         office_type: 'school-superintendent'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Superintendent of Schools'
         seats:
           arrangement: 'at_large'
@@ -270,7 +273,7 @@ government_types:
           quote: 'The county superintendent shall hold office for a term of 4 years.'
           citation: 'MCA 20-3-202(1)'
         term_limit_terms: null
-        schedule: 'mt_school_county'
+        schedule: 'mt_school_partisan'
         track_set: 'mt_school_partisan'
         partisan:
           value: true

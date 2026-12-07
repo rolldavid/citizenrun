@@ -160,7 +160,7 @@ describe('MT school and education boards', () => {
       [
         'county-superintendent-of-schools',
         'school-superintendent',
-        'mt_school_county',
+        'mt_school_partisan',
         'mt_school_partisan',
       ],
     ]);
@@ -190,7 +190,7 @@ describe('MT school and education boards', () => {
     expect(
       rules
         .contests({
-          office: { ...office, schedule: 'mt_school_county', jurisdictionKind: 'county' },
+          office: { ...office, schedule: 'mt_school_partisan', jurisdictionKind: 'county' },
           year: 2026,
         })
         .map((c) => [c.date, c.kind]),

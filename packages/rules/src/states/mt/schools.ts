@@ -38,9 +38,11 @@ const MCA = 'https://mca.legmt.gov/bills/mca/';
 
 /** The regular school election of every district, each year in May. */
 export const MT_SCHOOL_TRUSTEE = 'mt_school_trustee';
-/** The county superintendent of schools: the even-year party primaries and general election. */
-export const MT_SCHOOL_COUNTY = 'mt_school_county';
-/** A partisan school office's declaration for nomination, independent petition and write-in. */
+/**
+ * A partisan school office, as schedule and track set: the even-year party primaries and general
+ * election, and the declaration for nomination, independent petition and write-in declaration.
+ * Which even years an office is elected in follows from its template's stagger group.
+ */
 export const MT_SCHOOL_PARTISAN = 'mt_school_partisan';
 
 /** The first year whose school election the part serves: the earliest calendar it reproduces. */
@@ -148,7 +150,7 @@ function trusteeContests(year: number): readonly ContestOut[] {
   ];
 }
 
-function countyContests(year: number): readonly ContestOut[] {
+function partisanContests(year: number): readonly ContestOut[] {
   if (year % 2 !== 0 || year < yearOf(PARTISAN_FROM)) {
     return [];
   }
@@ -607,15 +609,15 @@ function runPlanFor(
 
 export const mtSchoolsPart: StateRulesPart = {
   family: 'schools',
-  schedules: [MT_SCHOOL_TRUSTEE, MT_SCHOOL_COUNTY],
+  schedules: [MT_SCHOOL_TRUSTEE, MT_SCHOOL_PARTISAN],
   trackSets: [MT_SCHOOL_TRUSTEE, MT_SCHOOL_PARTISAN],
   runPlanOfficeTypes: ['school-board', 'school-superintendent'],
   contests: ({ office, year }) => {
     if (office.schedule === MT_SCHOOL_TRUSTEE) {
       return trusteeContests(year);
     }
-    if (office.schedule === MT_SCHOOL_COUNTY) {
-      return countyContests(year);
+    if (office.schedule === MT_SCHOOL_PARTISAN) {
+      return partisanContests(year);
     }
     throw new RangeError(`mt schools: unknown schedule ${office.schedule}`);
   },

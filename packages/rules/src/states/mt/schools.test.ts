@@ -30,7 +30,6 @@ import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, IsoDate, TrackOut } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
-  MT_SCHOOL_COUNTY,
   MT_SCHOOL_PARTISAN,
   MT_SCHOOL_TRUSTEE,
   mtSchoolsPart,
@@ -150,7 +149,7 @@ describe('MT school and education rules', () => {
 
   it('ids carry the family prefix', () => {
     // That the fragment names each of them is the expansion test's case.
-    expect(mtSchoolsPart.schedules).toEqual([MT_SCHOOL_TRUSTEE, MT_SCHOOL_COUNTY]);
+    expect(mtSchoolsPart.schedules).toEqual([MT_SCHOOL_TRUSTEE, MT_SCHOOL_PARTISAN]);
     expect(mtSchoolsPart.trackSets).toEqual([MT_SCHOOL_TRUSTEE, MT_SCHOOL_PARTISAN]);
     for (const id of [...mtSchoolsPart.schedules, ...mtSchoolsPart.trackSets]) {
       expect(id.startsWith('mt_school_'), id).toBe(true);

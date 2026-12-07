@@ -23,7 +23,7 @@ export const COUNTY_SUPERINTENDENT: FixtureOffice = {
   templateKey: 'county-superintendent-of-schools',
   officeTypeId: 'school-superintendent',
   jurisdictionKind: 'county',
-  schedule: 'mt_school_county',
+  schedule: 'mt_school_partisan',
   trackSet: 'mt_school_partisan',
   termYears: 4,
   staggerGroup: 'A',
