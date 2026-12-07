@@ -7,7 +7,7 @@
 // candidate filing date that falls on a day the office is closed rolls over to the next day it is
 // open (IC 3-5-4-1.5). The template's county_pay is local, so this part gives no countyPay (D-317).
 // The Indiana Code's own site draws its text by script, so each rule is cited to the Election
-// Division's publications that state it and name the section (P3's fallback).
+// Division's publications that state it and name the section.
 import { cycleOf, inCycle } from '../../cycles.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {

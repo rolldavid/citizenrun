@@ -20,6 +20,6 @@ export const IN_COUNTIES_FIXTURES: readonly RulesFixture[] = [
  * The cases whose published date moved over an Indiana holiday the federal list lacks: none. The
  * 2022 write-in deadline moved over Sunday, July 3 and the July 4 holiday, the 2024 petition
  * deadline over Sunday, June 30, and the 2026 write-in deadline over the observed Independence Day,
- * all on the federal list (README "Rules parts" item 4).
+ * all on the federal list (D-950).
  */
 export const IN_COUNTIES_STATE_TEST_CASES: readonly string[] = [];

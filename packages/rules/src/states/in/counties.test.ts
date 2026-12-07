@@ -37,7 +37,7 @@ import {
   inCountiesPart,
 } from './counties.ts';
 
-// The family test runs on the federal list (README "Rules parts" item 4); the state's own holidays
+// The family test runs on the federal list (D-950); the state's own holidays
 // are the statewide family's.
 const rules = partRulesForTest('IN', inCountiesPart);
 
@@ -234,7 +234,7 @@ describe('Indiana counties family rules', () => {
   });
 
   it('a Central county keeps local dates', () => {
-    // Lake County (18089) is on Central time: the dates are local dates (00 section 4.3).
+    // Lake County (18089) is on Central time: the dates are local dates.
     const lake = { ...SHERIFF, countyGeoid: '18089' };
     const track = trackOf(lake, PRIMARY_2026, 'party_primary');
     expect([track.opensOn?.value, track.closesOn.value, track.closesTime?.value]).toEqual([
