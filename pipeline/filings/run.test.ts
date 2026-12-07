@@ -257,7 +257,7 @@ async function stateWindowBucket(): Promise<ReturnType<typeof memoryBucket>> {
   const bucket = memoryBucket();
   const dir = join(import.meta.dirname, '__fixtures__', 'windows');
   for (const state of ['nc', 'wa']) {
-    const files = JSON.parse(readFileSync(join(dir, `${state}.json`), 'utf8')) as Record<
+    const files = JSON.parse(readFileSync(join(dir, `zz-${state}.json`), 'utf8')) as Record<
       string,
       Record<string, Record<string, unknown>[]>
     >;

@@ -25,7 +25,7 @@ const OTHER_COUNTY = 'census:999002';
 type FixtureFile = Readonly<Record<string, Readonly<Record<string, Record<string, unknown>[]>>>>;
 
 function fixture(name: string): FixtureFile {
-  return JSON.parse(readFileSync(join(FIXTURES, `${name}.json`), 'utf8')) as FixtureFile;
+  return JSON.parse(readFileSync(join(FIXTURES, `zz-${name}.json`), 'utf8')) as FixtureFile;
 }
 
 async function fixtureBucket(): Promise<ReturnType<typeof memoryBucket>> {
