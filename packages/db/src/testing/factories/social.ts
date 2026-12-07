@@ -116,7 +116,7 @@ type CounterColumns = {
  * Runs `insert` (an insert ... returning, which may do nothing on a conflict) and, in the same
  * statement, adds 1 to the counted post's plain counter and 1 or 0 to its ranked twin for each
  * row it inserted. The row counts toward the ranked twin when its `created_at` is at least its
- * maker's `users.created_at` plus NEW_ACCOUNT_DAYS (T-posts, R-132). True when a row was inserted.
+ * maker's `users.created_at` plus NEW_ACCOUNT_DAYS (T-posts). True when a row was inserted.
  */
 async function insertCounting(
   db: Db,
