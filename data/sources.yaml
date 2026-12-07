@@ -4966,21 +4966,22 @@
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: co-sos
-  kind: crawl_host
-  name: 'General Election Official Candidate List'
+  kind: adapter
+  name: 'Official candidate lists (primary and general)'
   publisher: 'Colorado Secretary of State'
   url: https://www.coloradosos.gov/pubs/elections/vote/generalCandidates.html
   terms_url: https://www.coloradosos.gov/pubs/info_center/terms.html
-  terms_read_on: '2026-11-29'
-  basis: 'terms forbid automated collection or reuse'
+  terms_read_on: '2026-12-06'
+  basis: 'Terms forbid automated collection: "Use of computerized “robots” or “data mining” of the information and images presented here is prohibited." The host is never requested; the lists are public records read only from copies the owner saved (D-989).'
   licence_spdx: null
   attribution: 'Colorado Secretary of State'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: 'HTML table with an XLSX version linked as Excel version (XLSX). Covers U.S. Senate, U.S. House, Governor, Lt. Governor, Secretary of State, State Treasurer, Attorney General, State Board of Education, CU Board of Regents, State Senate, State House, RTD Board of Directors, Supreme Court, Court of Appeals, District Court and County Court. Updated as certified to the counties, with a last-updated line on the page. Columns: Candidate name, Office, District, Party, Write in?. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200, with a last-updated line of September 15, 2026.'
-  cadence: hourly_in_filing_window
-  schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+  state: CO
+  forbidden: true
+  hosts: [www.coloradosos.gov, sos.state.co.us, tracer.sos.colorado.gov]
+  notes: 'Adapter class single_file over two pages: the general list, https://www.coloradosos.gov/pubs/elections/vote/generalCandidates.html ("certified to the counties on September 4"), and the primary list, https://www.coloradosos.gov/pubs/elections/vote/primaryCandidates.html ("the state ballot content certified to the counties on May 1"), each a table with an Excel copy linked beside it. Columns: Candidate name, Office, District, Party, Write in?; a withdrawn candidate''s row is struck through ("A candidate''s name that is stricken through has withdrawn"). Personal-data columns: none. Covers U.S. Senate and House, the state executive offices, State Board of Education, CU Regents, State Senate and House, RTD directors, and the judges standing for retention. The election dates come from the Secretary of State''s 2026 election calendar ("Primary Election: June 30, 2026", "General Election: November 3, 2026"). The terms forbid automated collection, so the hosts here (and TRACER''s) are refused by the fetcher; the owner''s saved copies of 2026-12-06 are stored with pnpm run pipeline filings seed and read by filings --from-archive. The Secretary of State''s Authorization Request for Automated Data Collection is the route to reading it on schedule.'
+
 - id: co-sos-primary
   kind: crawl_host
   name: 'Official Primary Election Candidate List'
@@ -5392,21 +5393,21 @@
     none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: ne-sos
-  kind: crawl_host
+  kind: adapter
   name: Statewide Candidate Filing List
   publisher: Nebraska Secretary of State
   url: https://sos.nebraska.gov/elections/information-candidates
   terms_url: https://www.nebraska.gov/policies/index.html
-  terms_read_on: '2026-11-29'
-  basis: terms forbid automated collection or reuse
+  terms_read_on: '2026-12-06'
+  basis: 'Site policy forbids automated copying: "You may not without our prior written permission use any computer code, data mining software, "robot," "bot," "spider," "scraper" or other automatic device ... to monitor or copy any of the Web pages, data or content found on this Site". The host is never requested; the list is a public record read only from a copy the owner saved (D-989).'
   licence_spdx: null
   attribution: Nebraska Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "An XLSX file, Statewide_Candidate_Filing_List.xlsx, in a per-year folder linked from the Information for Candidates page; the page notes that candidates' residential street addresses are no longer listed. Covers offices not stated on the page. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: robots.txt 200; the candidate information page 200; the Nebraska Policies page linked in the site's footer forbids robots that copy the site's data without written permission."
-  cadence: hourly_in_filing_window
-  schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+  state: NE
+  forbidden: true
+  hosts: [sos.nebraska.gov, nadc.nebraska.gov]
+  notes: 'Adapter class single_file: the workbook https://sos.nebraska.gov/sites/default/files/doc/elections/2026/Statewide_Candidate_Filing_List.xlsx, linked from the Information for Candidates page. Sheets: General Election Candidates (Office, District Name (if applicable), Term, Vote For, Party (if applicable), Candidate Name, City of Residence, Incumbency Status, Mailing Address, Phone/Email), Judicial Retention (Office, District (if applicable), Term, Judge (Ballot Name), Ballot Question) and Candidate Petitions (Office, District (if applicable), Term, Vote For, Party (if applicable), Candidate Name, Status, City of Residence, Incumbency Status, Mailing Address, Phone/Email, Start of Circulation Date, Turn-In Deadline). Personal-data columns: City of Residence, Mailing Address, Phone/Email, kept in the raw body and never parsed. Covers the U.S. Senate and House, the Legislature, State Board of Education, Regents, the Learning Community, natural resources, public power, community college and educational service unit boards, and the judges standing for retention. The election date comes from the Secretary of State''s 2026 election calendar ("General Election: November 3, 2026"). The policy forbids automated copying, so the hosts here (and the Accountability and Disclosure Commission''s) are refused by the fetcher; the owner''s saved copy of 2026-12-06 is stored with pnpm run pipeline filings seed and read by filings --from-archive.'
 
 - id: nh-sos
   kind: crawl_host
