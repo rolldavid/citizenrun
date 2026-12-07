@@ -218,8 +218,13 @@ describe('WV statewide family', () => {
       const office = officesOf(run, STATE).find((o) => o.title === title);
       expect(dates(office?.slug ?? ''), title).toEqual(Y2028);
     }
-    // Every House district and congressional district is elected every even year. The Senate's
-    // elections are the todo case below.
+    // Every House district, Senate district and congressional district is elected every even
+    // year: one of a Senate district's two seats at each even-year general (W. Va. Code
+    // § 1-2-1(d)).
+    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:54008').slug)).toEqual([
+      ...Y2026,
+      ...Y2028,
+    ]);
     expect(dates(refOf((r) => r.district_key === 'tiger:sldl:54001').slug)).toEqual([
       ...Y2026,
       ...Y2028,
@@ -253,7 +258,7 @@ describe('WV statewide family', () => {
     ]);
   });
 
-  it('a Senate district has two seats, one in its stagger group', async () => {
+  it('a Senate district has two seats and one up', async () => {
     const text = await readFile(SENATE_DISTRICTS, 'utf8');
     const districts = text
       .split('\n')
@@ -274,10 +279,12 @@ describe('WV statewide family', () => {
         legislators: [],
       }),
     );
+    // One of the two seats is up at the 2026 general (08 section 5.6 rule 7(b); PIPE-known-bodies
+    // step 3).
     const senate = known.offices.filter((o) => o.office_type_id === 'state-senate');
-    expect(senate.map((o) => [o.district_key, o.title, o.seats]).sort()).toEqual([
-      ['tiger:sldu:54008', 'State Senator, District 8', 2],
-      ['tiger:sldu:54017', 'State Senator, District 17', 2],
+    expect(senate.map((o) => [o.district_key, o.title, o.seats, o.seats_up_next]).sort()).toEqual([
+      ['tiger:sldu:54008', 'State Senator, District 8', 2, 1],
+      ['tiger:sldu:54017', 'State Senator, District 17', 2, 1],
     ]);
     // The ref carries the group's one seat up every second year (PIPE-known-bodies step 3).
     const senateRefs = known.officeRefs.filter((r) => r.office_type_id === 'state-senate');
