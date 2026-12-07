@@ -1,0 +1,97 @@
+// MEDSL `LOCAL` rows to offices (PIPE-results-money results step 2 as D-942 O-B amends it): a local
+// contest counts towards an office only when the contest inventory's published rules place it
+// (PIPE-contest-inventory steps 2 to 4), and the office is the one stage 4 made for that inventory
+// row or the template office of the same unit, type and seat label. Every other LOCAL row is
+// reported, never mapped by judgement. The aggregation is stage 7's own; only the lookup differs.
+import { resolveInventoryContest } from './contests/resolve.ts';
+import type { InventoryOfficeRef, PlaceableGroup, UnitIndexEntry } from './contests/resolve.ts';
+import type { LocalContestRule } from './contests/rules.ts';
+import type { OfficeRefRow } from './shared/office-ref.ts';
+import type { MedslLocalRow } from '../sources/medsl-local.ts';
+
+/** What the lookup reads: the state's placing rules, its units and its offices (stage 2 and stage 4). */
+export type LocalMapContext = {
+  readonly state: string;
+  readonly rules: readonly LocalContestRule[];
+  readonly units: readonly UnitIndexEntry[];
+  readonly offices: readonly InventoryOfficeRef[];
+};
+
+/** Why a LOCAL row reaches no office: the rules do not place it, or no office stands for its place. */
+export type LocalUnmapped = 'local_unplaced' | 'no_office';
+
+export type LocalOffice = { readonly slug: string } | { readonly unmapped: LocalUnmapped };
+
+function collapse(value: string | null): string | null {
+  if (value === null) return null;
+  const out = value.trim().replace(/\s+/g, ' ');
+  return out === '' ? null : out;
+}
+
+/** The contest a LOCAL row belongs to, as the inventory stage groups it (source `medsl`). */
+export function localGroup(row: MedslLocalRow): PlaceableGroup {
+  return {
+    source: 'medsl',
+    officeText: row.office,
+    districtText: collapse(row.district),
+    jurisdictionText: row.jurisdictionName,
+    countyFips: row.countyFips,
+  };
+}
+
+/** The office a LOCAL row counts towards, or why none (D-942 O-B). */
+export function localOfficeOf(row: MedslLocalRow, ctx: LocalMapContext): LocalOffice {
+  const resolved = resolveInventoryContest(localGroup(row), ctx);
+  if ('officeSlug' in resolved) {
+    return { slug: resolved.officeSlug };
+  }
+  return { unmapped: resolved.reason === 'no_office' ? 'no_office' : 'local_unplaced' };
+}
+
+/**
+ * localOfficeOf with each contest's place resolved once: a state's LOCAL rows repeat one contest
+ * over every precinct and candidate.
+ */
+export function localOfficeLookup(ctx: LocalMapContext): (row: MedslLocalRow) => LocalOffice {
+  const seen = new Map<string, LocalOffice>();
+  return (row) => {
+    const group = localGroup(row);
+    const key = [
+      group.officeText,
+      group.districtText ?? '',
+      group.jurisdictionText ?? '',
+      group.countyFips ?? '',
+    ].join('\u0000');
+    let found = seen.get(key);
+    if (found === undefined) {
+      found = localOfficeOf(row, ctx);
+      seen.set(key, found);
+    }
+    return found;
+  };
+}
+
+/** The inventory resolver's view of the state's offices: their references with their titles. */
+export function inventoryOffices(
+  refs: readonly Pick<
+    OfficeRefRow,
+    'slug' | 'identity' | 'jurisdiction_key' | 'office_type_id' | 'district_key'
+  >[],
+  titles: ReadonlyMap<string, string>,
+): readonly InventoryOfficeRef[] {
+  const seen = new Set<string>();
+  const out: InventoryOfficeRef[] = [];
+  for (const ref of refs) {
+    if (seen.has(ref.slug)) continue;
+    seen.add(ref.slug);
+    out.push({
+      slug: ref.slug,
+      identity: ref.identity,
+      jurisdiction_key: ref.jurisdiction_key,
+      office_type_id: ref.office_type_id,
+      district_key: ref.district_key,
+      title: titles.get(ref.slug) ?? null,
+    });
+  }
+  return out;
+}

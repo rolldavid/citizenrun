@@ -1,0 +1,77 @@
+// The two rows the pay stage writes (PIPE-pay): a register's pay of one unit and office, and a
+// statute pay file entry with the grounding of each cited part. Neither names a person (D-084).
+import { InstantSchema, RefIdSchema, SafeUrlSchema, text } from '@citizenrun/shared';
+import { z } from 'zod';
+import { StatutePayEntrySchema } from './data-files.ts';
+
+/** The pay of one register, year, unit and mapped office (PIPE-pay step 4). */
+export const PayRegisterRowSchema = z.strictObject({
+  register: z.string(),
+  year: z.int().min(2000).max(2100),
+  jurisdiction_key: z.string().regex(/^census:\d{6}$/),
+  office_type_id: RefIdSchema,
+  title_contains: text(120).nullable(),
+  position: text(200),
+  rows_reported: z.int().min(1),
+  pay: z
+    .strictObject({
+      kind: z.enum(['salary', 'stipend', 'per_meeting']),
+      amount_cents: z.int().min(0),
+      period: z.enum(['year', 'month', 'meeting']),
+    })
+    .nullable(),
+  benefits: z.strictObject({ health: z.boolean(), retirement: z.boolean() }).nullable(),
+  source_url: SafeUrlSchema,
+  quote: text(2000),
+  checked_at: InstantSchema,
+});
+export type PayRegisterRow = z.infer<typeof PayRegisterRowSchema>;
+
+/** The cited parts of a statute pay entry, each grounded on its own (PIPE-pay step 5). */
+export const STATUTE_PARTS = [
+  'pay',
+  'pay_max',
+  'benefits.health',
+  'benefits.retirement',
+  'full_time',
+  'hours_per_week',
+] as const;
+export type StatutePart = (typeof STATUTE_PARTS)[number];
+
+export const StatuteMarkSchema = z.strictObject({
+  grounded: z.boolean(),
+  checked_at: InstantSchema,
+  reason: z.enum(['grounded', 'carried', 'ungrounded', 'unreachable']),
+});
+export type StatuteMark = z.infer<typeof StatuteMarkSchema>;
+
+/**
+ * A statute pay entry of one state with a mark for each part it cites. The record is partial: an
+ * entry that cites no maximum has no `pay_max` mark.
+ */
+export const StatutePayRowSchema = StatutePayEntrySchema.safeExtend({
+  state: z.string().regex(/^[A-Z]{2}$/),
+  grounded: z.partialRecord(z.enum(STATUTE_PARTS), StatuteMarkSchema),
+});
+export type StatutePayRow = z.infer<typeof StatutePayRowSchema>;
+
+/** A statute page's validators and the hash of its extracted text at its last read (D-945). */
+export const StatutePageRowSchema = z.strictObject({
+  url: SafeUrlSchema,
+  etag: z.string().max(500).nullable(),
+  last_modified: z.string().max(100).nullable(),
+  text_sha256: z
+    .string()
+    .regex(/^[0-9a-f]{64}$/)
+    .nullable(),
+  checked_at: InstantSchema,
+});
+export type StatutePageRow = z.infer<typeof StatutePageRowSchema>;
+
+/** The files of `stage-out/s03-pay/<ST>/` by their `writeRows` names (PIPE-pay step 6). */
+export const PAY_FILES = Object.freeze({
+  register: 'register_pay',
+  statute: 'statute_pay',
+  pages: 'statute_pages',
+  coverage: 'coverage',
+});

@@ -1,0 +1,444 @@
+// Stage 3b (PIPE-contest-inventory, D-942 O-B): the state's local contest inventory, built from the
+// LOCAL rows of every MEDSL year the pipeline reads and the contests of every stored state results
+// export, placed by the published rules of data/local-contests.yaml. A contest the rules do not
+// place is listed with its reason, never guessed.
+import { BJurisdictionSchema, text } from '@citizenrun/shared';
+import type { StateCode } from '@citizenrun/shared';
+import { z } from 'zod';
+import type { ParseContext } from '../filings/types.ts';
+import { readStageMeta } from '../lib/runner.ts';
+import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
+import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
+import type { ParsedListingRow } from '../sources/census-gus.ts';
+import { readMedslLocalRows } from '../sources/medsl-local.ts';
+import { MEDSL_YEARS, MedslFormatError, loadMedslYear } from '../sources/medsl.ts';
+import type { MedslYear, MedslYearSource } from '../sources/medsl.ts';
+import { kindFromSource } from '../sources/state-results/contest.ts';
+import { STATE_RESULTS_SOURCES } from '../sources/state-results/index.ts';
+import { listStoredExports, readTallies } from '../sources/state-results/store.ts';
+import { ResultsFormatError } from '../sources/state-results/types.ts';
+import type {
+  ContestTally,
+  StateResultsSource,
+  StoredExport,
+} from '../sources/state-results/types.ts';
+import { InventoryRowSchema, buildInventory } from './contests/inventory.ts';
+import type { ContestGroup, Unplaced } from './contests/inventory.ts';
+import { unitIndex } from './contests/resolve.ts';
+import type { UnitIndexEntry } from './contests/resolve.ts';
+import { loadLocalContestRules } from './contests/rules.ts';
+import type { LocalContestRule } from './contests/rules.ts';
+import { medslKind } from './s07-results-aggregate.ts';
+import { readTemplateOutput } from '../templates/output.ts';
+import { listStageStates, loadStageRows } from './shared/stage-io.ts';
+
+/** This stage reads no outside host of its own: MEDSL's module declares the datasets it opens. */
+export const SOURCE_IDS = [] as const;
+
+/** The names given to `writeRows` for each of the stage's files. */
+export const S03_CONTESTS_FILES = Object.freeze({
+  inventory: 'inventory',
+  unplaced: 'unplaced',
+} as const);
+
+export const INVENTORY_VALID = 'inventory_valid';
+export const CONTESTS_CHECK = 'contests';
+export const S03_CONTESTS_BLOCKING_CHECKS = [INVENTORY_VALID] as const;
+
+/** The counts of the non-blocking `contests` check, in the order its detail lists them. */
+export const CONTESTS_COUNTS = [
+  'groups',
+  'placed',
+  'no_rule',
+  'unit_not_found',
+  'unit_ambiguous',
+  'label_unreadable',
+  'no_template',
+  'rows',
+  'special_only',
+  'kind_unknown',
+  'medsl_years',
+  'medsl_year_failed',
+  'exports',
+  'export_unreadable',
+] as const;
+export type ContestsCount = (typeof CONTESTS_COUNTS)[number];
+
+/** One unplaced group, as `unplaced.ndjson.gz` holds it: no candidate name, no vote count. */
+export const UnplacedRowSchema = z.strictObject({
+  source: z.string().min(1).max(60),
+  year: z.int().min(1900).max(2100),
+  office_text: text(4000),
+  district_text: z.string().max(400).nullable(),
+  jurisdiction_text: z.string().max(400).nullable(),
+  reason: z.enum(['no_rule', 'unit_not_found', 'unit_ambiguous', 'label_unreadable']),
+  rows: z.int().min(1),
+});
+export type UnplacedRow = z.infer<typeof UnplacedRowSchema>;
+
+/** An input the stage needs and the bucket does not hold; names the input, never a value. */
+export class ContestsInputMissing extends Error {
+  override readonly name = 'ContestsInputMissing';
+
+  constructor(state: string, input: string) {
+    super(`the contest inventory for ${state} has no ${input}`);
+  }
+}
+
+export type S03ContestsDeps = {
+  /** data/local-contests.yaml, checked. */
+  readonly loadRules: () => Promise<readonly LocalContestRule[]>;
+  readonly loadMedslYear: (
+    ctx: RunContext,
+    year: MedslYear,
+    state: string,
+  ) => Promise<MedslYearSource>;
+  /** The state's PIPE-results-state sources, in list order. */
+  readonly resultsSources: (state: string) => readonly StateResultsSource[];
+  /** The state's units from stage 1's jurisdictions and the parsed listing. */
+  readonly loadUnits: (ctx: RunContext, state: string) => Promise<readonly UnitIndexEntry[]>;
+  /** True when the state has a complete stage 3 template output. */
+  readonly hasTemplate: (ctx: RunContext, state: string) => Promise<boolean>;
+};
+
+function byteOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function collapse(value: string | null): string | null {
+  if (value === null) return null;
+  const out = value.trim().replace(/\s+/g, ' ');
+  return out === '' ? null : out;
+}
+
+/** Stage 1's units of the state: its jurisdictions, with each unit's county from the listing. */
+async function stageOneUnits(ctx: RunContext, state: string): Promise<readonly UnitIndexEntry[]> {
+  const jurisdictions = await loadStageRows(
+    ctx,
+    's01-base',
+    state,
+    'jurisdictions',
+    BJurisdictionSchema,
+  );
+  const meta = await readStageMeta(ctx.bucket, 's01-base', state);
+  if (jurisdictions === null || meta === null) {
+    throw new ContestsInputMissing(state, 'stage 1 output');
+  }
+  const wanted = new Set(
+    jurisdictions.map((row) => row.census_id ?? row.source_key.slice('census:'.length)),
+  );
+  const listing = new Map<string, ParsedListingRow>();
+  const edition = meta.datasets[LISTING_DATASET]?.edition;
+  if (edition !== undefined) {
+    for await (const row of readParsedListing(ctx, edition)) {
+      if (wanted.has(row.pid6)) {
+        listing.set(row.pid6, row);
+      }
+    }
+  }
+  return unitIndex(jurisdictions, listing);
+}
+
+export const DEFAULT_S03_CONTESTS_DEPS: S03ContestsDeps = Object.freeze({
+  loadRules: () => loadLocalContestRules(),
+  loadMedslYear,
+  resultsSources: (state: string) => STATE_RESULTS_SOURCES[state as StateCode] ?? [],
+  loadUnits: stageOneUnits,
+  hasTemplate: async (ctx: RunContext, state: string) =>
+    (await readTemplateOutput(ctx, state)) !== null,
+});
+
+type GroupDraft = {
+  group: Omit<ContestGroup, 'magnitude' | 'rows'>;
+  magnitudes: Set<number>;
+  rows: number;
+};
+
+function finish(draft: GroupDraft): ContestGroup {
+  const [only] = draft.magnitudes;
+  return {
+    ...draft.group,
+    // One "vote for" count across the contest's rows, else not known.
+    magnitude: draft.magnitudes.size === 1 && only !== undefined ? only : null,
+    rows: draft.rows,
+  };
+}
+
+/**
+ * One year's LOCAL rows grouped by year, date, stage, special, office, district and place
+ * (PIPE-contest-inventory step 1). A row whose stage gives no election kind is counted, not grouped.
+ */
+async function medslGroups(
+  source: Extract<MedslYearSource, { status: 'ok' }>,
+  state: string,
+  counts: Record<ContestsCount, number>,
+): Promise<readonly ContestGroup[]> {
+  const drafts = new Map<string, GroupDraft>();
+  const unknownKinds = new Set<string>();
+  for await (const row of readMedslLocalRows(source.lines(), state)) {
+    if ('skip' in row) continue;
+    const key = [
+      String(row.year),
+      row.date,
+      row.stage,
+      String(row.special),
+      row.office,
+      row.district,
+      row.jurisdictionFips ?? '',
+    ].join('\u0000');
+    let draft = drafts.get(key);
+    if (draft === undefined) {
+      const kind = medslKind(row.stage, row.special);
+      if (kind === null) {
+        unknownKinds.add(key);
+        continue;
+      }
+      draft = {
+        group: {
+          source: 'medsl',
+          electionDate: row.date,
+          kind,
+          special: row.special,
+          officeText: row.office,
+          districtText: collapse(row.district),
+          jurisdictionText: row.jurisdictionName,
+          countyFips: row.countyFips,
+          sourceUrl: source.sourceUrl,
+        },
+        magnitudes: new Set(),
+        rows: 0,
+      };
+      drafts.set(key, draft);
+    }
+    draft.rows += 1;
+    if (row.magnitude !== null) {
+      draft.magnitudes.add(row.magnitude);
+    }
+  }
+  counts.kind_unknown += unknownKinds.size;
+  return [...drafts.values()].map(finish);
+}
+
+/** A parse context with no stage outputs: a contest's kind is what its source says. */
+function sourceOnlyParse(ctx: RunContext, state: string): ParseContext {
+  return {
+    state,
+    today: ctx.today,
+    checkedAt: ctx.now.toISOString(),
+    jurisdictions: [],
+    districts: [],
+    offices: [],
+    elections: [],
+    tracks: [],
+    officeholders: [],
+  };
+}
+
+/** One stored export's tallies grouped by contest, place and district (step 1). */
+function exportGroups(
+  ctx: RunContext,
+  state: string,
+  source: StateResultsSource,
+  stored: StoredExport,
+  tallies: readonly ContestTally[],
+  counts: Record<ContestsCount, number>,
+): readonly ContestGroup[] {
+  const parse = sourceOnlyParse(ctx, state);
+  const drafts = new Map<string, GroupDraft>();
+  const unknownKinds = new Set<string>();
+  for (const tally of tallies) {
+    const key = [tally.contestName, tally.jurisdictionText ?? '', tally.districtText ?? ''].join(
+      '\u0000',
+    );
+    let draft = drafts.get(key);
+    if (draft === undefined) {
+      if (unknownKinds.has(key)) continue;
+      const kind = kindFromSource(source.state, tally, stored.date, parse);
+      if (kind === null) {
+        unknownKinds.add(key);
+        continue;
+      }
+      draft = {
+        group: {
+          source: source.id,
+          electionDate: stored.date,
+          kind,
+          special: kind === 'special',
+          officeText: tally.contestName,
+          districtText: collapse(tally.districtText),
+          jurisdictionText: collapse(tally.jurisdictionText),
+          countyFips: null,
+          sourceUrl: stored.url,
+        },
+        magnitudes: new Set(),
+        rows: 0,
+      };
+      drafts.set(key, draft);
+    }
+    draft.rows += 1;
+    if (tally.magnitude !== null) {
+      draft.magnitudes.add(tally.magnitude);
+    }
+  }
+  counts.kind_unknown += unknownKinds.size;
+  return [...drafts.values()].map(finish);
+}
+
+function unplacedRow(item: Unplaced): UnplacedRow {
+  const { group } = item;
+  return {
+    source: group.source,
+    year: Number(group.electionDate.slice(0, 4)),
+    office_text: group.officeText,
+    district_text: group.districtText,
+    jurisdiction_text: group.jurisdictionText,
+    reason: item.reason,
+    rows: Math.max(1, group.rows),
+  };
+}
+
+function unplacedOrder(a: UnplacedRow, b: UnplacedRow): number {
+  return (
+    byteOrder(a.source, b.source) ||
+    a.year - b.year ||
+    byteOrder(a.office_text, b.office_text) ||
+    byteOrder(a.district_text ?? '', b.district_text ?? '') ||
+    byteOrder(a.jurisdiction_text ?? '', b.jurisdiction_text ?? '') ||
+    byteOrder(a.reason, b.reason)
+  );
+}
+
+function zeroCounts(): Record<ContestsCount, number> {
+  return Object.fromEntries(CONTESTS_COUNTS.map((name) => [name, 0])) as Record<
+    ContestsCount,
+    number
+  >;
+}
+
+/** The non-blocking `contests` check: every count as `name=count`. */
+export function contestsCheck(counts: Readonly<Record<ContestsCount, number>>): {
+  name: string;
+  passed: boolean;
+  detail: string;
+} {
+  return {
+    name: CONTESTS_CHECK,
+    passed: true,
+    detail: CONTESTS_COUNTS.map((name) => `${name}=${String(counts[name])}`).join(' '),
+  };
+}
+
+/** The `inventory_valid` gate: every row parses and keys are unique. */
+function inventoryValid(rows: readonly unknown[]): {
+  name: string;
+  passed: boolean;
+  detail: string;
+} {
+  let invalid = 0;
+  const keys = new Set<string>();
+  let duplicate = 0;
+  for (const row of rows) {
+    const parsed = InventoryRowSchema.safeParse(row);
+    if (!parsed.success) {
+      invalid += 1;
+      continue;
+    }
+    if (keys.has(parsed.data.key)) {
+      duplicate += 1;
+    }
+    keys.add(parsed.data.key);
+  }
+  return {
+    name: INVENTORY_VALID,
+    passed: invalid === 0 && duplicate === 0,
+    detail: `rows=${String(rows.length)} invalid=${String(invalid)} duplicate=${String(duplicate)}`,
+  };
+}
+
+/** Stage 3b with `deps` in place of the default rules, MEDSL loader, sources and stage 1 reads. */
+export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): StageModule {
+  const deps: S03ContestsDeps = { ...DEFAULT_S03_CONTESTS_DEPS, ...overrides };
+  return {
+    id: 's03-contests',
+    milestone: 2,
+    blockingChecks: [...S03_CONTESTS_BLOCKING_CHECKS],
+    async states(ctx) {
+      return (await listStageStates(ctx, 's01-base')).filter((state) => state !== 'US');
+    },
+    async run(ctx, state, opts): Promise<StageResult> {
+      const [rules, units, template] = await Promise.all([
+        deps.loadRules(),
+        deps.loadUnits(ctx, state),
+        deps.hasTemplate(ctx, state),
+      ]);
+      const counts = zeroCounts();
+      const groups: ContestGroup[] = [];
+
+      for (const year of MEDSL_YEARS) {
+        const source = await deps.loadMedslYear(ctx, year, state);
+        if (source.status !== 'ok') {
+          // A guestbook year is `needs_seed` until the owner seeds it (OI-medsl-guestbook).
+          ctx.log.info('contests.medsl_year', { state, year, status: source.status });
+          continue;
+        }
+        try {
+          groups.push(...(await medslGroups(source, state, counts)));
+          counts.medsl_years += 1;
+        } catch (error) {
+          if (error instanceof MedslFormatError) {
+            ctx.log.warn('contests.medsl_year', {
+              state,
+              year,
+              status: 'failed',
+              line: error.line,
+            });
+            counts.medsl_year_failed += 1;
+            continue;
+          }
+          throw error;
+        }
+      }
+
+      for (const source of deps.resultsSources(state)) {
+        if (source.status !== 'export') continue;
+        for (const stored of await listStoredExports(ctx, source)) {
+          let tallies: readonly ContestTally[];
+          try {
+            tallies = await readTallies(ctx, source, stored);
+          } catch (error) {
+            if (error instanceof ResultsFormatError) {
+              counts.export_unreadable += 1;
+              continue;
+            }
+            throw error;
+          }
+          counts.exports += 1;
+          groups.push(...exportGroups(ctx, state, source, stored, tallies, counts));
+        }
+      }
+
+      const { rows, unplaced } = buildInventory(groups, rules, units, state);
+      counts.groups = groups.length;
+      counts.placed = groups.length - unplaced.length;
+      for (const item of unplaced) {
+        counts[item.reason] += 1;
+      }
+      // A state with no template still gets its rows; stage 4 applies them once a template lands.
+      counts.no_template = template ? 0 : groups.length;
+      counts.rows = rows.length;
+      counts.special_only = rows.filter((row) => row.special_only).length;
+
+      const unplacedRows = unplaced.map(unplacedRow).sort(unplacedOrder);
+      const files = [
+        await opts.out.writeRows(S03_CONTESTS_FILES.inventory, rows),
+        await opts.out.writeRows(S03_CONTESTS_FILES.unplaced, unplacedRows),
+      ];
+      const check = contestsCheck(counts);
+      ctx.log.info('contests.counts', { state, ...counts });
+      return { files, checks: [inventoryValid(rows), check], datasets: {} };
+    },
+  };
+}
+
+/** Stage 3b with the repository's rules, MEDSL loader and results sources. */
+export const s03Contests: StageModule = makeS03Contests();

@@ -15,6 +15,14 @@ import { ilRules } from './il.ts';
 import { ilBaseRules } from './il/base.ts';
 import { IL_MUNI_NONPARTISAN_PRIMARY } from './il/municipal.ts';
 import { IL_SCHOOL_COLLEGE_NONPARTISAN } from './il/schools.ts';
+import {
+  PROBE_CYCLES,
+  contestsByYear,
+  fixtureDerivedCycle,
+  fixtureRef,
+  generalYears,
+  withDerivedCycle,
+} from '../testing/derived-cycle.ts';
 
 const GENERAL_PRIMARY_NEVER_ROLLS =
   'P.A. 103-586 puts the general primary petitions 141 to 134 days before the third Tuesday in March: the Mondays 25 to 31 October and 1 to 7 November, which no State holiday of 10 ILCS 5/1-6(b) reaches (Columbus Day is 8 to 14 October, Veterans Day 11 November); the earlier 113 to 106 days gave Mondays 22 November to 5 December; the 2022 close was fixed on Monday 14 March';
@@ -282,6 +290,7 @@ function office(
     termYears: 4,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
     ...overrides,
   };
 }
@@ -685,5 +694,62 @@ describe('IL deadline rules: the cases of the state', () => {
     expect(text).toContain('2026-11-16');
     expect(text).not.toContain('2027-11-01');
     expect(text).not.toContain('2027-11-08');
+  });
+});
+
+describe('result-derived cycles (D-942)', () => {
+  it('a derived cycle gives contests when no cited cycle does, and a cited cycle wins', async () => {
+    await eachZone(() => {
+      const uncited = fixtureRef('IL', {
+        templateKey: 'state-house',
+        officeTypeId: 'state-house',
+        jurisdictionKind: 'state',
+        partisan: true,
+        schedule: 'il_general',
+        trackSet: 'il_established_party',
+      });
+      const derived = withDerivedCycle(uncited, fixtureDerivedCycle(2024, 4));
+      expect(generalYears(ilRules, uncited, [2026, 2028])).toEqual([]);
+      expect(generalYears(ilRules, derived, [2026, 2028])).toEqual([2028]);
+      // The general's date cites the schedule's own day, never the result.
+      for (const contest of ilRules.contests({ office: derived, year: 2028 })) {
+        expect(contest.dateCitation.sourceUrl).not.toBe(derived.derivedCycle?.citation.sourceUrl);
+      }
+      const cited = fixtureRef('IL', {
+        templateKey: 'cook-county-board',
+        officeTypeId: 'county-commission',
+        jurisdictionKind: 'county',
+        countyGeoid: '17031',
+        partisan: true,
+        schedule: 'il_county_cook_general',
+        trackSet: 'il_established_party',
+        termYears: 4,
+      });
+      const years = [2024, 2026, 2028, 2030];
+      expect(generalYears(ilRules, cited, years).length).toBeGreaterThan(0);
+      for (const cycle of PROBE_CYCLES) {
+        expect(contestsByYear(ilRules, withDerivedCycle(cited, cycle), years)).toEqual(
+          contestsByYear(ilRules, cited, years),
+        );
+      }
+      const cookUncited = fixtureRef('IL', {
+        templateKey: 'fixture-cook-board',
+        officeTypeId: 'county-commission',
+        jurisdictionKind: 'county',
+        countyGeoid: '17031',
+        partisan: true,
+        schedule: 'il_county_cook_general',
+        trackSet: 'il_established_party',
+        termYears: 4,
+      });
+      expect(generalYears(ilRules, cookUncited, [2026, 2028])).toEqual([]);
+      expect(
+        generalYears(
+          ilRules,
+          withDerivedCycle(cookUncited, fixtureDerivedCycle(2024, 4)),
+          [2026, 2028],
+        ),
+      ).toEqual([2028]);
+    });
   });
 });

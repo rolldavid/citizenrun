@@ -62,6 +62,53 @@ describe('extractHtmlText', () => {
     expect(extractHtmlText(html)).toBe('Kept');
   });
 
+  it('reads the role=main region, not the first of many article cards', () => {
+    // The shape of a city's department page: twelve contact cards, each its own article, and the
+    // page's own text in a role=main region outside all of them.
+    const cards = Array.from(
+      { length: 12 },
+      (_, i) =>
+        `<article class="contact-card"><h3>Fixture Office ${String(i + 1)}</h3><p>Phone: (555) 010-${String(i).padStart(4, '0')}</p></article>`,
+    ).join('\n');
+    const html = `<!doctype html><html><body>
+      <header><nav>Fixture City menu</nav></header>
+      <div class="layout">
+        <div role="main" id="main-content">
+          <h1>City Council</h1>
+          <p>Councilmembers are elected by district to four-year terms, and the at-large member is elected citywide.</p>
+        </div>
+        <aside><h2>Contacts</h2></aside>
+        <div class="cards">${cards}</div>
+      </div>
+      <footer>Fixture City footer</footer></body></html>`;
+    const text = extractHtmlText(html);
+    expect(text).toBe(
+      'City Council\nCouncilmembers are elected by district to four-year terms, and the at-large member is elected citywide.',
+    );
+  });
+
+  it('takes a lone article over a role=main widget that holds less text', () => {
+    // The shape of a county news page: a chat overlay carries role=main, and the story is the one
+    // article on the page.
+    const html =
+      '<body><article><h1>Board pay</h1><p>Beginning next year, board members will receive a raise.</p></article><div role="main"><a href="#">Live chat</a></div></body>';
+    expect(extractHtmlText(html)).toBe(
+      'Board pay\nBeginning next year, board members will receive a raise.',
+    );
+  });
+
+  it('prefers main over role=main and over an article', () => {
+    const html =
+      '<body><article><p>Card</p></article><div role="main"><p>Region</p></div><main><p>Main</p></main></body>';
+    expect(extractHtmlText(html)).toBe('Main');
+  });
+
+  it('reads the body, after the removals, when several articles stand with no main', () => {
+    const html =
+      '<body><nav>Menu</nav><p>Lead paragraph</p><article><p>First card</p></article><article><p>Second card</p></article><footer>Foot</footer></body>';
+    expect(extractHtmlText(html)).toBe('Lead paragraph\nFirst card\nSecond card');
+  });
+
   it('keeps the text of a form that wraps the whole page, without its controls', () => {
     // The shape of an ASP.NET Web Forms page: one server form holds the body, with hidden state
     // fields, a search box, a drop-down and a button beside the page's own text.

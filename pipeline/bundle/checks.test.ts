@@ -342,3 +342,41 @@ describe('copyStage1Checks', () => {
     ]);
   });
 });
+
+describe('district registrations', () => {
+  function registration(district: string, asOf = '2024-11-05') {
+    return {
+      source_key: `${district}|${asOf}|eavs`,
+      district_key: district,
+      as_of: asOf,
+      registered: 100,
+      active: 90,
+      basis: 'eavs' as const,
+      source_url: 'https://example.test/zz/registration',
+      quote: null,
+      checked_at: '2026-11-01T00:00:00.000Z',
+    };
+  }
+
+  it('a registration row of a district in the bundle passes', () => {
+    const rows = { ...sound(), district_registrations: [registration('tiger:state:99')] };
+    expect(integrityCheck(rows, shapes()).passed).toBe(true);
+  });
+
+  it('a registration row whose district is absent fails integrity', () => {
+    const rows = { ...sound(), district_registrations: [registration('tiger:county:99001')] };
+    const result = integrityCheck(rows, shapes());
+    expect(result.passed).toBe(false);
+    expect(result.detail).toBe(
+      'district_registrations.district_key=1 (tiger:county:99001|2024-11-05|eavs)',
+    );
+  });
+
+  it('a registration key twice fails integrity', () => {
+    const rows = {
+      ...sound(),
+      district_registrations: [registration('tiger:state:99'), registration('tiger:state:99')],
+    };
+    expect(integrityCheck(rows, shapes()).detail).toContain('duplicate.district_registrations=1');
+  });
+});

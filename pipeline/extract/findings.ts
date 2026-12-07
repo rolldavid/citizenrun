@@ -157,8 +157,39 @@ function plausibility(
     case 'where_to_file':
     case 'pay_change_note':
     case 'holder_name':
+    case 'vacant_seats':
       return null;
   }
+}
+
+/** The words that state a vacancy; a page that names a resignation alone states none. */
+const VACANCY_WORD = /\bvacan(?:t|cy|cies)\b/iu;
+
+/**
+ * `vacant_seats`: kept only when its quote states the vacancy, and only for a single-seat
+ * office, where it is the office's `vacant_seats_up_next`, capped at 1. Any other office's finding is
+ * counted `vacancy_seat_unknown` and dropped. Returns the value kept, or null when dropped.
+ */
+function vacancyValue(
+  finding: Grounded,
+  ctx: PlausibilityContext,
+  dropped: Record<string, number>,
+): number | null {
+  if (typeof finding.value !== 'number') {
+    count(dropped, 'value_format');
+    return null;
+  }
+  if (!VACANCY_WORD.test(finding.quote)) {
+    count(dropped, 'vacancy_not_stated');
+    return null;
+  }
+  const ref = ctx.refsByRef.get(finding.ref);
+  const office = ref?.kind === 'office' ? ctx.officeRefs.get(ref.key) : undefined;
+  if (office?.seats !== 1) {
+    count(dropped, 'vacancy_seat_unknown');
+    return null;
+  }
+  return Math.min(finding.value, 1);
 }
 
 function finish(
@@ -174,6 +205,14 @@ function finish(
       count(dropped, `implausible:${failure.check}`);
       continue;
     }
+    let value = finding.value;
+    if (finding.field === 'vacant_seats') {
+      const vacant = vacancyValue(finding, ctx, dropped);
+      if (vacant === null) {
+        continue;
+      }
+      value = vacant;
+    }
     const quote = storedQuote(finding.quote);
     if (quote.length > QUOTE_MAX) {
       count(dropped, 'quote_too_long');
@@ -182,7 +221,7 @@ function finish(
     findings.push({
       ref: finding.ref,
       field: finding.field,
-      value: typeof finding.value === 'object' ? [...finding.value] : finding.value,
+      value: typeof value === 'object' ? [...value] : value,
       quote,
       scanned: finding.scanned,
     });

@@ -281,6 +281,7 @@ describe('Utah courts family', () => {
       termYears: 10,
       payAnnualCents: null,
       population: null,
+      derivedCycle: null,
     };
     expect(rules.contests({ office, year: 2026 }).map((c) => [c.date, c.kind, c.party])).toEqual([
       ['2026-11-03', 'general', null],

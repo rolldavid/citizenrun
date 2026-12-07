@@ -13,6 +13,7 @@ import { CentsSchema } from '@citizenrun/shared/kinds';
 import type { RecordReportExportRow } from '@citizenrun/shared/kinds';
 import { allowedHostsFor, hostAllowed } from '@citizenrun/shared/record';
 import { z } from 'zod';
+import { decodeHtml } from '../crawlers/text-decode.ts';
 import { tightKey } from '../extract/grounding.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { FundingFiles } from '../lib/data-files-funding.ts';
@@ -496,7 +497,7 @@ async function grounds(
   if (bytes === null) {
     return 'unreachable';
   }
-  const text = tightKey(pageText(new TextDecoder('utf-8').decode(bytes)));
+  const text = tightKey(pageText(decodeHtml(bytes, fetched.contentType)));
   return text.includes(tightKey(quote)) ? 'grounded' : 'absent';
 }
 

@@ -5,7 +5,6 @@ import { load } from 'cheerio';
 // removing the form would remove the page.
 const REMOVED =
   'script, style, noscript, template, svg, iframe, nav, header, footer, aside, input, select, textarea, button, option, [role=navigation], [aria-hidden="true"]';
-const ROOTS = ['main', 'article', '[role=main]', 'body'] as const;
 const BLOCKS: ReadonlySet<string> = new Set([
   'p',
   'div',
@@ -78,25 +77,8 @@ function write(node: DomNode, out: string[]): void {
   }
 }
 
-/**
- * The page's main text: navigation, scripts and form controls removed; `main`, else `article`, else
- * `[role=main]`, else `body`; a newline after each block element; a row's cells joined by ` | `;
- * runs of spaces collapsed within a line; empty lines dropped; NFC.
- */
-export function extractHtmlText(html: string): string {
-  const $ = load(html);
-  $(REMOVED).remove();
-  let root: DomNode | undefined;
-  for (const selector of ROOTS) {
-    const found = $(selector).first().get(0);
-    if (found !== undefined) {
-      root = found;
-      break;
-    }
-  }
-  if (root === undefined) {
-    return '';
-  }
+/** The text under one root: block and row breaks, spaces collapsed within a line, no empty lines, NFC. */
+function textOf(root: DomNode): string {
   const out: string[] = [];
   write(root, out);
   return out
@@ -106,4 +88,34 @@ export function extractHtmlText(html: string): string {
     .filter((line) => line !== '')
     .join('\n')
     .normalize('NFC');
+}
+
+/**
+ * The page's main text: navigation, scripts and form controls removed, then read from `main`; else
+ * from `[role=main]` or a lone `article`, the one holding more text when there are both; else from
+ * `body`. Several `article` elements are cards in a listing, none of them the page, so they never
+ * stand for it. A newline follows each block element, a row's cells are joined by ` | `, runs of
+ * spaces collapse within a line, empty lines are dropped, and the text is NFC.
+ */
+export function extractHtmlText(html: string): string {
+  const $ = load(html);
+  $(REMOVED).remove();
+  const main = $('main').first().get(0);
+  if (main !== undefined) {
+    return textOf(main);
+  }
+  const region = $('[role=main]').first().get(0);
+  const articles = $('article');
+  const article = articles.length === 1 ? articles.get(0) : undefined;
+  // A page can mark a widget as its main region (a chat panel) and keep its text in an article.
+  const regionText = region === undefined ? null : textOf(region);
+  const articleText = article === undefined ? null : textOf(article);
+  if (regionText !== null && (articleText === null || regionText.length >= articleText.length)) {
+    return regionText;
+  }
+  if (articleText !== null) {
+    return articleText;
+  }
+  const body = $('body').first().get(0);
+  return body === undefined ? '' : textOf(body);
 }

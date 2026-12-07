@@ -1,9 +1,11 @@
+import { cycleOf, inCycle, novemberElectionDay } from '@citizenrun/rules';
 import type { ContestOut, StateRules } from '@citizenrun/rules';
 import { describe, expect, it } from 'vitest';
 import { ZZ_RULES } from '../../templates/__fixtures__/zz-rules.ts';
 import { HOUSE_ELECTION_DAY, SENATE_ELECTION_DAY } from '../federal.ts';
+import { deadlinesState } from '../deadlines/deadlines-state.ts';
 import { tracksFor } from '../deadlines/tracks.ts';
-import type { OfficeRefRow } from '../shared/office-ref.ts';
+import type { DerivedCycleRow, OfficeRefRow } from '../shared/office-ref.ts';
 import { buildElections } from './elections.ts';
 
 const TODAY = '2026-12-01';
@@ -173,5 +175,179 @@ describe('buildElections for a retention office', () => {
         }),
       ).toEqual({ kept: [], implausible: [] });
     }
+  });
+});
+
+describe('buildElections with a result-derived cycle', () => {
+  const STUB_CITE = {
+    citation: 'ZZ Fixture Code 201',
+    sourceUrl: 'https://example.test/zz/code',
+    quote: 'Fixture text: county officers are elected at the general election.',
+    validFrom: '2000-01-01',
+    validTo: null,
+  };
+  /** The key `cited-board`'s years a fixture source cites. */
+  const CITED = { first: 2026, every: 4, citation: STUB_CITE };
+  const RESULT_URL = 'https://example.test/zz/results/2024-general';
+
+  /**
+   * A module with a D-923 branch: the key `cited-board` is elected in its cited years, any other
+   * key in its derived cycle's years, and with neither in every even year of its schedule.
+   */
+  const CYCLE_RULES: StateRules = {
+    ...ZZ_RULES,
+    contests({ office, year }) {
+      const cycle = cycleOf(office, office.templateKey === 'cited-board' ? CITED : undefined);
+      if (year % 2 !== 0 || (cycle !== undefined && !inCycle(cycle, year))) {
+        return [];
+      }
+      return [
+        {
+          date: novemberElectionDay(year),
+          kind: 'general',
+          party: null,
+          dateCitation: STUB_CITE,
+          electsOutright: false,
+        },
+      ];
+    },
+  };
+
+  const derivedCycle = (first: number, every: number): DerivedCycleRow => ({
+    first,
+    every,
+    citation: {
+      citation: `Certified results, ${String(first)} general`,
+      sourceUrl: RESULT_URL,
+      quote: 'Fixture Winner 1800',
+      validFrom: `${String(first)}-11-05`,
+      validTo: null,
+    },
+    result_key: `zz-office|${String(first)}-11-05|general|`,
+    checked_at: '2026-11-01T00:00:00.000Z',
+  });
+
+  const SHERIFF = ref('zz-fixture-county-sheriff', {
+    origin: 's04-expand',
+    template_key: 'sheriff',
+    office_type_id: 'sheriff',
+    jurisdiction_key: 'census:990001',
+    jurisdiction_kind: 'county',
+    district_key: 'tiger:county:99001',
+    county_geoid: '99001',
+    partisan: false,
+    schedule: 'zz_county_general',
+    track_set: 'zz_nonpartisan',
+    term_years: 4,
+  });
+
+  function run(refs: readonly OfficeRefRow[]) {
+    return buildElections({
+      refs: refs.map((r) => ({ ref: r, statewide: false })),
+      rules: CYCLE_RULES,
+      state: 'ZZ',
+      today: TODAY,
+      now: NOW,
+      newestRetrievedOn: null,
+    });
+  }
+
+  it('an uncited key with a derived cycle gets its next general marked derived', () => {
+    // With no cycle the schedule elects every two years and the term is four: years unknown.
+    const none = run([SHERIFF]);
+    expect(none.elections).toEqual([]);
+    expect(none.yearsUnknown).toBe(1);
+
+    const cycle = derivedCycle(2024, 4);
+    const out = run([{ ...SHERIFF, derived_cycle: cycle }]);
+    expect(out.yearsUnknown).toBe(0);
+    expect(out.derivedElections).toBe(1);
+    expect(out.derivedCycleDateUnknown).toBe(0);
+    expect(out.elections.map((e) => [e.source_key, e.kind, e.party])).toEqual([
+      [`${SHERIFF.slug}|2028-11-07|general|`, 'general', null],
+    ]);
+    expect(out.elections[0]?.field_meta['election_date']).toEqual({
+      source_url: RESULT_URL,
+      quote: null,
+      confidence: 'low',
+      checked_at: '2026-11-01T00:00:00.000Z',
+      rule_citation: 'ZZ Fixture Code 201',
+      derived: { rule: 'result_cycle', inputs: [cycle.result_key] },
+    });
+    expect(out.contestsBySlug.get(SHERIFF.slug)?.map((c) => c.date)).toEqual(['2028-11-07']);
+  });
+
+  it("a cited key's elections carry no derived mark", () => {
+    const board = { ...SHERIFF, slug: 'zz-fixture-county-board', template_key: 'cited-board' };
+    const out = run([{ ...board, derived_cycle: derivedCycle(2024, 4) }]);
+    expect(out.derivedElections).toBe(0);
+    expect(out.elections.map((e) => e.election_date)).toEqual(['2026-11-03']);
+    const meta = out.elections[0]?.field_meta['election_date'];
+    expect(meta?.derived).toBeUndefined();
+    expect(meta?.rule_citation).toBe('ZZ Fixture Code 201');
+    expect(out.elections).toEqual(run([board]).elections);
+  });
+
+  it('a derived cycle the module still dates no contest for is counted', () => {
+    // A cycle whose years fall in no even year of the schedule: none in or around the window.
+    const out = run([{ ...SHERIFF, derived_cycle: derivedCycle(2025, 4) }]);
+    expect(out.elections).toEqual([]);
+    expect(out.derivedCycleDateUnknown).toBe(1);
+  });
+
+  it('an inventory office gets November generals of its cycle and no track', () => {
+    const mayor = ref('zz-fixture-city-mayor', {
+      origin: 's04-expand',
+      template_key: null,
+      office_type_id: 'mayor',
+      jurisdiction_key: 'census:990002',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:9900100',
+      county_geoid: '99001',
+      partisan: null,
+      schedule: null,
+      track_set: null,
+      term_years: null,
+    });
+    // Without a cycle an office with no schedule has no election.
+    expect(run([mayor]).elections).toEqual([]);
+
+    const cycle = derivedCycle(2025, 4);
+    const out = run([{ ...mayor, derived_cycle: cycle }]);
+    expect(out.elections.map((e) => [e.source_key, e.kind, e.party])).toEqual([
+      ['zz-fixture-city-mayor|2029-11-06|general|', 'general', null],
+    ]);
+    expect(out.derivedElections).toBe(1);
+    expect(out.elections[0]?.field_meta['election_date']).toEqual({
+      source_url: RESULT_URL,
+      quote: null,
+      confidence: 'low',
+      checked_at: '2026-11-01T00:00:00.000Z',
+      derived: { rule: 'result_cycle', inputs: [cycle.result_key] },
+    });
+    // The anchoring year is the result's own election and makes no row (D-923: k of at least 1).
+    const yearly = run([{ ...mayor, derived_cycle: derivedCycle(2025, 1) }]);
+    expect(yearly.elections.map((e) => e.election_date)).toEqual([
+      '2026-11-03',
+      '2027-11-02',
+      '2028-11-07',
+      '2029-11-06',
+    ]);
+    // A cycle with no year left in the window gets its first general after today.
+    const beyond = run([{ ...mayor, derived_cycle: derivedCycle(2024, 6) }]);
+    expect(beyond.elections.map((e) => e.election_date)).toEqual(['2030-11-05']);
+
+    const stage5 = deadlinesState({
+      state: 'ZZ',
+      today: TODAY,
+      now: NOW,
+      elections: out.elections,
+      refs: [{ ...mayor, derived_cycle: cycle }],
+      placeholders: new Set(),
+      rules: CYCLE_RULES,
+      newestRetrievedOn: null,
+    });
+    expect(stage5.tracks).toEqual([]);
+    expect(stage5.counts['ref_unscheduled']).toBe(1);
   });
 });

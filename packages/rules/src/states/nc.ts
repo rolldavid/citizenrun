@@ -31,6 +31,7 @@ import type {
   StateRules,
   TrackOut,
 } from '../types.ts';
+import { cycleOf, inCycle } from '../cycles.ts';
 import { NC_RUN_PLANS } from './nc.run-plan.ts';
 import { selectRunPlan } from './run-plan-table.ts';
 
@@ -692,13 +693,31 @@ const COUNTY_OFFICER_CYCLES: ReadonlyMap<string, Cycle> = new Map([
   ['sheriff', { first: 2026, every: 4, last: null, citation: SHERIFF_TERM }],
 ]);
 
-/** The contests of a four-year county officer in `year`: none unless its key's cycle names the year. */
+/**
+ * The contests of a four-year county officer in `year`: none unless its key's cycle names the year,
+ * or, for a key with no cited cycle, its derived cycle names an even year (D-942).
+ */
 function countyOfficerContests(office: OfficeRef, year: number): ContestOut[] {
   const cycle = COUNTY_OFFICER_CYCLES.get(office.templateKey);
-  if (cycle === undefined || year < cycle.first || (year - cycle.first) % cycle.every !== 0) {
+  if (cycle === undefined) {
+    return derivedEvenYearContests(office, year);
+  }
+  if (year < cycle.first || (year - cycle.first) % cycle.every !== 0) {
     return [];
   }
   return stateCycle(office, year, cycle.citation);
+}
+
+/**
+ * An office with no cited cycle, elected at the even-year general in its derived cycle's years, the
+ * general citing the biennial general's day (D-942); none without one (D-923).
+ */
+function derivedEvenYearContests(office: OfficeRef, year: number): ContestOut[] {
+  const derived = cycleOf(office, undefined);
+  if (derived === undefined || year % 2 !== 0 || !inCycle(derived, year)) {
+    return [];
+  }
+  return stateCycle(office, year, GENERAL_BIENNIAL);
 }
 
 // --- trial judges, by template key (D-923) ---
@@ -732,9 +751,16 @@ const TRIAL_COURT_CYCLES: ReadonlyMap<string, readonly Cycle[]> = new Map([
   ],
 ]);
 
-/** The contests of a trial court's seats in `year`: none unless its key's cycles name the year. */
+/**
+ * The contests of a trial court's seats in `year`: none unless its key's cycles name the year, or,
+ * for a key with no cited cycle, its derived cycle names an even year (D-942).
+ */
 function trialCourtContests(office: OfficeRef, year: number): ContestOut[] {
-  const match = TRIAL_COURT_CYCLES.get(office.templateKey)?.find(
+  const cycles = TRIAL_COURT_CYCLES.get(office.templateKey);
+  if (cycles === undefined) {
+    return derivedEvenYearContests(office, year);
+  }
+  const match = cycles.find(
     (c) =>
       year >= c.first && (c.last === null || year <= c.last) && (year - c.first) % c.every === 0,
   );

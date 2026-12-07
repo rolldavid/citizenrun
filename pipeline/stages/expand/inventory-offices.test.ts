@@ -1,0 +1,275 @@
+import { describe, expect, it } from 'vitest';
+import { assignSlugs } from '../../lib/slug.ts';
+import type { InventoryRow } from '../contests/inventory.ts';
+import { inventoryOffices } from './inventory-offices.ts';
+import type { InventoryOfficesInput, InventoryUnitOffice } from './inventory-offices.ts';
+import type { ExpandUnit } from './units.ts';
+
+const CHECKED = '2026-12-05T12:00:00.000Z';
+const OLD_URL = 'https://example.test/zz/results-2022.csv';
+const NEW_URL = 'https://example.test/zz/results-2024.csv';
+
+function unit(
+  key: string,
+  kind: ExpandUnit['kind'],
+  name: string,
+  extra: Partial<ExpandUnit> = {},
+): ExpandUnit {
+  return {
+    key,
+    kind,
+    name,
+    population: 1000,
+    censusActive: true,
+    timezone: null,
+    unitTypeCode: null,
+    functionName: null,
+    schoolLevel: null,
+    countyGeoid: '99001',
+    placeGeoid: null,
+    ownDistrictKey: `county_approx:${key}`,
+    exactViaKeys: ['tiger:county:99001'],
+    ...extra,
+  };
+}
+
+const CITY = unit('census:990002', 'city', 'Fixture City', {
+  placeGeoid: '9900100',
+  ownDistrictKey: 'tiger:place:9900100',
+  exactViaKeys: ['tiger:place:9900100'],
+});
+const SCHOOL = unit('census:990010', 'school_district', 'Fixture School District');
+
+function row(
+  unitKey: string,
+  officeTypeId: string,
+  label: string | null,
+  title: string,
+  extra: Partial<InventoryRow> = {},
+): InventoryRow {
+  const labelKey = label === null ? 'all' : label.toLowerCase().replaceAll(' ', '-');
+  return {
+    key: `ZZ|${unitKey}|${officeTypeId}|${labelKey}`,
+    state: 'ZZ',
+    jurisdiction_key: unitKey,
+    office_type_id: officeTypeId,
+    label,
+    title,
+    body_text: title.toUpperCase(),
+    magnitudes: [1],
+    special_only: false,
+    contests: [
+      {
+        source: 'medsl',
+        election_date: '2024-11-05',
+        kind: 'general',
+        office_text: title.toUpperCase(),
+        district_text: label,
+        source_url: NEW_URL,
+      },
+      {
+        source: 'medsl',
+        election_date: '2022-11-08',
+        kind: 'general',
+        office_text: title.toUpperCase(),
+        district_text: label,
+        source_url: OLD_URL,
+      },
+    ],
+    first_seen: '2022-11-08',
+    last_seen: '2024-11-05',
+    ...extra,
+  };
+}
+
+function office(
+  slug: string,
+  officeTypeId: string,
+  kind: 'template' | 'placeholder' | 'entry',
+): InventoryUnitOffice {
+  return {
+    officeTypeId,
+    placeholder: kind !== 'template',
+    fromPlaceholderEntry: kind === 'entry',
+    slug,
+  };
+}
+
+function plan(overrides: Partial<InventoryOfficesInput>) {
+  return inventoryOffices({
+    state: 'ZZ',
+    rows: [],
+    units: new Map([CITY, SCHOOL].map((u) => [u.key, u])),
+    unitOffices: new Map(),
+    checkedAt: CHECKED,
+    wards: new Set(),
+    assignSlugs: (requests) => assignSlugs(new Map(), requests).assigned,
+    ...overrides,
+  });
+}
+
+const COUNCIL = (label: string) =>
+  row(CITY.key, 'city-council', label, `Fixture City City Council, ${label}`);
+const MAYOR = row(CITY.key, 'mayor', null, 'Fixture City Mayor');
+
+describe('inventoryOffices', () => {
+  it('a placeholder unit gets its inventory offices instead', () => {
+    const out = plan({
+      rows: [COUNCIL('Ward 1'), COUNCIL('Ward 2'), COUNCIL('Ward 3'), MAYOR],
+      unitOffices: new Map([
+        [CITY.key, [office('zz-fixture-city', 'city-council', 'placeholder')]],
+      ]),
+    });
+    expect(out.replacedPlaceholders).toEqual(['zz-fixture-city']);
+    expect(out.offices.map((o) => [o.slug, o.office_type_id, o.placeholder, o.seats])).toEqual([
+      ['zz-fixture-city-city-council-ward-1', 'city-council', false, 1],
+      ['zz-fixture-city-city-council-ward-2', 'city-council', false, 1],
+      ['zz-fixture-city-city-council-ward-3', 'city-council', false, 1],
+      ['zz-fixture-city-mayor', 'mayor', false, 1],
+    ]);
+    expect(out.refs.map((r) => r.identity)).toEqual([
+      'contest:ZZ|census:990002|city-council|ward-1',
+      'contest:ZZ|census:990002|city-council|ward-2',
+      'contest:ZZ|census:990002|city-council|ward-3',
+      'contest:ZZ|census:990002|mayor|all',
+    ]);
+    for (const ref of out.refs) {
+      expect(ref).toMatchObject({
+        schedule: null,
+        track_set: null,
+        template_key: null,
+        seats: 1,
+        body_size: null,
+        term_years: null,
+        partisan: null,
+        origin: 's04-expand',
+      });
+    }
+    for (const o of out.offices) {
+      expect(o).toMatchObject({
+        body_size: null,
+        seats_up_next: null,
+        term_years: null,
+        term_limit_terms: null,
+        partisan: null,
+        pay_annual_cents: null,
+        eligibility: null,
+      });
+      expect(Object.keys(o.field_meta)).toEqual(['title']);
+    }
+    expect(out.offices.find((o) => o.office_type_id === 'mayor')?.district_key).toBe(
+      'tiger:place:9900100',
+    );
+    expect(out.unassigned).toEqual([]);
+  });
+
+  it('a placeholder entry office is replaced by its type', () => {
+    const board = row(
+      SCHOOL.key,
+      'school-board',
+      null,
+      'Fixture School District Board of Education',
+    );
+    const out = plan({
+      rows: [board],
+      unitOffices: new Map([
+        [SCHOOL.key, [office('zz-fixture-school-district-school-board', 'school-board', 'entry')]],
+      ]),
+    });
+    expect(out.replacedPlaceholders).toEqual(['zz-fixture-school-district-school-board']);
+    expect(out.offices.map((o) => [o.slug, o.district_key])).toEqual([
+      ['zz-fixture-school-district-board-of-education', 'county_approx:census:990010'],
+    ]);
+  });
+
+  it('a placeholder entry office stays when the inventory has no row of its type', () => {
+    const out = plan({
+      rows: [
+        row(SCHOOL.key, 'school-superintendent', null, 'Fixture School District Superintendent'),
+      ],
+      unitOffices: new Map([
+        [SCHOOL.key, [office('zz-fixture-school-district-school-board', 'school-board', 'entry')]],
+      ]),
+    });
+    expect(out.replacedPlaceholders).toEqual([]);
+    expect(out.offices.map((o) => o.office_type_id)).toEqual(['school-superintendent']);
+  });
+
+  it('a missing type is added beside the template offices', () => {
+    const out = plan({
+      rows: [MAYOR],
+      unitOffices: new Map([
+        [CITY.key, [office('zz-fixture-city-city-council-district-1', 'city-council', 'template')]],
+      ]),
+    });
+    expect(out.replacedPlaceholders).toEqual([]);
+    expect(out.offices.map((o) => o.slug)).toEqual(['zz-fixture-city-mayor']);
+  });
+
+  it('a type the template already gives is not doubled', () => {
+    const out = plan({
+      rows: [COUNCIL('Ward 1'), COUNCIL('Ward 2')],
+      unitOffices: new Map([
+        [CITY.key, [office('zz-fixture-city-city-council-district-1', 'city-council', 'template')]],
+      ]),
+    });
+    expect(out.offices).toEqual([]);
+    expect(out.refs).toEqual([]);
+    expect(out.fallbackPlans).toEqual([]);
+    expect(out.replacedPlaceholders).toEqual([]);
+  });
+
+  it('special-only rows make nothing', () => {
+    const out = plan({
+      rows: [{ ...MAYOR, special_only: true }],
+      unitOffices: new Map([
+        [CITY.key, [office('zz-fixture-city', 'city-council', 'placeholder')]],
+      ]),
+    });
+    expect(out.offices).toEqual([]);
+    // The placeholder stays: no office replaces it.
+    expect(out.replacedPlaceholders).toEqual([]);
+  });
+
+  it('ward seats stand in through parent_fallback unless a ward is loaded', () => {
+    const out = plan({
+      rows: [COUNCIL('Ward 1'), COUNCIL('Ward 2')],
+      wards: new Set(['ward:9900100:ward-2']),
+    });
+    expect(out.offices.map((o) => o.district_key)).toEqual([
+      'parent_fallback:census:990002:ward-1',
+      'ward:9900100:ward-2',
+    ]);
+    expect(out.fallbackPlans).toEqual([
+      {
+        key: 'parent_fallback:census:990002:ward-1',
+        jurisdictionKey: CITY.key,
+        name: 'Fixture City Ward 1',
+        ownDistrictKey: 'tiger:place:9900100',
+        viaKeys: ['tiger:place:9900100'],
+      },
+    ]);
+  });
+
+  it('the title proof cites the newest contest', () => {
+    const out = plan({ rows: [MAYOR] });
+    expect(out.offices[0]?.field_meta['title']).toEqual({
+      source_url: NEW_URL,
+      quote: null,
+      confidence: 'low',
+      checked_at: CHECKED,
+    });
+  });
+
+  it('a row of a unit stage 4 has no district for is counted, never made', () => {
+    const out = plan({ rows: [row('census:990099', 'mayor', null, 'Fixture Lost City Mayor')] });
+    expect(out.offices).toEqual([]);
+    expect(out.unitMissing).toBe(1);
+  });
+
+  it('an identity the assigner leaves out is reported for slug_unique', () => {
+    const out = plan({ rows: [MAYOR], assignSlugs: () => new Map() });
+    expect(out.offices).toEqual([]);
+    expect(out.unassigned).toEqual(['contest:ZZ|census:990002|mayor|all']);
+  });
+});

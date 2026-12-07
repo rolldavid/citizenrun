@@ -108,7 +108,8 @@ function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
 /** Retires the live rows of a full file that the staged file lacks, one `retire` change each (A4). */
 function retireWithChanges(
   bound: Bound,
-  table: 'jurisdictions' | 'districts' | 'offices' | 'elections' | 'people',
+  table:
+    'jurisdictions' | 'districts' | 'district_registrations' | 'offices' | 'elections' | 'people',
   extra: SQL = sql``,
 ): SQL {
   const alsoSet = table === 'offices' ? sql`, updated_at = ${bound.now}` : sql``;
@@ -209,6 +210,25 @@ async function districtsStep(tx: Tx, bound: Bound): Promise<void> {
     }),
   );
   await run(tx, retireWithChanges(bound, 'districts'));
+}
+
+async function districtRegistrationsStep(tx: Tx, bound: Bound): Promise<void> {
+  const { b } = bound;
+  // B-district_registrations (D-942): upsert by id; a row the full file lacks is retired.
+  // index: bundle_rows_key; districts_source_key_key
+  const source = sql`select s.id, ${stagedColumns('district_registrations', { district_id: sql`d.id` })}
+    from staging.bundle_rows s
+    join districts d on d.source_key = s.data ->> 'district_key'
+    where s.bundle_id = ${b} and s.file = 'district_registrations'`;
+  await run(
+    tx,
+    upsertWithChanges(bound, {
+      table: 'district_registrations',
+      source,
+      columns: ['id', ...loaderColumnNames('district_registrations')],
+    }),
+  );
+  await run(tx, retireWithChanges(bound, 'district_registrations'));
 }
 
 async function districtFallbacksStep(tx: Tx, bound: Bound): Promise<void> {
@@ -768,6 +788,9 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<void> {
   }
   if (has('districts')) {
     await districtsStep(tx, bound);
+  }
+  if (has('district_registrations')) {
+    await districtRegistrationsStep(tx, bound);
   }
   if (has('district_fallbacks')) {
     await districtFallbacksStep(tx, bound);

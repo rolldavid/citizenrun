@@ -187,6 +187,7 @@ const OFFICE_KEY_SET: Record<keyof OfficeRef, true> = {
   termYears: true,
   payAnnualCents: true,
   population: true,
+  derivedCycle: true,
 };
 const OFFICE_KEYS = Object.keys(OFFICE_KEY_SET) as (keyof OfficeRef)[];
 
@@ -202,7 +203,10 @@ const EXPECT_KEYS = [
 
 const SHA256 = /^[0-9a-f]{64}$/;
 
-/** A fixture's partial office as an OfficeRef: reading a key the fixture did not state throws, naming the case and the key. */
+/**
+ * A fixture's partial office as an OfficeRef: reading a key the fixture did not state throws, naming
+ * the case and the key, except `derivedCycle`, which is null when the fixture does not state it.
+ */
 export function fixtureOffice(state: string, office: FixtureOffice, caseId: string): OfficeRef {
   const result: Record<string, unknown> = {};
   for (const key of OFFICE_KEYS) {
@@ -210,6 +214,8 @@ export function fixtureOffice(state: string, office: FixtureOffice, caseId: stri
       Object.defineProperty(result, key, { value: state, enumerable: true });
     } else if (Object.hasOwn(office, key)) {
       Object.defineProperty(result, key, { value: office[key], enumerable: true });
+    } else if (key === 'derivedCycle') {
+      Object.defineProperty(result, key, { value: null, enumerable: true });
     } else {
       Object.defineProperty(result, key, {
         enumerable: true,

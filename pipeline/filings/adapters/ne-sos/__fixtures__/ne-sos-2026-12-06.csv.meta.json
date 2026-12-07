@@ -1,0 +1,13 @@
+{
+  "url": "https://sos.nebraska.gov/sites/default/files/doc/elections/2026/Statewide_Candidate_Filing_List.xlsx",
+  "fetchedAt": "2026-12-06T18:10:33.000Z",
+  "sha256": "2718cd2350561eac34f9bd74693323c0cccb1fca865e0274ac9773b93446ea96",
+  "contentType": "text/csv",
+  "originalSha256": "22ca7fec5b46dc5a8058f19b1e2bbb1c310b39d9f963eabd69a4f45dc6bea8ce",
+  "transformations": [
+    "the original is the combined body of the workbook saved 2026-12-06T18:10:33Z, its three sheets in workbook order, as combineNeParts writes it",
+    "kept the header line and data rows 1, 2, 6, 7, 34, 35, 139, 140, 522, 523, 524, 570, 571, 572, 573, 574, 575 of 575, in file order",
+    "columns City of Residence, Mailing Address and Phone/Email overwritten with fixture values wherever not empty",
+    "CRLF line ends converted to LF"
+  ]
+}

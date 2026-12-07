@@ -1065,6 +1065,69 @@ describe('blocked hosts are marked, not evaded', () => {
     expect(await later.bucket.head(bucketKeys.hosts())).toBeNull();
   });
 
+  it('an api 403 that asks for a token is an answer with its body head, not a block (D-984)', async () => {
+    const tokenBody = '{"Code":"","Message":"Token is required"}';
+    const { fetcher, bucket } = await makeFetcher({
+      isCi: true,
+      handler: site(() => ({ status: 403, body: tokenBody })),
+    });
+    expect(await fetcher.fetch({ url: PAGE, class: 'api' })).toEqual({
+      kind: 'error',
+      status: 403,
+      reason: 'http_status',
+      bodyHead: tokenBody,
+    });
+    expect(await bucket.head(bucketKeys.hosts())).toBeNull();
+    expect(fetcher.stoppedHosts()).toEqual([]);
+
+    // Any other 403 on an api host's first request still blocks it.
+    const other = await makeFetcher({
+      isCi: true,
+      handler: site(() => ({ status: 403, body: 'Forbidden' })),
+    });
+    expect(await other.fetcher.fetch({ url: PAGE, class: 'api' })).toEqual({
+      kind: 'challenge',
+      status: 403,
+    });
+  });
+
+  it('an api error keeps the first 4 KB of its body, other classes keep none (D-984)', async () => {
+    const message = 'Agency not found';
+    const long = `${message}${'x'.repeat(10_000)}`;
+    const { log, lines } = captureLogger();
+    const { fetcher } = await makeFetcher({
+      log,
+      handler: site((url) =>
+        url.pathname === '/long'
+          ? { status: 500, body: long }
+          : url.pathname === '/empty'
+            ? { status: 400 }
+            : { status: 500, body: message },
+      ),
+    });
+    expect(await fetcher.fetch({ url: PAGE, class: 'api' })).toEqual({
+      kind: 'error',
+      status: 500,
+      reason: 'http_status',
+      bodyHead: message,
+    });
+    const longResult = await fetcher.fetch({ url: `https://${HOST}/long`, class: 'api' });
+    expect(longResult.kind === 'error' ? longResult.bodyHead : undefined).toBe(long.slice(0, 4096));
+    expect(await fetcher.fetch({ url: `https://${HOST}/empty`, class: 'api' })).toEqual({
+      kind: 'error',
+      status: 400,
+      reason: 'http_status',
+      bodyHead: '',
+    });
+    expect(await fetcher.fetch({ url: PAGE, class: 'dataset' })).toEqual({
+      kind: 'error',
+      status: 500,
+      reason: 'http_status',
+    });
+    // The body is never logged.
+    expect(JSON.stringify(lines)).not.toContain(message);
+  });
+
   it('reportChallenge marks the host in CI and stops it locally', async () => {
     const entry = { url: PAGE, class: 'adapter' as const, state: 'WA', purpose: 'snapshot:wa-sos' };
     const ci = await makeFetcher({ isCi: true, handler: site(() => ok()) });
@@ -1324,6 +1387,83 @@ describe('the request path', () => {
     expect((await morning.fetcher.fetch({ url: PAGE, class: 'adapter', state: 'WA' })).kind).toBe(
       'ok',
     );
+  });
+
+  describe('results on election night where the terms allow it (D-945)', () => {
+    const READER = 'reader.example.test';
+    const READER_PAGE = `https://${READER}/results.csv`;
+    const rules: SourceHostRules = {
+      forbiddenHosts: [],
+      resultsHosts: [HOST, READER],
+      keyedApis: [],
+      electionNightHosts: [{ host: READER, pollsCloseLocal: '20:00' }],
+    };
+    const make = (at: string, stateDir?: string) =>
+      makeFetcher({
+        clock: new TestClock(at),
+        handler: site(() => ok()),
+        hostRules: rules,
+        ...(stateDir === undefined ? {} : { stateDir }),
+        zoneForState: (state) => (state === 'WA' ? 'America/Los_Angeles' : null),
+        electionDatesForState: (state) => (state === 'WA' ? ['2026-11-03'] : []),
+      });
+
+    it('an allowed results host is read after polls close', async () => {
+      // 20:00 and 05:59 the next morning, Los Angeles.
+      for (const at of ['2026-11-04T04:00:00.000Z', '2026-11-04T13:59:00.000Z']) {
+        const { fetcher, transport } = await make(at);
+        const result = await fetcher.fetch({ url: READER_PAGE, class: 'adapter', state: 'WA' });
+        expect(result.kind, at).toBe('ok');
+        expect(transport.requests.map((req) => req.url)).toEqual([
+          `https://${READER}/robots.txt`,
+          READER_PAGE,
+        ]);
+      }
+    });
+
+    it('a second request within 30 minutes is refused with election_night_pace', async () => {
+      const first = await make('2026-11-04T04:00:00.000Z');
+      expect(
+        (await first.fetcher.fetch({ url: READER_PAGE, class: 'adapter', state: 'WA' })).kind,
+      ).toBe('ok');
+      // Another process on the machine, 29 minutes later: the pace is kept in the shared folder.
+      const second = await make('2026-11-04T04:29:00.000Z', first.stateDir);
+      expect(
+        await second.fetcher.fetch({ url: READER_PAGE, class: 'adapter', state: 'WA' }),
+      ).toEqual({ kind: 'disallowed', reason: 'election_night_pace' });
+      expect(second.transport.requests).toHaveLength(0);
+      // Thirty minutes after the first request the host is asked again.
+      const third = await make('2026-11-04T04:30:00.000Z', first.stateDir);
+      expect(
+        (await third.fetcher.fetch({ url: READER_PAGE, class: 'adapter', state: 'WA' })).kind,
+      ).toBe('ok');
+      // A dataset or crawl request is not an adapter request and keeps no election-night pace.
+      const dataset = await make('2026-11-04T04:31:00.000Z', first.stateDir);
+      expect(
+        (await dataset.fetcher.fetch({ url: READER_PAGE, class: 'dataset', state: 'WA' })).kind,
+      ).toBe('ok');
+    });
+
+    it('a host without election night reads is still refused', async () => {
+      const { fetcher, transport } = await make('2026-11-04T05:00:00.000Z');
+      expect(await fetcher.fetch({ url: PAGE, class: 'adapter', state: 'WA' })).toEqual({
+        kind: 'disallowed',
+        reason: 'election_night',
+      });
+      expect(transport.requests).toHaveLength(0);
+    });
+
+    it('before polls close every results host is refused', async () => {
+      // 19:59 local on the election date: election night has begun, the polls are still open.
+      const { fetcher, transport } = await make('2026-11-04T03:59:00.000Z');
+      for (const url of [READER_PAGE, PAGE]) {
+        expect(await fetcher.fetch({ url, class: 'adapter', state: 'WA' })).toEqual({
+          kind: 'disallowed',
+          reason: 'election_night',
+        });
+      }
+      expect(transport.requests).toHaveLength(0);
+    });
   });
 
   it('fetch.done never carries the URL', async () => {

@@ -163,6 +163,10 @@ describe('coverageStats', () => {
       where_known: 0,
       results_source: 'estimate',
       confidence: { high: 1, medium: 1, low: 1 },
+      pay_max_known: 0,
+      benefits_known: 0,
+      full_time_known: 0,
+      pay_high: 0,
     });
     expect(zzStats?.by_office_type['school-board']?.offices).toBe(1);
     expect(stats).toMatchObject({
@@ -172,6 +176,59 @@ describe('coverageStats', () => {
     });
     expect(zzStats?.filing_adapter).toEqual({ id: null, status: 'none', reason: 'no_adapter' });
     expect(zzStats?.ai).toEqual({ units_extracted: 0, units_queued: 0, budget_exhausted: false });
+  });
+
+  it('counts pay maximums, benefits, full-time and High pay per office type', () => {
+    const state = zz();
+    const offices = [
+      office('zz-mayor-a', {
+        office_type_id: 'mayor',
+        pay_amount_cents: 600_00,
+        pay_period: 'month',
+        pay_max_cents: 1_000_00,
+        pay_max_period: 'month',
+        pay_max_annual_cents: 12_000_00,
+        benefits: [],
+        full_time: false,
+        field_meta: {
+          pay_amount_cents: proof({ confidence: 'high' }),
+          pay_max_cents: proof(),
+        },
+      }),
+      office('zz-mayor-b', {
+        office_type_id: 'mayor',
+        benefits: ['health', 'retirement'],
+        field_meta: { pay_amount_cents: proof({ confidence: 'medium' }) },
+      }),
+      office('zz-mayor-c', { office_type_id: 'mayor', full_time: true }),
+    ];
+    const stats = coverageStats(
+      input(bundleInputs([{ ...state, expand: { ...state.expand, offices } }])),
+    );
+    expect(CoverageStatsSchema.parse(stats)).toEqual(stats);
+    expect(stats.states['ZZ']?.by_office_type['mayor']).toMatchObject({
+      offices: 3,
+      pay_max_known: 1,
+      benefits_known: 2,
+      full_time_known: 2,
+      pay_high: 1,
+    });
+  });
+
+  it('a report written before the pay counts still parses', () => {
+    const stats = coverageStats(input(bundleInputs([zz()])));
+    const type = stats.states['ZZ']?.by_office_type['county-commission'];
+    if (type === undefined) throw new Error('the fixture has county commissions');
+    const added = new Set(['pay_max_known', 'benefits_known', 'full_time_known', 'pay_high']);
+    const older = Object.fromEntries(Object.entries(type).filter(([key]) => !added.has(key)));
+    expect(Object.keys(older)).toHaveLength(Object.keys(type).length - 4);
+    const state = stats.states['ZZ'];
+    if (state === undefined) throw new Error('the fixture has ZZ');
+    const report = {
+      ...stats,
+      states: { ZZ: { ...state, by_office_type: { 'county-commission': older } } },
+    };
+    expect(CoverageStatsSchema.safeParse(report).success).toBe(true);
   });
 
   it('template is none for a state without a file and rules is null without a module', () => {
@@ -1061,5 +1118,125 @@ describe('the daily crawl counts', () => {
     expect(stats.states['ZZ']?.crawl).toEqual(known);
     const missing = coverageStats(input(bundleInputs([zz()]), { crawl: new Map() }));
     expect(missing.states['ZZ']?.crawl).toEqual(CRAWL_NOT_KNOWN);
+  });
+});
+
+describe('the budgets and registration blocks', () => {
+  const MANUAL = 'Government Finance and Employment Classification Manual, fixture section';
+  const conflict = {
+    value: '1000',
+    source_url: 'https://example.test/zz/finance',
+    quote: null,
+    checked_at: '2026-11-01T00:00:00.000Z',
+  };
+
+  function registration(
+    district: string,
+    asOf: string,
+    basis: 'eavs' | 'state_statistics',
+  ): NonNullable<StateInputs['registration']>['district_registrations'][number] {
+    return {
+      source_key: `${district}|${asOf}|${basis}`,
+      district_key: district,
+      as_of: asOf,
+      registered: 100,
+      active: null,
+      basis,
+      source_url: 'https://example.test/zz/registration',
+      quote: null,
+      checked_at: '2026-11-01T00:00:00.000Z',
+    };
+  }
+
+  it('counts local units by the kind of their budget, and districts by the basis of their rows', () => {
+    const state: StateInputs = {
+      ...stateInputs({
+        base: {
+          jurisdictions: [
+            jurisdiction('state:ZZ', { kind: 'state', budget_cents: 5, budget_year: 2022 }),
+            jurisdiction('census:990001', {
+              kind: 'county',
+              budget_cents: 100,
+              budget_year: 2022,
+              field_meta: { budget_cents: proof({ rule_citation: MANUAL }) },
+            }),
+            jurisdiction('census:990002', {
+              kind: 'school_district',
+              budget_cents: 200,
+              budget_year: 2024,
+              field_meta: { budget_cents: proof() },
+            }),
+            jurisdiction('census:990003', {
+              kind: 'school_district',
+              budget_cents: 300,
+              budget_year: 2022,
+              field_meta: { budget_cents: proof({ conflict: [conflict] }) },
+            }),
+            jurisdiction('census:990004', { kind: 'city' }),
+            jurisdiction('coop:zz-electric', { kind: 'coop', budget_cents: 7, budget_year: 2022 }),
+          ],
+        },
+      }),
+      registration: {
+        meta: stageMeta('s07-registration', 'ZZ', {
+          checks: [
+            { name: 'registration:ZZ', passed: true, detail: 'eavs_rows=2 eavs_unmapped=3' },
+          ],
+        }),
+        district_registrations: [
+          registration('tiger:county:99001', '2022-11-08', 'eavs'),
+          registration('tiger:county:99001', '2024-11-05', 'eavs'),
+          registration('tiger:county:99001', '2024-11-02', 'state_statistics'),
+          registration('tiger:sldl:99001', '2024-11-02', 'state_statistics'),
+        ],
+        coverage: [{ name: 'registration_conflict', value: 1 }],
+      },
+    };
+    const stats = coverageStats(input(bundleInputs([state])));
+    expect(CoverageStatsSchema.parse(stats)).toEqual(stats);
+    const entry = stats.states['ZZ'];
+    expect(entry?.budgets).toEqual({
+      units: 4,
+      with_budget: 3,
+      computed: 1,
+      school_file: 2,
+      conflicts: 1,
+    });
+    expect(entry?.registration).toEqual({
+      districts: 2,
+      eavs: 2,
+      state_statistics: 2,
+      conflicts: 1,
+    });
+    // The stage's counters reach the reported counts.
+    expect(entry?.reported).toMatchObject({ eavs_rows: 2, eavs_unmapped: 3 });
+  });
+
+  it('a state with no registration output and no budget counts zeros', () => {
+    const entry = coverageStats(input(bundleInputs([zz()]))).states['ZZ'];
+    expect(entry?.budgets).toEqual({
+      units: 4,
+      with_budget: 0,
+      computed: 0,
+      school_file: 0,
+      conflicts: 0,
+    });
+    expect(entry?.registration).toEqual({
+      districts: 0,
+      eavs: 0,
+      state_statistics: 0,
+      conflicts: 0,
+    });
+  });
+
+  it('a coverage file written before the two blocks still reads, and a short block is refused', () => {
+    const stats = coverageStats(input(bundleInputs([zz()])));
+    const entry = stats.states['ZZ'];
+    const older = Object.fromEntries(
+      Object.entries(entry ?? {}).filter(([key]) => key !== 'budgets' && key !== 'registration'),
+    );
+    expect(CoverageStatsSchema.safeParse({ ...stats, states: { ZZ: older } }).success).toBe(true);
+    const bad = { ...stats, states: { ZZ: { ...entry, registration: { districts: 1 } } } };
+    expect(CoverageStatsSchema.safeParse(bad).success).toBe(false);
   });
 });

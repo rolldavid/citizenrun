@@ -176,9 +176,11 @@ export function integrityCheck(
       failures.add('geometry.wkb', district.source_key);
     }
   }
-  for (const file of FULL_FILES) {
+  for (const row of rows.district_registrations ?? [])
+    need('district_registrations.district_key', row.district_key, districts, row.source_key);
+  for (const file of [...FULL_FILES, 'district_registrations'] as const) {
     const seen = new Set<string>();
-    for (const row of rows[file]) {
+    for (const row of rows[file] ?? []) {
       if (seen.has(row.source_key)) failures.add(`duplicate.${file}`, row.source_key);
       seen.add(row.source_key);
     }

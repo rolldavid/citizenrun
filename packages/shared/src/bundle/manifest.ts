@@ -31,6 +31,7 @@ export const BundleFileNameSchema = z.enum([
   'field_report_resolutions',
   'parties',
   'elector_contests',
+  'district_registrations',
   'zip_centroids',
   'geometry',
 ]);
@@ -57,6 +58,7 @@ export const FILE_FIRST_REVISION: Readonly<Record<BundleFileName, number>> = {
   field_report_resolutions: 5, // D-958
   parties: 8, // D-944
   elector_contests: 9, // D-943
+  district_registrations: 11, // D-942
   zip_centroids: 0,
   geometry: 0,
 };

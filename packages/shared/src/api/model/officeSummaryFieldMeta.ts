@@ -6,6 +6,7 @@ import type { FieldMeta } from './fieldMeta.ts';
 export type OfficeSummaryFieldMeta = {
   payAnnualCents?: FieldMeta;
   payAmountCents?: FieldMeta;
+  payMaxCents?: FieldMeta;
   hoursPerWeek?: FieldMeta;
   filingFeeCents?: FieldMeta;
   filingDeadline?: FieldMeta;

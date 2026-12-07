@@ -1,0 +1,26 @@
+# Statute pay file for North Carolina (PIPE-pay, D-942). Each entry is read on its official page and its
+# quotes are grounded by the pay stage; a maximum is never pay (D-317).
+schema_version: 1
+state: NC
+entries:
+  - key: soil-water-supervisor-per-diem
+    office_types:
+      - soil-water-conservation-board
+    applies_to:
+      jurisdiction_kind: null
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 1500
+      period: day
+      annual_cap_cents: null
+      source_url: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_138/GS_138-5.html
+      quote: (1) Except as otherwise provided by this subdivision, compensation at the rate of fifteen dollars ($15.00) per diem for each day of service.
+      citation: G.S. 139-7; G.S. 138-5(a)(1)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: G.S. 139-7 has supervisors compensated at the per diem rate for State boards under G.S. 138-5, which is this rate for each day of service. A per-day rate, so the yearly amount depends on the days served.

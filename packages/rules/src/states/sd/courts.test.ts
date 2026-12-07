@@ -62,6 +62,7 @@ function office(fixture: typeof CIRCUIT_SECOND, templateKey = fixture.templateKe
     termYears: 8,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
   };
 }
 

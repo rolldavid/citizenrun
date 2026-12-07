@@ -88,6 +88,7 @@ function office(partial: Parameters<typeof fixtureOffice>[1]): OfficeRef {
     termYears: null,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
     jurisdictionKind: 'state',
     ...partial,
   };

@@ -34,11 +34,15 @@ export const FIELD_FORMAT: Readonly<Record<ExtractionField, FieldFormat>> = Obje
   where_to_file: 'text',
   pay_change_note: 'text',
   holder_name: 'text',
+  vacant_seats: 'integer',
 });
 
 export type CanonicalValue = string | number | boolean | readonly string[];
 
-/** The office column a field becomes; the date fields go to notices and `holder_name` to holders. */
+/**
+ * The office column a field becomes; the date fields go to notices and `holder_name` to holders.
+ * `vacant_seats` reaches its column only for a single-seat office (`keptFindings`).
+ */
 export const OFFICE_COLUMN: Readonly<Partial<Record<ExtractionField, string>>> = Object.freeze({
   pay_amount: 'pay_amount_cents',
   pay_period: 'pay_period',
@@ -54,7 +58,13 @@ export const OFFICE_COLUMN: Readonly<Partial<Record<ExtractionField, string>>> =
   signatures: 'signatures_required',
   where_to_file: 'where_to_file',
   pay_change_note: 'pay_change_note',
+  vacant_seats: 'vacant_seats_up_next',
 });
+
+/** The largest canonical value of an integer field with a tighter bound than its format's. */
+const INTEGER_MAX: Readonly<Partial<Record<ExtractionField, number>>> = {
+  vacant_seats: 50,
+};
 
 /** The longest canonical text of each text field (7.2). */
 const TEXT_MAX: Readonly<Partial<Record<ExtractionField, number>>> = {
@@ -158,8 +168,13 @@ export function canonicalValue(field: ExtractionField, raw: string): Result {
       return isoDate(value);
     case 'time':
       return TIME.test(value) ? ok(value) : FAIL;
-    case 'integer':
-      return INTEGER.test(value) ? ok(Number(value)) : FAIL;
+    case 'integer': {
+      if (!INTEGER.test(value)) {
+        return FAIL;
+      }
+      const n = Number(value);
+      return n <= (INTEGER_MAX[field] ?? Number.MAX_SAFE_INTEGER) ? ok(n) : FAIL;
+    }
     case 'number':
       return NUMBER.test(value) ? ok(Number(value)) : FAIL;
     case 'pay_period': {

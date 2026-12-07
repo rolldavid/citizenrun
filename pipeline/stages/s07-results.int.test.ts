@@ -41,6 +41,10 @@ import type { StateResultsOutcome, runStateResults } from '../sources/state-resu
 import { CoverageRowSchema, UnmappedRowSchema, makeS07Results, runResults } from './s07-results.ts';
 import { OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
+import { foldUnitName } from './contests/resolve.ts';
+import type { LocalContestRule } from './contests/rules.ts';
+import { ConflictRowSchema } from '../lib/conflicts.ts';
+import { readNdjsonGz } from '../lib/ndjson.ts';
 
 const FIXTURES = join(import.meta.dirname, '..', '__fixtures__', 's07');
 const DATAVERSE = 'https://dataverse.harvard.edu';
@@ -234,9 +238,14 @@ async function seed(ctx: RunContext, stateAdults: number | null = null): Promise
   });
 }
 
-async function rows<T>(bucket: DataBucket, name: string, schema: ZodType<T>): Promise<T[]> {
+async function rows<T>(
+  bucket: DataBucket,
+  name: string,
+  schema: ZodType<T>,
+  state = 'ZZ',
+): Promise<T[]> {
   const out: T[] = [];
-  for await (const row of readStageRows(bucket, 's07-results', 'ZZ', name, schema)) {
+  for await (const row of readStageRows(bucket, 's07-results', state, name, schema)) {
     out.push(row);
   }
   return out;
@@ -518,6 +527,122 @@ describe('s07-results', () => {
     ).toMatchObject({ kind: 'general', retained: null });
   });
 
+  it('LOCAL rows give results for inventory offices', async () => {
+    const { bucket } = await getTestBucket('data');
+    const header =
+      'year,stage,special,state_po,office,district,candidate,party_detailed,party_simplified,writein,votes,magnitude,date,dataverse,mode,county_fips,jurisdiction_fips,precinct,county_name,jurisdiction_name';
+    const line = (
+      office: string,
+      district: string,
+      candidate: string,
+      votes: number,
+      precinct: string,
+      writein = false,
+    ) =>
+      `2024,GEN,FALSE,ZZ,${office},${district},${candidate},NONPARTISAN,NONPARTISAN,${writein ? 'TRUE' : 'FALSE'},${String(votes)},1,2024-11-05,LOCAL,TOTAL,99001,9900100001,${precinct},FIXTURE,FIXTURE CITY`;
+    const ward = 'CITY OF FIXTURE COUNCIL';
+    const localCsv = [
+      header,
+      line(ward, 'WARD 2', 'Fixture Alpha', 300, 'P1'),
+      line(ward, 'WARD 2', 'Fixture Bravo', 200, 'P1'),
+      line(ward, 'WARD 2', 'Fixture Charlie', 50, 'P1'),
+      line(ward, 'WARD 2', 'Fixture Alpha', 100, 'P2'),
+      line(ward, 'WARD 2', 'Fixture Bravo', 150, 'P2'),
+      line(ward, 'WARD 2', 'Fixture Charlie', 25, 'P2'),
+      // A write-in total counts in the total only; under-votes are never counted.
+      line(ward, 'WARD 2', 'WRITEIN', 10, 'P1', true),
+      line(ward, 'WARD 2', 'UNDERVOTES', 40, 'P1'),
+      // No rule places it: reported, never mapped.
+      line('FIXTURE MOSQUITO DISTRICT TRUSTEE', '', 'Fixture Delta', 30, 'P1'),
+      line('FIXTURE MOSQUITO DISTRICT TRUSTEE', '', 'Fixture Echo', 20, 'P1'),
+      '',
+    ].join('\n');
+    const ctx = context(bucket, localCsv, true);
+    await seed(ctx);
+    const unitKey = 'census:990001';
+    const inventoryKey = `ZZ|${unitKey}|city-council|ward-2`;
+    // Stage 4's office made from the inventory row (PIPE-expand step 3a).
+    await writeStage(ctx, 's04-expand', {
+      office_refs: [
+        OfficeRefRowSchema.parse({
+          ...ref(
+            'zz-fixture-city-council-ward-2',
+            'city-council',
+            `parent_fallback:${unitKey}:ward-2`,
+          ),
+          identity: `contest:${inventoryKey}`,
+          origin: 's04-expand',
+          jurisdiction_key: unitKey,
+          jurisdiction_kind: 'city',
+          partisan: false,
+        }),
+      ],
+    });
+    const rule: LocalContestRule = {
+      state: 'ZZ',
+      source: 'medsl',
+      office_pattern: '^CITY OF (?<unit>.+) COUNCIL$',
+      office_type_id: 'city-council',
+      unit_kind: 'city',
+      unit_from: 'unit',
+      strip_words: ['city'],
+      district_from: 'district',
+      title: 'Council',
+    };
+    const module = makeS07Results({
+      withScratchDb,
+      loadLocalRules: () => Promise.resolve([rule]),
+      loadUnits: () =>
+        Promise.resolve([
+          {
+            key: unitKey,
+            kind: 'city',
+            name: 'Fixture city',
+            folded: foldUnitName('Fixture city', []),
+            countyGeoids: ['99001'],
+            active: true,
+          },
+        ]),
+    });
+    const { exitCode } = await runStage(module, ctx, ['ZZ'], { dryRun: false });
+    expect(exitCode).toBe(0);
+    const results = await rows(bucket, 'results', BResultSchema);
+    expect(results).toHaveLength(1);
+    expect(results[0]).toMatchObject({
+      source_key: 'zz-fixture-city-council-ward-2|2024-11-05|general|',
+      office_key: 'zz-fixture-city-council-ward-2',
+      kind: 'general',
+      total_votes: 835,
+      winner_votes: 400,
+      margin_votes: 50,
+      contested: true,
+      certified: true,
+      source_url: 'https://doi.org/10.7910/DVN/FIXTURE',
+    });
+    expect(results[0]?.candidates?.map((c) => [c.name, c.votes, c.winner])).toEqual([
+      ['Fixture Alpha', 400, true],
+      ['Fixture Bravo', 350, false],
+      ['Fixture Charlie', 75, false],
+    ]);
+    const unmapped = await rows(bucket, 'unmapped', UnmappedRowSchema);
+    expect(unmapped.map((row) => [row.dataverse, row.office, row.reason, row.rows])).toEqual([
+      ['LOCAL', 'FIXTURE MOSQUITO DISTRICT TRUSTEE', 'local_unplaced', 2],
+    ]);
+    // No candidate name reaches the unmapped file.
+    expect(JSON.stringify(unmapped)).not.toContain('Fixture Delta');
+    const coverage = new Map(
+      (await rows(bucket, 'coverage', CoverageRowSchema)).map((row) => [row.name, row.value]),
+    );
+    expect(Object.fromEntries(coverage)).toMatchObject({
+      local_rows: 10,
+      local_contests: 1,
+      local_results: 1,
+      local_unplaced: 2,
+      local_no_office: 0,
+      'unmapped:local_unplaced': 1,
+    });
+  });
+
   it('with no year read the state keeps its previous output', async () => {
     const { bucket } = await getTestBucket('data');
     const first = context(bucket, csv, true);
@@ -734,11 +859,11 @@ describe('s07-results parts', () => {
     ]);
   });
 
-  it('outside the four states the state part does nothing', async () => {
+  it('outside the results states the state part does nothing', async () => {
     const { bucket } = await getTestBucket('data');
     const ctx = context(bucket, csv, true);
-    const { module, exports } = stateStage([exportRow('tx-office', true)]);
-    const run = await runResults(module, ctx, ['TX'], { dryRun: false, part: 'state' });
+    const { module, exports } = stateStage([exportRow('ga-office', true)]);
+    const run = await runResults(module, ctx, ['GA'], { dryRun: false, part: 'state' });
     expect(run.exitCode).toBe(0);
     expect(exports.calls()).toBe(0);
     const written: string[] = [];
@@ -784,6 +909,90 @@ describe('s07-results parts', () => {
     expect(failed?.checks.find((entry) => entry.name === 'results_export_format:NC')?.passed).toBe(
       false,
     );
+  });
+
+  it('a conflicting export and MEDSL row keep the merged row and write a conflicts row', async () => {
+    const { bucket } = await getTestBucket('data');
+    const ctx = context(bucket, csv, true);
+    const candidates = (winner: 'Fixture Ann' | 'Fixture Bob') => [
+      {
+        name: 'Fixture Ann',
+        party: 'democratic',
+        votes: winner === 'Fixture Ann' ? 600 : 400,
+        winner: winner === 'Fixture Ann',
+      },
+      {
+        name: 'Fixture Bob',
+        party: 'republican',
+        votes: winner === 'Fixture Bob' ? 600 : 400,
+        winner: winner === 'Fixture Bob',
+      },
+    ];
+    await previous(ctx, 'NC', [
+      result('nc-office-a', { candidates: candidates('Fixture Ann') }),
+      result('nc-office-b', { candidates: candidates('Fixture Ann') }),
+      result('nc-office-c', { candidates: candidates('Fixture Ann') }),
+    ]);
+    const { module } = stateStage([
+      // Another winner: the certified export row wins its key and the MEDSL winner is the other value.
+      { ...exportRow('nc-office-a', true), candidates: candidates('Fixture Bob') },
+      // The same winner with another total: an uncertified export row, so the MEDSL row stands.
+      {
+        ...exportRow('nc-office-b', false),
+        candidates: candidates('Fixture Ann'),
+        total_votes: 1010,
+      },
+      // Agreement.
+      { ...exportRow('nc-office-c', true), candidates: candidates('Fixture Ann') },
+    ]);
+    expect((await runResults(module, ctx, ['NC'], { dryRun: false, part: 'state' })).exitCode).toBe(
+      0,
+    );
+    const after = (await lines(bucket, 'NC')).map((line) => BResultSchema.parse(JSON.parse(line)));
+    expect(after.map((row) => [row.office_key, row.source_url])).toEqual([
+      ['nc-office-a', `https://${EXPORT_HOST}/2024-11-05/export.csv`],
+      ['nc-office-b', 'https://doi.org/10.7910/DVN/FIXTURE'],
+      ['nc-office-c', `https://${EXPORT_HOST}/2024-11-05/export.csv`],
+    ]);
+    const report = await bucket.getStream(bucketKeys.conflictsReport('s07-results', 'NC'));
+    expect(report).not.toBeNull();
+    const conflicts = [];
+    if (report !== null) {
+      for await (const row of readNdjsonGz(report.body, ConflictRowSchema)) {
+        conflicts.push(row);
+      }
+    }
+    expect(conflicts).toEqual([
+      {
+        table: 'results',
+        row_key: 'nc-office-a|2024-11-05|general|',
+        field: 'winners',
+        chosen: {
+          value: 'republican',
+          source_url: `https://${EXPORT_HOST}/2024-11-05/export.csv`,
+          checked_at: '2026-11-01T00:00:00.000Z',
+        },
+        others: [
+          {
+            value: 'democratic',
+            source_url: 'https://doi.org/10.7910/DVN/FIXTURE',
+            quote: null,
+            checked_at: '2026-11-01T00:00:00.000Z',
+          },
+        ],
+      },
+    ]);
+    const coverage = new Map(
+      (await rows(bucket, 'coverage', CoverageRowSchema, 'NC')).map((row) => [row.name, row.value]),
+    );
+    expect(Object.fromEntries(coverage)).toMatchObject({
+      results_two_sources: 3,
+      results_conflict: 2,
+      'results_conflict:winners': 1,
+      'results_conflict:total_votes': 1,
+      // A total is no value the report holds: it is counted, not listed.
+      results_conflict_unreported: 1,
+    });
   });
 
   it('a format error on the newest stored export keeps the last good output', async () => {

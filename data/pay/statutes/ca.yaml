@@ -1,0 +1,6 @@
+# California statute pay (PIPE-pay, D-942). The California codes' host answers automated requests with
+# a challenge, so no section could be read and quoted yet; each entry waits for a copy of its page
+# saved by hand.
+schema_version: 1
+state: 'CA'
+entries: []

@@ -22,6 +22,14 @@ import { sdPartyPart } from './sd/party.ts';
 import { sdSchoolsPart } from './sd/schools.ts';
 import { sdSpecialDistrictsPart } from './sd/special-districts.ts';
 import { sdStatewidePart } from './sd/statewide.ts';
+import {
+  PROBE_CYCLES,
+  contestsByYear,
+  fixtureDerivedCycle,
+  fixtureRef,
+  generalYears,
+  withDerivedCycle,
+} from '../testing/derived-cycle.ts';
 
 const PARTS = [
   sdStatewidePart,
@@ -145,6 +153,7 @@ function localOffice(overrides: Partial<OfficeRef>): OfficeRef {
     termYears: 1,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
     ...overrides,
   };
 }
@@ -472,5 +481,42 @@ describe('South Dakota composed rules', () => {
         /20(2[8-9]|[3-9]\d)-\d\d-\d\d/,
       );
     }
+  });
+});
+
+describe('result-derived cycles (D-942)', () => {
+  it('a derived cycle gives contests when no cited cycle does, and a cited cycle wins', async () => {
+    await eachZone(() => {
+      const uncited = fixtureRef('SD', {
+        templateKey: 'fixture-supreme-court-district',
+        officeTypeId: 'state-appellate-judge',
+        jurisdictionKind: 'state',
+        schedule: 'sd_court_supreme_retention',
+        trackSet: 'sd_court_retention',
+        termYears: 8,
+      });
+      const derived = withDerivedCycle(uncited, fixtureDerivedCycle(2024, 4));
+      expect(generalYears(sdRules, uncited, [2026, 2028])).toEqual([]);
+      expect(generalYears(sdRules, derived, [2026, 2028])).toEqual([2028]);
+      // The general's date cites the schedule's own day, never the result.
+      for (const contest of sdRules.contests({ office: derived, year: 2028 })) {
+        expect(contest.dateCitation.sourceUrl).not.toBe(derived.derivedCycle?.citation.sourceUrl);
+      }
+      const cited = fixtureRef('SD', {
+        templateKey: 'supreme-court-district-2',
+        officeTypeId: 'state-appellate-judge',
+        jurisdictionKind: 'state',
+        schedule: 'sd_court_supreme_retention',
+        trackSet: 'sd_court_retention',
+        termYears: 8,
+      });
+      const years = [2026, 2028, 2030];
+      expect(generalYears(sdRules, cited, years).length).toBeGreaterThan(0);
+      for (const cycle of PROBE_CYCLES) {
+        expect(contestsByYear(sdRules, withDerivedCycle(cited, cycle), years)).toEqual(
+          contestsByYear(sdRules, cited, years),
+        );
+      }
+    });
   });
 });

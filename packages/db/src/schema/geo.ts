@@ -4,6 +4,7 @@ import {
   boolean,
   char,
   check,
+  date,
   doublePrecision,
   foreignKey,
   index,
@@ -201,6 +202,52 @@ export const districtFallbacks = pgTable(
 
 export type DistrictFallbackRow = typeof districtFallbacks.$inferSelect;
 export type NewDistrictFallbackRow = typeof districtFallbacks.$inferInsert;
+
+/**
+ * Registered voters of a district on a date (T-district_registrations, D-942). `registered` is the
+ * total of active and inactive registrations as the source counts them; `active` is the active
+ * count where the source gives it. Loaded from bundles; retired, never deleted.
+ */
+export const districtRegistrations = pgTable(
+  'district_registrations',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    districtId: uuid('district_id').notNull(),
+    asOf: date('as_of', { mode: 'string' }).notNull(),
+    registered: integer('registered').notNull(),
+    active: integer('active'),
+    basis: text('basis').notNull(),
+    sourceUrl: text('source_url').notNull(),
+    quote: text('quote'),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    retiredAt: timestamp('retired_at', { withTimezone: true, mode: 'date' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'district_registrations_district_id_fkey',
+      columns: [table.districtId],
+      foreignColumns: [districts.id],
+    }),
+    unique('district_registrations_source_key_key').on(table.sourceKey),
+    check(
+      'district_registrations_basis_check',
+      sql`${table.basis} in ('state_statistics', 'eavs')`,
+    ),
+    check(
+      'district_registrations_counts_check',
+      sql`${table.registered} >= 0 and (${table.active} is null or (${table.active} >= 0 and ${table.active} <= ${table.registered}))`,
+    ),
+    check('district_registrations_source_url_check', sql`${table.sourceUrl} like 'https://%'`),
+    index('district_registrations_district')
+      .on(table.districtId, table.asOf.desc().nullsFirst())
+      .where(sql`${table.retiredAt} is null`),
+  ],
+);
+
+export type DistrictRegistrationRow = typeof districtRegistrations.$inferSelect;
+export type NewDistrictRegistrationRow = typeof districtRegistrations.$inferInsert;
 
 /** One pre-simplified Web Mercator geometry per district and zoom band (D-204). */
 export const districtDisplay = pgTable(

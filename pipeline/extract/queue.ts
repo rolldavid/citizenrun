@@ -37,7 +37,7 @@ export const QueueEntrySchema = z.strictObject({
   state: StateCodeSchema,
   jurisdiction_keys: z.array(SourceKeySchema).min(1).max(50),
   refs: z.array(QueueRefSchema).min(1).max(200),
-  fields: z.array(z.enum(EXTRACTION_FIELDS)).min(1).max(19),
+  fields: z.array(z.enum(EXTRACTION_FIELDS)).min(1).max(EXTRACTION_FIELDS.length),
   urgency_days: z.int().min(0).nullable(),
   population: z.int().min(0).nullable(),
   est_input_tokens: z.int().min(1).max(PROMPT_TOKEN_LIMIT),

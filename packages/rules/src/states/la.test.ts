@@ -7,6 +7,14 @@ import type { FilerDeclaration, NewRegime, RuleDeclaration } from '../testing/ch
 import { classifyTurnout } from '../turnout.ts';
 import type { IsoDate, OfficeRef } from '../types.ts';
 import { laRules } from './la.ts';
+import {
+  PROBE_CYCLES,
+  contestsByYear,
+  fixtureDerivedCycle,
+  fixtureRef,
+  generalYears,
+  withDerivedCycle,
+} from '../testing/derived-cycle.ts';
 
 const NEVER_REASON =
   'R.S. 18:468 closes qualifying at 4:30 p.m. on the Thursday or Friday after the opening day R.S. 18:467 fixes; no Louisiana legal holiday falls on those days';
@@ -110,6 +118,7 @@ function office(
     termYears: null,
     payAnnualCents: null,
     population: null,
+    derivedCycle: null,
     ...extra,
   };
 }
@@ -530,6 +539,43 @@ describe('LA trial courts by template key (D-923)', () => {
         return;
       }
       expect(laRules.filingTracks({ office: TWENTY_FIRST, contest: general })).toEqual([]);
+    });
+  });
+});
+
+describe('result-derived cycles (D-942)', () => {
+  it('a derived cycle gives contests when no cited cycle does, and a cited cycle wins', async () => {
+    await eachZone(() => {
+      const uncited = fixtureRef('LA', {
+        templateKey: 'fixture-district-court',
+        officeTypeId: 'trial-judge',
+        jurisdictionKind: 'state',
+        schedule: 'la_trial_court',
+        trackSet: 'la_qualifying',
+        termYears: 6,
+      });
+      const derived = withDerivedCycle(uncited, fixtureDerivedCycle(2024, 4));
+      expect(generalYears(laRules, uncited, [2026, 2028])).toEqual([]);
+      expect(generalYears(laRules, derived, [2026, 2028])).toEqual([2028]);
+      // The general's date cites the schedule's own day, never the result.
+      for (const contest of laRules.contests({ office: derived, year: 2028 })) {
+        expect(contest.dateCitation.sourceUrl).not.toBe(derived.derivedCycle?.citation.sourceUrl);
+      }
+      const cited = fixtureRef('LA', {
+        templateKey: 'district-court-21',
+        officeTypeId: 'trial-judge',
+        jurisdictionKind: 'state',
+        schedule: 'la_trial_court',
+        trackSet: 'la_qualifying',
+        termYears: 6,
+      });
+      const years = [2024, 2026, 2028, 2032];
+      expect(generalYears(laRules, cited, years).length).toBeGreaterThan(0);
+      for (const cycle of PROBE_CYCLES) {
+        expect(contestsByYear(laRules, withDerivedCycle(cited, cycle), years)).toEqual(
+          contestsByYear(laRules, cited, years),
+        );
+      }
     });
   });
 });

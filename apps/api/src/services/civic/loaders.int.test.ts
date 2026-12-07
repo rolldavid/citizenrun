@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
   candidacyFilings,
+  districtRegistrations,
   electorContests,
   issues,
   offices,
@@ -303,6 +304,80 @@ describe('loadOfficeSummaries', () => {
     });
   });
 
+  it('the pay maximum and its proof reach the summary', async () => {
+    const statute = {
+      source_url: 'https://example.test/fixture-statute',
+      quote: 'Fixture statute quote.',
+      confidence: 'medium',
+      checked_at: '2027-03-04T08:00:00.000Z',
+      conflict: [
+        {
+          value: '7500',
+          source_url: 'https://example.test/fixture-agency-table',
+          quote: 'Fixture agency quote.',
+          checked_at: '2027-03-03T08:00:00.000Z',
+        },
+      ],
+    } as const;
+    const office = await chicagoOffice({
+      payMaxCents: 10000,
+      payMaxPeriod: 'meeting',
+      payMaxAnnualCents: 240000,
+      fieldMeta: {
+        pay_max_cents: statute,
+        pay_max_period: statute,
+        pay_max_annual_cents: statute,
+      },
+    });
+    const summary = await summaryOf(office.id);
+    expect(OfficeSummarySchema.parse(summary)).toEqual(summary);
+    expect(summary).toMatchObject({
+      payMaxCents: 10000,
+      payMaxPeriod: 'meeting',
+      payMaxAnnualCents: 240000,
+      payAnnualCents: null,
+      payAmountCents: null,
+      payPeriod: null,
+    });
+    const meta = {
+      sourceUrl: statute.source_url,
+      quote: statute.quote,
+      confidence: 'medium',
+      checkedAt: statute.checked_at,
+      ruleCitation: null,
+      asOf: '2027-03-04',
+      stale: false,
+      secondSourceUrl: null,
+      conflict: [
+        {
+          value: '7500',
+          sourceUrl: 'https://example.test/fixture-agency-table',
+          checkedAt: '2027-03-03T08:00:00.000Z',
+        },
+      ],
+    };
+    // The summary carries the proof of the amount; the page carries all three.
+    expect(summary.fieldMeta).toEqual({ payMaxCents: meta });
+    const detail = await loadOfficeDetail(testApp.deps, {
+      idOrSlug: office.id,
+      viewerId: null,
+      singleIssueId: null,
+      now: NOW,
+    });
+    expect(detail?.fieldMeta).toMatchObject({
+      payMaxCents: meta,
+      payMaxPeriod: meta,
+      payMaxAnnualCents: meta,
+    });
+    // A maximum is never folded into pay or the pay derived from it.
+    expect(detail).toMatchObject({ termPayCents: null, effectiveHourlyCents: null });
+    const bare = await summaryOf(
+      (await chicagoOffice({ fieldMeta: { pay_max_cents: statute } })).id,
+    );
+    expect(bare).toMatchObject({ payMaxCents: null, payMaxPeriod: null, payMaxAnnualCents: null });
+    expect(bare.fieldMeta).toEqual({});
+  });
+
   it('an invalid stored proof is dropped and logged', async () => {
     const office = await chicagoOffice({
       payAnnualCents: 1200000,
@@ -402,6 +477,14 @@ describe('loadOfficeSummaries', () => {
       certified: true,
       sourceUrl: 'https://example.test/fixture-results',
       checkedAt: '2027-01-15T10:00:00.000Z',
+      // The fixture district has no registration count and no adult population.
+      turnoutRate: null,
+      turnoutBasis: null,
+      turnoutDenominator: null,
+      turnoutAsOf: null,
+      turnoutPopulationYear: null,
+      turnoutSourceUrl: null,
+      turnoutConflict: null,
     });
 
     // Half a tenth of a point rounds away from zero: 125 of 10,000 is 1.25 points.
@@ -478,6 +561,160 @@ describe('loadOfficeSummaries', () => {
     const page = await listMyBookmarks(testApp.deps, viewer.id, { limit: 20 }, NOW);
     expect(page.items).toHaveLength(1);
     expect(OfficeSummarySchema.parse(page.items[0]).lastResult).toMatchObject(expected);
+  });
+});
+
+describe('turnout on the last result', () => {
+  /** An office of a fixture district with the given adults, and a 2024 general of `totalVotes`. */
+  async function officeWithTurnout(totalVotes: number | null, population18: number | null) {
+    const db = testApp.deps.db;
+    const district = await insertDistrict(db, {
+      population18,
+      fieldMeta: {
+        population_18: {
+          source_url: 'https://example.test/fixture-population',
+          quote: 'Fixture population quote.',
+          confidence: 'high',
+          checked_at: '2025-01-10T08:00:00.000Z',
+          population_year: 2023,
+        },
+      },
+    });
+    const office = await insertOffice(db, { districtId: district.id });
+    await insertResult(db, {
+      officeId: office.id,
+      electionDate: '2024-11-05',
+      certified: true,
+      totalVotes,
+    });
+    return { office, district };
+  }
+
+  async function insertRegistration(
+    districtId: string,
+    values: { asOf: string; registered: number; basis: 'state_statistics' | 'eavs' },
+  ): Promise<void> {
+    await testApp.deps.db.insert(districtRegistrations).values({
+      id: randomUUID(),
+      sourceKey: `fixture-district-${districtId}|${values.asOf}|${values.basis}`,
+      districtId,
+      asOf: values.asOf,
+      registered: values.registered,
+      basis: values.basis,
+      sourceUrl: `https://example.test/fixture-registration-${values.basis}`,
+      checkedAt: new Date('2025-01-10T08:00:00.000Z'),
+    });
+  }
+
+  it('12,400 of 31,000 registered is 40.0', async () => {
+    const { office, district } = await officeWithTurnout(12400, 50000);
+    await insertRegistration(district.id, {
+      asOf: '2024-10-15',
+      registered: 31000,
+      basis: 'state_statistics',
+    });
+    const summary = await summaryOf(office.id);
+    expect(OfficeSummarySchema.parse(summary)).toEqual(summary);
+    expect(summary.lastResult).toMatchObject({
+      totalVotes: 12400,
+      turnoutRate: 40,
+      turnoutBasis: 'registered',
+      turnoutDenominator: 31000,
+      turnoutAsOf: '2024-10-15',
+      turnoutPopulationYear: null,
+      turnoutSourceUrl: 'https://example.test/fixture-registration-state_statistics',
+      turnoutConflict: null,
+    });
+  });
+
+  it('adults when no count is in the window, to one decimal rounded half away from zero', async () => {
+    // 9,300 of 24,000 is 38.75%: 38.8.
+    const { office, district } = await officeWithTurnout(9300, 24000);
+    await insertRegistration(district.id, {
+      asOf: '2024-07-01',
+      registered: 15000,
+      basis: 'eavs',
+    });
+    expect((await summaryOf(office.id)).lastResult).toMatchObject({
+      turnoutRate: 38.8,
+      turnoutBasis: 'adults',
+      turnoutDenominator: 24000,
+      turnoutAsOf: null,
+      turnoutPopulationYear: 2023,
+      turnoutSourceUrl: 'https://example.test/fixture-population',
+      turnoutConflict: null,
+    });
+  });
+
+  it('a conflicting count of the other basis is sent in camelCase', async () => {
+    const { office, district } = await officeWithTurnout(12400, null);
+    await insertRegistration(district.id, {
+      asOf: '2024-10-15',
+      registered: 31000,
+      basis: 'state_statistics',
+    });
+    await insertRegistration(district.id, {
+      asOf: '2024-10-12',
+      registered: 32000,
+      basis: 'eavs',
+    });
+    const detail = await loadOfficeDetail(testApp.deps, {
+      idOrSlug: office.slug,
+      viewerId: null,
+      singleIssueId: null,
+      now: NOW,
+    });
+    expect(OfficeDetailSchema.parse(detail).lastResult).toMatchObject({
+      turnoutRate: 40,
+      turnoutDenominator: 31000,
+      turnoutConflict: {
+        registered: 32000,
+        basis: 'eavs',
+        asOf: '2024-10-12',
+        sourceUrl: 'https://example.test/fixture-registration-eavs',
+      },
+    });
+  });
+
+  it('total votes null gives a null rate; the denominator is still sent', async () => {
+    const { office, district } = await officeWithTurnout(null, 50000);
+    await insertRegistration(district.id, {
+      asOf: '2024-10-15',
+      registered: 31000,
+      basis: 'state_statistics',
+    });
+    expect((await summaryOf(office.id)).lastResult).toMatchObject({
+      totalVotes: null,
+      turnoutRate: null,
+      turnoutBasis: 'registered',
+      turnoutDenominator: 31000,
+    });
+    // No count and no adults: no denominator and no rate.
+    const unknown = await officeWithTurnout(12400, null);
+    expect((await summaryOf(unknown.office.id)).lastResult).toMatchObject({
+      turnoutRate: null,
+      turnoutBasis: null,
+      turnoutDenominator: null,
+      turnoutSourceUrl: null,
+    });
+  });
+
+  it('the results history keeps its adults-based whole percent', async () => {
+    const { office, district } = await officeWithTurnout(12400, 50000);
+    await insertRegistration(district.id, {
+      asOf: '2024-10-15',
+      registered: 31000,
+      basis: 'state_statistics',
+    });
+    const detail = await loadOfficeDetail(testApp.deps, {
+      idOrSlug: office.slug,
+      viewerId: null,
+      singleIssueId: null,
+      now: NOW,
+    });
+    expect(detail?.lastResult?.turnoutRate).toBe(40);
+    // 12,400 of 50,000 adults is 24.8%, a whole 25 (D-532).
+    expect(detail?.results[0]?.turnoutPct).toBe(25);
   });
 });
 

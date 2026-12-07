@@ -105,6 +105,8 @@ const HolderRowSchema = z.strictObject({
   cash_on_hand_cents: z.number().nullable(),
   cash_as_of: IsoDate.nullable(),
   cash_source_url: z.string().nullable(),
+  term_limited_meta: z.unknown(),
+  not_running_meta: z.unknown(),
 });
 
 export type OfficeRow = z.infer<typeof OfficeRowSchema>;
@@ -189,7 +191,15 @@ function toResult(row: z.infer<typeof ResultRowSchema>): ScoringResult {
   };
 }
 
-function toHolder(row: z.infer<typeof HolderRowSchema>): ScoringHolder {
+/** A holder as scoring reads it, with the proofs of its term_limited and not_running that the open_seat row cites when stored (L-ease-inputs); a key is absent when no proof is stored. */
+type HolderWithProofs = ScoringHolder & {
+  termLimitedProof?: Proof;
+  notRunningProof?: Proof;
+};
+
+function toHolder(row: z.infer<typeof HolderRowSchema>, now: Date): HolderWithProofs {
+  const termLimitedProof = proofOf(row.term_limited_meta, 'officeholders', 'term_limited', now);
+  const notRunningProof = proofOf(row.not_running_meta, 'officeholders', 'not_running', now);
   return {
     personId: row.person_id,
     since: row.since,
@@ -200,6 +210,8 @@ function toHolder(row: z.infer<typeof HolderRowSchema>): ScoringHolder {
     cashOnHandCents: row.cash_on_hand_cents,
     cashAsOf: row.cash_as_of,
     cashSourceUrl: row.cash_source_url,
+    ...(termLimitedProof === null ? {} : { termLimitedProof }),
+    ...(notRunningProof === null ? {} : { notRunningProof }),
   };
 }
 
@@ -290,7 +302,9 @@ async function readHolders(
                to_char(h.since, 'YYYY-MM-DD') as since, to_char(h.until, 'YYYY-MM-DD') as until,
                h.seat_up_next, h.term_limited, h.not_running,
                h.cash_on_hand_cents::float8 as cash_on_hand_cents,
-               to_char(h.cash_as_of, 'YYYY-MM-DD') as cash_as_of, h.cash_source_url
+               to_char(h.cash_as_of, 'YYYY-MM-DD') as cash_as_of, h.cash_source_url,
+               h.field_meta -> 'term_limited' as term_limited_meta,
+               h.field_meta -> 'not_running' as not_running_meta
         from officeholders h
         where h.office_id = any(${sql.param([...ids])}::uuid[])
         order by h.office_id, h.id`,
@@ -381,7 +395,7 @@ export async function loadScoringBatch(
       requiredAdsCents: template?.requiredAdsCents ?? null,
       elections: scoringElections,
       results: electoral ? [] : (results.get(office.id) ?? []).map(toResult),
-      holders: (holders.get(office.id) ?? []).map(toHolder),
+      holders: (holders.get(office.id) ?? []).map((row) => toHolder(row, args.now)),
       zone,
       proofs,
     };

@@ -1,0 +1,17 @@
+{
+  "url": "https://sos.tn.gov/elections/2026-candidate-lists",
+  "fetchedAt": "2026-10-22T20:40:50.000Z",
+  "sha256": "aed7e422f353d9600337b46c4953dae100758658a5fd34ff7fe5eabf6a1a6ad2",
+  "contentType": "text/csv",
+  "originalSha256": "5bde6a0b99f852495aa5bf75d3a7338e34d1daa6734102460310d6c212255183",
+  "transformations": [
+    "the five Wayback Machine captures of the lists (document host sos-prod.tnsosgovfiles.com/s3fs-public/document/) combined with combineTnParts, labels November 2026",
+    "part Governor_Nov2026.xlsx: web.archive.org capture 20261022204050 of the document host, sha256 4b9ff575335a226ef4d234cbbaec04dae6bea6acc6e2bc1d9d0d23c2b44100b0",
+    "part USSenate_Nov2026.xlsx: web.archive.org capture 20261022204049 of the document host, sha256 849089bf66711a94daaf072146f8411effd60febf74af6ad387c236702c1755b",
+    "part USHouse_Nov2026.xlsx: web.archive.org capture 20261022204050 of the document host, sha256 0e1210e8afc2c5b1c6cac93b0f4ce1a6267bb334dd83e594bbdde8ba0d3affb8",
+    "part TNSenate_Nov2026.xlsx: web.archive.org capture 20261022204050 of the document host, sha256 725bbecfd3466a28e5da7defc612f6a40d4297729dc5a85c5af928c8848453ca",
+    "part TNHouse_Nov2026.xlsx: web.archive.org capture 20261022204049 of the document host, sha256 4d2050298eb3ffdf703c9daddb7f73728f065e9a0d55a2fe393a0cf88b1ea70e",
+    "kept the header line and data rows 1, 2, 3, 16, 17, 18, 177, 187, 188, 212, 213, 214, 219, 220, 221, 222, 258, 259, 267 of 267, in file order",
+    "column City overwritten with Testville in every kept row"
+  ]
+}

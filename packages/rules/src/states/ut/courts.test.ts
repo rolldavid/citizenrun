@@ -261,6 +261,7 @@ describe('Utah courts part', () => {
       termYears: 4,
       payAnnualCents: null,
       population: null,
+      derivedCycle: null,
     };
     expect(() =>
       utCourtsPart.filingTracks({ office: other, contest: GENERAL_2026 }, holidays),

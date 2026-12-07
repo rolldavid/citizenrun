@@ -16,8 +16,93 @@ const CHECKED_AT = '2026-11-16T03:00:00.000Z';
 describe('bundle common schemas', () => {
   it('schema constants', () => {
     expect(BUNDLE_SCHEMA_VERSION).toBe(1);
-    expect(BUNDLE_SCHEMA_REVISION).toBe(9);
-    expect(LOADER_SCHEMA_REVISION).toBe(9);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(13);
+    expect(LOADER_SCHEMA_REVISION).toBe(13);
+  });
+
+  describe('the derived mark', () => {
+    const derivedRow = {
+      source_url: 'https://example.test/fixture-results',
+      quote: null,
+      confidence: 'low',
+      checked_at: CHECKED_AT,
+      derived: { rule: 'result_winner', inputs: ['fixture-results:2024-11-05:fixture-office'] },
+    };
+
+    it('a derived row at low parses', () => {
+      const parsed = FieldMetaRowSchema.parse(derivedRow);
+      expect(parsed.derived).toEqual({
+        rule: 'result_winner',
+        inputs: ['fixture-results:2024-11-05:fixture-office'],
+      });
+      for (const rule of ['result_cycle', 'no_filing_after_close', 'term_count']) {
+        expect(
+          FieldMetaRowSchema.safeParse({ ...derivedRow, derived: { ...derivedRow.derived, rule } })
+            .success,
+        ).toBe(true);
+      }
+      // A row with no mark still parses, and has none.
+      const plain: Record<string, unknown> = { ...derivedRow };
+      delete plain.derived;
+      expect(FieldMetaRowSchema.parse(plain).derived).toBeUndefined();
+    });
+
+    it('a derived row at medium is refused unless term_count', () => {
+      const medium = { ...derivedRow, confidence: 'medium', quote: 'Fixture quote.' };
+      for (const rule of ['result_cycle', 'result_winner', 'no_filing_after_close']) {
+        expect(
+          FieldMetaRowSchema.safeParse({ ...medium, derived: { ...medium.derived, rule } }).success,
+        ).toBe(false);
+        expect(
+          FieldMetaRowSchema.safeParse({
+            ...medium,
+            confidence: 'high',
+            derived: { ...medium.derived, rule },
+          }).success,
+        ).toBe(false);
+      }
+      expect(
+        FieldMetaRowSchema.safeParse({
+          ...medium,
+          derived: { rule: 'term_count', inputs: ['us-house'] },
+        }).success,
+      ).toBe(true);
+      // The mark does not lift the source rule: medium still needs a quote.
+      expect(
+        FieldMetaRowSchema.safeParse({
+          ...medium,
+          quote: null,
+          derived: { rule: 'term_count', inputs: ['us-house'] },
+        }).success,
+      ).toBe(false);
+    });
+
+    it('an unknown rule is refused', () => {
+      for (const rule of ['result_guess', 'RESULT_WINNER', '', null]) {
+        expect(
+          FieldMetaRowSchema.safeParse({ ...derivedRow, derived: { ...derivedRow.derived, rule } })
+            .success,
+        ).toBe(false);
+      }
+      expect(
+        FieldMetaRowSchema.safeParse({
+          ...derivedRow,
+          derived: { ...derivedRow.derived, note: 'x' },
+        }).success,
+      ).toBe(false);
+    });
+
+    it('eleven inputs are refused', () => {
+      const keys = (n: number) => Array.from({ length: n }, (_, i) => `fixture-key-${String(i)}`);
+      const withInputs = (inputs: unknown) => ({
+        ...derivedRow,
+        derived: { rule: 'result_cycle', inputs },
+      });
+      expect(FieldMetaRowSchema.safeParse(withInputs(keys(10))).success).toBe(true);
+      expect(FieldMetaRowSchema.safeParse(withInputs(keys(11))).success).toBe(false);
+      expect(FieldMetaRowSchema.safeParse(withInputs([])).success).toBe(false);
+      expect(FieldMetaRowSchema.safeParse(withInputs([''])).success).toBe(false);
+    });
   });
 
   it('field proof needs a source above low', () => {

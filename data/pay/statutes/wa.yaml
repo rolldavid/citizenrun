@@ -1,0 +1,154 @@
+# Statute pay file for Washington (PIPE-pay, D-942). Each entry is read on its official page and its
+# quotes are grounded by the pay stage; a maximum is never pay (D-317).
+schema_version: 1
+state: WA
+entries:
+  - key: school-director-compensation-maximum
+    office_types:
+      - school-board
+    applies_to:
+      jurisdiction_kind: school_district
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 5000
+      period: day
+      annual_cap_cents: 480000
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=28A.343.400
+      quote: Each member of the board of directors of a school district may receive compensation of fifty dollars per day or portion thereof for attending board meetings and for performing other services on behalf of the school district, not to exceed four thousand eight hundred dollars per year
+      citation: RCW 28A.343.400
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Paid only when the board authorizes it by resolution, from local excess levy funds; a director may waive it.
+  - key: fire-commissioner-compensation-maximum
+    office_types:
+      - fire-district-board
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 16100
+      period: day
+      annual_cap_cents: null
+      source_url: https://lawfilesext.leg.wa.gov/law/WSR/2023/24/23-23-158.htm
+      quote: Notice of Fire District Dollar Threshold Adjustment Compensation limits for fire district board members are set in statute. RCW 52.14.010 provides that payment of compensation for each board member shall be at a rate of one hundred and four dollars ($104) per day, with compensation for each board member not to exceed nine thousand nine hundred and eighty-four dollars ($9,984) per year. RCW 52.14.010 also provides for the Office of Financial Management to adjust this dollar threshold for inflation every five years, beginning January 1, 2019. The adjustment is to be based upon changes in the consumer price index for "wage earners and clerical workers, all items" compiled by the Bureau of Labor and Statistics, U.S. Department of Labor during that time period. The new dollar threshold shall be transmitted to the Office of the Code Reviser for publication in the Washington State Register at least one month before the new threshold takes effect. Over the five-year period from October 2018 to October 2023, the Consumer Price Index for Urban Wage Earners and Clerical Workers for the Seattle-Tacoma-Bellevue, WA area as reported by the Bureau of Labor Statistics, U.S. Department of Labor, increased by 26.16 percent. In accordance with the requirements set forth above, the Office of Financial Management submits for publication the new dollar threshold. The new dollar threshold is one hundred and sixty-one dollars ($161) per day with a new annual compensation limit of fifteen thousand four hundred and fifty-six dollars ($15,456). The new dollar threshold takes effect January 1, 2024.
+      citation: RCW 52.14.010(2)(a) and (4); WSR 23-23-158
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The per-day figure is the Office of Financial Management adjustment in force from January 1, 2024. The yearly cap is left null: RCW 52.14.010(2)(a) lets a district with an operating budget of $10,000,000 or more pay up to 144 per diem payments, and the listing does not carry a budget.'
+  - key: water-sewer-commissioner-compensation-maximum
+    office_types:
+      - water-district-board
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 16100
+      period: day
+      annual_cap_cents: 1545600
+      source_url: https://lawfilesext.leg.wa.gov/law/WSR/2023/24/23-23-158.htm
+      quote: Notice of Water Sewer District Dollar Threshold Adjustment Compensation limits for water sewer district board members are set in statute. RCW 57.12.010 provides that payment of compensation for each board member shall be at a rate of ninety dollars ($90) per day, with compensation for each board member not to exceed eight thousand six hundred and forty dollars ($8,640) per year. RCW 57.12.010 also provides for the Office of Financial Management to adjust this dollar threshold for inflation every five years, beginning January 1, 2024. The adjustment is to be based upon changes in the consumer price index for "wage earners and clerical workers, all items" compiled by the Bureau of Labor and Statistics, U.S. Department of Labor during that time period. The new dollar threshold shall be transmitted to the Office of the Code Reviser for publication in the Washington State Register at least one month before the new threshold takes effect. Over the five-year period from October 2018 to October 2023, the Consumer Price Index for Urban Wage Earners and Clerical Workers for the Seattle-Tacoma-Bellevue, WA area as reported by the Bureau of Labor Statistics, U.S. Department of Labor, increased by 26.16 percent. In accordance with the requirements set forth above, the Office of Financial Management submits for publication the new dollar threshold. The new dollar threshold is one hundred and sixty-one dollars ($161) per day with a new annual compensation limit of fifteen thousand four hundred and fifty-six dollars ($15,456). The new dollar threshold takes effect January 1, 2024.
+      citation: RCW 57.12.010; WSR 23-23-158
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: The Office of Financial Management adjustment in force from January 1, 2024.
+  - key: hospital-commissioner-compensation-maximum
+    office_types:
+      - hospital-district-board
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 16100
+      period: day
+      annual_cap_cents: 1545600
+      source_url: https://lawfilesext.leg.wa.gov/law/WSR/2023/24/23-23-158.htm
+      quote: Notice of Public Hospital District Dollar Threshold Adjustment Compensation limits for public hospital district commissioners are set in statute. RCW 70.44.050 provides that payment of compensation for each commissioner shall be at a rate of ninety dollars ($90) per day, with compensation for each commissioner not to exceed eight thousand six hundred and forty dollars ($8,640) per year. RCW 70.44.050 also provides for the Office of Financial Management to adjust this dollar threshold for inflation every five years, beginning January 1, 2024. The adjustment is to be based upon changes in the consumer price index for "wage earners and clerical workers, all items" compiled by the Bureau of Labor and Statistics, U.S. Department of Labor during that time period. The new dollar threshold shall be transmitted to the Office of the Code Reviser for publication in the Washington State Register at least one month before the new threshold takes effect. Over the five-year period from October 2018 to October 2023, the Consumer Price Index for Urban Wage Earners and Clerical Workers for the Seattle-Tacoma-Bellevue, WA area as reported by the Bureau of Labor Statistics, U.S. Department of Labor, increased by 26.16 percent. In accordance with the requirements set forth above, the Office of Financial Management submits for publication the new dollar threshold. The new dollar threshold is one hundred and sixty-one dollars ($161) per day with a new annual compensation limit of fifteen thousand four hundred and fifty-six dollars ($15,456). The new dollar threshold takes effect January 1, 2024.
+      citation: RCW 70.44.050; WSR 23-23-158
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: The Office of Financial Management adjustment in force from January 1, 2024.
+  - key: cemetery-commissioner-compensation-maximum
+    office_types:
+      - special-district-other
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions:
+        - cemeteries
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 16100
+      period: day
+      annual_cap_cents: 1545600
+      source_url: https://lawfilesext.leg.wa.gov/law/WSR/2023/24/23-23-158.htm
+      quote: Notice of Cemetery District Dollar Threshold Adjustment Compensation limits for cemetery district commissioners are set in statute. RCW 68.52.220 provides that payment of compensation for each commissioner may be at a rate up to ninety dollars ($90) per day, with compensation for each commissioner not to exceed eight thousand six hundred and forty dollars ($8,640) per year. RCW 68.52.220 also provides for the Office of Financial Management to adjust this dollar threshold for inflation every five years, beginning January 1, 2024. The adjustment is to be based upon changes in the consumer price index for "wage earners and clerical workers, all items" compiled by the Bureau of Labor and Statistics, U.S. Department of Labor during that time period. The new dollar threshold shall be transmitted to the Office of the Code Reviser for publication in the Washington State Register at least one month before the new threshold takes effect. Over the five-year period from October 2018 to October 2023, the Consumer Price Index for Urban Wage Earners and Clerical Workers for the Seattle-Tacoma-Bellevue, WA area as reported by the Bureau of Labor Statistics, U.S. Department of Labor, increased by 26.16 percent. In accordance with the requirements set forth above, the Office of Financial Management submits for publication the new dollar threshold. The new dollar threshold is one hundred and sixty-one dollars ($161) per day with a new annual compensation limit of fifteen thousand four hundred and fifty-six dollars ($15,456). The new dollar threshold takes effect January 1, 2024.
+      citation: RCW 68.52.220; WSR 23-23-158
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Paid only when the board provides for it by resolution. The Office of Financial Management adjustment in force from January 1, 2024.
+  - key: park-recreation-commissioner-unpaid
+    office_types:
+      - special-district-other
+    applies_to:
+      jurisdiction_kind: special_district
+      special_district_functions:
+        - parks and recreation
+      name_pattern: \bpark and recreation district\b
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=36.69.110
+      quote: The park and recreation commissioners shall receive no compensation for their services but shall receive necessary expenses in attending meetings of the board or when otherwise engaged on district business.
+      citation: RCW 36.69.110
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null
+  - key: conservation-supervisor-unpaid
+    office_types:
+      - soil-water-conservation-board
+    applies_to:
+      jurisdiction_kind: null
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=89.08.200
+      quote: Supervisors shall serve without compensation, but they shall be entitled to expenses, including traveling expenses, necessarily incurred in discharge of their duties.
+      citation: RCW 89.08.200
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: null

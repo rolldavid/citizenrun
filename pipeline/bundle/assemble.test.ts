@@ -151,6 +151,95 @@ describe('assemble', () => {
     expect(state?.counts['fact_row_missing']).toBe(1);
   });
 
+  it('the bundle assembles local holders with origin s09-local', () => {
+    const council = 'zz-fixture-city-council';
+    const finished = '2026-11-26T04:00:00.000Z';
+    const member = person('legistar:fixtureville:7', {
+      name: 'Fixture Member 7',
+      photo: PHOTO,
+      origin: { created_by: 'bundle', key: 'legistar:fixtureville:7', datasets: ['legistar'] },
+    });
+    const both = person('wikidata:Q2', { name: 'Fixture Stage Two Person' });
+    const meeting = {
+      table: 'offices' as const,
+      key: council,
+      field: 'meeting_times',
+      value: ['evenings'],
+      evidence: {
+        kind: 'dataset' as const,
+        value: ['evenings'],
+        source_url: 'https://webapi.legistar.com/v1/fixtureville/Events',
+        quote: '8 regular meetings of City Council',
+        rule_citation: null,
+        checked_at: finished,
+      },
+      origin: 's09-local' as const,
+    };
+    const asset = (sha: string) => ({
+      path: `assets/photos/${sha.repeat(64)}.jpg`,
+      sha256: sha.repeat(64),
+      bytes: 100,
+      width: 320,
+      height: 391,
+      content_type: 'image/jpeg' as const,
+    });
+    const input: StateInputs = {
+      ...stateInputs({
+        known: { people: [both] },
+        expand: { meta: stageMeta('s04-expand'), offices: [office(council)] },
+      }),
+      local: {
+        meta: stageMeta('s09-local', 'ZZ', { finished_at: finished }),
+        people: [
+          member,
+          person('wikidata:Q2', { name: 'Fixture Local Copy' }),
+          person('wikidata:Q9'),
+        ],
+        person_aliases: [
+          {
+            source_key: 'legistar:fixtureville:7|Fixture Member 7',
+            person_key: member.source_key,
+            alias: 'Fixture Member 7',
+          },
+          {
+            source_key: 'wikidata:Q9|Fixture Person',
+            person_key: 'wikidata:Q9',
+            alias: 'Fixture Person',
+          },
+        ],
+        officeholders: [
+          holder(council, member.source_key, { since: '2024-01-02' }),
+          holder(council, 'wikidata:Q2'),
+          holder('zz-gone', 'wikidata:Q9'),
+        ],
+        facts: [meeting, { ...meeting, key: 'zz-gone' }],
+        assets: [asset('b'), asset('c')],
+      },
+    };
+    const out = assemble(inputs(input));
+    const state = out.states[0];
+    expect(state?.rows.officeholders.map((row) => row.source_key)).toEqual([
+      `${council}|legistar:fixtureville:7|`,
+      `${council}|wikidata:Q2|`,
+    ]);
+    // A person key stage 2 already wrote keeps stage 2's row; a holder of a missing office is dropped.
+    expect(state?.rows.people.map((row) => [row.source_key, row.name])).toEqual([
+      ['wikidata:Q2', 'Fixture Stage Two Person'],
+      ['legistar:fixtureville:7', 'Fixture Member 7'],
+    ]);
+    expect(state?.rows.person_aliases.map((row) => row.alias)).toEqual(['Fixture Member 7']);
+    expect(state?.counts['holder_office_missing']).toBe(1);
+    expect(state?.origins.get(`officeholders|${council}|legistar:fixtureville:7|`)).toEqual({
+      origin: 's09-local',
+      finishedAt: finished,
+    });
+    expect(state?.origins.get('people|legistar:fixtureville:7')?.origin).toBe('s09-local');
+    expect(state?.origins.has('people|wikidata:Q2')).toBe(false);
+    expect(state?.facts).toEqual([meeting]);
+    expect(state?.counts['fact_row_missing']).toBe(1);
+    expect(out.assets.map((row) => row.sha256)).toEqual(['b'.repeat(64)]);
+  });
+
   it("a key in two stages' jurisdictions fails integrity", () => {
     const out = assemble(
       inputs(
@@ -705,5 +794,212 @@ describe('parties', () => {
         checked_at: FETCHED,
       },
     ]);
+  });
+});
+
+describe('district registrations', () => {
+  function registration(district: string, asOf: string) {
+    return {
+      source_key: `${district}|${asOf}|eavs`,
+      district_key: district,
+      as_of: asOf,
+      registered: 100,
+      active: null,
+      basis: 'eavs' as const,
+      source_url: 'https://example.test/zz/registration',
+      quote: null,
+      checked_at: '2026-11-01T00:00:00.000Z',
+    };
+  }
+
+  function withRegistrations(
+    districts: readonly string[],
+    rows: readonly ReturnType<typeof registration>[],
+  ): StateInputs {
+    return {
+      ...stateInputs({
+        base: {
+          jurisdictions: [jurisdiction('state:ZZ', { kind: 'state' })],
+          districts: districts.map((key) => district(key)),
+          geometry: districts.map((key) => geometry(key)),
+        },
+      }),
+      registration: {
+        meta: stageMeta('s07-registration'),
+        district_registrations: rows,
+        coverage: [],
+      },
+    };
+  }
+
+  it("the stage's rows are assembled, sorted by key", () => {
+    const out = assemble(
+      inputs(
+        withRegistrations(
+          ['tiger:state:99', 'tiger:county:99001'],
+          [
+            registration('tiger:county:99001', '2024-11-05'),
+            registration('tiger:county:99001', '2022-11-08'),
+          ],
+        ),
+      ),
+    );
+    expect(out.states[0]?.rows.district_registrations?.map((row) => row.source_key)).toEqual([
+      'tiger:county:99001|2022-11-08|eavs',
+      'tiger:county:99001|2024-11-05|eavs',
+    ]);
+    const rows = combineRows(out.states);
+    expect(rows.district_registrations).toHaveLength(2);
+    expect(
+      integrityCheck(
+        rows,
+        new Map(rows.districts.map((d) => [d.source_key, geometry(d.source_key)])),
+      ).passed,
+    ).toBe(true);
+  });
+
+  it('a registration row whose district is absent fails integrity', () => {
+    const out = assemble(
+      inputs(
+        withRegistrations(['tiger:state:99'], [registration('tiger:county:99001', '2024-11-05')]),
+      ),
+    );
+    const rows = combineRows(out.states);
+    const check = integrityCheck(
+      rows,
+      new Map(rows.districts.map((d) => [d.source_key, geometry(d.source_key)])),
+    );
+    expect(check.passed).toBe(false);
+    expect(check.detail).toContain('district_registrations.district_key=1');
+  });
+
+  it('a state with no registration output has none', () => {
+    const out = assemble(inputs(stateInputs()));
+    expect(out.states[0]?.rows.district_registrations).toEqual([]);
+  });
+});
+
+describe('derived facts', () => {
+  it('derived holders and facts are assembled with origin s10-derive', () => {
+    const open = 'zz-fixture-open-seat';
+    const held = 'zz-fixture-held-seat';
+    const finished = '2027-03-19T06:00:00.000Z';
+    const derivedKey = `result:${open}:pat rivera`;
+    const winner = person(derivedKey, {
+      name: 'Pat Rivera',
+      origin: { created_by: 'bundle', key: derivedKey, datasets: ['zz-results'] },
+    });
+    const sourced = holder(held, 'legistar:fixtureville:7', { since: '2025-01-01' });
+    const listed = holder(held, 'legistar:fixtureville:8');
+    const derivedProof = {
+      source_url: 'https://example.test/zz/candidates',
+      quote: null,
+      confidence: 'low' as const,
+      checked_at: finished,
+      derived: { rule: 'no_filing_after_close' as const, inputs: [`${held}|2027-11-02|general|`] },
+    };
+    const holderFact = (key: string, field: string, value: boolean) => ({
+      table: 'officeholders' as const,
+      key,
+      field,
+      value,
+      evidence: {
+        kind: 'dataset' as const,
+        value,
+        source_url: derivedProof.source_url,
+        quote: null,
+        rule_citation: null,
+        checked_at: finished,
+      },
+      origin: 's10-derive' as const,
+    });
+    const vacancy = {
+      table: 'offices' as const,
+      key: open,
+      field: 'vacant_seats_up_next',
+      value: 1,
+      evidence: {
+        kind: 'dataset' as const,
+        value: 1,
+        source_url: 'https://webapi.legistar.com/v1/fixtureville/Bodies/7/OfficeRecords',
+        quote: 'Vacant, Council Member, 2027-02-01 to ',
+        rule_citation: null,
+        checked_at: finished,
+      },
+      origin: 's10-derive' as const,
+    };
+    const input: StateInputs = {
+      ...stateInputs({
+        expand: { meta: stageMeta('s04-expand'), offices: [office(open), office(held)] },
+      }),
+      local: {
+        meta: stageMeta('s09-local'),
+        people: [person('legistar:fixtureville:7'), person('legistar:fixtureville:8')],
+        person_aliases: [],
+        officeholders: [sourced, listed],
+        facts: [],
+        assets: [],
+      },
+      derive: {
+        meta: stageMeta('s10-derive', 'ZZ', { finished_at: finished }),
+        people: [winner, person(`result:${held}:dana fox`)],
+        person_aliases: [
+          { source_key: `${derivedKey}|Pat Rivera`, person_key: derivedKey, alias: 'Pat Rivera' },
+        ],
+        officeholders: [
+          holder(open, derivedKey),
+          // A sourced holder of the office keeps a derived one out.
+          holder(held, `result:${held}:dana fox`),
+        ],
+        facts: [
+          { ...holderFact(sourced.source_key, 'not_running', true), meta: derivedProof },
+          { ...holderFact(sourced.source_key, 'term_limited', false), meta: derivedProof },
+          // Stage 8's incumbency fact on this holder wins over the derived one.
+          { ...holderFact(listed.source_key, 'not_running', true), meta: derivedProof },
+          {
+            ...holderFact('zz-gone|legistar:fixtureville:9|', 'not_running', true),
+            meta: derivedProof,
+          },
+          { ...vacancy, meta: { ...proof(), checked_at: finished } },
+        ],
+      },
+      filings: {
+        sources: [],
+        failures: [],
+        facts: [{ ...holderFact(listed.source_key, 'not_running', false), origin: 's08-filings' }],
+      },
+    };
+    const state = assemble(inputs(input)).states[0];
+    expect(state?.rows.officeholders.map((row) => row.source_key)).toEqual([
+      sourced.source_key,
+      listed.source_key,
+      `${open}|${derivedKey}|`,
+    ]);
+    expect(state?.rows.people.map((row) => row.source_key)).toContain(derivedKey);
+    expect(state?.rows.people.map((row) => row.source_key)).not.toContain(
+      `result:${held}:dana fox`,
+    );
+    expect(state?.rows.person_aliases.map((row) => row.alias)).toEqual(['Pat Rivera']);
+    expect(state?.origins.get(`officeholders|${open}|${derivedKey}|`)).toEqual({
+      origin: 's10-derive',
+      finishedAt: finished,
+    });
+    expect(state?.origins.get(`people|${derivedKey}`)?.origin).toBe('s10-derive');
+    expect(state?.counts['derived_holder_superseded']).toBe(1);
+    // A holder's not_running and term_limited are set with their derived proof.
+    const withFacts = state?.rows.officeholders.find(
+      (row) => row.source_key === sourced.source_key,
+    );
+    expect(withFacts).toMatchObject({
+      not_running: true,
+      term_limited: false,
+      field_meta: { not_running: derivedProof, term_limited: derivedProof },
+    });
+    const untouched = state?.rows.officeholders.find((row) => row.source_key === listed.source_key);
+    expect(untouched).toMatchObject({ not_running: null, field_meta: {} });
+    // The office fact reaches the merge as an ordinary fact, with no stored proof of its own,
+    // after stage 8's.
+    expect(state?.facts).toEqual([...(input.filings?.facts ?? []), vacancy]);
+    expect(state?.counts['fact_row_missing']).toBe(1);
   });
 });

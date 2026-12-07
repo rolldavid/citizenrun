@@ -1,0 +1,285 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { AllowedFilingRowSchema } from '@citizenrun/shared';
+import { Readable } from 'node:stream';
+import { describe, expect, it } from 'vitest';
+import type { FetchRequest, Fetcher, StreamResult } from '../../../lib/fetch/types.ts';
+import { filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
+import { expectNoPersonalData } from '../../../testing/filings.ts';
+import { FilingSidecarSchema } from '../../raw-snapshot.ts';
+import { FilingFetchError } from '../../types.ts';
+import type { AdapterContext } from '../../types.ts';
+import { UnmappedStatusError } from '../../status-map.ts';
+import { FilingFormatError } from '../../types.ts';
+import type { RawPart } from '../../types.ts';
+import { txParseContext } from './__fixtures__/zz-parse-context.fixtures.ts';
+import { txSos } from './adapter.ts';
+import {
+  TX_SOS_LIST_URL,
+  combineTxParts,
+  fetchTxLists,
+  parseTxLists,
+  readElections,
+  txCandidatesPartUrl,
+  txCandidatesQuery,
+  txElectionsUrl,
+} from './civix.ts';
+import { txSosParty, txSosStatus } from './status-map.ts';
+
+type Fixture = {
+  readonly elections: readonly unknown[];
+  readonly candidates: Readonly<Record<string, readonly Record<string, unknown>[]>>;
+};
+
+const FIXTURE: Fixture = JSON.parse(
+  readFileSync(join(import.meta.dirname, '__fixtures__', 'tx-sos-civix-2026-12-06.json'), 'utf8'),
+) as Fixture;
+const AT = '2026-12-06T18:00:00.000Z';
+
+function bytes(value: unknown): Uint8Array {
+  return new TextEncoder().encode(JSON.stringify(value));
+}
+
+/** The fixture's answers as the fetch keeps them: the year's elections, then each election's list. */
+function parts(): RawPart[] {
+  return [
+    { url: txElectionsUrl(2026), label: null, fetchedAt: AT, body: bytes(FIXTURE.elections) },
+    ...Object.entries(FIXTURE.candidates).map(([id, list]) => ({
+      url: txCandidatesPartUrl(Number(id)),
+      label: `election ${id}`,
+      fetchedAt: AT,
+      body: bytes(list),
+    })),
+  ];
+}
+
+function rowsOf(name: string, date?: string) {
+  const result = parseTxLists(combineTxParts(parts()), txParseContext);
+  return result.rows.filter(
+    (filing) =>
+      filing.row.name === name && (date === undefined || filing.row.election_date === date),
+  );
+}
+
+describe('the Texas candidate-information interface', () => {
+  it('asks for one election the way the application page does', () => {
+    expect(JSON.parse(Buffer.from(txCandidatesQuery(2026, 53815)).toString('utf8'))).toEqual({
+      electionYear: 2026,
+      electionId: 53815,
+      party: null,
+      officeId: null,
+      officeType: null,
+      status: null,
+      countyId: null,
+    });
+    expect(txElectionsUrl(2026)).toBe(
+      'https://goelect.txelections.civixapps.com/api-ivis-cbp/api/cbp/getElectionsByYear/2026',
+    );
+  });
+
+  it('reads the year of elections with their dates and types', () => {
+    const elections = readElections(bytes(FIXTURE.elections));
+    expect(elections).toHaveLength(10);
+    expect(elections.find((e) => e.id === 53815)).toEqual({
+      id: 53815,
+      name: '2026 NOVEMBER GENERAL ELECTION',
+      date: '2026-11-03',
+      type: 'GE',
+    });
+    // A trailing tab in the application's own name is not part of it.
+    expect(elections.find((e) => e.id === 54612)?.name).toBe(
+      '2026 SPECIAL RUNOFF ELECTION CONGRESSIONAL DISTRICT 18',
+    );
+    expect(() => readElections(bytes({ not: 'a list' }))).toThrow(FilingFormatError);
+  });
+
+  it('combines the same parts into the same bytes, whatever their order', () => {
+    const forward = combineTxParts(parts());
+    const backward = combineTxParts([...parts()].reverse());
+    expect(Buffer.from(forward).equals(Buffer.from(backward))).toBe(true);
+    const lines = Buffer.from(forward).toString('utf8').trim().split('\n');
+    expect(lines).toHaveLength(17);
+  });
+
+  it('refuses parts with no list, an election no part names, or another address', () => {
+    expect(() => combineTxParts(parts().slice(0, 1))).toThrow(FilingFormatError);
+    expect(() => combineTxParts(parts().slice(1))).toThrow(FilingFormatError);
+    const other = {
+      ...parts()[0],
+      url: 'https://goelect.txelections.civixapps.com/api/other',
+    } as RawPart;
+    expect(() => combineTxParts([other, ...parts().slice(1)])).toThrow(FilingFormatError);
+  });
+
+  it('gives allow-listed rows only, citing the application page', () => {
+    const result = txSos.parse(combineTxParts(parts()), txParseContext);
+    for (const filing of result.rows) {
+      expect(AllowedFilingRowSchema.parse(filing.row)).toEqual(filing.row);
+      expect(filing.row.source_url).toBe(TX_SOS_LIST_URL);
+      expect(JSON.stringify(filing.row)).not.toContain('Fixture St');
+      expect(JSON.stringify(filing.row)).not.toContain('example.test');
+      expect(JSON.stringify(filing.row)).not.toContain('FIXTURE OCCUPATION');
+    }
+    expectNoPersonalData(result.rows);
+    // The deceased candidate's code is mapped by no meaning; the general list's duplicate record is one filing.
+    expect(result.errors).toBe(1);
+    expect(result.rows).toHaveLength(15);
+    expect(result.partyLabels).toEqual(['D', 'G', 'R', 'W']);
+  });
+
+  it('dates each row by its election and reads its kind and party from the election name', () => {
+    const [moran] = rowsOf('NATHANIEL MORAN');
+    expect(moran?.row.election_date).toBe('2026-03-03');
+    expect(moran?.electionKind).toBe('primary');
+    expect(moran?.row.party).toBe('republican');
+    expect(moran?.row.status).toBe('on_ballot');
+    expect(moran?.row.first_name).toBe('NATHANIEL');
+    expect(moran?.row.last_name).toBe('MORAN');
+    const [prince] = rowsOf('YOLANDA R. PRINCE');
+    expect(prince?.electionKind).toBe('primary_runoff');
+    expect(prince?.row.election_date).toBe('2026-05-26');
+    expect(prince?.row.status).toBe('on_ballot');
+    const [lomick] = rowsOf('ERICKA LOMICK');
+    expect(lomick?.electionKind).toBe('special');
+    expect(lomick?.row.status).toBe('qualified');
+  });
+
+  it('maps each status code by its meaning on its own list', () => {
+    expect(rowsOf('DANIEL ALDERS')[0]?.row.status).toBe('advanced');
+    expect(rowsOf('MANUEL J. BARRAZA')[0]?.row.status).toBe('advanced');
+    expect(rowsOf('HECTOR CABILDO')[0]?.row.status).toBe('filed');
+    expect(rowsOf('STEVEN R. LAXTON')[0]?.row.status).toBe('withdrawn');
+    expect(rowsOf('ALFRED MOLISON JR.')[0]?.row.status).toBe('withdrawn');
+    expect(rowsOf('APRIL WILLIAMS MOORE')[0]?.row.status).toBe('disqualified');
+    expect(rowsOf('ALFONSO O. SALAZAR')[0]?.row.status).toBe('on_ballot');
+    expect(rowsOf('SEAN HUFFMAN')[0]?.row.status).toBe('on_ballot');
+    expect(rowsOf('DAVID PRZERACKI')).toHaveLength(0);
+    expect(() => txSosStatus('D', 'A', 'general')).toThrow(UnmappedStatusError);
+    expect(() => txSosStatus('IP', 'XX', 'primary')).toThrow(UnmappedStatusError);
+    expect(txSosStatus(null, null, 'general')).toBe('filed');
+  });
+
+  it('reads the application party codes, a write-in naming no party', () => {
+    expect(txSosParty('D')).toBe('democratic');
+    expect(txSosParty('R')).toBe('republican');
+    expect(txSosParty('L')).toBe('libertarian');
+    expect(txSosParty('G')).toBe('green');
+    expect(txSosParty('W')).toBeNull();
+    expect(rowsOf('JADE SIMMONS')[0]?.row.party).toBeNull();
+  });
+
+  it('places county, statewide and party offices through the Texas office rules', () => {
+    const [judge] = rowsOf('ORLANDO SANCHEZ');
+    expect(judge?.row.jurisdiction_text).toBe('HARRIS');
+    expect(judge?.officeHint).toBe('tx-harris-county-judge');
+    expect(rowsOf('JADE SIMMONS')[0]?.officeHint).toBe('tx-texas-u-s-senator-class-2');
+    // Anderson County is not in the excerpted context, so its precinct chair keeps no hint.
+    expect(rowsOf('WANDA LAMBERTH')[0]?.officeHint).toBeNull();
+  });
+
+  it('refuses a body that is a page or not the combined lines', () => {
+    expect(() => parseTxLists(new TextEncoder().encode('<html></html>'), txParseContext)).toThrow(
+      FilingFormatError,
+    );
+    expect(() => parseTxLists(new TextEncoder().encode('{"x":1}\n'), txParseContext)).toThrow(
+      FilingFormatError,
+    );
+  });
+});
+
+/** A fetcher that answers the interface from the fixture and records each request; `challenge` answers every request so. */
+function fakeFetcher(challenge: boolean): Fetcher & { requests: FetchRequest[] } {
+  const requests: FetchRequest[] = [];
+  const answer = (req: FetchRequest): unknown => {
+    if (req.url.includes('/getElectionsByYear/2026')) {
+      return FIXTURE.elections;
+    }
+    if (req.url.includes('/getElectionsByYear/')) {
+      return [];
+    }
+    const query = JSON.parse(Buffer.from(req.body ?? new Uint8Array()).toString('utf8')) as {
+      electionId: number;
+    };
+    return FIXTURE.candidates[String(query.electionId)] ?? [];
+  };
+  return {
+    requests,
+    fetch: () => Promise.reject(new Error('the adapter never uses fetch')),
+    download: () => Promise.reject(new Error('the adapter never uses download')),
+    async stream(req, consume): Promise<StreamResult> {
+      requests.push(req);
+      if (challenge) {
+        return { kind: 'challenge', status: 403 };
+      }
+      const body = Buffer.from(JSON.stringify(answer(req)));
+      await consume(Readable.from([body]), {
+        status: 200,
+        contentType: 'application/json',
+        etag: null,
+        lastModified: null,
+        contentRange: null,
+        contentLength: body.length,
+      });
+      return {
+        kind: 'streamed',
+        finalUrl: req.url,
+        status: 200,
+        bytes: body.length,
+        aborted: false,
+      };
+    },
+  };
+}
+
+function adapterContext(fetcher: Fetcher, now: string): AdapterContext {
+  const bucket = memoryBucket();
+  const run = { ...filingsRunContext({ bucket, now }), fetcher };
+  return { run, parse: txParseContext, previous: null };
+}
+
+describe('the Texas adapter fetch', () => {
+  it('reads this year and the next, then each election from 60 days back, and keeps the combined body', async () => {
+    const fetcher = fakeFetcher(false);
+    const ctx = adapterContext(fetcher, '2026-12-06T18:00:00.000Z');
+    const snapshot = await fetchTxLists(ctx);
+    // 2026 and 2027 elections, then the three November 3 elections (the general, HD 93 and SD 22); the earlier ones are past.
+    expect(
+      fetcher.requests.map(
+        (r) => `${r.method ?? 'GET'} ${r.url.slice(r.url.lastIndexOf('/') + 1)}`,
+      ),
+    ).toEqual([
+      'GET 2026',
+      'GET 2027',
+      'POST findQualifiedCandidates',
+      'POST findQualifiedCandidates',
+      'POST findQualifiedCandidates',
+    ]);
+    for (const request of fetcher.requests) {
+      expect(request.class).toBe('adapter');
+      expect(request.purpose).toBe('snapshot:tx-sos');
+    }
+    expect(snapshot.bodyKey).toBe('raw/filings/TX/2026-12-06/tx-sos/180000Z.txt');
+    const sidecar = await ctx.run.bucket.getJson(
+      snapshot.bodyKey.replace(/\.txt$/u, '.json'),
+      FilingSidecarSchema,
+    );
+    expect(sidecar?.parts).toHaveLength(5);
+    const body = await ctx.run.bucket.getBytes(snapshot.bodyKey);
+    const rows = parseTxLists(body ?? new Uint8Array(), txParseContext).rows;
+    expect(new Set(rows.map((filing) => filing.row.election_date))).toEqual(
+      new Set(['2026-11-03']),
+    );
+  });
+
+  it('a challenge ends the fetch as a challenge, after one request', async () => {
+    const fetcher = fakeFetcher(true);
+    const ctx = adapterContext(fetcher, '2026-12-06T18:00:00.000Z');
+    await expect(fetchTxLists(ctx)).rejects.toThrow(FilingFetchError);
+    await expect(
+      fetchTxLists(adapterContext(fetcher, '2026-12-06T18:00:00.000Z')),
+    ).rejects.toMatchObject({
+      reason: 'challenge',
+    });
+    expect(fetcher.requests).toHaveLength(2);
+  });
+});

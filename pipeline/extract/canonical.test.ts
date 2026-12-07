@@ -39,6 +39,7 @@ describe('canonicalValue', () => {
     expect(canonicalValue('signatures', '12345678')).toEqual({ ok: false });
     expect(canonicalValue('seats', 'seven')).toEqual({ ok: false });
     expect(canonicalValue('term_years', '2.5')).toEqual({ ok: true, value: 2.5 });
+    expect(canonicalValue('signatures', '1234567')).toEqual({ ok: true, value: 1_234_567 });
     expect(canonicalValue('hours_per_week', '10.125')).toEqual({ ok: false });
   });
 
@@ -76,6 +77,20 @@ describe('canonicalValue', () => {
     expect(canonicalValue('holder_name', 'F'.repeat(201))).toEqual({ ok: false });
     expect(canonicalValue('pay_change_note', 'x'.repeat(301))).toEqual({ ok: false });
     expect(canonicalValue('where_to_file', '   ')).toEqual({ ok: false });
+  });
+
+  it('vacant_seats is an integer from 0 to 50 that becomes vacant_seats_up_next', () => {
+    expect(FIELD_FORMAT.vacant_seats).toBe('integer');
+    expect(canonicalValue('vacant_seats', '0')).toEqual({ ok: true, value: 0 });
+    expect(canonicalValue('vacant_seats', ' 2 ')).toEqual({ ok: true, value: 2 });
+    expect(canonicalValue('vacant_seats', '50')).toEqual({ ok: true, value: 50 });
+    expect(canonicalValue('vacant_seats', '51')).toEqual({ ok: false });
+    expect(canonicalValue('vacant_seats', '-1')).toEqual({ ok: false });
+    expect(canonicalValue('vacant_seats', 'one')).toEqual({ ok: false });
+    expect(canonicalValue('vacant_seats', '1.5')).toEqual({ ok: false });
+    // Other integer fields keep their format's bound.
+    expect(canonicalValue('seats', '51')).toEqual({ ok: true, value: 51 });
+    expect(OFFICE_COLUMN.vacant_seats).toBe('vacant_seats_up_next');
   });
 
   it('every field has a format and every non-date, non-holder field has an office column', () => {

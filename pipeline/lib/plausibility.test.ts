@@ -6,6 +6,7 @@ import {
   checkFee,
   checkHours,
   checkPay,
+  checkPayAgainstMaximum,
   checkSeats,
   checkSignatures,
   checkTerm,
@@ -150,6 +151,78 @@ describe('checkAgainstTemplate', () => {
     });
     expect(checkAgainstTemplate('body_size', 7, 7)).toBeNull();
     expect(checkAgainstTemplate('seats', 9, null)).toBeNull();
+  });
+});
+
+describe('checkPayAgainstMaximum', () => {
+  const CHECKED = '2026-12-06T12:00:00.000Z';
+  const pay = (
+    amount: number,
+    period: 'year' | 'month' | 'meeting',
+  ): Parameters<typeof checkPayAgainstMaximum>[0] => ({
+    pay_amount_cents: amount,
+    pay_period: period,
+    pay_annual_cents: period === 'year' ? amount : period === 'month' ? amount * 12 : null,
+    source_url: 'https://example.test/register.csv',
+    quote: 'Fixture quote.',
+    checked_at: CHECKED,
+  });
+  const max = (
+    amount: number,
+    period: 'meeting' | 'day' | 'month' | 'year',
+    annual: number | null,
+  ): Parameters<typeof checkPayAgainstMaximum>[1] => ({
+    pay_max_cents: amount,
+    pay_max_period: period,
+    pay_max_annual_cents: annual,
+    source_url: 'https://example.test/statute',
+    checked_at: CHECKED,
+  });
+
+  it('compares the annual pay with the yearly maximum', () => {
+    const out = checkPayAgainstMaximum(
+      pay(100_000, 'month'),
+      max(1_000_000, 'year', 1_000_000),
+      'fixture-office',
+    );
+    expect(out?.failure.check).toBe('pay_max_annual');
+    expect(out?.conflict).toEqual({
+      table: 'offices',
+      row_key: 'fixture-office',
+      field: 'pay_max_cents',
+      chosen: { value: '1000000', source_url: 'https://example.test/statute', checked_at: CHECKED },
+      others: [
+        {
+          value: '1200000',
+          source_url: 'https://example.test/register.csv',
+          quote: 'Fixture quote.',
+          checked_at: CHECKED,
+        },
+      ],
+    });
+    expect(
+      checkPayAgainstMaximum(pay(1_000_000, 'year'), max(1_000_000, 'year', 1_000_000), 'x'),
+    ).toBeNull();
+  });
+
+  it('compares a per-meeting pay with a per-meeting maximum, and a monthly with a monthly', () => {
+    expect(
+      checkPayAgainstMaximum(pay(15_000, 'meeting'), max(10_000, 'meeting', null), 'x')?.failure
+        .check,
+    ).toBe('pay_max_meeting');
+    expect(
+      checkPayAgainstMaximum(pay(10_000, 'meeting'), max(10_000, 'meeting', null), 'x'),
+    ).toBeNull();
+    expect(
+      checkPayAgainstMaximum(pay(20_000, 'month'), max(10_000, 'month', null), 'x')?.failure.check,
+    ).toBe('pay_max_month');
+  });
+
+  it('never compares unlike periods', () => {
+    // A per-meeting pay against a daily or yearly maximum, and a yearly pay against a daily one.
+    expect(checkPayAgainstMaximum(pay(50_000, 'meeting'), max(100, 'day', null), 'x')).toBeNull();
+    expect(checkPayAgainstMaximum(pay(50_000, 'meeting'), max(100, 'year', 100), 'x')).toBeNull();
+    expect(checkPayAgainstMaximum(pay(9_999_999, 'year'), max(100, 'day', null), 'x')).toBeNull();
   });
 });
 

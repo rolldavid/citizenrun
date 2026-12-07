@@ -168,6 +168,43 @@ describe('toFieldMeta', () => {
     expect(FieldMetaSchema.safeParse(meta).success).toBe(true);
   });
 
+  it('derived maps to rule and inputCount', () => {
+    const derived = {
+      ...ROW,
+      quote: null,
+      confidence: 'low',
+      derived: { rule: 'result_winner', inputs: ['fixture-result-a', 'fixture-result-b'] },
+    };
+    const meta = toFieldMeta(derived, PAGES);
+    expect(meta).toEqual({
+      ...META,
+      quote: null,
+      confidence: 'low',
+      derived: { rule: 'result_winner', inputCount: 2 },
+    });
+    expect(FieldMetaSchema.parse(meta)).toEqual(meta);
+    // A stored mark the row schema refuses gives no entry at all.
+    expect(
+      toFieldMeta({ ...derived, confidence: 'high', quote: 'Fixture quote.' }, PAGES),
+    ).toBeNull();
+    // The wire mark holds one to ten inputs and a known rule.
+    expect(
+      FieldMetaSchema.safeParse({ ...meta, derived: { rule: 'result_winner', inputCount: 0 } })
+        .success,
+    ).toBe(false);
+    expect(
+      FieldMetaSchema.safeParse({ ...meta, derived: { rule: 'guess', inputCount: 1 } }).success,
+    ).toBe(false);
+  });
+
+  it('no derived, no key', () => {
+    const meta = toFieldMeta(ROW, PAGES);
+    expect(meta).not.toBeNull();
+    expect(Object.hasOwn(meta ?? {}, 'derived')).toBe(false);
+    // An entry without the key is still a valid wire FieldMeta.
+    expect(FieldMetaSchema.parse(META)).toEqual(META);
+  });
+
   it('an empty conflict list is no conflict', () => {
     expect(toFieldMeta({ ...ROW, conflict: [] }, PAGES)?.conflict).toBeNull();
   });

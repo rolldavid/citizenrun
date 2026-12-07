@@ -5,6 +5,7 @@ import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import {
   BDistrictFallbackSchema,
+  BDistrictRegistrationSchema,
   BDistrictSchema,
   BElectionSchema,
   BElectorContestSchema,
@@ -56,8 +57,10 @@ import { s03Templates } from '../stages/s03-templates.ts';
 import { s04Expand } from '../stages/s04-expand.ts';
 import { s05Deadlines } from '../stages/s05-deadlines.ts';
 import { s07Money } from '../stages/s07-money.ts';
+import { s07Registration } from '../stages/s07-registration.ts';
 import { s07Results } from '../stages/s07-results.ts';
 import { s09People } from '../stages/s09-people.ts';
+import { s10Derive } from '../stages/s10-derive.ts';
 import { s11Lean } from '../stages/s11-lean.ts';
 import { loadReferenceIds } from '../stages/shared/reference.ts';
 import { rulesFixtureInfo } from '../stages/shared/rules-fixtures.ts';
@@ -113,6 +116,8 @@ export type BundleDeps = {
     readonly s03: StageModule;
     readonly s04: StageModule;
     readonly s05: StageModule;
+    /** PIPE-derived, run after stages 3 to 5 of each state (D-945); a writer without it derives nothing. */
+    readonly s10?: StageModule;
   };
   /** states with a data/templates/<st>.yaml file */
   readonly templateStates: () => Promise<readonly string[]>;
@@ -341,7 +346,7 @@ export function defaultBundleDeps(): BundleDeps {
       return sha;
     },
     runStage: runStageForBundle,
-    stages: { s03: s03Templates, s04: s04Expand, s05: s05Deadlines },
+    stages: { s03: s03Templates, s04: s04Expand, s05: s05Deadlines, s10: s10Derive },
     templateStates: async () =>
       (await listTemplateFiles(defaultTemplatesDir())).map((file) => file.state),
     rulesFor: registeredRules,
@@ -411,6 +416,7 @@ function stageMetas(inputs: BundleInputs): (StageMeta | null)[] {
       s.results?.meta ?? null,
       s.money?.meta ?? null,
       s.lean?.meta ?? null,
+      s.registration?.meta ?? null,
     ]),
     inputs.zipMeta,
     inputs.givenNameMeta,
@@ -507,7 +513,8 @@ export async function runBundle(
   if (loader.kind === 'missing') return stop('loader_missing', []);
   if (loader.kind === 'too_old') return stop('loader_too_old', []);
 
-  // 3. Stages 3, 4 and 5 for every state with a template; then the inputs.
+  // 3. Stages 3, 4 and 5 for every state with a template, then PIPE-derived over their outputs
+  // (D-945); then the inputs.
   const failed: string[] = [];
   const templateStates = await deps.templateStates();
   if (opts.kind === 'full') {
@@ -520,6 +527,14 @@ export async function runBundle(
         for (const name of result.failedChecks) stateFailed.add(`${name}:${state}`);
       }
       failed.push(...stateFailed);
+      // A state whose derivation fails keeps its last good derived output; the bundle goes on.
+      const derive = deps.stages.s10;
+      if (derive !== undefined) {
+        const derived = await deps.runStage(ctx, derive, state, opts.dryRun);
+        if (derived.failedChecks.length > 0) {
+          ctx.log.warn('bundle.derive_failed', { state, failed: [...derived.failedChecks] });
+        }
+      }
       for (const name of ['template_valid', 'rules_plausible']) {
         if (![...stateFailed].some((f) => f.startsWith(`${name}:`))) {
           checks.push({ name: `${name}:${state}`, passed: true, detail: 'passed' });
@@ -554,6 +569,9 @@ export async function runBundle(
   // 4. Assembly, deadline notices, facts (stage 6's among them), freshness, "keeps a day job?"
   // and plausibility, per state.
   const assembled = assemble(inputs);
+  // From revision 11 a full bundle carries the registered voters; below it they are left out.
+  const withRegistrations =
+    opts.kind === 'full' && FILE_FIRST_REVISION.district_registrations <= deps.writerRevision;
   const stateInputs = new Map(inputs.states.map((input) => [input.state, input]));
   const withoutOffice = new Map<string, number>();
   const states = assembled.states.map((state) => {
@@ -584,7 +602,12 @@ export async function runBundle(
       counts[name] = (counts[name] ?? 0) + value;
     }
     counts.confidence_conflict = merged.conflicts;
-    return { state: state.state, rows: { ...plausible.rows, results: kept.results }, counts };
+    const rows = {
+      ...plausible.rows,
+      results: kept.results,
+      ...(withRegistrations ? {} : { district_registrations: [] }),
+    };
+    return { state: state.state, rows, counts };
   });
   // The nation's elector contests, kept against its offices and elections after step 4.
   const nationState = states.find((state) => state.state === inputs.nation?.state);
@@ -828,6 +851,25 @@ export async function runBundle(
       });
       fileRows['elector_contests'] = encoded.rows;
     }
+    // From revision 11, the registered voters of the districts (B-district_registrations).
+    if (withRegistrations) {
+      const encoded = encodeFile(
+        rows.district_registrations ?? [],
+        BDistrictRegistrationSchema,
+        'district_registrations',
+      );
+      const path = 'district_registrations.ndjson.gz';
+      await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+      files.push({
+        name: 'district_registrations',
+        state: null,
+        path,
+        sha256: encoded.sha256,
+        bytes: encoded.bytes.byteLength,
+        rows: encoded.rows,
+      });
+      fileRows['district_registrations'] = encoded.rows;
+    }
     const rules = new Map<
       string,
       { fixtures: number; passing: boolean; newest_source: string | null } | null
@@ -863,6 +905,7 @@ export async function runBundle(
         's07-results': s07Results.blockingChecks,
         's07-money': s07Money.blockingChecks,
         's11-lean': s11Lean.blockingChecks,
+        's07-registration': s07Registration.blockingChecks,
       },
       ...(withFilings
         ? {

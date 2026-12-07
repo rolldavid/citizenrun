@@ -87,4 +87,93 @@ describe('the conflicts file', () => {
     expect(ConflictRowSchema.safeParse(named).success).toBe(false);
     expect(ConflictRowSchema.safeParse(conflict('fixture-office', 'since')).success).toBe(true);
   });
+
+  it('a person source key is a value, and a name or a malformed key is not', () => {
+    const person = (chosen: string, other: string) =>
+      conflict('fixture-office', 'person', {
+        chosen: { value: chosen, source_url: null, checked_at: CHECKED },
+        others: [
+          {
+            value: other,
+            source_url: 'https://www.wikidata.org/wiki/Q42',
+            quote: null,
+            checked_at: CHECKED,
+          },
+        ],
+      });
+    expect(
+      ConflictRowSchema.safeParse(person('legistar:fixtureville:123', 'wikidata:Q42')).success,
+    ).toBe(true);
+    for (const bad of [
+      'Fixture Person',
+      'legistar:Fixtureville:123',
+      'legistar:fixtureville:12a',
+      'legistar:fixtureville',
+      'wikidata:42',
+      'wikidata:Q42 Fixture',
+    ]) {
+      expect(ConflictRowSchema.safeParse(person(bad, 'wikidata:Q42')).success).toBe(false);
+    }
+  });
+
+  it('the local bodies stage file is read with the others', async () => {
+    const bucket = createMemoryBucket();
+    const row = conflict('fixture-office', 'person', {
+      chosen: { value: 'legistar:fixtureville:7', source_url: null, checked_at: CHECKED },
+      others: [{ value: 'wikidata:Q42', source_url: null, quote: null, checked_at: CHECKED }],
+    });
+    await writeConflicts({ bucket }, 's09-local', 'ZZ', [row]);
+    await writeConflicts({ bucket }, 's09-people', 'ZZ', [conflict('fixture-holder', 'since')]);
+    const read = await readConflicts({ bucket }, 'ZZ');
+    expect(read.map((found) => [found.stage, found.row_key])).toEqual([
+      ['s09-people', 'fixture-holder'],
+      ['s09-local', 'fixture-office'],
+    ]);
+  });
+
+  it('a count is a conflict value; a signed, decimal or zero-led number is not', () => {
+    const counted = (value: string) =>
+      conflict('tiger:county:99001', 'registered', {
+        table: 'districts',
+        chosen: { value, source_url: null, checked_at: CHECKED },
+        others: [{ value: '0', source_url: null, quote: null, checked_at: CHECKED }],
+      });
+    for (const value of ['0', '41250', '123456789012345']) {
+      expect(ConflictRowSchema.safeParse(counted(value)).success).toBe(true);
+    }
+    for (const value of ['-1', '012', '12.5', '1,000', '1234567890123456', '1e5']) {
+      expect(ConflictRowSchema.safeParse(counted(value)).success).toBe(false);
+    }
+  });
+
+  it("the registration stage's conflicts read back after the money stage's", async () => {
+    const bucket = createMemoryBucket();
+    const registered = conflict('tiger:county:99001', 'registered', {
+      table: 'districts',
+      chosen: { value: '41250', source_url: null, checked_at: CHECKED },
+      others: [{ value: '40100', source_url: null, quote: null, checked_at: CHECKED }],
+    });
+    await writeConflicts({ bucket }, 's07-registration', 'ZZ', [registered]);
+    await writeConflicts({ bucket }, 's07-money', 'ZZ', [conflict('fixture-office', 'since')]);
+    const rows = await readConflicts({ bucket }, 'ZZ');
+    expect(rows.map((row) => [row.stage, row.field])).toEqual([
+      ['s07-money', 'since'],
+      ['s07-registration', 'registered'],
+    ]);
+  });
+
+  it('an amount in cents is a non-negative integer string', () => {
+    const amount = (value: string): ConflictRow =>
+      conflict('fixture-office', 'pay_amount_cents', {
+        table: 'offices',
+        chosen: { value, source_url: null, checked_at: CHECKED },
+      });
+    expect(ConflictRowSchema.safeParse(amount('0')).success).toBe(true);
+    expect(ConflictRowSchema.safeParse(amount('1250000')).success).toBe(true);
+    expect(ConflictRowSchema.safeParse(amount('999999999999999')).success).toBe(true);
+    expect(ConflictRowSchema.safeParse(amount('-100')).success).toBe(false);
+    expect(ConflictRowSchema.safeParse(amount('0125')).success).toBe(false);
+    expect(ConflictRowSchema.safeParse(amount('12.50')).success).toBe(false);
+    expect(ConflictRowSchema.safeParse(amount('1000000000000000')).success).toBe(false);
+  });
 });

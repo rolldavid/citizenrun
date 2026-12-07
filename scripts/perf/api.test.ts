@@ -4,6 +4,9 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   COORDINATE_BUDGETS,
+  FUNDING_P95_TARGET_MS,
+  FUNDING_PEOPLE_MAX,
+  FUNDING_REQUEST_SPACING_MS,
   PERF_ACCOUNT_PATTERN,
   PERF_CLIENT,
   PERF_EMAIL,
@@ -13,10 +16,12 @@ import {
   TARGET_MS,
   buildRecord,
   environmentOf,
+  fundingSchedule,
   main,
   mineStateCheck,
   nearestRankP95,
   parsePerfApiArgs,
+  readPeopleFile,
   recordPathFor,
   serverTimingMs,
   writeRecordFile,
@@ -755,5 +760,220 @@ describe('writeRecordFile', () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe('the funding run (PC12C-39)', () => {
+  const PEOPLE = '/p/people.txt';
+  const FUNDING_OUT = '/p/m14-fnd-01.json';
+  const FUNDING_ARGS = [
+    '--base-url',
+    BASE,
+    '--funding',
+    '--people-file',
+    PEOPLE,
+    '--out',
+    FUNDING_OUT,
+  ];
+  const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+
+  it('--funding needs --people-file and --out', () => {
+    expect(argsError(['--base-url', BASE, '--funding', '--out', FUNDING_OUT]).message).toContain(
+      '--people-file',
+    );
+    expect(argsError(['--base-url', BASE, '--funding', '--people-file', PEOPLE]).message).toContain(
+      '--out',
+    );
+    expect(
+      argsError(['--base-url', BASE, '--out', OUT, '--people-file', PEOPLE]).message,
+    ).toContain('--people-file');
+    const args = parsePerfApiArgs(FUNDING_ARGS);
+    expect(args.funding).toBe(true);
+    expect(args.peopleFile).toBe(PEOPLE);
+    expect(args.budgets).toEqual(['PC12C-39']);
+    expect(recordPathFor(args, 'PC12C-39')).toBe(FUNDING_OUT);
+    const plain = parsePerfApiArgs(['--base-url', BASE, '--out', OUT]);
+    expect(plain.funding).toBe(false);
+    expect(plain.peopleFile).toBeNull();
+  });
+
+  it('--funding and --address together are refused', () => {
+    const error = argsError([...FUNDING_ARGS, '--address']);
+    expect(error.message).toContain('--funding');
+    expect(error.message).toContain('--address');
+  });
+
+  it('--funding with --feed-arm, --search-model, --out-dir, --budgets or --list-data-models is refused', () => {
+    for (const extra of [
+      ['--feed-arm', 'rules'],
+      ['--search-model', 'off'],
+      ['--out-dir', '/p'],
+      ['--list-data-models'],
+      ['--budgets', 'BUD-api-office'],
+      ['--budgets', 'PC12C-39'],
+    ]) {
+      expect(argsError([...FUNDING_ARGS, ...extra]).message, extra[0]).toContain(extra[0]);
+    }
+    expect(argsError([...FUNDING_ARGS, '--funding']).message).toContain('--funding');
+  });
+
+  it('readPeopleFile refuses a line that is not a uuid', () => {
+    const secret = 'not-a-person-id';
+    let error: unknown = null;
+    try {
+      readPeopleFile(`${uuid(1)}\n${secret}\n`);
+    } catch (caught) {
+      error = caught;
+    }
+    expect(error).toBeInstanceOf(PerfArgsError);
+    expect((error as PerfArgsError).message).toContain('line 2');
+    expect((error as PerfArgsError).message).not.toContain(secret);
+    expect(() => readPeopleFile('\n  \n')).toThrow(PerfArgsError);
+  });
+
+  it('readPeopleFile keeps at most 100 ids in file order', () => {
+    const ids = Array.from({ length: 130 }, (_, i) => uuid(130 - i));
+    const read = readPeopleFile(`\n${ids.join('\r\n')}\n\n`);
+    expect(FUNDING_PEOPLE_MAX).toBe(100);
+    expect(read).toEqual(ids.slice(0, 100));
+    expect(readPeopleFile(`  ${uuid(3)}  \n\n${uuid(1)}`)).toEqual([uuid(3), uuid(1)]);
+  });
+
+  it('fundingSchedule requests each id twice, 400 ms apart', () => {
+    const ids = Array.from({ length: 100 }, (_, i) => uuid(i));
+    const schedule = fundingSchedule(ids);
+    expect(FUNDING_REQUEST_SPACING_MS).toBe(400);
+    expect(schedule).toHaveLength(200);
+    expect(schedule.map((s) => s.personId)).toEqual([...ids, ...ids]);
+    schedule.forEach((entry, i) => {
+      expect(entry.atMs).toBe(i * 400);
+    });
+    expect(schedule.at(-1)?.atMs).toBe(79_600);
+  });
+
+  it('PC12C-39 passes at a p95 of 249 ms and misses at 250 ms', () => {
+    expect(FUNDING_P95_TARGET_MS).toBe(250);
+    expect(TARGET_MS['PC12C-39']).toBe(250);
+    // 200 samples, nearest rank: the 190th smallest decides.
+    const samples = (p95: number) => [
+      ...Array<number>(189).fill(10),
+      p95,
+      ...Array<number>(10).fill(900),
+    ];
+    const pass = buildRecord('PC12C-39', samples(249), META);
+    expect(pass.statistic).toEqual({ kind: 'nearest-rank p95', valueMs: 249 });
+    expect(pass.pass).toBe(true);
+    expect(pass.sampleSize).toBe(200);
+    const miss = buildRecord('PC12C-39', samples(250), META);
+    expect(miss.statistic.valueMs).toBe(250);
+    expect(miss.pass).toBe(false);
+    expect(miss.target).toEqual({ lt: 250, unit: 'ms' });
+  });
+
+  function fundingHarness(status: (i: number) => number = () => 200, dur = 40) {
+    let clock = 0;
+    const starts: number[] = [];
+    const paths: string[] = [];
+    const headersSeen: Headers[] = [];
+    const printed: string[] = [];
+    const written = new Map<string, string>();
+    const deps: PerfDeps = {
+      readText: (path) =>
+        path === PEOPLE
+          ? Promise.resolve([uuid(1), uuid(2), '', uuid(3)].join('\n'))
+          : Promise.reject(new Error('no such file')),
+      fetch: (input: string | URL | Request, init?: RequestInit) => {
+        const url = new URL(
+          typeof input === 'string' ? input : input instanceof URL ? input.href : input.url,
+        );
+        starts.push(clock);
+        paths.push(`${init?.method ?? 'GET'} ${url.pathname}`);
+        headersSeen.push(new Headers(init?.headers));
+        clock += 5;
+        const code = status(paths.length - 1);
+        const headers = new Headers({ 'Content-Type': 'application/json' });
+        headers.set('Server-Timing', `app;dur=${String(dur)}`);
+        const body = code === 200 ? { lines: [] } : { error: { code: 'not_found', message: 'x' } };
+        return Promise.resolve(new Response(JSON.stringify(body), { status: code, headers }));
+      },
+      sleep: (ms) => {
+        clock += ms;
+        return Promise.resolve();
+      },
+      nowMs: () => clock,
+      env: {},
+      writeFile: (path, text) => {
+        written.set(path, text);
+        return Promise.resolve();
+      },
+      print: (line) => {
+        printed.push(line);
+      },
+      gitSha: () => 'a'.repeat(40),
+      device: () => ({ kind: 'host', model: 'Fixture1,1', cpu: 'Fixture CPU', memoryGb: 16 }),
+    };
+    return { deps, starts, paths, headersSeen, printed, written };
+  }
+
+  it('reads each person twice, logged out and 400 ms apart, with no review code', async () => {
+    const h = fundingHarness();
+    expect(await main([...FUNDING_ARGS, '--note', 'fixture run'], h.deps)).toBe(0);
+    const people = [uuid(1), uuid(2), uuid(3)];
+    expect(h.paths).toEqual([...people, ...people].map((id) => `GET /v1/people/${id}/money`));
+    for (let i = 1; i < h.starts.length; i += 1) {
+      expect((h.starts[i] ?? 0) - (h.starts[i - 1] ?? 0)).toBeGreaterThanOrEqual(400);
+    }
+    for (const headers of h.headersSeen) {
+      expect(headers.get('Authorization')).toBeNull();
+      expect(headers.get('Cookie')).toBeNull();
+    }
+    const record = JSON.parse(h.written.get(FUNDING_OUT) ?? '{}') as Record<string, unknown>;
+    expect(record).toMatchObject({
+      budget: 'PC12C-39',
+      environment: 'local',
+      sampleSize: 6,
+      statistic: { kind: 'nearest-rank p95', valueMs: 40 },
+      target: { lt: 250, unit: 'ms' },
+      pass: true,
+      notes: ['fixture run'],
+    });
+    for (const id of people) {
+      expect(h.printed.join('\n')).not.toContain(id);
+      expect(h.written.get(FUNDING_OUT)).not.toContain(id);
+    }
+  });
+
+  it('a miss exits 1', async () => {
+    const h = fundingHarness(() => 200, 260);
+    expect(await main(FUNDING_ARGS, h.deps)).toBe(1);
+    expect(JSON.parse(h.written.get(FUNDING_OUT) ?? '{}')).toMatchObject({ pass: false });
+  });
+
+  it('stops at the first answer that is not 200, printing its index and status, never the id', async () => {
+    const h = fundingHarness((i) => (i === 4 ? 404 : 200));
+    expect(await main(FUNDING_ARGS, h.deps)).toBe(1);
+    expect(h.paths).toHaveLength(5);
+    expect(h.written.size).toBe(0);
+    const last = h.printed.at(-1) ?? '';
+    expect(last).toContain('request 5');
+    expect(last).toContain('404');
+    expect(h.printed.join('\n')).not.toContain(uuid(2));
+  });
+
+  it('a people file that cannot be read or holds a bad line exits 2 before any request', async () => {
+    const h = fundingHarness();
+    const missing = [
+      '--base-url',
+      BASE,
+      '--funding',
+      '--people-file',
+      '/p/none.txt',
+      '--out',
+      FUNDING_OUT,
+    ];
+    expect(await main(missing, h.deps)).toBe(2);
+    const bad: PerfDeps = { ...h.deps, readText: () => Promise.resolve('fixture-not-an-id\n') };
+    expect(await main(FUNDING_ARGS, bad)).toBe(2);
+    expect(h.paths).toEqual([]);
   });
 });

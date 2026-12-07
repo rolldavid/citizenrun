@@ -1,6 +1,8 @@
 // Stage 4 (PIPE-expand): reads the state's template output, stage 1's units and districts, stage
-// 2's office references, the slug registry and the block table, and writes the offices and
-// elections the template gives (expandState).
+// 2's office references, the slug registry, the block table, the pay stage's rows and stage 7's
+// newest results, and writes the offices and elections the template gives (expandState), the
+// contest inventory's offices (step 3a), the elections of each office's result-derived cycle
+// (D-942 O-A) and the pay join's conflicts.
 import { rulesFor } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import {
@@ -8,10 +10,14 @@ import {
   BDistrictSchema,
   BGeometrySchema,
   BJurisdictionSchema,
+  BOfficeSchema,
+  BResultSchema,
 } from '@citizenrun/shared';
-import type { BDistrict } from '@citizenrun/shared';
+import type { BDistrict, BGeometry, BOffice } from '@citizenrun/shared';
 import type { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
+import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
+import type { ConflictRow } from '../lib/conflicts.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
@@ -23,19 +29,38 @@ import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { BlockTableRowSchema, PL_DATASET } from '../sources/pl94171.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import type { StateTemplate } from '../templates/schema.ts';
-import { expandCheck, expandState } from './expand/expand-state.ts';
-import type { ExpandOutput } from './expand/expand-state.ts';
+import { InventoryRowSchema } from './contests/inventory.ts';
+import { derivedCycles } from './expand/derived-cycle.ts';
+import { fallbackDistricts } from './expand/districts.ts';
+import { buildElections } from './expand/elections.ts';
+import {
+  PAY_CHECK,
+  SLUG_UNIQUE,
+  TEMPLATE_PATTERN,
+  expandCheck,
+  expandState,
+  payCheck,
+} from './expand/expand-state.ts';
+import type { ExpandCheck, ExpandOutput } from './expand/expand-state.ts';
 import { EligibilityTooLongError } from './expand/eligibility.ts';
+import { inventoryOffices } from './expand/inventory-offices.ts';
+import type { InventoryUnitOffice } from './expand/inventory-offices.ts';
+import { PAY_COUNTS, officePay, readPayInputs } from './expand/pay.ts';
+import type { PayInputs } from './expand/pay.ts';
 import { countyBlockSums } from './expand/population.ts';
 import type { BlockSumInput } from './expand/population.ts';
 import { referencedCountySets } from './expand/statewide.ts';
 import { planUnits } from './expand/units.ts';
+import type { ExpandUnit } from './expand/units.ts';
 import { fallbackRow, unionRow } from './shared/geometry-rows.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
+import type { OfficeRefRow } from './shared/office-ref.ts';
 import { loadRelevanceDefaults } from './shared/reference.ts';
 import { repoRoot } from './shared/repo.ts';
 import { rulesFixtureInfo } from './shared/rules-fixtures.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
+import { S03_CONTESTS_FILES } from './s03-contests.ts';
+import { S07_RESULTS_FILES } from './s07-results.ts';
 
 /** The names given to `writeRows` for each of stage 4's files. */
 export const S04_FILES = {
@@ -54,6 +79,21 @@ export const S04_BLOCKING_CHECKS = [
   'template_pattern',
   'eligibility_length',
 ] as const;
+
+/** The counter of conflict rows the conflicts file's schema refused (kept in `field_meta` only). */
+export const CONFLICT_ROWS_REFUSED = 'conflict_rows_refused';
+
+/**
+ * The rows the conflicts file accepts, and the number it refuses. A refused row's disagreement
+ * stays in its field's `conflict` (D-944).
+ */
+export function acceptedConflicts(rows: readonly ConflictRow[]): {
+  readonly rows: readonly ConflictRow[];
+  readonly refused: number;
+} {
+  const accepted = rows.filter((row) => ConflictRowSchema.safeParse(row).success);
+  return { rows: accepted, refused: rows.length - accepted.length };
+}
 
 /** An input stage 4 needs and the bucket does not hold; names the input, never a value. */
 export class ExpandInputMissing extends Error {
@@ -150,6 +190,311 @@ async function blockSumsFor(
   };
 }
 
+/** The non-blocking check of step 3a's counts. */
+export const INVENTORY_CHECK = 'inventory';
+/** Step 3a's own slug check; blocking through `slug_unique` (a name followed by `:`). */
+export const INVENTORY_SLUG_CHECK = `${SLUG_UNIQUE}:inventory`;
+/** Step 3a's counts, in the order the `inventory` check lists them. */
+export const INVENTORY_COUNTS = [
+  'inventory_offices',
+  'placeholder_replaced',
+  'inventory_absent',
+  'inventory_unit_missing',
+] as const;
+
+function bySourceKey<T extends { readonly source_key: string }>(rows: readonly T[]): T[] {
+  return [...rows].sort((a, b) => byteOrder(a.source_key, b.source_key));
+}
+
+/**
+ * Step 2's pay join (PIPE-pay) for the offices step 3a made, which expandState never saw: each
+ * takes the register and statute-file rows of its unit and type (it has no template entry, so no
+ * template or county pay), its reference the joined annual pay. Counts and conflict rows as step 2.
+ */
+function joinInventoryPay(
+  offices: readonly BOffice[],
+  refs: readonly OfficeRefRow[],
+  units: ReadonlyMap<string, ExpandUnit>,
+  pay: PayInputs,
+  now: Date,
+): {
+  readonly offices: readonly BOffice[];
+  readonly refs: readonly OfficeRefRow[];
+  readonly conflicts: readonly ConflictRow[];
+  readonly counts: Readonly<Record<string, number>>;
+} {
+  const counts: Record<string, number> = Object.fromEntries(PAY_COUNTS.map((name) => [name, 0]));
+  const conflicts: ConflictRow[] = [];
+  const annual = new Map<string, number | null>();
+  const joined = offices.map((office) => {
+    const unit = units.get(office.jurisdiction_key);
+    if (unit === undefined) {
+      return office;
+    }
+    const result = officePay({
+      office: {
+        source_key: office.slug,
+        jurisdiction_key: office.jurisdiction_key,
+        jurisdiction_kind: unit.kind,
+        special_district_function: unit.functionName,
+        unit_name: unit.name,
+        population: unit.population,
+        office_type_id: office.office_type_id,
+        title: office.title,
+        placeholder: office.placeholder,
+      },
+      template: [],
+      county: null,
+      inputs: pay,
+      now,
+    });
+    conflicts.push(...result.conflicts);
+    for (const [name, value] of Object.entries(result.counts)) {
+      counts[name] = (counts[name] ?? 0) + value;
+    }
+    annual.set(office.slug, result.columns.pay_annual_cents);
+    const fieldMeta = { ...office.field_meta, ...result.meta };
+    if (result.columns.benefits === null) {
+      delete fieldMeta['benefits'];
+    }
+    return BOfficeSchema.parse({ ...office, ...result.columns, field_meta: fieldMeta });
+  });
+  return {
+    offices: joined,
+    refs: refs.map((ref) => {
+      const cents = annual.get(ref.slug);
+      return cents === undefined ? ref : { ...ref, pay_annual_cents: cents };
+    }),
+    conflicts,
+    counts,
+  };
+}
+
+/**
+ * PIPE-expand step 3a (D-942 O-B) over the offices steps 2 and 3 gave: the newest contest inventory
+ * of the state turns placeholders and `placeholder: true` offices into the inventory's offices and
+ * adds a body of a type the unit has no office of; the offices it makes then take step 2's pay
+ * join. Absent inventory: the output is unchanged and `inventory_absent` is 1.
+ */
+async function applyInventory(
+  ctx: RunContext,
+  state: string,
+  output: ExpandOutput,
+  frame: {
+    readonly units: readonly ExpandUnit[];
+    readonly districts: readonly BDistrict[];
+    readonly geometry: readonly BGeometry[];
+    readonly knownRefs: readonly OfficeRefRow[];
+    readonly registry: SlugRegistry;
+    readonly pay: PayInputs;
+    readonly now: Date;
+  },
+): Promise<{
+  readonly output: ExpandOutput;
+  readonly counts: Readonly<Record<(typeof INVENTORY_COUNTS)[number], number>>;
+  readonly payCounts: Readonly<Record<string, number>>;
+  readonly checks: readonly ExpandCheck[];
+}> {
+  const counts = {
+    inventory_offices: 0,
+    placeholder_replaced: 0,
+    inventory_absent: 0,
+    inventory_unit_missing: 0,
+  };
+  // A template whose patterns failed gives no office for the inventory to stand beside.
+  if (output.checks.some((check) => check.name === TEMPLATE_PATTERN && !check.passed)) {
+    return { output, counts, payCounts: {}, checks: [] };
+  }
+  const meta = await readStageMeta(ctx.bucket, 's03-contests', state);
+  const rows =
+    meta === null
+      ? null
+      : await loadStageRows(
+          ctx,
+          's03-contests',
+          state,
+          S03_CONTESTS_FILES.inventory,
+          InventoryRowSchema,
+        );
+  if (meta === null || rows === null) {
+    counts.inventory_absent = 1;
+    return { output, counts, payCounts: {}, checks: [] };
+  }
+
+  const refBySlug = new Map(output.officeRefs.map((ref) => [ref.slug, ref]));
+  const unitOffices = new Map<string, InventoryUnitOffice[]>();
+  for (const office of output.offices) {
+    const list = unitOffices.get(office.jurisdiction_key) ?? [];
+    list.push({
+      officeTypeId: office.office_type_id,
+      placeholder: office.placeholder,
+      fromPlaceholderEntry:
+        office.placeholder && (refBySlug.get(office.slug)?.template_key ?? null) !== null,
+      slug: office.slug,
+    });
+    unitOffices.set(office.jurisdiction_key, list);
+  }
+  // Every slug steps 2 and 3 and stage 2 gave is taken, so an inventory office never shares one.
+  const taken = new Map(frame.registry);
+  for (const ref of [...output.officeRefs, ...frame.knownRefs]) {
+    if (!taken.has(ref.identity)) {
+      taken.set(ref.identity, ref.slug);
+    }
+  }
+  const plan = inventoryOffices({
+    state,
+    rows,
+    units: new Map(frame.units.map((unit) => [unit.key, unit])),
+    unitOffices,
+    checkedAt: meta.finished_at,
+    wards: new Set(
+      frame.districts.map((d) => d.source_key).filter((key) => key.startsWith('ward:')),
+    ),
+    assignSlugs: registrySlugAssigner(taken),
+  });
+
+  const replaced = new Set(plan.replacedPlaceholders);
+  const known = new Map<string, BDistrict>();
+  for (const district of [...frame.districts, ...output.districts]) {
+    known.set(district.source_key, district);
+  }
+  const geometry = new Map<string, BGeometry>();
+  for (const row of [...frame.geometry, ...output.geometry]) {
+    geometry.set(row.source_key, row);
+  }
+  const created = await fallbackDistricts({
+    plans: plan.fallbackPlans.filter((p) => !known.has(p.key)),
+    districts: known,
+    geometry,
+    fallbackRow,
+  });
+
+  const units = new Map(frame.units.map((unit) => [unit.key, unit]));
+  const paid = joinInventoryPay(plan.offices, plan.refs, units, frame.pay, frame.now);
+  const offices = bySourceKey([
+    ...output.offices.filter((office) => !replaced.has(office.slug)),
+    ...paid.offices,
+  ]);
+  const holders = new Map<string, number>();
+  for (const office of offices) {
+    holders.set(office.slug, (holders.get(office.slug) ?? 0) + 1);
+  }
+  const duplicates = [...holders.values()].filter((n) => n > 1).length;
+  counts.inventory_offices = plan.offices.length;
+  counts.placeholder_replaced = replaced.size;
+  counts.inventory_unit_missing = plan.unitMissing;
+  return {
+    output: {
+      ...output,
+      offices,
+      officePowers: output.officePowers.filter((power) => !replaced.has(power.office_key)),
+      elections: output.elections.filter((election) => !replaced.has(election.office_key)),
+      conflicts: [
+        ...output.conflicts.filter(
+          (row) => !(row.table === 'offices' && replaced.has(row.row_key)),
+        ),
+        ...paid.conflicts,
+      ],
+      districts: bySourceKey([...output.districts, ...created.districts]),
+      districtFallbacks: bySourceKey([...output.districtFallbacks, ...created.fallbacks]),
+      geometry: bySourceKey([...output.geometry, ...created.geometry]),
+      officeRefs: [
+        ...output.officeRefs.filter((ref) => !replaced.has(ref.slug)),
+        ...paid.refs,
+      ].sort((a, b) => byteOrder(a.slug, b.slug)),
+    },
+    counts,
+    payCounts: paid.counts,
+    checks: [
+      {
+        name: INVENTORY_SLUG_CHECK,
+        passed: plan.unassigned.length === 0 && duplicates === 0,
+        detail: `unassigned=${String(plan.unassigned.length)} duplicate=${String(duplicates)}`,
+      },
+    ],
+  };
+}
+
+/** The non-blocking check of the derived cycle's counts (D-942 O-A). */
+export const DERIVED_CYCLE_CHECK = 'derived_cycle';
+/** The derived cycle's counts, in the order the `derived_cycle` check lists them. */
+export const DERIVED_CYCLE_COUNTS = [
+  'derived_cycle_offices',
+  'derived_elections',
+  'derived_cycle_date_unknown',
+  'results_absent',
+] as const;
+
+/**
+ * Before step 8 (D-942 O-A): each office reference's `derived_cycle` from the state's newest stage 7
+ * `results` file (absent: every cycle null and `results_absent` 1). expandState makes step 8's
+ * elections before step 3a and with no cycle, so when any reference has one, step 8 is made again
+ * here over the references step 3a leaves and stage 2's, with their cycles; `yearsUnknown` is then
+ * that run's count, else null.
+ */
+async function applyDerivedCycles(
+  ctx: RunContext,
+  state: string,
+  output: ExpandOutput,
+  frame: {
+    readonly knownRefs: readonly OfficeRefRow[];
+    readonly rules: StateRules | null;
+    readonly newestRetrievedOn: string | null;
+  },
+): Promise<{
+  readonly output: ExpandOutput;
+  readonly counts: Readonly<Record<(typeof DERIVED_CYCLE_COUNTS)[number], number>>;
+  readonly yearsUnknown: number | null;
+}> {
+  const counts = {
+    derived_cycle_offices: 0,
+    derived_elections: 0,
+    derived_cycle_date_unknown: 0,
+    results_absent: 0,
+  };
+  const results = await loadStageRows(
+    ctx,
+    's07-results',
+    state,
+    S07_RESULTS_FILES.results,
+    BResultSchema,
+  );
+  if (results === null) {
+    counts.results_absent = 1;
+  }
+  const cycles = derivedCycles({
+    refs: [...output.officeRefs, ...frame.knownRefs],
+    results: results ?? [],
+  });
+  const withCycle = (ref: OfficeRefRow): OfficeRefRow => ({
+    ...ref,
+    derived_cycle: cycles.get(ref.slug) ?? null,
+  });
+  const officeRefs = output.officeRefs.map(withCycle);
+  counts.derived_cycle_offices = cycles.size;
+  if (cycles.size === 0) {
+    return { output: { ...output, officeRefs }, counts, yearsUnknown: null };
+  }
+  const built = buildElections({
+    refs: [
+      ...officeRefs.map((ref) => ({ ref, statewide: ref.jurisdiction_key === `state:${state}` })),
+      ...frame.knownRefs.map((ref) => ({ ref: withCycle(ref), statewide: false })),
+    ],
+    rules: frame.rules,
+    state,
+    today: ctx.today,
+    now: ctx.now,
+    newestRetrievedOn: frame.newestRetrievedOn,
+  });
+  counts.derived_elections = built.derivedElections;
+  counts.derived_cycle_date_unknown = built.derivedCycleDateUnknown;
+  return {
+    output: { ...output, officeRefs, elections: bySourceKey([...built.elections]) },
+    counts,
+    yearsUnknown: built.yearsUnknown,
+  };
+}
+
 async function required<T>(state: string, input: string, rows: Promise<T | null>): Promise<T> {
   const value = await rows;
   if (value === null) {
@@ -239,11 +584,13 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         referencedCountySets(template.template).length === 0
           ? null
           : await blockSumsFor(ctx, state, template.template, meta, districts);
+      const pay = await readPayInputs(ctx, state);
 
+      const rules = deps.rulesFor(state);
       const output = await expandState({
         template,
         units,
-        rules: deps.rulesFor(state),
+        rules,
         today: ctx.today,
         now: ctx.now,
         state,
@@ -258,6 +605,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         geometryFns: { fallbackRow, unionRow },
         blockSums,
         countyZone: (geoid) => zoneForCounty(zones, state, geoid),
+        pay,
       }).catch((error: unknown) => {
         if (error instanceof EligibilityTooLongError) {
           return error;
@@ -272,17 +620,90 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           datasets: {},
         };
       }
+      // Step 3a: offices from the contest inventory (D-942 O-B).
+      const inventory = await applyInventory(ctx, state, output, {
+        units,
+        districts,
+        geometry: geometryRows,
+        knownRefs,
+        registry,
+        pay,
+        now: ctx.now,
+      });
+      // Before step 8: the result-derived cycles (D-942 O-A).
+      const derived = await applyDerivedCycles(ctx, state, inventory.output, {
+        knownRefs,
+        rules,
+        newestRetrievedOn: fixtures.newestRetrievedOn,
+      });
+      const final = derived.output;
+      const conflicts = acceptedConflicts(final.conflicts);
       const counts: Record<string, number> = {
         ...output.counts,
         unit_without_district: withoutDistrict,
+        [CONFLICT_ROWS_REFUSED]: conflicts.refused,
+        offices: final.offices.length,
+        elections: final.elections.length,
+        ...inventory.counts,
+        ...derived.counts,
       };
-      const files = await writeOutput(opts, output);
+      for (const [name, value] of Object.entries(inventory.payCounts)) {
+        counts[name] = (counts[name] ?? 0) + value;
+      }
+      if (derived.yearsUnknown !== null) {
+        counts['election_years_unknown'] = derived.yearsUnknown;
+      }
+      ctx.log.info('expand.inventory', { state, ...inventory.counts });
+      ctx.log.info('expand.derived_cycle', { state, ...derived.counts });
+      const files = await writeOutput(opts, final);
+      const blocked = [...output.checks, ...inventory.checks].some(
+        (check) =>
+          !check.passed &&
+          S04_BLOCKING_CHECKS.some(
+            (name) => check.name === name || check.name.startsWith(`${name}:`),
+          ),
+      );
+      // The state's disagreements replace the last run's (pipeline/lib/conflicts.ts); with none
+      // and no earlier file there is nothing to replace, so nothing is written.
+      if (
+        !blocked &&
+        (conflicts.rows.length > 0 ||
+          (await ctx.bucket.head(bucketKeys.conflictsReport('s04-expand', state))) !== null)
+      ) {
+        await writeConflicts(ctx, 's04-expand', state, conflicts.rows);
+      }
+      // Counts only (D-116).
+      ctx.log.info('s04_expand.pay', {
+        state,
+        ...Object.fromEntries(PAY_COUNTS.map((name) => [name, counts[name] ?? 0])),
+        conflictRows: conflicts.rows.length,
+        conflictRowsRefused: conflicts.refused,
+      });
       const pl = meta.datasets[PL_DATASET];
       return {
         files,
-        checks: output.checks.map((check) =>
-          check.name === 'expand' ? expandCheck(counts) : check,
-        ),
+        checks: [
+          ...output.checks.map((check) => {
+            if (check.name === 'expand') return expandCheck(counts);
+            if (check.name === PAY_CHECK) return payCheck(counts, [CONFLICT_ROWS_REFUSED]);
+            return check;
+          }),
+          ...inventory.checks,
+          {
+            name: INVENTORY_CHECK,
+            passed: true,
+            detail: INVENTORY_COUNTS.map((name) => `${name}=${String(counts[name] ?? 0)}`).join(
+              ' ',
+            ),
+          },
+          {
+            name: DERIVED_CYCLE_CHECK,
+            passed: true,
+            detail: DERIVED_CYCLE_COUNTS.map((name) => `${name}=${String(counts[name] ?? 0)}`).join(
+              ' ',
+            ),
+          },
+        ],
         datasets: blockSums !== null && pl !== undefined ? { [PL_DATASET]: pl } : {},
       };
     },
