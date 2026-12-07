@@ -35,6 +35,7 @@ import {
   buildSample,
 } from './bundle/sample.ts';
 import type { SampleOptions, SampleResult } from './bundle/sample.ts';
+import { SampleError, SampleKindsSchema, buildSampleKinds } from './bundle/sample-kinds.ts';
 import { PromotableVersionSchema } from './bundle/promote-artifact.ts';
 import { promoteFromDir } from './bundle/promote.ts';
 import type { PromoteResult } from './bundle/promote.ts';
@@ -174,6 +175,8 @@ export type CliDeps = {
   readonly bundleDeps: () => BundleDeps;
   /** `sample-bundle`: the builder of B-sample. */
   readonly buildSample: (ctx: RunContext, opts: SampleOptions) => Promise<SampleResult>;
+  /** `sample-bundle --kinds`: the builder of the sample `money` folder (PIPE-sample-money-records). */
+  readonly buildSampleKinds: typeof buildSampleKinds;
   readonly loadEnv: (log: Logger) => PipelineEnv;
   readonly makeLogger: (level: LogLevel) => Logger;
   /** Every data file validated at the start of every command; throws DataFileError. */
@@ -493,19 +496,87 @@ function bundleCommand(deps: CliDeps): Command {
 }
 
 const ALLOW_LINK_ONLY_FORMS = 'allow-link-only-forms';
-const SAMPLE_USAGE = `sample-bundle --out <dir> [--${ALLOW_LINK_ONLY_FORMS}]`;
+const KINDS = 'kinds';
+const SAMPLE_USAGE = `sample-bundle --out <dir> [--${ALLOW_LINK_ONLY_FORMS}] | sample-bundle --${KINDS} money --out <dir>`;
+
+/** `--kinds <list>`: the zod message of a bad list, or null when it parses. */
+function kindsProblem(value: string): string | null {
+  const parsed = SampleKindsSchema.safeParse(value);
+  return parsed.success ? null : parsed.error.issues.map((issue) => issue.message).join('; ');
+}
+
+/**
+ * `sample-bundle --kinds money --out <dir>`: the sample `money` folder from the published `money`
+ * bundle, for the people of `<dir>/full/` (PIPE-sample-money-records). Exit 1 on a SampleError.
+ */
+async function sampleKindsRun(deps: CliDeps, ctx: RunContext, args: ParsedArgs): Promise<number> {
+  const out = args.flags.get('out') ?? '';
+  const kinds = SampleKindsSchema.parse(args.flags.get(KINDS));
+  const root = repoRoot();
+  try {
+    const result = await deps.buildSampleKinds({
+      store: ctx.bucket,
+      outDir: isAbsolute(out) ? out : resolve(root, out),
+      kinds,
+      now: ctx.now,
+      gitSha: await deps.bundleDeps().gitSha(root),
+      log: ctx.log,
+    });
+    ctx.log.info('sample.result', {
+      status: 'built',
+      kinds,
+      moneyVersion: result.money?.version ?? null,
+    });
+    return 0;
+  } catch (error) {
+    if (error instanceof SampleError) {
+      // The error's message is its code and detail: a file, a line number or a gate, never a row.
+      console.error(error.message);
+      ctx.log.error('sample.result', { status: error.code });
+      return 1;
+    }
+    throw error;
+  }
+}
 
 /**
  * `sample-bundle --out <dir> [--allow-link-only-forms]`: B-sample's builder over the pipeline's
  * home. A relative `--out` is resolved against the repository root. Exit 1 when the folder is too
- * large, the source missing, or no kept form is fillable without the option.
+ * large, the source missing, or no kept form is fillable without the option. With `--kinds`, the
+ * sample folders of the other bundle kinds instead (`sampleKindsRun`).
  */
 function sampleCommand(deps: CliDeps): Command {
   return {
     name: 'sample-bundle',
     usage: SAMPLE_USAGE,
     needsFetcher: () => false,
+    beforeEnv(args) {
+      const kinds = args.flags.get(KINDS);
+      if (kinds === undefined) {
+        return Promise.resolve(null);
+      }
+      const problem = kindsProblem(kinds);
+      if (problem !== null) {
+        console.error(`--${KINDS}: ${problem}`);
+        return Promise.resolve(2);
+      }
+      const out = args.flags.get('out');
+      if (
+        out === undefined ||
+        out === '' ||
+        args.states !== null ||
+        args.dryRun ||
+        [...args.flags.keys()].some((flag) => flag !== 'out' && flag !== KINDS)
+      ) {
+        console.error(`usage: pnpm run pipeline ${SAMPLE_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
     async run(ctx, args) {
+      if (args.flags.has(KINDS)) {
+        return sampleKindsRun(deps, ctx, args);
+      }
       const out = args.flags.get('out');
       if (
         out === undefined ||
@@ -2621,6 +2692,7 @@ export function defaultCliDeps(): CliDeps {
     runBundle,
     bundleDeps: defaultBundleDeps,
     buildSample,
+    buildSampleKinds,
     loadEnv: () => loadEnv(),
     makeLogger: (level) => createLogger({ service: 'pipeline', level }),
     validateDataFiles: () => validateDataFiles(),
