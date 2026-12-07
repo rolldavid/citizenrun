@@ -159,6 +159,21 @@ special_districts:
         - '97 - NATURAL RESOURCES AND WATER SUPPLY'
       name_patterns: ['\birrigation district\b']
     offices: []
+  - key: 'water-district-watermaster'
+    enabling_statute:
+      value: 'Idaho Code Title 42, chapter 6 (water districts)'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH6/SECT42-605/'
+      quote: '(3) At the meeting of the water users of a district, there shall be elected a watermaster for such water district, who may be authorized to employ such other regular assistants as the water users shall deem necessary, and who, upon appointment by the director, shall be responsible for distribution of water within said water district.'
+      citation: 'Idaho Code § 42-605(3)'
+    elected:
+      value: false
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH6/SECT42-605/'
+      quote: 'shall be entitled to a number of votes equal to the average annual dollar amount and any fraction thereof assessed for that person’s qualifying water right for the previous five (5) years'
+      citation: 'Idaho Code § 42-605(4)'
+    classifier:
+      function_names: ['64 - IRRIGATION', '91 - WATER SUPPLY UTILITY']
+      name_patterns: ['water ?master', '\b\d+-?[a-z]\b']
+    offices: []
   - key: 'drainage-district'
     enabling_statute:
       value: 'Idaho Code Title 42, chapter 29 (drainage districts)'
