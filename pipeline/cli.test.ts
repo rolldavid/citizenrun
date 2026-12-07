@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { RunRecordSchema } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SampleTooLarge } from './bundle/sample.ts';
 import type { SampleOptions } from './bundle/sample.ts';
@@ -30,11 +31,15 @@ import type * as MeasureModule from './stages/contests/measure.ts';
 import { MedslHeaderError } from './sources/medsl.ts';
 
 // Every bucket the command line makes records each call made on it. With `memory` set, the command
-// line gets an empty memory bucket in place of the store, kept in `made`.
+// line gets an empty memory bucket in place of the store, kept in `made`. A run record's write
+// (PIPE-run-records) is kept in `records` and reaches no bucket, so each case sees the command's own
+// calls; with `failRecords` set it fails.
 const bucketCalls = vi.hoisted(() => ({
   calls: [] as string[],
   memory: false,
   made: [] as MemoryBucket[],
+  records: [] as { key: string; record: unknown }[],
+  failRecords: false,
 }));
 vi.mock('./lib/bucket.ts', async (importOriginal) => {
   const actual = await importOriginal<typeof BucketModule>();
@@ -55,6 +60,18 @@ vi.mock('./lib/bucket.ts', async (importOriginal) => {
           const value: unknown = Reflect.get(target, prop, receiver);
           if (typeof prop === 'string' && prop !== 'dryRunCounts' && typeof value === 'function') {
             return (...callArgs: unknown[]) => {
+              const [key] = callArgs;
+              if (
+                prop === 'putJson' &&
+                typeof key === 'string' &&
+                key.startsWith('reports/runs/')
+              ) {
+                if (bucketCalls.failRecords) {
+                  return Promise.reject(new Error('fixture store failure'));
+                }
+                bucketCalls.records.push({ key, record: callArgs[1] });
+                return Promise.resolve();
+              }
               bucketCalls.calls.push(prop);
               return (value as (...a: unknown[]) => unknown).apply(target, callArgs);
             };
@@ -138,6 +155,8 @@ beforeEach(async () => {
   bucketCalls.calls.length = 0;
   bucketCalls.memory = false;
   bucketCalls.made.length = 0;
+  bucketCalls.records.length = 0;
+  bucketCalls.failRecords = false;
   measureCalls.states.length = 0;
   measureCalls.headerErrors.clear();
   vi.spyOn(console, 'log').mockImplementation((...parts: unknown[]) => {
@@ -1316,5 +1335,145 @@ describe('local-bodies', () => {
     expect(bucketCalls.calls.filter((call) => call.startsWith('put'))).toEqual(
       Array.from({ length: 6 }, () => 'putStream'),
     );
+  });
+});
+
+describe('the run record', () => {
+  const RECORD_KEY = /^reports\/runs\/\d{4}-\d{2}-\d{2}\/[0-9a-f-]{36}\.json$/;
+
+  function records() {
+    return bucketCalls.records.map(({ key, record }) => ({
+      key,
+      record: RunRecordSchema.parse(record),
+    }));
+  }
+
+  it('help writes no record', async () => {
+    const { deps } = fixtureDeps();
+    expect(await main(['--help'], deps)).toBe(0);
+    expect(await main(['no-such-command'], deps)).toBe(2);
+    expect(await main(['crawl', '--due', '--due'], deps)).toBe(2);
+    expect(await main(['crawl', '--state', 'NC', '--dry-run=yes'], deps)).toBe(2);
+    expect(bucketCalls.records).toEqual([]);
+    expect(bucketCalls.made).toEqual([]);
+  });
+
+  it('a run writes one record of its command and scope, and a dry run writes none', async () => {
+    const { deps } = fixtureDeps({
+      makeFetcher: () => Promise.reject(new Error('no fetcher for a plan')),
+    });
+    const out = join(dir, 'plan.json');
+    expect(await main(['crawl', '--state', 'NC', '--plan-out', out], deps)).toBe(0);
+    const [only, ...rest] = records();
+    expect(rest).toEqual([]);
+    expect(only?.key).toMatch(RECORD_KEY);
+    expect(only?.key).toContain(`reports/runs/${new Date().toISOString().slice(0, 10)}/`);
+    expect(only?.record).toMatchObject({
+      command: 'crawl',
+      scope: 'state NC',
+      trigger: 'hand',
+      workflow: null,
+      job: null,
+      exit_code: 0,
+      outcome: 'success',
+      error_class: null,
+    });
+    // The output path is an argument the record never holds.
+    expect(JSON.stringify(only?.record)).not.toContain(dir);
+
+    bucketCalls.records.length = 0;
+    bucketCalls.memory = true;
+    expect(await main(['freshness', '--source', 'census-gus', '--dry-run'], deps)).toBe(0);
+    expect(bucketCalls.records).toEqual([]);
+    // Only the day's freshness report is counted as a planned write.
+    expect(printed).toContainEqual(
+      expect.stringMatching(/^dry run reports\/: 1 objects, \d+ bytes$/),
+    );
+  });
+
+  it("a stage run's record counts its states and takes the workflow's file and job", async () => {
+    bucketCalls.memory = true;
+    const failing: StageModule = {
+      id: 's03-contests',
+      milestone: 2,
+      blockingChecks: ['inventory_valid'],
+      states: () => Promise.resolve(['NC', 'WA']),
+      run: (_ctx, state) =>
+        Promise.resolve({
+          files: [],
+          checks: [{ name: 'inventory_valid', passed: state === 'NC', detail: 'groups=1' }],
+          datasets: {},
+        }),
+    };
+    const { deps } = fixtureDeps({
+      stages: { ...defaultCliDeps().stages, contests: failing },
+      loadEnv: (envLog) =>
+        loadEnv(
+          {
+            ...FIXTURE_ENV,
+            GITHUB_WORKFLOW_REF:
+              'fixture-owner/fixture-repo/.github/workflows/pipeline-contests.yml@refs/heads/main',
+            GITHUB_JOB: 'contests',
+            GITHUB_EVENT_NAME: 'schedule',
+            PIPELINE_RUN_ID: '123456-1',
+          },
+          envLog,
+        ),
+    });
+    expect(await main(['contests', '--state', 'all'], deps)).toBe(1);
+    expect(records().map(({ record }) => record)).toEqual([
+      expect.objectContaining({
+        run_id: '123456-1',
+        workflow: 'pipeline-contests.yml',
+        job: 'contests',
+        trigger: 'schedule',
+        command: 'contests',
+        scope: 'state all',
+        exit_code: 1,
+        outcome: 'failure',
+        counts: { rows_written: 0, states_done: 1, states_failed: 1 },
+      }),
+    ]);
+    expect(JSON.stringify(bucketCalls.records)).not.toContain('fixture-owner');
+  });
+
+  it('a command that throws leaves a failure record with its class and still throws', async () => {
+    class FixtureBundleError extends Error {
+      override readonly name = 'FixtureBundleError';
+    }
+    const { deps } = fixtureDeps({
+      runBundle: () => Promise.reject(new FixtureBundleError('fixture detail')),
+    });
+    await expect(main(['bundle'], deps)).rejects.toBeInstanceOf(FixtureBundleError);
+    expect(records().map(({ record }) => record)).toEqual([
+      expect.objectContaining({
+        command: 'bundle',
+        exit_code: 1,
+        outcome: 'failure',
+        error_class: 'FixtureBundleError',
+      }),
+    ]);
+    expect(JSON.stringify(bucketCalls.records)).not.toContain('fixture detail');
+  });
+
+  it('a failed record write is logged and leaves the exit code', async () => {
+    bucketCalls.failRecords = true;
+    const stopped = fixtureDeps({
+      runBundle: () => Promise.resolve({ status: 'stopped', reason: 'loader_missing', failed: [] }),
+    });
+    expect(await main(['bundle'], stopped.deps)).toBe(1);
+    const run = fixtureDeps({
+      makeFetcher: () => Promise.reject(new Error('no fetcher for a plan')),
+    });
+    expect(
+      await main(['crawl', '--state', 'NC', '--plan-out', join(dir, 'p.json')], run.deps),
+    ).toBe(0);
+    for (const lines of [stopped.lines, run.lines]) {
+      expect(events(lines, 'run_record.write_failed')).toEqual([
+        expect.objectContaining({ level: 'warn', errorClass: 'Error' }),
+      ]);
+      expect(events(lines, 'cli.done')).toHaveLength(1);
+    }
+    expect(bucketCalls.records).toEqual([]);
   });
 });

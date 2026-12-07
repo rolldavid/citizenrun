@@ -327,4 +327,42 @@ describe('loadEnv', () => {
       .map((line) => line.parsed.variable);
     expect(named.sort()).toEqual(['ANTHROPIC_API_KEY', 'FEC_API_KEY']);
   });
+
+  it('the GitHub run variables are optional and not logged as missing', () => {
+    const { log, lines } = captureLogger();
+    const env = loadEnv(BASE, log);
+    expect(env.GITHUB_WORKFLOW_REF).toBeUndefined();
+    expect(env.GITHUB_JOB).toBeUndefined();
+    expect(env.GITHUB_EVENT_NAME).toBeUndefined();
+    expect(env.GITHUB_RUN_ATTEMPT).toBeUndefined();
+    expect(missingLines(lines, 'GITHUB_WORKFLOW_REF')).toEqual([]);
+  });
+
+  it('the GitHub run variables are read when set, and the reference is never logged', () => {
+    const { log, lines } = captureLogger();
+    const ref = 'fixture-owner/fixture-repo/.github/workflows/pipeline-filings.yml@refs/heads/main';
+    const env = loadEnv(
+      {
+        ...BASE,
+        GITHUB_WORKFLOW_REF: ref,
+        GITHUB_JOB: 'filings',
+        GITHUB_EVENT_NAME: 'schedule',
+        GITHUB_RUN_ATTEMPT: '2',
+      },
+      log,
+    );
+    expect(env.GITHUB_WORKFLOW_REF).toBe(ref);
+    expect(env.GITHUB_JOB).toBe('filings');
+    expect(env.GITHUB_EVENT_NAME).toBe('schedule');
+    expect(env.GITHUB_RUN_ATTEMPT).toBe(2);
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('fixture-owner');
+  });
+
+  it('a run attempt that is not a positive whole number fails naming it', () => {
+    const { log } = captureLogger();
+    for (const value of ['0', 'x', '1.5']) {
+      const message = envErrorMessage(() => loadEnv({ ...BASE, GITHUB_RUN_ATTEMPT: value }, log));
+      expect(message).toContain('GITHUB_RUN_ATTEMPT');
+    }
+  });
 });

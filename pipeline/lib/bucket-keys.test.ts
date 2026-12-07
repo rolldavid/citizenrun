@@ -222,3 +222,62 @@ describe('the freshness and conflicts key builders', () => {
     ).toThrow(BucketKeyError);
   });
 });
+
+describe('the data operations key builders', () => {
+  const RECORD_ID = '0193d2c4-7a1e-7c3b-9f00-5e1d2c3b4a59';
+  const FILE_ID = `f-${'0a'.repeat(12)}`;
+  const UPLOAD_ID = `u-${RECORD_ID}`;
+
+  it('new keys', () => {
+    expect(bucketKeys.runRecord('2026-12-06', RECORD_ID)).toBe(
+      `reports/runs/2026-12-06/${RECORD_ID}.json`,
+    );
+    expect(bucketKeys.runRecordsPrefix()).toBe('reports/runs/');
+    expect(bucketKeys.runRecordsPrefix('2026-12-06')).toBe('reports/runs/2026-12-06/');
+    expect(bucketKeys.opsSnapshot('20261206T104300Z')).toBe('reports/ops/20261206T104300Z.json');
+    expect(bucketKeys.opsLatest()).toBe('reports/ops/latest.json');
+    expect(bucketKeys.opsPrefix()).toBe('reports/ops/');
+    expect(bucketKeys.ownerSave('tn-courts', FILE_ID, 'pdf')).toBe(
+      `owner-saves/tn-courts/${FILE_ID}.pdf`,
+    );
+    expect(bucketKeys.ownerSave('tn', UPLOAD_ID, 'bin')).toBe(`owner-saves/tn/${UPLOAD_ID}.bin`);
+    expect(bucketKeys.ownerSaveSidecar('tn-courts', FILE_ID)).toBe(
+      `owner-saves/tn-courts/${FILE_ID}.json`,
+    );
+    expect(bucketKeys.ownerSavesPrefix()).toBe('owner-saves/');
+    expect(bucketKeys.ownerSavesIndex()).toBe('pipeline-state/owner-saves/index.json');
+  });
+
+  it('a folder TN or a save id x is refused', () => {
+    expect(() => bucketKeys.ownerSave('TN', FILE_ID, 'pdf')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.ownerSaveSidecar('TN', FILE_ID)).toThrow(BucketKeyError);
+    expect(() => bucketKeys.ownerSave('tn/courts', FILE_ID, 'pdf')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.ownerSave('tn', 'x', 'pdf')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.ownerSaveSidecar('tn', 'x')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.ownerSave('tn', `f-${'0'.repeat(23)}`, 'pdf')).toThrow(BucketKeyError);
+  });
+
+  it('an extension of more than eight characters, an upper-case one or json is refused', () => {
+    expect(() => bucketKeys.ownerSave('tn', FILE_ID, 'PDF')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.ownerSave('tn', FILE_ID, 'abcdefghi')).toThrow(BucketKeyError);
+    // A saved file under `json` would take its own sidecar's key.
+    expect(() => bucketKeys.ownerSave('tn', FILE_ID, 'json')).toThrow(BucketKeyError);
+  });
+
+  it('a record id that is not a lower-case uuid, a bad day or a bad stamp is refused', () => {
+    expect(() => bucketKeys.runRecord('2026-12-06', 'run-1')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.runRecord('2026-12-06', RECORD_ID.toUpperCase())).toThrow(
+      BucketKeyError,
+    );
+    expect(() => bucketKeys.runRecord('2026-02-30', RECORD_ID)).toThrow(BucketKeyError);
+    expect(() => bucketKeys.runRecordsPrefix('2026-13-01')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.opsSnapshot('2026-12-06T10:43:00Z')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.opsSnapshot('20261306T104300Z')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.opsSnapshot('20261206T246000Z')).toThrow(BucketKeyError);
+  });
+
+  it('owner saves and run records are not private prefixes, so the home copy carries them', () => {
+    expect(isPrivateKey(bucketKeys.ownerSave('tn', FILE_ID, 'pdf'))).toBe(false);
+    expect(isPrivateKey(bucketKeys.runRecord('2026-12-06', RECORD_ID))).toBe(false);
+  });
+});

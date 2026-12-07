@@ -28,6 +28,15 @@ const CHANGE_FILE_KEY =
   /^pipeline-state\/changes\/[A-Z]{2}\/(\d{4}-\d{2}-\d{2})\/[A-Z]{2}-\d{1,3}\.ndjson\.gz(\.part-[A-Za-z0-9-]+)?$/;
 const CRAWL_REPORT_KEY =
   /^reports\/crawl\/(\d{4}-\d{2}-\d{2})\/[A-Z]{2}-\d{1,3}\.json(\.part-[A-Za-z0-9-]+)?$/;
+/** Run records 400 days and dated ops snapshots 30, by the date in their keys (PIPE-bucket-layout). */
+const RUN_RECORD_DAYS = 400;
+const OPS_SNAPSHOT_DAYS = 30;
+const RUN_RECORDS_PREFIX = bucketKeys.runRecordsPrefix();
+const OPS_PREFIX = bucketKeys.opsPrefix();
+const RUN_RECORD_KEY =
+  /^reports\/runs\/(\d{4}-\d{2}-\d{2})\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.json$/;
+// `latest.json` never matches: only a dated snapshot carries a date.
+const OPS_SNAPSHOT_KEY = /^reports\/ops\/(\d{4})(\d{2})(\d{2})T\d{6}Z\.json$/;
 /** An unnamed saved page is kept 400 days after its last naming (PIPE-housekeeping). */
 const PAGE_KEEP_DAYS = 400;
 const MONEY_POINTER = `${bucketKeys.bundlesIndexPrefix()}money.json`;
@@ -52,6 +61,8 @@ export type HousekeepingReport = {
   readonly crawlPlans: number;
   readonly changeEvents: number;
   readonly crawlReports: number;
+  readonly runRecords: number;
+  readonly opsSnapshots: number;
   readonly fundingTxn: number;
   readonly fundingPages: number;
 };
@@ -62,16 +73,18 @@ export class HousekeepingGuardError extends Error {
 
   constructor() {
     super(
-      'housekeeping refused to delete under bundles/, assets/, reports/ (but reports/crawl/), field-reports/, pipeline-state/ (but pipeline-state/crawl/plan/ and pipeline-state/changes/), record-reports/ or record-overrides/',
+      'housekeeping refused to delete under bundles/, assets/, reports/ (but reports/crawl/, reports/runs/ and dated reports/ops/ files), field-reports/, pipeline-state/ (but pipeline-state/crawl/plan/ and pipeline-state/changes/), owner-saves/, record-reports/ or record-overrides/',
     );
   }
 }
 
 // The worker's retention owns bundles and the field-report and record-report exports, assets are
 // never deleted, no job prunes reports/, and the pipeline's state is permanent (PIPE-housekeeping,
-// D-142, D-497). The daily crawl's plans, change events and run reports are the one exception.
+// D-142, D-497). The daily crawl's plans, change events and run reports, and the run records and
+// dated ops snapshots, are the exceptions. Owner-saved files are never deleted (PIPE-bucket-layout).
 const PROTECTED_PREFIXES: readonly string[] = [
   bucketKeys.bundlesPrefix(),
+  bucketKeys.ownerSavesPrefix(),
   bucketKeys.assetsPrefix(),
   bucketKeys.reportsPrefix(),
   bucketKeys.fieldReportsPrefix(),
@@ -115,6 +128,20 @@ async function olderThan(
 
 function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a), Buffer.from(b));
+}
+
+/** The dated ops snapshots more than `days` before `today`, by the stamp in their keys. */
+async function oldSnapshots(bucket: DataBucket, today: number, days: number): Promise<string[]> {
+  return (await listAll(bucket, OPS_PREFIX))
+    .filter((info) => {
+      const match = OPS_SNAPSHOT_KEY.exec(info.key);
+      if (match === null) {
+        return false;
+      }
+      const day = utcDay(`${match[1] ?? ''}-${match[2] ?? ''}-${match[3] ?? ''}`);
+      return !Number.isNaN(day) && (today - day) / DAY_MS > days;
+    })
+    .map((info) => info.key);
 }
 
 /** The `yyyy-mm` of the month `months` before the UTC month of `now`. */
@@ -258,10 +285,12 @@ function expiredPages(
  * after their last naming, which `pipeline-state/funding/pages-named.json` records; the daily
  * crawl's `pipeline-state/crawl/plan/` objects more than 30 days old and its
  * `pipeline-state/changes/` and `reports/crawl/` objects more than 400 days old, by their key's date
- * (PIPE-bucket-layout). Never a key under `bundles/`, `assets/`, `reports/` (but `reports/crawl/`),
- * `field-reports/`, `pipeline-state/` (but `pipeline-state/crawl/plan/` and
- * `pipeline-state/changes/`), `record-reports/` or `record-overrides/`. A dry-run bucket deletes
- * nothing.
+ * (PIPE-bucket-layout); `reports/runs/` records more than 400 days old by their day folder and
+ * dated `reports/ops/` snapshots more than 30 days old by their stamp. Never a key under
+ * `bundles/`, `assets/`, `reports/` (but `reports/crawl/`, `reports/runs/` and the dated
+ * snapshots; never `reports/ops/latest.json`), `field-reports/`, `pipeline-state/` (but
+ * `pipeline-state/crawl/plan/` and `pipeline-state/changes/`), `owner-saves/`, `record-reports/`
+ * or `record-overrides/`. A dry-run bucket deletes nothing.
  */
 export async function housekeeping(
   bucket: DataBucket,
@@ -386,6 +415,17 @@ export async function housekeeping(
     CRAWL_REPORT_DAYS,
   );
 
+  // The run records and dated ops snapshots (PIPE-run-records, PIPE-ops-snapshot); never
+  // `reports/ops/latest.json`.
+  const runRecords = await olderThan(
+    bucket,
+    RUN_RECORDS_PREFIX,
+    RUN_RECORD_KEY,
+    today,
+    RUN_RECORD_DAYS,
+  );
+  const opsSnapshots = await oldSnapshots(bucket, today, OPS_SNAPSHOT_DAYS);
+
   const doomed = [
     ...rawFilings,
     ...rawFecFilings,
@@ -399,15 +439,17 @@ export async function housekeeping(
   if (doomed.some((key) => PROTECTED_PREFIXES.some((prefix) => key.startsWith(prefix)))) {
     throw new HousekeepingGuardError();
   }
-  // The daily crawl's plans, change events and run reports are the only keys under a protected
-  // prefix that housekeeping deletes (PIPE-bucket-layout, D-945); each list holds only keys under
-  // its own prefix.
+  // The daily crawl's plans, change events and run reports, the run records and the dated ops
+  // snapshots are the only keys under a protected prefix that housekeeping deletes
+  // (PIPE-bucket-layout, D-945, D-986); each list holds only keys under its own prefix.
   for (const [prefix, keys] of [
     [CRAWL_PLAN_PREFIX, crawlPlans],
     [CHANGES_PREFIX, changeEvents],
     [CRAWL_REPORTS_PREFIX, crawlReports],
+    [RUN_RECORDS_PREFIX, runRecords],
+    [OPS_PREFIX, opsSnapshots],
   ] as const) {
-    if (keys.some((key) => !key.startsWith(prefix))) {
+    if (keys.some((key) => !key.startsWith(prefix) || key === bucketKeys.opsLatest())) {
       throw new HousekeepingGuardError();
     }
     doomed.push(...keys);
@@ -436,6 +478,8 @@ export async function housekeeping(
     crawlPlans: crawlPlans.length,
     changeEvents: changeEvents.length,
     crawlReports: crawlReports.length,
+    runRecords: runRecords.length,
+    opsSnapshots: opsSnapshots.length,
     fundingTxn: fundingTxn.length,
     fundingPages: fundingPages.length,
   };
