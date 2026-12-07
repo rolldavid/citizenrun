@@ -1,5 +1,5 @@
 import { typeRoles } from '@citizenrun/shared';
-import { createContext, useContext } from 'react';
+import { useContext } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -10,6 +10,7 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { size, space } from '@/ui/tokens';
 
+import { BannerSlotContext } from './banner-slot';
 import { Button } from './button';
 import { Icon } from './icon';
 import { Text } from './text';
@@ -22,11 +23,7 @@ export type BannerProps = {
   testID: string;
 };
 
-/**
- * True where C-Screen draws the shell's banner. A banner anywhere else is a screen's own, and
- * draws nothing while the shell has one: a screen shows one banner, the shell's.
- */
-export const BannerSlotContext = createContext(false);
+export { BannerSlotContext } from './banner-slot';
 
 const BOX: ViewStyle = { gap: space.x3, paddingVertical: space.x3 };
 // The action at the right, at the middle of the sentence.

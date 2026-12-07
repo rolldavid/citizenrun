@@ -45,7 +45,7 @@ import type { Layout } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { gutter, size, space, z } from '@/ui/tokens';
 
-import { BannerSlotContext } from './banner';
+import { BannerSlotContext } from './banner-slot';
 import { Notice } from './notice';
 
 export type ScreenProps = {
