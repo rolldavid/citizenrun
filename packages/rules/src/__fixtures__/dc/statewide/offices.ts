@@ -31,6 +31,8 @@ export const COUNCIL_WARD_B = office('council-ward', 'state-senate', 'dc_council
 export const COUNCIL_AT_LARGE = office('council-at-large', 'state-senate', 'dc_council_at_large');
 /** The Chairman of the Council: 2022, 2026 and every fourth year. */
 export const COUNCIL_CHAIR = office('council-chair', 'state-senate', 'dc_council_chair');
+/** The Mayor (the municipal family's held `statewide` entry): 2022, 2026 and every fourth year. */
+export const MAYOR = office('dc-mayor', 'mayor', 'dc_mayor');
 /** The Attorney General: 2022, 2026 and every fourth year. */
 export const ATTORNEY_GENERAL = office(
   'attorney-general',

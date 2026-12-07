@@ -37,6 +37,11 @@ export const DC_COUNCIL_WARD = 'dc_council_ward';
 export const DC_COUNCIL_AT_LARGE = 'dc_council_at_large';
 /** The Chairman of the Council: every fourth year from 2022. */
 export const DC_COUNCIL_CHAIR = 'dc_council_chair';
+/**
+ * The Mayor: every fourth year from 2022. The municipal family's `mayor` entry names it; it is held
+ * until a fragment may carry a `statewide` entry of that type (08 section 5.6 rule 11).
+ */
+export const DC_MAYOR = 'dc_mayor';
 /** The Attorney General: every fourth year from 2022. */
 export const DC_ATTORNEY_GENERAL = 'dc_attorney_general';
 /** The Delegate to the House of Representatives: every even year. */
@@ -214,6 +219,7 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
         ? partisanContests(year, COUNCIL_DAYS)
         : [];
     case DC_COUNCIL_CHAIR:
+    case DC_MAYOR:
     case DC_ATTORNEY_GENERAL:
       return isChairYear(year) ? partisanContests(year, CHAIR_AND_ATTORNEY_GENERAL_DAYS) : [];
     case DC_DELEGATE:
@@ -490,6 +496,7 @@ export const dcStatewidePart: StateRulesPart = {
     DC_COUNCIL_WARD,
     DC_COUNCIL_AT_LARGE,
     DC_COUNCIL_CHAIR,
+    DC_MAYOR,
     DC_ATTORNEY_GENERAL,
     DC_DELEGATE,
     DC_SHADOW,

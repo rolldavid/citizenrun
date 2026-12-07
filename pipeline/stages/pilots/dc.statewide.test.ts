@@ -50,11 +50,12 @@ const rules: StateRules = composeStateRules({
 });
 
 /**
- * The schedules the part exports for the shadow delegation, whose `statewide` entries are held
- * under 08 section 5.6 rule 4 (Wikidata has no position item for them or their body) and named by
- * the held entries in the family record.
+ * The schedules the part exports for held `statewide` entries: the shadow delegation, held under
+ * 08 section 5.6 rule 4 (Wikidata has no position item for it or its body), and the Mayor, whose
+ * type no fragment may carry as a `statewide` entry; the held entries in the family records name
+ * them.
  */
-const HELD_SCHEDULES = ['dc_shadow', 'dc_shadow_representative'];
+const HELD_SCHEDULES = ['dc_mayor', 'dc_shadow', 'dc_shadow_representative'];
 
 let fragment: FragmentTemplate;
 

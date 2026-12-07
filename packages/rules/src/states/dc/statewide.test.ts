@@ -20,6 +20,7 @@ import {
   DC_COUNCIL_CHAIR,
   DC_COUNCIL_WARD,
   DC_DELEGATE,
+  DC_MAYOR,
   DC_NONE,
   DC_NO_SENATE,
   DC_PARTISAN,
@@ -112,6 +113,7 @@ describe('fixtures reproduce the published calendars', () => {
     // nominating petition; the United States Senate has no seat for the District.
     partisanOfficeTypes: [
       'state-senate',
+      'mayor',
       'attorney-general',
       'us-house',
       'statewide-executive-other',
@@ -289,6 +291,7 @@ describe('DC statewide part', () => {
       // The Chairman and the Attorney General: 2018 and every fourth year (§ 1-1001.10(a)(3)(C)).
       expect(generals(CHAIR, 2022, 2031)).toEqual(['2022', '2026', '2030']);
       expect(generals(ATTORNEY_GENERAL, 2022, 2031)).toEqual(['2022', '2026', '2030']);
+      expect(generals(office('mayor', DC_MAYOR), 2022, 2031)).toEqual(['2022', '2026', '2030']);
       // Two at-large seats, the Delegate and the shadow Representative every even year.
       for (const o of [AT_LARGE, DELEGATE, SHADOW_REPRESENTATIVE]) {
         expect(generals(o, 2022, 2027)).toEqual(['2022', '2024', '2026']);
