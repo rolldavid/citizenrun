@@ -488,6 +488,11 @@ const PILOT_EXPECT: Readonly<
       { officeType: 'state-house', highest: 99 },
     ],
     pensionBoard: false,
+    // The Governor's returns are opened before the General Assembly (Tenn. Const. art. III, sec. 2),
+    // and the Governor, Secretary of State and Attorney General declare the legislative, federal and
+    // district attorney general offices "as soon as the returns are received" (Tenn. Code Ann.
+    // 2-8-110), with no day or deadline.
+    certificationNotFixed: ['tn_state_federal', 'tn_county_partisan'],
   },
 };
 
