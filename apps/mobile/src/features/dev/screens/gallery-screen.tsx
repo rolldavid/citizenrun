@@ -67,6 +67,7 @@ import { List } from '@/ui/components/list';
 import { ListRow } from '@/ui/components/list-row';
 import { MediaCarousel } from '@/ui/components/media-carousel';
 import { MediaGrid } from '@/ui/components/media-grid';
+import { Menu } from '@/ui/components/menu';
 import { MethodSection } from '@/ui/components/method-section';
 import { MethodTable } from '@/ui/components/method-table';
 import { Meter } from '@/ui/components/meter';
@@ -85,6 +86,8 @@ import { PetitionTracker } from '@/ui/components/petition-tracker';
 import { PhotoCredit } from '@/ui/components/photo-credit';
 import { Pill } from '@/ui/components/pill';
 import { Popover } from '@/ui/components/popover';
+import { PostCard } from '@/ui/components/post-card';
+import { PostStateBlock } from '@/ui/components/post-state-block';
 import { InteractionPreview, Pressable } from '@/ui/components/pressable';
 import { ProfileHeader } from '@/ui/components/profile-header';
 import { Progress } from '@/ui/components/progress';
@@ -151,11 +154,13 @@ import type {
   MapSheetProps,
   MediaCarouselProps,
   MediaGridProps,
+  MenuProps,
   MoneyRowDetailProps,
   MoneyRowProps,
   NamedShadow,
   OfficeCardProps,
   PopoverProps,
+  PostCardProps,
   PullToRefreshProps,
   RadioGroupProps,
   RadioProps,
@@ -233,6 +238,7 @@ import * as meterFixtures from '@/ui/components/meter.fixtures';
 import * as mapSheetFixtures from '@/ui/components/map-sheet.fixtures';
 import * as mediaCarouselFixtures from '@/ui/components/media-carousel.fixtures';
 import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
+import * as menuFixtures from '@/ui/components/menu.fixtures';
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
 import * as moneyRowDetailFixtures from '@/ui/components/money-row-detail.fixtures';
@@ -247,6 +253,8 @@ import * as petitionTrackerFixtures from '@/ui/components/petition-tracker.fixtu
 import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
 import * as pillFixtures from '@/ui/components/pill.fixtures';
 import * as popoverFixtures from '@/ui/components/popover.fixtures';
+import * as postCardFixtures from '@/ui/components/post-card.fixtures';
+import * as postStateBlockFixtures from '@/ui/components/post-state-block.fixtures';
 import * as pressableFixtures from '@/ui/components/pressable.fixtures';
 import * as profileHeaderFixtures from '@/ui/components/profile-header.fixtures';
 import * as progressFixtures from '@/ui/components/progress.fixtures';
@@ -702,6 +710,37 @@ function PopoverSpecimen({
   );
 }
 
+/**
+ * One state of C-Menu: the button that opens it, which is its anchor, and the menu, closed until
+ * then. The button stands at the end of its cell, as the `more` button of a card does.
+ */
+function MenuSpecimen({ state, fixture }: { state: string; fixture: MenuProps }): JSX.Element {
+  const anchor = useRef<HostInstance>(null);
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <View ref={anchor} style={ANCHOR_END}>
+        <Button
+          variant="secondary"
+          label={`Open ${state}`}
+          testID={`gallery.menu-open-${kebab(state)}`}
+          onPress={() => {
+            setOpen(true);
+          }}
+        />
+      </View>
+      <Menu
+        {...fixture}
+        anchor={anchor}
+        open={open}
+        onClose={() => {
+          setOpen(false);
+        }}
+      />
+    </>
+  );
+}
+
 /** One state of C-TextField, holding what is typed into it: a fixture's own value never changes. */
 function TextFieldSpecimen({ fixture }: { fixture: TextFieldProps }): JSX.Element {
   const [value, setValue] = useState(fixture.value);
@@ -893,13 +932,72 @@ function IssueChipSpecimen({ fixture }: { fixture: IssueChipProps }): JSX.Elemen
   );
 }
 
+type OfficeRowProps = Extract<ActionRowProps, { kind: 'office' }>;
+type PostRowProps = Extract<ActionRowProps, { kind: 'post' }>;
+
+/**
+ * A post's actions liked by their own presses, so the stamp, the four shapes and the haptic can be
+ * seen and felt: the count follows the like.
+ */
+function useLikedActions(fixture: PostRowProps): PostRowProps {
+  const [liked, setLiked] = useState(fixture.liked);
+  return {
+    ...fixture,
+    liked,
+    likeCount: fixture.likeCount + Number(liked) - Number(fixture.liked),
+    onToggleLike: () => {
+      setLiked(!liked);
+    },
+  };
+}
+
+/** One state of a post's C-ActionRow, liked by its own presses, at the width a card gives it. */
+function PostActionRowSpecimen({ fixture }: { fixture: PostRowProps }): JSX.Element {
+  const layout = useBreakpoint();
+  const actions = useLikedActions(fixture);
+  return (
+    <View
+      style={
+        layout.breakpoint === 'compact'
+          ? { marginHorizontal: -(space.x3 + layout.gutter) }
+          : { width: size.feedColumn }
+      }
+    >
+      <ActionRow {...actions} />
+    </View>
+  );
+}
+
+/** One state of C-PostCard, liked by its own presses and by a double tap on its media. */
+function PostCardSpecimen({ fixture }: { fixture: PostCardProps }): JSX.Element {
+  return (
+    <CardSpecimen>
+      {fixture.actions === null ? (
+        <PostCard {...fixture} />
+      ) : (
+        <LikedPostCard fixture={fixture} actions={fixture.actions} />
+      )}
+    </CardSpecimen>
+  );
+}
+
+function LikedPostCard({
+  fixture,
+  actions,
+}: {
+  fixture: PostCardProps;
+  actions: PostRowProps;
+}): JSX.Element {
+  return <PostCard {...fixture} actions={useLikedActions(actions)} />;
+}
+
 /**
  * One state of C-ActionRow, followed and bookmarked by its own presses, at the width the product
  * gives it. At compact the gallery's own column is the window: a row a card or a page draws from
  * edge to edge takes back the room around its cell, the action card's row the cell's own room
  * alone. From medium up the row stands in a box as wide as the feed column or the action card.
  */
-function ActionRowSpecimen({ fixture }: { fixture: ActionRowProps }): JSX.Element {
+function ActionRowSpecimen({ fixture }: { fixture: OfficeRowProps }): JSX.Element {
   const layout = useBreakpoint();
   const [following, setFollowing] = useState(fixture.following);
   const [bookmarked, setBookmarked] = useState(fixture.bookmarked);
@@ -941,7 +1039,7 @@ const TIGHT_PAGE: ViewStyle = { flex: 1, justifyContent: 'flex-end' };
  * at that text size whatever the gallery's own, so Run has no room for its sentence and reads its
  * short label.
  */
-function TightBarSpecimen({ fixture }: { fixture: ActionRowProps }): JSX.Element {
+function TightBarSpecimen({ fixture }: { fixture: OfficeRowProps }): JSX.Element {
   const theme = useTheme();
   const [following, setFollowing] = useState(fixture.following);
   const [bookmarked, setBookmarked] = useState(fixture.bookmarked);
@@ -1009,12 +1107,16 @@ function actionRowSection(): GallerySection {
       'action-row',
       'full',
       actionRowFixtures,
-      (fixture, state) =>
-        state === 'stickyTight' ? (
+      (fixture, state) => {
+        if (fixture.kind === 'post') {
+          return <PostActionRowSpecimen fixture={fixture} />;
+        }
+        return state === 'stickyTight' ? (
           <TightBarSpecimen fixture={fixture} />
         ) : (
           <ActionRowSpecimen fixture={fixture} />
-        ),
+        );
+      },
     ),
     frame: (state) => (state === 'stickyTight' ? TIGHT_FRAME : null),
     live: { label: 'Run, then Running', testID: LIVE_RUN, render: () => <LiveRunSpecimen /> },
@@ -1714,6 +1816,9 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     (fixture, state) => <PopoverSpecimen state={state} fixture={fixture} />,
     POPOVER_ORDER,
   ),
+  fixtureSection<MenuProps>('C-Menu', 'menu', 'wide', menuFixtures, (fixture, state) => (
+    <MenuSpecimen state={state} fixture={fixture} />
+  )),
   section('C-Tooltip', 'tooltip', 'wide', Tooltip, tooltipFixtures),
   // A toast is drawn apart from what asks for it, so its specimen is the button that asks.
   specimenSection('C-Toast', 'toast', Object.keys(TOAST_STATES), (state) => {
@@ -1916,6 +2021,9 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     officeCardFixtures,
     (fixture) => <OfficeCardSpecimen fixture={fixture} />,
   ),
+  fixtureSection<PostCardProps>('C-PostCard', 'post-card', 'full', postCardFixtures, (fixture) => (
+    <PostCardSpecimen fixture={fixture} />
+  )),
   // The pictures and the clip are in the web app's public folder: a phone shows the flat colors.
   fixtureSection<MediaCarouselProps>(
     'C-MediaCarousel',
@@ -1932,6 +2040,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     (fixture, state) => <VideoPlayerSpecimen state={state} fixture={fixture} />,
   ),
   mediaGridSection(),
+  section('C-PostStateBlock', 'post-state-block', 'wide', PostStateBlock, postStateBlockFixtures),
   section('C-AvatarStack', 'avatar-stack', 'narrow', AvatarStack, avatarStackFixtures),
   section(
     'C-NotificationRow',

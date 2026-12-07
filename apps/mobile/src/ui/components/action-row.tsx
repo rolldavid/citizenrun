@@ -1,4 +1,5 @@
-import { assertNever } from '@citizenrun/shared';
+import { assertNever, formatCompact, formatNumber } from '@citizenrun/shared';
+import type { TFunction } from '@citizenrun/shared';
 import { useEffect, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +10,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { elevationStyle } from '@/ui/elevation';
 import { playHaptic } from '@/ui/haptic';
-import { motion, useFade, useStamp } from '@/ui/motion';
+import type { IconName } from '@/ui/icons';
+import { motion, useFade, useLikeBurst, useStamp } from '@/ui/motion';
 import type { AnimatedStyle } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTight } from '@/ui/shells/use-tight';
@@ -19,6 +21,7 @@ import { radius, rule, size, space, z } from '@/ui/tokens';
 import { Button } from './button';
 import { Icon } from './icon';
 import { IconButton } from './icon-button';
+import { Pressable } from './pressable';
 import { Text } from './text';
 
 export type RunSlot =
@@ -29,24 +32,46 @@ export type RunSlot =
 
 type Part = 'run' | 'follow' | 'bookmark' | 'like' | 'comment' | 'repost' | 'share' | 'repostCount';
 
-export type ActionRowProps = {
-  kind: 'office';
-  /** 'row' (default): under a card, in a sheet. 'sticky': the office page's bar. 'stacked': the desktop action card. */
-  layout?: 'row' | 'sticky' | 'stacked';
-  run: RunSlot;
-  following: boolean;
-  bookmarked: boolean;
-  onRun: () => void;
-  onToggleFollow: () => void;
-  onToggleBookmark: () => void;
-  /** The item the row acts on: a done state stamps once for each press on it. */
-  itemKey: string;
-  /** The ids a screen names for the row's parts; a part without one is `<testID>-<part>` (D-522). */
-  partTestIDs?: Partial<Record<Part, string>>;
-  testID: string;
-};
+export type ActionRowProps =
+  | {
+      kind: 'office';
+      /** 'row' (default): under a card, in a sheet. 'sticky': the office page's bar. 'stacked': the desktop action card. */
+      layout?: 'row' | 'sticky' | 'stacked';
+      run: RunSlot;
+      following: boolean;
+      bookmarked: boolean;
+      onRun: () => void;
+      onToggleFollow: () => void;
+      onToggleBookmark: () => void;
+      /** The item the row acts on: a done state stamps once for each press on it. */
+      itemKey: string;
+      /** The ids a screen names for the row's parts; a part without one is `<testID>-<part>` (D-522). */
+      partTestIDs?: Partial<Record<Part, string>>;
+      testID: string;
+    }
+  | {
+      kind: 'post';
+      liked: boolean;
+      likeCount: number;
+      commentCount: number;
+      reposted: boolean;
+      repostCount: number;
+      /** False: the repost control keeps its place, drawn disabled. */
+      canRepost: boolean;
+      onToggleLike: () => void;
+      onOpenComments: () => void;
+      onToggleRepost: () => void;
+      onShare: () => void;
+      /** The post the row acts on: a like stamps once for each press on it. */
+      itemKey: string;
+      /** The ids a screen names for the row's parts; a part without one is `<testID>-<part>` (D-522). */
+      partTestIDs?: Partial<Record<Part, string>>;
+      testID: string;
+    };
 
-type RowLayout = NonNullable<ActionRowProps['layout']>;
+type OfficeRowProps = Extract<ActionRowProps, { kind: 'office' }>;
+type PostRowProps = Extract<ActionRowProps, { kind: 'post' }>;
+type RowLayout = NonNullable<OfficeRowProps['layout']>;
 
 /**
  * The style that stamps a control's content when `done` turns on (MO-follow): from the done scale
@@ -366,7 +391,7 @@ function OfficeActions({
   onToggleBookmark,
   partTestIDs,
   testID,
-}: ActionRowProps): JSX.Element {
+}: OfficeRowProps): JSX.Element {
   const idOf = (part: 'run' | 'follow' | 'bookmark'): string =>
     partTestIDs?.[part] ?? `${testID}-${part}`;
 
@@ -423,14 +448,298 @@ function OfficeActions({
   }
 }
 
+/** From this many on a count is drawn in its compact form. */
+const COMPACT_COUNT_FROM = 10_000; // C-ActionRow
+
+// A post's controls stand side by side with no gap: each keeps half the space between two icons at
+// either side of its own, so its box is nearly a full target wide with no count.
+const POST_SIDE = space.x4 / 2;
+const POST_CONTROL: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x1,
+  minHeight: size.target,
+  paddingHorizontal: POST_SIDE,
+};
+/** The box of a control that draws an icon and no count. */
+const POST_DRAWN = { width: size.icon.standard + 2 * POST_SIDE, height: size.target };
+// The first icon stands at the card's padding, as the caption under it does.
+const POST_CONTROLS: ViewStyle = {
+  flex: 1,
+  minWidth: 0,
+  flexDirection: 'row',
+  alignItems: 'center',
+  marginStart: -POST_SIDE,
+};
+const ICON_BOX: ViewStyle = {
+  width: size.icon.standard,
+  height: size.icon.standard,
+  alignItems: 'center',
+  justifyContent: 'center',
+};
+const REPOST_BLOCK: ViewStyle = {
+  width: size.repostBlock,
+  height: size.repostBlock,
+  // The block is larger than the icon's box and takes no room of its own.
+  margin: (size.icon.standard - size.repostBlock) / 2,
+  borderRadius: radius.small,
+  alignItems: 'center',
+  justifyContent: 'center',
+};
+
+// The four shapes of a like (MO-like), each fitting a burst-shape square: a circle, a bar, a square
+// and a quarter circle, in the order of the corners they leave toward.
+const BURST_SHAPES: readonly ViewStyle[] = [
+  { width: size.burstShape, height: size.burstShape, borderRadius: radius.full },
+  { width: size.burstShape / 2, height: size.burstShape },
+  { width: size.burstShape, height: size.burstShape },
+  { width: size.burstShape, height: size.burstShape, borderTopLeftRadius: size.burstShape },
+];
+// Where each shape starts: on the corner of the icon's box it leaves from.
+const BURST_FROM = -size.burstShape / 2;
+const BURST_CORNERS: readonly ViewStyle[] = [
+  { top: BURST_FROM, left: BURST_FROM },
+  { top: BURST_FROM, right: BURST_FROM },
+  { bottom: BURST_FROM, right: BURST_FROM },
+  { bottom: BURST_FROM, left: BURST_FROM },
+];
+const BURST_SHAPE: ViewStyle = { position: 'absolute', pointerEvents: 'none' };
+
+type PostCountProps = { count: number; tone: 'primary' | 'disabled'; testID?: string };
+
+/** A count beside its icon: tabular, compact from ten thousand, and not drawn at 0. */
+function PostCount({ count, tone, testID }: PostCountProps): JSX.Element | null {
+  const { t, i18n } = useTranslation('common');
+  if (count <= 0) {
+    return null;
+  }
+  return (
+    <Text
+      role="label"
+      tone={tone}
+      tabular={true}
+      numberOfLines={1}
+      {...(testID === undefined ? {} : { testID })}
+    >
+      {count >= COMPACT_COUNT_FROM
+        ? // The typed t accepts catalog keys only; the formatter passes each key as a plain string.
+          formatCompact(count, i18n.language, t as unknown as TFunction)
+        : formatNumber(count, i18n.language)}
+    </Text>
+  );
+}
+
+type PostControlProps = {
+  icon: IconName;
+  count: number;
+  label: string;
+  onPress: () => void;
+  testID: string;
+};
+
+/** Comment and share: an icon, its count where it has one, and the press scale alone. */
+function PostControl({ icon, count, label, onPress, testID }: PostControlProps): JSX.Element {
+  return (
+    <Pressable role="button" label={label} drawn={POST_DRAWN} onPress={onPress} testID={testID}>
+      <View style={POST_CONTROL}>
+        <Icon name={icon} tone="primary" />
+        <PostCount count={count} tone="primary" />
+      </View>
+    </Pressable>
+  );
+}
+
+type LikeControlProps = {
+  liked: boolean;
+  count: number;
+  onToggle: () => void;
+  testID: string;
+};
+
+/**
+ * Like: the heart, filled once liked. The press that likes stamps the heart, sends four shapes out
+ * of it and is felt (MO-like); the press that takes the like back cuts to the outline. The stamp is
+ * keyed by presses, so a heart that arrives filled from data, on mount or in a recycled cell, plays
+ * nothing.
+ */
+function LikeControl({ liked, count, onToggle, testID }: LikeControlProps): JSX.Element {
+  const theme = useTheme();
+  const { t } = useTranslation('common');
+  // The presses that liked. The row keys this control by its item, as it keys an office's row, so
+  // another post in a recycled cell starts with none (D-178).
+  const [likes, setLikes] = useState(0);
+  const { heart, shapes, bursting } = useLikeBurst(likes === 0 ? null : likes);
+  return (
+    <Pressable
+      role="button"
+      label={t('ui.actions.like', { count })}
+      state={{ selected: liked }}
+      drawn={POST_DRAWN}
+      testID={testID}
+      onPress={() => {
+        if (!liked) {
+          setLikes((pressed) => pressed + 1);
+          playHaptic('light');
+        }
+        onToggle();
+      }}
+    >
+      <View style={POST_CONTROL}>
+        <View style={ICON_BOX}>
+          <Animated.View style={heart}>
+            <Icon name={liked ? 'heartFilled' : 'heart'} tone="primary" />
+          </Animated.View>
+          {bursting
+            ? shapes.map((travel, at) => (
+                <Animated.View
+                  // The four shapes never change places.
+                  key={at}
+                  aria-hidden={true}
+                  style={[
+                    BURST_SHAPE,
+                    BURST_SHAPES[at],
+                    BURST_CORNERS[at],
+                    { backgroundColor: theme.color.brand },
+                    travel,
+                  ]}
+                />
+              ))
+            : null}
+        </View>
+        <PostCount count={count} tone="primary" />
+      </View>
+    </Pressable>
+  );
+}
+
+type RepostControlProps = {
+  reposted: boolean;
+  count: number;
+  canRepost: boolean;
+  onToggle: () => void;
+  countTestID: string;
+  testID: string;
+};
+
+/**
+ * Repost: where it cannot be taken the control keeps its place, drawn disabled, so the row is the
+ * same whether it can or not. Reposted, the icon stands on its brand block (PC6A-17).
+ */
+function RepostControl({
+  reposted,
+  count,
+  canRepost,
+  onToggle,
+  countTestID,
+  testID,
+}: RepostControlProps): JSX.Element {
+  const theme = useTheme();
+  const { t } = useTranslation('common');
+  const tone = canRepost ? 'primary' : 'disabled';
+  const on = canRepost && reposted;
+  return (
+    <Pressable
+      role="button"
+      label={t('ui.actions.repost', { count })}
+      disabled={!canRepost}
+      drawn={POST_DRAWN}
+      testID={testID}
+      {...(canRepost ? { onPress: onToggle, state: { selected: reposted } } : {})}
+    >
+      <View style={POST_CONTROL}>
+        <View style={ICON_BOX}>
+          {on ? (
+            <View style={[REPOST_BLOCK, { backgroundColor: theme.color.brand }]}>
+              <Icon name="repost" tone="onBrand" />
+            </View>
+          ) : (
+            <Icon name="repost" tone={tone} />
+          )}
+        </View>
+        <PostCount count={count} tone={tone} testID={countTestID} />
+      </View>
+    </Pressable>
+  );
+}
+
+/**
+ * A post's actions: like, comment, repost and share from the left edge, and the empty slot at the
+ * right edge where an office keeps its bookmark. It draws its props and holds no state of theirs.
+ */
+function PostActions({
+  liked,
+  likeCount,
+  commentCount,
+  reposted,
+  repostCount,
+  canRepost,
+  onToggleLike,
+  onOpenComments,
+  onToggleRepost,
+  onShare,
+  itemKey,
+  partTestIDs,
+  testID,
+}: PostRowProps): JSX.Element {
+  const { t } = useTranslation('common');
+  const idOf = (part: 'like' | 'comment' | 'repost' | 'share'): string =>
+    partTestIDs?.[part] ?? `${testID}-${part}`;
+  return (
+    <RowFrame testID={testID}>
+      <View style={POST_CONTROLS}>
+        <LikeControl
+          // Another item: the control mounts again, with no like pressed.
+          key={itemKey}
+          liked={liked}
+          count={likeCount}
+          onToggle={onToggleLike}
+          testID={idOf('like')}
+        />
+        <PostControl
+          icon="comment"
+          count={commentCount}
+          label={t('ui.actions.comments', { count: commentCount })}
+          onPress={onOpenComments}
+          testID={idOf('comment')}
+        />
+        <RepostControl
+          reposted={reposted}
+          count={repostCount}
+          canRepost={canRepost}
+          onToggle={onToggleRepost}
+          countTestID={partTestIDs?.repostCount ?? `${testID}-repost-count`}
+          testID={idOf('repost')}
+        />
+        <PostControl
+          icon="share"
+          count={0}
+          label={t('ui.actions.share')}
+          onPress={onShare}
+          testID={idOf('share')}
+        />
+      </View>
+      {/* No bookmark on a post (D-513): the slot stays, empty, so the row never changes. */}
+      <View style={SLOT_FIXED} />
+    </RowFrame>
+  );
+}
+
 /**
  * C-ActionRow: the fixed action row of an office. Run, Follow and Bookmark stand in the same three
  * places under a card, in the office page's bar and in the desktop action card. A done state is the
  * brand button with its check inside a slot that keeps its size, so no neighbour ever moves; turning
  * on stamps once, and turning off cuts back. Run is always in its slot: where it cannot be taken it
- * is a disabled button that says why.
+ * is a disabled button that says why. A post's row holds like, comment, repost and share at the
+ * left in the same grid, with their counts, and leaves the bookmark's slot empty.
  */
 export function ActionRow(props: ActionRowProps): JSX.Element {
-  // A row handed another item starts again, so a done state it arrives with never stamps.
-  return <OfficeActions key={props.itemKey} {...props} />;
+  switch (props.kind) {
+    case 'office':
+      // A row handed another item starts again, so a done state it arrives with never stamps.
+      return <OfficeActions key={props.itemKey} {...props} />;
+    case 'post':
+      return <PostActions {...props} />;
+    default:
+      return assertNever(props);
+  }
 }

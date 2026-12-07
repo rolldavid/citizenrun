@@ -1,0 +1,140 @@
+import { useRef, useState } from 'react';
+import type { JSX, RefObject } from 'react';
+import { View } from 'react-native';
+import type { HostInstance, ViewInstance, ViewStyle } from 'react-native';
+
+import type { IconName } from '@/ui/icons';
+import { useBreakpoint } from '@/ui/shells/use-breakpoint';
+import { radius, size, space } from '@/ui/tokens';
+
+import { Icon } from './icon';
+import { KeyGroup, menuRowAfterKey } from './key-group';
+import type { KeyGroupKey } from './key-group';
+import { Popover } from './popover';
+import { Pressable } from './pressable';
+import { Sheet } from './sheet';
+import { Text } from './text';
+
+export type MenuProps = {
+  open: boolean;
+  onClose: () => void;
+  /** The control the menu stands by on a wider screen: the `more` button that opens it. */
+  anchor: RefObject<HostInstance | null>;
+  /** At most seven actions, in order; a destructive one comes last. */
+  items: readonly {
+    id: string;
+    label: string;
+    icon?: IconName;
+    destructive?: boolean;
+    onSelect: () => void;
+  }[];
+  /** The accessible name of the menu. */
+  label: string;
+  testID: string;
+};
+
+/** The most actions a menu holds. */
+const MAX_ITEMS = 7;
+
+const ROW: ViewStyle = {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x3,
+  paddingHorizontal: space.x4,
+};
+const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
+
+/**
+ * C-Menu: the short list of actions behind `more`. A sheet on a phone and a popover by its control
+ * on a wider screen, with the same rows: an icon where the action has one, and its name. A
+ * destructive action is drawn in the danger color and comes last. The menu is one stop in the Tab
+ * order: Up and Down move through the rows, Home and End go to the ends, and nothing wraps.
+ * Choosing a row closes the menu first and then acts, so what the action opens finds no overlay
+ * still up.
+ */
+export function Menu({ open, onClose, anchor, items, label, testID }: MenuProps): JSX.Element {
+  const layout = useBreakpoint();
+  const rows = useRef<(ViewInstance | null)[]>([]);
+  // The row that holds the focus, and alone takes the Tab key.
+  const [active, setActive] = useState(0);
+  const [wasOpen, setWasOpen] = useState(open);
+  // A menu that opens starts at its first row.
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open) setActive(0);
+  }
+
+  if (__DEV__) {
+    if (items.length > MAX_ITEMS) {
+      throw new Error('A menu holds at most seven actions.');
+    }
+    if (items.some((item, at) => item.destructive === true && at !== items.length - 1)) {
+      throw new Error('A destructive action comes last in a menu.');
+    }
+  }
+
+  const compact = layout.breakpoint === 'compact';
+  const onKeyDown = (event: KeyGroupKey): void => {
+    const next = menuRowAfterKey(event.key, active, items.length);
+    if (next === null) {
+      return;
+    }
+    event.preventDefault();
+    setActive(next);
+    rows.current[next]?.focus();
+  };
+
+  const list = (
+    <KeyGroup role="menu" accessibilityLabel={label} onKeyDown={onKeyDown}>
+      {items.map((item, at) => {
+        const tone = item.destructive === true ? 'danger' : 'primary';
+        return (
+          <Pressable
+            key={item.id}
+            ref={(row) => {
+              rows.current[at] = row;
+            }}
+            role="menuitem"
+            label={item.label}
+            hover="fill"
+            feedback="fill"
+            radius={radius.small}
+            focusable={at === active}
+            testID={`${testID}-${item.id}`}
+            onPress={() => {
+              onClose();
+              item.onSelect();
+            }}
+          >
+            <View style={[ROW, { minHeight: compact ? size.listRowMin : size.listRowCompact }]}>
+              {item.icon === undefined ? null : <Icon name={item.icon} size="medium" tone={tone} />}
+              <View style={WORDS}>
+                <Text role="body" tone={tone}>
+                  {item.label}
+                </Text>
+              </View>
+            </View>
+          </Pressable>
+        );
+      })}
+    </KeyGroup>
+  );
+
+  return compact ? (
+    <Sheet open={open} onClose={onClose} testID={testID}>
+      {list}
+    </Sheet>
+  ) : (
+    <Popover
+      open={open}
+      onClose={onClose}
+      anchor={anchor}
+      placement="below-end"
+      padded={false}
+      label={label}
+      testID={testID}
+    >
+      {list}
+    </Popover>
+  );
+}

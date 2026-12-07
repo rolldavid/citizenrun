@@ -961,6 +961,123 @@ export function useDialogEnter(shown: boolean): AnimatedStyle {
   };
 }
 
+/** The run of a burst shape from the heart to its end, on easeOut. */
+const BURST = { duration: motion.duration.burst, easing: EASE_OUT, reduceMotion: NEVER };
+/** How far a burst shape goes on each axis: motion.distance.burst along its diagonal. */
+const BURST_AXIS = motion.distance.burst * Math.SQRT1_2;
+/** How long the large heart stands still between its two fades under reduced motion. */
+const HEART_STILL_MS = Math.max(0, motion.duration.heartHold - 2 * REDUCED_FADE_MS);
+
+/**
+ * One burst shape on its way: `progress` of the way along the diagonal that `x` and `y` (1 or -1)
+ * name, fading out as it goes.
+ */
+function useBurstShape(progress: SharedValue<number>, x: number, y: number): AnimatedStyle {
+  return useWorkletStyle(() => {
+    'worklet';
+    const done = progress.get();
+    const gone = done * BURST_AXIS;
+    return { opacity: 1 - done, transform: [{ translateX: x * gone }, { translateY: y * gone }] };
+  }, [progress, x, y]);
+}
+
+/**
+ * MO-like on the action row: the heart lands from motion.scale.like on stamp, and four shapes leave
+ * toward its corners, each time playKey changes to a non-null value. The shapes go top left, top
+ * right, bottom right, bottom left, fading as they go, and `bursting` is true only while they
+ * travel. Under reduced motion there is no burst and the heart fades in.
+ */
+export function useLikeBurst(playKey: number | null): {
+  heart: AnimatedStyle;
+  shapes: readonly [AnimatedStyle, AnimatedStyle, AnimatedStyle, AnimatedStyle];
+  bursting: boolean;
+} {
+  const reduced = useReducedMotion();
+  const heart = useStamp(playKey, { scale: motion.scale.like });
+  const progress = useSharedValue(0);
+  const [seenKey, setSeenKey] = useState(playKey);
+  // The key whose shapes are on their way; null while none is.
+  const [burstKey, setBurstKey] = useState<number | null>(null);
+  // Read while rendering, so the shapes are drawn in the frame the like is.
+  if (seenKey !== playKey) {
+    setSeenKey(playKey);
+    setBurstKey(reduced ? null : playKey);
+  }
+
+  useEffect(() => {
+    if (burstKey === null) return undefined;
+    progress.set(0);
+    progress.set(withTiming(1, BURST));
+    // The shapes are cut at the end of their run.
+    const cut = setTimeout(() => {
+      setBurstKey((current) => (current === burstKey ? null : current));
+    }, motion.duration.burst);
+    return () => {
+      clearTimeout(cut);
+    };
+  }, [burstKey, progress]);
+
+  const topLeft = useBurstShape(progress, -1, -1);
+  const topRight = useBurstShape(progress, 1, -1);
+  const bottomRight = useBurstShape(progress, 1, 1);
+  const bottomLeft = useBurstShape(progress, -1, 1);
+  return {
+    heart,
+    shapes: [topLeft, topRight, bottomRight, bottomLeft],
+    bursting: burstKey !== null,
+  };
+}
+
+/**
+ * MO-like's double-tap form: the large heart lands from motion.scale.like on stamp and is cut after
+ * motion.duration.heartHold, each time playKey changes to a non-null value. Under reduced motion it
+ * fades in, holds and fades out inside the same time.
+ */
+export function useDoubleTapHeart(playKey: number | null): {
+  style: AnimatedStyle;
+  visible: boolean;
+} {
+  const reduced = useReducedMotion();
+  const scale = useSharedValue(1);
+  const fade = useSharedValue(0);
+  const [seenKey, setSeenKey] = useState(playKey);
+  // The key whose heart is up; null while none is.
+  const [shownKey, setShownKey] = useState<number | null>(null);
+  // Read while rendering, so the heart is drawn in the frame of the second tap.
+  if (seenKey !== playKey) {
+    setSeenKey(playKey);
+    setShownKey(playKey);
+  }
+
+  useEffect(() => {
+    if (shownKey === null) return undefined;
+    if (reduced) {
+      fade.set(0);
+      fade.set(
+        withSequence(
+          withTiming(1, REDUCED_FADE),
+          withDelay(HEART_STILL_MS, withTiming(0, REDUCED_FADE)),
+        ),
+      );
+    } else {
+      scale.set(motion.scale.like);
+      scale.set(withSpring(1, STAMP_SPRING));
+    }
+    const cut = setTimeout(() => {
+      setShownKey((current) => (current === shownKey ? null : current));
+    }, motion.duration.heartHold);
+    return () => {
+      clearTimeout(cut);
+    };
+  }, [shownKey, reduced, scale, fade]);
+
+  const style = useWorkletStyle(() => {
+    'worklet';
+    return reduced ? { opacity: fade.get() } : { transform: [{ scale: scale.get() }] };
+  }, [reduced, fade, scale]);
+  return { style, visible: shownKey !== null };
+}
+
 /** MO-carousel: whether a pager button's jump scrolls with the platform's animation (false under reduced motion). */
 export function useCarouselJumpAnimated(): boolean {
   return !useReducedMotion();

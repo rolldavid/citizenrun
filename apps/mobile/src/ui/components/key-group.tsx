@@ -7,14 +7,39 @@ export type KeyGroupKey = { key: string; preventDefault: () => void };
 
 export type KeyGroupProps = {
   onKeyDown: (event: KeyGroupKey) => void;
-  role: 'radiogroup' | 'listbox' | 'tablist';
+  role: 'radiogroup' | 'listbox' | 'tablist' | 'menu';
   accessibilityLabel?: string;
   testID?: string;
   children: ReactNode;
 };
 
 /**
- * The box round the options of a group that is one Tab stop (C-RadioGroup, C-Select, C-Tabs). A key pressed
+ * The row a key moves a menu's focus to from row `from` of `count`, as in a vertical list: Up and
+ * Down go to the row before or after and stop at the ends, Home and End go to the first and the
+ * last. Null for a key that moves nothing.
+ */
+export function menuRowAfterKey(key: string, from: number, count: number): number | null {
+  const last = count - 1;
+  if (last < 0) {
+    return null;
+  }
+  switch (key) {
+    case 'ArrowDown':
+      return Math.min(from + 1, last);
+    case 'ArrowUp':
+      return Math.max(from - 1, 0);
+    case 'Home':
+      return 0;
+    case 'End':
+      return last;
+    default:
+      return null;
+  }
+}
+
+/**
+ * The box round the options of a group that is one Tab stop (C-RadioGroup, C-Select, C-Tabs,
+ * C-Menu). A key pressed
  * on the focused option inside reaches the group, which moves the choice or the focus. A shortcut
  * of the browser or the system is left to it. Phones send no key here: there the platform moves
  * focus between the options by itself.

@@ -70,6 +70,7 @@ import * as heroFixtures from '@/ui/components/hero.fixtures';
 import * as mapSheetFixtures from '@/ui/components/map-sheet.fixtures';
 import * as mediaCarouselFixtures from '@/ui/components/media-carousel.fixtures';
 import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
+import * as menuFixtures from '@/ui/components/menu.fixtures';
 import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
 import * as moneyRowDetailFixtures from '@/ui/components/money-row-detail.fixtures';
@@ -86,6 +87,8 @@ import * as personRowFixtures from '@/ui/components/person-row.fixtures';
 import * as petitionTrackerFixtures from '@/ui/components/petition-tracker.fixtures';
 import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
 import * as popoverFixtures from '@/ui/components/popover.fixtures';
+import * as postCardFixtures from '@/ui/components/post-card.fixtures';
+import * as postStateBlockFixtures from '@/ui/components/post-state-block.fixtures';
 import * as pressableFixtures from '@/ui/components/pressable.fixtures';
 import * as profileHeaderFixtures from '@/ui/components/profile-header.fixtures';
 import * as progressFixtures from '@/ui/components/progress.fixtures';
@@ -146,6 +149,22 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
     throw new Error('an interface icon loads no asset');
   },
 }));
+
+// A card's media box with an address and a double tap asks the router for the way there. The
+// stand-in every test file gets has no router, so this one is that stand-in with one.
+vi.mock('expo-router', async () => {
+  const { TestLink, useTestIsFocused, useTestNavigation } = await import('@/test/router');
+  const { routerModule } = await import('@/test/router-mock');
+  return {
+    Link: TestLink,
+    useIsFocused: useTestIsFocused,
+    useNavigation: useTestNavigation,
+    useFocusEffect: (effect: Parameters<typeof routerModule.useFocusEffect>[0]): void => {
+      routerModule.useFocusEffect(effect);
+    },
+    useRouter: (): typeof routerModule.router => routerModule.router,
+  };
+});
 
 // The image library does not load in this environment: this stands in for the view an avatar draws
 // its photo with.
@@ -215,6 +234,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-Sheet', slug: 'sheet', states: Object.keys(sheetFixtures.STATES) },
   { id: 'C-Dialog', slug: 'dialog', states: Object.keys(dialogFixtures.STATES) },
   { id: 'C-Popover', slug: 'popover', states: Object.keys(popoverFixtures.STATES) },
+  { id: 'C-Menu', slug: 'menu', states: Object.keys(menuFixtures.STATES) },
   { id: 'C-Tooltip', slug: 'tooltip', states: Object.keys(tooltipFixtures.STATES) },
   { id: 'C-Toast', slug: 'toast', states: Object.keys(toastFixtures.STATES) },
   { id: 'C-FormField', slug: 'form-field', states: Object.keys(formFieldFixtures.STATES) },
@@ -294,6 +314,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-ActionRow', slug: 'action-row', states: Object.keys(actionRowFixtures.STATES) },
   { id: 'C-FollowButton', slug: 'follow-button', states: Object.keys(followButtonFixtures.STATES) },
   { id: 'C-OfficeCard', slug: 'office-card', states: Object.keys(officeCardFixtures.STATES) },
+  { id: 'C-PostCard', slug: 'post-card', states: Object.keys(postCardFixtures.STATES) },
   {
     id: 'C-MediaCarousel',
     slug: 'media-carousel',
@@ -301,6 +322,11 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   },
   { id: 'C-VideoPlayer', slug: 'video-player', states: Object.keys(videoPlayerFixtures.STATES) },
   { id: 'C-MediaGrid', slug: 'media-grid', states: Object.keys(mediaGridFixtures.STATES) },
+  {
+    id: 'C-PostStateBlock',
+    slug: 'post-state-block',
+    states: Object.keys(postStateBlockFixtures.STATES),
+  },
   { id: 'C-AvatarStack', slug: 'avatar-stack', states: Object.keys(avatarStackFixtures.STATES) },
   {
     id: 'C-NotificationRow',
@@ -571,6 +597,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-Sheet',
       'C-Dialog',
       'C-Popover',
+      'C-Menu',
       'C-Tooltip',
       'C-Toast',
       'C-FormField',
@@ -620,9 +647,11 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-ActionRow',
       'C-FollowButton',
       'C-OfficeCard',
+      'C-PostCard',
       'C-MediaCarousel',
       'C-VideoPlayer',
       'C-MediaGrid',
+      'C-PostStateBlock',
       'C-AvatarStack',
       'C-NotificationRow',
       'C-SharedItemCard',
