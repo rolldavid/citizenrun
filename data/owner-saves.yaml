@@ -313,3 +313,27 @@
     kind: none
   consumer: null
   closed: true
+- id: wv-county-classes
+  state: WV
+  title: "West Virginia State Auditor: each county's class"
+  url: https://www.wvsao.gov/
+  folder: wv
+  save_as: wv-county-classes.pdf
+  also_named: []
+  name_pattern: ^wv-county-classes[a-z0-9-]*\.pdf$
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: wv-berkeley-commission-terms
+  state: WV
+  title: 'Berkeley County, West Virginia: the County Commission and its terms'
+  url: https://berkeleywv.org/160/County-Commission
+  folder: wv
+  save_as: wv-berkeley-commission.pdf
+  also_named: []
+  name_pattern: ^wv-berkeley-[a-z0-9-]+\.pdf$
+  seed:
+    kind: none
+  consumer: null
+  closed: false
