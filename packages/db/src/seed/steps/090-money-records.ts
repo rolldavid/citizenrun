@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { localDateTimeIn, newId } from '@citizenrun/shared';
 import { OverrideValueRowSchema } from '@citizenrun/shared/kinds';
+import { disputeDue } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import type { Db } from '../../client.ts';
 import { diskReader } from '../../bundle/reader.ts';
@@ -35,53 +36,10 @@ type MoneyTarget = {
 
 const SEED_REPORTER = SEED_USER_IDS['01'];
 const SEED_ADMIN = SEED_USER_IDS.admin;
-const REPORT_DUE_BUSINESS_DAYS = 5; // L-business-days
+// 02 section 5.4: the earliest US date, so every jurisdiction's today is this date or later.
+const CLOCK_PREFILTER_ZONE = 'Pacific/Pago_Pago';
 
-// L-business-days: calendar days stepped in America/New_York, Saturdays and Sundays skipped, the
-// time of day kept. Kept here until the shared helper exists on this code line.
-const BUSINESS_DAYS_ZONE = 'America/New_York';
-const DAY_MS = 86_400_000;
-const MINUTE_MS = 60_000;
-const LOCAL_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
-const LOCAL_TIME = /^(\d{2}):(\d{2})$/;
-
-/** The wall-clock minute at `ms` in the zone, as milliseconds of a UTC date with those fields. */
-function wallMinute(ms: number): number {
-  const local = localDateTimeIn(BUSINESS_DAYS_ZONE, new Date(ms));
-  const date = LOCAL_DATE.exec(local.date);
-  const time = LOCAL_TIME.exec(local.time);
-  if (date === null || time === null) {
-    throw new RangeError('The local date or time did not parse.');
-  }
-  return Date.UTC(
-    Number(date[1]),
-    Number(date[2]) - 1,
-    Number(date[3]),
-    Number(time[1]),
-    Number(time[2]),
-  );
-}
-
-/** The instant `n` business days after `at` in America/New_York, at the same local time of day. */
-function addBusinessDays(at: Date, n: number): Date {
-  const start = at.getTime();
-  const seconds = ((start % MINUTE_MS) + MINUTE_MS) % MINUTE_MS;
-  const wall = wallMinute(start);
-  const timeOfDay = ((wall % DAY_MS) + DAY_MS) % DAY_MS;
-  let day = wall - timeOfDay;
-  for (let left = n; left > 0;) {
-    day += DAY_MS;
-    const weekday = new Date(day).getUTCDay();
-    if (weekday !== 0 && weekday !== 6) {
-      left -= 1;
-    }
-  }
-  const target = day + timeOfDay;
-  // The zone's offset at the target wall time: guess, then correct once across a DST change.
-  let instant = target - (wallMinute(target) - target);
-  instant = target - (wallMinute(instant) - instant);
-  return new Date(instant + seconds);
-}
+type ClockElection = { date: string; zone: string | null };
 
 async function money<T>(db: Db, query: ReturnType<typeof sql>): Promise<T[]> {
   return db.execute<T & Record<string, unknown>>(query, 'objects');
@@ -154,18 +112,55 @@ async function seedTargets(db: Db): Promise<MoneyTarget[]> {
   );
 }
 
+/**
+ * The upcoming elections of the offices the person holds or has a non-withdrawn candidacy for
+ * (L-record-clock "Which elections"); no statement for a null person.
+ */
+async function seedClockElections(
+  db: Db,
+  personId: string | null,
+  anchor: Date,
+): Promise<ClockElection[]> {
+  if (personId === null) {
+    return [];
+  }
+  const ids = sql.param([personId]);
+  const today = localDateTimeIn(CLOCK_PREFILTER_ZONE, anchor).date;
+  // The API's clock elections statement (L-record-clock); the seed cannot import the API.
+  const rows = await money<ClockElection>(
+    db,
+    sql`with offs as (
+          select oh.office_id from officeholders oh
+          where oh.person_id = any(${ids}::uuid[]) and oh.until is null
+          union
+          select e.office_id from candidacies c join elections e on e.id = c.election_id
+          where c.person_id = any(${ids}::uuid[]) and c.status <> 'withdrawn'
+        )
+        select e.election_date::text as date, j.timezone as zone
+        from elections e
+        join offs on offs.office_id = e.office_id
+        join offices o on o.id = e.office_id
+        join jurisdictions j on j.id = o.jurisdiction_id
+        where e.retired_at is null and e.election_date >= ${today}::date
+        order by e.election_date, e.id`,
+  );
+  return rows.map((row) => ({ date: row.date, zone: row.zone }));
+}
+
 /** One open report by seed_user_01 on `target`, with its active hold. */
 async function insertReport(db: Db, target: MoneyTarget, anchor: Date): Promise<void> {
   const reportId = seedId('record_report', 1, anchor);
   const host = new URL(target.source_url).hostname.toLowerCase();
-  const due = addBusinessDays(anchor, REPORT_DUE_BUSINESS_DAYS);
+  // PC12C-21: the clock runs from the report's creation and is fixed when the row is written.
+  const elections = await seedClockElections(db, target.person_id, anchor);
+  const { dueAt, electionWindow } = disputeDue(anchor, elections);
   await db.execute(
     sql`insert into record_reports (id, reporter_id, channel, target_type, target_id, person_id,
                                     target_key, source_url, source_host, reason, note, status, due_at,
                                     election_window, created_at)
         values (${reportId}::uuid, ${SEED_REPORTER}::uuid, 'app', 'money_row', ${target.id}::uuid,
                 ${target.person_id}::uuid, ${target.source_key}, ${target.source_url}, ${host},
-                'wrong_value', null, 'open', ${due.toISOString()}::timestamptz, false,
+                'wrong_value', null, 'open', ${dueAt.toISOString()}::timestamptz, ${electionWindow},
                 ${anchor.toISOString()}::timestamptz)`,
   );
   await db.execute(

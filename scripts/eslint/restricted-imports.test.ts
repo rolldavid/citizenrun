@@ -826,6 +826,16 @@ describe('restricted imports', () => {
     expect(found).toContain(imports('api'));
   });
 
+  it('the seed step may import the dispute clock', () => {
+    const code = "import { disputeDue } from '@citizenrun/shared/record';\nexport { disputeDue };";
+    expect(
+      reports(restrictedImports, 'packages/db/src/seed/steps/090-money-records.ts', code),
+    ).toEqual([]);
+    expect(
+      reports(restrictedImports, 'packages/db/src/seed/steps/080-candidates.ts', code),
+    ).toContain(imports('records-shared'));
+  });
+
   it('lets a feature reach another feature only through its index', () => {
     const configs = buildRestrictedImports(['office', 'explore']);
     const file = 'apps/mobile/src/features/office/screens/a.tsx';
