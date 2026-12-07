@@ -1,6 +1,6 @@
 // Pennsylvania's template, the folder data/templates/pa/ merged from its family fragments, expanded
 // in process with the registered module composed from its family parts (PIPE-state-unit; D-950):
-// over one saved unit of each family, from the family packages' own captures. Every expected value
+// over one saved unit of each family, from each family's own captures. Every expected value
 // below is written by hand from the fragments, the captures' rows, the cited sections and the
 // Pennsylvania rules module's schedules.
 import { join } from 'node:path';
@@ -18,7 +18,7 @@ const TODAY = '2026-12-07';
 const NOW = new Date('2026-12-07T12:00:00.000Z');
 const TEMPLATE = join(repoRoot(), 'data', 'templates', 'pa');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'pa');
-/** Each family's saved units, by the family package's folder. */
+/** Each family's saved units, by its capture folder. */
 const FOLDERS = {
   statewide: 'statewide',
   counties: 'counties',
