@@ -39,7 +39,8 @@ function revisor(section: string): string {
   return `https://revisor.mo.gov/main/OneSection.aspx?section=${section}`;
 }
 /** RSMo 115.127 as in force from 28 August 2021 to 27 August 2026 (the Revisor's prior version). */
-const SECTION_115_127_OF_2021 = 'https://revisor.mo.gov/main/OneSection.aspx?section=115.127&bid=50036';
+const SECTION_115_127_OF_2021 =
+  'https://revisor.mo.gov/main/OneSection.aspx?section=115.127&bid=50036';
 const TEXAS_COUNTY_TOWNSHIPS = 'https://www.texascountymissouri.gov/government/townships/';
 const ST_LOUIS_CHARTER =
   'https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf';

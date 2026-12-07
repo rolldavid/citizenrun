@@ -8,7 +8,9 @@
 # city of the fourth class a mayor and two aldermen a ward (RSMo 79.050, 79.060), a council-manager
 # city a five-member council that elects one of its members mayor (RSMo 78.460, 78.560), a charter
 # city what its charter provides. So every city but the City of St. Louis takes the placeholder
-# entries below (PIPE-expand step 2). Townships of the counties with township organization elect
+# entries below (PIPE-expand step 2). The listing's own name for 46 towns and villages is "City of
+# <name>": their class is not settled, so they take the cities' placeholders and not the trustees'
+# entry, which is split by initial letter to leave them out. Townships of the counties with township organization elect
 # a trustee, a clerk and two members of the township board (RSMo 65.110).
 schema_version: 1
 state: MO
@@ -140,10 +142,178 @@ government_types:
         roster_url: null
       # Villages, and towns, which chapter 80 construes as villages (RSMo 80.010): five trustees,
       # or nine where a village of more than 2,500 inhabitants so votes (a local option, D-330).
-      - key: village-board-of-trustees
+      - key: village-board-of-trustees-1
         office_type: city-council
         applies_to:
-          name_pattern: ' (village|town)$'
+          name_pattern: '^(?!(?:Amazonia|Anniston|Bagnell|Bragg City|Brownington|Carytown|Catron|Chilhowee|Conception Junction|Darlington|De Kalb|Des Arc|Diamond|Ethel|Fairview) (?:village|town)$)[A-F].* (?:village|town)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.040
+            quote: The corporate powers and duties of every village so incorporated shall be vested in a board of trustees, to consist of five members, unless such town shall contain more than twenty-five hundred inhabitants, in which case such board may consist of nine members, the number to be determined by a vote of the voters of such village.
+            citation: RSMo 80.040
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.040
+          quote: The corporate powers and duties of every village so incorporated shall be vested in a board of trustees, to consist of five members, unless such town shall contain more than twenty-five hundred inhabitants, in which case such board may consist of nine members, the number to be determined by a vote of the voters of such village.
+          citation: RSMo 80.040
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.040
+          quote: Thereafter all members shall serve for terms of two years and until their successors are elected and qualified.
+          citation: RSMo 80.040
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.050
+            quote: No person shall be a trustee who has not attained the age of twenty-one years; who is not a citizen of the United States; who is not an inhabitant of the town at the time of his election, and has not resided therein for one whole year next preceding the time of his election.
+            citation: RSMo 80.050
+          - kind: residency
+            value: resided in the village for one whole year before the election
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.050
+            quote: No person shall be a trustee who has not attained the age of twenty-one years; who is not a citizen of the United States; who is not an inhabitant of the town at the time of his election, and has not resided therein for one whole year next preceding the time of his election.
+            citation: RSMo 80.050
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.040
+          quote: If the board consists of five members the county commission shall designate two members who shall serve for terms of two years and three members who shall serve for terms of one year.
+          citation: RSMo 80.040
+      - key: village-board-of-trustees-2
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?!(?:Graham|Grant City|Harris|Holland|Hume|Jamestown|Jerico Springs|Koshkonong|Lambert|Lanagan|Leasburg|Lewistown|Lupus) (?:village|town)$)[G-L].* (?:village|town)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.040
+            quote: The corporate powers and duties of every village so incorporated shall be vested in a board of trustees, to consist of five members, unless such town shall contain more than twenty-five hundred inhabitants, in which case such board may consist of nine members, the number to be determined by a vote of the voters of such village.
+            citation: RSMo 80.040
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.040
+          quote: The corporate powers and duties of every village so incorporated shall be vested in a board of trustees, to consist of five members, unless such town shall contain more than twenty-five hundred inhabitants, in which case such board may consist of nine members, the number to be determined by a vote of the voters of such village.
+          citation: RSMo 80.040
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.040
+          quote: Thereafter all members shall serve for terms of two years and until their successors are elected and qualified.
+          citation: RSMo 80.040
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.050
+            quote: No person shall be a trustee who has not attained the age of twenty-one years; who is not a citizen of the United States; who is not an inhabitant of the town at the time of his election, and has not resided therein for one whole year next preceding the time of his election.
+            citation: RSMo 80.050
+          - kind: residency
+            value: resided in the village for one whole year before the election
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.050
+            quote: No person shall be a trustee who has not attained the age of twenty-one years; who is not a citizen of the United States; who is not an inhabitant of the town at the time of his election, and has not resided therein for one whole year next preceding the time of his election.
+            citation: RSMo 80.050
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.040
+          quote: If the board consists of five members the county commission shall designate two members who shall serve for terms of two years and three members who shall serve for terms of one year.
+          citation: RSMo 80.040
+      - key: village-board-of-trustees-3
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?!(?:Malta Bend|Martinsburg|McKittrick|Mercer|Middletown|Newtown|Powersville|Ravenwood|Raymondville|South Gorin|Southwest City|St\. Thomas|Sumner|Tindall) (?:village|town)$)[M-T].* (?:village|town)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.040
+            quote: The corporate powers and duties of every village so incorporated shall be vested in a board of trustees, to consist of five members, unless such town shall contain more than twenty-five hundred inhabitants, in which case such board may consist of nine members, the number to be determined by a vote of the voters of such village.
+            citation: RSMo 80.040
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.040
+          quote: The corporate powers and duties of every village so incorporated shall be vested in a board of trustees, to consist of five members, unless such town shall contain more than twenty-five hundred inhabitants, in which case such board may consist of nine members, the number to be determined by a vote of the voters of such village.
+          citation: RSMo 80.040
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.040
+          quote: Thereafter all members shall serve for terms of two years and until their successors are elected and qualified.
+          citation: RSMo 80.040
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.050
+            quote: No person shall be a trustee who has not attained the age of twenty-one years; who is not a citizen of the United States; who is not an inhabitant of the town at the time of his election, and has not resided therein for one whole year next preceding the time of his election.
+            citation: RSMo 80.050
+          - kind: residency
+            value: resided in the village for one whole year before the election
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.050
+            quote: No person shall be a trustee who has not attained the age of twenty-one years; who is not a citizen of the United States; who is not an inhabitant of the town at the time of his election, and has not resided therein for one whole year next preceding the time of his election.
+            citation: RSMo 80.050
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.040
+          quote: If the board consists of five members the county commission shall designate two members who shall serve for terms of two years and three members who shall serve for terms of one year.
+          citation: RSMo 80.040
+      - key: village-board-of-trustees-4
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?!(?:Union Star|Van Buren|Verona|Wardell) (?:village|town)$)[U-Z].* (?:village|town)$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of Trustees'
@@ -201,7 +371,7 @@ government_types:
       # RSMo 77.370; a fourth class city's marshal and collector unless the voters approve their
       # appointment, RSMo 79.050) follow its class, form or charter: each city with no sourced entry
       # gets one placeholder office of each (PIPE-expand step 2).
-      - key: city-mayor
+      - key: city-mayor-1
         office_type: mayor
         applies_to:
           name_pattern: ' city$'
@@ -230,7 +400,94 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
-      - key: city-council
+      - key: city-mayor-2
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?:Amazonia|Anniston|Bagnell|Bragg City|Brownington|Carytown|Catron|Chilhowee|Conception Junction|Darlington|De Kalb|Des Arc|Diamond|Ethel|Fairview|Graham|Grant City|Harris|Holland) (?:village|town)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-mayor-3
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?:Hume|Jamestown|Jerico Springs|Koshkonong|Lambert|Lanagan|Leasburg|Lewistown|Lupus|Malta Bend|Martinsburg|McKittrick|Mercer|Middletown|Newtown|Powersville|Ravenwood|Raymondville) (?:village|town)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-mayor-4
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?:South Gorin|Southwest City|St\. Thomas|Sumner|Tindall|Union Star|Van Buren|Verona|Wardell) (?:village|town)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-council-1
         office_type: city-council
         applies_to:
           name_pattern: ' city$'
@@ -259,10 +516,184 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
-      - key: city-elected-officers
+      - key: city-council-2
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Amazonia|Anniston|Bagnell|Bragg City|Brownington|Carytown|Catron|Chilhowee|Conception Junction|Darlington|De Kalb|Des Arc|Diamond|Ethel|Fairview|Graham|Grant City|Harris|Holland) (?:village|town)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council or Board of Aldermen'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-council-3
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Hume|Jamestown|Jerico Springs|Koshkonong|Lambert|Lanagan|Leasburg|Lewistown|Lupus|Malta Bend|Martinsburg|McKittrick|Mercer|Middletown|Newtown|Powersville|Ravenwood|Raymondville) (?:village|town)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council or Board of Aldermen'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-council-4
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:South Gorin|Southwest City|St\. Thomas|Sumner|Tindall|Union Star|Van Buren|Verona|Wardell) (?:village|town)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council or Board of Aldermen'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-elected-officers-1
         office_type: city-officer
         applies_to:
           name_pattern: ' city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Elected Officers'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-elected-officers-2
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^(?:Amazonia|Anniston|Bagnell|Bragg City|Brownington|Carytown|Catron|Chilhowee|Conception Junction|Darlington|De Kalb|Des Arc|Diamond|Ethel|Fairview|Graham|Grant City|Harris|Holland) (?:village|town)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Elected Officers'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-elected-officers-3
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^(?:Hume|Jamestown|Jerico Springs|Koshkonong|Lambert|Lanagan|Leasburg|Lewistown|Lupus|Malta Bend|Martinsburg|McKittrick|Mercer|Middletown|Newtown|Powersville|Ravenwood|Raymondville) (?:village|town)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Elected Officers'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: mo_muni_april
+        track_set: mo_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-elected-officers-4
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^(?:South Gorin|Southwest City|St\. Thomas|Sumner|Tindall|Union Star|Van Buren|Verona|Wardell) (?:village|town)$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Elected Officers'

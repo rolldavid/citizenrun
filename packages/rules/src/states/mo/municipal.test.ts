@@ -208,8 +208,13 @@ describe('Missouri municipal family', () => {
     expect(MO_MUNI_OPENING_HOUR).toBe('08:00');
     // From the 2026 amendment: the sixteenth and thirteenth Tuesdays (April 6, 2027).
     const [amended] = tracksOf(COUNCIL, april('2027-04-06'));
-    expect([amended?.opensOn?.value, amended?.closesOn.value]).toEqual(['2026-12-15', '2027-01-05']);
-    expect(amended?.closesOn.citation.quote).toContain('the thirteenth Tuesday prior to the election');
+    expect([amended?.opensOn?.value, amended?.closesOn.value]).toEqual([
+      '2026-12-15',
+      '2027-01-05',
+    ]);
+    expect(amended?.closesOn.citation.quote).toContain(
+      'the thirteenth Tuesday prior to the election',
+    );
     expect(tuesdayBefore('2026-04-07', 17)).toBe('2025-12-09');
     expect(() => tuesdayBefore('2026-04-08', 1)).toThrow(RangeError);
   });
