@@ -1,0 +1,289 @@
+import { eachZone } from '@citizenrun/shared/testing';
+import { describe, expect, it } from 'vitest';
+import { MO_MUNICIPAL_FIXTURES } from '../../__fixtures__/mo/municipal/index.ts';
+import { MUNICIPAL_OFFICES } from '../../__fixtures__/mo/municipal/offices.ts';
+import { TUESDAY } from '../../dates.ts';
+import {
+  checkCitesStatute,
+  checkMatchesCalendar,
+  checkOfficialSource,
+  checkPartyAndIndependent,
+  checkThreeYearsAndRoll,
+  checkValidFrom,
+  checkZoneProof,
+} from '../../testing/check-fixtures.ts';
+import type {
+  RuleDeclaration,
+  StateSuiteInput,
+  SuiteProblem,
+} from '../../testing/check-fixtures.ts';
+import { partRulesForTest } from '../../testing/part.ts';
+import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
+import { assertRunPlanTemplate } from '../run-plan-table.ts';
+import {
+  MO_MUNI_APRIL,
+  MO_MUNI_NONPARTISAN,
+  MO_MUNI_OPENING_HOUR,
+  MO_MUNI_STL,
+  MO_MUNI_STL_MAYOR,
+  MO_MUNI_STL_PRESIDENT,
+  MO_MUNI_TOWNSHIP,
+  generalMunicipalElectionDay,
+  moMunicipalPart,
+  secondFridayBefore,
+  tuesdayBefore,
+} from './municipal.ts';
+
+// The family test runs on the federal holiday list (D-950). No published date of these fixtures
+// moved, and the one roll the declaration works by hand is over New Year's Day, which the federal
+// list holds, so no case is left to the state test.
+const rules = partRulesForTest('MO', moMunicipalPart);
+
+const declaredRules: readonly RuleDeclaration[] = [
+  {
+    id: 'mo.mo_muni_nonpartisan.nonpartisan',
+    trackSet: MO_MUNI_NONPARTISAN,
+    track: 'nonpartisan',
+    rolled: {
+      published: false,
+      fields: [
+        { field: 'opensOn', weekday: TUESDAY },
+        { field: 'closesOn', weekday: TUESDAY },
+      ],
+      direction: 'next_business_day',
+      searchedYears: [2022, 2023, 2024, 2025, 2026, 2027],
+      rollCase: { year: 2030, field: 'closesOn', unrolled: '2030-01-01', expected: '2030-01-02' },
+      reason:
+        'The election is the first Tuesday after the first Monday in April (April 2 to 8). From 28 August 2026 filing opens on the sixteenth Tuesday before (December 11 to 17, no holiday) and closes on the thirteenth (January 1 to 7), which moves to the next day that is not a state or federal holiday; before, the seventeenth and fourteenth Tuesdays (December 4 to 10 and December 25 to 31) moved for nothing, and no searched year met Christmas. The calendars of 2022 to 2027 show no move. The election of April 2, 2030 puts the thirteenth Tuesday on January 1, 2030, New Year’s Day, so filing closes on Wednesday, January 2, 2030.',
+    },
+  },
+];
+
+const suite: StateSuiteInput = {
+  state: 'MO',
+  rules,
+  fixtures: MO_MUNICIPAL_FIXTURES,
+  declaredRules,
+  officialHosts: ['sos.mo.gov'],
+  // Every office of the family is elected without a party primary (RSMo 115.124, 115.127.5).
+  partisanOfficeTypes: [],
+  partyPrimaryExempt: false,
+};
+
+function office(overrides: Partial<OfficeRef>): OfficeRef {
+  return {
+    state: 'MO',
+    derivedCycle: null,
+    ...MUNICIPAL_OFFICES.villageBoard,
+    ...overrides,
+  };
+}
+
+const VILLAGE = office({});
+const COUNCIL = office({ ...MUNICIPAL_OFFICES.cityCouncil });
+const MAYOR = office({ ...MUNICIPAL_OFFICES.cityMayor });
+const TRUSTEE = office({ ...MUNICIPAL_OFFICES.townshipTrustee });
+const CLERK = office({ ...MUNICIPAL_OFFICES.townshipClerk });
+const BOARD = office({ ...MUNICIPAL_OFFICES.townshipBoard });
+const STL_PRESIDENT = office({ ...MUNICIPAL_OFFICES.stLouisBoardPresident });
+const STL_MAYOR = office({ ...MUNICIPAL_OFFICES.stLouisMayor });
+
+function contestsOf(target: OfficeRef, year: number) {
+  return rules.contests({ office: target, year }).map((c) => [c.date, c.kind, c.party]);
+}
+
+function tracksOf(target: OfficeRef, contest: ContestRef) {
+  return rules.filingTracks({ office: target, contest });
+}
+
+function april(date: string): ContestRef {
+  return { date, kind: 'general', party: null };
+}
+
+describe('Missouri municipal family', () => {
+  const checks: readonly [string, (input: StateSuiteInput) => readonly SuiteProblem[]][] = [
+    ['matches the official calendar', checkMatchesCalendar],
+    ['cites its statute', checkCitesStatute],
+    ['respects valid_from', checkValidFrom],
+    ['three years per rule, one with a roll', checkThreeYearsAndRoll],
+    ['the source is official', checkOfficialSource],
+    ['a party-primary and an independent filer per partisan office type', checkPartyAndIndependent],
+  ];
+  describe('fixtures reproduce the published calendars', () => {
+    for (const [name, check] of checks) {
+      it(name, async () => {
+        await eachZone(() => {
+          expect(check(suite)).toEqual([]);
+        });
+      });
+    }
+    it('zone-proof', async () => {
+      expect(await checkZoneProof(suite)).toEqual([]);
+    });
+  });
+
+  it('the published 2024 and 2026 calendars are present', () => {
+    const years = new Set(
+      MO_MUNICIPAL_FIXTURES.flatMap((f) => f.cases.map((c) => Number(c.contest.date.slice(0, 4)))),
+    );
+    expect([...years].sort()).toEqual([2022, 2023, 2024, 2025, 2026, 2027]);
+  });
+
+  it('ids carry the family prefix', () => {
+    // That each id is named by an entry of data/templates/mo/municipal.yaml is asserted where the
+    // fragment is read: pipeline/stages/pilots/mo.municipal.test.ts.
+    expect(moMunicipalPart.family).toBe('municipal');
+    const ids = [...moMunicipalPart.schedules, ...moMunicipalPart.trackSets];
+    expect(ids).toEqual([
+      MO_MUNI_APRIL,
+      MO_MUNI_TOWNSHIP,
+      MO_MUNI_STL_MAYOR,
+      MO_MUNI_STL_PRESIDENT,
+      MO_MUNI_NONPARTISAN,
+      MO_MUNI_STL,
+    ]);
+    for (const id of ids) {
+      expect(id.startsWith('mo_muni_'), id).toBe(true);
+    }
+  });
+
+  it('one track of each kind', () => {
+    const cases = MO_MUNICIPAL_FIXTURES.flatMap((f) => f.cases);
+    expect(cases.length).toBeGreaterThan(0);
+    for (const c of cases) {
+      const kinds = tracksOf(office({ ...c.office }), c.contest).map((t) => t.track);
+      expect(new Set(kinds).size, c.id).toBe(kinds.length);
+    }
+    expect(tracksOf(VILLAGE, april('2026-04-07')).map((t) => t.track)).toEqual([
+      'nonpartisan',
+      'write_in',
+    ]);
+  });
+
+  it('run plans pass the shared check', () => {
+    expect(moMunicipalPart.runPlanOfficeTypes).toEqual([
+      'mayor',
+      'city-council',
+      'city-officer',
+      'township-board',
+      'township-officer',
+    ]);
+    const kinds: readonly TrackKind[] = ['nonpartisan', 'write_in'];
+    for (const type of moMunicipalPart.runPlanOfficeTypes) {
+      for (const kind of kinds) {
+        const t = moMunicipalPart.runPlan(type, kind, '2026-12-15');
+        expect(t, `${type} ${kind}`).not.toBeNull();
+        if (t === null) continue;
+        assertRunPlanTemplate(t, 'MO');
+        expect(t.steps.map((s) => [s.id, s.anchor])).toEqual([
+          ['check_eligibility', null],
+          ['choose_ballot_line', null],
+          ['collect_signatures', 'petition_due'],
+          ['prepare_declaration', 'closes_on'],
+          ['pay_filing_fee', 'closes_on'],
+          ['file_paperwork', 'closes_on'],
+          ['confirm_on_ballot', null],
+        ]);
+      }
+      expect(moMunicipalPart.runPlan(type, 'party_primary', '2026-12-15')).toBeNull();
+      expect(moMunicipalPart.runPlan(type, null, '2026-12-15')).toBeNull();
+      expect(moMunicipalPart.runPlan(type, 'nonpartisan', '2021-01-01')).toBeNull();
+    }
+    expect(moMunicipalPart.runPlan('school-board', 'nonpartisan', '2026-12-15')).toBeNull();
+  });
+
+  it('the April window counts Tuesdays', () => {
+    // A city office at the April 7, 2026 election: 8:00 a.m. December 9 to 5:00 p.m. December 30,
+    // 2025 (the seventeenth and fourteenth Tuesdays, RSMo 115.127.5 as in force from 2021).
+    const [declaration] = tracksOf(COUNCIL, april('2026-04-07'));
+    expect([
+      declaration?.track,
+      declaration?.opensOn?.value,
+      declaration?.closesOn.value,
+      declaration?.closesTime?.value,
+      declaration?.withdrawalDeadline?.value,
+    ]).toEqual(['nonpartisan', '2025-12-09', '2025-12-30', '17:00', '2026-02-10']);
+    expect(declaration?.closesTime?.citation.quote).toContain('5:00 p.m., the fourteenth Tuesday');
+    expect(declaration?.opensOn?.citation.quote).toContain('8:00 a.m., the seventeenth Tuesday');
+    expect(MO_MUNI_OPENING_HOUR).toBe('08:00');
+    // From the 2026 amendment: the sixteenth and thirteenth Tuesdays (April 6, 2027).
+    const [amended] = tracksOf(COUNCIL, april('2027-04-06'));
+    expect([amended?.opensOn?.value, amended?.closesOn.value]).toEqual(['2026-12-15', '2027-01-05']);
+    expect(amended?.closesOn.citation.quote).toContain('the thirteenth Tuesday prior to the election');
+    expect(tuesdayBefore('2026-04-07', 17)).toBe('2025-12-09');
+    expect(() => tuesdayBefore('2026-04-08', 1)).toThrow(RangeError);
+  });
+
+  it("the thirteenth Tuesday on New Year's Day moves to the next day", () => {
+    // April 2, 2030: the thirteenth Tuesday before is January 1, 2030 (a rule test of the statute's
+    // words, not a fixture).
+    expect(generalMunicipalElectionDay(2030)).toBe('2030-04-02');
+    expect(tuesdayBefore('2030-04-02', 13)).toBe('2030-01-01');
+    const [declaration] = tracksOf(VILLAGE, april('2030-04-02'));
+    expect([declaration?.opensOn?.value, declaration?.closesOn.value]).toEqual([
+      '2029-12-11',
+      '2030-01-02',
+    ]);
+  });
+
+  it('a write-in declaration closes on the second Friday before the election', () => {
+    expect(secondFridayBefore('2026-04-07')).toBe('2026-03-27');
+    const writeIn = tracksOf(TRUSTEE, april('2027-04-06')).find((t) => t.track === 'write_in');
+    expect([
+      writeIn?.closesOn.value,
+      writeIn?.closesTime?.value,
+      writeIn?.whereToFile?.value,
+    ]).toEqual(['2027-03-26', '17:00', 'the proper election authority']);
+    expect(writeIn?.closesOn.citation.citation).toBe('RSMo 115.453(4)');
+  });
+
+  it('cities and villages elect every April; townships in odd years', () => {
+    for (const target of [VILLAGE, COUNCIL, MAYOR]) {
+      expect(contestsOf(target, 2026)).toEqual([['2026-04-07', 'general', null]]);
+      expect(contestsOf(target, 2028)).toEqual([['2028-04-04', 'general', null]]);
+    }
+    for (const target of [TRUSTEE, CLERK, BOARD]) {
+      expect(contestsOf(target, 2025)).toEqual([['2025-04-08', 'general', null]]);
+      expect(contestsOf(target, 2026)).toEqual([]);
+      expect(contestsOf(target, 2029)).toEqual([['2029-04-03', 'general', null]]);
+    }
+  });
+
+  it('the City of St. Louis elects after a March primary, every fourth odd year', () => {
+    expect(contestsOf(STL_MAYOR, 2025)).toEqual([
+      ['2025-03-04', 'primary', null],
+      ['2025-04-08', 'general', null],
+    ]);
+    expect(contestsOf(STL_MAYOR, 2027)).toEqual([]);
+    expect(contestsOf(STL_MAYOR, 2029).map((c) => c[0])).toEqual(['2029-03-06', '2029-04-03']);
+    expect(contestsOf(STL_PRESIDENT, 2027)).toEqual([
+      ['2027-03-02', 'primary', null],
+      ['2027-04-06', 'general', null],
+    ]);
+    expect(contestsOf(STL_PRESIDENT, 2029)).toEqual([]);
+    // No filing rule is written for these offices.
+    expect(tracksOf(STL_PRESIDENT, { date: '2027-03-02', kind: 'primary', party: null })).toEqual(
+      [],
+    );
+  });
+
+  it('a contest before the texts read takes no papers', () => {
+    expect(tracksOf(VILLAGE, april('2021-04-06'))).toEqual([]);
+    expect(tracksOf(VILLAGE, { date: '2026-04-07', kind: 'primary', party: null })).toEqual([]);
+  });
+
+  it('certification is the second Tuesday after the election', () => {
+    const at = (contest: ContestRef) =>
+      rules.certificationDate({ office: VILLAGE, contest })?.value ?? null;
+    expect(at(april('2026-04-07'))).toBe('2026-04-21');
+    expect(at({ date: '2027-03-02', kind: 'primary', party: null })).toBe('2027-03-16');
+    expect(at({ date: '2026-04-07', kind: 'primary_runoff', party: null })).toBeNull();
+  });
+
+  it('no computed 2028 date in a fixture', () => {
+    // data/wave-dates.yaml's Missouri row (basis computed_from_statute) opens 2027-12-14.
+    const text = JSON.stringify(MO_MUNICIPAL_FIXTURES);
+    expect(text).not.toContain('2027-12-14');
+    expect(text.match(/202[89]-\d\d-\d\d/g)).toBeNull();
+  });
+});
