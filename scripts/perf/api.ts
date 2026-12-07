@@ -1,13 +1,15 @@
 // The API budgets' measuring tool (TEST-perf-api):
 //   tsx scripts/perf/api.ts --base-url <url> --out <file> [--address] [--budgets <ids>] [--note <text>]
 //     [--email <address>]
+//   tsx scripts/perf/api.ts --base-url <url> --funding --people-file <file> --out <file> [--note <text>]
+// The funding run (PC12C-39) reads E-FND-01 logged out, with no sign-in.
 // It signs in an allow-listed measurement account through the review sign-in with PERF_REVIEW_CODE
 // from the environment (TC-32), through the shared helper of perf-account.ts, takes each sample
 // from the Server-Timing header (TC-31) and writes one record per budget. A record holds
 // durations, counts, labels and notes only; it names no account. Importing this file runs nothing.
 import { execFileSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { cpus, totalmem } from 'node:os';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +20,16 @@ import { CAPITOLS, PERF_POINTS, PERF_STATES } from './points.ts';
 export { PERF_ACCOUNT_PATTERN } from './perf-account.ts';
 
 export type ApiBudgetId =
-  'BUD-api-office' | 'BUD-api-explore' | 'BUD-api-lookup' | 'BUD-api-address-lookup';
+  'BUD-api-office' | 'BUD-api-explore' | 'BUD-api-lookup' | 'BUD-api-address-lookup' | 'PC12C-39';
+
+/** The most people a funding run reads, in the file's order. */
+export const FUNDING_PEOPLE_MAX = 100;
+/** Logged-out funding.read allows 240 a minute per address (12c section 1.6). */
+export const FUNDING_REQUEST_SPACING_MS = 400;
+/** PC12C-39: p95 under 250 ms. */
+export const FUNDING_P95_TARGET_MS = 250;
+/** Each person is read this many times, in passes over the list. */
+const FUNDING_PASSES = 2;
 
 /** The budgets of a coordinate run, in the order a run measures them. */
 export const COORDINATE_BUDGETS: readonly ApiBudgetId[] = [
@@ -35,6 +46,10 @@ export type PerfApiArgs = {
   notes: readonly string[];
   /** The allow-listed account the run signs in as; never printed or written into a record. */
   email: string;
+  /** `--funding`: measure E-FND-01 only (PC12C-39). */
+  funding: boolean;
+  /** `--people-file <path>`: one person id (uuid) per line; set with `--funding` only. */
+  peopleFile: string | null;
 };
 
 /** A bad argument; its message names the flag and never repeats a value. */
@@ -48,6 +63,7 @@ const VALUE_FLAGS: ReadonlySet<string> = new Set([
   '--budgets',
   '--note',
   '--email',
+  '--people-file',
 ]);
 
 function isCoordinateBudget(value: string): value is ApiBudgetId {
@@ -65,6 +81,8 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
   let address = false;
   let budgetList: string | undefined;
   let email: string | undefined;
+  let funding = false;
+  let peopleFile: string | undefined;
   const notes: string[] = [];
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -74,6 +92,13 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
         throw new PerfArgsError('--address is given twice');
       }
       address = true;
+      continue;
+    }
+    if (arg === '--funding') {
+      if (funding) {
+        throw new PerfArgsError('--funding is given twice');
+      }
+      funding = true;
       continue;
     }
     if (!VALUE_FLAGS.has(arg)) {
@@ -101,6 +126,13 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
         );
       }
       email = value;
+      continue;
+    }
+    if (arg === '--people-file') {
+      if (peopleFile !== undefined) {
+        throw new PerfArgsError('--people-file is given twice');
+      }
+      peopleFile = value;
       continue;
     }
     const seen = arg === '--base-url' ? baseUrl : arg === '--out' ? out : budgetList;
@@ -134,11 +166,25 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
     throw new PerfArgsError('--base-url must be localhost, 127.0.0.1 or an https: URL');
   }
 
+  if (funding && address) {
+    throw new PerfArgsError('--funding and --address are not allowed together');
+  }
+  if (funding && budgetList !== undefined) {
+    throw new PerfArgsError('--budgets is not allowed with --funding');
+  }
+  if (funding && peopleFile === undefined) {
+    throw new PerfArgsError('--funding needs --people-file');
+  }
+  if (!funding && peopleFile !== undefined) {
+    throw new PerfArgsError('--people-file is allowed only with --funding');
+  }
   if (address && budgetList !== undefined) {
     throw new PerfArgsError('--budgets is not allowed with --address');
   }
   let budgets: readonly ApiBudgetId[];
-  if (address) {
+  if (funding) {
+    budgets = ['PC12C-39'];
+  } else if (address) {
     budgets = ['BUD-api-address-lookup'];
   } else if (budgetList === undefined) {
     budgets = COORDINATE_BUDGETS;
@@ -167,7 +213,43 @@ export function parsePerfApiArgs(argv: readonly string[]): PerfApiArgs {
     budgets,
     notes,
     email: email ?? PERF_EMAIL,
+    funding,
+    peopleFile: peopleFile ?? null,
   };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The people file's ids: non-blank lines, each a uuid, at most the first FUNDING_PEOPLE_MAX in file order. */
+export function readPeopleFile(text: string): string[] {
+  const ids: string[] = [];
+  for (const [index, raw] of text.split(/\r?\n/).entries()) {
+    const line = raw.trim();
+    if (line === '') {
+      continue;
+    }
+    if (!UUID.test(line)) {
+      throw new PerfArgsError(`--people-file line ${String(index + 1)} is not a uuid`);
+    }
+    ids.push(line);
+  }
+  if (ids.length === 0) {
+    throw new PerfArgsError('--people-file holds no person id');
+  }
+  return ids.slice(0, FUNDING_PEOPLE_MAX);
+}
+
+/** Every id twice, in two passes over the list, each request FUNDING_REQUEST_SPACING_MS after the previous one. */
+export function fundingSchedule(
+  personIds: readonly string[],
+): Array<{ atMs: number; personId: string }> {
+  const out: Array<{ atMs: number; personId: string }> = [];
+  for (let pass = 0; pass < FUNDING_PASSES; pass += 1) {
+    for (const personId of personIds) {
+      out.push({ atMs: out.length * FUNDING_REQUEST_SPACING_MS, personId });
+    }
+  }
+  return out;
 }
 
 /** Where a budget's record is written: `--out` with `{budget}` replaced by the budget id. */
@@ -267,6 +349,7 @@ export const TARGET_MS: Readonly<Record<ApiBudgetId, number>> = {
   'BUD-api-explore': 250,
   'BUD-api-lookup': 100,
   'BUD-api-address-lookup': 2_000,
+  'PC12C-39': FUNDING_P95_TARGET_MS,
 };
 
 const METHOD: Readonly<Record<ApiBudgetId, string>> = {
@@ -278,6 +361,8 @@ const METHOD: Readonly<Record<ApiBudgetId, string>> = {
     'PUT /v1/me/location with coordinates at the 20 measurement points, each checked through GET /v1/offices?scope=mine; server time from Server-Timing',
   'BUD-api-address-lookup':
     'PUT /v1/me/location with the street addresses of the ten capitols, each checked through GET /v1/offices?scope=mine; server time from Server-Timing',
+  'PC12C-39':
+    'GET /v1/people/:id/money with no cookie for up to 100 people of the people file, each requested twice in two passes, 400 ms apart; server time from Server-Timing',
 };
 
 /** A budget's record; the explore record's value is the larger of its search and list p95. */
@@ -383,6 +468,8 @@ export const SPACING_MS = { location: 6_500, search: 1_050, list: 550, office: 1
 type PaceKind = keyof typeof SPACING_MS;
 
 export type PerfDeps = {
+  /** Reads the people file of a funding run; the file system when absent. */
+  readText?: (path: string) => Promise<string>;
   fetch: typeof fetch;
   sleep: (ms: number) => Promise<void>;
   nowMs: () => number;
@@ -706,6 +793,99 @@ async function measureExplore(
   return { samples: [...searchSamples, ...listSamples], parts };
 }
 
+/** A funding answer that is not 200: the run stops with exit 1, naming the request's index only. */
+class FundingAnswerError extends Error {}
+
+/** Sleeps until `deps.nowMs()` reaches `at`; a timer may wake a little early, so it waits again. */
+async function sleepUntil(deps: PerfDeps, at: number): Promise<void> {
+  for (let left = at - deps.nowMs(); left > 0; left = at - deps.nowMs()) {
+    await deps.sleep(left);
+  }
+}
+
+/** E-FND-01 for each scheduled id, logged out, never sooner than the schedule's spacing after the previous request. */
+async function measureFunding(
+  client: Client,
+  deps: PerfDeps,
+  personIds: readonly string[],
+): Promise<number[]> {
+  const route = '/v1/people/:id/money';
+  const samples: number[] = [];
+  const start = deps.nowMs();
+  let last: number | null = null;
+  for (const [index, entry] of fundingSchedule(personIds).entries()) {
+    await sleepUntil(
+      deps,
+      Math.max(start + entry.atMs, last === null ? start : last + FUNDING_REQUEST_SPACING_MS),
+    );
+    last = deps.nowMs();
+    const answer = await client.send(
+      'GET',
+      route,
+      `/v1/people/${encodeURIComponent(entry.personId)}/money`,
+    );
+    if (answer.status !== 200) {
+      throw new FundingAnswerError(
+        `GET ${route} request ${String(index + 1)} answered ${String(answer.status)} ${errorCodeOf(answer.body)}`,
+      );
+    }
+    samples.push(sampleOf(answer, 'GET', route));
+  }
+  return samples;
+}
+
+/** The funding run (PC12C-39): no sign-in; 0 pass, 1 a miss or an answer that is not 200, 2 a bad people file, 4 a measurement failed. */
+async function runFunding(args: PerfApiArgs, deps: PerfDeps): Promise<number> {
+  let personIds: string[];
+  try {
+    const read = deps.readText ?? ((path: string) => readFile(path, 'utf8'));
+    let text: string;
+    try {
+      text = await read(args.peopleFile ?? '');
+    } catch {
+      throw new PerfArgsError('--people-file cannot be read');
+    }
+    personIds = readPeopleFile(text);
+  } catch (error) {
+    if (error instanceof PerfArgsError) {
+      deps.print(`perf:api: ${error.message}`);
+      return EXIT_ARGS;
+    }
+    throw error;
+  }
+  const environment = environmentOf(args.baseUrl);
+  const meta: RunMeta = {
+    date: new Date().toISOString(),
+    gitSha: deps.gitSha(),
+    environment,
+    device: deps.device(environment),
+    notes: args.notes,
+  };
+  const client = new Client(args.baseUrl, deps);
+  const budget: ApiBudgetId = 'PC12C-39';
+  deps.print(`perf:api: measuring ${budget} over ${String(personIds.length)} people`);
+  let samples: number[];
+  try {
+    samples = await measureFunding(client, deps, personIds);
+  } catch (error) {
+    if (error instanceof FundingAnswerError) {
+      deps.print(`perf:api: ${error.message}`);
+      return EXIT_MISS;
+    }
+    if (error instanceof MeasureError) {
+      deps.print(`perf:api: ${error.message}`);
+      return EXIT_MEASURE;
+    }
+    throw error;
+  }
+  const record = buildRecord(budget, samples, meta);
+  await deps.writeFile(recordPathFor(args, budget), `${JSON.stringify(record, null, 2)}\n`);
+  deps.print(
+    `${budget} p95 ${String(record.statistic.valueMs)} ms (target under ${String(record.target.lt)} ms): ${record.pass ? 'pass' : 'miss'}`,
+  );
+  return record.pass ? EXIT_PASS : EXIT_MISS;
+}
+
 /** Runs the measurement and returns the exit code: 0 all pass, 1 a budget missed, 2 bad arguments, 3 sign-in failed, 4 a measurement failed. */
 export async function main(argv: readonly string[], deps: PerfDeps): Promise<number> {
   let args: PerfApiArgs;
@@ -717,6 +897,9 @@ export async function main(argv: readonly string[], deps: PerfDeps): Promise<num
       return EXIT_ARGS;
     }
     throw error;
+  }
+  if (args.funding) {
+    return runFunding(args, deps);
   }
   const code = deps.env.PERF_REVIEW_CODE;
   if (code === undefined || !/^[0-9]{6}$/.test(code)) {
