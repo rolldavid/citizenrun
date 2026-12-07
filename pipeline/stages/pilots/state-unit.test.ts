@@ -48,6 +48,12 @@ type PilotExpect = {
   readonly countyPayRuleEntries: boolean;
   readonly chambers: readonly Chamber[];
   readonly pensionBoard: boolean;
+  /**
+   * Schedules or template keys whose general election no statute gives a fixed certification day,
+   * each with its reason in the state's entry: the case asserts they have none and every other
+   * statewide and federal general has one.
+   */
+  readonly certificationNotFixed?: readonly string[];
 };
 
 const FIRE = '24 - LOCAL FIRE PROTECTION';
@@ -295,6 +301,14 @@ const PILOT_EXPECT: Readonly<
     countyPayRuleEntries: false,
     chambers: [{ officeType: 'state-senate', highest: 49 }],
     pensionBoard: false,
+    // The general election votes for the executive officers and the public service commissioners
+    // are canvassed by the Legislature at its next regular session (Neb. Rev. Stat. 32-1039), on no
+    // day a statute fixes.
+    certificationNotFixed: [
+      'ne_state_executive',
+      'ne_running_mate',
+      'ne_public_service_commission',
+    ],
   },
   MN: {
     name: 'Minnesota',
@@ -327,6 +341,10 @@ const PILOT_EXPECT: Readonly<
       },
     ],
     pensionBoard: true,
+    // The 2nd (Ramsey) and 4th (Hennepin) judicial districts are one county each: their county
+    // canvassing board meets "between the third and eighth days" after the election (Minn. Stat.
+    // 204C.33, subd. 1), a window, not a day.
+    certificationNotFixed: ['district-court-judge-2', 'district-court-judge-4'],
   },
   ME: {
     name: 'Maine',
@@ -381,6 +399,15 @@ const PILOT_EXPECT: Readonly<
       },
     ],
     pensionBoard: true,
+    // The Board of State Canvassers opens the returns "Within seven days after the day of election"
+    // and may adjourn up to ten days for late returns (SDCL 12-20-47): no fixed day.
+    certificationNotFixed: [
+      'sd_gubernatorial',
+      'sd_running_mate',
+      'sd_convention',
+      'sd_primary_general',
+      'sd_court_supreme_retention',
+    ],
   },
   MS: {
     name: 'Mississippi',
@@ -432,6 +459,10 @@ const PILOT_EXPECT: Readonly<
       { officeType: 'state-house', highest: 75 },
     ],
     pensionBoard: false,
+    // A State Board of Education district is canvassed by its county or, when it spans counties, by
+    // the state board of canvassers (Utah Code 20A-4-301, 20A-4-306); the office reference does not
+    // say which, so no day is given.
+    certificationNotFixed: ['ut_school_state_board'],
   },
   TN: {
     name: 'Tennessee',
@@ -714,6 +745,13 @@ for (const [state, expected] of Object.entries(PILOT_EXPECT)) {
             if (contest.kind !== 'general') continue;
             generals += 1;
             const certified = rules.certificationDate({ office: ref, contest });
+            const notFixed = expected.certificationNotFixed ?? [];
+            if (notFixed.includes(ref.schedule) || notFixed.includes(ref.templateKey)) {
+              if (certified !== null) {
+                problems.push(`${path} ${contest.date}: a day where the statute fixes none`);
+              }
+              continue;
+            }
             if (certified === null) {
               problems.push(`${path} ${contest.date}: no certification date`);
               continue;
