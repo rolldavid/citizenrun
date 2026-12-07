@@ -1,0 +1,622 @@
+# Colorado: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/co/).
+schema_version: 1
+state: 'CO'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+      quote: 'in each school district, regardless of when the school district was organized, five, six, or seven school directors shall be elected, the number having been established as required by law.'
+      citation: 'C.R.S. 22-31-105(1)(a)'
+    offices:
+      - key: 'denver-board-director-districts'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Denver County School District 1$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+            quote: 'each school district coterminous with a city and county shall elect a seven-member board of education with one eligible elector elected from each of five director districts and two eligible electors elected from the district at large.'
+            citation: 'C.R.S. 22-31-131(1.5)(b)(I)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+          quote: 'each school district coterminous with a city and county shall elect a seven-member board of education with one eligible elector elected from each of five director districts and two eligible electors elected from the district at large.'
+          citation: 'C.R.S. 22-31-131(1.5)(b)(I)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+          quote: 'Directors elected from each of the five director districts shall be voted on by the eligible electors residing within the director district only, but the two directors elected at large shall be voted on by the electors of the entire district. Directors shall be elected for four-year terms.'
+          citation: 'C.R.S. 22-31-131(1.5)(b)(I)'
+        term_limit_terms: null
+        schedule: 'co_school_director_seat'
+        track_set: 'co_school_director'
+        partisan:
+          value: false
+          source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+          quote: 'A candidate for the office of school director shall not run as a candidate of any political party for that school directorship.'
+          citation: 'C.R.S. 1-4-803(4)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered elector of the school district for twelve consecutive months before the election'
+            source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+            quote: 'Any candidate for the office of school director of a school district shall have been a registered elector of the district for at least twelve consecutive months prior to the election.'
+            citation: 'C.R.S. 22-31-107(1)'
+          - kind: 'residency'
+            value: 'resident of the director district represented'
+            source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+            quote: 'the candidate shall be a resident of the director district that will be represented'
+            citation: 'C.R.S. 22-31-107(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'denver-board-at-large'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Denver County School District 1$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, At Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+            quote: 'each school district coterminous with a city and county shall elect a seven-member board of education with one eligible elector elected from each of five director districts and two eligible electors elected from the district at large.'
+            citation: 'C.R.S. 22-31-131(1.5)(b)(I)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+          quote: 'each school district coterminous with a city and county shall elect a seven-member board of education with one eligible elector elected from each of five director districts and two eligible electors elected from the district at large.'
+          citation: 'C.R.S. 22-31-131(1.5)(b)(I)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+          quote: 'Directors elected from each of the five director districts shall be voted on by the eligible electors residing within the director district only, but the two directors elected at large shall be voted on by the electors of the entire district. Directors shall be elected for four-year terms.'
+          citation: 'C.R.S. 22-31-131(1.5)(b)(I)'
+        term_limit_terms: null
+        schedule: 'co_school_board'
+        track_set: 'co_school_director'
+        partisan:
+          value: false
+          source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+          quote: 'A candidate for the office of school director shall not run as a candidate of any political party for that school directorship.'
+          citation: 'C.R.S. 1-4-803(4)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered elector of the school district for twelve consecutive months before the election'
+            source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+            quote: 'Any candidate for the office of school director of a school district shall have been a registered elector of the district for at least twelve consecutive months prior to the election.'
+            citation: 'C.R.S. 22-31-107(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'board-of-education'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+          quote: 'The school directors shall be elected at regular biennial school elections, each for a term of four years and until a successor has been elected and qualified;'
+          citation: 'C.R.S. 22-31-105(1)(a)'
+        term_limit_terms: null
+        schedule: 'co_school_board'
+        track_set: 'co_school_director'
+        partisan:
+          value: false
+          source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+          quote: 'A candidate for the office of school director shall not run as a candidate of any political party for that school directorship.'
+          citation: 'C.R.S. 1-4-803(4)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered elector of the school district for twelve consecutive months before the election'
+            source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+            quote: 'Any candidate for the office of school director of a school district shall have been a registered elector of the district for at least twelve consecutive months prior to the election.'
+            citation: 'C.R.S. 22-31-107(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: 'local-college-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'Each public local college district established under the provisions of this part 1 must have a board of control, known as the board of trustees, consisting of five, seven, nine, or eleven members elected at public elections for staggered terms of four years each.'
+      citation: 'C.R.S. 23-71-110(1)'
+    offices:
+      - key: 'board-of-trustees'
+        office_type: 'community-college-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+          quote: 'Each public local college district established under the provisions of this part 1 must have a board of control, known as the board of trustees, consisting of five, seven, nine, or eleven members elected at public elections for staggered terms of four years each.'
+          citation: 'C.R.S. 23-71-110(1)'
+        term_limit_terms: null
+        schedule: 'co_school_board'
+        track_set: 'co_school_director'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+statewide:
+  - key: 'cu-regent-district-1'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Regent of the University of Colorado, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'At the general election held in 2022, and each six years thereafter, three regents shall be elected, one of whom shall be a qualified elector of, and elected by the qualified electors of, the first congressional district;'
+        citation: 'C.R.S. 23-20-102(2)(a)(II)'
+      label_pattern: 'Congressional District 1'
+    body_size:
+      value: 9
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
+      citation: 'C.R.S. 23-20-102(1)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
+      citation: 'C.R.S. 23-20-102(1)'
+    term_limit_terms: null
+    schedule: 'co_school_statewide_board'
+    track_set: 'co_school_statewide_board'
+    partisan:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+      quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
+      citation: 'C.R.S. 1-4-502(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'qualified elector of the First Congressional District'
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'one of whom shall be a qualified elector of, and elected by the qualified electors of, the first congressional district;'
+        citation: 'C.R.S. 23-20-102(2)(a)(II)'
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata position item; holders come from the board's official member list.
+    wikidata_position: null
+    roster_url: 'https://regents.cu.edu/meet-the-regents'
+  - key: 'cu-regent-district-2'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Regent of the University of Colorado, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'At the general election held in 2002, and each six years thereafter, three regents shall be elected, one of whom shall be a resident of, and elected by the qualified electors of, the second congressional district, one of whom shall be a resident of, and elected by the qualified electors of, the sixth congressional district, and one of whom shall be a resident of, and elected by the qualified electors of, the seventh congressional district.'
+        citation: 'C.R.S. 23-20-102(2)(c)(II)'
+      label_pattern: 'Congressional District 2'
+    body_size:
+      value: 9
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
+      citation: 'C.R.S. 23-20-102(1)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
+      citation: 'C.R.S. 23-20-102(1)'
+    term_limit_terms: null
+    schedule: 'co_school_statewide_board'
+    track_set: 'co_school_statewide_board'
+    partisan:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+      quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
+      citation: 'C.R.S. 1-4-502(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the Second Congressional District'
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'one of whom shall be a resident of, and elected by the qualified electors of, the second congressional district,'
+        citation: 'C.R.S. 23-20-102(2)(c)(II)'
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata position item; holders come from the board's official member list.
+    wikidata_position: null
+    roster_url: 'https://regents.cu.edu/meet-the-regents'
+  - key: 'cu-regent-district-3'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Regent of the University of Colorado, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'At the general election held in 1976, and each six years thereafter, three regents shall be elected, one of whom shall be a qualified elector of, and elected by the qualified electors of, the third congressional district; one of whom shall be a qualified elector of, and elected by the qualified electors of, the fifth congressional district; and one of whom shall be a qualified elector of this state and elected at large by the qualified electors of this state.'
+        citation: 'C.R.S. 23-20-102(2)(b)'
+      label_pattern: 'Congressional District 3'
+    body_size:
+      value: 9
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
+      citation: 'C.R.S. 23-20-102(1)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
+      citation: 'C.R.S. 23-20-102(1)'
+    term_limit_terms: null
+    schedule: 'co_school_statewide_board'
+    track_set: 'co_school_statewide_board'
+    partisan:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+      quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
+      citation: 'C.R.S. 1-4-502(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'qualified elector of the Third Congressional District'
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'one of whom shall be a qualified elector of, and elected by the qualified electors of, the third congressional district;'
+        citation: 'C.R.S. 23-20-102(2)(b)'
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata position item; holders come from the board's official member list.
+    wikidata_position: null
+    roster_url: 'https://regents.cu.edu/meet-the-regents'
+  - key: 'cu-regent-district-4'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Regent of the University of Colorado, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'qualified electors of, the fourth congressional district; and one of whom shall be a qualified elector of, and elected by the qualified electors of, the eighth congressional district.'
+        citation: 'C.R.S. 23-20-102(2)(a)(II)'
+      label_pattern: 'Congressional District 4'
+    body_size:
+      value: 9
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
+      citation: 'C.R.S. 23-20-102(1)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
+      citation: 'C.R.S. 23-20-102(1)'
+    term_limit_terms: null
+    schedule: 'co_school_statewide_board'
+    track_set: 'co_school_statewide_board'
+    partisan:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+      quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
+      citation: 'C.R.S. 1-4-502(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'qualified elector of the Fourth Congressional District'
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'qualified electors of, the fourth congressional district; and one of whom shall be a qualified elector of, and elected by the qualified electors of, the eighth congressional district.'
+        citation: 'C.R.S. 23-20-102(2)(a)(II)'
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata position item; holders come from the board's official member list.
+    wikidata_position: null
+    roster_url: 'https://regents.cu.edu/meet-the-regents'
+  - key: 'cu-regent-district-5'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Regent of the University of Colorado, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'At the general election held in 1976, and each six years thereafter, three regents shall be elected, one of whom shall be a qualified elector of, and elected by the qualified electors of, the third congressional district; one of whom shall be a qualified elector of, and elected by the qualified electors of, the fifth congressional district; and one of whom shall be a qualified elector of this state and elected at large by the qualified electors of this state.'
+        citation: 'C.R.S. 23-20-102(2)(b)'
+      label_pattern: 'Congressional District 5'
+    body_size:
+      value: 9
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
+      citation: 'C.R.S. 23-20-102(1)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
+      citation: 'C.R.S. 23-20-102(1)'
+    term_limit_terms: null
+    schedule: 'co_school_statewide_board'
+    track_set: 'co_school_statewide_board'
+    partisan:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+      quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
+      citation: 'C.R.S. 1-4-502(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'qualified elector of the Fifth Congressional District'
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'one of whom shall be a qualified elector of, and elected by the qualified electors of, the fifth congressional district;'
+        citation: 'C.R.S. 23-20-102(2)(b)'
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata position item; holders come from the board's official member list.
+    wikidata_position: null
+    roster_url: 'https://regents.cu.edu/meet-the-regents'
+  - key: 'cu-regent-district-6'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Regent of the University of Colorado, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'At the general election held in 2002, and each six years thereafter, three regents shall be elected, one of whom shall be a resident of, and elected by the qualified electors of, the second congressional district, one of whom shall be a resident of, and elected by the qualified electors of, the sixth congressional district, and one of whom shall be a resident of, and elected by the qualified electors of, the seventh congressional district.'
+        citation: 'C.R.S. 23-20-102(2)(c)(II)'
+      label_pattern: 'Congressional District 6'
+    body_size:
+      value: 9
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
+      citation: 'C.R.S. 23-20-102(1)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
+      citation: 'C.R.S. 23-20-102(1)'
+    term_limit_terms: null
+    schedule: 'co_school_statewide_board'
+    track_set: 'co_school_statewide_board'
+    partisan:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+      quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
+      citation: 'C.R.S. 1-4-502(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the Sixth Congressional District'
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'one of whom shall be a resident of, and elected by the qualified electors of, the sixth congressional district,'
+        citation: 'C.R.S. 23-20-102(2)(c)(II)'
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata position item; holders come from the board's official member list.
+    wikidata_position: null
+    roster_url: 'https://regents.cu.edu/meet-the-regents'
+  - key: 'cu-regent-district-7'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Regent of the University of Colorado, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'At the general election held in 2002, and each six years thereafter, three regents shall be elected, one of whom shall be a resident of, and elected by the qualified electors of, the second congressional district, one of whom shall be a resident of, and elected by the qualified electors of, the sixth congressional district, and one of whom shall be a resident of, and elected by the qualified electors of, the seventh congressional district.'
+        citation: 'C.R.S. 23-20-102(2)(c)(II)'
+      label_pattern: 'Congressional District 7'
+    body_size:
+      value: 9
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
+      citation: 'C.R.S. 23-20-102(1)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
+      citation: 'C.R.S. 23-20-102(1)'
+    term_limit_terms: null
+    schedule: 'co_school_statewide_board'
+    track_set: 'co_school_statewide_board'
+    partisan:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+      quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
+      citation: 'C.R.S. 1-4-502(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the Seventh Congressional District'
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'one of whom shall be a resident of, and elected by the qualified electors of, the seventh congressional district.'
+        citation: 'C.R.S. 23-20-102(2)(c)(II)'
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata position item; holders come from the board's official member list.
+    wikidata_position: null
+    roster_url: 'https://regents.cu.edu/meet-the-regents'
+  - key: 'cu-regent-district-8'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Regent of the University of Colorado, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'qualified electors of, the fourth congressional district; and one of whom shall be a qualified elector of, and elected by the qualified electors of, the eighth congressional district.'
+        citation: 'C.R.S. 23-20-102(2)(a)(II)'
+      label_pattern: 'Congressional District 8'
+    body_size:
+      value: 9
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
+      citation: 'C.R.S. 23-20-102(1)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
+      citation: 'C.R.S. 23-20-102(1)'
+    term_limit_terms: null
+    schedule: 'co_school_statewide_board'
+    track_set: 'co_school_statewide_board'
+    partisan:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+      quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
+      citation: 'C.R.S. 1-4-502(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'qualified elector of the Eighth Congressional District'
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'one of whom shall be a qualified elector of, and elected by the qualified electors of, the eighth congressional district.'
+        citation: 'C.R.S. 23-20-102(2)(a)(II)'
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata position item; holders come from the board's official member list.
+    wikidata_position: null
+    roster_url: 'https://regents.cu.edu/meet-the-regents'
+  - key: 'cu-regent-at-large'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Regent of the University of Colorado, At Large'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'At the general election held in 1976, and each six years thereafter, three regents shall be elected, one of whom shall be a qualified elector of, and elected by the qualified electors of, the third congressional district; one of whom shall be a qualified elector of, and elected by the qualified electors of, the fifth congressional district; and one of whom shall be a qualified elector of this state and elected at large by the qualified electors of this state.'
+        citation: 'C.R.S. 23-20-102(2)(b)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 9
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
+      citation: 'C.R.S. 23-20-102(1)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+      quote: 'The university shall be governed by a board of nine regents, who shall be elected for terms of six years each as provided in this section.'
+      citation: 'C.R.S. 23-20-102(1)'
+    term_limit_terms: null
+    schedule: 'co_school_statewide_board'
+    track_set: 'co_school_statewide_board'
+    partisan:
+      value: true
+      source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+      quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
+      citation: 'C.R.S. 1-4-502(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'qualified elector of the state'
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'one of whom shall be a qualified elector of this state and elected at large by the qualified electors of this state.'
+        citation: 'C.R.S. 23-20-102(2)(b)'
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata position item; holders come from the board's official member list.
+    wikidata_position: null
+    roster_url: 'https://regents.cu.edu/meet-the-regents'
