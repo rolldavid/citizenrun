@@ -183,6 +183,733 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: colorado-springs-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Colorado Springs city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://coloradosprings.gov/CandidateInformation
+            quote: 'Candidate filing packets for Mayor, three At-Large City Council members and the unexpired term for District 2 council member will be available beginning on January 5, 2027'
+            citation: 'City of Colorado Springs, City Clerk, April 6, 2027 General Municipal Election'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: colorado-springs-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Colorado Springs city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://coloradosprings.gov/get-know-your-councilmembers
+            quote: 'City Council consists of nine Councilmembers, one Councilmember from each of the six Council districts and three At Large Councilmembers.'
+            citation: 'City of Colorado Springs, Get to Know Your Councilmembers'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: https://coloradosprings.gov/get-know-your-councilmembers
+          quote: 'City Council consists of nine Councilmembers, one Councilmember from each of the six Council districts and three At Large Councilmembers.'
+          citation: 'City of Colorado Springs, Get to Know Your Councilmembers'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://coloradosprings.gov/get-know-your-councilmembers
+          quote: 'Each Councilmember serves a four-year term.'
+          citation: 'City of Colorado Springs, Get to Know Your Councilmembers'
+        term_limit_terms:
+          value: 2
+          source_url: https://coloradosprings.gov/get-know-your-councilmembers
+          quote: 'They are limited to two consecutive terms.'
+          citation: 'City of Colorado Springs, Get to Know Your Councilmembers'
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: colorado-springs-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Colorado Springs city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://coloradosprings.gov/get-know-your-councilmembers
+            quote: 'City Council consists of nine Councilmembers, one Councilmember from each of the six Council districts and three At Large Councilmembers.'
+            citation: 'City of Colorado Springs, Get to Know Your Councilmembers'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://coloradosprings.gov/get-know-your-councilmembers
+          quote: 'City Council consists of nine Councilmembers, one Councilmember from each of the six Council districts and three At Large Councilmembers.'
+          citation: 'City of Colorado Springs, Get to Know Your Councilmembers'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://coloradosprings.gov/get-know-your-councilmembers
+          quote: 'Each Councilmember serves a four-year term.'
+          citation: 'City of Colorado Springs, Get to Know Your Councilmembers'
+        term_limit_terms:
+          value: 2
+          source_url: https://coloradosprings.gov/get-know-your-councilmembers
+          quote: 'They are limited to two consecutive terms.'
+          citation: 'City of Colorado Springs, Get to Know Your Councilmembers'
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: aurora-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Aurora city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+            quote: 'Mayor: One (1) mayor who represents the entire city'
+            citation: 'City of Aurora, City Clerk, Running For Office'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'The mayor and council members serve staggered four-year terms.'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: "Aurora's elections are non-partisan, where elected officials are elected to office without consideration of political party."
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: aurora-council-ward-i
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Aurora city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.auroragov.org/city_hall/mayor___city_council/mayor___council_members
+            quote: 'Ward I'
+            citation: 'City of Aurora, Mayor & Council Members'
+          label_pattern: 'Ward I'
+        body_size:
+          value: 11
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'City Council consists of eleven (11) members'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'The mayor and council members serve staggered four-year terms.'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: "Aurora's elections are non-partisan, where elected officials are elected to office without consideration of political party."
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: aurora-council-ward-ii
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Aurora city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.auroragov.org/city_hall/mayor___city_council/mayor___council_members
+            quote: 'Ward II'
+            citation: 'City of Aurora, Mayor & Council Members'
+          label_pattern: 'Ward II'
+        body_size:
+          value: 11
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'City Council consists of eleven (11) members'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'The mayor and council members serve staggered four-year terms.'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: "Aurora's elections are non-partisan, where elected officials are elected to office without consideration of political party."
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: aurora-council-ward-iii
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Aurora city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.auroragov.org/city_hall/mayor___city_council/mayor___council_members
+            quote: 'Ward III'
+            citation: 'City of Aurora, Mayor & Council Members'
+          label_pattern: 'Ward III'
+        body_size:
+          value: 11
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'City Council consists of eleven (11) members'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'The mayor and council members serve staggered four-year terms.'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: "Aurora's elections are non-partisan, where elected officials are elected to office without consideration of political party."
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: aurora-council-ward-iv
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Aurora city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.auroragov.org/city_hall/mayor___city_council/mayor___council_members
+            quote: 'Ward IV'
+            citation: 'City of Aurora, Mayor & Council Members'
+          label_pattern: 'Ward IV'
+        body_size:
+          value: 11
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'City Council consists of eleven (11) members'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'The mayor and council members serve staggered four-year terms.'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: "Aurora's elections are non-partisan, where elected officials are elected to office without consideration of political party."
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: aurora-council-ward-v
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Aurora city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.auroragov.org/city_hall/mayor___city_council/mayor___council_members
+            quote: 'Ward V'
+            citation: 'City of Aurora, Mayor & Council Members'
+          label_pattern: 'Ward V'
+        body_size:
+          value: 11
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'City Council consists of eleven (11) members'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'The mayor and council members serve staggered four-year terms.'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: "Aurora's elections are non-partisan, where elected officials are elected to office without consideration of political party."
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: aurora-council-ward-vi
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Aurora city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.auroragov.org/city_hall/mayor___city_council/mayor___council_members
+            quote: 'Ward VI'
+            citation: 'City of Aurora, Mayor & Council Members'
+          label_pattern: 'Ward VI'
+        body_size:
+          value: 11
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'City Council consists of eleven (11) members'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'The mayor and council members serve staggered four-year terms.'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: "Aurora's elections are non-partisan, where elected officials are elected to office without consideration of political party."
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: aurora-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Aurora city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+            quote: 'At-large Council Members: Four (4) members who represent the entire city'
+            citation: 'City of Aurora, City Clerk, Running For Office'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'City Council consists of eleven (11) members'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: 'The mayor and council members serve staggered four-year terms.'
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.auroragov.org/city_hall/elections/running_for_office
+          quote: "Aurora's elections are non-partisan, where elected officials are elected to office without consideration of political party."
+          citation: 'City of Aurora, City Clerk, Running For Office'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: fort-collins-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Fort Collins city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.fortcollins.gov/Government/City-Council
+            quote: 'City Council includes six district Councilmembers and a Mayor elected at-large.'
+            citation: 'City of Fort Collins, City Council'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.fortcollins.gov/Government/City-Council
+          quote: 'The Mayor serves two-year terms and can serve up to three terms.'
+          citation: 'City of Fort Collins, City Council'
+        term_limit_terms:
+          value: 3
+          source_url: https://www.fortcollins.gov/Government/City-Council
+          quote: 'The Mayor serves two-year terms and can serve up to three terms.'
+          citation: 'City of Fort Collins, City Council'
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: fort-collins-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Fort Collins city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://www.fortcollins.gov/Government/City-Council
+            quote: 'City Council includes six district Councilmembers and a Mayor elected at-large.'
+            citation: 'City of Fort Collins, City Council'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.fortcollins.gov/Government/City-Council
+          quote: 'Councilmembers serve four-year terms and can serve up to two terms.'
+          citation: 'City of Fort Collins, City Council'
+        term_limit_terms:
+          value: 2
+          source_url: https://www.fortcollins.gov/Government/City-Council
+          quote: 'Councilmembers serve four-year terms and can serve up to two terms.'
+          citation: 'City of Fort Collins, City Council'
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: lakewood-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Lakewood city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.lakewoodco.gov/Local-Government/City-Council
+            quote: 'Residents elect a Mayor at-large and 10 City Council members—two from each of the City’s five wards—to represent the community'
+            citation: 'City of Lakewood, City Council'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.lakewoodco.gov/Local-Government/Departments/City-Clerks-Office/Elections
+          quote: 'At each regular election, voters choose a Mayor (who serves a four-year term) and Councilmembers (who serve four-year terms).'
+          citation: "City of Lakewood, City Clerk's Office, Elections"
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.lakewoodco.gov/Local-Government/Departments/City-Clerks-Office/Elections
+          quote: 'All municipal elections are "nonpartisan," meaning candidates do not run for election on a designated party ticket.'
+          citation: "City of Lakewood, City Clerk's Office, Elections"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: lakewood-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Lakewood city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.lakewoodco.gov/Local-Government/City-Council
+            quote: 'Residents elect a Mayor at-large and 10 City Council members—two from each of the City’s five wards—to represent the community'
+            citation: 'City of Lakewood, City Council'
+          label_pattern: 'Ward {n}'
+          per_district: 2
+        body_size:
+          value: 10
+          source_url: https://www.lakewoodco.gov/Local-Government/City-Council
+          quote: 'Residents elect a Mayor at-large and 10 City Council members—two from each of the City’s five wards—to represent the community'
+          citation: 'City of Lakewood, City Council'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.lakewoodco.gov/Local-Government/Departments/City-Clerks-Office/Elections
+          quote: 'At each regular election, voters choose a Mayor (who serves a four-year term) and Councilmembers (who serve four-year terms).'
+          citation: "City of Lakewood, City Clerk's Office, Elections"
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.lakewoodco.gov/Local-Government/Departments/City-Clerks-Office/Elections
+          quote: 'All municipal elections are "nonpartisan," meaning candidates do not run for election on a designated party ticket.'
+          citation: "City of Lakewood, City Clerk's Office, Elections"
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: thornton-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Thornton city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.thorntonco.gov/government/mayor-council/elections-voter-information/running-council
+            quote: "The city council consists of the Mayor, who is elected at large, and eight council members, two elected from each of the city's four wards."
+            citation: 'City of Thornton, Running For & Serving Council'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.thorntonco.gov/government/mayor-council/elections-voter-information/running-council
+          quote: 'The Mayor and council members serve staggered four-year terms, beginning on the first city council meeting following their election.'
+          citation: 'City of Thornton, Running For & Serving Council'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: thornton-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Thornton city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 4
+            source_url: https://www.thorntonco.gov/government/mayor-council/elections-voter-information/running-council
+            quote: "The city council consists of the Mayor, who is elected at large, and eight council members, two elected from each of the city's four wards."
+            citation: 'City of Thornton, Running For & Serving Council'
+          label_pattern: 'Ward {n}'
+          per_district: 2
+        body_size:
+          value: 9
+          source_url: https://www.thorntonco.gov/government/mayor-council/elections-voter-information/running-council
+          quote: 'Serving the community as one of nine Thornton city council members'
+          citation: 'City of Thornton, Running For & Serving Council'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.thorntonco.gov/government/mayor-council/elections-voter-information/running-council
+          quote: 'The Mayor and council members serve staggered four-year terms, beginning on the first city council meeting following their election.'
+          citation: 'City of Thornton, Running For & Serving Council'
+        term_limit_terms: null
+        schedule: co_muni_unanchored
+        track_set: co_muni_charter
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: broomfield-mayor
         office_type: mayor
         applies_to:

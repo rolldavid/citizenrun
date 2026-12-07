@@ -2,6 +2,13 @@ import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import * as entry from './index.ts';
 import { STATE_MODULES } from './states/index.ts';
+import { coCountiesPart } from './states/co/counties.ts';
+import { coCourtsPart } from './states/co/courts.ts';
+import { coMunicipalPart } from './states/co/municipal.ts';
+import { coPartyPart } from './states/co/party.ts';
+import { coSchoolsPart } from './states/co/schools.ts';
+import { coSpecialDistrictsPart } from './states/co/special-districts.ts';
+import { coStatewidePart } from './states/co/statewide.ts';
 import { inCountiesPart } from './states/in/counties.ts';
 import { inCourtsPart } from './states/in/courts.ts';
 import { inMunicipalPart } from './states/in/municipal.ts';
@@ -83,7 +90,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(18);
+      expect(STATE_MODULES.size).toBe(19);
     });
   });
 
@@ -99,6 +106,7 @@ describe('@citizenrun/rules', () => {
       }
       expect([...STATE_MODULES.keys()]).toEqual([
         'CA',
+        'CO',
         'IL',
         'IN',
         'LA',
@@ -416,6 +424,36 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('in_primary');
       expect(rules?.trackSets).toContain('in_partisan');
+    });
+  });
+
+  it('rulesFor returns CO', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('CO');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('CO');
+      expect(STATE_MODULES.get('CO')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...coStatewidePart.schedules,
+        ...coCountiesPart.schedules,
+        ...coMunicipalPart.schedules,
+        ...coSchoolsPart.schedules,
+        ...coSpecialDistrictsPart.schedules,
+        ...coCourtsPart.schedules,
+        ...coPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...coStatewidePart.trackSets,
+        ...coCountiesPart.trackSets,
+        ...coMunicipalPart.trackSets,
+        ...coSchoolsPart.trackSets,
+        ...coSpecialDistrictsPart.trackSets,
+        ...coCourtsPart.trackSets,
+        ...coPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('co_state_executive');
+      expect(rules?.trackSets).toContain('co_major_party');
     });
   });
 

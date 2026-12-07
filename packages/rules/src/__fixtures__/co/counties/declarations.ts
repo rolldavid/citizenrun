@@ -38,7 +38,7 @@ export const CO_COUNTIES_DECLARED_RULES: readonly RuleDeclaration[] = [
     },
   },
   {
-    // Published county-office dates exist for 2024 and 2026 only.
+    // County-office dates published for 2022 (the Elbert County packet), 2024 and 2026.
     id: 'co.co_county_partisan.write_in',
     trackSet: TRACK_SET,
     track: 'write_in',

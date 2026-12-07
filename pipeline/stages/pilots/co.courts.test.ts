@@ -1,12 +1,13 @@
 // Colorado's courts fragment (data/templates/co/courts.yaml) checked alone and with the family's own
 // rules part (D-950). Every expected value below is written by hand from the fragment, the sections
 // it cites and the part.
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { coCourtsPart } from '@citizenrun/rules/states/co/courts';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
@@ -14,8 +15,13 @@ import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, runPilotExpansion } from './harness.ts';
+import type { PilotRun } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'co', 'courts.yaml');
+const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'co', 'courts');
+const TODAY = '2026-12-07';
+const NOW = new Date('2026-12-07T12:00:00.000Z');
 const COURT_TYPES: ReadonlySet<string> = new Set(FAMILY_OFFICE_TYPES.courts);
 
 /** Colorado's 64 counties: GEOIDs 08001 to 08125 by odd numbers, and Broomfield's 08014. */
@@ -61,6 +67,8 @@ function stubPart(fragment: FragmentTemplate): StateRulesPart {
 
 let fragment: FragmentTemplate;
 let rules: StateRules;
+let run: PilotRun;
+let dir: string;
 
 beforeAll(async () => {
   fragment = await fragmentTemplateForTest(FRAGMENT);
@@ -70,7 +78,21 @@ beforeAll(async () => {
     holidays: (year) => ({ state: 'CO', year, holidays: federalHolidays(year) }),
     parts: [coCourtsPart, stubPart(fragment)],
   });
-}, 60_000);
+  dir = await mkdtemp(join(tmpdir(), 'co-courts-'));
+  const templatePath = join(dir, 'co.yaml');
+  await writeFile(templatePath, fragment.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(UNITS),
+    today: TODAY,
+    now: NOW,
+  });
+}, 120_000);
+
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
 
 function courtEntries() {
   return templateOfficeEntries(fragment.template)
@@ -207,5 +229,72 @@ describe('Colorado courts family', () => {
         .filingTracks({ office, contest: { date: '2026-11-03', kind: 'general', party: null } })
         .map((t) => [t.track, t.opensOn?.value, t.closesOn.value, t.fee]),
     ).toEqual([['incumbent', '2026-05-04', '2026-08-03', null]]);
+  });
+
+  it('each saved unit expands to its offices', () => {
+    // The capture holds the state and the El Paso and Hinsdale county districts, so the county
+    // sets narrow to those two counties: the appellate courts on the state's district, the Fourth
+    // (El Paso) and Seventh (with Hinsdale) district courts and the two county courts on their
+    // county unions. Every court is nonpartisan.
+    const courts = run.expand.offices
+      .filter((o) => COURT_TYPES.has(o.office_type_id))
+      .map((o) => [o.title, o.office_type_id, o.seats, o.term_years, o.district_key, o.partisan])
+      .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+    expect(courts).toEqual([
+      [
+        'Judge of the Colorado Court of Appeals',
+        'state-appellate-judge',
+        22,
+        8,
+        'tiger:state:08',
+        false,
+      ],
+      [
+        'Judge of the County Court, El Paso County',
+        'trial-judge',
+        10,
+        4,
+        'county_union:CO:court-county-08041',
+        false,
+      ],
+      [
+        'Judge of the County Court, Hinsdale County',
+        'trial-judge',
+        1,
+        4,
+        'county_union:CO:court-county-08053',
+        false,
+      ],
+      [
+        'Judge of the District Court, Fourth Judicial District',
+        'trial-judge',
+        26,
+        6,
+        'county_union:CO:court-judicial-district-4',
+        false,
+      ],
+      [
+        'Judge of the District Court, Seventh Judicial District',
+        'trial-judge',
+        6,
+        6,
+        'county_union:CO:court-judicial-district-7',
+        false,
+      ],
+      [
+        'Justice of the Colorado Supreme Court',
+        'state-appellate-judge',
+        7,
+        10,
+        'tiger:state:08',
+        false,
+      ],
+    ]);
+    // Each judge stands for retention in the year their own term ends, which no entry's stagger
+    // names, so the window holds no retention election for these offices.
+    for (const office of run.expand.offices.filter((o) => COURT_TYPES.has(o.office_type_id))) {
+      expect(electionsOf(run, office.slug), office.title).toEqual([]);
+      expect(office.jurisdiction_key).toBe('state:CO');
+    }
   });
 });
