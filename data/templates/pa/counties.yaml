@@ -1511,7 +1511,7 @@ government_types:
       district: null
       wikidata_position: null
       roster_url: null
-  - key: 'municipality'
+  - key: 'city'
     offices:
     - key: 'philadelphia-district-attorney'
       office_type: 'district-attorney'

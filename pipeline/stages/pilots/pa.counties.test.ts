@@ -23,7 +23,7 @@ import { repoRoot } from '../shared/repo.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'pa', 'counties.yaml');
 /** The municipal family's city type, which Philadelphia's county officers extend. */
-const STUB_KINDS = { stubKinds: { municipality: 'city' } } as const;
+const STUB_KINDS = { stubKinds: { city: 'city' } } as const;
 
 const federal = (year: number) => ({ state: 'PA', year, holidays: federalHolidays(year) });
 
@@ -41,7 +41,7 @@ function withStubbedIds(template: StateTemplate): StateRules {
     ...template.special_districts.flatMap((block) => block.offices),
     ...template.party_committee.offices,
     ...template.government_types
-      .filter((t) => t.kind !== 'county' && t.key !== 'municipality')
+      .filter((t) => t.kind !== 'county' && t.key !== 'city')
       .flatMap((t) => t.offices),
   ];
   const stubs: StateRulesPart = {
@@ -229,7 +229,7 @@ describe('Pennsylvania counties fragment', () => {
 
   it("the fragment names every id of the part, and only the part's", () => {
     const offices = template.government_types
-      .filter((t) => t.kind === 'county' || t.key === 'municipality')
+      .filter((t) => t.kind === 'county' || t.key === 'city')
       .flatMap((t) => t.offices)
       .filter((o) => o.schedule.startsWith('pa_county_'));
     expect(offices).toHaveLength(26);
@@ -278,7 +278,7 @@ describe('Pennsylvania counties fragment', () => {
   });
 
   it("Philadelphia's county officers extend the municipal family's city type", () => {
-    const extension = template.government_types.filter((t) => t.key === 'municipality');
+    const extension = template.government_types.filter((t) => t.key === 'city');
     expect(extension.map((t) => t.kind)).toEqual(['city']);
     const entries = extension
       .flatMap((t) => t.offices)
