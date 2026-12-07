@@ -3,6 +3,7 @@
  */
 import type { Confidence } from './confidence.ts';
 import type { FieldMetaConflictItem } from './fieldMetaConflictItem.ts';
+import type { FieldMetaDerived } from './fieldMetaDerived.ts';
 
 export interface FieldMeta {
   /**
@@ -37,4 +38,5 @@ export interface FieldMeta {
    * @nullable
    */
   conflict: FieldMetaConflictItem[] | null;
+  derived?: FieldMetaDerived;
 }

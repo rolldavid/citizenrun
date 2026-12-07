@@ -458,7 +458,41 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('an officeholder field_meta holds person, since and term_end only', () => {
+  it('an officeholder field_meta with not_running and term_limited parses', () => {
+    const notRunning = {
+      source_url: 'https://example.test/fixture-candidate-list',
+      quote: null,
+      confidence: 'low',
+      checked_at: '2026-11-16T03:00:00.000Z',
+      derived: { rule: 'no_filing_after_close', inputs: ['fixture-election-key'] },
+    };
+    const termLimited = {
+      source_url: 'https://example.test/fixture-terms',
+      quote: 'Fixture term entries',
+      confidence: 'medium',
+      checked_at: '2026-11-16T03:00:00.000Z',
+      rule_citation: 'Fixture Const. art. 1',
+      derived: { rule: 'term_count', inputs: ['fixture-office'] },
+    };
+    const fieldMeta = {
+      ...ROW_FIXTURES.officeholders.field_meta,
+      not_running: notRunning,
+      term_limited: termLimited,
+    };
+    const parsed = BOfficeholderSchema.parse(rowWith('officeholders', ['field_meta'], fieldMeta));
+    expect(parsed.field_meta.not_running?.derived?.rule).toBe('no_filing_after_close');
+    expect(parsed.field_meta.term_limited?.derived?.rule).toBe('term_count');
+    // A derived not_running above low is refused by the row schema.
+    const medium = { ...notRunning, confidence: 'medium', quote: 'Fixture quote' };
+    expect(
+      passes(
+        'officeholders',
+        rowWith('officeholders', ['field_meta'], { ...fieldMeta, not_running: medium }),
+      ),
+    ).toBe(false);
+  });
+
+  it('an officeholder field_meta holds person, since, term_end, not_running and term_limited only', () => {
     const party = {
       source_url: 'https://example.test/fixture-party',
       quote: 'Fixture party',
@@ -539,9 +573,9 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 12 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(12);
-    expect(LOADER_SCHEMA_REVISION).toBe(12);
+  it('the schema revision is 13 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(13);
+    expect(LOADER_SCHEMA_REVISION).toBe(13);
   });
 
   it('an office with a per-meeting maximum and an annual cap parses', () => {

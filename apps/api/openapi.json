@@ -2151,6 +2151,29 @@
               ]
             },
             "maxItems": 5
+          },
+          "derived": {
+            "type": "object",
+            "properties": {
+              "rule": {
+                "type": "string",
+                "enum": [
+                  "result_cycle",
+                  "result_winner",
+                  "no_filing_after_close",
+                  "term_count"
+                ]
+              },
+              "inputCount": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10
+              }
+            },
+            "required": [
+              "rule",
+              "inputCount"
+            ]
           }
         },
         "required": [

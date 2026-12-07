@@ -32,6 +32,15 @@ export type EaseInputRow = {
   note?: EaseNote;
 };
 
+/** Where a holder fact came from: its officeholders.field_meta entry, or null when none is stored. */
+export type HolderFactProof = { sourceUrl: string | null; checkedAt: string | null } | null;
+
+/** The proofs a holder up next carries for the open_seat row (L-ease-inputs): field_meta.term_limited and field_meta.not_running. Absent reads as null. */
+export type HolderUpNextProofs = {
+  termLimitedProof?: HolderFactProof | undefined;
+  notRunningProof?: HolderFactProof | undefined;
+};
+
 /** The eight keys, in the order of the stored rows (L-ease-inputs). */
 export const EASE_INPUT_KEYS = [
   'votes_to_win',
