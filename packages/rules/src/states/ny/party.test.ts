@@ -58,7 +58,7 @@ const designatingDeclaration: RuleDeclaration = {
     never: true,
     fields: ['opensOn', 'closesOn', 'petitionDue'],
     reason:
-      'The primary is the fourth Tuesday in June (22 to 28 June). The filing period opens on the thirteenth Monday before it (26 March to 1 April) and closes on the twelfth Thursday (29 March to 4 April), and in 2026 on the twelfth Monday (6 April 2026); none of those days can be a Saturday, a Sunday or a federal holiday (Washington’s Birthday is in February, Memorial Day in late May)',
+      'The primary is the fourth Tuesday in June (22 to 28 June). The filing period opens on the thirteenth Monday before it (29 March to 4 April) and closes on the twelfth Thursday (1 to 7 April), and in 2026 on the twelfth Monday (6 April 2026); none of those days can be a Saturday, a Sunday or a federal holiday (Washington’s Birthday is in February, Memorial Day in late May)',
   },
 };
 
@@ -70,7 +70,7 @@ const writeInDeclaration: RuleDeclaration = {
     never: true,
     fields: ['closesOn', 'petitionDue'],
     reason:
-      'The opportunity-to-ballot petition is due on the eleventh Thursday before the primary, the fourth Tuesday in June: always a Thursday from 5 to 11 April, which no federal holiday reaches',
+      'The opportunity-to-ballot petition is due on the eleventh Thursday before the primary, the fourth Tuesday in June: always a Thursday from 8 to 14 April, which no federal holiday reaches',
   },
 };
 
