@@ -93,17 +93,9 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.492'
           quote: 'Beginning at the election for school directors in 2019, the number of directors on the board shall be reduced from nine to seven.'
           citation: 'RSMo 162.492.2'
-        # 162.492.2: one at-large director elected in 2019 for two years, the other for four, and
-        # every term four years after.
-        stagger:
-          - group: 'A'
-            seats: 1
-            every: 4
-            first: 2021
-          - group: 'B'
-            seats: 1
-            every: 4
-            first: 2023
+        # The two at-large seats alternate (RSMo 162.492.2), but stagger groups split the whole body
+        # of seven, five of whom are the subdistrict entry's; the election day is the charter's.
+        stagger: []
         term_years:
           value: 4
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=162.492'

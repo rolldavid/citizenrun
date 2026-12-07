@@ -1,0 +1,27 @@
+{
+  "state": "MO",
+  "counties": [
+    "29095",
+    "29510",
+    "29183",
+    "29189"
+  ],
+  "captured_at": "2026-12-07T23:08:33.706Z",
+  "stage1_finished_at": "2026-12-06T18:18:58.966Z",
+  "stage2_finished_at": "2026-12-04T11:38:34.533Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 10,
+    "districts": 14,
+    "district_fallbacks": 4,
+    "geometry": 14,
+    "listing": 9,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 29095, 29510, 29183, 29189 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut the counties to the state and 9 units: 180420, 108063, 210523, 188352, 180485, 180486, 180473, 129988, 203381.",
+    "Kept no stage 2 office ref: the school and education offices read none."
+  ]
+}
