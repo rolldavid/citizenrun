@@ -1,0 +1,886 @@
+schema_version: 1
+state: 'MO'
+calendar_pages:
+  - url: 'https://www.sos.mo.gov/elections/calendar'
+    scope: 'state'
+    notes: 'Secretary of State, Elections Division: the election calendar of each year, with links to the other years'
+  - url: 'https://www.sos.mo.gov/elections/candidates'
+    scope: 'state'
+    notes: 'Secretary of State, Elections Division: candidate filing, independent and write-in candidate information for the current election'
+parties_with_primaries:
+  - 'republican'
+  - 'democratic'
+  - 'libertarian'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Missouri'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+        quote: 'The governor, lieutenant governor, secretary of state, state treasurer and attorney general shall be elected at the presidential elections for terms of four years each.'
+        citation: 'Mo. Const. art. IV, sec. 17'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+      quote: 'The governor, lieutenant governor, secretary of state, state treasurer and attorney general shall be elected at the presidential elections for terms of four years each.'
+      citation: 'Mo. Const. art. IV, sec. 17'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+      quote: 'The governor, lieutenant governor, secretary of state, state treasurer and attorney general shall be elected at the presidential elections for terms of four years each.'
+      citation: 'Mo. Const. art. IV, sec. 17'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+      quote: 'No person shall be elected governor or treasurer more than twice,'
+      citation: 'Mo. Const. art. IV, sec. 17'
+    schedule: 'mo_primary'
+    track_set: 'mo_partisan'
+    partisan:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+      quote: 'Each declaration of candidacy for nomination in a primary election shall state the candidate''s full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify.'
+      citation: 'RSMo 115.349.3'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%203&bid=31815&constit=y'
+        quote: 'The governor shall be at least thirty years old and shall have been a citizen of the United States for at least fifteen years and a resident of this state at least ten years next before election.'
+        citation: 'Mo. Const. art. IV, sec. 3'
+      - kind: 'other'
+        value: 'United States citizen for at least fifteen years'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%203&bid=31815&constit=y'
+        quote: 'The governor shall be at least thirty years old and shall have been a citizen of the United States for at least fifteen years and a resident of this state at least ten years next before election.'
+        citation: 'Mo. Const. art. IV, sec. 3'
+      - kind: 'residency'
+        value: 'resident of Missouri for at least ten years before the election'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%203&bid=31815&constit=y'
+        quote: 'The governor shall be at least thirty years old and shall have been a citizen of the United States for at least fifteen years and a resident of this state at least ten years next before election.'
+        citation: 'Mo. Const. art. IV, sec. 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Missouri'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+        quote: 'The governor, lieutenant governor, secretary of state, state treasurer and attorney general shall be elected at the presidential elections for terms of four years each.'
+        citation: 'Mo. Const. art. IV, sec. 17'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+      quote: 'The governor, lieutenant governor, secretary of state, state treasurer and attorney general shall be elected at the presidential elections for terms of four years each.'
+      citation: 'Mo. Const. art. IV, sec. 17'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+      quote: 'The governor, lieutenant governor, secretary of state, state treasurer and attorney general shall be elected at the presidential elections for terms of four years each.'
+      citation: 'Mo. Const. art. IV, sec. 17'
+    term_limit_terms: null
+    schedule: 'mo_primary'
+    track_set: 'mo_partisan'
+    partisan:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+      quote: 'Each declaration of candidacy for nomination in a primary election shall state the candidate''s full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify.'
+      citation: 'RSMo 115.349.3'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%203&bid=31815&constit=y'
+        quote: 'The governor shall be at least thirty years old and shall have been a citizen of the United States for at least fifteen years and a resident of this state at least ten years next before election.'
+        citation: 'Mo. Const. art. IV, sec. 3'
+      - kind: 'other'
+        value: 'United States citizen for at least fifteen years'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%203&bid=31815&constit=y'
+        quote: 'The governor shall be at least thirty years old and shall have been a citizen of the United States for at least fifteen years and a resident of this state at least ten years next before election.'
+        citation: 'Mo. Const. art. IV, sec. 3'
+      - kind: 'residency'
+        value: 'resident of Missouri for at least ten years before the election'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%203&bid=31815&constit=y'
+        quote: 'The governor shall be at least thirty years old and shall have been a citizen of the United States for at least fifteen years and a resident of this state at least ten years next before election.'
+        citation: 'Mo. Const. art. IV, sec. 3'
+      - kind: 'other'
+        value: 'the same qualifications as the governor'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2010&bid=31822&constit=y'
+        quote: 'There shall be a lieutenant governor who shall have the same qualifications as the governor and shall be ex officio president of the senate.'
+        citation: 'Mo. Const. art. IV, sec. 10'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Missouri Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+        quote: 'The governor, lieutenant governor, secretary of state, state treasurer and attorney general shall be elected at the presidential elections for terms of four years each.'
+        citation: 'Mo. Const. art. IV, sec. 17'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+      quote: 'The governor, lieutenant governor, secretary of state, state treasurer and attorney general shall be elected at the presidential elections for terms of four years each.'
+      citation: 'Mo. Const. art. IV, sec. 17'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+      quote: 'The governor, lieutenant governor, secretary of state, state treasurer and attorney general shall be elected at the presidential elections for terms of four years each.'
+      citation: 'Mo. Const. art. IV, sec. 17'
+    term_limit_terms: null
+    schedule: 'mo_primary'
+    track_set: 'mo_partisan'
+    partisan:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+      quote: 'Each declaration of candidacy for nomination in a primary election shall state the candidate''s full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify.'
+      citation: 'RSMo 115.349.3'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-auditor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Missouri State Auditor'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+        quote: 'The state auditor shall be elected for a term of two years at the general election in the year 1948, and his successors shall be elected for terms of four years.'
+        citation: 'Mo. Const. art. IV, sec. 17'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+      quote: 'The state auditor shall be elected for a term of two years at the general election in the year 1948, and his successors shall be elected for terms of four years.'
+      citation: 'Mo. Const. art. IV, sec. 17'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+      quote: 'The state auditor shall be elected for a term of two years at the general election in the year 1948, and his successors shall be elected for terms of four years.'
+      citation: 'Mo. Const. art. IV, sec. 17'
+    term_limit_terms: null
+    schedule: 'mo_primary'
+    track_set: 'mo_partisan'
+    partisan:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+      quote: 'Each declaration of candidacy for nomination in a primary election shall state the candidate''s full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify.'
+      citation: 'RSMo 115.349.3'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%203&bid=31815&constit=y'
+        quote: 'The governor shall be at least thirty years old and shall have been a citizen of the United States for at least fifteen years and a resident of this state at least ten years next before election.'
+        citation: 'Mo. Const. art. IV, sec. 3'
+      - kind: 'other'
+        value: 'United States citizen for at least fifteen years'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%203&bid=31815&constit=y'
+        quote: 'The governor shall be at least thirty years old and shall have been a citizen of the United States for at least fifteen years and a resident of this state at least ten years next before election.'
+        citation: 'Mo. Const. art. IV, sec. 3'
+      - kind: 'residency'
+        value: 'resident of Missouri for at least ten years before the election'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%203&bid=31815&constit=y'
+        quote: 'The governor shall be at least thirty years old and shall have been a citizen of the United States for at least fifteen years and a resident of this state at least ten years next before election.'
+        citation: 'Mo. Const. art. IV, sec. 3'
+      - kind: 'other'
+        value: 'the same qualifications as the governor'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2013&bid=31827&constit=y'
+        quote: 'The state auditor shall have the same qualifications as the governor.'
+        citation: 'Mo. Const. art. IV, sec. 13'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q7603054'
+    roster_url: 'https://auditor.mo.gov/'
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Missouri State Treasurer'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+        quote: 'The governor, lieutenant governor, secretary of state, state treasurer and attorney general shall be elected at the presidential elections for terms of four years each.'
+        citation: 'Mo. Const. art. IV, sec. 17'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+      quote: 'The governor, lieutenant governor, secretary of state, state treasurer and attorney general shall be elected at the presidential elections for terms of four years each.'
+      citation: 'Mo. Const. art. IV, sec. 17'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+      quote: 'The governor, lieutenant governor, secretary of state, state treasurer and attorney general shall be elected at the presidential elections for terms of four years each.'
+      citation: 'Mo. Const. art. IV, sec. 17'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+      quote: 'No person shall be elected governor or treasurer more than twice,'
+      citation: 'Mo. Const. art. IV, sec. 17'
+    schedule: 'mo_primary'
+    track_set: 'mo_partisan'
+    partisan:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+      quote: 'Each declaration of candidacy for nomination in a primary election shall state the candidate''s full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify.'
+      citation: 'RSMo 115.349.3'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q7603595'
+    roster_url: 'https://www.treasurer.mo.gov/'
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Missouri Attorney General'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+        quote: 'The governor, lieutenant governor, secretary of state, state treasurer and attorney general shall be elected at the presidential elections for terms of four years each.'
+        citation: 'Mo. Const. art. IV, sec. 17'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+      quote: 'The governor, lieutenant governor, secretary of state, state treasurer and attorney general shall be elected at the presidential elections for terms of four years each.'
+      citation: 'Mo. Const. art. IV, sec. 17'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
+      quote: 'The governor, lieutenant governor, secretary of state, state treasurer and attorney general shall be elected at the presidential elections for terms of four years each.'
+      citation: 'Mo. Const. art. IV, sec. 17'
+    term_limit_terms: null
+    schedule: 'mo_primary'
+    track_set: 'mo_partisan'
+    partisan:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+      quote: 'Each declaration of candidacy for nomination in a primary election shall state the candidate''s full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify.'
+      citation: 'RSMo 115.349.3'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'licensed to practice law'
+        source_url: 'https://www.sos.mo.gov/CMSImages/ElectionCandidates/2024FilingDocuments/2024ElectedOfficialsQualifications.pdf'
+        quote: 'Licensed to practice law'
+        citation: 'RSMo chapters 27 and 484'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'mosers-employee-trustee'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Missouri State Employees’ Retirement System Board of Trustees, Employee Trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.450'
+        quote: 'The board of trustees shall consist of the state treasurer, the commissioner of administration, two members of the senate appointed by the president pro tem of the senate, two members of the house of representatives appointed by the speaker of the house, two members appointed by the governor, and three members who are members of the system, one of whom shall be a retiree elected by a plurality vote of retired members and two of whom shall be employees, elected by a plurality vote of the members of the system not retired for four-year terms.'
+        citation: 'RSMo 104.450'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.450'
+      quote: 'The board of trustees shall consist of the state treasurer, the commissioner of administration, two members of the senate appointed by the president pro tem of the senate, two members of the house of representatives appointed by the speaker of the house, two members appointed by the governor, and three members who are members of the system, one of whom shall be a retiree elected by a plurality vote of retired members and two of whom shall be employees, elected by a plurality vote of the members of the system not retired for four-year terms.'
+      citation: 'RSMo 104.450'
+    term_limit_terms: null
+    schedule: 'mo_pension_board'
+    track_set: 'mo_pension_trustee'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'an employee member of the system, elected by the members of the system not retired'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.450'
+        quote: 'The board of trustees shall consist of the state treasurer, the commissioner of administration, two members of the senate appointed by the president pro tem of the senate, two members of the house of representatives appointed by the speaker of the house, two members appointed by the governor, and three members who are members of the system, one of whom shall be a retiree elected by a plurality vote of retired members and two of whom shall be employees, elected by a plurality vote of the members of the system not retired for four-year terms.'
+        citation: 'RSMo 104.450'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'mosers-retiree-trustee'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Missouri State Employees’ Retirement System Board of Trustees, Retiree Trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.450'
+        quote: 'The board of trustees shall consist of the state treasurer, the commissioner of administration, two members of the senate appointed by the president pro tem of the senate, two members of the house of representatives appointed by the speaker of the house, two members appointed by the governor, and three members who are members of the system, one of whom shall be a retiree elected by a plurality vote of retired members and two of whom shall be employees, elected by a plurality vote of the members of the system not retired for four-year terms.'
+        citation: 'RSMo 104.450'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.450'
+      quote: 'The board of trustees shall consist of the state treasurer, the commissioner of administration, two members of the senate appointed by the president pro tem of the senate, two members of the house of representatives appointed by the speaker of the house, two members appointed by the governor, and three members who are members of the system, one of whom shall be a retiree elected by a plurality vote of retired members and two of whom shall be employees, elected by a plurality vote of the members of the system not retired for four-year terms.'
+      citation: 'RSMo 104.450'
+    term_limit_terms: null
+    schedule: 'mo_pension_board'
+    track_set: 'mo_pension_trustee'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a retiree of the system, elected by the retired members'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.450'
+        quote: 'The board of trustees shall consist of the state treasurer, the commissioner of administration, two members of the senate appointed by the president pro tem of the senate, two members of the house of representatives appointed by the speaker of the house, two members appointed by the governor, and three members who are members of the system, one of whom shall be a retiree elected by a plurality vote of retired members and two of whom shall be employees, elected by a plurality vote of the members of the system not retired for four-year terms.'
+        citation: 'RSMo 104.450'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'mpers-transportation-employee-trustee'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'MoDOT and Patrol Employees’ Retirement System Board of Trustees, Transportation Employee Trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.160'
+        quote: 'One elected member shall be elected from the active employees of the department of transportation and one elected member shall be elected from the active employees of the civilian or uniformed highway patrol.'
+        citation: 'RSMo 104.160'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.160'
+      quote: 'In addition to the appointed legislators, two active employee members of the system shall be elected by a plurality vote of the active employee members of the system, herein designated for four-year terms to commence July 1, 1982, and every four years thereafter.'
+      citation: 'RSMo 104.160'
+    term_limit_terms: null
+    schedule: 'mo_pension_board'
+    track_set: 'mo_pension_trustee'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'an active employee of the department of transportation, elected by the active employee members of the system'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.160'
+        quote: 'One elected member shall be elected from the active employees of the department of transportation and one elected member shall be elected from the active employees of the civilian or uniformed highway patrol.'
+        citation: 'RSMo 104.160'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'mpers-patrol-employee-trustee'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'MoDOT and Patrol Employees’ Retirement System Board of Trustees, Highway Patrol Employee Trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.160'
+        quote: 'One elected member shall be elected from the active employees of the department of transportation and one elected member shall be elected from the active employees of the civilian or uniformed highway patrol.'
+        citation: 'RSMo 104.160'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.160'
+      quote: 'In addition to the appointed legislators, two active employee members of the system shall be elected by a plurality vote of the active employee members of the system, herein designated for four-year terms to commence July 1, 1982, and every four years thereafter.'
+      citation: 'RSMo 104.160'
+    term_limit_terms: null
+    schedule: 'mo_pension_board'
+    track_set: 'mo_pension_trustee'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'an active employee of the civilian or uniformed highway patrol, elected by the active employee members of the system'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.160'
+        quote: 'One elected member shall be elected from the active employees of the department of transportation and one elected member shall be elected from the active employees of the civilian or uniformed highway patrol.'
+        citation: 'RSMo 104.160'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'mpers-transportation-retiree-trustee'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'MoDOT and Patrol Employees’ Retirement System Board of Trustees, Transportation Retiree Trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.160'
+        quote: 'One retiree shall be elected by the retired employees of the transportation department and one retiree shall be elected by the retired employees of the civilian or uniformed highway patrol.'
+        citation: 'RSMo 104.160'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.160'
+      quote: 'All terms of elected retired employees shall be for four years after June 30, 2010.'
+      citation: 'RSMo 104.160'
+    term_limit_terms: null
+    schedule: 'mo_pension_board'
+    track_set: 'mo_pension_trustee'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a retiree of the transportation department, elected by its retired employees'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.160'
+        quote: 'One retiree shall be elected by the retired employees of the transportation department and one retiree shall be elected by the retired employees of the civilian or uniformed highway patrol.'
+        citation: 'RSMo 104.160'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'mpers-patrol-retiree-trustee'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'MoDOT and Patrol Employees’ Retirement System Board of Trustees, Highway Patrol Retiree Trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.160'
+        quote: 'One retiree shall be elected by the retired employees of the transportation department and one retiree shall be elected by the retired employees of the civilian or uniformed highway patrol.'
+        citation: 'RSMo 104.160'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.160'
+      quote: 'All terms of elected retired employees shall be for four years after June 30, 2010.'
+      citation: 'RSMo 104.160'
+    term_limit_terms: null
+    schedule: 'mo_pension_board'
+    track_set: 'mo_pension_trustee'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a retiree of the civilian or uniformed highway patrol, elected by its retired employees'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.160'
+        quote: 'One retiree shall be elected by the retired employees of the transportation department and one retiree shall be elected by the retired employees of the civilian or uniformed highway patrol.'
+        citation: 'RSMo 104.160'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'psrs-peers-elected-trustee'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Public School and Education Employee Retirement Systems of Missouri Board of Trustees, Elected Trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=169.020'
+        quote: 'four persons to be elected as trustees by the members and retired members of the public school retirement system created by sections 169.010 to 169.141 and the public education employee retirement system created by sections 169.600 to 169.715; and three members appointed by the governor with the advice and consent of the senate.'
+        citation: 'RSMo 169.020.2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=169.020'
+      quote: 'are hereby vested in a board of trustees of seven persons as follows:'
+      citation: 'RSMo 169.020.2'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=169.020'
+      quote: 'Trustees appointed and elected shall be chosen for terms of four years from the first day of July next following their appointment or election,'
+      citation: 'RSMo 169.020.3'
+    term_limit_terms: null
+    schedule: 'mo_pension_board'
+    track_set: 'mo_pension_trustee'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=169.020'
+      quote: 'Trustees of the retirement system shall serve without compensation but they shall be reimbursed for expenses necessarily incurred through service on the board of trustees.'
+      citation: 'RSMo 169.020.7'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'three members of the public school retirement system and one member of the public education employee retirement system'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=169.020'
+        quote: 'Three elected trustees shall be members of the public school retirement system and one elected trustee shall be a member of the public education employee retirement system.'
+        citation: 'RSMo 169.020.4'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'cerf-director'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Missouri County Employees’ Retirement Fund Board of Directors, Elected Director'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 9
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=50.1030'
+        quote: 'Nine directors shall be elected by a secret ballot vote of the county employee members of this state.'
+        citation: 'RSMo 50.1030.1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 11
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=50.1030'
+      quote: 'The general administration and the responsibility for the proper operation of the fund and the system and the investment of the funds of the system are vested in a board of directors of eleven persons.'
+      citation: 'RSMo 50.1030.1'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=50.1030'
+      quote: 'Directors shall be chosen for terms of four years from the first day of January next following their election.'
+      citation: 'RSMo 50.1030.1'
+    term_limit_terms: null
+    schedule: 'mo_pension_board'
+    track_set: 'mo_pension_trustee'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=50.1030'
+      quote: 'The board of directors shall serve without compensation for their services, but each director shall be paid out of the funds of the system for any actual and necessary expenses incurred in the performance of duties authorized by the board.'
+      citation: 'RSMo 50.1030.6'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a county employee member of the system'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=50.1030'
+        quote: 'Nine directors shall be elected by a secret ballot vote of the county employee members of this state.'
+        citation: 'RSMo 50.1030.1'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'pacars-trustee'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Missouri Prosecuting Attorneys and Circuit Attorneys’ Retirement System Board of Trustees, Trustee'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.809'
+        quote: 'Trustees shall be elected by a secret ballot vote of the prosecuting attorneys and circuit attorneys of this state.'
+        citation: 'RSMo 56.809.1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.809'
+      quote: 'The general administration and the responsibility for the proper operation of the fund are vested in a board of trustees of five persons.'
+      citation: 'RSMo 56.809.1'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.809'
+      quote: 'Trustees shall be chosen for terms of four years from the first day of January next following their election'
+      citation: 'RSMo 56.809.1'
+    term_limit_terms: null
+    schedule: 'mo_pension_board'
+    track_set: 'mo_pension_trustee'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'elected by the prosecuting attorneys and circuit attorneys of the state'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.809'
+        quote: 'Trustees shall be elected by a secret ballot vote of the prosecuting attorneys and circuit attorneys of this state.'
+        citation: 'RSMo 56.809.1'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'sheriffs-retirement-director'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Missouri Sheriffs’ Retirement System Board of Directors, Director'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.958'
+        quote: 'Directors shall be elected by a secret ballot vote of the sheriffs of counties.'
+        citation: 'RSMo 57.958.1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.958'
+      quote: 'The general administration and the responsibility for the proper operation of the fund and the investment of the fund are vested in a board of directors of five persons.'
+      citation: 'RSMo 57.958.1'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.958'
+      quote: 'Directors shall be chosen for terms of four years from the first day of January next following their election,'
+      citation: 'RSMo 57.958.1'
+    term_limit_terms: null
+    schedule: 'mo_pension_board'
+    track_set: 'mo_pension_trustee'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'elected by the sheriffs of the counties'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.958'
+        quote: 'Directors shall be elected by a secret ballot vote of the sheriffs of counties.'
+        citation: 'RSMo 57.958.1'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'Missouri State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'even'
+        every: 4
+        first: 2022
+      - group: 'B'
+        districts: 'odd'
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%205&bid=36210&constit=y'
+      quote: 'The senate shall consist of thirty-four members elected by the qualified voters of the senatorial districts for a term of four years.'
+      citation: 'Mo. Const. art. III, sec. 5'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%208&bid=31746&constit=y'
+      quote: 'No one shall be elected to serve more than eight years total in any one house of the General Assembly nor more than sixteen years total in both houses of the General Assembly.'
+      citation: 'Mo. Const. art. III, sec. 8'
+    partisan:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+      quote: 'Each declaration of candidacy for nomination in a primary election shall state the candidate''s full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify.'
+      citation: 'RSMo 115.349.3'
+    pay: null
+    schedule: 'mo_senate'
+    track_set: 'mo_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%206&bid=31744&constit=y'
+        quote: 'Each senator shall be thirty years of age, and next before the day of his election shall have been a qualified voter of the state for three years and a resident of the district which he is chosen to represent for one year, if such district shall have been so long established, and if not, then of the district or districts from which the same shall have been taken.'
+        citation: 'Mo. Const. art. III, sec. 6'
+      - kind: 'other'
+        value: 'a qualified voter of the state for three years before the election'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%206&bid=31744&constit=y'
+        quote: 'Each senator shall be thirty years of age, and next before the day of his election shall have been a qualified voter of the state for three years and a resident of the district which he is chosen to represent for one year, if such district shall have been so long established, and if not, then of the district or districts from which the same shall have been taken.'
+        citation: 'Mo. Const. art. III, sec. 6'
+      - kind: 'residency'
+        value: 'resident of the district for one year before the election'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%206&bid=31744&constit=y'
+        quote: 'Each senator shall be thirty years of age, and next before the day of his election shall have been a qualified voter of the state for three years and a resident of the district which he is chosen to represent for one year, if such district shall have been so long established, and if not, then of the district or districts from which the same shall have been taken.'
+        citation: 'Mo. Const. art. III, sec. 6'
+    job_restrictions: []
+  - office_type: 'state-house'
+    title: 'Missouri State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%203&bid=48869&constit=y'
+      quote: 'The house of representatives shall consist of one hundred sixty-three members elected at each general election and redistricted as provided in this section.'
+      citation: 'Mo. Const. art. III, sec. 3(a)'
+    term_limit_terms:
+      value: 4
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%208&bid=31746&constit=y'
+      quote: 'No one shall be elected to serve more than eight years total in any one house of the General Assembly nor more than sixteen years total in both houses of the General Assembly.'
+      citation: 'Mo. Const. art. III, sec. 8'
+    partisan:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+      quote: 'Each declaration of candidacy for nomination in a primary election shall state the candidate''s full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify.'
+      citation: 'RSMo 115.349.3'
+    pay: null
+    schedule: 'mo_primary'
+    track_set: 'mo_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '24'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%204&bid=31742&constit=y'
+        quote: 'Each representative shall be twenty-four years of age, and next before the day of his election shall have been a qualified voter for two years and a resident of the county or district which he is chosen to represent for one year, if such county or district shall have been so long established, and if not, then of the county or district from which the same shall have been taken.'
+        citation: 'Mo. Const. art. III, sec. 4'
+      - kind: 'other'
+        value: 'a qualified voter for two years before the election'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%204&bid=31742&constit=y'
+        quote: 'Each representative shall be twenty-four years of age, and next before the day of his election shall have been a qualified voter for two years and a resident of the county or district which he is chosen to represent for one year, if such county or district shall have been so long established, and if not, then of the county or district from which the same shall have been taken.'
+        citation: 'Mo. Const. art. III, sec. 4'
+      - kind: 'residency'
+        value: 'resident of the county or district for one year before the election'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%204&bid=31742&constit=y'
+        quote: 'Each representative shall be twenty-four years of age, and next before the day of his election shall have been a qualified voter for two years and a resident of the county or district which he is chosen to represent for one year, if such county or district shall have been so long established, and if not, then of the county or district from which the same shall have been taken.'
+        citation: 'Mo. Const. art. III, sec. 4'
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
+      quote: 'each candidate for federal, state or county office shall, before filing his or her declaration of candidacy, pay to the treasurer of the state or county committee of the political party upon whose ticket he or she seeks nomination a certain sum of money as follows:'
+      citation: 'RSMo 115.357.1'
+    schedule: 'mo_primary'
+    track_set: 'mo_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
+      quote: 'each candidate for federal, state or county office shall, before filing his or her declaration of candidacy, pay to the treasurer of the state or county committee of the political party upon whose ticket he or she seeks nomination a certain sum of money as follows:'
+      citation: 'RSMo 115.357.1'
+    schedule: 'mo_primary'
+    track_set: 'mo_partisan'
+eligibility_common:
+  - kind: 'other'
+    value: 'United States citizen'
+    source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=VII%20%20%20%208&bid=32001&constit=y'
+    quote: 'No person shall be elected or appointed to any civil or military office in this state who is not a citizen of the United States, and who shall not have resided in this state one year next preceding his election or appointment,'
+    citation: 'Mo. Const. art. VII, sec. 8'
+  - kind: 'residency'
+    value: 'resident of Missouri for one year before the election'
+    source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=VII%20%20%20%208&bid=32001&constit=y'
+    quote: 'No person shall be elected or appointed to any civil or military office in this state who is not a citizen of the United States, and who shall not have resided in this state one year next preceding his election or appointment,'
+    citation: 'Mo. Const. art. VII, sec. 8'
+  - kind: 'other'
+    value: 'not found guilty of and has not pled guilty to a felony'
+    source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.306'
+    quote: 'No person shall qualify as a candidate for elective public office in the state of Missouri who has been found guilty of or pled guilty to a felony under the federal laws of the United States of America or to a felony under the laws of this state or an offense committed in another state that would be considered a felony in this state.'
+    citation: 'RSMo 115.306.1'
