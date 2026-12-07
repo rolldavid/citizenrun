@@ -133,6 +133,7 @@ describe('the register files', () => {
     ]);
     expect(timezones.map((entry) => entry.state).sort()).toEqual([
       'CA',
+      'DC',
       'IL',
       'LA',
       'ME',
