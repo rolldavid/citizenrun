@@ -263,6 +263,7 @@ describe('the command line', () => {
         'legistar-discover',
         'owner-saves load',
         'owner-saves list',
+        'ops-snapshot',
       ].sort(),
     );
   });

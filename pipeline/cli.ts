@@ -139,6 +139,7 @@ import { listLines, loadLine, runOwnerSavesLoad } from './owner-saves/load.ts';
 import type { LoadSource } from './owner-saves/load.ts';
 import { readOwnerSavesIndex } from './owner-saves/index-file.ts';
 import { OwnerFolderError } from './owner-saves/scan.ts';
+import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
 import { MONEY_BULK_DATASETS } from './money/bulk.ts';
 import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
 import { pullMoneyExports } from './money/exports-pull.ts';
@@ -2099,6 +2100,33 @@ const ownerSavesListCommand: Command = {
   },
 };
 
+const OPS_SNAPSHOT_USAGE = 'ops-snapshot [--dry-run]';
+
+/**
+ * PIPE-ops-snapshot: what runs, what is stale, what is blocked and what each state has, from the
+ * home and the checkout alone (no request), written to `reports/ops/<stamp>.json` and
+ * `reports/ops/latest.json`. Exit 2 for a usage error.
+ */
+const opsSnapshotCommand: Command = {
+  name: 'ops-snapshot',
+  usage: OPS_SNAPSHOT_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    if (args.states !== null || args.flags.size > 0) {
+      console.error(`usage: pnpm run pipeline ${OPS_SNAPSHOT_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const result = await runOpsSnapshot(ctx, { repoRoot: repoRoot() });
+    for (const line of snapshotLines(result)) {
+      console.log(args.dryRun ? `dry run ${line}` : line);
+    }
+    return 0;
+  },
+};
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
@@ -2373,6 +2401,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     legistarDiscoverCommand(),
     ownerSavesLoadCommand,
     ownerSavesListCommand,
+    opsSnapshotCommand,
   ];
 }
 
