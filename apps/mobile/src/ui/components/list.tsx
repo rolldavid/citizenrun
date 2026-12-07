@@ -1,7 +1,15 @@
 import { assertNever } from '@citizenrun/shared';
 import { FlashList } from '@shopify/flash-list';
-import type { FlashListRef, ViewToken } from '@shopify/flash-list';
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { FlashListProps, FlashListRef, ViewToken } from '@shopify/flash-list';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { JSX, ReactElement, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -23,13 +31,12 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule, space } from '@/ui/tokens';
 
 import { FeedRule } from './feed-rule';
+import { createListVideoTracker } from './list-video';
+import type { ListVideo, ListVideoTracker } from './list-video';
 import { Notice } from './notice';
 import { loadGestureParts, useGestureParts } from './gesture-parts-loader';
 import { useScreenTop } from './screen';
 import { Skeleton } from './skeleton';
-
-/** An item's video: its media key and its playable URL. */
-type Clip = { key: string; url: string };
 
 export type ListProps<T> = {
   items: readonly T[];
@@ -78,15 +85,12 @@ export type ListProps<T> = {
   /** Not read yet. */
   keyboardActive?: boolean;
   /** An item's video, for the one-player rule and the preload; null for an item with none. */
-  videoOf?: (item: T) => Clip | null;
+  videoOf?: (item: T) => ListVideo | null;
   testID: string;
 };
 
 type Status = ListProps<unknown>['status'];
 type LoadingShape = NonNullable<ListProps<unknown>['loadingShape']>;
-
-/** How long after the last scroll event a list counts as settled where no momentum end arrives. */
-const SCROLL_SETTLE_MS = 250; // PM-video
 
 const VIEWABILITY = { itemVisiblePercentThreshold: video.visibleThreshold };
 
@@ -125,35 +129,6 @@ export function canLoadMore(status: Status): boolean {
   return status === 'ready';
 }
 
-/**
- * PM-video, the list's rule: the first item in view that has a video is the one that plays, and the
- * next item after it that has one is loaded ahead.
- */
-export function pickVideoTargets<T>(
-  viewable: readonly T[],
-  all: readonly T[],
-  videoOf: (item: T) => Clip | null,
-): { activeKey: string | null; preload: Clip | null } {
-  const inView = new Set<string>();
-  for (const item of viewable) {
-    const clip = videoOf(item);
-    if (clip !== null) inView.add(clip.key);
-  }
-  let activeKey: string | null = null;
-  if (inView.size === 0) {
-    return { activeKey, preload: null };
-  }
-  for (const item of all) {
-    const clip = videoOf(item);
-    if (clip === null) continue;
-    if (activeKey !== null) {
-      return { activeKey, preload: clip };
-    }
-    if (inView.has(clip.key)) activeKey = clip.key;
-  }
-  return { activeKey, preload: null };
-}
-
 // Where a pull is a gesture, the pull's parts load as the app starts, before a list is drawn.
 if (isPullToRefreshSupported()) void loadGestureParts();
 
@@ -164,79 +139,114 @@ export function useIsActiveVideo(videoKey: string): boolean {
   return useContext(ActiveVideoContext) === videoKey;
 }
 
+type VideoPairs<T> = NonNullable<FlashListProps<T>['viewabilityConfigCallbackPairs']>;
+
 type VideoActivation<T> = {
   activeKey: string | null;
-  /** The items in view changed. */
-  see: (viewable: readonly T[]) => void;
-  /** The list moved. */
-  moved: () => void;
-  /** The list came to rest. */
-  settle: () => void;
+  /** The video pair FlashList is handed, made once at the first render; null without `videoOf`. */
+  pairs: VideoPairs<T> | null;
+  /** Any scroll event. */
+  scrolled: () => void;
+  /** The end of a fling. */
+  momentumEnded: () => void;
 };
 
-/** PM-video: tracks the items in view and, each time the list settles, picks the video that plays. */
+/**
+ * PM-video, the list's rule: the items in view at the module's threshold feed one tracker per mounted
+ * list, which makes the first video item in view active once the list is at rest and loads the next
+ * one ahead. Without `videoOf` nothing of it runs and the video module is never reached.
+ */
 function useVideoActivation<T>(
   items: readonly T[],
   videoOf: ListProps<T>['videoOf'],
 ): VideoActivation<T> {
   const [activeKey, setActiveKey] = useState<string | null>(null);
-  const latest = useRef({ items, videoOf });
-  const inView = useRef<readonly T[]>([]);
-  const preloaded = useRef<Clip | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    latest.current = { items, videoOf };
-  }, [items, videoOf]);
-
-  const settle = (): void => {
-    if (timer.current !== null) {
-      clearTimeout(timer.current);
-      timer.current = null;
-    }
-    const { items: all, videoOf: clipOf } = latest.current;
-    // Without `videoOf` the list never reaches the video module.
-    if (clipOf === undefined) return;
-    const targets = pickVideoTargets(inView.current, all, clipOf);
-    setActiveKey(targets.activeKey);
-    const previous = preloaded.current;
-    if (previous?.key === targets.preload?.key) return;
-    if (previous !== null && previous.key !== targets.activeKey) {
-      video.controller.cancelPreload(previous.key);
-    }
-    if (targets.preload !== null) {
-      video.controller.preload(targets.preload.key, {
-        uri: targets.preload.url,
-        cacheKey: targets.preload.key,
-      });
-    }
-    preloaded.current = targets.preload;
-  };
-
-  const moved = (): void => {
-    if (latest.current.videoOf === undefined) return;
-    if (timer.current !== null) clearTimeout(timer.current);
-    timer.current = setTimeout(settle, SCROLL_SETTLE_MS);
-  };
-
-  const see = (viewable: readonly T[]): void => {
-    inView.current = viewable;
-    // A list that has not been scrolled settles too, so a video in its first view plays.
-    moved();
-  };
-
-  useEffect(
-    () => () => {
-      if (timer.current !== null) clearTimeout(timer.current);
-      const waiting = preloaded.current;
-      preloaded.current = null;
-      // Only a list with `videoOf` ever preloaded a clip.
-      if (waiting !== null) video.controller.cancelPreload(waiting.key);
-    },
-    [],
+  const tracker = useRef<ListVideoTracker | null>(null);
+  // A report that arrives before the tracker exists: the library reports from its own effects.
+  const early = useRef<readonly number[] | null>(null);
+  const videos = useMemo(
+    () => (videoOf === undefined ? null : items.map(videoOf)),
+    [items, videoOf],
+  );
+  const latestVideos = useRef(videos);
+  const hasVideo = videoOf !== undefined;
+  // React Native refuses a pairs array that changes between renders: it is made once.
+  const [pairs] = useState<VideoPairs<T> | null>(() =>
+    hasVideo
+      ? [
+          {
+            viewabilityConfig: VIEWABILITY,
+            onViewableItemsChanged: ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
+              const indices: number[] = [];
+              for (const token of viewableItems) {
+                if (token.index !== null) indices.push(token.index);
+              }
+              if (tracker.current === null) {
+                early.current = indices;
+              } else {
+                tracker.current.viewableChanged(indices);
+              }
+            },
+          },
+        ]
+      : null,
   );
 
-  return { activeKey, see, moved, settle };
+  useEffect(() => {
+    if (!hasVideo) return undefined;
+    let preloaded: ListVideo | null = null;
+    const created = createListVideoTracker({
+      setTimer: (run, ms) => {
+        const timer = setTimeout(run, ms);
+        return () => {
+          clearTimeout(timer);
+        };
+      },
+      onChange: (state) => {
+        setActiveKey(state.activeKey);
+        const previous = preloaded;
+        preloaded = state.preload;
+        if (state.preload !== null) {
+          if (previous?.key !== state.preload.key) {
+            video.controller.preload(state.preload.key, {
+              uri: state.preload.url,
+              cacheKey: state.preload.key,
+            });
+          }
+        } else if (previous !== null && previous.key !== state.activeKey) {
+          // The clip loaded ahead that has just become the active one is shown, not dropped.
+          video.controller.cancelPreload(previous.key);
+        }
+      },
+    });
+    tracker.current = created;
+    created.setVideos(latestVideos.current ?? []);
+    if (early.current !== null) {
+      created.viewableChanged(early.current);
+      early.current = null;
+    }
+    return () => {
+      created.dispose();
+      tracker.current = null;
+      if (preloaded !== null) video.controller.cancelPreload(preloaded.key);
+    };
+  }, [hasVideo]);
+
+  useEffect(() => {
+    latestVideos.current = videos;
+    if (videos !== null) tracker.current?.setVideos(videos);
+  }, [videos]);
+
+  return {
+    activeKey,
+    pairs,
+    scrolled: () => {
+      tracker.current?.scrolled();
+    },
+    momentumEnded: () => {
+      tracker.current?.momentumEnded();
+    },
+  };
 }
 
 /** An element whose attributes and focus can be reached from code: the web's is one, a phone's view is not. */
@@ -481,8 +491,6 @@ export function List<T>({
     }
   };
 
-  const watchesItems = onVisibleChange !== undefined || videoOf !== undefined;
-
   const list = (
     <FlashList
       ref={listRef}
@@ -517,22 +525,21 @@ export function List<T>({
       }}
       viewabilityConfig={VIEWABILITY}
       onViewableItemsChanged={
-        watchesItems
-          ? ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
-              const viewable = viewableItems.map((token) => token.item);
-              activation.see(viewable);
-              onVisibleChange?.(viewable.map(keyOf));
+        onVisibleChange === undefined
+          ? null
+          : ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
+              onVisibleChange(viewableItems.map((token) => keyOf(token.item)));
             }
-          : null
       }
+      {...(activation.pairs === null ? {} : { viewabilityConfigCallbackPairs: activation.pairs })}
       scrollEventThrottle={16}
       onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
         if (restoreKey !== undefined) {
           rememberOffset(restoreKey, event.nativeEvent.contentOffset.y);
         }
-        activation.moved();
+        activation.scrolled();
       }}
-      onMomentumScrollEnd={activation.settle}
+      onMomentumScrollEnd={activation.momentumEnded}
       {...(focused
         ? {
             overrideProps: {
