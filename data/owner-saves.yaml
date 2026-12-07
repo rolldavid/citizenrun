@@ -116,6 +116,54 @@
     kind: none
   consumer: null
   closed: false
+- id: co-denver-county-court-judges
+  state: CO
+  title: 'Denver: the ordinance that fixes the number of County Court judges'
+  url: https://www.denvergov.org/
+  folder: co
+  save_as: 'co-denver-county-judges.pdf'
+  also_named: []
+  name_pattern: '^co-denver-[a-z0-9-]+\.pdf$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: co-municipal-election-calendars
+  state: CO
+  title: 'Colorado towns and cities: municipal election calendars with petition dates'
+  url: https://townofpaonia.colorado.gov/2026-municipal-election-important-dates
+  folder: co
+  save_as: 'co-paonia-2026-election-dates.pdf'
+  also_named: []
+  name_pattern: '^co-(paonia|ignacio|breckenridge|fairplay|city)-[a-z0-9-]+\.pdf$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: co-special-district-calendars
+  state: CO
+  title: 'Colorado Department of Local Affairs: the special district election calendars'
+  url: https://dlg.colorado.gov/special-district-elections
+  folder: co
+  save_as: 'co-dola-special-district-elections.pdf'
+  also_named: []
+  name_pattern: '^co-dola-[a-z0-9-]+\.pdf$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: hi-hawaii-county-charter
+  state: HI
+  title: 'County of Hawaii: the County Charter'
+  url: https://www.hawaiicounty.gov/our-county/legislative/office-of-the-county-clerk/county-charter/county-charter-pdf
+  folder: hi
+  save_as: 'hi-hawaii-county-charter.pdf'
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: false
 - id: il-sbe-forms
   state: IL
   title: 'Illinois State Board of Elections: the candidate forms'
@@ -140,6 +188,18 @@
     kind: none
   consumer: null
   closed: true
+- id: in-indiana-code-pages
+  state: IN
+  title: 'Indiana Code: the 2026 code download and the chapters the Indiana offices cite'
+  url: https://iga.in.gov/laws/ic/downloads
+  folder: in
+  save_as: 'in-code-2026.zip'
+  also_named: []
+  name_pattern: '^in-(code-2026\.zip|ic-[0-9a-z.-]+\.pdf)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
 - id: me-sos-candidate-guide
   state: ME
   title: "Maine Secretary of State: the 2026 Candidate's Guide to Ballot Access"
@@ -286,6 +346,30 @@
   url: https://codelibrary.amlegal.com/codes/toledo/latest/toledo_oh/0-0-0-83590
   folder: oh
   save_as: oh-charter-toledo.pdf
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: pa-dced-first-class-townships
+  state: PA
+  title: 'Pennsylvania DCED Municipal Statistics: the first class townships'
+  url: https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=CountyMuniDemo_Excel
+  folder: pa
+  save_as: 'pa-dced-first-class-townships.xlsx'
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: pa-pittsburgh-school-board
+  state: PA
+  title: 'Pittsburgh Public Schools: the Board of Directors page'
+  url: https://www.pghschools.org/about/board-of-directors/home
+  folder: pa
+  save_as: 'pa-pittsburgh-school-board.pdf'
   also_named: []
   name_pattern: null
   seed:
