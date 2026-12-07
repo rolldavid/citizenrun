@@ -6474,22 +6474,6 @@
   hosts: [followthemoney.org, www.followthemoney.org]
   link_only: true
 
-- id: ne-omaha-council-districts
-  kind: crawl_host
-  name: 'Omaha council district boundaries'
-  publisher: 'Douglas County, Nebraska (DCGIS)'
-  url: https://dcgis.org/server/rest/services/Hosted/Omaha_City_Council_Districts_(source)_view/FeatureServer/0
-  terms_url: null
-  terms_read_on: null
-  basis: 'A boundary layer the publisher serves on its own GIS portal; its licence text is recorded in data/boundary_sources.yaml (D-320).'
-  licence_spdx: null
-  attribution: 'Douglas County, Nebraska (DCGIS)'
-  robots_checked_on: 2026-12-06
-  ci_status: unknown
-  notes: "The ward layer of Omaha's council districts, read as GeoJSON by the base load. On 2026-12-06 robots.txt answered 404 and the host's root served only the web server's default page; no terms page found beyond the layer's own description."
-  cadence: yearly
-  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
-
 - id: mn-sos-site
   kind: crawl_host
   name: Minnesota Secretary of State web site
