@@ -14,6 +14,7 @@ import { txRules } from './tx.ts';
 import { utRules } from './ut.ts';
 import { vaRules } from './va.ts';
 import { waRules } from './wa.ts';
+import { wvRules } from './wv.ts';
 
 /** The state rules modules by two-letter code; a state with no module yet is absent. */
 export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, StateRules>([
@@ -32,4 +33,5 @@ export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, St
   ['UT', utRules],
   ['VA', vaRules],
   ['WA', waRules],
+  ['WV', wvRules],
 ]);

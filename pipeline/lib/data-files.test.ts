@@ -147,6 +147,7 @@ describe('the register files', () => {
       'UT',
       'VA',
       'WA',
+      'WV',
     ]);
     expect(Object.keys(parties.aliases)).toContain('independent');
     // A window read from the file stays a calendar date string.
