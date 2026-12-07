@@ -85,6 +85,7 @@ describe('Montana counties fragment', () => {
       ['clerk-and-recorder', 'county-clerk', MT_COUNTY_CYCLE],
       ['sheriff', 'sheriff', MT_COUNTY_CYCLE],
       ['treasurer', 'county-treasurer', MT_COUNTY_CYCLE],
+      ['county-auditor', 'county-row-other', MT_COUNTY_CYCLE],
       ['county-superintendent-of-schools', 'county-row-other', MT_COUNTY_CYCLE],
       ['county-surveyor', 'county-row-other', MT_COUNTY_CYCLE],
       ['assessor', 'county-assessor', MT_COUNTY_CYCLE],
@@ -113,5 +114,12 @@ describe('Montana counties fragment', () => {
     expect(
       offices.every((o) => o.applies_to?.name_pattern === offices[0]?.applies_to?.name_pattern),
     ).toBe(true);
+    // 7-6-2401(1): the auditor's office exists in every county of more than 15,000 people; only
+    // that entry is narrowed by population.
+    expect(
+      offices
+        .filter((o) => o.applies_to?.population_min !== null)
+        .map((o) => [o.key, o.applies_to?.population_min, o.applies_to?.population_max]),
+    ).toEqual([['county-auditor', 15001, null]]);
   });
 });

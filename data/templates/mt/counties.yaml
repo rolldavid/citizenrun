@@ -381,6 +381,66 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'county-auditor'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!Anaconda-Deer Lodge|Butte-Silver Bow).*$'
+          population_min: 15001
+          population_max: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0240/section_0010/0070-0060-0240-0010.html'
+            quote: '(1) The office of county auditor exists in all counties having a population in excess of 15,000.'
+            citation: 'MCA 7-6-2401(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0240/section_0010/0070-0060-0240-0010.html'
+          quote: '(1) The office of county auditor exists in all counties having a population in excess of 15,000.'
+          citation: 'MCA 7-6-2401(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: 'Each person elected to an office named in 7-4-2203 holds the office for the term of 4 years and until a successor is elected and qualified.'
+          citation: 'MCA 7-4-2205(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html'
+          quote: "(b) take office at 12:01 a.m. on January 1 following the officer's election."
+          citation: 'MCA 7-4-2205(3)(b)'
+        retention: null
+        schedule: 'mt_county_cycle'
+        track_set: 'mt_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
+          quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
+          citation: 'MCA 13-10-201(5)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county at the time of election'
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0010/0070-0040-0220-0010.html'
+            quote: '(a) an elector of the county in which the duties of the office are to be exercised; or'
+            citation: 'MCA 7-4-2201(3)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: 'county-superintendent-of-schools'
         office_type: 'county-row-other'
         applies_to:
