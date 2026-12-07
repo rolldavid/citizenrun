@@ -129,10 +129,20 @@ function contestsFrom(contestsOf: YearContests, from: number, to: number): Conte
 const NO_TEMPLATE_KEY = '';
 
 /**
- * Whether the rules give the office years of its own through its template key: from `from` to
- * `to` its contests differ from those of the same office under a key no table holds. A module's
- * key table cites the years it gives (D-894), a change of term included, so the term check does not
- * second-guess them.
+ * What decides an office's election years in a year's contests: each contest's date, kind, party
+ * and whether it elects outright, never the citation that dates it.
+ */
+function yearShape(contests: readonly ContestOut[]): string {
+  return JSON.stringify(contests.map((c) => [c.date, c.kind, c.party, c.electsOutright]));
+}
+
+/**
+ * Whether the rules give the office years of its own through its template key: between its first
+ * and last contest from `from` to `to`, its contests differ from those of the same office under a
+ * key no table holds. A module's key table cites the years it gives (D-894), a change of term
+ * included, so the term check does not second-guess them. Only what decides the years is compared
+ * (yearShape): a key that dates the same contests with its own section gives no years of its own,
+ * nor does that section's coming into force (or its end) on a year before (or after) them.
  */
 function keyedYears(
   contestsOf: YearContests,
@@ -140,8 +150,16 @@ function keyedYears(
   from: number,
   to: number,
 ): boolean {
+  let first = to + 1;
+  let last = from - 1;
   for (let year = from; year <= to; year += 1) {
-    if (JSON.stringify(contestsOf(year)) !== JSON.stringify(unkeyedOf(year))) {
+    if (contestsOf(year).length > 0) {
+      first = Math.min(first, year);
+      last = year;
+    }
+  }
+  for (let year = first; year <= last; year += 1) {
+    if (yearShape(contestsOf(year)) !== yearShape(unkeyedOf(year))) {
       return true;
     }
   }

@@ -302,6 +302,52 @@ describe('officeContests: the years a cited source gives (D-923)', () => {
     ).toEqual({ contests: [], yearsUnknown: true });
   });
 
+  it('a key that only cites its own section for the same contests gives no years of its own', () => {
+    // A module that dates one key's election with its own section (the same day, another citation)
+    // says nothing more about which years are the office's: the term check stands (D-923).
+    const recited: StateRules = {
+      ...ZZ_RULES,
+      contests: (input) =>
+        ZZ_RULES.contests(input).map((contest) =>
+          input.office.templateKey === 'sheriff'
+            ? {
+                ...contest,
+                dateCitation: { ...contest.dateCitation, citation: 'ZZ Fixture Code 99' },
+              }
+            : contest,
+        ),
+    };
+    expect(officeContests(sheriff({ term_years: 4 }), 'ZZ', recited, TODAY)).toEqual({
+      contests: [],
+      yearsUnknown: true,
+    });
+    // Nor does that section's coming into force after the schedule's own: the years before it have
+    // no contest under the key, and the same contests after.
+    const later: StateRules = {
+      ...ZZ_RULES,
+      contests: (input) =>
+        input.office.templateKey === 'sheriff' && input.year < 2024 ? [] : recited.contests(input),
+    };
+    expect(officeContests(sheriff({ term_years: 4 }), 'ZZ', later, TODAY)).toEqual({
+      contests: [],
+      yearsUnknown: true,
+    });
+    // A key whose contests differ in what decides the years (here, a primary that elects outright)
+    // still gives years of its own.
+    const outright: StateRules = {
+      ...ZZ_RULES,
+      contests: (input) =>
+        ZZ_RULES.contests(input).map((contest) =>
+          input.office.templateKey === 'sheriff' && contest.kind === 'primary'
+            ? { ...contest, electsOutright: true }
+            : contest,
+        ),
+    };
+    expect(officeContests(sheriff({ term_years: 4 }), 'ZZ', outright, TODAY).yearsUnknown).toBe(
+      false,
+    );
+  });
+
   it('an office the rules never elect has unknown years', () => {
     const never: StateRules = { ...ZZ_RULES, contests: () => [] };
     expect(officeContests(sheriff({ term_years: 4 }), 'ZZ', never, TODAY)).toEqual({
