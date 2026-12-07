@@ -1,0 +1,704 @@
+schema_version: 1
+state: 'HI'
+calendar_pages:
+  - url: 'https://elections.hawaii.gov/about-us/calendar/'
+    scope: 'state'
+    notes: 'Office of Elections: election calendar, with the candidate filing and election dates of each cycle'
+  - url: 'https://elections.hawaii.gov/candidates/candidate-filing/'
+    scope: 'state'
+    notes: 'Office of Elections: candidate filing dates, the offices up for election and vacancy elections'
+# The qualified parties of the 2026 elections (HRS § 11-62 to 11-64): the Office of Elections'
+# Candidate's Manual, 2026 Elections, "Dates and Deadlines": "The Democratic Party of Hawaii,
+# Libertarian Party of Hawaii, and the Hawaii Republican Party must file their party rules and
+# officers with the Office of Elections by this deadline."
+parties_with_primaries:
+  - 'democratic'
+  - 'libertarian'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Hawaii'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'The executive power of the State shall be vested in a governor.'
+        citation: 'Haw. Const. art. V, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'The executive power of the State shall be vested in a governor.'
+      citation: 'Haw. Const. art. V, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'The term of office of the governor shall begin at noon on the first Monday in December next following the governor’s election and end at noon on the first Monday in December, four years thereafter.'
+      citation: 'Haw. Const. art. V, § 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'No person shall be elected to the office of governor for more than two consecutive full terms.'
+      citation: 'Haw. Const. art. V, § 1'
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'The term of office of the governor shall begin at noon on the first Monday in December next following the governor’s election and end at noon on the first Monday in December, four years thereafter.'
+      citation: 'Haw. Const. art. V, § 1'
+    schedule: 'hi_primary_general'
+    track_set: 'hi_partisan'
+    partisan:
+      value: true
+      source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+      quote: 'The person receiving the greatest number of votes at the Primary Election as a candidate of a party for an office shall be the candidate of the party in the General Election, but not more candidates for a party than there are offices to be elected (HRS §12-41(a)).'
+      citation: 'HRS § 12-41(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'No person shall be eligible for the office of governor unless the person shall be a qualified voter, have attained the age of thirty years and have been a resident of this State for five years immediately preceding the person’s election.'
+        citation: 'Haw. Const. art. V, § 1'
+      - kind: 'residency'
+        value: 'a resident of Hawaii for the five years immediately before the election'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'No person shall be eligible for the office of governor unless the person shall be a qualified voter, have attained the age of thirty years and have been a resident of this State for five years immediately preceding the person’s election.'
+        citation: 'Haw. Const. art. V, § 1'
+      - kind: 'registered_voter'
+        value: 'a qualified voter of Hawaii'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'No person shall be eligible for the office of governor unless the person shall be a qualified voter, have attained the age of thirty years and have been a resident of this State for five years immediately preceding the person’s election.'
+        citation: 'Haw. Const. art. V, § 1'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no other office or employment of profit under the State or the United States during the term'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'The governor shall not hold any other office or employment of profit under the State or the United States during the governor’s term of office.'
+        citation: 'Haw. Const. art. V, § 1'
+      - kind: 'resign_to_run'
+        value: 'an elected public officer resigns before running for another public office whose term begins before the end of the term held'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'Any elected public officer shall resign from that office before being eligible as a candidate for another public office, if the term of the office sought begins before the end of the term of the office held.'
+        citation: 'Haw. Const. art. II, § 7'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Hawaii'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'There shall be a lieutenant governor who shall have the same qualifications as the governor.'
+        citation: 'Haw. Const. art. V, § 2'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'There shall be a lieutenant governor who shall have the same qualifications as the governor.'
+      citation: 'Haw. Const. art. V, § 2'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'The lieutenant governor shall be elected at the same time, for the same term and in the same manner as the governor; provided that the votes cast in the general election for the nominee for governor shall be deemed cast for the nominee for lieutenant governor of the same political party.'
+      citation: 'Haw. Const. art. V, § 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'No person shall be elected to the office of lieutenant governor for more than two consecutive full terms.'
+      citation: 'Haw. Const. art. V, § 2'
+    term_start: null
+    schedule: 'hi_primary_general'
+    track_set: 'hi_partisan'
+    partisan:
+      value: true
+      source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+      quote: 'The person receiving the greatest number of votes at the Primary Election as a candidate of a party for an office shall be the candidate of the party in the General Election, but not more candidates for a party than there are offices to be elected (HRS §12-41(a)).'
+      citation: 'HRS § 12-41(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'the same qualifications as the Governor'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'There shall be a lieutenant governor who shall have the same qualifications as the governor.'
+        citation: 'Haw. Const. art. V, § 2'
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'No person shall be eligible for the office of governor unless the person shall be a qualified voter, have attained the age of thirty years and have been a resident of this State for five years immediately preceding the person’s election.'
+        citation: 'Haw. Const. art. V, §§ 1, 2'
+      - kind: 'residency'
+        value: 'a resident of Hawaii for the five years immediately before the election'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'No person shall be eligible for the office of governor unless the person shall be a qualified voter, have attained the age of thirty years and have been a resident of this State for five years immediately preceding the person’s election.'
+        citation: 'Haw. Const. art. V, §§ 1, 2'
+      - kind: 'registered_voter'
+        value: 'a qualified voter of Hawaii'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'No person shall be eligible for the office of governor unless the person shall be a qualified voter, have attained the age of thirty years and have been a resident of this State for five years immediately preceding the person’s election.'
+        citation: 'Haw. Const. art. V, §§ 1, 2'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected public officer resigns before running for another public office whose term begins before the end of the term held'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'Any elected public officer shall resign from that office before being eligible as a candidate for another public office, if the term of the office sought begins before the end of the term of the office held.'
+        citation: 'Haw. Const. art. II, § 7'
+    district: null
+    wikidata_position: 'Q912560'
+    roster_url: null
+  # The Office of Hawaiian Affairs trustees: elected statewide, five seats with island residency and
+  # four at large, in two groups (2026: Maui, Oahu and three at-large seats; 2028: Hawaii, Molokai,
+  # Kauai and one at-large seat). Holders from the board's own roster (D-965).
+  - key: 'oha-trustee-hawaii-resident'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Office of Hawaiian Affairs Trustee, Hawaii Resident'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'There shall be not less than nine members of the board of trustees; provided that each of the following Islands have one representative: Oahu, Kauai, Maui, Molokai and Hawaii.'
+        citation: 'Haw. Const. art. XII, § 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'There shall be not less than nine members of the board of trustees; provided that each of the following Islands have one representative: Oahu, Kauai, Maui, Molokai and Hawaii.'
+      citation: 'Haw. Const. art. XII, § 5'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years: null
+    term_limit_terms: null
+    term_start: null
+    schedule: 'hi_oha'
+    track_set: 'hi_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+      quote: 'Candidates for Office of Hawaiian Affairs Trustee run in a nonpartisan special contest.'
+      citation: 'HRS § 13D-4'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'a resident of the island of Hawaii'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'There shall be not less than nine members of the board of trustees; provided that each of the following Islands have one representative: Oahu, Kauai, Maui, Molokai and Hawaii.'
+        citation: 'Haw. Const. art. XII, § 5'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected public officer resigns before running for another public office whose term begins before the end of the term held'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'Any elected public officer shall resign from that office before being eligible as a candidate for another public office, if the term of the office sought begins before the end of the term of the office held.'
+        citation: 'Haw. Const. art. II, § 7'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.oha.org/about/leadership/board-of-trustees/'
+  - key: 'oha-trustee-kauai-resident'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Office of Hawaiian Affairs Trustee, Kauai Resident'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'There shall be not less than nine members of the board of trustees; provided that each of the following Islands have one representative: Oahu, Kauai, Maui, Molokai and Hawaii.'
+        citation: 'Haw. Const. art. XII, § 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'There shall be not less than nine members of the board of trustees; provided that each of the following Islands have one representative: Oahu, Kauai, Maui, Molokai and Hawaii.'
+      citation: 'Haw. Const. art. XII, § 5'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years: null
+    term_limit_terms: null
+    term_start: null
+    schedule: 'hi_oha'
+    track_set: 'hi_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+      quote: 'Candidates for Office of Hawaiian Affairs Trustee run in a nonpartisan special contest.'
+      citation: 'HRS § 13D-4'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'a resident of the island of Kauai'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'There shall be not less than nine members of the board of trustees; provided that each of the following Islands have one representative: Oahu, Kauai, Maui, Molokai and Hawaii.'
+        citation: 'Haw. Const. art. XII, § 5'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected public officer resigns before running for another public office whose term begins before the end of the term held'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'Any elected public officer shall resign from that office before being eligible as a candidate for another public office, if the term of the office sought begins before the end of the term of the office held.'
+        citation: 'Haw. Const. art. II, § 7'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.oha.org/about/leadership/board-of-trustees/'
+  - key: 'oha-trustee-maui-resident'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Office of Hawaiian Affairs Trustee, Maui Resident'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'There shall be not less than nine members of the board of trustees; provided that each of the following Islands have one representative: Oahu, Kauai, Maui, Molokai and Hawaii.'
+        citation: 'Haw. Const. art. XII, § 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'There shall be not less than nine members of the board of trustees; provided that each of the following Islands have one representative: Oahu, Kauai, Maui, Molokai and Hawaii.'
+      citation: 'Haw. Const. art. XII, § 5'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years: null
+    term_limit_terms: null
+    term_start: null
+    schedule: 'hi_oha'
+    track_set: 'hi_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+      quote: 'Candidates for Office of Hawaiian Affairs Trustee run in a nonpartisan special contest.'
+      citation: 'HRS § 13D-4'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'a resident of the island of Maui'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'There shall be not less than nine members of the board of trustees; provided that each of the following Islands have one representative: Oahu, Kauai, Maui, Molokai and Hawaii.'
+        citation: 'Haw. Const. art. XII, § 5'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected public officer resigns before running for another public office whose term begins before the end of the term held'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'Any elected public officer shall resign from that office before being eligible as a candidate for another public office, if the term of the office sought begins before the end of the term of the office held.'
+        citation: 'Haw. Const. art. II, § 7'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.oha.org/about/leadership/board-of-trustees/'
+  - key: 'oha-trustee-molokai-resident'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Office of Hawaiian Affairs Trustee, Molokai Resident'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'There shall be not less than nine members of the board of trustees; provided that each of the following Islands have one representative: Oahu, Kauai, Maui, Molokai and Hawaii.'
+        citation: 'Haw. Const. art. XII, § 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'There shall be not less than nine members of the board of trustees; provided that each of the following Islands have one representative: Oahu, Kauai, Maui, Molokai and Hawaii.'
+      citation: 'Haw. Const. art. XII, § 5'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years: null
+    term_limit_terms: null
+    term_start: null
+    schedule: 'hi_oha'
+    track_set: 'hi_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+      quote: 'Candidates for Office of Hawaiian Affairs Trustee run in a nonpartisan special contest.'
+      citation: 'HRS § 13D-4'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'a resident of the island of Molokai'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'There shall be not less than nine members of the board of trustees; provided that each of the following Islands have one representative: Oahu, Kauai, Maui, Molokai and Hawaii.'
+        citation: 'Haw. Const. art. XII, § 5'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected public officer resigns before running for another public office whose term begins before the end of the term held'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'Any elected public officer shall resign from that office before being eligible as a candidate for another public office, if the term of the office sought begins before the end of the term of the office held.'
+        citation: 'Haw. Const. art. II, § 7'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.oha.org/about/leadership/board-of-trustees/'
+  - key: 'oha-trustee-oahu-resident'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Office of Hawaiian Affairs Trustee, Oahu Resident'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'There shall be not less than nine members of the board of trustees; provided that each of the following Islands have one representative: Oahu, Kauai, Maui, Molokai and Hawaii.'
+        citation: 'Haw. Const. art. XII, § 5'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'There shall be not less than nine members of the board of trustees; provided that each of the following Islands have one representative: Oahu, Kauai, Maui, Molokai and Hawaii.'
+      citation: 'Haw. Const. art. XII, § 5'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years: null
+    term_limit_terms: null
+    term_start: null
+    schedule: 'hi_oha'
+    track_set: 'hi_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+      quote: 'Candidates for Office of Hawaiian Affairs Trustee run in a nonpartisan special contest.'
+      citation: 'HRS § 13D-4'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'a resident of the island of Oahu'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'There shall be not less than nine members of the board of trustees; provided that each of the following Islands have one representative: Oahu, Kauai, Maui, Molokai and Hawaii.'
+        citation: 'Haw. Const. art. XII, § 5'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected public officer resigns before running for another public office whose term begins before the end of the term held'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'Any elected public officer shall resign from that office before being eligible as a candidate for another public office, if the term of the office sought begins before the end of the term of the office held.'
+        citation: 'Haw. Const. art. II, § 7'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.oha.org/about/leadership/board-of-trustees/'
+  # The at-large seats, one entry per group the Office of Elections publishes: three elected
+  # together (2022, 2026) and one (2024, 2028).
+  - key: 'oha-trustee-at-large'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Office of Hawaiian Affairs Trustee, At-Large'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+        quote: '5 of 9 nonpartisan seats; Maui resident, Oahu resident, At-Large (3 seats)'
+        citation: 'HRS § 13D-4'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+      quote: '5 of 9 nonpartisan seats; Maui resident, Oahu resident, At-Large (3 seats)'
+      citation: 'HRS § 13D-4'
+    stagger:
+      - group: 'A'
+        seats: 3
+        every: 4
+        first: 2022
+    term_years: null
+    term_limit_terms: null
+    term_start: null
+    schedule: 'hi_oha'
+    track_set: 'hi_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+      quote: 'Candidates for Office of Hawaiian Affairs Trustee run in a nonpartisan special contest.'
+      citation: 'HRS § 13D-4'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected public officer resigns before running for another public office whose term begins before the end of the term held'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'Any elected public officer shall resign from that office before being eligible as a candidate for another public office, if the term of the office sought begins before the end of the term of the office held.'
+        citation: 'Haw. Const. art. II, § 7'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.oha.org/about/leadership/board-of-trustees/'
+  - key: 'oha-trustee-at-large-2024'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Office of Hawaiian Affairs Trustee, At-Large'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://elections.hawaii.gov/wp-content/uploads/2024-Candidates-Manual.pdf'
+        quote: '4 of 9, nonpartisan, Hawaii resident, Molokai resident, Kauai resident, At-Large'
+        citation: 'HRS § 13D-4'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://elections.hawaii.gov/wp-content/uploads/2024-Candidates-Manual.pdf'
+      quote: '4 of 9, nonpartisan, Hawaii resident, Molokai resident, Kauai resident, At-Large'
+      citation: 'HRS § 13D-4'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years: null
+    term_limit_terms: null
+    term_start: null
+    schedule: 'hi_oha'
+    track_set: 'hi_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://elections.hawaii.gov/wp-content/uploads/2024-Candidates-Manual.pdf'
+      quote: 'Candidates for Office of Hawaiian Affairs Trustee run in a nonpartisan special contest.'
+      citation: 'HRS § 13D-4'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected public officer resigns before running for another public office whose term begins before the end of the term held'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'Any elected public officer shall resign from that office before being eligible as a candidate for another public office, if the term of the office sought begins before the end of the term of the office held.'
+        citation: 'Haw. Const. art. II, § 7'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.oha.org/about/leadership/board-of-trustees/'
+  # The Employees' Retirement System's member-elected trustees (D-415): the board
+  # holds their elections, so the schedule gives no contest.
+  - key: 'ers-member-trustee'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Member Trustee, Employees Retirement System of the State of Hawaii'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://ers.ehawaii.gov/resources/board-of-trustees/ers-board-of-trustees'
+        quote: 'Four of the eight members on the Board are elected by the membership: two general employees, a teacher and a retiree.'
+        citation: 'HRS § 88-24'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 8
+      source_url: 'https://ers.ehawaii.gov/resources/board-of-trustees/ers-board-of-trustees'
+      quote: 'Four of the eight members on the Board are elected by the membership: two general employees, a teacher and a retiree.'
+      citation: 'HRS § 88-24'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    term_start: null
+    schedule: 'hi_pension_board'
+    track_set: 'hi_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a member of the system: two seats for general employees, one for a teacher and one for a retiree'
+        source_url: 'https://ers.ehawaii.gov/resources/board-of-trustees/ers-board-of-trustees'
+        quote: 'Four of the eight members on the Board are elected by the membership: two general employees, a teacher and a retiree.'
+        citation: 'HRS § 88-24'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://ers.ehawaii.gov/resources/board-of-trustees/ers-board-of-trustees'
+# The Senate's terms restart with each reapportionment (Haw. Const. art. IV, §§ 7 and 8): every
+# seat is elected in 2022, then group B (the twelve seats given two-year terms) in 2024 and 2028
+# and group A in 2026 and 2030. The groups list the districts the Office of Elections publishes
+# for 2026 and 2028; term_years is null and the elected years come from hi_senate
+# (PIPE-template-schema).
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: ['2', '5', '8', '9', '10', '11', '13', '14', '15', '17', '20', '21', '25']
+        every: 2
+        first: 2022
+      - group: 'B'
+        districts: ['1', '3', '4', '6', '7', '12', '16', '18', '19', '22', '23', '24']
+        every: 2
+        first: 2022
+    term_years: null
+    term_limit_terms: null
+    term_start: null
+    partisan:
+      value: true
+      source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+      quote: 'The person receiving the greatest number of votes at the Primary Election as a candidate of a party for an office shall be the candidate of the party in the General Election, but not more candidates for a party than there are offices to be elected (HRS §12-41(a)).'
+      citation: 'HRS § 12-41(a)'
+    pay: null
+    schedule: 'hi_senate'
+    track_set: 'hi_partisan'
+    powers: []
+    eligibility:
+      - kind: 'residency'
+        value: 'a resident of Hawaii for at least three years'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'No person shall be eligible to serve as a member of the senate unless the person has been a resident of the State for not less than three years, has attained the age of majority and is, prior to filing nomination papers and thereafter continues to be, a qualified voter of the senatorial district from which the person seeks to be elected'
+        citation: 'Haw. Const. art. III, § 6'
+      - kind: 'registered_voter'
+        value: 'a qualified voter of the senatorial district before filing nomination papers and during the term'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'No person shall be eligible to serve as a member of the senate unless the person has been a resident of the State for not less than three years, has attained the age of majority and is, prior to filing nomination papers and thereafter continues to be, a qualified voter of the senatorial district from which the person seeks to be elected'
+        citation: 'Haw. Const. art. III, § 6'
+      - kind: 'other'
+        value: 'has reached the age of majority'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'No person shall be eligible to serve as a member of the senate unless the person has been a resident of the State for not less than three years, has attained the age of majority and is, prior to filing nomination papers and thereafter continues to be, a qualified voter of the senatorial district from which the person seeks to be elected'
+        citation: 'Haw. Const. art. III, § 6'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no other public office under the State'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'No member of the legislature shall hold any other public office under the State'
+        citation: 'Haw. Const. art. III, § 8'
+      - kind: 'resign_to_run'
+        value: 'an elected public officer resigns before running for another public office whose term begins before the end of the term held'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'Any elected public officer shall resign from that office before being eligible as a candidate for another public office, if the term of the office sought begins before the end of the term of the office held.'
+        citation: 'Haw. Const. art. II, § 7'
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'The term of office of a member of the house of representatives shall be two years and the term of office of a member of the senate shall be four years.'
+      citation: 'Haw. Const. art. III, § 4'
+    term_limit_terms: null
+    term_start: null
+    partisan:
+      value: true
+      source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+      quote: 'The person receiving the greatest number of votes at the Primary Election as a candidate of a party for an office shall be the candidate of the party in the General Election, but not more candidates for a party than there are offices to be elected (HRS §12-41(a)).'
+      citation: 'HRS § 12-41(a)'
+    pay: null
+    schedule: 'hi_primary_general'
+    track_set: 'hi_partisan'
+    powers: []
+    eligibility:
+      - kind: 'residency'
+        value: 'a resident of Hawaii for at least three years'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'No person shall be eligible to serve as a member of the house of representatives unless the person has been a resident of the State for not less than three years, has attained the age of majority and is, prior to filing nomination papers and thereafter continues to be, a qualified voter of the representative district from which the person seeks to be elected'
+        citation: 'Haw. Const. art. III, § 6'
+      - kind: 'registered_voter'
+        value: 'a qualified voter of the representative district before filing nomination papers and during the term'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'No person shall be eligible to serve as a member of the house of representatives unless the person has been a resident of the State for not less than three years, has attained the age of majority and is, prior to filing nomination papers and thereafter continues to be, a qualified voter of the representative district from which the person seeks to be elected'
+        citation: 'Haw. Const. art. III, § 6'
+      - kind: 'other'
+        value: 'has reached the age of majority'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'No person shall be eligible to serve as a member of the house of representatives unless the person has been a resident of the State for not less than three years, has attained the age of majority and is, prior to filing nomination papers and thereafter continues to be, a qualified voter of the representative district from which the person seeks to be elected'
+        citation: 'Haw. Const. art. III, § 6'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no other public office under the State'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'No member of the legislature shall hold any other public office under the State'
+        citation: 'Haw. Const. art. III, § 8'
+      - kind: 'resign_to_run'
+        value: 'an elected public officer resigns before running for another public office whose term begins before the end of the term held'
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'Any elected public officer shall resign from that office before being eligible as a candidate for another public office, if the term of the office sought begins before the end of the term of the office held.'
+        citation: 'Haw. Const. art. II, § 7'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+      quote: 'The person receiving the greatest number of votes at the Primary Election as a candidate of a party for an office shall be the candidate of the party in the General Election, but not more candidates for a party than there are offices to be elected (HRS §12-41(a)).'
+      citation: 'HRS § 12-41(a)'
+    schedule: 'hi_primary_general'
+    track_set: 'hi_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
+      quote: 'The person receiving the greatest number of votes at the Primary Election as a candidate of a party for an office shall be the candidate of the party in the General Election, but not more candidates for a party than there are offices to be elected (HRS §12-41(a)).'
+      citation: 'HRS § 12-41(a)'
+    schedule: 'hi_primary_general'
+    track_set: 'hi_partisan'
+eligibility_common: []

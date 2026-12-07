@@ -1,0 +1,26 @@
+{
+  "state": "CO",
+  "counties": [
+    "08005",
+    "08041",
+    "08059"
+  ],
+  "captured_at": "2026-12-07T15:54:23.755Z",
+  "stage1_finished_at": "2026-12-06T18:17:55.565Z",
+  "stage2_finished_at": "2026-12-04T11:37:51.006Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 4,
+    "districts": 4,
+    "district_fallbacks": 0,
+    "geometry": 4,
+    "listing": 3,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 08005, 08041, 08059 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut for the municipal family: the Aurora city, Colorado Springs city and Lakewood city units with their place districts.",
+    "Kept no stage 2 office ref: the municipal offices read none."
+  ]
+}

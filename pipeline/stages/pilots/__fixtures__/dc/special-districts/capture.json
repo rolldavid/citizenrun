@@ -1,0 +1,23 @@
+{
+  "state": "DC",
+  "counties": [
+    "11001"
+  ],
+  "captured_at": "2026-12-07T15:46:40.479Z",
+  "stage1_finished_at": "2026-12-06T18:17:57.404Z",
+  "stage2_finished_at": "2026-12-04T11:37:55.618Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 2,
+    "districts": 3,
+    "district_fallbacks": 1,
+    "geometry": 3,
+    "listing": 1,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 11001 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut for the special-districts family: kept the state jurisdiction and district and the special district 144431 with its district, fallback and via county district, and no stage 2 office ref."
+  ]
+}

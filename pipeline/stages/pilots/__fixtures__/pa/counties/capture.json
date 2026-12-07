@@ -1,0 +1,26 @@
+{
+  "state": "PA",
+  "counties": [
+    "42011",
+    "42057",
+    "42095",
+    "42101"
+  ],
+  "captured_at": "2026-12-07T15:56:45.159Z",
+  "stage1_finished_at": "2026-12-06T18:19:46.927Z",
+  "stage2_finished_at": "2026-12-04T11:39:06.879Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 42011, 42057, 42095, 42101 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut to the state, the county units of Berks, Fulton and Northampton and the Philadelphia city unit; no stage 2 office ref."
+  ]
+}

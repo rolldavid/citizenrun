@@ -1,0 +1,665 @@
+# Hawaii: municipalities (the municipal fragment, D-950). The City and County of Honolulu is the
+# state's one municipal government (UNIT_TYPE 2); Hawaii has no township government.
+schema_version: 1
+state: HI
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+      quote: "The electors of the city shall elect a mayor whose term of office shall be four years beginning at twelve o'clock meridian on the second day of January following the mayor's election. No person shall be elected to the office of mayor for more than two consecutive full terms."
+      citation: 'Revised Charter of Honolulu § 5-101'
+    offices:
+      - key: honolulu-mayor
+        office_type: mayor
+        applies_to: null
+        title: 'Mayor of the City and County of Honolulu'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The electors of the city shall elect a mayor whose term of office shall be four years beginning at twelve o'clock meridian on the second day of January following the mayor's election. No person shall be elected to the office of mayor for more than two consecutive full terms."
+            citation: 'Revised Charter of Honolulu § 5-101'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The electors of the city shall elect a mayor whose term of office shall be four years beginning at twelve o'clock meridian on the second day of January following the mayor's election. No person shall be elected to the office of mayor for more than two consecutive full terms."
+          citation: 'Revised Charter of Honolulu § 5-101'
+        term_limit_terms:
+          value: 2
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The electors of the city shall elect a mayor whose term of office shall be four years beginning at twelve o'clock meridian on the second day of January following the mayor's election. No person shall be elected to the office of mayor for more than two consecutive full terms."
+          citation: 'Revised Charter of Honolulu § 5-101'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The electors of the city shall elect a mayor whose term of office shall be four years beginning at twelve o'clock meridian on the second day of January following the mayor's election. No person shall be elected to the office of mayor for more than two consecutive full terms."
+          citation: 'Revised Charter of Honolulu § 5-101'
+        schedule: hi_muni_mayor
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
+          citation: 'Revised Charter of Honolulu § 13-116(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '30'
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'Any duly qualified elector of the city not less than thirty years of age shall be eligible to fill the office of mayor.'
+            citation: 'Revised Charter of Honolulu § 5-102'
+          - kind: registered_voter
+            value: 'a qualified elector of the City and County of Honolulu'
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'Any duly qualified elector of the city not less than thirty years of age shall be eligible to fill the office of mayor.'
+            citation: 'Revised Charter of Honolulu § 5-102'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: honolulu-council-district-i
+        office_type: city-council
+        applies_to: null
+        title: 'Honolulu City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+            citation: 'Revised Charter of Honolulu § 3-102'
+          label_pattern: 'District I'
+        body_size:
+          value: 9
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        term_limit_terms:
+          value: 2
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        schedule: hi_muni_council_odd
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
+          citation: 'Revised Charter of Honolulu § 13-116(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'a qualified elector of the council district'
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'To be eligible for election or appointment to the council, a person must be a duly qualified elector of the council district from which the person seeks to be elected or appointed.'
+            citation: 'Revised Charter of Honolulu § 3-104'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: honolulu-council-district-ii
+        office_type: city-council
+        applies_to: null
+        title: 'Honolulu City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+            citation: 'Revised Charter of Honolulu § 3-102'
+          label_pattern: 'District II'
+        body_size:
+          value: 9
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        term_limit_terms:
+          value: 2
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        schedule: hi_muni_council_even
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
+          citation: 'Revised Charter of Honolulu § 13-116(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'a qualified elector of the council district'
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'To be eligible for election or appointment to the council, a person must be a duly qualified elector of the council district from which the person seeks to be elected or appointed.'
+            citation: 'Revised Charter of Honolulu § 3-104'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: honolulu-council-district-iii
+        office_type: city-council
+        applies_to: null
+        title: 'Honolulu City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+            citation: 'Revised Charter of Honolulu § 3-102'
+          label_pattern: 'District III'
+        body_size:
+          value: 9
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        term_limit_terms:
+          value: 2
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        schedule: hi_muni_council_odd
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
+          citation: 'Revised Charter of Honolulu § 13-116(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'a qualified elector of the council district'
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'To be eligible for election or appointment to the council, a person must be a duly qualified elector of the council district from which the person seeks to be elected or appointed.'
+            citation: 'Revised Charter of Honolulu § 3-104'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: honolulu-council-district-iv
+        office_type: city-council
+        applies_to: null
+        title: 'Honolulu City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+            citation: 'Revised Charter of Honolulu § 3-102'
+          label_pattern: 'District IV'
+        body_size:
+          value: 9
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        term_limit_terms:
+          value: 2
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        schedule: hi_muni_council_even
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
+          citation: 'Revised Charter of Honolulu § 13-116(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'a qualified elector of the council district'
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'To be eligible for election or appointment to the council, a person must be a duly qualified elector of the council district from which the person seeks to be elected or appointed.'
+            citation: 'Revised Charter of Honolulu § 3-104'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: honolulu-council-district-v
+        office_type: city-council
+        applies_to: null
+        title: 'Honolulu City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+            citation: 'Revised Charter of Honolulu § 3-102'
+          label_pattern: 'District V'
+        body_size:
+          value: 9
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        term_limit_terms:
+          value: 2
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        schedule: hi_muni_council_odd
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
+          citation: 'Revised Charter of Honolulu § 13-116(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'a qualified elector of the council district'
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'To be eligible for election or appointment to the council, a person must be a duly qualified elector of the council district from which the person seeks to be elected or appointed.'
+            citation: 'Revised Charter of Honolulu § 3-104'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: honolulu-council-district-vi
+        office_type: city-council
+        applies_to: null
+        title: 'Honolulu City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+            citation: 'Revised Charter of Honolulu § 3-102'
+          label_pattern: 'District VI'
+        body_size:
+          value: 9
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        term_limit_terms:
+          value: 2
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        schedule: hi_muni_council_even
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
+          citation: 'Revised Charter of Honolulu § 13-116(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'a qualified elector of the council district'
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'To be eligible for election or appointment to the council, a person must be a duly qualified elector of the council district from which the person seeks to be elected or appointed.'
+            citation: 'Revised Charter of Honolulu § 3-104'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: honolulu-council-district-vii
+        office_type: city-council
+        applies_to: null
+        title: 'Honolulu City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+            citation: 'Revised Charter of Honolulu § 3-102'
+          label_pattern: 'District VII'
+        body_size:
+          value: 9
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        term_limit_terms:
+          value: 2
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        schedule: hi_muni_council_odd
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
+          citation: 'Revised Charter of Honolulu § 13-116(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'a qualified elector of the council district'
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'To be eligible for election or appointment to the council, a person must be a duly qualified elector of the council district from which the person seeks to be elected or appointed.'
+            citation: 'Revised Charter of Honolulu § 3-104'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: honolulu-council-district-viii
+        office_type: city-council
+        applies_to: null
+        title: 'Honolulu City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+            citation: 'Revised Charter of Honolulu § 3-102'
+          label_pattern: 'District VIII'
+        body_size:
+          value: 9
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        term_limit_terms:
+          value: 2
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        schedule: hi_muni_council_even
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
+          citation: 'Revised Charter of Honolulu § 13-116(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'a qualified elector of the council district'
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'To be eligible for election or appointment to the council, a person must be a duly qualified elector of the council district from which the person seeks to be elected or appointed.'
+            citation: 'Revised Charter of Honolulu § 3-104'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: honolulu-council-district-ix
+        office_type: city-council
+        applies_to: null
+        title: 'Honolulu City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+            citation: 'Revised Charter of Honolulu § 3-102'
+          label_pattern: 'District IX'
+        body_size:
+          value: 9
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        term_limit_terms:
+          value: 2
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: "The council shall consist of nine members. One member shall be elected from each of the nine districts hereinafter provided. Except as provided in Section 16-122, the regular terms of office of councilmembers shall be four years beginning at twelve o'clock meridian on the second day of January following their election. The terms shall be staggered in accordance with Section 16-122. No person shall be elected to the office of councilmember for more than two consecutive four-year terms."
+          citation: 'Revised Charter of Honolulu § 3-102'
+        schedule: hi_muni_council_odd
+        track_set: hi_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+          quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
+          citation: 'Revised Charter of Honolulu § 13-116(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'a qualified elector of the council district'
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'To be eligible for election or appointment to the council, a person must be a duly qualified elector of the council district from which the person seeks to be elected or appointed.'
+            citation: 'Revised Charter of Honolulu § 3-104'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: honolulu-neighborhood-board
+        office_type: city-officer
+        applies_to: null
+        title: 'Honolulu Neighborhood Board Member'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: hi_muni_neighborhood
+        track_set: hi_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Who is at least eighteen years of age by the third Friday in February of the election year; and'
+            citation: 'Neighborhood Plan § 2-17-204(a)(2)'
+          - kind: residency
+            value: 'primary residence in the neighborhood district or subdistrict'
+            source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+            quote: 'Whose primary residence is in the neighborhood district and subdistrict, as applicable;'
+            citation: 'Neighborhood Plan § 2-17-204(a)(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+calendar_pages:
+  - url: https://www.honolulu.gov/elections/calendar/
+    scope: city
+    notes: "The Honolulu Elections Division calendar, with the dates of the city's nonpartisan special elections held with the primary and general elections."
+  - url: https://www.honolulu.gov/elections/candidates/
+    scope: city
+    notes: 'The Honolulu Elections Division page for candidates for city office, where county nomination papers are issued and filed.'

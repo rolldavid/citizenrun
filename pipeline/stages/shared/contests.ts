@@ -167,12 +167,38 @@ function electedMoreOftenThanTerm(
 }
 
 /**
+ * The stagger groups that anchor an office's election years. A group elected at least as seldom as
+ * the term anchors its years. A group elected more often than the term anchors them only when its
+ * cycle divides the term and the seats every group elects over one term fit the office's seats: a
+ * Senate district of two seats with one seat up every two years of a four-year term elects each seat
+ * once a term. Any other group would elect a seat more often than its term, and anchors nothing.
+ */
+function staggerGroupsOf(ref: OfficeRefRow): OfficeRefRow['stagger'] {
+  const term = ref.term_years;
+  if (term === null) {
+    return ref.stagger;
+  }
+  const whole = ref.stagger.filter((g) => g.every >= term);
+  const dividing = ref.stagger.filter((g) => g.every < term && term % g.every === 0);
+  if (dividing.length === 0) {
+    return whole;
+  }
+  const seatsOverTerm =
+    whole.reduce((sum, g) => sum + g.seats, 0) +
+    dividing.reduce((sum, g) => sum + g.seats * (term / g.every), 0);
+  if (seatsOverTerm > ref.seats) {
+    return whole;
+  }
+  return ref.stagger.filter((g) => whole.includes(g) || dividing.includes(g));
+}
+
+/**
  * The office's contests whose date lies in the window of `today`, with the seats up at each, and
  * whether its election years are unknown (D-923).
  *
  * A staggered office keeps a contest only in a year one of its groups is elected, and its seats up
  * are those groups' seats; a group that would elect a seat more often than its term anchors
- * nothing. An unstaggered office keeps its contests when its template key gives it years of its
+ * nothing (staggerGroupsOf). An unstaggered office keeps its contests when its template key gives it years of its
  * own, or when the rules elect it no more often than its term: a schedule's cycle shorter than the
  * term does not say which of its years are the office's, and no year is guessed. An office with no
  * schedule, and a party committee not chosen on the primary ballot (D-318), has none, and its years
@@ -195,7 +221,7 @@ export function officeContests(
   const term = ref.term_years;
   const contestsOf = rulesByYear(rules, office, firstYear, lastYear);
 
-  const groups = ref.stagger.filter((g) => term === null || g.every >= term);
+  const groups = staggerGroupsOf(ref);
   if (ref.stagger.length > 0 && groups.length === 0) {
     return YEARS_UNKNOWN;
   }

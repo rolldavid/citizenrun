@@ -1,0 +1,60 @@
+# A synthetic state-wide list: a CSV linked from a page, the name in parts, no status column.
+source: zz-fixture-state
+state: ZZ
+jurisdiction_key: null
+page: https://elections.example.test/state/candidate-lists.html
+link_pattern: 'Candidates_\d{4}\.csv$'
+format: csv
+conditional: false
+header:
+  - ELECTION_DATE
+  - OFFICE_TITLE
+  - DISTRICT
+  - COUNTY
+  - LAST_NAME
+  - FIRST_NAME
+  - MIDDLE_NAME
+  - SUFFIX
+  - PARTY
+  - RESIDENCE_ADDRESS
+  - CITY
+  - ZIP
+  - PHONE
+  - EMAIL
+columns:
+  election_date: ELECTION_DATE
+  office: OFFICE_TITLE
+  district: DISTRICT
+  jurisdiction: COUNTY
+  last_name: LAST_NAME
+  first_name: FIRST_NAME
+  middle_name: MIDDLE_NAME
+  suffix: SUFFIX
+  party: PARTY
+name_format: last_first
+presence_status: filed
+contest_rules:
+  - id: state-senate
+    office_text: '^state senate$'
+    district_text: '^district (?<district>\d+)$'
+    office_key: state-senate
+    case: { office_text: STATE SENATE, district_text: DISTRICT 12, office_key: state-senate }
+  - id: state-house
+    office_text: '^state house of representatives$'
+    district_text: '^district (?<district>\d+)$'
+    office_key: state-house
+    case:
+      { office_text: STATE HOUSE OF REPRESENTATIVES, district_text: DISTRICT 7, office_key: state-house }
+  - id: us-house
+    office_text: '^u\.?s\.? house$'
+    district_text: '^district (?<district>\d+)$'
+    office_key: us-house
+    case: { office_text: US HOUSE, district_text: DISTRICT 2, office_key: us-house }
+  - id: county-commission
+    office_text: '^county commissioner$'
+    district_text: '^district (?<district>\d+)$'
+    office_key: county-commission
+    jurisdiction: row
+    case:
+      { office_text: COUNTY COMMISSIONER, district_text: DISTRICT 3, office_key: county-commission }
+election: { from: column, kind: primary }

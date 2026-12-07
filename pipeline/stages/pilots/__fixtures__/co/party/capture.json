@@ -1,0 +1,24 @@
+{
+  "state": "CO",
+  "counties": [
+    "08031",
+    "08053"
+  ],
+  "captured_at": "2026-12-07T15:51:22.957Z",
+  "stage1_finished_at": "2026-12-06T18:17:55.565Z",
+  "stage2_finished_at": "2026-12-04T11:37:51.006Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 1,
+    "districts": 3,
+    "district_fallbacks": 0,
+    "geometry": 3,
+    "listing": 0,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state's own jurisdiction and district and the tiger:county districts of the counties 08031 and 08053.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut for the party family: no listing row, no unit of the two counties and no stage 2 office ref."
+  ]
+}

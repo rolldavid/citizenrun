@@ -28,6 +28,14 @@ const CHANGE_FILE_KEY =
   /^pipeline-state\/changes\/[A-Z]{2}\/(\d{4}-\d{2}-\d{2})\/[A-Z]{2}-\d{1,3}\.ndjson\.gz(\.part-[A-Za-z0-9-]+)?$/;
 const CRAWL_REPORT_KEY =
   /^reports\/crawl\/(\d{4}-\d{2}-\d{2})\/[A-Z]{2}-\d{1,3}\.json(\.part-[A-Za-z0-9-]+)?$/;
+/** The filings runs' records 30 days, by LastModified (their keys carry no date), and their reports 400 (PIPE-bucket-layout). */
+const FILINGS_RUN_DAYS = 30;
+const FILINGS_REPORT_DAYS = 400;
+const FILINGS_RUNS_PREFIX = 'pipeline-state/filings/runs/';
+const FILINGS_REPORTS_PREFIX = 'reports/filings/';
+const FILINGS_RUN_KEY =
+  /^pipeline-state\/filings\/runs\/[A-Za-z0-9-]{1,64}\/(plan|[A-Z]{2})\.json$/;
+const FILINGS_REPORT_KEY = /^reports\/filings\/(\d{4}-\d{2}-\d{2})\/[A-Za-z0-9-]{1,64}\.json$/;
 /** An unnamed saved page is kept 400 days after its last naming (PIPE-housekeeping). */
 const PAGE_KEEP_DAYS = 400;
 const MONEY_POINTER = `${bucketKeys.bundlesIndexPrefix()}money.json`;
@@ -52,6 +60,8 @@ export type HousekeepingReport = {
   readonly crawlPlans: number;
   readonly changeEvents: number;
   readonly crawlReports: number;
+  readonly filingsRuns: number;
+  readonly filingsReports: number;
   readonly fundingTxn: number;
   readonly fundingPages: number;
 };
@@ -62,7 +72,7 @@ export class HousekeepingGuardError extends Error {
 
   constructor() {
     super(
-      'housekeeping refused to delete under bundles/, assets/, reports/ (but reports/crawl/), field-reports/, pipeline-state/ (but pipeline-state/crawl/plan/ and pipeline-state/changes/), record-reports/ or record-overrides/',
+      'housekeeping refused to delete under bundles/, assets/, reports/ (but reports/crawl/ and reports/filings/), field-reports/, pipeline-state/ (but pipeline-state/crawl/plan/, pipeline-state/changes/ and pipeline-state/filings/runs/), record-reports/ or record-overrides/',
     );
   }
 }
@@ -258,9 +268,12 @@ function expiredPages(
  * after their last naming, which `pipeline-state/funding/pages-named.json` records; the daily
  * crawl's `pipeline-state/crawl/plan/` objects more than 30 days old and its
  * `pipeline-state/changes/` and `reports/crawl/` objects more than 400 days old, by their key's date
- * (PIPE-bucket-layout). Never a key under `bundles/`, `assets/`, `reports/` (but `reports/crawl/`),
- * `field-reports/`, `pipeline-state/` (but `pipeline-state/crawl/plan/` and
- * `pipeline-state/changes/`), `record-reports/` or `record-overrides/`. A dry-run bucket deletes
+ * (PIPE-bucket-layout); the filings runs' `pipeline-state/filings/runs/` records more than 30 days
+ * old by LastModified and their `reports/filings/` reports more than 400 days old by their key's
+ * date (PIPE-bucket-layout). Never a key under `bundles/`, `assets/`, `reports/` (but `reports/crawl/` and
+ * `reports/filings/`), `field-reports/`, `pipeline-state/` (but `pipeline-state/crawl/plan/`,
+ * `pipeline-state/changes/` and `pipeline-state/filings/runs/`), `record-reports/` or
+ * `record-overrides/`. A dry-run bucket deletes
  * nothing.
  */
 export async function housekeeping(
@@ -386,6 +399,22 @@ export async function housekeeping(
     CRAWL_REPORT_DAYS,
   );
 
+  // The filings runs' records by LastModified, and their reports by the date in their keys (PIPE-bucket-layout).
+  const filingsRuns = (await listAll(bucket, FILINGS_RUNS_PREFIX))
+    .filter(
+      (info) =>
+        FILINGS_RUN_KEY.test(info.key) &&
+        now.getTime() - info.lastModified.getTime() > FILINGS_RUN_DAYS * DAY_MS,
+    )
+    .map((info) => info.key);
+  const filingsReports = await olderThan(
+    bucket,
+    FILINGS_REPORTS_PREFIX,
+    FILINGS_REPORT_KEY,
+    today,
+    FILINGS_REPORT_DAYS,
+  );
+
   const doomed = [
     ...rawFilings,
     ...rawFecFilings,
@@ -406,6 +435,8 @@ export async function housekeeping(
     [CRAWL_PLAN_PREFIX, crawlPlans],
     [CHANGES_PREFIX, changeEvents],
     [CRAWL_REPORTS_PREFIX, crawlReports],
+    [FILINGS_RUNS_PREFIX, filingsRuns],
+    [FILINGS_REPORTS_PREFIX, filingsReports],
   ] as const) {
     if (keys.some((key) => !key.startsWith(prefix))) {
       throw new HousekeepingGuardError();
@@ -436,6 +467,8 @@ export async function housekeeping(
     crawlPlans: crawlPlans.length,
     changeEvents: changeEvents.length,
     crawlReports: crawlReports.length,
+    filingsRuns: filingsRuns.length,
+    filingsReports: filingsReports.length,
     fundingTxn: fundingTxn.length,
     fundingPages: fundingPages.length,
   };

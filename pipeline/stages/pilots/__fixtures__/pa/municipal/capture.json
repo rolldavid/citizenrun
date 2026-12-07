@@ -1,0 +1,26 @@
+{
+  "state": "PA",
+  "counties": [
+    "42003",
+    "42037",
+    "42069",
+    "42101"
+  ],
+  "captured_at": "2026-12-07T15:56:45.663Z",
+  "stage1_finished_at": "2026-12-06T18:19:46.927Z",
+  "stage2_finished_at": "2026-12-04T11:39:06.879Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 9,
+    "districts": 9,
+    "district_fallbacks": 0,
+    "geometry": 9,
+    "listing": 8,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 42003, 42037, 42069, 42101 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut to the state and 8 units: Pittsburgh, McKeesport, Sewickley Heights, Kilbuck, Mount Lebanon, Bloomsburg, Scranton, Philadelphia; no stage 2 office ref."
+  ]
+}

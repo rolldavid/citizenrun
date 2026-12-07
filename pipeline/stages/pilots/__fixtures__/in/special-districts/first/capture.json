@@ -1,0 +1,26 @@
+{
+  "state": "IN",
+  "counties": [
+    "18089",
+    "18095",
+    "18097",
+    "18105"
+  ],
+  "captured_at": "2026-12-07T05:43:20.000Z",
+  "stage1_finished_at": "2026-12-06T18:18:20.908Z",
+  "stage2_finished_at": "2026-12-04T11:38:13.858Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 16,
+    "districts": 20,
+    "district_fallbacks": 15,
+    "geometry": 20,
+    "listing": 15,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept only 15 special districts of the counties 18089, 18095, 18097, 18105 and the state jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

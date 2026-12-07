@@ -1,0 +1,51 @@
+{
+  "s02-known": {
+    "offices": [{ "slug": "fixture-wa-state-senate-1", "jurisdiction_key": "state:WA" }],
+    "elections": [
+      {
+        "source_key": "fixture-wa-state-senate-1|2027-08-03|primary|",
+        "office_key": "fixture-wa-state-senate-1",
+        "election_date": "2027-08-03"
+      }
+    ]
+  },
+  "s04-expand": {
+    "offices": [{ "slug": "fixture-wa-insurance-commissioner", "jurisdiction_key": "state:WA" }],
+    "elections": [
+      {
+        "source_key": "fixture-wa-insurance-commissioner|2027-08-03|primary|",
+        "office_key": "fixture-wa-insurance-commissioner",
+        "election_date": "2027-08-03"
+      },
+      {
+        "source_key": "fixture-wa-insurance-commissioner|2027-11-02|general|",
+        "office_key": "fixture-wa-insurance-commissioner",
+        "election_date": "2027-11-02"
+      }
+    ]
+  },
+  "s05-deadlines": {
+    "filing_tracks": [
+      {
+        "election_key": "fixture-wa-insurance-commissioner|2027-08-03|primary|",
+        "opens_on": "2027-01-13",
+        "closes_on": "2027-02-12"
+      },
+      {
+        "election_key": "fixture-wa-state-senate-1|2027-08-03|primary|",
+        "opens_on": "2027-01-13",
+        "closes_on": "2027-02-12"
+      },
+      {
+        "election_key": "fixture-wa-insurance-commissioner|2027-11-02|general|",
+        "opens_on": null,
+        "closes_on": "2027-10-15"
+      },
+      {
+        "election_key": "fixture-wa-unknown-office|2027-04-27|special|",
+        "opens_on": "2027-03-01",
+        "closes_on": "2027-03-05"
+      }
+    ]
+  }
+}
