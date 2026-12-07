@@ -2,6 +2,7 @@
 // URL through the fetcher. Grounding never throws for a fetch outcome and never fails the stage
 // (P8-18).
 import { assertNever } from '@citizenrun/shared';
+import { decodeHtml, decodeText } from '../crawlers/text-decode.ts';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
 import { storeText } from '../crawlers/text-store.ts';
@@ -83,7 +84,7 @@ async function pageText(
   switch (mediaType(result.contentType)) {
     case 'text/html':
     case 'application/xhtml+xml':
-      return { kind: 'text', text: extractHtmlText(new TextDecoder('utf-8').decode(body)) };
+      return { kind: 'text', text: extractHtmlText(decodeHtml(body, result.contentType)) };
     case 'application/pdf': {
       try {
         const pdf = await extractPdfText(body);
@@ -98,7 +99,7 @@ async function pageText(
       }
     }
     case 'text/plain':
-      return { kind: 'text', text: new TextDecoder('utf-8').decode(body).normalize('NFC') };
+      return { kind: 'text', text: decodeText(body, result.contentType).normalize('NFC') };
     default:
       return { kind: 'none', reason: 'unsupported_type' };
   }

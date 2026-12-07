@@ -1,0 +1,26 @@
+# Statute pay file for Louisiana (PIPE-pay, D-942). Each entry is read on its official page and its
+# quotes are grounded by the pay stage; a maximum is never pay (D-317).
+schema_version: 1
+state: LA
+entries:
+  - key: school-board-member-compensation-maximum
+    office_types:
+      - school-board
+    applies_to:
+      jurisdiction_kind: school_district
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 80000
+      period: month
+      annual_cap_cents: null
+      source_url: https://legis.la.gov/legis/LawPrint.aspx?d=81153
+      quote: A.(1) Members of all parish and city school boards are authorized to receive compensation not to exceed fifty dollars per day for every meeting of the school board. School board members shall not be paid for more than one hundred forty-four days in any one year; provided that no member shall be compensated for more than twelve meetings per month, or, in lieu of such per diem, the school board may elect, by a vote of a majority of the elected members, to go on an expense allowance basis, in which event the maximum allowance shall be eight hundred dollars per month for each member of the school board and nine hundred dollars per month for the school board president.
+      citation: La. R.S. 17:56(A)(1)
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: Either a per diem of up to $50 a meeting day (at most 144 days a year and 12 meetings a month) or, in lieu of it, an expense allowance of up to $800 a month; the larger is the maximum. R.S. 17:56.1 and 17:58.3 give the St. Tammany and East Baton Rouge boards the same remuneration.

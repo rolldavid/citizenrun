@@ -1,0 +1,3 @@
+year,stage,special,state_po,office,district,candidate,party_simplified,party_detailed,writein,votes,magnitude,date,dataverse,mode,county_fips,county_name,jurisdiction_name,precinct
+2024,GEN,FALSE,ZZ,FIXTURE CITY COUNCIL MEMBER,WARD 1,Fixture Alpha,NONPARTISAN,NONPARTISAN,FALSE,120,1,2024-11-05,LOCAL,TOTAL,99001,FIXTURE COUNTY,FIXTURE CITY,P1
+2024,GEN,FALSE,ZZ,FIXTURE CITY COUNCIL MEMBER,WARD 1,Fixture Bravo,NONPARTISAN,NONPARTISAN,FALSE,80,1,2024-11-05,LOCAL,TOTAL,99001,FIXTURE COUNTY,FIXTURE CITY,P1

@@ -35,9 +35,18 @@ export type FetchResult =
   | { readonly kind: 'not_modified'; readonly finalUrl: string }
   | {
       readonly kind: 'disallowed';
-      /** `retry_later`: crawl only, the host asked for a wait over a minute (D-884). */
+      /**
+       * `retry_later`: crawl only, the host asked for a wait over a minute (D-884).
+       * `election_night_pace`: a results host read on election night was asked less than 30
+       * minutes before (D-945).
+       */
       readonly reason:
-        'blocked_host' | 'daily_cap' | 'election_night' | 'not_https' | 'retry_later';
+        | 'blocked_host'
+        | 'daily_cap'
+        | 'election_night'
+        | 'election_night_pace'
+        | 'not_https'
+        | 'retry_later';
     }
   | { readonly kind: 'challenge'; readonly status: number }
   | {
@@ -50,6 +59,11 @@ export type FetchResult =
         | 'http_status'
         | 'too_many_redirects'
         | 'redirect_refused'; // the request's `followRedirect` refused the target
+      /**
+       * An `api` request's `http_status` answer only (D-984): the first 4 KB of the body as text,
+       * null when it could not be read. Never logged.
+       */
+      readonly bodyHead?: string | null;
     };
 
 /** What `stream()` came to: the body was handed to the consumer, or any result but `ok`. */

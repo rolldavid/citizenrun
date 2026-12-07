@@ -1,0 +1,42 @@
+{
+  "head": {
+    "vars": ["unit", "kind", "code", "position", "role", "person", "personLabel", "start", "startPrecision", "image", "end"]
+  },
+  "results": {
+    "bindings": [
+      {
+        "unit": { "type": "uri", "value": "http://www.wikidata.org/entity/Q999000001" },
+        "kind": { "type": "literal", "value": "place" },
+        "code": { "type": "literal", "value": "5399001" },
+        "position": { "type": "uri", "value": "http://www.wikidata.org/entity/Q999000101" },
+        "role": { "type": "literal", "value": "mayor" },
+        "person": { "type": "uri", "value": "http://www.wikidata.org/entity/Q999000201" },
+        "personLabel": { "xml:lang": "en", "type": "literal", "value": "Fixture Member 1" },
+        "start": { "datatype": "http://www.w3.org/2001/XMLSchema#dateTime", "type": "literal", "value": "2018-01-02T00:00:00Z" },
+        "startPrecision": { "datatype": "http://www.w3.org/2001/XMLSchema#integer", "type": "literal", "value": "11" },
+        "end": { "datatype": "http://www.w3.org/2001/XMLSchema#dateTime", "type": "literal", "value": "2022-01-03T00:00:00Z" }
+      },
+      {
+        "unit": { "type": "uri", "value": "http://www.wikidata.org/entity/Q999000001" },
+        "kind": { "type": "literal", "value": "place" },
+        "code": { "type": "literal", "value": "5399001" },
+        "position": { "type": "uri", "value": "http://www.wikidata.org/entity/Q999000101" },
+        "role": { "type": "literal", "value": "mayor" },
+        "person": { "type": "uri", "value": "http://www.wikidata.org/entity/Q999000202" },
+        "personLabel": { "xml:lang": "en", "type": "literal", "value": "Fixture Member 2" },
+        "start": { "datatype": "http://www.w3.org/2001/XMLSchema#dateTime", "type": "literal", "value": "2022-01-03T00:00:00Z" },
+        "startPrecision": { "datatype": "http://www.w3.org/2001/XMLSchema#integer", "type": "literal", "value": "11" }
+      },
+      {
+        "unit": { "type": "uri", "value": "http://www.wikidata.org/entity/Q999000002" },
+        "kind": { "type": "literal", "value": "county" },
+        "code": { "type": "literal", "value": "53999" },
+        "position": { "type": "uri", "value": "http://www.wikidata.org/entity/Q999000102" },
+        "role": { "type": "literal", "value": "county_executive" },
+        "person": { "type": "uri", "value": "http://www.wikidata.org/entity/Q999000203" },
+        "personLabel": { "xml:lang": "en", "type": "literal", "value": "Fixture Member 3" },
+        "end": { "datatype": "http://www.w3.org/2001/XMLSchema#dateTime", "type": "literal", "value": "2024-12-31T00:00:00Z" }
+      }
+    ]
+  }
+}

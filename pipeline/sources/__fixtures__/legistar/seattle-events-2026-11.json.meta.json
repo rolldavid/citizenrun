@@ -1,0 +1,6 @@
+{
+  "url": "https://webapi.legistar.com/v1/seattle/Events?$filter=EventDate%20ge%20datetime%272026-11-01%27%20and%20EventDate%20lt%20datetime%272026-12-01%27%20and%20EventBodyId%20eq%20138&$orderby=EventId&$top=1000&$skip=0",
+  "fetchedAt": "2026-12-05T23:17:14.148Z",
+  "sha256": "9ffbc6cd05ae4abb813c5ed6310cffd53dab184ae2d67a3cde2ca6e0d6fd99a3",
+  "contentType": "application/json; charset=utf-8"
+}

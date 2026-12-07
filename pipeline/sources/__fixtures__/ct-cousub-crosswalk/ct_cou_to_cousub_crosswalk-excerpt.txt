@@ -1,0 +1,21 @@
+﻿"STATEFP
+(INCITS38)"|"OLD_COUNTYFP
+(INCITS31)"|OLD_COUNTY_NAMELSAD|"NEW_COUNTYFP
+(INCITS31)"|NEW_COUNTY_NAMELSAD|COUSUBFP|OLD_COUSUB_GEOID|NEW_COUSUB_GEOID|COUSUB_NAMELSAD|"COUSUBNS
+(INCITS446)"|COUSUB_LSAD|COUSUB_FUNCSTAT|COUSUB_CLASSFP
+09|001|Fairfield County|120|Greater Bridgeport Planning Region|08070|0900108070|0912008070|Bridgeport town|00213396|43|C|T5
+09|001|Fairfield County|120|Greater Bridgeport Planning Region|23890|0900123890|0912023890|Easton town|00213427|43|A|T1
+09|001|Fairfield County|120|Greater Bridgeport Planning Region|00000|0900100000|0912000000|County subdivisions not defined|00000000|00|F|Z9
+09|001|Fairfield County|190|Western Connecticut Planning Region|00000|0900100000|0919000000|County subdivisions not defined|00000000|00|F|Z9
+09|015|Windham County|180|Southeastern Connecticut Planning Region|86790|0901586790|0918086790|Windham town|00213537|43|A|T1
+
+
+GLOSSARY
+STATEFP = State FIPS Code / ANSI INCITS 38 Code
+COUNTYFP = County FIPS Code / ANSI INCITS 31 Code
+COUSUBFP = County Subdivision FIPS Code
+LSAD = Legal Statistical Area Descriptor Code
+COUSUB_GEOID = Nationally Unique Geographic Identifier, State FIPS Code + County FIPS Code + County Subdivision FIPS Code
+COUSUBNS = County Subdivision National Standard (NS) Code / ANSI INCITS 446 Code
+FUNCSTAT = Functional Status
+CLASSFP = FIPS Class Code

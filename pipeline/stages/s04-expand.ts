@@ -1,6 +1,6 @@
 // Stage 4 (PIPE-expand): reads the state's template output, stage 1's units and districts, stage
-// 2's office references, the slug registry and the block table, and writes the offices and
-// elections the template gives (expandState).
+// 2's office references, the slug registry, the block table and the pay stage's rows, and writes
+// the offices and elections the template gives (expandState) and the pay join's conflicts.
 import { rulesFor } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
 import {
@@ -9,9 +9,11 @@ import {
   BGeometrySchema,
   BJurisdictionSchema,
 } from '@citizenrun/shared';
-import type { BDistrict } from '@citizenrun/shared';
+import type { BDistrict, BGeometry } from '@citizenrun/shared';
 import type { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
+import { ConflictRowSchema, writeConflicts } from '../lib/conflicts.ts';
+import type { ConflictRow } from '../lib/conflicts.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageMeta, StageModule, StageResult } from '../lib/runner.ts';
@@ -23,19 +25,34 @@ import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { BlockTableRowSchema, PL_DATASET } from '../sources/pl94171.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import type { StateTemplate } from '../templates/schema.ts';
-import { expandCheck, expandState } from './expand/expand-state.ts';
-import type { ExpandOutput } from './expand/expand-state.ts';
+import { InventoryRowSchema } from './contests/inventory.ts';
+import { fallbackDistricts } from './expand/districts.ts';
+import {
+  PAY_CHECK,
+  SLUG_UNIQUE,
+  TEMPLATE_PATTERN,
+  expandCheck,
+  expandState,
+  payCheck,
+} from './expand/expand-state.ts';
+import type { ExpandCheck, ExpandOutput } from './expand/expand-state.ts';
 import { EligibilityTooLongError } from './expand/eligibility.ts';
+import { inventoryOffices } from './expand/inventory-offices.ts';
+import type { InventoryUnitOffice } from './expand/inventory-offices.ts';
+import { PAY_COUNTS, readPayInputs } from './expand/pay.ts';
 import { countyBlockSums } from './expand/population.ts';
 import type { BlockSumInput } from './expand/population.ts';
 import { referencedCountySets } from './expand/statewide.ts';
 import { planUnits } from './expand/units.ts';
+import type { ExpandUnit } from './expand/units.ts';
 import { fallbackRow, unionRow } from './shared/geometry-rows.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
+import type { OfficeRefRow } from './shared/office-ref.ts';
 import { loadRelevanceDefaults } from './shared/reference.ts';
 import { repoRoot } from './shared/repo.ts';
 import { rulesFixtureInfo } from './shared/rules-fixtures.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
+import { S03_CONTESTS_FILES } from './s03-contests.ts';
 
 /** The names given to `writeRows` for each of stage 4's files. */
 export const S04_FILES = {
@@ -54,6 +71,21 @@ export const S04_BLOCKING_CHECKS = [
   'template_pattern',
   'eligibility_length',
 ] as const;
+
+/** The counter of conflict rows the conflicts file's schema refused (kept in `field_meta` only). */
+export const CONFLICT_ROWS_REFUSED = 'conflict_rows_refused';
+
+/**
+ * The rows the conflicts file accepts, and the number it refuses. A refused row's disagreement
+ * stays in its field's `conflict` (D-944).
+ */
+export function acceptedConflicts(rows: readonly ConflictRow[]): {
+  readonly rows: readonly ConflictRow[];
+  readonly refused: number;
+} {
+  const accepted = rows.filter((row) => ConflictRowSchema.safeParse(row).success);
+  return { rows: accepted, refused: rows.length - accepted.length };
+}
 
 /** An input stage 4 needs and the bucket does not hold; names the input, never a value. */
 export class ExpandInputMissing extends Error {
@@ -150,6 +182,158 @@ async function blockSumsFor(
   };
 }
 
+/** The non-blocking check of step 3a's counts. */
+export const INVENTORY_CHECK = 'inventory';
+/** Step 3a's own slug check; blocking through `slug_unique` (a name followed by `:`). */
+export const INVENTORY_SLUG_CHECK = `${SLUG_UNIQUE}:inventory`;
+/** Step 3a's counts, in the order the `inventory` check lists them. */
+export const INVENTORY_COUNTS = [
+  'inventory_offices',
+  'placeholder_replaced',
+  'inventory_absent',
+  'inventory_unit_missing',
+] as const;
+
+function bySourceKey<T extends { readonly source_key: string }>(rows: readonly T[]): T[] {
+  return [...rows].sort((a, b) => byteOrder(a.source_key, b.source_key));
+}
+
+/**
+ * PIPE-expand step 3a (D-942 O-B) over the offices steps 2 and 3 gave: the newest contest inventory
+ * of the state turns placeholders and `placeholder: true` offices into the inventory's offices and
+ * adds a body of a type the unit has no office of. Absent inventory: the output is unchanged and
+ * `inventory_absent` is 1.
+ */
+async function applyInventory(
+  ctx: RunContext,
+  state: string,
+  output: ExpandOutput,
+  frame: {
+    readonly units: readonly ExpandUnit[];
+    readonly districts: readonly BDistrict[];
+    readonly geometry: readonly BGeometry[];
+    readonly knownRefs: readonly OfficeRefRow[];
+    readonly registry: SlugRegistry;
+  },
+): Promise<{
+  readonly output: ExpandOutput;
+  readonly counts: Readonly<Record<(typeof INVENTORY_COUNTS)[number], number>>;
+  readonly checks: readonly ExpandCheck[];
+}> {
+  const counts = {
+    inventory_offices: 0,
+    placeholder_replaced: 0,
+    inventory_absent: 0,
+    inventory_unit_missing: 0,
+  };
+  // A template whose patterns failed gives no office for the inventory to stand beside.
+  if (output.checks.some((check) => check.name === TEMPLATE_PATTERN && !check.passed)) {
+    return { output, counts, checks: [] };
+  }
+  const meta = await readStageMeta(ctx.bucket, 's03-contests', state);
+  const rows =
+    meta === null
+      ? null
+      : await loadStageRows(
+          ctx,
+          's03-contests',
+          state,
+          S03_CONTESTS_FILES.inventory,
+          InventoryRowSchema,
+        );
+  if (meta === null || rows === null) {
+    counts.inventory_absent = 1;
+    return { output, counts, checks: [] };
+  }
+
+  const refBySlug = new Map(output.officeRefs.map((ref) => [ref.slug, ref]));
+  const unitOffices = new Map<string, InventoryUnitOffice[]>();
+  for (const office of output.offices) {
+    const list = unitOffices.get(office.jurisdiction_key) ?? [];
+    list.push({
+      officeTypeId: office.office_type_id,
+      placeholder: office.placeholder,
+      fromPlaceholderEntry:
+        office.placeholder && (refBySlug.get(office.slug)?.template_key ?? null) !== null,
+      slug: office.slug,
+    });
+    unitOffices.set(office.jurisdiction_key, list);
+  }
+  // Every slug steps 2 and 3 and stage 2 gave is taken, so an inventory office never shares one.
+  const taken = new Map(frame.registry);
+  for (const ref of [...output.officeRefs, ...frame.knownRefs]) {
+    if (!taken.has(ref.identity)) {
+      taken.set(ref.identity, ref.slug);
+    }
+  }
+  const plan = inventoryOffices({
+    state,
+    rows,
+    units: new Map(frame.units.map((unit) => [unit.key, unit])),
+    unitOffices,
+    checkedAt: meta.finished_at,
+    wards: new Set(
+      frame.districts.map((d) => d.source_key).filter((key) => key.startsWith('ward:')),
+    ),
+    assignSlugs: registrySlugAssigner(taken),
+  });
+
+  const replaced = new Set(plan.replacedPlaceholders);
+  const known = new Map<string, BDistrict>();
+  for (const district of [...frame.districts, ...output.districts]) {
+    known.set(district.source_key, district);
+  }
+  const geometry = new Map<string, BGeometry>();
+  for (const row of [...frame.geometry, ...output.geometry]) {
+    geometry.set(row.source_key, row);
+  }
+  const created = await fallbackDistricts({
+    plans: plan.fallbackPlans.filter((p) => !known.has(p.key)),
+    districts: known,
+    geometry,
+    fallbackRow,
+  });
+
+  const offices = bySourceKey([
+    ...output.offices.filter((office) => !replaced.has(office.slug)),
+    ...plan.offices,
+  ]);
+  const holders = new Map<string, number>();
+  for (const office of offices) {
+    holders.set(office.slug, (holders.get(office.slug) ?? 0) + 1);
+  }
+  const duplicates = [...holders.values()].filter((n) => n > 1).length;
+  counts.inventory_offices = plan.offices.length;
+  counts.placeholder_replaced = replaced.size;
+  counts.inventory_unit_missing = plan.unitMissing;
+  return {
+    output: {
+      ...output,
+      offices,
+      officePowers: output.officePowers.filter((power) => !replaced.has(power.office_key)),
+      elections: output.elections.filter((election) => !replaced.has(election.office_key)),
+      conflicts: output.conflicts.filter(
+        (row) => !(row.table === 'offices' && replaced.has(row.row_key)),
+      ),
+      districts: bySourceKey([...output.districts, ...created.districts]),
+      districtFallbacks: bySourceKey([...output.districtFallbacks, ...created.fallbacks]),
+      geometry: bySourceKey([...output.geometry, ...created.geometry]),
+      officeRefs: [
+        ...output.officeRefs.filter((ref) => !replaced.has(ref.slug)),
+        ...plan.refs,
+      ].sort((a, b) => byteOrder(a.slug, b.slug)),
+    },
+    counts,
+    checks: [
+      {
+        name: INVENTORY_SLUG_CHECK,
+        passed: plan.unassigned.length === 0 && duplicates === 0,
+        detail: `unassigned=${String(plan.unassigned.length)} duplicate=${String(duplicates)}`,
+      },
+    ],
+  };
+}
+
 async function required<T>(state: string, input: string, rows: Promise<T | null>): Promise<T> {
   const value = await rows;
   if (value === null) {
@@ -239,6 +423,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         referencedCountySets(template.template).length === 0
           ? null
           : await blockSumsFor(ctx, state, template.template, meta, districts);
+      const pay = await readPayInputs(ctx, state);
 
       const output = await expandState({
         template,
@@ -258,6 +443,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         geometryFns: { fallbackRow, unionRow },
         blockSums,
         countyZone: (geoid) => zoneForCounty(zones, state, geoid),
+        pay,
       }).catch((error: unknown) => {
         if (error instanceof EligibilityTooLongError) {
           return error;
@@ -272,17 +458,66 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           datasets: {},
         };
       }
+      // Step 3a: offices from the contest inventory (D-942 O-B).
+      const inventory = await applyInventory(ctx, state, output, {
+        units,
+        districts,
+        geometry: geometryRows,
+        knownRefs,
+        registry,
+      });
+      const conflicts = acceptedConflicts(inventory.output.conflicts);
       const counts: Record<string, number> = {
         ...output.counts,
         unit_without_district: withoutDistrict,
+        [CONFLICT_ROWS_REFUSED]: conflicts.refused,
+        offices: inventory.output.offices.length,
+        elections: inventory.output.elections.length,
+        ...inventory.counts,
       };
-      const files = await writeOutput(opts, output);
+      ctx.log.info('expand.inventory', { state, ...inventory.counts });
+      const files = await writeOutput(opts, inventory.output);
+      const blocked = [...output.checks, ...inventory.checks].some(
+        (check) =>
+          !check.passed &&
+          S04_BLOCKING_CHECKS.some(
+            (name) => check.name === name || check.name.startsWith(`${name}:`),
+          ),
+      );
+      // The state's disagreements replace the last run's (pipeline/lib/conflicts.ts); with none
+      // and no earlier file there is nothing to replace, so nothing is written.
+      if (
+        !blocked &&
+        (conflicts.rows.length > 0 ||
+          (await ctx.bucket.head(bucketKeys.conflictsReport('s04-expand', state))) !== null)
+      ) {
+        await writeConflicts(ctx, 's04-expand', state, conflicts.rows);
+      }
+      // Counts only (D-116).
+      ctx.log.info('s04_expand.pay', {
+        state,
+        ...Object.fromEntries(PAY_COUNTS.map((name) => [name, counts[name] ?? 0])),
+        conflictRows: conflicts.rows.length,
+        conflictRowsRefused: conflicts.refused,
+      });
       const pl = meta.datasets[PL_DATASET];
       return {
         files,
-        checks: output.checks.map((check) =>
-          check.name === 'expand' ? expandCheck(counts) : check,
-        ),
+        checks: [
+          ...output.checks.map((check) => {
+            if (check.name === 'expand') return expandCheck(counts);
+            if (check.name === PAY_CHECK) return payCheck(counts, [CONFLICT_ROWS_REFUSED]);
+            return check;
+          }),
+          ...inventory.checks,
+          {
+            name: INVENTORY_CHECK,
+            passed: true,
+            detail: INVENTORY_COUNTS.map((name) => `${name}=${String(counts[name] ?? 0)}`).join(
+              ' ',
+            ),
+          },
+        ],
         datasets: blockSums !== null && pl !== undefined ? { [PL_DATASET]: pl } : {},
       };
     },

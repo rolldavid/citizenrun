@@ -1,7 +1,20 @@
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { bucketKeys } from '../lib/bucket.ts';
 import { DataFileError, parseYamlWith } from '../lib/yaml.ts';
 import { sortedStateCodes } from '../stages/s06-crawl.ts';
-import { entryRows, formsDueWeekly, formsFileSchemaFor, statesForFormsRun } from './collect.ts';
+import { filingsRunContext, memoryBucket } from '../testing/filings.ts';
+import {
+  ManualSeedSchema,
+  entryRows,
+  formsDueWeekly,
+  formsFileSchemaFor,
+  seedAsOf,
+  seedForm,
+  statesForFormsRun,
+} from './collect.ts';
 import type { FormEntry } from './collect.ts';
 
 const LABEL = 'data/forms/zz.yaml';
@@ -191,5 +204,98 @@ describe('the weekly rotation', () => {
       due: ['NC'],
       notDue: ['WA'],
     });
+  });
+});
+
+describe('forms seed with an archive capture', () => {
+  const URL = 'https://elections.fixture.example/forms/notice.pdf';
+  const CAPTURE = `https://web.archive.org/web/20260424161603/${URL}`;
+  const NOW = '2026-12-06T20:00:00.000Z';
+  const load = () => Promise.resolve({ entries: parse(ENTRY), maps: new Map() } as const);
+  const pdfFile = (): string => {
+    const file = join(mkdtempSync(join(tmpdir(), 'forms-seed-')), 'form.pdf');
+    writeFileSync(file, '%PDF-1.7\n% fixture\n');
+    return file;
+  };
+
+  it('records the capture and its instant, which is the copy as-of date', async () => {
+    const bucket = memoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const { sha256 } = await seedForm(
+      ctx,
+      { file: pdfFile(), sourceUrl: URL, state: 'ZZ', archiveUrl: CAPTURE },
+      load,
+    );
+    const seed = await bucket.getJson(
+      bucketKeys.formsManual('ZZ', sha256, 'json'),
+      ManualSeedSchema,
+    );
+    expect(seed).toMatchObject({
+      source_url: URL,
+      seeded_at: NOW,
+      fetched_at: '2026-04-24T16:16:03.000Z',
+      archive_url: CAPTURE,
+    });
+    expect(seed === null ? null : seedAsOf(seed)).toBe('2026-04-24T16:16:03.000Z');
+  });
+
+  it('a copy seeded without a capture is as of the day it was seeded', async () => {
+    const bucket = memoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const { sha256 } = await seedForm(ctx, { file: pdfFile(), sourceUrl: URL, state: 'ZZ' }, load);
+    const seed = await bucket.getJson(
+      bucketKeys.formsManual('ZZ', sha256, 'json'),
+      ManualSeedSchema,
+    );
+    expect(seed?.fetched_at).toBeUndefined();
+    expect(seed?.archive_url).toBeUndefined();
+    expect(seed === null ? null : seedAsOf(seed)).toBe(NOW);
+  });
+
+  it('a live copy is as of the instant the owner saved it', async () => {
+    const bucket = memoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const saved = '2026-04-20T10:00:00.000Z';
+    const { sha256 } = await seedForm(
+      ctx,
+      { file: pdfFile(), sourceUrl: URL, state: 'ZZ', fetchedAt: saved },
+      load,
+    );
+    const seed = await bucket.getJson(
+      bucketKeys.formsManual('ZZ', sha256, 'json'),
+      ManualSeedSchema,
+    );
+    expect(seed?.archive_url).toBeUndefined();
+    expect(seed === null ? null : seedAsOf(seed)).toBe(saved);
+  });
+
+  it('refuses a save instant that is not one, is after the run, or comes with a capture', async () => {
+    const bucket = memoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    for (const input of [
+      { fetchedAt: 'yesterday' },
+      { fetchedAt: '2027-01-01T00:00:00.000Z' },
+      { fetchedAt: '2026-04-20T10:00:00.000Z', archiveUrl: CAPTURE },
+    ]) {
+      await expect(
+        seedForm(ctx, { file: pdfFile(), sourceUrl: URL, state: 'ZZ', ...input }, load),
+      ).rejects.toMatchObject({ name: 'FormsSeedError', code: 'forms_seed.bad_fetched_at' });
+    }
+    expect(bucket.keys()).toEqual([]);
+  });
+
+  it('refuses a capture of another URL, or one with no real instant, and writes nothing', async () => {
+    const bucket = memoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    for (const archiveUrl of [
+      'https://web.archive.org/web/20260424161603/https://elections.fixture.example/forms/other.pdf',
+      `https://web.archive.org/web/20261399161603/${URL}`,
+      `https://web.archive.org/web/20270101000000/${URL}`,
+    ]) {
+      await expect(
+        seedForm(ctx, { file: pdfFile(), sourceUrl: URL, state: 'ZZ', archiveUrl }, load),
+      ).rejects.toMatchObject({ name: 'FormsSeedError', code: 'forms_seed.archive_mismatch' });
+    }
+    expect(bucket.keys()).toEqual([]);
   });
 });

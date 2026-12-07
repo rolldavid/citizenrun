@@ -1,0 +1,36 @@
+# City and county payroll datasets on Socrata portals that PIPE-pay reads (SocrataPayrollFileSchema).
+# Each dataset was found by `pnpm run pipeline pay-discover`, checked by hand against its portal's
+# terms, and has its own data/sources.yaml row under the same id. Only the title, amount and year
+# columns are ever requested; a position names the title as the dataset writes it, and a title that
+# names an appointed post is not listed.
+datasets:
+  - id: socrata-pay-datacambridgemagov-ixg8-tyau
+    domain: data.cambridgema.gov
+    dataset_id: ixg8-tyau
+    jurisdiction_key: 'census:166448'
+    title_column: job_title
+    amount_column: total_salary
+    rate_kind: rate
+    period: year
+    year_column: fiscal_year
+    year_value: 2027
+    positions:
+      - { position: 'City Councillor', office_type_id: city-council, title_contains: null }
+
+  - id: socrata-pay-datamacoupincountyilgov-mvgg-3mfu
+    domain: data.macoupincountyil.gov
+    dataset_id: mvgg-3mfu
+    jurisdiction_key: 'census:162148'
+    title_column: position_title
+    amount_column: salary
+    rate_kind: rate
+    period: year
+    year_column: year
+    year_value: 2026
+    positions:
+      - { position: 'Sheriff', office_type_id: sheriff, title_contains: null }
+      - { position: "State's Attorney", office_type_id: district-attorney, title_contains: null }
+      - { position: 'County Clerk', office_type_id: county-clerk, title_contains: 'county clerk' }
+      - { position: 'Circuit Clerk', office_type_id: county-clerk, title_contains: 'circuit' }
+      - { position: 'County Treasurer', office_type_id: county-treasurer, title_contains: null }
+      - { position: 'Coroner', office_type_id: county-row-other, title_contains: 'coroner' }

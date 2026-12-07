@@ -1,0 +1,27 @@
+# The columns of Table 3 of the Florida Office of Economic and Demographic Research's salaries report
+# (TitleMapFileSchema), each mapped to the office type that holds that officer in a Florida county.
+# The clerk of the circuit court is a `county-row-other` office and the supervisor of elections a
+# `county-clerk` office, so each is matched by a fragment of its title. The School Board Members
+# column is not listed: s. 1001.395(3) makes a member's salary the formula amount or the district's
+# beginning teacher salary, whichever is less, so the reader gives no record for it.
+register: fl-edr-county-salaries
+rows:
+  - { position: 'County Commissioners', office_type_id: county-commission, title_contains: null }
+  - {
+      position: 'Clerk of Circuit Court',
+      office_type_id: county-row-other,
+      title_contains: 'Clerk',
+    }
+  - { position: 'Sheriff', office_type_id: sheriff, title_contains: null }
+  - {
+      position: 'Supervisor of Elections',
+      office_type_id: county-clerk,
+      title_contains: 'Elections',
+    }
+  - { position: 'Property Appraiser', office_type_id: county-assessor, title_contains: null }
+  - { position: 'Tax Collector', office_type_id: county-treasurer, title_contains: null }
+  - {
+      position: 'School Superintendent',
+      office_type_id: school-superintendent,
+      title_contains: null,
+    }

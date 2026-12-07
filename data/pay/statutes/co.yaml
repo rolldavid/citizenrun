@@ -1,0 +1,677 @@
+# Colorado statute pay (PIPE-pay, D-942). County officer salaries are set by C.R.S. 30-2-102 for each
+# county category and indexed every two years by Legislative Council Staff, whose published table is
+# each entry's source. The Colorado Revised Statutes themselves are not read here.
+schema_version: 1
+state: 'CO'
+entries:
+  - key: 'co-county-officers-i-a'
+    office_types: ['county-commission', 'county-treasurer', 'county-assessor', 'county-clerk']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Adams|Arapahoe|Boulder|Douglas|Eagle|El Paso|Jefferson|Larimer|Pueblo|Routt|Summit) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15866900
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'I-A $158,669 $201,926 $158,669 Adams, Arapahoe, Boulder, Douglas, Eagle, El Paso, Jefferson, Larimer, Pueblo, Routt, Summit, and Weld'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category I-A, column Commissioners and Treasurers, Assessors, & Clerks'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term. Weld County is a home rule county that sets its own compensation, so it is left out.'
+
+  - key: 'co-sheriff-i-a'
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Adams|Arapahoe|Boulder|Douglas|Eagle|El Paso|Jefferson|Larimer|Pueblo|Routt|Summit) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 20192600
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'I-A $158,669 $201,926 $158,669 Adams, Arapahoe, Boulder, Douglas, Eagle, El Paso, Jefferson, Larimer, Pueblo, Routt, Summit, and Weld'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category I-A, column Sheriffs'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term. Weld County is a home rule county that sets its own compensation, so it is left out.'
+
+  - key: 'co-county-officers-i-d'
+    office_types: ['county-commission', 'county-treasurer', 'county-assessor', 'county-clerk']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Mesa) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12205300
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'I-D $122,053 $155,327 $122,053 Mesa'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category I-D, column Commissioners and Treasurers, Assessors, & Clerks'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-sheriff-i-d'
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Mesa) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15532700
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'I-D $122,053 $155,327 $122,053 Mesa'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category I-D, column Sheriffs'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-county-officers-ii-a'
+    office_types: ['county-commission', 'county-treasurer', 'county-assessor', 'county-clerk']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Garfield|Grand|La Plata) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13177000
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'II-A $131,770 $159,396 $131,770 Garfield, Grand, and La Plata'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category II-A, column Commissioners and Treasurers, Assessors, & Clerks'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-sheriff-ii-a'
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Garfield|Grand|La Plata) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 15939600
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'II-A $131,770 $159,396 $131,770 Garfield, Grand, and La Plata'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category II-A, column Sheriffs'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-county-officers-ii-b'
+    office_types: ['county-commission', 'county-treasurer', 'county-assessor', 'county-clerk']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Fremont) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12163400
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'II-B $121,634 $147,135 $121,634 Fremont and Pitkin'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category II-B, column Commissioners and Treasurers, Assessors, & Clerks'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term. Pitkin County is a home rule county that sets its own compensation, so it is left out.'
+
+  - key: 'co-sheriff-ii-b'
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Fremont) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 14713500
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'II-B $121,634 $147,135 $121,634 Fremont and Pitkin'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category II-B, column Sheriffs'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term. Pitkin County is a home rule county that sets its own compensation, so it is left out.'
+
+  - key: 'co-county-officers-iii-a'
+    office_types: ['county-commission', 'county-treasurer', 'county-assessor', 'county-clerk']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Archuleta|Chaffee|Clear Creek|Delta|Elbert|Gunnison|Moffat|Montezuma|Montrose|Morgan|Ouray|Park|Rio Blanco|San Miguel|Teller) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10632500
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'III-A $106,325 $138,131 $106,325 Archuleta, Chaffee, Clear Creek, Delta, Elbert, Gunnison, Moffat, Montezuma, Montrose, Morgan, Ouray, Park, Rio Blanco, San Miguel, and Teller'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category III-A, column Commissioners and Treasurers, Assessors, & Clerks'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-sheriff-iii-a'
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Archuleta|Chaffee|Clear Creek|Delta|Elbert|Gunnison|Moffat|Montezuma|Montrose|Morgan|Ouray|Park|Rio Blanco|San Miguel|Teller) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 13813100
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'III-A $106,325 $138,131 $106,325 Archuleta, Chaffee, Clear Creek, Delta, Elbert, Gunnison, Moffat, Montezuma, Montrose, Morgan, Ouray, Park, Rio Blanco, San Miguel, and Teller'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category III-A, column Sheriffs'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-county-officers-iii-b'
+    office_types: ['county-commission', 'county-treasurer', 'county-assessor', 'county-clerk']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Alamosa|Gilpin|Logan) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 9814600
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'III-B $98,146 $127,506 $98,146 Alamosa, Gilpin, and Logan'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category III-B, column Commissioners and Treasurers, Assessors, & Clerks'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-sheriff-iii-b'
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Alamosa|Gilpin|Logan) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12750600
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'III-B $98,146 $127,506 $98,146 Alamosa, Gilpin, and Logan'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category III-B, column Sheriffs'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-county-officers-iii-c'
+    office_types: ['county-commission', 'county-treasurer', 'county-assessor', 'county-clerk']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Las Animas|Rio Grande|Otero) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 8996700
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'III-C $89,967 $116,880 $89,967 Las Animas, Rio Grande, and Otero'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category III-C, column Commissioners and Treasurers, Assessors, & Clerks'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-sheriff-iii-c'
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Las Animas|Rio Grande|Otero) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 11688000
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'III-C $89,967 $116,880 $89,967 Las Animas, Rio Grande, and Otero'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category III-C, column Sheriffs'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-county-officers-iv-a'
+    office_types: ['county-commission', 'county-treasurer', 'county-assessor', 'county-clerk']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Custer|Prowers) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 9033000
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'IV-A $90,330 $121,046 $90,330 Custer and Prowers'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category IV-A, column Commissioners and Treasurers, Assessors, & Clerks'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-sheriff-iv-a'
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Custer|Prowers) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 12104600
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'IV-A $90,330 $121,046 $90,330 Custer and Prowers'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category IV-A, column Sheriffs'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-county-officers-iv-b'
+    office_types: ['county-commission', 'county-treasurer', 'county-assessor', 'county-clerk']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Kit Carson|Lake|Washington) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 8338200
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'IV-B $83,382 $111,735 $83,382 Kit Carson, Lake, and Washington'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category IV-B, column Commissioners and Treasurers, Assessors, & Clerks'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-sheriff-iv-b'
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Kit Carson|Lake|Washington) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 11173500
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'IV-B $83,382 $111,735 $83,382 Kit Carson, Lake, and Washington'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category IV-B, column Sheriffs'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-county-officers-iv-c'
+    office_types: ['county-commission', 'county-treasurer', 'county-assessor', 'county-clerk']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Huerfano|Yuma) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7643300
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'IV-C $76,433 $102,424 $76,433 Huerfano and Yuma'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category IV-C, column Commissioners and Treasurers, Assessors, & Clerks'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-sheriff-iv-c'
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Huerfano|Yuma) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 10242400
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'IV-C $76,433 $102,424 $76,433 Huerfano and Yuma'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category IV-C, column Sheriffs'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-county-officers-v-a'
+    office_types: ['county-commission', 'county-treasurer', 'county-assessor', 'county-clerk']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Baca|Conejos|Costilla|Hinsdale|Lincoln|Mineral|Phillips|Saguache|San Juan) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7960700
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'V-A $79,607 $89,240 $79,607 Baca, Conejos, Costilla, Hinsdale, Lincoln, Mineral, Phillips, Saguache, and San Juan'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category V-A, column Commissioners and Treasurers, Assessors, & Clerks'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-sheriff-v-a'
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Baca|Conejos|Costilla|Hinsdale|Lincoln|Mineral|Phillips|Saguache|San Juan) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 8924000
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'V-A $79,607 $89,240 $79,607 Baca, Conejos, Costilla, Hinsdale, Lincoln, Mineral, Phillips, Saguache, and San Juan'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category V-A, column Sheriffs'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-county-officers-v-b'
+    office_types: ['county-commission', 'county-treasurer', 'county-assessor', 'county-clerk']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Crowley) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7348300
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'V-B $73,483 $82,375 $73,483 Crowley'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category V-B, column Commissioners and Treasurers, Assessors, & Clerks'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-sheriff-v-b'
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Crowley) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 8237500
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'V-B $73,483 $82,375 $73,483 Crowley'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category V-B, column Sheriffs'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-county-officers-v-c'
+    office_types: ['county-commission', 'county-treasurer', 'county-assessor', 'county-clerk']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Bent|Dolores) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 6736000
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'V-C $67,360 $75,511 $67,360 Bent and Dolores'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category V-C, column Commissioners and Treasurers, Assessors, & Clerks'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-sheriff-v-c'
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Bent|Dolores) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7551100
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'V-C $67,360 $75,511 $67,360 Bent and Dolores'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category V-C, column Sheriffs'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-county-officers-v-d'
+    office_types: ['county-commission', 'county-treasurer', 'county-assessor', 'county-clerk']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Cheyenne) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 6123600
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'V-D $61,236 $68,646 $61,236 Cheyenne'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category V-D, column Commissioners and Treasurers, Assessors, & Clerks'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-sheriff-v-d'
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Cheyenne) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 6864600
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'V-D $61,236 $68,646 $61,236 Cheyenne'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category V-D, column Sheriffs'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-county-officers-vi-c'
+    office_types: ['county-commission', 'county-treasurer', 'county-assessor', 'county-clerk']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Jackson|Sedgwick) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 6105400
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'VI-C $61,054 $71,512 $61,054 Jackson and Sedgwick'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category VI-C, column Commissioners and Treasurers, Assessors, & Clerks'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-sheriff-vi-c'
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Jackson|Sedgwick) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 7151200
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'VI-C $61,054 $71,512 $61,054 Jackson and Sedgwick'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category VI-C, column Sheriffs'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-county-officers-vi-d'
+    office_types: ['county-commission', 'county-treasurer', 'county-assessor', 'county-clerk']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Kiowa) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 5550400
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'VI-D $55,504 $65,011 $55,504 Kiowa'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category VI-D, column Commissioners and Treasurers, Assessors, & Clerks'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-sheriff-vi-d'
+    office_types: ['sheriff']
+    applies_to:
+      jurisdiction_kind: 'county'
+      special_district_functions: null
+      name_pattern: '^(Kiowa) County$'
+      population_min: null
+      population_max: null
+    pay:
+      kind: 'salary'
+      amount_cents: 6501100
+      period: 'year'
+      source_url: 'https://content.leg.colorado.gov/sites/default/files/2025-11/R25-975_Salaries-for-Elected-County-Offices-for-terms-beginning-in-2026-and-2027-accessible.pdf'
+      quote: 'VI-D $55,504 $65,011 $55,504 Kiowa'
+      citation: 'C.R.S. 30-2-102; Legislative Council Staff, salaries for terms starting in 2026 and 2027, Table 1, category VI-D, column Sheriffs'
+    pay_max: null
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'

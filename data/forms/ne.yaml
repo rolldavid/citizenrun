@@ -1,9 +1,11 @@
 # Nebraska's official candidate forms (PIPE-forms, D-334): the Secretary of State's own files, as its
-# Information for Candidates page links them. The site's linked use policy forbids automated copying
-# without written permission, so every form is link only until it is seeded by hand. The forms for
-# one kind of district (natural resources, public power, reclamation, educational service units, the
-# learning community), the forms for a single term (Legislature District 41, Board of Regents
-# District 4), the withdrawal, declination and in forma pauperis forms have no entry.
+# Information for Candidates page links them. The site's policy forbids automated copying, so the
+# pipeline never requests them: the general filing forms, write-in affidavits and the pauper,
+# withdrawal and declination forms are the owner's saved copies of 2026-12-06, stored with pnpm run
+# pipeline forms seed (D-989), and the per-office forms wait for theirs. Every entry is link only
+# until a field map is written. The forms for one kind of district (natural resources, public power,
+# reclamation, educational service units, the learning community) and for a single term
+# (Legislature District 41, Board of Regents District 4) have no entry.
 - id: ne-us-senate
   kind: declaration
   title: U.S. Senate Candidate Filing Form
@@ -108,90 +110,77 @@
   ballot_line: null
   source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Metropolitan_Utilities_District.pdf
   field_map: null
-- id: ne-partisan-primary
+- id: ne-partisan-primary-filing
   kind: declaration
-  title: Partisan (Primary Election) Candidate Filing Form
-  office_types:
-    - county-commission
-    - county-clerk
-    - county-treasurer
-    - sheriff
-    - district-attorney
-    - county-assessor
-    - county-row-other
+  title: Candidate Filing Form, partisan primary
+  office_types: null
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Partisan_Primary.pdf
   field_map: null
-- id: ne-nonpartisan-primary
+- id: ne-nonpartisan-primary-filing
   kind: declaration
-  title: Nonpartisan (Primary Election) Candidate Filing Form
-  office_types: &local-nonpartisan
-    - mayor
-    - city-council
-    - township-board
-    - school-board
-    - fire-district-board
-    - hospital-district-board
+  title: Candidate Filing Form, nonpartisan primary
+  office_types: null
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Nonpartisan_Primary.pdf
   field_map: null
-- id: ne-nonpartisan-general
+- id: ne-nonpartisan-general-filing
   kind: declaration
-  title: Nonpartisan (General Election) Candidate Filing Form
-  office_types: *local-nonpartisan
+  title: Candidate Filing Form, nonpartisan office on the general election ballot only
+  office_types: null
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Nonpartisan_General.pdf
   field_map: null
 - id: ne-judicial-retention
   kind: declaration
-  title: Judicial Retention Application
-  office_types: [state-appellate-judge, trial-judge]
+  title: Retention Application (judges standing for retention)
+  office_types:
+    - state-appellate-judge
+    - trial-judge
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Judicial_Retention.pdf
   field_map: null
-- id: ne-partisan-write-in-affidavit
+- id: ne-partisan-write-in
   kind: declaration
-  title: Partisan Write-In Affidavit Form
-  office_types:
-    - us-senate
-    - us-house
-    - governor
-    - secretary-of-state
-    - state-treasurer
-    - attorney-general
-    - statewide-executive-other
-    - utility-commission
-    - county-commission
-    - county-clerk
-    - county-treasurer
-    - sheriff
-    - district-attorney
-    - county-assessor
-    - county-row-other
+  title: Partisan Write-In Affidavit (Neb. Rev. Stat. 32-615)
+  office_types: null
   jurisdiction_key: null
-  ballot_line: write_in
+  ballot_line: null
   source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Partisan_Write-In_Affidavit.pdf
   field_map: null
-- id: ne-nonpartisan-write-in-affidavit
+- id: ne-nonpartisan-write-in
   kind: declaration
-  title: Nonpartisan Write-In Affidavit Form
-  office_types:
-    - state-senate
-    - state-education-board
-    - university-regent
-    - community-college-board
-    - water-district-board
-    - mayor
-    - city-council
-    - township-board
-    - school-board
-    - fire-district-board
-    - hospital-district-board
+  title: Nonpartisan Write-In Affidavit (Neb. Rev. Stat. 32-615)
+  office_types: null
   jurisdiction_key: null
-  ballot_line: write_in
+  ballot_line: null
   source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Nonpartisan_Write-In_Affidavit.pdf
+  field_map: null
+- id: ne-pauper-affidavit
+  kind: other
+  title: Pauper affidavit, to file without the filing fee (Neb. Rev. Stat. 32-608)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Pauper_Form.pdf
+  field_map: null
+- id: ne-filing-withdrawal
+  kind: other
+  title: Withdrawal of Candidate Filing Form (Neb. Rev. Stat. 32-622)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Candidate_Filing_Withdrawal.pdf
+  field_map: null
+- id: ne-declination-of-nomination
+  kind: other
+  title: Declination of Candidate Nomination (Neb. Rev. Stat. 32-623)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.nebraska.gov/sites/default/files/doc/elections/Candidates/Declination_of_Nomination.pdf
   field_map: null

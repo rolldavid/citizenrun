@@ -16,6 +16,7 @@ describe('fieldFamily', () => {
   it('maps pay to official pages, a term end to holders and an unknown key to reference', () => {
     expect(fieldFamily('offices', 'pay_annual_cents')).toBe('official_pages');
     expect(fieldFamily('officeholders', 'term_end')).toBe('holders');
+    expect(fieldFamily('officeholders', 'person')).toBe('holders');
     expect(fieldFamily('offices', 'not_a_column')).toBe('reference');
     expect(fieldFamily('offices', 'constructor')).toBe('reference');
   });

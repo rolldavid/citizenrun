@@ -95,6 +95,7 @@ const FAMILY_BY_COLUMN: Readonly<
     where_to_file: OFFICIAL_PAGES,
   },
   officeholders: {
+    person: HOLDERS,
     person_id: HOLDERS,
     person_key: HOLDERS,
     seat_label: HOLDERS,

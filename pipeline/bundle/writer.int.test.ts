@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import {
   BDistrictFallbackSchema,
+  BDistrictRegistrationSchema,
   BDistrictSchema,
   BElectionSchema,
   BElectorContestSchema,
@@ -1325,7 +1326,7 @@ describe('the bundle writer at revision 2', () => {
     const { bucket, deps } = await setupR2();
     await runBundle(await context(bucket, T1), NO_RERUN, deps);
     expect((await manifestOf(bucket, R2)).schema_revision).toBe(2);
-    expect(BUNDLE_SCHEMA_REVISION).toBe(9);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(12);
   });
 
   it('a loader at revision 1 refuses with loader_too_old', async () => {
@@ -2030,5 +2031,108 @@ describe('the bundle writer at revision 8', () => {
       failed: [],
     });
     await expectNothingPublished(bucket);
+  });
+});
+
+// Revision 11: the districts' registered voters (B-district_registrations, D-942 O-G).
+
+const R11 = '20261126T160000Z-full';
+const SENATE_1 = 'tiger:sldu:99001';
+
+function registrationRow(district: string, asOf: string, basis: 'eavs' | 'state_statistics') {
+  return {
+    source_key: `${district}|${asOf}|${basis}`,
+    district_key: district,
+    as_of: asOf,
+    registered: 1000,
+    active: 900,
+    basis,
+    source_url: 'https://example.test/zz/registration',
+    quote: `Fixture District: 1000 registered as of ${asOf}`,
+    checked_at: '2026-11-20T00:00:00.000Z',
+  };
+}
+
+/** The ZZ outputs, a registration output of two rows (or `rows`) and a revision 11 loader. */
+async function setupR11(
+  rows = [
+    registrationRow(SENATE_1, '2024-11-05', 'eavs'),
+    registrationRow(SENATE_1, '2024-11-02', 'state_statistics'),
+  ],
+): Promise<{ bucket: DataBucket; deps: BundleDeps }> {
+  const { bucket } = await getTestBucket('data');
+  await writeZzStageOutputs(bucket);
+  await writeLoader(bucket, { ...LOADER, schema_revision: 11 });
+  const module = fixtureStage(
+    's07-registration',
+    'ZZ',
+    { district_registrations: rows, coverage: [{ name: 'registration_conflict', value: 0 }] },
+    { checks: [{ name: 'registration:ZZ', passed: true, detail: 'eavs_rows=1' }] },
+  );
+  const result = await runStage(module, await context(bucket, '2026-11-26T15:05:00.000Z'), ['ZZ'], {
+    dryRun: false,
+  });
+  expect(result.exitCode).toBe(0);
+  return { bucket, deps: zzBundleDeps(await zzTemplatesDir(), { writerRevision: 11 }) };
+}
+
+describe('the bundle writer at revision 11', () => {
+  it('carries district_registrations.ndjson.gz, listed in its manifest, and the coverage blocks', async () => {
+    const { bucket, deps } = await setupR11();
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    const manifest = await manifestOf(bucket, R11);
+    expect(manifest.schema_revision).toBe(11);
+    expect(manifest.files.map((file) => file.name).slice(-2)).toEqual([
+      'elector_contests',
+      'district_registrations',
+    ]);
+    const entry = manifest.files.find((file) => file.name === 'district_registrations');
+    expect(entry).toMatchObject({ state: null, path: 'district_registrations.ndjson.gz', rows: 2 });
+    const bytes = await bucket.getBytes(`bundles/${R11}/district_registrations.ndjson.gz`);
+    expect(bytes?.byteLength).toBe(entry?.bytes);
+    expect(
+      createHash('sha256')
+        .update(bytes ?? new Uint8Array())
+        .digest('hex'),
+    ).toBe(entry?.sha256);
+    const rows = await bundleRows(
+      bucket,
+      R11,
+      'district_registrations',
+      BDistrictRegistrationSchema,
+    );
+    expect(rows.map((row) => row.source_key)).toEqual([
+      `${SENATE_1}|2024-11-02|state_statistics`,
+      `${SENATE_1}|2024-11-05|eavs`,
+    ]);
+    expect(manifest.checks.find((check) => check.name === 'referential_integrity')?.passed).toBe(
+      true,
+    );
+    const coverage = CoverageStatsSchema.parse(await json(bucket, `reports/coverage/${R11}.json`));
+    expect(coverage.states['ZZ']?.registration).toEqual({
+      districts: 1,
+      eavs: 1,
+      state_statistics: 1,
+      conflicts: 0,
+    });
+    expect(coverage.states['ZZ']?.budgets).toMatchObject({ with_budget: 0 });
+  });
+
+  it('a registration row whose district is not in the bundle stops it', async () => {
+    const { bucket, deps } = await setupR11([
+      registrationRow('tiger:sldu:99009', '2024-11-05', 'eavs'),
+    ]);
+    const result = await runBundle(await context(bucket, T1), NO_RERUN, deps);
+    expect(result).toMatchObject({ status: 'stopped', reason: 'checks_failed' });
+    await expectNothingPublished(bucket);
+  });
+
+  it('a writer below revision 11 writes no registrations file and checks none', async () => {
+    const { bucket } = await setupR11([registrationRow('tiger:sldu:99009', '2024-11-05', 'eavs')]);
+    const deps = zzBundleDeps(await zzTemplatesDir(), { writerRevision: 10 });
+    expect((await runBundle(await context(bucket, T1), NO_RERUN, deps)).status).toBe('published');
+    const manifest = await manifestOf(bucket, R11);
+    expect(manifest.files.some((file) => file.name === 'district_registrations')).toBe(false);
+    expect(await bucket.getBytes(`bundles/${R11}/district_registrations.ndjson.gz`)).toBeNull();
   });
 });

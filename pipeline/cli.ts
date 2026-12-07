@@ -42,6 +42,7 @@ import { runSnapshots, snapshotsExitCode } from './crawlers/archiver.ts';
 import { FILING_ADAPTERS } from './filings/adapters/index.ts';
 import { runReplay } from './filings/replay.ts';
 import { runFilings } from './filings/run.ts';
+import { FilingsSeedError, SeedManifestSchema, seedFilings } from './filings/seed.ts';
 import type { FilingAdapter } from './filings/types.ts';
 import { FormsSeedError, readFormsState, seedForm, statesForFormsRun } from './forms/collect.ts';
 import { describeFields, fieldMapSkeleton } from './forms/field-map.ts';
@@ -77,19 +78,25 @@ import { readSources, runFreshness } from './lib/freshness.ts';
 import { housekeeping } from './lib/housekeeping.ts';
 import { runLocalFetch } from './lib/local-fetch.ts';
 import { repoRoot } from './lib/paths.ts';
+import { PIPELINE_STATES } from './lib/states.ts';
 import { ReachabilityReportSchema, probeReachability } from './lib/reachability.ts';
 import type { ReachabilityTarget } from './lib/reachability.ts';
 import { NO_FETCHER, createRunContext, runStage } from './lib/runner.ts';
-import type { RunContext, StageModule } from './lib/runner.ts';
+import type { RunContext, StageModule, StageOptions } from './lib/runner.ts';
 import { loadTimezoneRegister, zoneForState } from './lib/timezones.ts';
 import { runWaves } from './lib/waves.ts';
 import { DataFileError } from './lib/yaml.ts';
 import { seedDataset } from './stages/base/datasets-seed.ts';
+import { measureLocalCoverage } from './stages/contests/measure.ts';
+import { MedslHeaderError } from './sources/medsl.ts';
 import { s01Base } from './stages/s01-base.ts';
 import { s02Coops } from './stages/s02-coops.ts';
 import { s02Known } from './stages/s02-known.ts';
 import { checkTemplates, s03Templates } from './stages/s03-templates.ts';
 import type { S03Deps } from './stages/s03-templates.ts';
+import { CONTESTS_CHECK, s03Contests } from './stages/s03-contests.ts';
+import { s03Pay } from './stages/s03-pay.ts';
+import type { S03PayModule } from './stages/s03-pay.ts';
 import { s04Expand } from './stages/s04-expand.ts';
 import { s05Deadlines } from './stages/s05-deadlines.ts';
 import {
@@ -99,13 +106,22 @@ import {
   openWindowStates,
   sortedStateCodes,
 } from './stages/s06-crawl.ts';
+import {
+  DISCOVERY_BUDGET,
+  DiscoveryOutError,
+  mergeLegistarDiscovery,
+  runLegistarDiscoverWithResult,
+} from './sources/legistar-discover.ts';
 import { spikeLabelsCommand } from './spike/22/commands.ts';
 import { runFecSelftest } from './spike/22/fec-selftest.ts';
 import { spikeLabelSource } from './spike/22/resolver.ts';
 import { s07Money } from './stages/s07-money.ts';
+import { REGISTRATION_COUNTS_CHECK, makeS07Registration } from './stages/s07-registration.ts';
 import { runResults, s07Results } from './stages/s07-results.ts';
+import { planResults } from './stages/s07-results-plan.ts';
 import type { ResultsPart } from './stages/s07-results.ts';
 import { s09People } from './stages/s09-people.ts';
+import { LOCAL_COUNTS, localRunCounts, s09Local } from './stages/s09-local.ts';
 import { s11Lean } from './stages/s11-lean.ts';
 import { loadFormsLibrary, s12Forms } from './stages/s12-forms.ts';
 import { loadFundingFiles } from './lib/data-files-funding.ts';
@@ -121,6 +137,7 @@ import {
   moneyRawCommand,
 } from './money/commands.ts';
 import { federalCycles } from './money/links.ts';
+import { discover, discoveryDeps } from './pay/discover.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { defaultTemplatesDir } from './templates/load.ts';
 import { emptyRegroundCounts, regroundStates } from './templates/reground.ts';
@@ -132,9 +149,11 @@ export type StageCommandName =
   | 'known'
   | 'coops'
   | 'templates'
+  | 'contests'
   | 'expand'
   | 'deadlines'
   | 'people'
+  | 'local-bodies'
   | 'results'
   | 'money'
   | 'lean'
@@ -167,6 +186,8 @@ export type CliDeps = {
   ) => Promise<PipelineFetcher | null>;
   /** `filings`: the registered filing adapters. */
   readonly filingAdapters: readonly FilingAdapter[];
+  /** `registration`: the stage with the command's `--fetch`; makeS07Registration unless a test gives another. */
+  readonly registration?: (opts: { readonly fetch: boolean }) => StageModule;
 };
 
 export type Command = {
@@ -262,7 +283,8 @@ const PART_COMMANDS: ReadonlySet<string> = new Set(['results', 'spike-labels']);
 
 /**
  * `results`: the stage command with `--part medsl|state|all` (absent means `all`); the state part
- * runs only for the four export states (runResults).
+ * runs only for the states with a results source (runResults). `--plan-out` writes the states and
+ * each one's mode for this hour's run of the results workflow (PIPE-wf-results, D-945).
  */
 function resultsCommand(module: StageModule): Command {
   const usage = `results [--state <ST,ST|all>] [--dry-run] [--plan-out <path>] [--part medsl|state|all]`;
@@ -286,7 +308,8 @@ function resultsCommand(module: StageModule): Command {
         const wanted = args.states;
         const states =
           wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
-        writeFileSync(planOut, `${JSON.stringify({ states })}\n`);
+        const modes = await planResults(ctx, states);
+        writeFileSync(planOut, `${JSON.stringify({ states, modes })}\n`);
         return 0;
       }
       const { exitCode, summaries } = await runResults(module, ctx, args.states ?? 'all', {
@@ -304,25 +327,43 @@ function resultsCommand(module: StageModule): Command {
   };
 }
 
+const REFRESH = 'refresh';
+const REFRESH_PARTS: readonly NonNullable<StageOptions['refresh']>[] = ['budgets'];
+
 const SEED_LINE = 'datasets seed --dataset <id> --edition <e> --file <path> --source-url <url>';
 const SEED_USAGE = `usage: pnpm run pipeline ${SEED_LINE}`;
 const SEED_FLAGS: ReadonlySet<string> = new Set(['dataset', 'edition', 'file', 'source-url']);
 const PLAN_OUT = 'plan-out';
 
-/** A stage command: the module over `--state`, or with `--plan-out` only the states it would run. */
+/**
+ * A stage command: the module over `--state`, or with `--plan-out` only the states it would run.
+ * With `refresh`, it also takes `--refresh <part>` (`base --refresh budgets`, PIPE-budgets); any
+ * other value is a usage error.
+ */
 function stageCommand(opts: {
   name: StageCommandName;
   states: string;
   needsFetcher: boolean;
   module: StageModule;
+  refresh?: readonly NonNullable<StageOptions['refresh']>[];
 }): Command {
-  const usage = `${opts.name} [--state <${opts.states}>] [--dry-run] [--plan-out <path>]`;
+  const refreshParts = opts.refresh ?? [];
+  const refreshUsage = refreshParts.length === 0 ? '' : ` [--refresh ${refreshParts.join('|')}]`;
+  const usage = `${opts.name} [--state <${opts.states}>] [--dry-run] [--plan-out <path>]${refreshUsage}`;
   return {
     name: opts.name,
     usage,
     needsFetcher: (args) => opts.needsFetcher && !args.flags.has(PLAN_OUT),
     async run(ctx, args) {
-      if ([...args.flags.keys()].some((flag) => flag !== PLAN_OUT)) {
+      const refreshValue = args.flags.get(REFRESH);
+      const refresh =
+        refreshValue === undefined ? undefined : refreshParts.find((part) => part === refreshValue);
+      if (
+        [...args.flags.keys()].some(
+          (flag) => flag !== PLAN_OUT && !(flag === REFRESH && refreshParts.length > 0),
+        ) ||
+        (refreshValue !== undefined && refresh === undefined)
+      ) {
         console.error(`usage: pnpm run pipeline ${usage}`);
         return 2;
       }
@@ -337,11 +378,77 @@ function stageCommand(opts: {
       }
       const { exitCode, summaries } = await runStage(opts.module, ctx, args.states ?? 'all', {
         dryRun: args.dryRun,
+        ...(refresh === undefined ? {} : { refresh }),
       });
       if (args.dryRun) {
         for (const summary of summaries) {
           const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');
           console.log(`dry run ${summary.state}: ${summary.status}; ${files}`);
+        }
+      }
+      return exitCode;
+    },
+  };
+}
+
+/** `--fetch` (`registration`, `pay`): conditional requests of every file the sources name. */
+const FETCH_SWITCH = 'fetch';
+const REGISTRATION_USAGE =
+  'registration [--state <ST,ST|all>] [--fetch] [--dry-run] [--plan-out <path>]';
+
+/**
+ * `registration` (PIPE-registration): the stage over `--state`, reading the stored files, or with
+ * `--fetch` after a conditional request of each; with `--plan-out` only the states it would run. A
+ * dry run prints each state's files and its counters.
+ */
+function registrationCommand(deps: CliDeps): Command {
+  return {
+    name: 'registration',
+    usage: REGISTRATION_USAGE,
+    needsFetcher: (args) => !args.flags.has(PLAN_OUT),
+    async run(ctx, args) {
+      const fetchFlag = args.flags.get(FETCH_SWITCH);
+      if (
+        [...args.flags.keys()].some((flag) => flag !== PLAN_OUT && flag !== FETCH_SWITCH) ||
+        (fetchFlag !== undefined && fetchFlag !== SWITCH_ON)
+      ) {
+        console.error(`usage: pnpm run pipeline ${REGISTRATION_USAGE}`);
+        return 2;
+      }
+      const make = deps.registration ?? makeS07Registration;
+      const module = make({ fetch: fetchFlag === SWITCH_ON });
+      const planOut = args.flags.get(PLAN_OUT);
+      if (planOut !== undefined) {
+        const all = await module.states(ctx);
+        const wanted = args.states;
+        const states =
+          wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
+        writeFileSync(planOut, `${JSON.stringify({ states })}\n`);
+        return 0;
+      }
+      // Each state's counters, from its `registration:<ST>` check, for the dry run's lines.
+      const counters = new Map<string, string>();
+      const watched: StageModule = {
+        ...module,
+        async run(c, state, opts) {
+          const result = await module.run(c, state, opts);
+          const check = result.checks.find(
+            (item) => item.name === `${REGISTRATION_COUNTS_CHECK}:${state}`,
+          );
+          if (check !== undefined) counters.set(state, check.detail);
+          return result;
+        },
+      };
+      const { exitCode, summaries } = await runStage(watched, ctx, args.states ?? 'all', {
+        dryRun: args.dryRun,
+      });
+      if (args.dryRun) {
+        for (const summary of summaries) {
+          const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');
+          const counts = counters.get(summary.state);
+          console.log(
+            `dry run ${summary.state}: ${summary.status}; ${files}${counts === undefined ? '' : `; ${counts}`}`,
+          );
         }
       }
       return exitCode;
@@ -547,8 +654,14 @@ function formsCommand(module: StageModule): Command {
   };
 }
 
-const FORMS_SEED_USAGE = 'forms seed --file <path> --source-url <url> --state <ST>';
-const FORMS_SEED_FLAGS: ReadonlySet<string> = new Set(['file', 'source-url']);
+const FORMS_SEED_USAGE =
+  'forms seed --file <path> --source-url <url> --state <ST> [--archive-url <web archive capture> | --fetched-at <instant saved>]';
+const FORMS_SEED_FLAGS: ReadonlySet<string> = new Set([
+  'file',
+  'source-url',
+  'archive-url',
+  'fetched-at',
+]);
 
 /** The one state of `--state`, or null when it names none, several, all or US. */
 function oneState(args: ParsedArgs): string | null {
@@ -559,7 +672,11 @@ function oneState(args: ParsedArgs): string | null {
   return states[0] ?? null;
 }
 
-/** `forms seed`: a form the owner saved by hand (OI-local-fetches); a refused file exits 2 with its code. */
+/**
+ * `forms seed`: a form the owner saved by hand (OI-local-fetches); a refused file exits 2 with its
+ * code. `--archive-url` names the web archive capture the copy came from, of the same URL;
+ * `--fetched-at` the instant the owner saved a live copy. Either is the copy's as-of date.
+ */
 const formsSeedCommand: Command = {
   name: 'forms seed',
   usage: FORMS_SEED_USAGE,
@@ -567,6 +684,8 @@ const formsSeedCommand: Command = {
   async run(ctx, args) {
     const file = args.flags.get('file');
     const sourceUrl = args.flags.get('source-url');
+    const archiveUrl = args.flags.get('archive-url');
+    const fetchedAt = args.flags.get('fetched-at');
     const state = oneState(args);
     if (
       [...args.flags.keys()].some((flag) => !FORMS_SEED_FLAGS.has(flag)) ||
@@ -581,7 +700,13 @@ const formsSeedCommand: Command = {
     try {
       const { sha256 } = await seedForm(
         ctx,
-        { file: isAbsolute(file) ? file : resolve(repoRoot(), file), sourceUrl, state },
+        {
+          file: isAbsolute(file) ? file : resolve(repoRoot(), file),
+          sourceUrl,
+          state,
+          ...(archiveUrl === undefined ? {} : { archiveUrl }),
+          ...(fetchedAt === undefined ? {} : { fetchedAt }),
+        },
         () => loadFormsLibrary(state),
       );
       console.log(`seeded ${state} form, sha256 ${sha256}`);
@@ -681,6 +806,55 @@ const FILINGS_USAGE =
   'filings [--source <id[,id]>] [--state <ST,ST|all>] [--from-archive] [--dry-run]';
 const FROM_ARCHIVE = 'from-archive';
 
+const FILINGS_SEED_USAGE = 'filings seed --source <id> --manifest <path>';
+
+/**
+ * `filings seed`: a candidate list the owner saved by hand (OI-local-fetches) stored as the
+ * registered source's raw snapshot, dated by its own fetch or archive capture; the next
+ * `filings --source <id> --from-archive` parses it. A refused manifest exits 2 with its code.
+ */
+function filingsSeedCommand(deps: CliDeps): Command {
+  return {
+    name: 'filings seed',
+    usage: FILINGS_SEED_USAGE,
+    needsFetcher: () => false,
+    async run(ctx, args) {
+      const source = args.flags.get('source');
+      const manifestPath = args.flags.get('manifest');
+      const adapter = deps.filingAdapters.find((entry) => entry.id === source);
+      if (
+        [...args.flags.keys()].some((flag) => flag !== 'source' && flag !== 'manifest') ||
+        args.states !== null ||
+        args.dryRun ||
+        manifestPath === undefined ||
+        adapter === undefined
+      ) {
+        console.error(`usage: pnpm run pipeline ${FILINGS_SEED_USAGE} (a registered source)`);
+        return 2;
+      }
+      let manifest;
+      try {
+        const path = isAbsolute(manifestPath) ? manifestPath : resolve(repoRoot(), manifestPath);
+        manifest = SeedManifestSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
+      } catch {
+        console.error('filings_seed.manifest');
+        return 2;
+      }
+      try {
+        const stored = await seedFilings(ctx, adapter, manifest);
+        console.log(`seeded ${adapter.id}: ${String(stored.bytes)} bytes, sha256 ${stored.sha256}`);
+        return 0;
+      } catch (error) {
+        if (error instanceof FilingsSeedError) {
+          console.error(error.message);
+          return 2;
+        }
+        throw error;
+      }
+    },
+  };
+}
+
 const FRESHNESS = 'freshness';
 const FRESHNESS_USAGE = 'freshness [--check] [--source ID,ID] [--state ST,ST|all] [--out PATH]';
 const CHECK = 'check';
@@ -732,6 +906,110 @@ const freshnessCommand: Command = {
     return result.exitCode;
   },
 };
+
+const CONTESTS_MEASURE_USAGE = 'contests-measure --state <ST[,ST...]|all> [--dry-run]';
+
+/** The states `contests-measure` runs, in order; null when `--state` is missing or names US. */
+function measureStates(args: ParsedArgs): readonly string[] | null {
+  const { states } = args;
+  if (states === null) {
+    return null;
+  }
+  if (states === 'all') {
+    return PIPELINE_STATES.map((row) => row.code);
+  }
+  return states.includes('US') ? null : states;
+}
+
+/**
+ * `contests-measure` (D-942 O-B): what MEDSL's LOCAL rows hold, per state in sequence, written to
+ * `reports/contests/measure/<ST>.json`; one line per state. Exit 1 when a state's file lacks a
+ * column read, naming the state and the column.
+ */
+const contestsMeasureCommand: Command = {
+  name: 'contests-measure',
+  usage: CONTESTS_MEASURE_USAGE,
+  needsFetcher: () => true,
+  beforeEnv(args) {
+    if (args.flags.size > 0 || measureStates(args) === null) {
+      console.error(`usage: pnpm run pipeline ${CONTESTS_MEASURE_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    let exitCode = 0;
+    for (const state of measureStates(args) ?? []) {
+      try {
+        const coverage = await measureLocalCoverage(ctx, state);
+        const okYears = coverage.years.filter((year) => year.status === 'ok');
+        const contests = okYears.reduce((sum, year) => sum + year.contests, 0);
+        const years = okYears.length === 0 ? 'none' : okYears.map((y) => y.year).join(',');
+        console.log(
+          `${state} years=${years} contests=${String(contests)} offices=${String(coverage.distinctOffices)}`,
+        );
+      } catch (error) {
+        if (error instanceof MedslHeaderError) {
+          console.error(`${state} header: missing ${error.missing.join(', ')}`);
+          exitCode = 1;
+          continue;
+        }
+        throw error;
+      }
+    }
+    return exitCode;
+  },
+};
+
+const CONTESTS_USAGE = 'contests --state <ST[,ST...]|all> [--dry-run]';
+
+/**
+ * `contests` (PIPE-contest-inventory): the stage over `--state`, one line per state with its status
+ * and its counts (`groups`, `placed` and one per reason). MEDSL's years are opened through the
+ * fetcher, as `results` opens them.
+ */
+function contestsCommand(module: StageModule): Command {
+  return {
+    name: 'contests',
+    usage: CONTESTS_USAGE,
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      const { states } = args;
+      if (args.flags.size > 0 || states === null || (states !== 'all' && states.includes('US'))) {
+        console.error(`usage: pnpm run pipeline ${CONTESTS_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args) {
+      // The counts each state's run reports, kept to print beside its status.
+      const details = new Map<string, string>();
+      const counted: StageModule = {
+        ...module,
+        async run(runCtx, state, opts) {
+          const result = await module.run(runCtx, state, opts);
+          const check = result.checks.find((c) => c.name === CONTESTS_CHECK);
+          if (check !== undefined) {
+            details.set(state, check.detail);
+          }
+          return result;
+        },
+      };
+      const { exitCode, summaries } = await runStage(counted, ctx, args.states ?? 'all', {
+        dryRun: args.dryRun,
+      });
+      for (const summary of summaries) {
+        const failed =
+          summary.failedChecks.length > 0 ? ` failed=${summary.failedChecks.join(',')}` : '';
+        const detail = details.get(summary.state);
+        console.log(
+          `${args.dryRun ? 'dry run ' : ''}contests ${summary.state}: ${summary.status}${failed}${detail === undefined ? '' : `; ${detail}`}`,
+        );
+      }
+      return exitCode;
+    },
+  };
+}
 
 /** The `--source` list, or null when it is not given; undefined when it is not a list of ids. */
 function sourceList(args: ParsedArgs): readonly string[] | null | undefined {
@@ -1174,6 +1452,120 @@ const crawlRegistryCommand: Command = {
   },
 };
 
+const PAY_DISCOVER_USAGE = 'pay-discover';
+
+/**
+ * `pay-discover` (PIPE-pay): searches the Socrata catalog for payroll datasets and prints each
+ * candidate (`candidate <JSON>`), each refusal with its rule, and the totals. A person checks every
+ * candidate against the portal's terms before it is registered. It writes nothing in the bucket
+ * but the fetcher's own robots.txt cache.
+ */
+const payDiscoverCommand: Command = {
+  name: 'pay-discover',
+  usage: PAY_DISCOVER_USAGE,
+  needsFetcher: () => true,
+  beforeEnv(args) {
+    if (args.flags.size > 0 || args.states !== null || args.dryRun) {
+      console.error(`usage: pnpm run pipeline ${PAY_DISCOVER_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx) {
+    const report = await discover(discoveryDeps(ctx));
+    for (const candidate of report.kept) {
+      const line = {
+        domain: candidate.domain,
+        datasetId: candidate.datasetId,
+        name: candidate.name,
+        unit: { key: candidate.unit.key, name: candidate.unit.name, kind: candidate.unit.kind },
+        unitBy: candidate.unitBy,
+        attribution: candidate.attribution,
+        licence: candidate.licence,
+        titleColumn: candidate.titleColumn.field,
+        amountColumn: candidate.amountColumn.field,
+        rateKind: candidate.rateKind,
+        columns: candidate.columns,
+        electedTitles: candidate.electedTitles,
+      };
+      console.log(`candidate ${JSON.stringify(line)}`);
+    }
+    for (const refused of report.refused) {
+      const name = JSON.stringify(refused.name);
+      console.log(
+        `refused ${refused.rule} ${refused.domain} ${refused.datasetId} ${name} ${refused.detail}`,
+      );
+    }
+    for (const failed of report.failedSearches) {
+      console.log(`search_failed ${JSON.stringify(failed.q)} ${failed.reason}`);
+    }
+    const units = `units=${String(report.units)} with_website=${String(report.unitsWithWebsite)}`;
+    const seen = String(report.seen);
+    const kept = String(report.kept.length);
+    console.log(
+      `${units} seen=${seen} candidates=${kept} refused=${String(report.refused.length)}`,
+    );
+    return report.failedSearches.length === 0 ? 0 : 1;
+  },
+};
+
+const PAY_USAGE = 'pay [--state <ST,ST|all>] [--fetch] [--dry-run] [--plan-out <path>]';
+
+/**
+ * `pay` (PIPE-pay, stage 3b): each state's register rows and grounded statute rows. With `--fetch`
+ * every register that may be read is first requested once for the run (step 1). With `--plan-out`
+ * it writes the states and runs nothing. A dry run prints each state's counters.
+ */
+export function payCommand(module: S03PayModule = s03Pay): Command {
+  return {
+    name: 'pay',
+    usage: PAY_USAGE,
+    // Statute pages are grounded through the fetcher on every run.
+    needsFetcher: (args) => !args.flags.has(PLAN_OUT),
+    async run(ctx, args) {
+      const fetch = args.flags.get(FETCH_SWITCH);
+      if (
+        [...args.flags.keys()].some((flag) => flag !== PLAN_OUT && flag !== FETCH_SWITCH) ||
+        (fetch !== undefined && fetch !== SWITCH_ON)
+      ) {
+        console.error(`usage: pnpm run pipeline ${PAY_USAGE}`);
+        return 2;
+      }
+      const planOut = args.flags.get(PLAN_OUT);
+      if (planOut !== undefined) {
+        const all = await module.states(ctx);
+        const wanted = args.states;
+        const states =
+          wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
+        writeFileSync(planOut, `${JSON.stringify({ states })}\n`);
+        return 0;
+      }
+      if (fetch !== undefined) {
+        const fetched = await module.fetchRegisters(ctx);
+        ctx.log.info('pay.fetch', {
+          registers: Object.keys(fetched).length,
+          stored: Object.values(fetched).filter((edition) => edition !== null).length,
+        });
+      }
+      const { exitCode, summaries } = await runStage(module, ctx, args.states ?? 'all', {
+        dryRun: args.dryRun,
+      });
+      if (args.dryRun) {
+        for (const summary of summaries) {
+          const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');
+          console.log(`dry run ${summary.state}: ${summary.status}; ${files}`);
+          const counts = Object.entries(module.countsOf(summary.state) ?? {})
+            .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+            .map(([name, value]) => `${name}=${String(value)}`)
+            .join(' ');
+          console.log(`dry run ${summary.state} counters: ${counts}`);
+        }
+      }
+      return exitCode;
+    },
+  };
+}
+
 const CRAWL_DAILY_USAGE =
   'crawl-daily --plan-out <path> [--states <ST,ST|all>] | --shard <key> [--budget-minutes <n>] [--dry-run]';
 const PLAN_OUT_FLAG = 'plan-out';
@@ -1458,10 +1850,140 @@ const secondPassCommand: Command = {
   },
 };
 
+const LEGISTAR_DISCOVER_USAGE =
+  'legistar-discover --out <dir> [--resume] [--budget <1-1200>] | legistar-discover --merge --out <dir>';
+const RESUME = 'resume';
+const MERGE = 'merge';
+const DISCOVER_BUDGET = 'budget';
+const LEGISTAR_DISCOVER_FLAGS: ReadonlySet<string> = new Set([
+  'out',
+  RESUME,
+  MERGE,
+  DISCOVER_BUDGET,
+]);
+
+/** The `--budget` of `legistar-discover`, the default when absent; null when it is not 1 to 1,200. */
+function discoverBudget(args: ParsedArgs): number | null {
+  const text = args.flags.get(DISCOVER_BUDGET);
+  if (text === undefined) {
+    return DISCOVERY_BUDGET;
+  }
+  const budget = /^[1-9]\d{0,3}$/.test(text) ? Number(text) : Number.NaN;
+  return budget >= 1 && budget <= DISCOVERY_BUDGET ? budget : null;
+}
+
+/**
+ * `legistar-discover`: probes Legistar client names derived from the Census listing into `--out`
+ * within a request budget of at most 1,200 (D-770), continuing a run there with `--resume`.
+ * `--merge --out <dir>` writes the clients the folder found into data/legistar-discovery.yaml; it
+ * needs no environment, bucket or fetcher, so it runs before the environment is read.
+ */
+function legistarDiscoverCommand(): Command {
+  return {
+    name: 'legistar-discover',
+    usage: LEGISTAR_DISCOVER_USAGE,
+    needsFetcher: (args) => !args.flags.has(MERGE),
+    async beforeEnv(args) {
+      const out = args.flags.get('out');
+      const merge = args.flags.has(MERGE);
+      if (
+        [...args.flags.keys()].some((flag) => !LEGISTAR_DISCOVER_FLAGS.has(flag)) ||
+        [RESUME, MERGE].some((flag) => (args.flags.get(flag) ?? SWITCH_ON) !== SWITCH_ON) ||
+        out === undefined ||
+        out === '' ||
+        args.states !== null ||
+        args.dryRun ||
+        discoverBudget(args) === null ||
+        (merge && (args.flags.has(RESUME) || args.flags.has(DISCOVER_BUDGET)))
+      ) {
+        console.error(`usage: pnpm run pipeline ${LEGISTAR_DISCOVER_USAGE}`);
+        return 2;
+      }
+      if (!merge) {
+        return null;
+      }
+      try {
+        const result = await mergeLegistarDiscovery({ out: resolve(out) });
+        console.log(
+          `legistar-discover --merge: ${String(result.added)} added, ${String(result.updated)} updated, ${String(result.total)} clients; pass ${result.progress.pass}, done ${String(result.progress.done)}, checked through ${result.progress.checked_through}`,
+        );
+        return 0;
+      } catch (error) {
+        if (error instanceof DiscoveryOutError) {
+          console.error(`legistar-discover --merge: ${error.reason}`);
+          return 1;
+        }
+        throw error;
+      }
+    },
+    async run(ctx, args) {
+      const result = await runLegistarDiscoverWithResult(ctx, {
+        out: resolve(args.flags.get('out') ?? ''),
+        budget: discoverBudget(args) ?? DISCOVERY_BUDGET,
+        resume: args.flags.has(RESUME),
+      });
+      const line = `legistar-discover: stopped=${result.stopped} pass=${result.pass ?? 'none'} next=${String(result.next)}/${String(result.total)} probed=${String(result.probed)} clients=${String(result.clients)} requests=${String(result.requests)}`;
+      if (result.exitCode === 0) {
+        console.log(line);
+      } else {
+        console.error(line);
+      }
+      return result.exitCode;
+    },
+  };
+}
+
+const LOCAL_BODIES_USAGE = 'local-bodies --state <ST[,ST...]|all> [--dry-run]';
+
+/**
+ * `local-bodies` (PIPE-local-bodies, stage 9b): one process for every state asked, so the day's
+ * Legistar budget is shared by all of them (D-770); prints the counts of the process.
+ */
+function localBodiesCommand(module: StageModule): Command {
+  return {
+    name: 'local-bodies',
+    usage: LOCAL_BODIES_USAGE,
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      if (
+        args.flags.size > 0 ||
+        args.states === null ||
+        (args.states !== 'all' && args.states.includes('US'))
+      ) {
+        console.error(`usage: pnpm run pipeline ${LOCAL_BODIES_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args) {
+      const { exitCode, summaries } = await runStage(module, ctx, args.states ?? 'all', {
+        dryRun: args.dryRun,
+      });
+      if (args.dryRun) {
+        for (const summary of summaries) {
+          const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');
+          console.log(`dry run ${summary.state}: ${summary.status}; ${files}`);
+        }
+      }
+      const counts = localRunCounts(ctx);
+      console.log(
+        `local-bodies: ${LOCAL_COUNTS.map((name) => `${name}=${String(counts[name])}`).join(' ')}`,
+      );
+      return exitCode;
+    },
+  };
+}
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
-    stageCommand({ name: 'base', states: 'ST,ST|all|US', needsFetcher: true, module: stages.base }),
+    stageCommand({
+      name: 'base',
+      states: 'ST,ST|all|US',
+      needsFetcher: true,
+      module: stages.base,
+      refresh: REFRESH_PARTS,
+    }),
     stageCommand({ name: 'known', states: 'ST,ST|all', needsFetcher: true, module: stages.known }),
     stageCommand({ name: 'coops', states: 'ST,ST|all', needsFetcher: true, module: stages.coops }),
     stageCommand({
@@ -1470,6 +1992,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       needsFetcher: true,
       module: stages.templates,
     }),
+    contestsCommand(stages.contests),
     stageCommand({
       name: 'expand',
       states: 'ST,ST|all',
@@ -1488,6 +2011,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       needsFetcher: true,
       module: stages.people,
     }),
+    localBodiesCommand(stages['local-bodies']),
     resultsCommand(stages.results),
     stageCommand({
       name: 'money',
@@ -1501,6 +2025,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       needsFetcher: true,
       module: stages.lean,
     }),
+    registrationCommand(deps),
     crawlCommand(),
     formsCommand(stages.forms),
     formsSeedCommand,
@@ -1706,15 +2231,20 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     },
     wavesCommand,
     freshnessCommand,
+    contestsMeasureCommand,
     filingsCommand(deps),
     replayCommand(deps),
+    filingsSeedCommand(deps),
     coverageCommand,
     crawlSizeCommand,
     crawlInventoryCommand,
     crawlRegistryCommand,
     crawlDailyCommand,
+    payDiscoverCommand,
+    payCommand(),
     templatesRegroundCommand,
     secondPassCommand,
+    legistarDiscoverCommand(),
   ];
 }
 
@@ -2073,9 +2603,11 @@ export function defaultCliDeps(): CliDeps {
       known: s02Known,
       coops: s02Coops,
       templates: s03Templates,
+      contests: s03Contests,
       expand: s04Expand,
       deadlines: s05Deadlines,
       people: s09People,
+      'local-bodies': s09Local,
       results: s07Results,
       money: s07Money,
       lean: s11Lean,
@@ -2235,7 +2767,10 @@ export async function main(
   const publish = archive === null ? null : takeSwitch(archive.argv, PUBLISH);
   const backfill = publish === null ? null : takeSwitch(publish.argv, BACKFILL);
   const spendingOnly = backfill === null ? null : takeSwitch(backfill.argv, SPENDING_ONLY);
-  const replayState = spendingOnly === null ? null : takeReplayState(spendingOnly.argv);
+  const resume = spendingOnly === null ? null : takeSwitch(spendingOnly.argv, RESUME);
+  const merge = resume === null ? null : takeSwitch(resume.argv, MERGE);
+  const fetchSwitch = merge === null ? null : takeSwitch(merge.argv, FETCH_SWITCH);
+  const replayState = fetchSwitch === null ? null : takeReplayState(fetchSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -2248,6 +2783,9 @@ export async function main(
     publish === null ||
     backfill === null ||
     spendingOnly === null ||
+    resume === null ||
+    merge === null ||
+    fetchSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -2285,6 +2823,9 @@ export async function main(
       [publish.on, PUBLISH],
       [backfill.on, BACKFILL],
       [spendingOnly.on, SPENDING_ONLY],
+      [resume.on, RESUME],
+      [merge.on, MERGE],
+      [fetchSwitch.on, FETCH_SWITCH],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

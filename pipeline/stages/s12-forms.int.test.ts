@@ -352,6 +352,31 @@ describe('stage 12, forms', () => {
     expect(state?.forms[0]).toMatchObject({ origin: 'seeded', last_result: 'seeded' });
   });
 
+  it('an archive copy is as of its capture, not the day it was seeded', async () => {
+    const load = libraryOf([entry('zz-notice', URL_A)], [mapFor('zz-notice', sha(formA))]);
+    const file = join(tempDir, 'archived.pdf');
+    await writeFile(file, formA);
+    const seedCtx = fixtureContext({
+      bucket,
+      fetcher: fakeFetcher(bucket, new Map()),
+      now: new Date(T2),
+    });
+    const archiveUrl = `https://web.archive.org/web/20260424161603/${URL_A}`;
+    await seedForm(seedCtx, { file, sourceUrl: URL_A, state: 'ZZ', archiveUrl }, load);
+    await run({
+      answers: answers([[URL_A, { kind: 'challenge', status: 403 }]]),
+      load,
+      now: T3,
+      runId: 'zz-forms-archive',
+    });
+    const state = await bucket.getJson(bucketKeys.formsState('ZZ'), FormsStateSchema);
+    expect(state?.forms[0]).toMatchObject({
+      origin: 'seeded',
+      last_result: 'seeded',
+      checked_at: '2026-04-24T16:16:03.000Z',
+    });
+  });
+
   it('a copy seeded after the last fetch replaces it when the host refuses', async () => {
     const load = libraryOf([entry('zz-notice', URL_A)], [mapFor('zz-notice', sha(formA))]);
     await run({ answers: answers([[URL_A, { body: formA }]]), load });

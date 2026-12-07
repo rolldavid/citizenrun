@@ -2,7 +2,8 @@ name: pipeline-results
 
 on:
   schedule:
-    - cron: '37 11 * * *' # MEDSL and money run on Mondays, the state exports daily; a dispatch runs on any day
+    # hourly: election night, daily through the canvass, Mondays otherwise (D-945)
+    - cron: '37 * * * *'
   workflow_dispatch:
     inputs:
       command:
@@ -41,7 +42,7 @@ jobs:
     outputs:
       run_results: ${{ steps.plan.outputs.run_results }}
       run_money: ${{ steps.plan.outputs.run_money }}
-      states: ${{ steps.plan.outputs.states }}
+      matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -50,10 +51,16 @@ jobs:
           EVENT: ${{ github.event_name }}
           COMMAND: ${{ inputs.command }}
         run: |
-          # MEDSL and the FEC file are read on Mondays (D-324: FEC weekly); a dispatch picks its jobs.
+          # The plan names each state's mode for this hour (D-945): election_night, canvass or
+          # weekly; a state with none is skipped. The FEC file is read on the Monday run at 11 UTC
+          # (D-324: FEC weekly). A dispatch reads the states it names in full and picks its jobs.
+          pnpm run pipeline results --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"
           if [ "$EVENT" = "schedule" ]; then
-            if [ "$(date -u +%u)" = "1" ]; then run_results=true; run_money=true; else run_results=false; run_money=false; fi
+            matrix=$(jq -c '[.modes[] | {state, mode}]' "$RUNNER_TEMP/plan.json")
+            if [ "$matrix" = "[]" ]; then run_results=false; else run_results=true; fi
+            if [ "$(date -u +%u-%H)" = "1-11" ]; then run_money=true; else run_money=false; fi
           else
+            matrix=$(jq -c '[.states[] | {state: ., mode: "weekly"}]' "$RUNNER_TEMP/plan.json")
             case "$COMMAND" in
               all) run_results=true; run_money=true ;;
               results) run_results=true; run_money=false ;;
@@ -61,23 +68,25 @@ jobs:
               spike-fec-selftest) run_results=false; run_money=false ;;
               *) run_results=false; run_money=false ;;
             esac
+            if [ "$matrix" = "[]" ]; then run_results=false; fi
           fi
-          pnpm run pipeline results --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"
           {
             echo "run_results=$run_results"
             echo "run_money=$run_money"
-            echo "states=$(jq -c .states "$RUNNER_TEMP/plan.json")"
+            echo "matrix=$matrix"
           } >> "$GITHUB_OUTPUT"
 
+  # One job per planned state, in its mode. A canvass or weekly run builds the contest inventory
+  # first, so the inventory and the results it places come from the same files (PIPE-wf-results).
   results:
     needs: plan
-    if: vars.RAILWAY_STAGING_READY == 'true' && needs.plan.outputs.run_results == 'true' && needs.plan.outputs.states != '[]'
+    if: vars.RAILWAY_STAGING_READY == 'true' && needs.plan.outputs.run_results == 'true'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
     strategy:
       matrix:
-        state: ${{ fromJSON(needs.plan.outputs.states) }}
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
       max-parallel: 20
       fail-fast: false
     # The district overlap runs in a scratch database on this PostGIS server.
@@ -97,6 +106,8 @@ jobs:
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       STATES: ${{ inputs.states || 'all' }}
+      STATE: ${{ matrix.state }}
+      MODE: ${{ matrix.mode }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -104,29 +115,21 @@ jobs:
       - run: sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
       - run: sudo apt-get install -y --no-install-recommends postgresql-client-17
       - run: echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
-      - run: pnpm run pipeline results --state "${{ matrix.state }}" --part medsl
-
-  # The four state results exports, daily, after the Monday MEDSL matrix, so the two parts never
-  # write one state's output at once (PIPE-results-state, D-322).
-  state-results:
-    needs: [plan, results]
-    if: vars.RAILWAY_STAGING_READY == 'true' && always() && (github.event_name == 'schedule' || inputs.command == 'all' || inputs.command == 'results')
-    runs-on: ubuntu-24.04
-    environment: staging
-    timeout-minutes: 180
-    env:
-      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
-      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
-      DATA_REGION: ${{ vars.DATA_REGION }}
-      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
-      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
-      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
-      STATES: ${{ inputs.states || 'all' }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup
-      - name: State results exports
-        run: pnpm run pipeline results --state NC,WA,LA,VA --part state
+      - name: Contest inventory
+        if: matrix.mode != 'election_night' && matrix.state != 'US'
+        run: pnpm run pipeline contests --state "$STATE"
+      - name: Results
+        run: |
+          # The weekly run reads MEDSL and the state exports; the canvass and election-night runs
+          # read the state exports only.
+          if [ "$MODE" = "weekly" ]; then part=all; else part=state; fi
+          pnpm run pipeline results --state "$STATE" --part "$part"
+      - name: Results 30 minutes later
+        if: matrix.mode == 'election_night'
+        run: |
+          # Election night: a second read, at the host's 30-minute pace (D-945).
+          sleep 1800
+          pnpm run pipeline results --state "$STATE" --part state
 
   money:
     needs: plan

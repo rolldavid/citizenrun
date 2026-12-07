@@ -259,7 +259,8 @@
   level: local
   illustration: township-board
   electorate: public
-  aliases: ['township clerk', 'township treasurer', 'township assessor', 'highway commissioner']
+  aliases:
+    ['township clerk', 'township treasurer', 'township assessor', 'township highway commissioner']
 - id: city-officer
   name: 'City treasurer, clerk, controller or attorney'
   level: local

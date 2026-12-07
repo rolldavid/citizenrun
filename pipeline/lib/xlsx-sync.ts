@@ -150,25 +150,35 @@ function parse(text: string): XmlNode {
   return doc;
 }
 
-/** The path of the workbook's first sheet, through the workbook's relationships. */
-function firstSheetPath(bytes: Buffer, entries: Map<string, ZipEntry>): string {
+/** The workbook's sheets in workbook order, each with its name and path, through the workbook's relationships. */
+function sheetPaths(
+  bytes: Buffer,
+  entries: Map<string, ZipEntry>,
+): readonly { name: string; path: string }[] {
   const workbook = entryText(bytes, entries, 'xl/workbook.xml');
   const rels = entryText(bytes, entries, 'xl/_rels/workbook.xml.rels');
   if (workbook === null || rels === null) {
     throw new XlsxFormatError('the workbook has no sheet list');
   }
   const sheets = asList(asNode(asNode(parse(workbook)['workbook'])?.['sheets'])?.['sheet']);
-  const id = sheets[0]?.['@_r:id'];
   const relations = asList(asNode(parse(rels)['Relationships'])?.['Relationship']);
-  const target = relations.find((relation) => relation['@_Id'] === id)?.['@_Target'];
-  if (typeof id !== 'string' || typeof target !== 'string') {
+  const out = sheets.map((sheet) => {
+    const id = sheet['@_r:id'];
+    const name = sheet['@_name'];
+    const target = relations.find((relation) => relation['@_Id'] === id)?.['@_Target'];
+    if (typeof id !== 'string' || typeof target !== 'string') {
+      throw new XlsxFormatError('a sheet of the workbook has no part');
+    }
+    const path = target.startsWith('/') ? target.slice(1) : `xl/${target}`;
+    if (path.includes('..') || !entries.has(path)) {
+      throw new XlsxFormatError('a sheet of the workbook has no part');
+    }
+    return { name: typeof name === 'string' ? name : '', path };
+  });
+  if (out.length === 0) {
     throw new XlsxFormatError('the workbook has no first sheet');
   }
-  const path = target.startsWith('/') ? target.slice(1) : `xl/${target}`;
-  if (path.includes('..') || !entries.has(path)) {
-    throw new XlsxFormatError('the workbook has no first sheet');
-  }
-  return path;
+  return out;
 }
 
 /** `A` is 0, `Z` 25, `AA` 26; -1 for a reference with no letters. */
@@ -190,6 +200,18 @@ function columnIndex(ref: string): number {
  * row as wide as its last written cell. Empty rows are left out.
  */
 export function readFirstSheetSync(workbook: Uint8Array): (string | null)[][] {
+  const [first] = readSheetsSync(workbook, 1);
+  return first?.rows ?? [];
+}
+
+/**
+ * Every sheet of the workbook (at most `limit`), in workbook order, with its name and its rows as
+ * `readFirstSheetSync` gives them.
+ */
+export function readSheetsSync(
+  workbook: Uint8Array,
+  limit = 50,
+): readonly { name: string; rows: (string | null)[][] }[] {
   if (workbook.byteLength > XLSX_SYNC_MAX_BYTES) {
     throw new XlsxFormatError('the workbook is too large');
   }
@@ -200,10 +222,19 @@ export function readFirstSheetSync(workbook: Uint8Array): (string | null)[][] {
     sharedText === null
       ? []
       : asList(asNode(parse(sharedText)['sst'])?.['si']).map((item) => itemText(item));
-  const sheetText = entryText(bytes, entries, firstSheetPath(bytes, entries));
-  if (sheetText === null) {
-    throw new XlsxFormatError('the workbook has no first sheet');
-  }
+  return sheetPaths(bytes, entries)
+    .slice(0, limit)
+    .map((sheet) => {
+      const sheetText = entryText(bytes, entries, sheet.path);
+      if (sheetText === null) {
+        throw new XlsxFormatError('the workbook has no first sheet');
+      }
+      return { name: sheet.name, rows: sheetRows(sheetText, shared) };
+    });
+}
+
+/** One sheet's rows from its XML and the shared strings. */
+function sheetRows(sheetText: string, shared: readonly string[]): (string | null)[][] {
   const rows = asList(asNode(asNode(parse(sheetText)['worksheet'])?.['sheetData'])?.['row']);
   if (rows.length > MAX_ROWS) {
     throw new XlsxFormatError('the sheet has too many rows');

@@ -59,6 +59,35 @@ describe('dueElectionDates', () => {
   });
 });
 
+describe('dueElectionDates for an election-night source (D-945)', () => {
+  const nightDue = (now: string, pollsCloseLocal: string | null = '20:00') =>
+    dueElectionDates({
+      electionDates: [ELECTION],
+      now: new Date(now),
+      zone: LOS_ANGELES,
+      electionNight: true,
+      pollsCloseLocal,
+    });
+
+  it('election day is due after polls close for an election-night source', () => {
+    // 19:59 and 20:00 on the election date, Los Angeles (UTC-7 in August).
+    expect(nightDue('2027-08-04T02:59:00.000Z')).toEqual([]);
+    expect(nightDue('2027-08-04T03:00:00.000Z')).toEqual([ELECTION]);
+    // Through the night: 05:59 the next day, then 06:00 as for every source.
+    expect(nightDue('2027-08-04T12:59:00.000Z')).toEqual([ELECTION]);
+    expect(nightDue('2027-08-04T13:00:00.000Z')).toEqual([ELECTION]);
+    // The same instants for a source without election-night reads.
+    expect(due('2027-08-04T03:00:00.000Z')).toEqual([]);
+    expect(due('2027-08-04T12:59:00.000Z')).toEqual([]);
+  });
+
+  it('a source without a readable poll-closing hour keeps the morning rule', () => {
+    expect(nightDue('2027-08-04T03:00:00.000Z', null)).toEqual([]);
+    expect(nightDue('2027-08-04T12:59:00.000Z', null)).toEqual([]);
+    expect(nightDue('2027-08-04T13:00:00.000Z', null)).toEqual([ELECTION]);
+  });
+});
+
 describe('isElectionNight', () => {
   it('election night', () => {
     // 17:00 on the election date and 05:59 the next day, Los Angeles (UTC-7 in August).

@@ -1,0 +1,13 @@
+{
+  "url": "https://www.eac.gov/sites/default/files/2026-02/2024_EAVS_for_Public_Release_nolabel_V2_csv.zip",
+  "fetchedAt": "2026-12-06T00:00:00.000Z",
+  "sha256": "70835301ac9133dce45c2e6ba47e4ea40223d66e610e7ff4ce65ac197bf269c8",
+  "contentType": "text/csv",
+  "originalSha256": "d6f83c48a9f887f1937936d9d46eada8d8ea3750084d9bb1627efdb7c22e9452",
+  "transformations": [
+    "the CSV member 2024_EAVS_for_Public_Release_nolabel_V2.csv of the zip (zip sha256 4073b9f48e1791d44a78ddc543379f6c040c31ce733dfa47676330b4d7f6d6df)",
+    "kept the header and the 9 rows of the listed FIPSCode values",
+    "kept the first seven columns of each row",
+    "wrote each line ending as LF in place of CRLF"
+  ]
+}

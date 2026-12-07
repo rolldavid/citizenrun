@@ -329,6 +329,99 @@ describe('field families', () => {
     expect(await statusOf()).toEqual([['openstates-people', '2027-03-10T00:00:00.000Z', 'fresh']]);
   });
 
+  it("the local bodies stage's datasets count as the last fetch of legistar", async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const statusOf = async () => {
+      const result = await runFreshness(ctx, {
+        check: true,
+        sources: ['legistar'],
+        states: 'all',
+        out: null,
+      });
+      return result.report.sources.map((row) => [row.id, row.last_fetch, row.status]);
+    };
+    expect(await statusOf()).toEqual([['legistar', null, 'never_fetched']]);
+    await writeOutput(
+      bucket,
+      's09-local',
+      'ZZ',
+      {},
+      {
+        datasets: {
+          legistar: {
+            edition: '2027-03-10',
+            downloaded_on: '2027-03-10',
+            source_url: 'https://webapi.legistar.com/',
+          },
+        },
+      },
+    );
+    expect(await statusOf()).toEqual([['legistar', '2027-03-10T00:00:00.000Z', 'fresh']]);
+  });
+
+  it('a local bodies run that read Wikidata counts as the last fetch of wikimedia-commons', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const statusOf = async () => {
+      const result = await runFreshness(ctx, {
+        check: true,
+        sources: ['wikimedia-commons'],
+        states: 'all',
+        out: null,
+      });
+      return result.report.sources.map((row) => [row.id, row.last_fetch, row.status]);
+    };
+    // A run whose Wikidata step did not run checked no photo.
+    await writeOutput(bucket, 's09-local', 'ZZ', {});
+    expect(await statusOf()).toEqual([['wikimedia-commons', null, 'never_fetched']]);
+    await writeOutput(
+      bucket,
+      's09-local',
+      'ZZ',
+      {},
+      {
+        datasets: {
+          wikidata: {
+            edition: '2027-03-10',
+            downloaded_on: '2027-03-10',
+            source_url: 'https://query.wikidata.org/sparql',
+          },
+        },
+      },
+    );
+    expect(await statusOf()).toEqual([['wikimedia-commons', '2027-03-10T05:30:00.000Z', 'fresh']]);
+  });
+
+  it("the registration stage's datasets count as the last fetch of their source", async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    await writeOutput(
+      bucket,
+      's07-registration',
+      'ZZ',
+      {},
+      {
+        datasets: {
+          'eavs-2024': {
+            edition: 'e'.repeat(40),
+            downloaded_on: '2027-03-01',
+            source_url: 'https://example.test/fixture-eavs.zip',
+          },
+        },
+      },
+    );
+    const result = await runFreshness(ctx, {
+      check: false,
+      sources: ['eavs-2024'],
+      states: 'all',
+      out: null,
+    });
+    expect(result.report.sources.map((row) => [row.id, row.last_fetch])).toEqual([
+      ['eavs-2024', '2027-03-01T00:00:00.000Z'],
+    ]);
+  });
+
   it("the daily crawl's page index is the last fetch of crawl-daily", async () => {
     const bucket = createMemoryBucket();
     const ctx = filingsRunContext({ bucket, now: NOW });
@@ -374,6 +467,53 @@ describe('field families', () => {
       'application/gzip',
     );
     expect(await statusOf()).toEqual([['crawl-daily', ago(2), 'fresh']]);
+  });
+
+  it("the pay stage's register editions and statute page checks are fetches", async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const statusOf = async () => {
+      const result = await runFreshness(ctx, {
+        check: true,
+        sources: ['fl-edr-county-salaries', 'fl-statutes'],
+        states: 'all',
+        out: null,
+      });
+      return result.report.sources.map((row) => [row.id, row.last_fetch, row.status]);
+    };
+    expect(await statusOf()).toEqual([
+      ['fl-edr-county-salaries', null, 'never_fetched'],
+      ['fl-statutes', null, 'never_fetched'],
+    ]);
+    await writeOutput(
+      bucket,
+      's03-pay',
+      'FL',
+      {
+        statute_pages: [
+          {
+            url: 'https://www.flsenate.gov/Laws/Statutes/2025/145.031',
+            etag: null,
+            last_modified: null,
+            text_sha256: null,
+            checked_at: ago(3),
+          },
+        ],
+      },
+      {
+        datasets: {
+          'fl-edr-county-salaries': {
+            edition: '2026',
+            downloaded_on: '2027-03-09',
+            source_url: 'https://example.test/fixture-county-salaries.pdf',
+          },
+        },
+      },
+    );
+    expect(await statusOf()).toEqual([
+      ['fl-edr-county-salaries', '2027-03-09T00:00:00.000Z', 'fresh'],
+      ['fl-statutes', ago(3), 'fresh'],
+    ]);
   });
 
   it('a source not in the register is refused', async () => {

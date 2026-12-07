@@ -186,6 +186,55 @@ describe('the reference data files', () => {
     }
   });
 
+  it('the local office types carry only the aliases read in a source', () => {
+    const aliasesOf = (id: string): readonly string[] =>
+      officeTypes.find((type) => type.id === id)?.aliases ?? [];
+    expect(aliasesOf('school-superintendent')).toEqual([
+      'county superintendent of schools',
+      'county superintendent of education',
+    ]);
+    expect(aliasesOf('university-regent')).toEqual(['board of regents']);
+    expect(aliasesOf('township-officer')).toEqual([
+      'township clerk',
+      'township treasurer',
+      'township assessor',
+      'township highway commissioner',
+    ]);
+  });
+
+  it('no alias of the local office types is a role word alone or part of another type', () => {
+    // The alias rule of T-office_types: never a generic role word alone, never already an alias of
+    // another type, never contained word for word in an alias of another type. `highway
+    // commissioner` alone also names an elected county office, so only the township form is kept.
+    const generic = [
+      'magistrate',
+      'justice of the peace',
+      'commissioner',
+      'trustee',
+      'director',
+      'supervisor',
+      'member',
+      'judge',
+      'clerk',
+      'chair',
+      'council member',
+      'highway commissioner',
+      'superintendent of education',
+    ];
+    const local = ['school-superintendent', 'university-regent', 'township-officer'];
+    const words = (alias: string): string => ` ${alias} `;
+    for (const type of officeTypes.filter((row) => local.includes(row.id))) {
+      for (const alias of type.aliases) {
+        expect(generic, `${type.id} ${alias}`).not.toContain(alias);
+        for (const other of officeTypes.filter((row) => row.id !== type.id)) {
+          for (const otherAlias of other.aliases) {
+            expect(words(otherAlias).includes(words(alias)), `${alias} in ${other.id}`).toBe(false);
+          }
+        }
+      }
+    }
+  });
+
   it('the files cite no plan document', () => {
     const citations = [
       /\b[TP]:\d+/,

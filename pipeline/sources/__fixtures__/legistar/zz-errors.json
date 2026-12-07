@@ -1,0 +1,18 @@
+{
+  "not_client": {
+    "status": 500,
+    "body": "{\"Message\":\"LegistarConnectionString setting is not set up in InSite for client: fixtureclient\"}"
+  },
+  "token_required": {
+    "status": 403,
+    "body": "{\"Message\":\"Token is required\"}"
+  },
+  "events_not_public": {
+    "status": 400,
+    "body": "{\"Message\":\"'Agenda Draft Status' or 'Agenda Status Not Vievable By The Public' is not setup in settings\"}"
+  },
+  "bad_gateway": {
+    "status": 502,
+    "body": "<html><body>Fixture gateway error</body></html>"
+  }
+}

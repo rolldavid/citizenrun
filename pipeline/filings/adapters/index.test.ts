@@ -12,12 +12,14 @@ function built(id: string): boolean {
 
 const ids = FILING_ADAPTERS.map((adapter) => adapter.id);
 
-/** The state units with a registered list: the pilot states (D-080), California, Tennessee and Utah. */
+/** The state units with a registered list: the pilot states (D-080), California, Tennessee, Utah, and Colorado and Nebraska (owner-saved copies, D-989). */
 const UNIT_STATES: ReadonlySet<string> = new Set([
   'CA',
+  'CO',
   'IL',
   'LA',
   'NC',
+  'NE',
   'OH',
   'TN',
   'TX',
@@ -41,9 +43,11 @@ describe('the filing adapter registry', () => {
       .map((entry) => entry.id);
     const expected = new Set([
       'ca-sos',
+      'co-sos',
       'fec',
       ...(built('la-sos') ? ['la-sos'] : []),
       ...(built('nc-sbe') ? ['nc-sbe'] : []),
+      'ne-sos',
       ...(built('tn-sos') ? ['tn-sos'] : []),
       ...usableCounties,
       ...(built('tx-sos') ? ['tx-sos'] : []),
@@ -103,6 +107,8 @@ describe('the filing adapter registry', () => {
       'tx-sos': 'fragmented',
       'tn-sos': 'fragmented',
       'ut-ltgov': 'fragmented',
+      'co-sos': 'single_file',
+      'ne-sos': 'single_file',
     };
     for (const [id, adapterClass] of Object.entries(expected)) {
       const adapter = adapterById(id);

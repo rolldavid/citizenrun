@@ -1,0 +1,733 @@
+// PIPE-expand step 2's pay join (PIPE-pay, D-942): the pay, pay maximum, benefits, full-time and
+// hours of one office from the template entry, its state's county pay rule, the statute pay file
+// and every register row of its unit and type, each resolved once by PIPE-confidence with the
+// sources kept (D-944). A disagreement stays in the field's proof and becomes a conflict row.
+import { FieldMetaRowSchema } from '@citizenrun/shared';
+import type { BOffice, FieldMetaRow } from '@citizenrun/shared';
+import { EVIDENCE_RANK, canonicalJson, resolve } from '../../lib/confidence.ts';
+import type { Evidence } from '../../lib/confidence.ts';
+import type { ConflictRow } from '../../lib/conflicts.ts';
+import { checkPayAgainstMaximum } from '../../lib/plausibility.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import { PAY_FILES, PayRegisterRowSchema, StatutePayRowSchema } from '../../pay/schema.ts';
+import type { PayRegisterRow, StatuteMark, StatutePayRow } from '../../pay/schema.ts';
+import { loadStageRows } from '../shared/stage-io.ts';
+import { patternMatches } from './match.ts';
+
+export type PayInputs = {
+  readonly register: readonly PayRegisterRow[];
+  readonly statute: readonly StatutePayRow[];
+};
+
+/** No register row and no statute entry: every office keeps its template and county pay. */
+export const NO_PAY_INPUTS: PayInputs = Object.freeze({ register: [], statute: [] });
+
+/** The state's newest complete `s03-pay` output, else no rows. */
+export async function readPayInputs(ctx: RunContext, state: string): Promise<PayInputs> {
+  const [register, statute] = await Promise.all([
+    loadStageRows(ctx, 's03-pay', state, PAY_FILES.register, PayRegisterRowSchema),
+    loadStageRows(ctx, 's03-pay', state, PAY_FILES.statute, StatutePayRowSchema),
+  ]);
+  return { register: register ?? [], statute: statute ?? [] };
+}
+
+/** What the join reads of an office. `source_key` is the key its conflict rows name. */
+export type DraftOfficeForPay = {
+  readonly source_key: string;
+  readonly jurisdiction_key: string;
+  readonly jurisdiction_kind: string;
+  readonly special_district_function: string | null;
+  readonly unit_name: string;
+  readonly population: number | null;
+  readonly office_type_id: string;
+  readonly title: string;
+  readonly placeholder: boolean;
+};
+
+/** A pay as a source states it (T-offices). */
+export type StatedPay = {
+  readonly kind: 'salary' | 'stipend' | 'per_meeting' | 'none';
+  readonly amount_cents: number;
+  readonly period: 'year' | 'month' | 'meeting';
+};
+
+export type PayColumns = Pick<
+  BOffice,
+  | 'pay_kind'
+  | 'pay_amount_cents'
+  | 'pay_period'
+  | 'pay_annual_cents'
+  | 'pay_max_cents'
+  | 'pay_max_period'
+  | 'pay_max_annual_cents'
+  | 'benefits'
+  | 'full_time'
+  | 'hours_per_week'
+>;
+
+export type FieldMetaMap = Record<string, FieldMetaRow>;
+
+/** The counters of the join, summed over a state's offices (PIPE-expand step 2). */
+export const PAY_COUNTS = [
+  'pay_from_register',
+  'pay_from_statute_file',
+  'pay_two_sources',
+  'pay_conflict',
+  'pay_above_max',
+  'pay_max_known',
+  'benefits_known',
+  'benefits_partial',
+  'full_time_known',
+  'hours_known',
+] as const;
+
+const NO_COLUMNS: PayColumns = Object.freeze({
+  pay_kind: null,
+  pay_amount_cents: null,
+  pay_period: null,
+  pay_annual_cents: null,
+  pay_max_cents: null,
+  pay_max_period: null,
+  pay_max_annual_cents: null,
+  benefits: null,
+  full_time: null,
+  hours_per_week: null,
+});
+
+const PAY_FIELDS = ['pay_kind', 'pay_amount_cents', 'pay_period', 'pay_annual_cents'] as const;
+const MAX_FIELDS = ['pay_max_cents', 'pay_max_period', 'pay_max_annual_cents'] as const;
+const NO_CONFLICT_KINDS: ReadonlySet<Evidence['kind']> = new Set(['template_default', 'estimate']);
+
+type Source = 'template' | 'county' | 'statute_file' | 'register';
+type Item<T> = { readonly evidence: Evidence; readonly stated: T; readonly source: Source };
+
+/** The yearly amount of a pay: the amount for `year`, twelve times it for `month`, none per meeting. */
+export function annualCents(amount: number, period: StatedPay['period']): number | null {
+  switch (period) {
+    case 'year':
+      return amount;
+    case 'month':
+      return amount * 12;
+    case 'meeting':
+      return null;
+  }
+}
+
+/** How two pays are compared: by kind and yearly amount for `year` and `month`, else as stated. */
+function payKey(pay: StatedPay): unknown {
+  return pay.period === 'meeting'
+    ? { kind: pay.kind, amount_cents: pay.amount_cents, period: pay.period }
+    : { kind: pay.kind, annual_cents: annualCents(pay.amount_cents, pay.period) };
+}
+
+/** A pay in cents of the period it is compared in: its yearly amount, or the per-meeting amount. */
+function payText(pay: StatedPay): string {
+  return String(annualCents(pay.amount_cents, pay.period) ?? pay.amount_cents);
+}
+
+function byteOrder(a: string, b: string): number {
+  return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+}
+
+function isHttps(url: string | null): boolean {
+  return url !== null && url.startsWith('https://');
+}
+
+/** PIPE-confidence's proof order: rank, newest check, then canonical bytes. */
+function proofOrder<T>(a: Item<T>, b: Item<T>): number {
+  return (
+    EVIDENCE_RANK[b.evidence.kind] - EVIDENCE_RANK[a.evidence.kind] ||
+    Date.parse(b.evidence.checked_at) - Date.parse(a.evidence.checked_at) ||
+    byteOrder(canonicalJson(a.evidence), canonicalJson(b.evidence))
+  );
+}
+
+/** The item whose stated form the winning group gives: its proof, else its first in proof order. */
+function formOf<T>(members: readonly Item<T>[]): Item<T> | undefined {
+  const sorted = [...members].sort(proofOrder);
+  return sorted.find((item) => isHttps(item.evidence.source_url)) ?? sorted[0];
+}
+
+/** The meta of a cited template value as stage 4 has always written it (PIPE-expand step 2). */
+function citedMetaOf(evidence: Evidence): FieldMetaRow {
+  return FieldMetaRowSchema.parse({
+    source_url: evidence.source_url,
+    quote: evidence.quote,
+    confidence: evidence.kind === 'statute' ? 'medium' : 'low',
+    checked_at: evidence.checked_at,
+    rule_citation: evidence.rule_citation,
+  });
+}
+
+function markEvidence(
+  mark: StatuteMark | undefined,
+  value: unknown,
+  proof: { readonly source_url: string; readonly quote: string; readonly citation: string },
+  now: Date,
+): Evidence {
+  return {
+    // An ungrounded entry keeps its https URL, so an act-on value reads Low with it.
+    kind: mark?.grounded === true ? 'statute' : 'template_default',
+    value,
+    source_url: proof.source_url,
+    quote: proof.quote,
+    rule_citation: proof.citation,
+    checked_at: mark?.checked_at ?? now.toISOString(),
+  };
+}
+
+function normaliseFunction(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/^\s*\d+\s*-\s*/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** True when a statute entry's `applies_to` holds for the office's unit. */
+export function statuteApplies(
+  appliesTo: StatutePayRow['applies_to'],
+  office: DraftOfficeForPay,
+): boolean {
+  if (
+    appliesTo.jurisdiction_kind !== null &&
+    appliesTo.jurisdiction_kind !== office.jurisdiction_kind
+  ) {
+    return false;
+  }
+  if (appliesTo.special_district_functions !== null) {
+    const own = office.special_district_function;
+    if (
+      own === null ||
+      !appliesTo.special_district_functions.some(
+        (name) => normaliseFunction(name) === normaliseFunction(own),
+      )
+    ) {
+      return false;
+    }
+  }
+  if (appliesTo.name_pattern !== null) {
+    try {
+      if (!patternMatches(appliesTo.name_pattern, office.unit_name)) {
+        return false;
+      }
+    } catch {
+      return false;
+    }
+  }
+  if (appliesTo.population_min !== null || appliesTo.population_max !== null) {
+    if (office.population === null) {
+      return false;
+    }
+    if (appliesTo.population_min !== null && office.population < appliesTo.population_min) {
+      return false;
+    }
+    if (appliesTo.population_max !== null && office.population > appliesTo.population_max) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** The register rows of the office's unit and type whose title fragment its title holds: each register's newest year. */
+function registerRowsFor(
+  rows: readonly PayRegisterRow[],
+  office: DraftOfficeForPay,
+): PayRegisterRow[] {
+  const title = office.title.toLowerCase();
+  const matched = rows.filter(
+    (row) =>
+      row.jurisdiction_key === office.jurisdiction_key &&
+      row.office_type_id === office.office_type_id &&
+      (row.title_contains === null || title.includes(row.title_contains.toLowerCase())),
+  );
+  const newest = new Map<string, number>();
+  for (const row of matched) {
+    newest.set(row.register, Math.max(newest.get(row.register) ?? row.year, row.year));
+  }
+  return matched.filter((row) => newest.get(row.register) === row.year);
+}
+
+type Resolved<T> = {
+  readonly stated: T;
+  readonly meta: FieldMetaRow;
+  readonly members: readonly Item<T>[];
+  readonly losers: readonly (readonly Item<T>[])[];
+};
+
+/** One composite resolved with the sources kept; null when no value has its proof. */
+function resolveComposite<T>(
+  field: string,
+  items: readonly Item<T>[],
+  keyOf: (stated: T) => unknown,
+  now: Date,
+): Resolved<T> | null {
+  if (items.length === 0) {
+    return null;
+  }
+  const keyed = items.map((item) => ({ ...item.evidence, value: keyOf(item.stated) }));
+  const result = resolve(field, keyed, now, { keepSources: true });
+  if (result.value === null || result.meta === null) {
+    return null;
+  }
+  const winner = canonicalJson(result.value);
+  const groups = new Map<string, Item<T>[]>();
+  for (const item of items) {
+    const json = canonicalJson(keyOf(item.stated));
+    const list = groups.get(json) ?? [];
+    list.push(item);
+    groups.set(json, list);
+  }
+  const members = groups.get(winner) ?? [];
+  const form = formOf(members);
+  if (form === undefined) {
+    return null;
+  }
+  const losers = [...groups.entries()]
+    .filter(([json]) => json !== winner)
+    .sort(([a], [b]) => byteOrder(a, b))
+    .map(([, list]) => list.filter((item) => !NO_CONFLICT_KINDS.has(item.evidence.kind)))
+    .filter((list) => list.length > 0);
+  return { stated: form.stated, meta: result.meta, members, losers };
+}
+
+/** The conflict row of a resolved composite with grounded losers; null when nothing disagrees. */
+function conflictRow<T>(
+  rowKey: string,
+  field: string,
+  resolved: Resolved<T>,
+  text: (stated: T) => string,
+): ConflictRow | null {
+  if (resolved.losers.length === 0) {
+    return null;
+  }
+  const others = resolved.losers.slice(0, 5).map((list) => {
+    const best = [...list].sort(proofOrder)[0];
+    if (best === undefined) {
+      throw new Error('a losing group has an item');
+    }
+    return {
+      value: text(best.stated),
+      source_url: isHttps(best.evidence.source_url) ? best.evidence.source_url : null,
+      quote: best.evidence.quote,
+      checked_at: new Date(Date.parse(best.evidence.checked_at)).toISOString(),
+    };
+  });
+  return {
+    table: 'offices',
+    row_key: rowKey,
+    field,
+    chosen: {
+      value: text(resolved.stated),
+      source_url: resolved.meta.source_url,
+      checked_at: resolved.meta.checked_at,
+    },
+    others,
+  };
+}
+
+type StatedMax = {
+  readonly amount_cents: number;
+  readonly period: 'meeting' | 'day' | 'month' | 'year';
+  readonly annual_cap_cents: number | null;
+};
+
+/** `pay_max_annual_cents` (A1): the statute's own yearly cap, else 12 times a month, the year, or none. */
+function maxAnnual(max: StatedMax): number | null {
+  if (max.annual_cap_cents !== null) {
+    return max.annual_cap_cents;
+  }
+  switch (max.period) {
+    case 'year':
+      return max.amount_cents;
+    case 'month':
+      return max.amount_cents * 12;
+    case 'meeting':
+    case 'day':
+      return null;
+  }
+}
+
+type Benefit = 'health' | 'retirement' | 'other';
+
+function sortedBenefits(list: readonly Benefit[]): Benefit[] {
+  return [...new Set(list)].sort();
+}
+
+function benefitsText(list: readonly Benefit[]): string {
+  return list.length === 0 ? 'none' : sortedBenefits(list).join('_');
+}
+
+/** The older of two instants, so a two-part proof is as fresh as its staler part. */
+function older(a: string | undefined, b: string | undefined): string | undefined {
+  if (a === undefined || b === undefined) {
+    return undefined;
+  }
+  return Date.parse(a) <= Date.parse(b) ? a : b;
+}
+
+export type OfficePayInput = {
+  readonly office: DraftOfficeForPay;
+  /** The entry's own pay (statute when grounded, else template_default), its value a StatedPay. */
+  readonly template: readonly Evidence[];
+  /** The entry's own benefits list, as cited. */
+  readonly templateBenefits?: Evidence | null;
+  /** `rules.countyPay()` as computed evidence, its value a StatedPay. */
+  readonly county: Evidence | null;
+  readonly inputs: PayInputs;
+  readonly now: Date;
+};
+
+export type OfficePay = {
+  readonly columns: PayColumns;
+  readonly meta: FieldMetaMap;
+  readonly conflicts: ConflictRow[];
+  readonly counts: Record<string, number>;
+};
+
+/** The county rule alone, field by field, as stage 4 has always resolved it (D-317). */
+function countyOnly(
+  county: Evidence,
+  now: Date,
+): { columns: Partial<PayColumns>; meta: FieldMetaMap } | null {
+  const stated = county.value as StatedPay;
+  const values: Record<(typeof PAY_FIELDS)[number], unknown> = {
+    pay_kind: stated.kind,
+    pay_amount_cents: stated.amount_cents,
+    pay_period: stated.period,
+    pay_annual_cents: annualCents(stated.amount_cents, stated.period),
+  };
+  const meta: FieldMetaMap = {};
+  for (const field of PAY_FIELDS) {
+    const result = resolve(field, [{ ...county, value: values[field] }], now);
+    if (result.value === null || result.meta === null) {
+      return null;
+    }
+    meta[field] = result.meta;
+  }
+  // Each value resolved is the one given: the rule's own.
+  const columns: Partial<PayColumns> = {
+    pay_kind: stated.kind,
+    pay_amount_cents: stated.amount_cents,
+    pay_period: stated.period,
+    pay_annual_cents: annualCents(stated.amount_cents, stated.period),
+  };
+  return { columns, meta };
+}
+
+/**
+ * PIPE-expand step 2's pay join for one office (amendment A2 under D-942). A placeholder takes
+ * nothing (B-offices). Pay is one composite `{ kind, amount_cents, period }` resolved as
+ * `pay_amount_cents`, compared by kind and yearly amount for `year` and `month` and as stated
+ * otherwise; the winning group's own stated form sets the four pay columns and its proof is written
+ * for all four. When the template entry or the county rule is the only pay evidence, its proof is
+ * the one stage 4 has always written. The maximum (statute only), benefits (both parts known,
+ * ruling R4), full-time and hours are resolved the same way. A pay above the office's maximum is
+ * dropped (PIPE-plausibility). Every composite keeps its sources; every disagreement is a conflict
+ * row keyed by `office.source_key`.
+ */
+export function officePay(input: OfficePayInput): OfficePay {
+  const { office, inputs, now } = input;
+  const counts: Record<string, number> = Object.fromEntries(PAY_COUNTS.map((name) => [name, 0]));
+  if (office.placeholder) {
+    return { columns: { ...NO_COLUMNS }, meta: {}, conflicts: [], counts };
+  }
+  const statute = inputs.statute.filter(
+    (row) =>
+      row.office_types.includes(office.office_type_id) && statuteApplies(row.applies_to, office),
+  );
+  const register = registerRowsFor(inputs.register, office);
+  const columns: { -readonly [K in keyof PayColumns]: PayColumns[K] } = { ...NO_COLUMNS };
+  // The pay columns' proof is kept apart so a dropped pay takes it along, and comes first.
+  let payMeta: FieldMetaMap = {};
+  const meta: FieldMetaMap = {};
+  const conflicts: ConflictRow[] = [];
+
+  // Pay.
+  const payItems: Item<StatedPay>[] = [
+    ...input.template.map((evidence) => ({
+      evidence,
+      stated: evidence.value as StatedPay,
+      source: 'template' as const,
+    })),
+    ...(input.county === null
+      ? []
+      : [
+          {
+            evidence: input.county,
+            stated: input.county.value as StatedPay,
+            source: 'county' as const,
+          },
+        ]),
+  ];
+  for (const row of statute) {
+    if (row.pay !== null) {
+      const stated: StatedPay = {
+        kind: row.pay.kind,
+        amount_cents: row.pay.amount_cents,
+        period: row.pay.period,
+      };
+      payItems.push({
+        evidence: markEvidence(row.grounded.pay, stated, row.pay, now),
+        stated,
+        source: 'statute_file',
+      });
+    }
+  }
+  for (const row of register) {
+    if (row.pay !== null) {
+      payItems.push({
+        evidence: {
+          kind: 'dataset',
+          value: row.pay,
+          source_url: row.source_url,
+          quote: row.quote,
+          rule_citation: null,
+          checked_at: row.checked_at,
+        },
+        stated: row.pay,
+        source: 'register',
+      });
+    }
+  }
+  let payProof: { source_url: string | null; quote: string | null; checked_at: string } | null =
+    null;
+  const only = payItems.length === 1 ? payItems[0] : undefined;
+  if (only?.source === 'template') {
+    const proof = citedMetaOf(only.evidence);
+    columns.pay_kind = only.stated.kind;
+    columns.pay_amount_cents = only.stated.amount_cents;
+    columns.pay_period = only.stated.period;
+    columns.pay_annual_cents = annualCents(only.stated.amount_cents, only.stated.period);
+    for (const field of PAY_FIELDS) payMeta[field] = proof;
+    payProof = proof;
+  } else if (only?.source === 'county') {
+    const legacy = countyOnly(only.evidence, now);
+    if (legacy !== null) {
+      Object.assign(columns, legacy.columns);
+      payMeta = { ...legacy.meta };
+      payProof = legacy.meta['pay_amount_cents'] ?? null;
+    }
+  } else {
+    const resolved = resolveComposite('pay_amount_cents', payItems, payKey, now);
+    if (resolved !== null) {
+      columns.pay_kind = resolved.stated.kind;
+      columns.pay_amount_cents = resolved.stated.amount_cents;
+      columns.pay_period = resolved.stated.period;
+      columns.pay_annual_cents = annualCents(resolved.stated.amount_cents, resolved.stated.period);
+      for (const field of PAY_FIELDS) payMeta[field] = resolved.meta;
+      payProof = resolved.meta;
+      const sources = new Set(resolved.members.map((item) => item.source));
+      if (sources.has('register')) counts['pay_from_register'] = 1;
+      if (sources.has('statute_file')) counts['pay_from_statute_file'] = 1;
+      if (resolved.meta.second_source_url !== undefined) counts['pay_two_sources'] = 1;
+      const row = conflictRow(office.source_key, 'pay_amount_cents', resolved, payText);
+      if (row !== null) {
+        counts['pay_conflict'] = 1;
+        conflicts.push(row);
+      }
+    }
+  }
+
+  // The maximum (D-942 O-C): statute only, never pay.
+  const maxItems: Item<StatedMax>[] = statute.flatMap((row) => {
+    if (row.pay_max === null) return [];
+    const stated: StatedMax = {
+      amount_cents: row.pay_max.amount_cents,
+      period: row.pay_max.period,
+      annual_cap_cents: row.pay_max.annual_cap_cents,
+    };
+    return [
+      {
+        evidence: markEvidence(row.grounded.pay_max, stated, row.pay_max, now),
+        stated,
+        source: 'statute_file' as const,
+      },
+    ];
+  });
+  const max = resolveComposite('pay_max_cents', maxItems, (stated) => stated, now);
+  if (max !== null) {
+    columns.pay_max_cents = max.stated.amount_cents;
+    columns.pay_max_period = max.stated.period;
+    columns.pay_max_annual_cents = maxAnnual(max.stated);
+    for (const field of MAX_FIELDS) meta[field] = max.meta;
+    counts['pay_max_known'] = 1;
+    const row = conflictRow(office.source_key, 'pay_max_cents', max, (stated) =>
+      String(stated.amount_cents),
+    );
+    if (row !== null) conflicts.push(row);
+  }
+
+  // PIPE-plausibility: a pay above the maximum, like with like, is dropped.
+  if (
+    max !== null &&
+    payProof !== null &&
+    columns.pay_amount_cents !== null &&
+    columns.pay_period !== null &&
+    columns.pay_max_cents !== null &&
+    columns.pay_max_period !== null
+  ) {
+    const above = checkPayAgainstMaximum(
+      {
+        pay_amount_cents: columns.pay_amount_cents,
+        pay_period: columns.pay_period,
+        pay_annual_cents: columns.pay_annual_cents,
+        source_url: payProof.source_url,
+        quote: payProof.quote,
+        checked_at: payProof.checked_at,
+      },
+      {
+        pay_max_cents: columns.pay_max_cents,
+        pay_max_period: columns.pay_max_period,
+        pay_max_annual_cents: columns.pay_max_annual_cents,
+        source_url: max.meta.source_url,
+        checked_at: max.meta.checked_at,
+      },
+      office.source_key,
+    );
+    if (above !== null) {
+      for (const field of PAY_FIELDS) {
+        columns[field] = null;
+      }
+      payMeta = {};
+      counts['pay_above_max'] = 1;
+      counts['pay_from_register'] = 0;
+      counts['pay_from_statute_file'] = 0;
+      counts['pay_two_sources'] = 0;
+      conflicts.push(above.conflict);
+    }
+  }
+
+  // Benefits: the full list, only from a source that knows both parts (ruling R4).
+  const benefitItems: Item<Benefit[]>[] = [];
+  const templateBenefits = input.templateBenefits ?? null;
+  if (templateBenefits !== null) {
+    benefitItems.push({
+      evidence: templateBenefits,
+      stated: templateBenefits.value as Benefit[],
+      source: 'template',
+    });
+  }
+  for (const row of statute) {
+    const health = row.benefits?.health ?? null;
+    const retirement = row.benefits?.retirement ?? null;
+    if (health === null || retirement === null) {
+      if (health !== null || retirement !== null) counts['benefits_partial'] = 1;
+      continue;
+    }
+    const stated = sortedBenefits([
+      ...(health.value ? (['health'] as const) : []),
+      ...(retirement.value ? (['retirement'] as const) : []),
+    ]);
+    const healthMark = row.grounded['benefits.health'];
+    const retirementMark = row.grounded['benefits.retirement'];
+    const both = healthMark?.grounded === true && retirementMark?.grounded === true;
+    const checkedAt = older(healthMark?.checked_at, retirementMark?.checked_at);
+    benefitItems.push({
+      evidence: {
+        kind: both ? 'statute' : 'template_default',
+        value: stated,
+        source_url: health.source_url,
+        quote: health.quote,
+        rule_citation: health.citation,
+        checked_at: checkedAt ?? now.toISOString(),
+      },
+      stated,
+      source: 'statute_file',
+    });
+  }
+  for (const row of register) {
+    if (row.benefits !== null) {
+      const stated = sortedBenefits([
+        ...(row.benefits.health ? (['health'] as const) : []),
+        ...(row.benefits.retirement ? (['retirement'] as const) : []),
+      ]);
+      benefitItems.push({
+        evidence: {
+          kind: 'dataset',
+          value: stated,
+          source_url: row.source_url,
+          quote: row.quote,
+          rule_citation: null,
+          checked_at: row.checked_at,
+        },
+        stated,
+        source: 'register',
+      });
+    }
+  }
+  const onlyBenefits = benefitItems.length === 1 ? benefitItems[0] : undefined;
+  if (onlyBenefits?.source === 'template') {
+    columns.benefits = onlyBenefits.stated;
+    meta['benefits'] = citedMetaOf(onlyBenefits.evidence);
+  } else {
+    const benefits = resolveComposite('benefits', benefitItems, sortedBenefits, now);
+    if (benefits !== null) {
+      columns.benefits = sortedBenefits(benefits.stated);
+      meta['benefits'] = benefits.meta;
+      const row = conflictRow(office.source_key, 'benefits', benefits, benefitsText);
+      if (row !== null) conflicts.push(row);
+    }
+  }
+  if (columns.benefits !== null) counts['benefits_known'] = 1;
+
+  // Full-time and weekly hours: statute only; hours are never derived from full-time.
+  const fullTime = resolveComposite(
+    'full_time',
+    statute.flatMap((row) =>
+      row.full_time === null
+        ? []
+        : [
+            {
+              evidence: markEvidence(
+                row.grounded.full_time,
+                row.full_time.value,
+                row.full_time,
+                now,
+              ),
+              stated: row.full_time.value,
+              source: 'statute_file' as const,
+            },
+          ],
+    ),
+    (stated) => stated,
+    now,
+  );
+  if (fullTime !== null) {
+    columns.full_time = fullTime.stated;
+    meta['full_time'] = fullTime.meta;
+    counts['full_time_known'] = 1;
+    const row = conflictRow(office.source_key, 'full_time', fullTime, String);
+    if (row !== null) conflicts.push(row);
+  }
+  const hours = resolveComposite(
+    'hours_per_week',
+    statute.flatMap((row) =>
+      row.hours_per_week === null
+        ? []
+        : [
+            {
+              evidence: markEvidence(
+                row.grounded.hours_per_week,
+                row.hours_per_week.value,
+                row.hours_per_week,
+                now,
+              ),
+              stated: row.hours_per_week.value,
+              source: 'statute_file' as const,
+            },
+          ],
+    ),
+    (stated) => stated,
+    now,
+  );
+  if (hours !== null) {
+    columns.hours_per_week = hours.stated;
+    meta['hours_per_week'] = hours.meta;
+    counts['hours_known'] = 1;
+    const row = conflictRow(office.source_key, 'hours_per_week', hours, String);
+    if (row !== null) conflicts.push(row);
+  }
+
+  return { columns, meta: { ...payMeta, ...meta }, conflicts, counts };
+}

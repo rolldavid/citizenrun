@@ -169,18 +169,33 @@ describe('the register files', () => {
     await expect(validateDataFiles()).resolves.toBeUndefined();
   });
 
-  it('records ci_status unknown everywhere and the four state results exports as results hosts', async () => {
+  it('records ci_status unknown everywhere and the state results exports as results hosts', async () => {
     const sources = await loadSources();
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
     // The five hosts whose terms forbid reuse, and lda.gov, lda.senate.gov, LittleSis, Track AIPAC
-    // and LegiScan (D-331); robots.txt alone forbids none (D-982).
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(10);
+    // and LegiScan (D-331), and the Colorado and Nebraska Secretaries of State, whose terms forbid
+    // automated collection and whose lists are read only from owner-saved copies (D-989);
+    // robots.txt alone forbids none (D-982).
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(12);
     expect(
       sources
         .filter((entry) => entry.results_host)
         .map((entry) => entry.id)
         .sort(),
-    ).toEqual(['la-results', 'nc-enrs', 'va-results', 'wa-results']);
+    ).toEqual([
+      'clarity-enr',
+      'co-sos-results',
+      'fl-dos-results',
+      'la-results',
+      'mn-sos-results',
+      'nc-enrs',
+      'ne-sos-results',
+      'oh-sos-results',
+      'pa-dos-results',
+      'va-results',
+      'wa-results',
+      'wi-wec-results',
+    ]);
   });
 });
 
@@ -373,6 +388,31 @@ describe('SourcesFileSchema', () => {
         SourcesFileSchema,
       ),
     ).toEqual([]);
+    // Counts shown only as a page's table, with no file to read.
+    expect(
+      problemsOf(
+        sourceYaml({
+          kind: 'adapter',
+          adapter: 'none',
+          reason: 'rendered_table',
+          cadence: OMIT,
+          schedule: OMIT,
+        }),
+        SourcesFileSchema,
+      ),
+    ).toEqual([]);
+    expect(
+      problemsOf(
+        sourceYaml({
+          kind: 'adapter',
+          adapter: 'none',
+          reason: 'html_only',
+          cadence: OMIT,
+          schedule: OMIT,
+        }),
+        SourcesFileSchema,
+      ),
+    ).not.toEqual([]);
   });
 
   it('publication goes with on_publication', () => {
@@ -424,6 +464,54 @@ describe('SourcesFileSchema', () => {
     }
   });
 
+  it('election night reads need a poll-closing hour', () => {
+    const reader = (extra: string): string =>
+      `${sourceYaml({ kind: 'adapter', fetch_class: 'adapter' })}\n  results_host: true${extra}`;
+    expect(
+      problemsOf(
+        reader("\n  election_night_reads: true\n  polls_close_local: '20:00'"),
+        SourcesFileSchema,
+      ),
+    ).toEqual([]);
+    expect(problemsOf(reader('\n  election_night_reads: true'), SourcesFileSchema)).toEqual([
+      expect.stringMatching(
+        /\[0\]\.polls_close_local \(line 1\): election_night_reads needs polls_close_local$/,
+      ),
+    ]);
+    // A reader is a results host.
+    expect(
+      problemsOf(
+        `${sourceYaml()}\n  election_night_reads: true\n  polls_close_local: '19:30'`,
+        SourcesFileSchema,
+      ),
+    ).toEqual([expect.stringMatching(/results_host.*election_night_reads needs results_host$/)]);
+    // The hour is HH:MM on a 24-hour clock.
+    for (const hour of ['8:00', '24:00', '19:60', '7 pm']) {
+      expect(
+        problemsOf(
+          reader(`\n  election_night_reads: true\n  polls_close_local: '${hour}'`),
+          SourcesFileSchema,
+        ),
+        hour,
+      ).toHaveLength(1);
+    }
+  });
+
+  it('the three fields are optional', () => {
+    const [plain] = parseYamlWith(sourceYaml(), 'data/fixture.yaml', SourcesFileSchema);
+    expect(plain?.election_night_reads).toBe(false);
+    expect(plain?.certified_label).toBeUndefined();
+    expect(plain?.polls_close_local).toBeUndefined();
+    const text = `${sourceYaml()}\n  results_host: true\n  certified_label: Official Results\n  polls_close_local: '20:00'`;
+    expect(problemsOf(text, SourcesFileSchema)).toEqual([]);
+    const [labelled] = parseYamlWith(text, 'data/fixture.yaml', SourcesFileSchema);
+    expect(labelled?.certified_label).toBe('Official Results');
+    expect(labelled?.election_night_reads).toBe(false);
+    expect(
+      problemsOf(`${sourceYaml()}\n  certified_label: '${'x'.repeat(201)}'`, SourcesFileSchema),
+    ).toHaveLength(1);
+  });
+
   it('refuses a host name that is not lower-case', () => {
     const problems = problemsOf(`${sourceYaml()}\n  hosts: [Example.com]`, SourcesFileSchema);
     expect(problems).toEqual([expect.stringMatching(/\[0\]\.hosts\[0\] \(line 17\): /)]);
@@ -448,15 +536,22 @@ describe('sourceHostRules', () => {
     expect(rules.forbiddenHosts).toContain('www.ncsl.org');
     expect(rules.forbiddenHosts).not.toContain('elections.il.gov');
     expect(rules.forbiddenHosts).not.toContain('www2.census.gov');
-    // The hosts of the four state results exports, refused on election night (7.1 rule 6).
+    // The hosts of the state results exports, refused on election night (7.1 rule 6).
     expect([...rules.resultsHosts].sort()).toEqual([
+      'electionresults.nebraska.gov',
+      'electionresults.sos.mn.gov',
+      'elections.wi.gov',
       'historical.elections.virginia.gov',
+      'results.elections.myflorida.com',
+      'results.enr.clarityelections.com',
       'results.vote.wa.gov',
       'results.votewa.gov',
       's3-us-west-2.amazonaws.com',
       's3.amazonaws.com',
       'va2.elstats.civera.com',
       'voterportal.sos.la.gov',
+      'www.electionreturns.pa.gov',
+      'www.ohiosos.gov',
     ]);
   });
 

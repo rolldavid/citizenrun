@@ -25,6 +25,7 @@ export type ColumnType =
 export type LoaderTable =
   | 'jurisdictions'
   | 'districts'
+  | 'district_registrations'
   | 'offices'
   | 'office_powers'
   | 'elections'
@@ -48,6 +49,7 @@ export type RevertTable = LoaderTable | 'field_reports';
 export const RETIRING_TABLES: readonly LoaderTable[] = [
   'jurisdictions',
   'districts',
+  'district_registrations',
   'offices',
   'elections',
   'people',
@@ -57,6 +59,7 @@ export const RETIRING_TABLES: readonly LoaderTable[] = [
 export const KEY_COLUMNS: { readonly [T in RevertTable]: readonly string[] } = {
   jurisdictions: ['id'],
   districts: ['id'],
+  district_registrations: ['id'],
   offices: ['id'],
   office_powers: ['office_id', 'power_id'],
   elections: ['id'],
@@ -124,6 +127,19 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['field_meta', 'jsonb'],
     ['retired_at', 'timestamptz'],
   ),
+  // Every column but id and created_at (T-district_registrations, D-942).
+  district_registrations: cols(
+    ['source_key', 'text'],
+    ['district_id', 'uuid'],
+    ['as_of', 'date'],
+    ['registered', 'int'],
+    ['active', 'int'],
+    ['basis', 'text'],
+    ['source_url', 'text'],
+    ['quote', 'text'],
+    ['checked_at', 'timestamptz'],
+    ['retired_at', 'timestamptz'],
+  ),
   offices: cols(
     ['source_key', 'text'],
     ['slug', 'text'],
@@ -147,6 +163,9 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['pay_amount_cents', 'bigint'],
     ['pay_period', 'text'],
     ['pay_change_note', 'text'],
+    ['pay_max_cents', 'bigint'],
+    ['pay_max_period', 'text'],
+    ['pay_max_annual_cents', 'bigint'],
     ['benefits', 'text[]'],
     ['hours_per_week', 'numeric'],
     ['full_time', 'bool'],

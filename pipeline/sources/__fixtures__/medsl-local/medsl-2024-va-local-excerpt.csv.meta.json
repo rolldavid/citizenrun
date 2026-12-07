@@ -1,0 +1,11 @@
+{
+  "url": "https://doi.org/10.7910/DVN/NYTPDU",
+  "fetchedAt": "2026-12-01T06:30:49.000Z",
+  "sha256": "898b063a5a2edf6effa0acf2d1bd0da9b2360a5095caebda22edc70c0e4ff2eb",
+  "contentType": "text/csv",
+  "originalSha256": "d02a34819b600d42e34c5be16cb9479e3dbb0d44715b0df91bbdc26387b70a62",
+  "transformations": [
+    "2024-va-precinct-general.csv of the dataset's 2026-05-01 edition",
+    "kept the header line and lines 1097 to 1157 unchanged: rows of one precinct each of Martinsville, Virginia Beach and Manassas Park"
+  ]
+}

@@ -26,3 +26,6 @@ data/funding/fec-mapping/mapping.json
 
 # the spike measure list, written byte for byte by its build script
 pipeline/spike/22/measures.yaml
+
+# the Legistar client list, written byte for byte by legistar-discover --merge
+data/legistar-discovery.yaml
