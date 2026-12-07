@@ -236,6 +236,31 @@ describe('Pennsylvania counties family rules', () => {
     }
   });
 
+  it('an entry with cited years is answered by its key when the office carries no group', () => {
+    // Stage 4 passes an at-large office with no stagger group of its own; the commissioners' and
+    // the auditors' entries carry the 1955 cycle, so the part answers each municipal year and the
+    // entry's group picks the years. An office whose entry has no cited years still gets none.
+    for (const key of [
+      'county-commissioners',
+      'sixth-seventh-class-auditors-a',
+      'sixth-seventh-class-auditors-b',
+      'eighth-class-auditors',
+    ]) {
+      const atLarge = {
+        ...office(BERKS_COMMISSIONERS, 'at-large'),
+        templateKey: key,
+        staggerGroup: null,
+      };
+      expect(refs(rules.contests({ office: atLarge, year: 2027 })), key).toEqual([
+        { date: '2027-05-18', kind: 'primary', party: 'democratic' },
+        { date: '2027-05-18', kind: 'primary', party: 'republican' },
+        { date: '2027-11-02', kind: 'general', party: null },
+      ]);
+    }
+    const sheriff = { ...office(BERKS_SHERIFF, 'at-large'), staggerGroup: null };
+    expect(rules.contests({ office: sheriff, year: 2027 })).toEqual([]);
+  });
+
   it('an office with no stagger group is elected only on its result-derived cycle', () => {
     const sheriff = office(BERKS_SHERIFF, 'derived');
     // No cited cycle and no derived one: no contest in any year (D-923).
