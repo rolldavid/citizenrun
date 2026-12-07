@@ -2,12 +2,13 @@
 // the family's own rules part. Every expected value below is written by hand from the fragment and
 // the cited sections, never computed by the code under test. Only this family's entries are
 // asserted on.
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { coSchoolsPart } from '@citizenrun/rules/states/co/schools';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
@@ -15,11 +16,21 @@ import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
+import type { PilotRun } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'co', 'schools.yaml');
+const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'co', 'schools');
+const TODAY = '2026-12-07';
+const NOW = new Date('2026-12-07T12:00:00.000Z');
+const DENVER = 'census:203024'; // Denver County School District 1
+const GREELEY = 'census:116054'; // Greeley School District 6
+const AIMS = 'census:210136'; // Aims Community College
 
 let fragment: FragmentTemplate;
 let rules: StateRules;
+let run: PilotRun;
+let dir: string;
 
 /**
  * The schedule and track-set ids of the sections `fragmentTemplateForTest` stubbed from the
@@ -59,7 +70,36 @@ beforeAll(async () => {
     holidays: (year) => ({ state: 'CO', year, holidays: federalHolidays(year) }),
     parts: [coSchoolsPart, stubbedSectionsPart(fragment.template, coSchoolsPart)],
   });
+  dir = await mkdtemp(join(tmpdir(), 'co-schools-'));
+  const templatePath = join(dir, 'co.yaml');
+  await writeFile(templatePath, fragment.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(UNITS),
+    today: TODAY,
+    now: NOW,
+  });
 }, 120_000);
+
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+function officeRows(unit: string) {
+  return officesOf(run, unit).map((o) => [
+    o.title,
+    o.office_type_id,
+    o.seats,
+    o.term_years,
+    o.district_key,
+    o.placeholder,
+  ]);
+}
+
+function generals(slug: string): readonly string[] {
+  return electionsOf(run, slug).map((e) => `${e.election_date} ${e.kind}`);
+}
 
 describe('CO school and education boards', () => {
   it('the fragment checks alone', async () => {
@@ -155,7 +195,7 @@ describe('CO school and education boards', () => {
         null,
         7,
         4,
-        'co_school_board',
+        'co_school_director_seat',
         false,
       ],
       ['board-of-education', null, 'at_large', null, null, null, null, 4, 'co_school_board', true],
@@ -220,5 +260,82 @@ describe('CO school and education boards', () => {
       ['2026-11-03', 'general', null],
     ]);
     expect(rules.contests({ office, year: 2028 })).toEqual([]);
+  });
+
+  it('each saved unit expands to its offices', () => {
+    // Denver's board, fixed by statute (C.R.S. 22-31-131(1.5)(b)(I)): five director-district offices
+    // on parent-fallback districts and one at-large office of two seats on the district's own
+    // boundary, four-year terms.
+    const denver = 'Denver County School District 1 Board of Education';
+    expect(officeRows(DENVER)).toEqual([
+      [`${denver}, At Large`, 'school-board', 2, 4, 'tiger:unsd:0803360', false],
+      ...[1, 2, 3, 4, 5].map((n) => [
+        `${denver}, District ${String(n)}`,
+        'school-board',
+        1,
+        4,
+        `parent_fallback:census:203024:district-${String(n)}`,
+        false,
+      ]),
+    ]);
+    // A district whose board size it sets itself (22-31-105(1)(a)) gets the placeholder entry's
+    // office: one seat, every act-on field null.
+    expect(officeRows(GREELEY)).toEqual([
+      [
+        'Greeley School District 6 Board of Education',
+        'school-board',
+        1,
+        null,
+        'tiger:unsd:0804410',
+        true,
+      ],
+    ]);
+    // A local college district's board (23-71-110(1)): the placeholder entry's office, on the
+    // county-approximate district of a unit with no boundary layer.
+    expect(officeRows(AIMS)).toEqual([
+      [
+        'Aims Community College Board of Trustees',
+        'community-college-board',
+        1,
+        null,
+        'county_approx:census:210136',
+        true,
+      ],
+    ]);
+  });
+
+  it('school elections follow the schedules', () => {
+    // The placeholder boards: each regular biennial school election, the first Tuesday in November
+    // of an odd-numbered year (22-31-104(1); trustees 23-71-110(5)); the window holds 2025 to 2029.
+    for (const unit of [GREELEY, AIMS]) {
+      const [office] = officesOf(run, unit);
+      expect(generals(office?.slug ?? ''), unit).toEqual([
+        '2025-11-04 general',
+        '2027-11-02 general',
+        '2029-11-06 general',
+      ]);
+    }
+    // Denver's seats: four-year terms with no cited text giving which odd year each is up, so no
+    // election until a cycle is derived from results (D-923).
+    for (const office of officesOf(run, DENVER)) {
+      expect(generals(office.slug), office.title).toEqual([]);
+    }
+    // The Regents (23-20-102(2)): the second, sixth and seventh districts in 2026, the first,
+    // fourth and eighth in 2028; the third, fifth and at-large seats in 2030, after the window.
+    const regent = (label: string) =>
+      officesOf(run, 'state:CO').find(
+        (o) => o.title === `Regent of the University of Colorado, ${label}`,
+      );
+    const generalOf = (label: string) =>
+      generals(regent(label)?.slug ?? '').filter((d) => d.endsWith('general'));
+    for (const n of [2, 6, 7]) {
+      expect(generalOf(`Congressional District ${String(n)}`)).toEqual(['2026-11-03 general']);
+    }
+    for (const n of [1, 4, 8]) {
+      expect(generalOf(`Congressional District ${String(n)}`)).toEqual(['2028-11-07 general']);
+    }
+    for (const label of ['Congressional District 3', 'Congressional District 5', 'At Large']) {
+      expect(generalOf(label), label).toEqual([]);
+    }
   });
 });
