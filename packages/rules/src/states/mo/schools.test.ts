@@ -316,10 +316,12 @@ describe('MO school and education rules', () => {
   });
 
   it('no computed 2028 date in a fixture', () => {
-    // The wave-dates row of MO and any 2028 date are never fixtures (D-380).
+    // The wave-dates row of MO (2027-12-14, computed from RSMo 115.127.5) and any 2028 date are
+    // never fixtures (D-380).
     for (const fixture of MO_SCHOOLS_FIXTURES) {
       const text = JSON.stringify(fixture);
       expect(/2028-/.test(text), fixture.source.url).toBe(false);
+      expect(text.includes('2027-12-14'), fixture.source.url).toBe(false);
     }
   });
 });
