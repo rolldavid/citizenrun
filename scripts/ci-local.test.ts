@@ -772,6 +772,7 @@ describe('the worker smoke', () => {
       'db.size-check',
       'field-reports.export',
       'notify.deadlines',
+      'moderate.sweep',
       'reports.sla',
       'record-reports.export',
       'record-overrides.export',
