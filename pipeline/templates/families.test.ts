@@ -11,6 +11,7 @@ import {
   FRAGMENT_ORDER,
   NO_FAMILY_OFFICE_TYPES,
   SCHEDULE_PREFIX,
+  STATEWIDE_ENTRY_OFFICE_TYPES_BY_STATE,
   TEMPLATE_FAMILIES,
   familyOfOfficeType,
 } from './families.ts';
@@ -80,6 +81,18 @@ describe('template families', () => {
         expect(FAMILY_OFFICE_TYPES[family as keyof typeof FAMILY_OFFICE_TYPES], id).not.toContain(
           id,
         );
+      }
+    }
+  });
+
+  it("the District of Columbia's statewide family gives its Mayor", async () => {
+    const ids = await officeTypeIds();
+    expect(STATEWIDE_ENTRY_OFFICE_TYPES_BY_STATE).toEqual({ DC: ['mayor'] });
+    for (const types of Object.values(STATEWIDE_ENTRY_OFFICE_TYPES_BY_STATE)) {
+      for (const id of types) {
+        expect(ids, id).toContain(id);
+        // The type stays in its own family; only the state's statewide fragment may give it.
+        expect(familyOfOfficeType(id), id).not.toBe('statewide');
       }
     }
   });

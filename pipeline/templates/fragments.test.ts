@@ -343,6 +343,35 @@ describe('checkFragment', () => {
     });
   });
 
+  it("allows the District of Columbia's Mayor as a statewide entry of its statewide fragment only", async () => {
+    const reference = await loadReferenceIds(repoRoot());
+    const text = await zzFragment('statewide.yaml');
+    expect(text).toContain('state: ZZ\n');
+    expect(text).toContain('office_type: governor\n');
+    const mayor = text.replace('office_type: governor\n', 'office_type: mayor\n');
+    const refused = {
+      ok: false,
+      errors: [
+        {
+          path: 'statewide.yaml: statewide.0.office_type',
+          message: 'office type mayor belongs to the municipal family, not the statewide family',
+        },
+      ],
+    };
+    // Another state's statewide fragment may not carry a mayor.
+    expect(checkFragment(mayor, 'statewide', reference)).toEqual(refused);
+    // The District's may, as a `statewide` entry (08 section 5.6 rule 11).
+    const district = mayor.replace('state: ZZ\n', 'state: DC\n');
+    expect(checkFragment(district, 'statewide', reference)).toEqual({ ok: true });
+    // Not on a county union.
+    const onUnion = district.replace(
+      /office_type: mayor\n([\s\S]*?)district: null/,
+      'office_type: mayor\n$1district: { county_union: east }',
+    );
+    expect(onUnion).not.toBe(district);
+    expect(checkFragment(onUnion, 'statewide', reference)).toEqual(refused);
+  });
+
   it('allows district attorneys and public defenders in the courts fragment only on a county union', async () => {
     const reference = await loadReferenceIds(repoRoot());
     const text = await zzFragment('courts.yaml');
