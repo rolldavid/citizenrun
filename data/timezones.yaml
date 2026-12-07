@@ -168,3 +168,10 @@
   source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-6.html
   quote: The third zone, the central standard time zone, includes that part of the United States that is west of the boundary line between the eastern and central standard time zones described in § 71.5 and east of the boundary line between the central and mountain standard time zones described in § 71.7.
   citation: 49 CFR 71.6
+
+- state: CO
+  default: America/Denver
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-8.html
+  quote: The fourth zone, the mountain standard time zone, includes that part of the United States that is west of the boundary line between the central and mountain standard time zones described in § 71.7 and east of the boundary line between the mountain and Pacific standard time zones described in § 71.9.
+  citation: 49 CFR 71.8
