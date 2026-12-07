@@ -1,0 +1,55 @@
+# A synthetic county list: one HTML table whose contact columns are never mapped.
+source: zz-fixture-county
+state: ZZ
+jurisdiction_key: 'census:000001'
+url: https://elections.example.test/fixture-county/candidates.html
+format: html
+conditional: true
+header:
+  - Office
+  - District
+  - Candidate Name
+  - Party
+  - Filing Date
+  - Status
+  - Mailing Address
+  - Phone
+  - Email
+columns:
+  office: Office
+  district: District
+  name: Candidate Name
+  party: Party
+  filed_on: Filing Date
+  status: Status
+name_format: first_last
+status_map:
+  Active: filed
+  Qualified: qualified
+  Withdrawn: withdrawn
+contest_rules:
+  - id: county-commission
+    office_text: '^board of county commissioners$'
+    district_text: '^district (?<district>\d+)$'
+    office_key: county-commission
+    case:
+      { office_text: Board of County Commissioners, district_text: District 2, office_key: county-commission }
+  - id: sheriff
+    office_text: '^sheriff$'
+    office_key: sheriff
+    case: { office_text: Sheriff, office_key: sheriff }
+  - id: school-board
+    office_text: '^board of education$'
+    office_key: school-board
+    case: { office_text: Board of Education, district_text: At-Large, office_key: school-board }
+  - id: register-of-deeds
+    office_text: '^register of deeds$'
+    office_key: county-row-other
+    case: { office_text: Register of Deeds, office_key: county-row-other }
+  - id: city-council
+    office_text: '^city of (?<jurisdiction>.+?) city council$'
+    district_text: '^ward (?<district>\d+)$'
+    office_key: city-council
+    jurisdiction: row
+    case: { office_text: City of Testville City Council, district_text: Ward 3, office_key: city-council }
+election: { from: fixed, date: '2027-11-02', kind: general }
