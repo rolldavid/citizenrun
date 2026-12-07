@@ -1,0 +1,119 @@
+# Colorado: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# Each political party's precinct committeepersons and its delegates to the county assemblies are
+# elected at the party's precinct caucuses (C.R.S. 1-3-102), which the party itself holds in each
+# even-numbered year: no party office is on a public ballot, so the selection is a caucus and the
+# offices have no election and no filing deadline (D-318). The county central committee's officers
+# are selected by the committee itself at its organizational meeting (1-3-103(1)(c)), not at the
+# caucus, so they are no office of this fragment. The election calendar that lists the caucus dates
+# is on a host whose terms refuse automated reading, so no calendar page is listed here.
+schema_version: 1
+state: CO
+party_committee:
+  selection:
+    value: caucus
+    source_url: https://olls.info/crs/crs2026-title-01.htm
+    quote: Precinct committeepersons and delegates to county assemblies must be elected at precinct caucuses that must be held in a public place or in a private home that is open to the public during the caucus in or proximate to each precinct at a time and place to be fixed by the county central committee or executive committee of each political party.
+    citation: C.R.S. 1-3-102(1)(a)(I)
+  unit: precinct
+  seats_rule:
+    value: two precinct committeepersons per precinct for each political party, elected at its precinct caucus
+    source_url: https://olls.info/crs/crs2026-title-01.htm
+    quote: At its own precinct caucus, each political party shall elect two committeepersons for each election precinct as provided in section 1-3-102.
+    citation: C.R.S. 1-3-103(1)(a)
+  term_years:
+    value: 2
+    source_url: https://olls.info/crs/crs2026-title-01.htm
+    quote: Each committeeperson shall hold the position for a term of two years after the date of the election, and each shall serve until a successor is duly elected or appointed and commences the term of office.
+    citation: C.R.S. 1-3-103(1)(a)
+  # D-318's fallback: one office per county party per major party. The Secretary of State's 2026
+  # election calendar names the Republican Party and the Democratic Party as the parties holding
+  # precinct caucuses.
+  parties:
+    - democratic
+    - republican
+  offices:
+    - key: precinct-committeeperson
+      office_type: party-precinct-committee
+      applies_to: null
+      title: '{jurisdiction} Precinct Committeeperson'
+      seats:
+        arrangement: at_large
+        count:
+          value: 2
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: The participants at the precinct caucus shall also elect two precinct committeepersons.
+          citation: C.R.S. 1-3-102(2)(a)
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: https://olls.info/crs/crs2026-title-01.htm
+        quote: Each committeeperson shall hold the position for a term of two years after the date of the election, and each shall serve until a successor is duly elected or appointed and commences the term of office.
+        citation: C.R.S. 1-3-103(1)(a)
+      term_limit_terms: null
+      schedule: co_party_caucus
+      track_set: co_party_no_filing
+      partisan:
+        value: true
+        source_url: https://olls.info/crs/crs2026-title-01.htm
+        quote: At its own precinct caucus, each political party shall elect two committeepersons for each election precinct as provided in section 1-3-102.
+        citation: C.R.S. 1-3-103(1)(a)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: min_age
+          value: '18, or 16 when preregistered to vote'
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: Any person eighteen years of age or older, or a person sixteen years of age or older who is preregistered to vote, may be a candidate for the office of precinct committeeperson if he or she has been a resident of the precinct for twenty-two days and has been affiliated with the political party holding the precinct caucus for a period of at least twenty-two days preceding the date of the precinct caucus;
+          citation: C.R.S. 1-3-102(2)(a)
+        - kind: residency
+          value: resident of the precinct for twenty-two days
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: Any person eighteen years of age or older, or a person sixteen years of age or older who is preregistered to vote, may be a candidate for the office of precinct committeeperson if he or she has been a resident of the precinct for twenty-two days and has been affiliated with the political party holding the precinct caucus for a period of at least twenty-two days preceding the date of the precinct caucus;
+          citation: C.R.S. 1-3-102(2)(a)
+        - kind: party_member
+          value: affiliated with the party holding the caucus for at least twenty-two days before the caucus
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: Any person eighteen years of age or older, or a person sixteen years of age or older who is preregistered to vote, may be a candidate for the office of precinct committeeperson if he or she has been a resident of the precinct for twenty-two days and has been affiliated with the political party holding the precinct caucus for a period of at least twenty-two days preceding the date of the precinct caucus;
+          citation: C.R.S. 1-3-102(2)(a)
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+    # Delegates to the county assembly, elected at the same caucus; the number from each precinct
+    # follows the procedure the party's bylaws or rules establish (1-3-103(9)(a)), so no count is
+    # written.
+    - key: county-assembly-delegate
+      office_type: party-precinct-committee
+      applies_to: null
+      title: '{jurisdiction} Delegate to the County Assembly'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: co_party_caucus
+      track_set: co_party_no_filing
+      partisan:
+        value: true
+        source_url: https://olls.info/crs/crs2026-title-01.htm
+        quote: Precinct committeepersons and delegates to county assemblies must be elected at precinct caucuses that must be held in a public place or in a private home that is open to the public during the caucus in or proximate to each precinct at a time and place to be fixed by the county central committee or executive committee of each political party.
+        citation: C.R.S. 1-3-102(1)(a)(I)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
