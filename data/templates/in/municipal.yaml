@@ -1,0 +1,482 @@
+# Indiana: municipalities and townships (the municipal fragment, D-950).
+schema_version: 1
+state: IN
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf
+      quote: Indiana law requires the municipal election to be held on the first Tuesday after the first Monday in November in odd-numbered years.
+      citation: IC 3-10-6-5
+    offices:
+      # The consolidated city (IC 36-3): its mayor and the City-County Council's 25 districts.
+      - key: indianapolis-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Indianapolis city \(balance\)$'
+          population_min: null
+          population_max: null
+        title: Indianapolis Mayor
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: A candidate for the office of mayor of a first class city [Indianapolis] must have resided in the city for at least one (1) year before the date of taking office.
+            citation: IC 3-8-1-24
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: in_muni_municipal
+        track_set: in_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+          quote: A candidate for the nomination for city office by the Democratic or Republican Party or their representative must file a declaration of candidacy with the county election board.
+          citation: IC 3-8-2-6
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered to vote in the election district by the filing deadline
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.
+            citation: IC 3-8-1-1
+          - kind: residency
+            value: resided in the city for at least one year before taking office
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: A candidate for the office of mayor of a first class city [Indianapolis] must have resided in the city for at least one (1) year before the date of taking office.
+            citation: IC 3-8-1-24
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not be an employee of the same unit of government
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: Indiana law does not permit an elected officeholder to be a government employee of the same unit of government
+            citation: IC 3-5-9
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: indianapolis-city-county-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Indianapolis city \(balance\)$'
+          population_min: null
+          population_max: null
+        title: Indianapolis City-County Council, {label}
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 25
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: The City-County Council consists of twenty-five (25) members elected by voters in each of the 25 city-county council districts.
+            citation: IC 36-3-4-3
+          label_pattern: District {n}
+        body_size:
+          value: 25
+          source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+          quote: The City-County Council consists of twenty-five (25) members elected by voters in each of the 25 city-county council districts.
+          citation: IC 36-3-4-3
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: in_muni_municipal
+        track_set: in_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+          quote: A candidate for the nomination for city office by the Democratic or Republican Party or their representative must file a declaration of candidacy with the county election board.
+          citation: IC 3-8-2-6
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered to vote in the election district by the filing deadline
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.
+            citation: IC 3-8-1-1
+          - kind: residency
+            value: resided in the district for at least one year before taking office
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: A candidate for membership on city-county of a first class city [Indianapolis] must have resided in the district in which seeking election, if applicable, for at least one (1) year before the date of taking office.
+            citation: IC 3-8-1-25
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not be an employee of the same unit of government
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: Indiana law does not permit an elected officeholder to be a government employee of the same unit of government
+            citation: IC 3-5-9
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Second and third class cities (IC 36-4).
+      - key: city-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: A candidate for the office of mayor of a second or third class city must have resided in the city for at least one (1) year before the election.
+            citation: IC 3-8-1-26
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: in_muni_municipal
+        track_set: in_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+          quote: A candidate for the nomination for city office by the Democratic or Republican Party or their representative must file a declaration of candidacy with the county election board.
+          citation: IC 3-8-2-6
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered to vote in the election district by the filing deadline
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.
+            citation: IC 3-8-1-1
+          - kind: residency
+            value: resided in the city for at least one year before the election
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: A candidate for the office of mayor of a second or third class city must have resided in the city for at least one (1) year before the election.
+            citation: IC 3-8-1-26
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not be an employee of the same unit of government
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: Indiana law does not permit an elected officeholder to be a government employee of the same unit of government
+            citation: IC 3-5-9
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # The common council's districts and at-large seats follow the city's class (IC 36-4-6-3,
+      # 36-4-6-4) and may be changed by ordinance (IC 36-4-6-4, 36-4-6-5); a city's class is its own
+      # status, so every city gets this placeholder (PIPE-expand step 2).
+      - key: city-common-council
+        office_type: city-council
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Common Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: in_muni_municipal
+        track_set: in_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+          quote: A candidate for the nomination for city office by the Democratic or Republican Party or their representative must file a declaration of candidacy with the county election board.
+          citation: IC 3-8-2-6
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      # A second class city elects a city clerk and a third class city a clerk-treasurer (IC 36-4-10-2).
+      - key: city-clerk
+        office_type: city-officer
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk or Clerk-Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: Each second class city is required to elect a city clerk. The city clerk is elected by all the voters of the city.
+            citation: IC 36-4-10-2
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: in_muni_municipal
+        track_set: in_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+          quote: A candidate for the nomination for city office by the Democratic or Republican Party or their representative must file a declaration of candidacy with the county election board.
+          citation: IC 3-8-2-6
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered to vote in the election district by the filing deadline
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.
+            citation: IC 3-8-1-1
+          - kind: residency
+            value: resided in the city for at least one year before the election
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: A candidate for the office of city clerk of a second class city or city clerk-treasurer of a third class city must have resided in the city for at least one (1) year before the election.
+            citation: IC 3-8-1-28
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not be an employee of the same unit of government
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: Indiana law does not permit an elected officeholder to be a government employee of the same unit of government
+            citation: IC 3-5-9
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Towns (IC 36-5): a council of three to seven members, its size and districts each town's own
+      # (IC 36-5-2-4.2, 36-5-2-5), so every town gets this placeholder (PIPE-expand step 2).
+      - key: town-council
+        office_type: city-council
+        applies_to:
+          name_pattern: ' town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+          quote: As a general rule, all town council members are elected for four-year terms at each municipal election year (2027, 2031, etc.).
+          citation: IC 3-10-6-2; IC 3-10-7-6
+        term_limit_terms: null
+        schedule: in_muni_town
+        track_set: in_muni_town_partisan
+        partisan:
+          value: true
+          source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+          quote: A candidate for the nomination for the office of town council member, town clerk-treasurer, or town judge by the Democratic or Republican Party or their representative must file a statement of economic interest and a declaration of candidacy with the county election board.
+          citation: IC 3-8-2-5
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: town-clerk-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: ' town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk-Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: Each town is required to elect a town clerk-treasurer. The town clerk-treasurer is elected by all the voters of the town.
+            citation: IC 36-5-6-4
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: in_muni_town
+        track_set: in_muni_town_partisan
+        partisan:
+          value: true
+          source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+          quote: A candidate for the nomination for the office of town council member, town clerk-treasurer, or town judge by the Democratic or Republican Party or their representative must file a statement of economic interest and a declaration of candidacy with the county election board.
+          citation: IC 3-8-2-5
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered to vote in the election district by the filing deadline
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.
+            citation: IC 3-8-1-1
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not be an employee of the same unit of government
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: Indiana law does not permit an elected officeholder to be a government employee of the same unit of government
+            citation: IC 3-5-9
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: township
+    kind: township
+    unit_type_codes:
+      - 3
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.in.gov/sboa/files/Township-Manual-Chapter-2.pdf
+      quote: Township trustees and the three members of the township board shall be elected at the general election preceding the expiration of their term of office, and every four (4) years thereafter.
+      citation: IC 3-10-2-13; IC 36-6-4-2; IC 36-6-6-2
+    offices:
+      - key: township-trustee
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Trustee'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.in.gov/sboa/files/Township-Manual-Chapter-2.pdf
+            quote: Township trustees and the three members of the township board shall be elected at the general election preceding the expiration of their term of office, and every four (4) years thereafter.
+            citation: IC 3-10-2-13; IC 36-6-4-2
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.in.gov/sboa/files/Township-Manual-Chapter-2.pdf
+          quote: The term of office shall be four (4) years and such term shall begin on the first day of January succeeding the election.
+          citation: IC 3-10-2-13; IC 36-6-4-2
+        term_limit_terms: null
+        schedule: in_muni_township
+        track_set: in_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1
+          quote: A candidate for the nomination for a township office by the Democratic or Republican Party or their representative must file a statement of economic interest and declaration of candidacy with the county election board.
+          citation: IC 3-8-2-6
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered to vote in the election district by the filing deadline
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.
+            citation: IC 3-8-1-1
+          - kind: residency
+            value: resides in the township
+            source_url: https://www.in.gov/sboa/files/Township-Manual-Chapter-2.pdf
+            quote: All trustees shall reside within their respective townships.
+            citation: Ind. Const. art. 6, § 6; IC 36-6-4-2
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not be an employee of the same unit of government
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: Indiana law does not permit an elected officeholder to be a government employee of the same unit of government
+            citation: IC 3-5-9
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Three members (IC 36-6-6-2); the seven-member boards of Marion County's townships, elected in
+      # 2028, are local exceptions on this entry (their names are shared with other townships).
+      - key: township-board
+        office_type: township-board
+        applies_to: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://in.gov/sboa/files/Township-Manual-Chapter-6.pdf
+            quote: At the time of electing township trustees, the voters of the several townships shall elect a township board consisting of three residents and qualified voters of the township.
+            citation: IC 3-10-2-13; IC 36-6-6-2
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://in.gov/sboa/files/Township-Manual-Chapter-6.pdf
+          quote: At the time of electing township trustees, the voters of the several townships shall elect a township board consisting of three residents and qualified voters of the township.
+          citation: IC 3-10-2-13; IC 36-6-6-2
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://in.gov/sboa/files/Township-Manual-Chapter-6.pdf
+          quote: The term of office shall be for four years, or until their successors are elected and qualified, and shall begin on the first day of January succeeding their election.
+          citation: IC 3-10-2-13; IC 36-6-6-3
+        term_limit_terms: null
+        schedule: in_muni_township
+        track_set: in_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1
+          quote: A candidate for the nomination for a township office by the Democratic or Republican Party or their representative must file a statement of economic interest and declaration of candidacy with the county election board.
+          citation: IC 3-8-2-6
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered to vote in the election district by the filing deadline
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: unless the person is registered to vote in the election district the person seeks to represent not later than the deadline for filing the declaration or petition of candidacy or certificate of nomination.
+            citation: IC 3-8-1-1
+          - kind: residency
+            value: resides in the township
+            source_url: https://in.gov/sboa/files/Township-Manual-Chapter-6.pdf
+            quote: A member shall reside in the township in which he was elected.
+            citation: IC 36-6-6-3
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not be an employee of the same unit of government
+            source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
+            quote: Indiana law does not permit an elected officeholder to be a government employee of the same unit of government
+            citation: IC 3-5-9
+        district: null
+        wikidata_position: null
+        roster_url: null
+calendar_pages:
+  - url: https://www.in.gov/sos/elections/files/2027%20Calendar%20Brochure%20(Revised%2011.26).pdf
+    scope: city
+    notes: The Election Division's 2027 calendar of the municipal primary and election, for cities and towns.
+  - url: https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf
+    scope: township
+    notes: The Election Division's 2026 calendar, whose general election elects the township offices.
