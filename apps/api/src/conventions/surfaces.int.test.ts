@@ -324,7 +324,7 @@ describe('the record surfaces', () => {
       const match = DATA_BLOCK_JSON.exec(html);
       expect(match, page).not.toBeNull();
       const data: unknown = JSON.parse(match?.[1] ?? 'null');
-      const logged = await app.request.get(read, { client: null, ip: '203.0.113.74' });
+      const logged = await app.request.get(read, { ip: '203.0.113.74' });
       expect(logged.status, read).toBe(200);
       expect(data, page).toMatchObject({ v: 1, mode: 'placeholder', data: await logged.json() });
     }
