@@ -5462,21 +5462,23 @@
     none: 'The host challenged automated requests; no snapshot entry or filing adapter reads this list yet.'
 
 - id: mt-sos
-  kind: crawl_host
+  kind: adapter
   name: Montana Online Candidate Portal candidate list
   publisher: Montana Secretary of State
   url: https://candidatefiling.mt.gov/candidatefiling/CandidateList.aspx
   terms_url: https://mt.gov/discover/disclaimer
-  terms_read_on: '2026-11-29'
-  basis: public records, terms do not restrict automated access or reuse
+  terms_read_on: '2026-12-08'
+  basis: 'Public records; the state disclaimer says nothing about copying or automated access. The list page notes that MCA 2-6-1017 prohibits using the lists for unsolicited mass mailings, house calls, distributions and telephone calls, a use the product never makes.'
   licence_spdx: null
   attribution: Montana Secretary of State
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: '2026-12-08'
   ci_status: unknown
-  notes: 'A paged table per election with Export to CSV, Export to Excel and Export to PDF controls; the page notes that MCA 2-6-1017 prohibits use of the lists for unsolicited mass mailings, house calls, distributions and telephone calls. Covers individuals who have filed for office with the Secretary of State. Cadence not stated. Columns: Status, District Type, District, Race, Term Type, Term Length, Name, Mailing Address, Email/Web Address, Phone, Filing Date, Party Preference, Ballot Order. Personal-data columns: Mailing Address, Email/Web Address, Phone. Class (b), and (c) for local offices. Seen 2026-11-29: robots.txt 404; the list page 200.'
+  state: MT
+  notes: "Adapter class form_driven, state, legislative, judicial and federal offices only: one paged grid per election (CandidateList.aspx?e=<election id>, 450002928 FEDERAL PRIMARY 2026 and 450002987 FEDERAL GENERAL 2026), each with an Export to CSV control. Columns: Status, District Type, District, Race, Term Type, Term Length, Name, Mailing Address, Email/Web Address, Phone, Filing Date, Party Preference, Ballot Order. Personal-data columns: Mailing Address, Email/Web Address, Phone; the adapter drops them when it combines the exports, so the stored snapshot never holds them. Status labels: NOMINATED (won the primary) advanced, FILED and PENDING PETITION filed, WITHDRAWN withdrawn, REMOVED disqualified. The election dates come from the Secretary of State's 2026 calendar (primary June 2, 2026; general November 3, 2026). robots.txt 404. The page served to the pipeline's agent lacks the ASP.NET postback script, so no grid control works for it; the owner's exports of 2026-12-08 are stored with pnpm run pipeline filings seed and read by filings --from-archive. County, municipal and single-county district candidates file with the county election administrator (MCA 13-10-201(2)(b))."
+  hosts: [candidatefiling.mt.gov]
   cadence: hourly_in_filing_window
   schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+    by_hand: "The portal's grid does not work for the pipeline's agent, so the lists arrive only as owner-saved exports stored with pnpm run pipeline filings seed (OI-local-fetches)."
 
 - id: nd-sos
   kind: crawl_host

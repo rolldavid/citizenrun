@@ -9,6 +9,7 @@ import { coSos } from './co-sos/adapter.ts';
 import { fecAdapter } from './fec/adapter.ts';
 import { fecF2Adapter } from './fec-f2/adapter.ts';
 import { laSos } from './la-sos/adapter.ts';
+import { mtSos } from './mt-sos/adapter.ts';
 import { ncSbe } from './nc-sbe/adapter.ts';
 import { neSos } from './ne-sos/adapter.ts';
 import { makeTableAdapter } from './table/adapter.ts';
@@ -29,6 +30,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   fecAdapter,
   fecF2Adapter,
   laSos,
+  mtSos,
   ncSbe,
   neSos,
   tnSos,
