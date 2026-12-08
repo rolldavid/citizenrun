@@ -137,7 +137,7 @@ describe('the /support money kind', () => {
     });
   });
 
-  it("milestone 14's money entry point files a money request", async () => {
+  it('the money entry point files a money request', async () => {
     await turnFundingOn(testApp);
     const now = testApp.deps.clock.now();
     const { kind, ...money } = input();

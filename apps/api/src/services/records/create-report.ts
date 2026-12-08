@@ -189,7 +189,7 @@ function holdColumns(
   if (target.targetType === 'entity_topic_link') {
     return { targetId: target.targetId, personId: null, issueId: target.issueId, measureId: null };
   }
-  // Every other target as milestone 14 holds it: its row and its person.
+  // Every other target as the money targets hold it: its row and its person.
   return { targetId: target.targetId, personId: target.personId, issueId: null, measureId: null };
 }
 

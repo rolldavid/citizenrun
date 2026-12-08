@@ -496,7 +496,7 @@ export async function resolveMoneyTarget(
 }
 
 // ---------------------------------------------------------------------------------------------------
-// The record targets (L-record-hold's table, milestone 15).
+// The record targets (L-record-hold's table).
 
 /** What a record target resolves to when its key names no stored row. */
 function recordMissing(targetType: RecordOnlyTargetType, targetKey: string): ResolvedTarget {

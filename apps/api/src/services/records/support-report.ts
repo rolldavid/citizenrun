@@ -193,7 +193,7 @@ export type SupportMoneyInput = Omit<SupportItemInput, 'kind'>;
 /** Milestone 14's name of the result, kept for its callers. */
 export type SupportMoneyResult = SupportItemResult;
 
-/** The money kind of `createSupportItemRequest`, kept for its milestone 14 callers. */
+/** The money kind of `createSupportItemRequest`, kept for its money-only callers. */
 export function createSupportMoneyRequest(
   tx: Tx,
   deps: Deps,

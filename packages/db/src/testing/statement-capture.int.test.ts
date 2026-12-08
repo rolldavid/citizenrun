@@ -42,7 +42,7 @@ describe('statementsNamingFeatureTables', () => {
     expect(statementsNamingFeatureTables([named, indexComment, prefixed])).toEqual([named]);
   });
 
-  it('names every record table of milestone 15', () => {
+  it('names every record table', () => {
     for (const table of [
       'record_bodies',
       'issue_families',

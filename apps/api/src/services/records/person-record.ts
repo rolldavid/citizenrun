@@ -241,7 +241,7 @@ function familyClaimOut(
 ): FamilyClaim | null {
   const { claim, family, recomputed } = shown;
   if (claim.kind === 'prior_office_votes') {
-    // Earlier-office lines come with milestone 16.
+    // Earlier-office lines come later.
     return null;
   }
   const { advances, reverses, kSide, mCounted, fastTrack, bodyPassed, years, category } =
@@ -306,7 +306,7 @@ function coverageLineOf(section: RecordSection): RenderedLine | null {
       return line('record.no_covered_office', {});
     case 'documents_only':
     case 'no_recorded_votes':
-      // Fixed states of bodies and office types that come with milestone 16.
+      // Fixed states of bodies and office types that come later.
       return null;
   }
 }

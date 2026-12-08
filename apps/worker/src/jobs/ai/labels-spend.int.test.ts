@@ -7,7 +7,7 @@ import type { JobDefinition } from '../types.ts';
 import { checkLabelsSpend, labelsTotalKey } from './labels-spend.ts';
 import type { LabelsSpendOutcome } from './labels-spend.ts';
 
-// OPS-alert-labels-spend: step 3 of J-ai.ledger-sync. Its job arrives with milestone 5's
+// OPS-alert-labels-spend: step 3 of J-ai.ledger-sync. Its job arrives with the later
 // ledger-sync handler, so the step runs here inside a fixture definition on the cost queue.
 
 const NOW = '2027-03-20T10:20:00.000Z';
