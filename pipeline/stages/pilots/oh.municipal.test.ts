@@ -9,12 +9,15 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { ohRules } from '@citizenrun/rules/states/oh';
 import { ohBaseRules } from '@citizenrun/rules/states/oh/base';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
-import type { GovernmentType, OfficeEntry } from '../../templates/schema.ts';
+import type { GovernmentType, OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -50,8 +53,10 @@ const BLACK_CREEK_TOWNSHIP = 'census:173066';
  * equals the single file's.
  */
 const COMPLETED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
-  'village-mayor': ['pay', 'eligibility'],
-  'village-council': ['stagger', 'pay', 'eligibility', 'job_restrictions'],
+  'village-mayor': ['pay', 'eligibility', 'powers', 'term_start'],
+  'village-council': ['stagger', 'pay', 'eligibility', 'job_restrictions', 'powers'],
+  'township-trustee': ['powers', 'term_start'],
+  'township-fiscal-officer': ['term_start'],
 };
 
 /**
@@ -407,5 +412,181 @@ describe('Ohio municipal family', () => {
     // Its schedule names no year for the key, so it has no election.
     expect(electionsOf(run, akron[0]?.slug ?? '')).toEqual([]);
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged template, data/templates/oh/, expanded with Ohio's
+// composed module over the same saved units. Each expected power id, relevance and section is
+// written by hand from the sections cited in the fragment.
+describe('Ohio statute pass, municipal', () => {
+  const MERGED = join(repoRoot(), 'data', 'templates', 'oh');
+  const RC = 'https://codes.ohio.gov/ohio-revised-code/section-';
+  let merged: StateTemplate;
+  let statute: PilotRun;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(MERGED);
+    merged = StateTemplateSchema.parse(parseYaml(text, 'oh'));
+    statute = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: ohRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = merged.government_types.flatMap((t) => t.offices).find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function powersOf(jurisdictionKey: string, title: string) {
+    const found = officesOf(statute, jurisdictionKey).find((o) => o.title === title);
+    if (found === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return statute.expand.officePowers.filter((p) => p.office_key === found.slug);
+  }
+
+  /** The office's rows as [power, relevance, source], sorted by power id. */
+  function ids(jurisdictionKey: string, title: string): [string, number, string | null][] {
+    return powersOf(jurisdictionKey, title)
+      .map((p): [string, number, string | null] => [p.power_id, p.relevance, p.source_url])
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  }
+
+  /** Each row's quote and source equal the entry's power of the same id. */
+  function expectQuotesOf(jurisdictionKey: string, title: string, key: string): void {
+    const rows = powersOf(jurisdictionKey, title);
+    const own = entry(key).powers;
+    expect(rows.length, title).toBe(own.length);
+    for (const row of rows) {
+      const power = own.find((p) => p.power === row.power_id);
+      expect([row.quote, row.source_url], `${title} ${row.power_id}`).toEqual([
+        power?.quote,
+        power?.source_url,
+      ]);
+    }
+  }
+
+  it('statute powers carry their quotes', () => {
+    // A village mayor sits on the village planning commission and names the marshal, whom the
+    // legislative authority confirms (R.C. 713.01, 737.15): neither power is the mayor's alone.
+    expect(ids(MENDON_VILLAGE, 'Mendon village Mayor')).toEqual([
+      ['police-jail-budget', 1, `${RC}737.15`],
+      ['zoning-land-use', 1, `${RC}713.01`],
+    ]);
+    expectQuotesOf(MENDON_VILLAGE, 'Mendon village Mayor', 'village-mayor');
+    // A city mayor approves or returns every ordinance and any item of an appropriation
+    // (R.C. 731.27), and appoints the board of health (R.C. 3709.05(A)).
+    expect(ids(CELINA_CITY, 'Celina city Mayor')).toEqual([
+      ['police-jail-budget', 2, `${RC}731.27`],
+      ['property-tax-levy', 2, `${RC}731.27`],
+      ['public-health-programs', 1, `${RC}3709.05`],
+      ['zoning-land-use', 2, `${RC}731.27`],
+    ]);
+    expectQuotesOf(CELINA_CITY, 'Celina city Mayor', 'city-mayor');
+    // A village council: zoning, building rules, utility prices, tax increment exemptions,
+    // police, streets, levies and pay (R.C. 713.07 to 731.13).
+    const villageCouncil: [string, number, string][] = [
+      ['building-energy-codes', 2, `${RC}3781.01`],
+      ['local-transport-funding', 2, `${RC}723.01`],
+      ['police-jail-budget', 2, `${RC}737.16`],
+      ['property-tax-levy', 2, `${RC}5705.03`],
+      ['public-employee-bargaining', 2, `${RC}731.13`],
+      ['tax-abatements', 3, `${RC}5709.40`],
+      ['utility-rates', 2, `${RC}743.26`],
+      ['zoning-land-use', 3, `${RC}713.07`],
+    ];
+    expect(ids(MENDON_VILLAGE, 'Mendon village Council')).toEqual(villageCouncil);
+    expect(ids(COLDWATER_VILLAGE, 'Coldwater village Council')).toEqual(villageCouncil);
+    expectQuotesOf(COLDWATER_VILLAGE, 'Coldwater village Council', 'larger-village-council');
+    // A statutory city's council, at large and by ward: the city's police force and board of
+    // health, and the pay of its employees (R.C. 737.05, 3709.05(A), 731.08).
+    const cityCouncil: [string, number, string][] = [
+      ['building-energy-codes', 2, `${RC}3781.01`],
+      ['local-transport-funding', 2, `${RC}723.01`],
+      ['police-jail-budget', 2, `${RC}737.05`],
+      ['property-tax-levy', 2, `${RC}5705.03`],
+      ['public-employee-bargaining', 2, `${RC}731.08`],
+      ['public-health-programs', 2, `${RC}3709.05`],
+      ['tax-abatements', 3, `${RC}5709.40`],
+      ['utility-rates', 2, `${RC}743.26`],
+      ['zoning-land-use', 3, `${RC}713.07`],
+    ];
+    expect(ids(CELINA_CITY, 'Celina city Council, At Large')).toEqual(cityCouncil);
+    expect(ids(CUYAHOGA_FALLS_CITY, 'Cuyahoga Falls city Council, Ward 7')).toEqual(cityCouncil);
+    expectQuotesOf(CELINA_CITY, 'Celina city Council, Ward 2', 'city-council-4-wards');
+    // The township trustees (R.C. 519.02, 505.75, 5709.73, 505.48, 5571.02, 5705.03, 135.14): a
+    // type with no national default now has an Impact.
+    expect(ids(BLACK_CREEK_TOWNSHIP, 'Black Creek township Board of Trustees')).toEqual([
+      ['building-energy-codes', 2, `${RC}505.75`],
+      ['local-transport-funding', 2, `${RC}5571.02`],
+      ['police-jail-budget', 2, `${RC}505.48`],
+      ['property-tax-levy', 2, `${RC}5705.03`],
+      ['public-fund-investment', 2, `${RC}135.14`],
+      ['tax-abatements', 3, `${RC}5709.73`],
+      ['zoning-land-use', 3, `${RC}519.02`],
+    ]);
+    expectQuotesOf(
+      BLACK_CREEK_TOWNSHIP,
+      'Black Creek township Board of Trustees',
+      'township-trustee',
+    );
+    // The fiscal officer's sections (R.C. 507.01 to 507.12) grant no power an id names, and its
+    // type has no default: no rows.
+    expect(ids(BLACK_CREEK_TOWNSHIP, 'Black Creek township Fiscal Officer')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    const rule = (key: string) => entry(key).term_start?.value ?? null;
+    const january = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const april = { month: 4, day: 1, nth_weekday: null, year_offset: 1 };
+    // "commencing on the first day of January next after his election" (R.C. 733.24, 733.02).
+    expect(rule('village-mayor')).toEqual(january);
+    expect(rule('city-mayor')).toEqual(january);
+    // The village clerk's term begins on the first day of April (R.C. 733.26).
+    expect(rule('village-clerk')).toEqual(april);
+    expect(rule('larger-village-clerk')).toEqual(april);
+    // Council members, the president, auditor, treasurer and director of law: January
+    // (R.C. 731.03(A), 733.09(A), 733.10, 733.42, 733.49).
+    for (const key of [
+      'city-council-at-large',
+      'city-council-4-wards',
+      'city-council-14-wards',
+      'city-council-president',
+      'city-auditor',
+      'city-treasurer',
+      'village-treasurer',
+      'city-director-of-law',
+    ]) {
+      expect(rule(key), key).toEqual(january);
+    }
+    // Trustees in January (R.C. 505.01), the fiscal officer in April (R.C. 507.01).
+    expect(rule('township-trustee')).toEqual(january);
+    expect(rule('township-fiscal-officer')).toEqual(april);
+    // R.C. 731.09 names no day for the village council's terms, and the charters read none.
+    expect(rule('village-council')).toBeNull();
+    expect(rule('columbus-council-district-1')).toBeNull();
+    // The day a term begins: a village mayor elected in 2025 takes office on 1 January 2026, a
+    // fiscal officer elected in 2027 on 1 April 2028.
+    expect(termStartDate(january, 2025)).toBe('2026-01-01');
+    expect(termStartDate(april, 2027)).toBe('2028-04-01');
+    expect(entry('village-mayor').term_start?.citation).toBe('R.C. 733.24');
+    expect(entry('township-fiscal-officer').term_start?.citation).toBe('R.C. 507.01');
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // Ohio's one elective township officer besides the trustees is the fiscal officer
+    // (R.C. 507.01); constables are designated by the trustees (R.C. 509.01(B)).
+    expect(
+      officesOf(statute, BLACK_CREEK_TOWNSHIP)
+        .filter((o) => o.office_type_id === 'township-officer')
+        .map((o) => [o.title, o.office_type_id, o.seats, o.term_years]),
+    ).toEqual([['Black Creek township Fiscal Officer', 'township-officer', 1, 4]]);
   });
 });
