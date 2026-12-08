@@ -11,7 +11,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -147,9 +149,10 @@ describe('Illinois courts fragment', () => {
       expect(ilRules.schedules, entry.key).toContain(entry.schedule);
       expect(ilRules.trackSets, entry.key).toContain(entry.track_set);
     }
-    // Contested seats run at the general primary and election; retention has no filing.
+    // Contested seats run at the general primary and election; a judge seeking retention files
+    // the declaration of Ill. Const. art. VI, sec. 12(d).
     expect(new Set(entries.map((e) => `${e.schedule}/${e.track_set}`))).toEqual(
-      new Set(['il_general/il_judicial', 'il_judicial_retention/il_no_filing']),
+      new Set(['il_general/il_judicial', 'il_judicial_retention/il_court_retention']),
     );
   });
 
@@ -263,6 +266,207 @@ describe('Illinois courts fragment', () => {
   it('retention entries are nonpartisan and contested entries partisan', () => {
     for (const office of courtOffices(STATE_KEY)) {
       expect(office.partisan, office.title).toBe(!office.title.endsWith('(retention)'));
+    }
+  });
+});
+
+// The statute pass over the merged template (data/templates/il), expanded over the wave's capture
+// (DeKalb and Kankakee) and over Monroe County (17133), one of the four counties of the 24th
+// circuit's resident judgeships, saved for this pass.
+describe('Illinois statute pass, court', () => {
+  const STATUTE_FIXTURE = join(
+    repoRoot(),
+    'pipeline',
+    'stages',
+    'pilots',
+    '__fixtures__',
+    'il',
+    'statute',
+    'courts',
+  );
+  const CON6 = 'https://ilga.gov/commission/lrb/con6.htm';
+  const PRETRIAL = 'https://ilga.gov/Documents/legislation/ilcs/documents/072500050K110-2.htm';
+  const EVICTION = 'https://ilga.gov/Documents/legislation/ilcs/documents/073500050K9-106.htm';
+
+  let merged: StateTemplate;
+  let wave: PilotRun;
+  let monroe: PilotRun;
+  let mergedDir: string;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(join(repoRoot(), 'data', 'templates', 'il'));
+    merged = StateTemplateSchema.parse(parseYaml(text, 'il.yaml'));
+    mergedDir = await mkdtemp(join(tmpdir(), 'il-courts-statute-'));
+    const templatePath = join(mergedDir, 'il.yaml');
+    await writeFile(templatePath, text);
+    wave = await runPilotExpansion({
+      templatePath,
+      rules: ilRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    monroe = await runPilotExpansion({
+      templatePath,
+      rules: ilRules,
+      units: await loadPilotUnits(STATUTE_FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  afterAll(async () => {
+    await rm(mergedDir, { recursive: true, force: true });
+  });
+
+  function entry(key: string): OfficeEntry {
+    const all = [...merged.statewide, ...merged.government_types.flatMap((t) => t.offices)];
+    const found = all.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function courtsOf(r: PilotRun) {
+    return r.expand.offices.filter((o) => COURT_TYPES.has(o.office_type_id));
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Every trial-judge entry carries the pretrial-release and eviction sections in place of the
+    // national defaults; the appellate entries keep none (no power id names appellate review).
+    for (const key of [
+      'cook-circuit-judge',
+      'circuit-23-judge-retention',
+      'circuit-24-resident-judge',
+    ]) {
+      expect(
+        entry(key).powers.map((p) => [p.power, p.relevance, p.citation, p.source_url]),
+        key,
+      ).toEqual([
+        ['bail-and-sentencing', 3, '725 ILCS 5/110-2(e)', PRETRIAL],
+        ['housing-court', 2, '735 ILCS 5/9-106(a)', EVICTION],
+      ]);
+    }
+    for (const e of merged.statewide.filter((s) => s.office_type === 'state-appellate-judge')) {
+      expect(e.powers, e.key).toEqual([]);
+    }
+    // The expansion writes the entry's rows with its quote and source on the 23rd circuit judges.
+    const judge = courtsOf(wave).find((o) => o.office_type_id === 'trial-judge');
+    expect(judge?.district_key).toBe('county_union:IL:il-circuit-23');
+    const rows = wave.expand.officePowers.filter((p) => p.office_key === judge?.slug);
+    expect(rows.map((p) => [p.power_id, p.relevance, p.quote, p.source_url])).toEqual(
+      entry('circuit-23-judge-retention').powers.map((p) => [
+        p.power,
+        p.relevance,
+        p.quote,
+        p.source_url,
+      ]),
+    );
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // DeKalb (17037) lies in the 23rd circuit of 705 ILCS 35/1, whose judges stand for retention
+    // in the circuit (Ill. Const. art. VI, sec. 12(d)).
+    expect(merged.county_sets.find((s) => s.id === 'il-circuit-23')?.counties).toEqual([
+      '17037',
+      '17093',
+    ]);
+    const judges = courtsOf(wave).filter((o) => o.office_type_id === 'trial-judge');
+    expect(judges.map((o) => [o.title, o.seats, o.term_years, o.partisan, o.district_key])).toEqual(
+      [
+        [
+          'Judge of the Circuit Court, Twenty-third Circuit (retention)',
+          7,
+          6,
+          false,
+          'county_union:IL:il-circuit-23',
+        ],
+      ],
+    );
+    expect(
+      wave.expand.districts.find((d) => d.source_key === 'county_union:IL:il-circuit-23'),
+    ).toBeDefined();
+  });
+
+  it('courts of one county are county offices', () => {
+    // 705 ILCS 35/2f-12(d): one resident judgeship elected from Monroe County in the 24th circuit.
+    const judges = courtsOf(monroe).filter((o) => o.office_type_id === 'trial-judge');
+    expect(
+      judges.map((o) => [o.title, o.office_type_id, o.seats, o.term_years, o.partisan]),
+    ).toEqual([
+      ['Monroe County Resident Circuit Judge, Twenty-fourth Circuit', 'trial-judge', 1, 6, true],
+    ]);
+    const county = monroe.expand.offices.find(
+      (o) => o.office_type_id === 'sheriff' && o.jurisdiction_key === judges[0]?.jurisdiction_key,
+    );
+    // The judge sits on the county's own district, as the county's sheriff does.
+    expect(county).toBeDefined();
+    expect(judges[0]?.district_key).toBe(county?.district_key);
+    // No resident judgeship of the 24th circuit lies in the wave's two counties.
+    expect(courtOffices(DEKALB_COUNTY)).toEqual([]);
+    expect(courtOffices(KANKAKEE_COUNTY)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // A retained judge's new term begins the first Monday in December after the election
+    // (Ill. Const. art. VI, sec. 12(d); 10 ILCS 5/7A-1).
+    const retention = merged.statewide.filter((e) => e.key.endsWith('-retention'));
+    expect(retention.map((e) => e.key)).toEqual([
+      'supreme-court-district-1-retention',
+      'supreme-court-district-2-retention',
+      'supreme-court-district-3-retention',
+      'supreme-court-district-4-retention',
+      'supreme-court-district-5-retention',
+      'appellate-court-district-1-retention',
+      'appellate-court-district-2-retention',
+      'appellate-court-district-3-retention',
+      'appellate-court-district-4-retention',
+      'appellate-court-district-5-retention',
+      'circuit-23-judge-retention',
+    ]);
+    for (const e of retention) {
+      expect(e.term_start?.value, e.key).toEqual({
+        month: 12,
+        day: null,
+        nth_weekday: { n: 1, weekday: 'mon' },
+        year_offset: 0,
+      });
+      expect(e.term_start?.source_url, e.key).toBe(CON6);
+      expect(e.term_start?.citation, e.key).toBe('Ill. Const. art. VI, sec. 12(d)');
+      // The yes share that retains a judge: three fifths of those voting on the question.
+      expect(e.retention?.threshold_pct.value, e.key).toBe(60);
+      expect(e.retention?.comparison, e.key).toBe('at_least');
+      expect(e.track_set, e.key).toBe('il_court_retention');
+    }
+    const rule = entry('circuit-23-judge-retention').term_start?.value;
+    expect(rule).toBeDefined();
+    if (rule !== undefined) {
+      // Retained at the general of 3 November 2026: the term begins Monday, 7 December 2026.
+      expect(termStartDate(rule, 2026)).toBe('2026-12-07');
+      expect(termStartDate(rule, 2028)).toBe('2028-12-04');
+    }
+    // The template output carries the same rule.
+    const out = wave.template.template.statewide.find(
+      (e) => e.key === 'circuit-23-judge-retention',
+    );
+    expect(out?.term_start?.value).toEqual(rule);
+    // No section read fixes when a contested judge's first term begins: none is written.
+    for (const key of [
+      'cook-circuit-judge',
+      'circuit-24-resident-judge',
+      'supreme-court-district-1',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('a retention question has no contest without an anchored year', () => {
+    // No source anchors a judge's retention year, so no contest is written (D-923); the rules
+    // part of the question is the rules module's test.
+    expect(courtsOf(wave).length).toBeGreaterThan(0);
+    for (const office of courtsOf(wave)) {
+      expect(electionsOf(wave, office.slug), office.title).toEqual([]);
     }
   });
 });
