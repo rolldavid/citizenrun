@@ -1,0 +1,110 @@
+# Missouri: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# Each established party's county committee (in the City of St. Louis, its city committee) is a man and a
+# woman elected from each precinct, township or ward on the party's August primary ballot (RSMo 115.607,
+# 115.611, 115.613). The City of St. Louis and the county of over nine hundred thousand inhabitants (St. Louis
+# County) elect their committees at the primary before each gubernatorial election; every other county at each
+# primary (RSMo 115.609). The number of committee districts of a county is not stated in any text read, so each
+# entry is a placeholder entry with no count. The state committee is chosen by the senatorial district committees
+# (RSMo 115.621), not on a ballot.
+schema_version: 1
+state: 'MO'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.611'
+    quote: "Except as provided in subsection 4 of section 115.613, any registered voter of the county or a city not within a county may have such voter's name printed on the primary ballot of such voter's party as a candidate for county or city committeeman or committeewoman by filing a declaration of candidacy in the office of the county or city election authority and by paying any filing fee required by subsection 2 of this section."
+    citation: 'RSMo 115.611.1'
+  unit: 'district'
+  seats_rule:
+    value: 'a committeeman and a committeewoman of each established party from each precinct, township or ward of the county or the City of St. Louis'
+    source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.607'
+    quote: 'Except as provided in subsections 2, 3, 4, 5, and 6 of this section, the membership of a county or city committee of each established political party shall consist of a man and a woman elected from each precinct, township, or ward in the county or city not within a county.'
+    citation: 'RSMo 115.607.1'
+  term_years: null
+  parties:
+    - 'democratic'
+    - 'republican'
+    - 'libertarian'
+  offices:
+    # The City of St. Louis and St. Louis County: elected at the primary before each gubernatorial election.
+    - key: 'st-louis-committee-member'
+      office_type: 'party-precinct-committee'
+      applies_to:
+        name_pattern: '^St\. Louis (County|city) '
+        population_min: null
+        population_max: null
+      title: '{jurisdiction} Committeeman or Committeewoman'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 4
+        source_url: 'https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm'
+        quote: 'The City Treasurer, Circuit Attorney, Sheriff, Committeemen, and Committeewomen stand for reelection every four years: in 2028, 2032, 2026, etc.'
+        citation: 'RSMo 115.609'
+      term_limit_terms: null
+      schedule: 'mo_party_committee_gubernatorial'
+      track_set: 'mo_party_committee'
+      partisan:
+        value: true
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.611'
+        quote: "Except as provided in subsection 4 of section 115.613, any registered voter of the county or a city not within a county may have such voter's name printed on the primary ballot of such voter's party as a candidate for county or city committeeman or committeewoman by filing a declaration of candidacy in the office of the county or city election authority and by paying any filing fee required by subsection 2 of this section."
+        citation: 'RSMo 115.611.1'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'residency'
+          value: 'a registered voter and resident of the county or city and of the committee district for one year before the election'
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.607'
+          quote: "No person shall be elected or shall serve as a member of a county or city committee who is not, for one year next before the person's election, both a registered voter of and a resident of the county or city not within a county and the committee district from which the person is elected if such district shall have been so long established, and if not, then of the district or districts from which the same shall have been taken."
+          citation: 'RSMo 115.607.1'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
+    # Every other county: elected at each primary.
+    - key: 'county-committee-member'
+      office_type: 'party-precinct-committee'
+      applies_to:
+        name_pattern: '^(?!St\. Louis (County|city) ).*$'
+        population_min: null
+        population_max: null
+      title: '{jurisdiction} Committeeman or Committeewoman'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: 'mo_party_committee'
+      track_set: 'mo_party_committee'
+      partisan:
+        value: true
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.611'
+        quote: "Except as provided in subsection 4 of section 115.613, any registered voter of the county or a city not within a county may have such voter's name printed on the primary ballot of such voter's party as a candidate for county or city committeeman or committeewoman by filing a declaration of candidacy in the office of the county or city election authority and by paying any filing fee required by subsection 2 of this section."
+        citation: 'RSMo 115.611.1'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'residency'
+          value: 'a registered voter and resident of the county and of the committee district for one year before the election'
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.607'
+          quote: "No person shall be elected or shall serve as a member of a county or city committee who is not, for one year next before the person's election, both a registered voter of and a resident of the county or city not within a county and the committee district from which the person is elected if such district shall have been so long established, and if not, then of the district or districts from which the same shall have been taken."
+          citation: 'RSMo 115.607.1'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
