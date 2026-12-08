@@ -328,7 +328,7 @@ describe('MD statewide part', () => {
     expect(mdHolidays(2021).holidays.map((h) => h.date)).not.toContain('2021-06-19');
     expect(mdHolidays(2024).holidays.map((h) => h.date)).not.toContain('2024-03-25');
     expect(mdHolidays(2026).holidays.map((h) => h.date)).not.toContain('2026-02-12');
-    expect(() => mdHolidays(2015)).toThrow(RangeError);
+    expect(() => mdHolidays(2014)).toThrow(RangeError);
   });
 
   it('ids carry the family prefix', () => {

@@ -23,13 +23,13 @@ import type { Citation, IsoDate } from '../../types.ts';
 const STATE = 'MD';
 
 /** The first and last years the calendar is given for. */
-export const MD_HOLIDAYS_FIRST_YEAR = 2016;
+export const MD_HOLIDAYS_FIRST_YEAR = 2015;
 export const MD_HOLIDAYS_LAST_YEAR = 2100;
 
 const SECTION_URL =
   'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ggp&section=1-111&enactments=false';
 
-function section(quote: string, validFrom: IsoDate = '2016-01-01'): Citation {
+function section(quote: string, validFrom: IsoDate = '2015-01-01'): Citation {
   return {
     citation: 'Md. Code, General Provisions § 1-111(a)',
     sourceUrl: SECTION_URL,
@@ -45,7 +45,7 @@ export const MD_SUNDAY_RULE: Citation = {
   sourceUrl: SECTION_URL,
   quote:
     'Except as otherwise expressly provided in the Code, a legal holiday shall be observed on: (1) the date specified in subsection (a) of this section; or (2) if that date falls on a Sunday, on the next Monday after that date.',
-  validFrom: '2016-01-01',
+  validFrom: '2015-01-01',
   validTo: null,
 };
 
