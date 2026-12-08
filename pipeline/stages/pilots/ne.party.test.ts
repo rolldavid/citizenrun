@@ -1,16 +1,19 @@
 // Nebraska's party family (the county convention delegates) checked as its own fragment, before the
 // state's folder has state.yaml. Every expected value below is written by hand from
-// data/templates/ne/party.yaml, Neb. Rev. Stat. 32-401 and 32-707 and the family's rules part.
+// data/templates/ne/party.yaml, Neb. Rev. Stat. 32-401 and 32-707 and the family's rules part. The
+// statute pass's block reads the merged folder with the registered module (D-942, D-950).
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { neRules } from '@citizenrun/rules/states/ne';
 import { nePartyPart } from '@citizenrun/rules/states/ne/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { PartyCommittee } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -22,6 +25,7 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-12-04';
 const NOW = new Date('2026-12-04T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ne', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ne');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ne', 'party');
 
 /** The six parties of the Secretary of State's ballot order of 26 August 2026, in that order. */
@@ -192,5 +196,94 @@ describe('Nebraska party family', () => {
       }
     }
     expect(run.deadlines.tracks).toEqual([]);
+  });
+});
+
+/** Neb. Rev. Stat. 32-707(2), the only qualification the Election Act states for a delegate. */
+const URL_32_707 = 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-707';
+const QUOTE_32_707_2 =
+  'If there is not a full quota of delegates for the county convention as established by the political party, the delegates at the county convention may select delegates to fill the quota from the registered voters affiliated with the political party in the county.';
+/** The candidate filing form's oath (32-607), the state's common registered_voter rule. */
+const URL_32_607 = 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-607';
+
+describe('Nebraska statute pass, party', () => {
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'NE',
+      officeTypeIds,
+      powerIds,
+      rules: neRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: neRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    const [entry] = merged.party_committee.offices;
+    // The Election Act gives a delegate no term, so no term start (32-707, 32-710).
+    expect(entry?.term_start).toBeNull();
+    expect(entry?.term_years).toBeNull();
+    expect(mergedRun.template.template.party_committee.offices[0]?.term_start).toBeNull();
+    expect(
+      entry?.eligibility.map((row) => [row.kind, row.value, row.source_url, row.citation]),
+    ).toEqual([
+      [
+        'registered_voter',
+        'a registered voter in the county, for a delegate the convention selects to fill the quota',
+        URL_32_707,
+        'Neb. Rev. Stat. 32-707(2)',
+      ],
+      [
+        'party_member',
+        'a registered voter affiliated with the party in the county, for a delegate the convention selects to fill the quota',
+        URL_32_707,
+        'Neb. Rev. Stat. 32-707(2)',
+      ],
+    ]);
+    for (const row of entry?.eligibility ?? []) {
+      expect(row.quote).toBe(QUOTE_32_707_2);
+    }
+
+    // The state's common rules name the filing-form oath as registered_voter; the delegate's own
+    // row of that kind takes its place.
+    expect(merged.eligibility_common.map((row) => [row.kind, row.source_url])).toContainEqual([
+      'registered_voter',
+      URL_32_607,
+    ]);
+    const expected = (entry?.eligibility ?? []).map((row) => ({
+      kind: row.kind,
+      value: row.value,
+      quote: row.quote,
+      source_url: row.source_url,
+      // The harness grounds nothing, so one ungrounded source is low.
+      confidence: 'low',
+    }));
+    expect(expected).toHaveLength(2);
+    // Every county party of the saved counties carries the fragment's rows, in kind order.
+    for (const [geoid] of COUNTIES) {
+      for (const [key] of PARTIES) {
+        const offices = officesOf(mergedRun, `party:NE:${geoid}:${key}`);
+        expect(offices.map((o) => o.office_type_id)).toEqual(['party-precinct-committee']);
+        const [office] = offices;
+        expect(office?.eligibility).toEqual(expected);
+        expect(office?.eligibility?.some((row) => row.source_url === URL_32_607)).toBe(false);
+        expect(office?.party_selection).toBe('party_meeting');
+        expect(electionsOf(mergedRun, office?.slug ?? '')).toEqual([]);
+      }
+    }
   });
 });
