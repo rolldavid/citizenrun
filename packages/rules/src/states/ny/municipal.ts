@@ -1,0 +1,674 @@
+// New York's municipal family part (D-950): the officers of New York City, of every village and of
+// every town. City and town officers are nominated at the June primary by designating petition
+// (Election Law §§ 6-110, 6-134, 6-158) and elected at the November general election; New York
+// City's offices in the years its Charter gives (§§ 4, 25), town offices biennially, in odd years
+// until 2025 and in even years from 2026 (Town Law § 80 as L. 2023, ch. 741 amended it, and § 5 of
+// that act). Village officers are nominated by party caucus or by independent nominating petition
+// and elected at the general village election in March (Election Law §§ 15-104, 15-108). A city
+// whose charter was not read takes the placeholder offices, whose years its charter sets (D-330):
+// no contest.
+import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
+import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import {
+  MONDAY,
+  THURSDAY,
+  TUESDAY,
+  addDays,
+  daysBefore,
+  nthWeekdayOfMonth,
+  novemberElectionDay,
+  roll,
+  weekdayOf,
+} from '../../dates.ts';
+import type { HolidayCalendar, Weekday } from '../../dates.ts';
+import type { RunPlanTemplate } from '../../run-plan.ts';
+import type {
+  Citation,
+  Computed,
+  ContestOut,
+  ContestRef,
+  IsoDate,
+  OfficeRef,
+  SignatureRule,
+  TrackKind,
+  TrackOut,
+} from '../../types.ts';
+
+/** The Consolidated Laws as the New York State Senate publishes them. */
+const LAWS = 'https://www.nysenate.gov/legislation/laws';
+const ELN_1_106 = `${LAWS}/ELN/1-106`;
+const ELN_6_134 = `${LAWS}/ELN/6-134`;
+const ELN_6_136 = `${LAWS}/ELN/6-136`;
+const ELN_6_138 = `${LAWS}/ELN/6-138`;
+const ELN_6_142 = `${LAWS}/ELN/6-142`;
+const ELN_6_158 = `${LAWS}/ELN/6-158`;
+const ELN_6_164 = `${LAWS}/ELN/6-164`;
+const ELN_8_100 = `${LAWS}/ELN/8-100`;
+const ELN_15_104 = `${LAWS}/ELN/15-104`;
+const ELN_15_108 = `${LAWS}/ELN/15-108`;
+const TWN_80 = `${LAWS}/TWN/80`;
+/** L. 2023, ch. 741 (A.4282-B), as the Legislature publishes the bill. */
+const EVEN_YEAR_ACT = 'https://legislation.nysenate.gov/pdf/bills/2023/A4282B';
+const EVEN_YEAR_ACT_PAGE = 'https://www.nysenate.gov/legislation/bills/2023/A4282/amendment/B';
+/** The New York City Charter, as amended through December 18, 2009, on the City's site. */
+const NYC_CHARTER =
+  'https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf';
+
+/**
+ * Every sentence cited here stands for the contests the fixtures reproduce, which start with the
+ * 2023 calendar; each is cited from the first day of that year.
+ */
+const IN_FORCE = '2023-01-01';
+/** Town Law § 80 as amended takes effect on January 1, 2025 (L. 2023, ch. 741, § 7). */
+const EVEN_YEAR_ACT_IN_FORCE = '2025-01-01';
+/** Election Law §§ 6-134(4-a) and 6-158(1-a): the year two thousand twenty-six only. */
+const ONE_TIME_2026_FROM = '2026-01-01';
+const ONE_TIME_2026_TO = '2026-12-31';
+
+/** The town offices' biennial election, the general election of its year. */
+export const NY_MUNI_TOWN = 'ny_muni_town';
+/** New York City's offices: the general election of the Charter's years. */
+export const NY_MUNI_NYC = 'ny_muni_nyc';
+/** The general village election in March. */
+export const NY_MUNI_VILLAGE = 'ny_muni_village';
+/** A city whose charter was not read: its charter sets the years, so no contest is given. */
+export const NY_MUNI_CITY = 'ny_muni_city';
+/** City and town offices nominated at the primary: designating, opportunity and independent petitions. */
+export const NY_MUNI_PARTISAN = 'ny_muni_partisan';
+
+const SCHEDULES = [NY_MUNI_TOWN, NY_MUNI_NYC, NY_MUNI_VILLAGE, NY_MUNI_CITY] as const;
+const TRACK_SETS = [NY_MUNI_PARTISAN, NY_MUNI_VILLAGE, NY_MUNI_CITY] as const;
+
+function cite(
+  citation: string,
+  sourceUrl: string,
+  quote: string,
+  validFrom: IsoDate = IN_FORCE,
+  validTo: IsoDate | null = null,
+): Citation {
+  return { citation, sourceUrl, quote, validFrom, validTo };
+}
+
+function computed<T>(value: T, citation: Citation): Computed<T> {
+  return { value, citation };
+}
+
+function yearOf(d: IsoDate): number {
+  return Number(d.slice(0, 4));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Contests.
+
+const JUNE = 6;
+const MARCH = 3;
+/**
+ * The parties whose members nominate at the primary: the four parties the 2026 political calendar
+ * of the Erie County Board of Elections names (Democratic, Republican, Conservative, Working
+ * Families).
+ */
+const PRIMARY_PARTIES = ['democratic', 'republican', 'conservative', 'working_families'] as const;
+
+const PRIMARY_DATE = cite(
+  'N.Y. Election Law § 8-100(1)(a)',
+  ELN_8_100,
+  'A primary election shall be held on the fourth Tuesday in June before every general election unless otherwise changed by an act of the legislature.',
+);
+const TOWN_ODD_YEARS = cite(
+  'N.Y. Town Law § 80 (before L. 2023, ch. 741, § 1)',
+  EVEN_YEAR_ACT_PAGE,
+  'of every [odd-numbered] EVEN-NUMBERED year.',
+  IN_FORCE,
+  '2024-12-31',
+);
+const TOWN_EVEN_YEARS = cite(
+  'N.Y. Town Law § 80',
+  TWN_80,
+  'shall be held on the Tuesday next succeeding the first Monday in November of every even-numbered year.',
+  EVEN_YEAR_ACT_IN_FORCE,
+);
+const TOWN_TRANSITION = cite(
+  'L. 2023, ch. 741, § 5',
+  EVEN_YEAR_ACT,
+  'Provided, however, that if the completion of such full term results in the need for an election in an odd-numbered year after January 1, 2025, the county or town official elected at such election shall have their term expire as if such official were elected at the previous general election held in an even-numbered year.',
+  EVEN_YEAR_ACT_IN_FORCE,
+);
+const NYC_MAYOR_YEARS = cite(
+  'New York City Charter § 4',
+  NYC_CHARTER,
+  'The mayor shall be elected at the general election in the year nineteen hundred sixty-five and every fourth year thereafter.',
+);
+const NYC_COUNCIL_YEARS = cite(
+  'New York City Charter § 25(a)',
+  NYC_CHARTER,
+  'The council members shall be elected at the general election in the year nineteen hundred seventy-seven and every fourth year thereafter',
+);
+const NYC_COUNCIL_ADDITIONAL = cite(
+  'New York City Charter § 25(a)',
+  NYC_CHARTER,
+  'an additional election of Council Members shall be held at the general election in the year two thousand three and at the general election every twentieth year thereafter',
+);
+const VILLAGE_DATE = cite(
+  'N.Y. Election Law § 15-104(1)(a)',
+  ELN_15_104,
+  'The general village election shall be held on the third Tuesday in March except in any village which presently elects, or hereafter adopts a proposition to elect, its officers on a date other than the third Tuesday in March.',
+);
+const VILLAGE_MARCH_18 = cite(
+  'N.Y. Election Law § 15-104(1)(b)',
+  ELN_15_104,
+  'for any year in which the seventeenth day of March shall fall on such Tuesday, the board of trustees of such village shall provide, by the resolution prescribed by paragraph b of subdivision three of this section, that such election shall be held on the eighteenth day of March.',
+);
+
+/** The fourth Tuesday in June: the primary (Election Law § 8-100(1)(a)). */
+export function primaryDate(year: number): IsoDate {
+  return nthWeekdayOfMonth(year, JUNE, TUESDAY, 4);
+}
+
+/** The third Tuesday in March, from which a village election's calendar is computed. */
+export function thirdTuesdayOfMarch(year: number): IsoDate {
+  return nthWeekdayOfMonth(year, MARCH, TUESDAY, 3);
+}
+
+/** The general village election: the third Tuesday in March, or March 18 when that is the 17th. */
+export function villageElectionDate(year: number): IsoDate {
+  const third = thirdTuesdayOfMarch(year);
+  return third.endsWith('-03-17') ? addDays(third, 1) : third;
+}
+
+/** The town offices whose two-year terms the even-year act's § 5 carried into a 2025 election. */
+const TWO_YEAR_TOWN_OFFICES = new Set([
+  'town-supervisor',
+  'town-clerk',
+  'town-highway-superintendent',
+]);
+const FIRST_EVEN_TOWN_YEAR = 2026;
+const TRANSITION_YEAR = 2025;
+
+/**
+ * The years a town office is elected and the text that dates them: odd years under § 80 before the
+ * act; even years from 2026; and 2025 for an office whose two-year term ended that year, elected
+ * then for a term ending as if elected in 2024 (§ 5). A town office of another term is elected in
+ * 2025 or 2027 only as its own term gives, which the template does not say (D-923): no contest.
+ */
+function townYearCitation(year: number, templateKey: string): Citation | null {
+  if (year >= FIRST_EVEN_TOWN_YEAR) {
+    return year % 2 === 0 ? TOWN_EVEN_YEARS : null;
+  }
+  if (year === TRANSITION_YEAR) {
+    return TWO_YEAR_TOWN_OFFICES.has(templateKey) ? TOWN_TRANSITION : null;
+  }
+  return year % 2 === 1 ? TOWN_ODD_YEARS : null;
+}
+
+const NYC_MAYOR_FIRST = 1965;
+const NYC_COUNCIL_FIRST = 1977;
+const NYC_COUNCIL_ADDITIONAL_FIRST = 2003;
+const EVERY_FOURTH = 4;
+const EVERY_TWENTIETH = 20;
+/** The Charter's offices elected with the mayor (§§ 4, 24, 91). */
+const NYC_CITYWIDE = new Set(['nyc-mayor', 'nyc-public-advocate', 'nyc-comptroller']);
+
+function nycYearCitation(year: number, templateKey: string): Citation | null {
+  if (NYC_CITYWIDE.has(templateKey)) {
+    return year >= NYC_MAYOR_FIRST && (year - NYC_MAYOR_FIRST) % EVERY_FOURTH === 0
+      ? NYC_MAYOR_YEARS
+      : null;
+  }
+  if (templateKey === 'nyc-council') {
+    if (year >= NYC_COUNCIL_FIRST && (year - NYC_COUNCIL_FIRST) % EVERY_FOURTH === 0) {
+      return NYC_COUNCIL_YEARS;
+    }
+    if (
+      year >= NYC_COUNCIL_ADDITIONAL_FIRST &&
+      (year - NYC_COUNCIL_ADDITIONAL_FIRST) % EVERY_TWENTIETH === 0
+    ) {
+      return NYC_COUNCIL_ADDITIONAL;
+    }
+  }
+  return null;
+}
+
+/** Each party's primary on the fourth Tuesday in June, then the November general election. */
+function partisanContests(year: number, yearCitation: Citation): readonly ContestOut[] {
+  return [
+    ...PRIMARY_PARTIES.map((party): ContestOut => ({
+      date: primaryDate(year),
+      kind: 'primary',
+      party,
+      dateCitation: PRIMARY_DATE,
+      electsOutright: false,
+    })),
+    {
+      date: novemberElectionDay(year),
+      kind: 'general',
+      party: null,
+      dateCitation: yearCitation,
+      electsOutright: false,
+    },
+  ];
+}
+
+function contests(input: {
+  readonly office: OfficeRef;
+  readonly year: number;
+}): readonly ContestOut[] {
+  const { office, year } = input;
+  switch (office.schedule) {
+    case NY_MUNI_TOWN: {
+      const yearCitation = townYearCitation(year, office.templateKey);
+      return yearCitation === null ? [] : partisanContests(year, yearCitation);
+    }
+    case NY_MUNI_NYC: {
+      const yearCitation = nycYearCitation(year, office.templateKey);
+      return yearCitation === null ? [] : partisanContests(year, yearCitation);
+    }
+    case NY_MUNI_VILLAGE: {
+      const date = villageElectionDate(year);
+      return [
+        {
+          date,
+          kind: 'general',
+          party: null,
+          dateCitation: date === thirdTuesdayOfMarch(year) ? VILLAGE_DATE : VILLAGE_MARCH_18,
+          electsOutright: false,
+        },
+      ];
+    }
+    case NY_MUNI_CITY:
+      return [];
+    default:
+      throw new RangeError(`ny municipal: unknown schedule ${office.schedule}`);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Petitions for the primary and the general election (city and town offices).
+
+const DESIGNATING_WINDOW = cite(
+  'N.Y. Election Law § 6-158(1)',
+  ELN_6_158,
+  'A designating petition shall be filed not earlier than the thirteenth Monday before, and not later than the twelfth Thursday preceding the primary election.',
+);
+const DESIGNATING_WINDOW_2026 = cite(
+  'N.Y. Election Law § 6-158(1-a)',
+  ELN_6_158,
+  '1-a. Notwithstanding the time fixed in subdivision one of this section, for the year two thousand twenty-six, such designating petition required to be filed by such subdivision shall be filed not earlier than the thirteenth Monday before, and not later than the twelfth Monday preceding the primary election.',
+  ONE_TIME_2026_FROM,
+  ONE_TIME_2026_TO,
+);
+const DESIGNATING_SIGNING = cite(
+  'N.Y. Election Law § 6-134(4)',
+  ELN_6_134,
+  'A signature made earlier than thirty-seven days before the last day to file designating petitions for the primary election shall not be counted.',
+);
+const DESIGNATING_SIGNING_2026 = cite(
+  'N.Y. Election Law § 6-134(4-a)',
+  ELN_6_134,
+  '4-a. Notwithstanding the time fixed in subdivision four of this section, for the year two thousand twenty-six, a signature made earlier than forty-one days before the last day to file designating petitions for the primary election, or a signature made later than the twelfth Thursday preceding the primary election, shall not be counted.',
+  ONE_TIME_2026_FROM,
+  ONE_TIME_2026_TO,
+);
+const OTB_DUE = cite(
+  'N.Y. Election Law § 6-158(4)',
+  ELN_6_158,
+  'shall be filed not later than the eleventh Thursday preceding the primary election.',
+);
+const OTB_SIGNING = cite(
+  'N.Y. Election Law § 6-164',
+  ELN_6_164,
+  'A signature to a petition for an opportunity to ballot in primary elections made earlier than sixteen days before the last day to file designating petitions for the primary election shall not be counted.',
+);
+const INDEPENDENT_WINDOW = cite(
+  'N.Y. Election Law § 6-158(9)',
+  ELN_6_158,
+  '9. A petition for an independent nomination for an office to be filled at the time of a general election shall be filed not earlier than twenty-four weeks and not later than twenty-three weeks preceding such election.',
+);
+const INDEPENDENT_SIGNING = cite(
+  'N.Y. Election Law § 6-138(4)',
+  ELN_6_138,
+  '4. A signature made earlier than six weeks prior to the last day to file independent petitions shall not be counted.',
+);
+const LAST_DAY_ROLL = cite(
+  'N.Y. Election Law § 1-106(1)',
+  ELN_1_106,
+  'If the last day for filing shall fall on a Saturday, Sunday or legal holiday, the next business day shall become the last day for filing.',
+);
+
+const DESIGNATING_NYC_CITYWIDE = cite(
+  'N.Y. Election Law § 6-136(2)(a)',
+  ELN_6_136,
+  'For any office to be filled by all voters of the city of New York, seven thousand five hundred signatures;',
+);
+const DESIGNATING_NYC_COUNCIL = cite(
+  'N.Y. Election Law § 6-136(2)(c-1)',
+  ELN_6_136,
+  '(c-1) For any office to be filled in the city of New York by all the voters of any city council district, nine hundred signatures;',
+);
+const INDEPENDENT_NYC_CITYWIDE = cite(
+  'N.Y. Election Law § 6-142(2)(b)',
+  ELN_6_142,
+  '(b) for any office to be filled by all the voters of the city of New York, seven thousand five hundred;',
+);
+const INDEPENDENT_NYC_COUNCIL = cite(
+  'N.Y. Election Law § 6-142(2)(d-1)',
+  ELN_6_142,
+  '(d-1) for any office to be filled in the city of New York by all the voters of any city council district, two thousand seven hundred;',
+);
+
+const DAYS_PER_WEEK = 7;
+/** Thirteen Mondays, twelve Thursdays, twelve Mondays and eleven Thursdays before a Tuesday primary. */
+const THIRTEENTH_MONDAY_DAYS = 85;
+const TWELFTH_THURSDAY_DAYS = 82;
+const TWELFTH_MONDAY_DAYS = 78;
+const ELEVENTH_THURSDAY_DAYS = 75;
+/** Days before the designating petitions' last day that signing opens (§§ 6-134(4), (4-a), 6-164). */
+const DESIGNATING_SIGNING_DAYS = 37;
+const DESIGNATING_SIGNING_DAYS_2026 = 41;
+const OTB_SIGNING_DAYS = 16;
+/** Twenty-four and twenty-three weeks before the general election; six weeks of signing (§§ 6-158(9), 6-138(4)). */
+const INDEPENDENT_OPEN_DAYS = 24 * DAYS_PER_WEEK;
+const INDEPENDENT_DUE_DAYS = 23 * DAYS_PER_WEEK;
+const SIX_WEEKS_DAYS = 6 * DAYS_PER_WEEK;
+const ONE_TIME_YEAR = 2026;
+
+/** The calendar of `year` with the holidays of the year after it. */
+function rollCalendar(holidays: StateHolidays, year: number): HolidayCalendar {
+  const now = holidays(year);
+  return { ...now, holidays: [...now.holidays, ...holidays(year + 1).holidays] };
+}
+
+/** A last day on a Saturday, Sunday or legal holiday moves to the next business day (§ 1-106(1)). */
+function lastDay(
+  d: IsoDate,
+  rule: Citation,
+  holidays: StateHolidays,
+): { readonly date: IsoDate; readonly citation: Citation } {
+  const rolled = roll(d, 'next_business_day', rollCalendar(holidays, yearOf(d)));
+  return { date: rolled, citation: rolled === d ? rule : LAST_DAY_ROLL };
+}
+
+function checkWeekday(d: IsoDate, weekday: Weekday, what: string): IsoDate {
+  if (weekdayOf(d) !== weekday) {
+    throw new RangeError(`ny municipal: ${what} ${d} is off its weekday`);
+  }
+  return d;
+}
+
+type Signers = {
+  readonly designating: Computed<SignatureRule> | null;
+  readonly independent: Computed<SignatureRule> | null;
+};
+
+/**
+ * The stated numbers of §§ 6-136(2) and 6-142(2) for New York City's offices ("need not exceed":
+ * the lesser of five per centum of the party's enrolled voters and the number, written as the
+ * number). A town office's petition needs five per centum capped by the number for the larger
+ * political subdivision (§ 6-136(2)(j)), which turns on enrolment: null.
+ */
+function signersOf(templateKey: string): Signers {
+  if (NYC_CITYWIDE.has(templateKey)) {
+    return {
+      designating: computed({ kind: 'fixed', count: 7500 }, DESIGNATING_NYC_CITYWIDE),
+      independent: computed({ kind: 'fixed', count: 7500 }, INDEPENDENT_NYC_CITYWIDE),
+    };
+  }
+  if (templateKey === 'nyc-council') {
+    return {
+      designating: computed({ kind: 'fixed', count: 900 }, DESIGNATING_NYC_COUNCIL),
+      independent: computed({ kind: 'fixed', count: 2700 }, INDEPENDENT_NYC_COUNCIL),
+    };
+  }
+  return { designating: null, independent: null };
+}
+
+/** The designating petition: the filing window and the first day to sign (§§ 6-158(1), 6-134(4)). */
+function designatingTrack(
+  contest: ContestRef,
+  signers: Signers,
+  holidays: StateHolidays,
+): TrackOut {
+  const year = yearOf(contest.date);
+  const oneTime = year === ONE_TIME_YEAR;
+  const window = oneTime ? DESIGNATING_WINDOW_2026 : DESIGNATING_WINDOW;
+  const opens = checkWeekday(daysBefore(contest.date, THIRTEENTH_MONDAY_DAYS), MONDAY, 'opening');
+  const unrolled = oneTime
+    ? checkWeekday(daysBefore(contest.date, TWELFTH_MONDAY_DAYS), MONDAY, 'last day')
+    : checkWeekday(daysBefore(contest.date, TWELFTH_THURSDAY_DAYS), THURSDAY, 'last day');
+  const due = lastDay(unrolled, window, holidays);
+  const signing = oneTime
+    ? computed(daysBefore(due.date, DESIGNATING_SIGNING_DAYS_2026), DESIGNATING_SIGNING_2026)
+    : computed(daysBefore(due.date, DESIGNATING_SIGNING_DAYS), DESIGNATING_SIGNING);
+  return {
+    track: 'party_primary',
+    opensOn: computed(opens, window),
+    closesOn: computed(due.date, due.citation),
+    closesTime: null,
+    petitionOpens: signing,
+    // The designating petition is itself the filing (P6 item 4).
+    petitionDue: computed(due.date, due.citation),
+    fee: null,
+    signatures: signers.designating,
+    alternatives: [],
+    whereToFile: null,
+    withdrawalDeadline: null,
+  };
+}
+
+/** The opportunity to ballot petition: a write-in line at the primary (§§ 6-158(4), 6-164). */
+function opportunityTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
+  const year = yearOf(contest.date);
+  const designatingUnrolled =
+    year === ONE_TIME_YEAR
+      ? daysBefore(contest.date, TWELFTH_MONDAY_DAYS)
+      : daysBefore(contest.date, TWELFTH_THURSDAY_DAYS);
+  const designatingDue = lastDay(designatingUnrolled, DESIGNATING_WINDOW, holidays).date;
+  const unrolled = checkWeekday(
+    daysBefore(contest.date, ELEVENTH_THURSDAY_DAYS),
+    THURSDAY,
+    'opportunity last day',
+  );
+  const due = lastDay(unrolled, OTB_DUE, holidays);
+  return {
+    track: 'write_in',
+    opensOn: null,
+    closesOn: computed(due.date, due.citation),
+    closesTime: null,
+    petitionOpens: computed(daysBefore(designatingDue, OTB_SIGNING_DAYS), OTB_SIGNING),
+    petitionDue: computed(due.date, due.citation),
+    fee: null,
+    signatures: null,
+    alternatives: [],
+    whereToFile: null,
+    withdrawalDeadline: null,
+  };
+}
+
+/** The independent nominating petition: twenty-four to twenty-three weeks before the election. */
+function independentTrack(
+  contest: ContestRef,
+  signers: Signers,
+  holidays: StateHolidays,
+): TrackOut {
+  const opens = checkWeekday(daysBefore(contest.date, INDEPENDENT_OPEN_DAYS), TUESDAY, 'opening');
+  const unrolled = checkWeekday(
+    daysBefore(contest.date, INDEPENDENT_DUE_DAYS),
+    TUESDAY,
+    'independent last day',
+  );
+  const due = lastDay(unrolled, INDEPENDENT_WINDOW, holidays);
+  return {
+    track: 'independent',
+    opensOn: computed(opens, INDEPENDENT_WINDOW),
+    closesOn: computed(due.date, due.citation),
+    closesTime: null,
+    petitionOpens: computed(daysBefore(due.date, SIX_WEEKS_DAYS), INDEPENDENT_SIGNING),
+    petitionDue: computed(due.date, due.citation),
+    fee: null,
+    signatures: signers.independent,
+    alternatives: [],
+    whereToFile: null,
+    withdrawalDeadline: null,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Village elections: independent nominating petitions (§ 15-108).
+
+const VILLAGE_INDEPENDENT_WINDOW = cite(
+  'N.Y. Election Law § 15-108(8)',
+  ELN_15_108,
+  'An independent nominating petition for an office to be filled at the time of a general or special village election shall be filed not earlier than forty-two days nor later than thirty-five days preceding the election.',
+);
+const VILLAGE_INDEPENDENT_SIGNING = cite(
+  'N.Y. Election Law § 15-108',
+  ELN_15_108,
+  'such signature was not made more than six weeks prior to the last day to file such petition',
+);
+const VILLAGE_CALENDAR_FROM_THIRD_TUESDAY = cite(
+  'N.Y. Election Law § 15-104(1)(b)',
+  ELN_15_104,
+  'Any provision of a resolution adopted pursuant to this subdivision shall not otherwise alter the political calendar for any such election, which shall continue to be computed from the third Tuesday of March.',
+);
+const VILLAGE_SIGNERS = cite(
+  'N.Y. Election Law § 15-108(6)',
+  ELN_15_108,
+  'An independent nominating petition for a village office must be signed by at least one hundred voters in villages containing a population of five thousand or more; by at least seventy-five voters in villages containing a population of three thousand and less than five thousand; by at least fifty voters in villages containing a population of one thousand and less than three thousand;',
+);
+const VILLAGE_OPEN_DAYS = 42;
+const VILLAGE_DUE_DAYS = 35;
+const VILLAGE_TIERS = [
+  { from: 5000, count: 100 },
+  { from: 3000, count: 75 },
+  { from: 1000, count: 50 },
+] as const;
+
+/** § 15-108(6)'s count for the village's population; a village under 1,000 needs a share of its last vote: null. */
+function villageSigners(population: number | null): Computed<SignatureRule> | null {
+  if (population === null) {
+    return null;
+  }
+  const tier = VILLAGE_TIERS.find((t) => population >= t.from);
+  return tier === undefined
+    ? null
+    : computed({ kind: 'fixed', count: tier.count }, VILLAGE_SIGNERS);
+}
+
+function villageTrack(office: OfficeRef, contest: ContestRef, holidays: StateHolidays): TrackOut {
+  // The calendar is computed from the third Tuesday of March even when the election is on the 18th.
+  const anchor = thirdTuesdayOfMarch(yearOf(contest.date));
+  const window =
+    anchor === contest.date ? VILLAGE_INDEPENDENT_WINDOW : VILLAGE_CALENDAR_FROM_THIRD_TUESDAY;
+  const due = lastDay(daysBefore(anchor, VILLAGE_DUE_DAYS), VILLAGE_INDEPENDENT_WINDOW, holidays);
+  const dueCitation = due.citation === VILLAGE_INDEPENDENT_WINDOW ? window : due.citation;
+  return {
+    track: 'independent',
+    opensOn: computed(daysBefore(anchor, VILLAGE_OPEN_DAYS), window),
+    closesOn: computed(due.date, dueCitation),
+    closesTime: null,
+    petitionOpens: computed(daysBefore(due.date, SIX_WEEKS_DAYS), VILLAGE_INDEPENDENT_SIGNING),
+    petitionDue: computed(due.date, dueCitation),
+    fee: null,
+    signatures: villageSigners(office.population),
+    alternatives: [],
+    whereToFile: null,
+    withdrawalDeadline: null,
+  };
+}
+
+/**
+ * City and town offices: the designating petition and the opportunity to ballot petition for the
+ * primary, the independent petition for the general election. Village offices: the independent
+ * petition; a party's candidate is nominated at its caucus with no paper of the candidate's own.
+ */
+function filingTracks(
+  input: { readonly office: OfficeRef; readonly contest: ContestRef },
+  holidays: StateHolidays,
+): readonly TrackOut[] {
+  const { office, contest } = input;
+  switch (office.trackSet) {
+    case NY_MUNI_PARTISAN: {
+      const signers = signersOf(office.templateKey);
+      if (contest.kind === 'primary') {
+        return [designatingTrack(contest, signers, holidays), opportunityTrack(contest, holidays)];
+      }
+      return contest.kind === 'general' ? [independentTrack(contest, signers, holidays)] : [];
+    }
+    case NY_MUNI_VILLAGE:
+      return contest.kind === 'general' ? [villageTrack(office, contest, holidays)] : [];
+    case NY_MUNI_CITY:
+      return [];
+    default:
+      throw new RangeError(`ny municipal: unknown track set ${office.trackSet}`);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Run plans (PIPE-runplan-format, D-479).
+
+/** The office types whose run plan this part answers. */
+export const NY_MUNI_RUN_PLAN_TYPES = [
+  'mayor',
+  'city-council',
+  'township-board',
+  'city-officer',
+  'township-officer',
+] as const;
+const RUN_PLAN_TRACKS: readonly TrackKind[] = ['party_primary', 'independent'];
+
+/**
+ * A village party nomination is made at a caucus, with no paper of the candidate's own: the note
+ * of the ballot-line step quotes the section.
+ */
+export const CAUCUS_NOTE = {
+  quote:
+    'Party nominations of candidates for village offices in any county shall be made at a party caucus',
+  sourceUrl: ELN_15_108,
+  ruleCitation: 'N.Y. Election Law § 15-108(2)(a)',
+} as const;
+
+function runPlanTemplate(caucus: boolean): RunPlanTemplate {
+  return {
+    state: 'NY',
+    validFrom: IN_FORCE,
+    steps: GENERIC_RUN_PLAN_STEPS.map((step) => ({
+      ...step,
+      formKinds: [...step.formKinds],
+      note: caucus && step.id === 'choose_ballot_line' ? { ...CAUCUS_NOTE } : null,
+    })),
+    notarizationCents: null,
+    requiredAdsCents: null,
+    campaignFundsChildcare: null,
+  };
+}
+
+/**
+ * The generic steps for a designating-petition or independent-petition filer; with no track, the
+ * template of a village caucus nominee (the contract-gap default of a type that mixes caucus and
+ * primary nominations).
+ */
+function runPlan(
+  officeTypeId: string,
+  kind: TrackKind | null,
+  on: IsoDate,
+): RunPlanTemplate | null {
+  if (!(NY_MUNI_RUN_PLAN_TYPES as readonly string[]).includes(officeTypeId) || on < IN_FORCE) {
+    return null;
+  }
+  if (kind === null) {
+    return runPlanTemplate(true);
+  }
+  return RUN_PLAN_TRACKS.includes(kind) ? runPlanTemplate(false) : null;
+}
+
+/** New York's municipal family: city, town and village elections and their petitions. */
+export const nyMunicipalPart: StateRulesPart = {
+  family: 'municipal',
+  schedules: [...SCHEDULES],
+  trackSets: [...TRACK_SETS],
+  runPlanOfficeTypes: [...NY_MUNI_RUN_PLAN_TYPES],
+  contests,
+  filingTracks,
+  // The canvass sections were not read for a computable day: no date (D-322).
+  certificationDate: () => null,
+  runPlan,
+};
