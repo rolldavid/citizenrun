@@ -194,12 +194,17 @@ function tagPolicyOf(n: number): TagPolicy {
   return n === 46 ? 'following' : n === 49 ? 'none' : 'everyone';
 }
 
+// Each author's first followed office that has issues, so a tagged post can match a viewer's
+// issues in Explore. The seed runs before J-score.issues fills office_issues, so an office's issues
+// are read from the powers that office_issues is built from.
 async function firstFollowedOffices(tx: Tx, ids: readonly string[]): Promise<Map<string, string>> {
   const rows = await tx.execute<{ follower_id: string; office_id: string }>(
     sql`select distinct on (f.follower_id) f.follower_id::text as follower_id, o.id::text as office_id
         from follows f
         join offices o on o.id = f.target_id
         where f.follower_id = any(${idList(ids)}::uuid[]) and f.target_type = 'office'
+          and exists (select 1 from office_powers op join issue_powers ip on ip.power_id = op.power_id
+                      where op.office_id = o.id)
         order by f.follower_id, o.slug collate "C"`,
     'objects',
   );

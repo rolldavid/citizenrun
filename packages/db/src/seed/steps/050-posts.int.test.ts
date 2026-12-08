@@ -370,6 +370,47 @@ describe('seed step 050-posts', () => {
     }
   });
 
+  it(
+    "an office tag is the author's first followed office with issues",
+    { timeout: SEED_TIMEOUT_MS },
+    async () => {
+      await seed();
+      const db = getTestDb();
+      const found = await rows<{ k: number; tagged: string; expected: string | null }>(
+        db,
+        sql`select substring(p.caption from 'Seed post ([0-9]+)')::int as k,
+                   t.target_id::text as tagged,
+                   (select o.id::text from follows f join offices o on o.id = f.target_id
+                     where f.follower_id = p.author_id and f.target_type = 'office'
+                       and exists (select 1 from office_powers op
+                         join issue_powers ip on ip.power_id = op.power_id
+                         where op.office_id = o.id)
+                     order by o.slug collate "C" limit 1) as expected
+              from posts p join post_tags t on t.post_id = p.id and t.target_type = 'office'`,
+      );
+      const withExpected = found.filter((row) => row.expected !== null);
+      expect(withExpected.length).toBeGreaterThan(0);
+      for (const row of withExpected) {
+        expect(row.tagged, `post ${String(row.k)}`).toBe(row.expected);
+      }
+      // seed_user_01's Explore can show a post: an established author's post tags an office that
+      // shares one of seed_user_01's issues.
+      const [match] = await rows<{ count: number }>(
+        db,
+        sql`select count(*)::int as count
+              from posts p
+              join users a on a.id = p.author_id
+              join post_tags t on t.post_id = p.id and t.target_type = 'office'
+              where a.created_at <= ${ANCHOR.toISOString()}::timestamptz - interval '7 days'
+                and exists (select 1 from office_powers op
+                  join issue_powers ip on ip.power_id = op.power_id
+                  join user_issues ui on ui.issue_id = ip.issue_id
+                  where op.office_id = t.target_id and ui.user_id = ${user(1)}::uuid)`,
+      );
+      expect(match?.count ?? 0).toBeGreaterThan(0);
+    },
+  );
+
   it('tag policies are set', { timeout: SEED_TIMEOUT_MS }, async () => {
     await seed();
     const found = await rows<{ id: string; tag_policy: string }>(
