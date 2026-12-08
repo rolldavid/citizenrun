@@ -46,7 +46,67 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=65850
+            quote: 'The legislative body of any county or city may, pursuant to this chapter, adopt ordinances that do any of the following: (a) Regulate the use of buildings, structures, and land as between industry, business, residences, open space, including agriculture, recreation, enjoyment of scenic beauty, use of natural resources, and other purposes.'
+            citation: 'Cal. Government Code § 65850(a)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=17958.5
+            quote: 'in adopting the ordinances or regulations pursuant to Section 17958, a city or county may make those changes or modifications in the requirements contained in the provisions published in the California Building Standards Code and the other regulations adopted pursuant to Section 17922, including, but not limited to, green building standards, as it determines, pursuant to the provisions of Section 17958.7, are reasonably necessary because of local climatic, geological, or topographical conditions.'
+            citation: 'Cal. Health and Safety Code § 17958.5(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=53083
+            quote: 'Before granting an economic development subsidy, each local agency shall provide public notice and a hearing regarding the economic development subsidy.'
+            citation: 'Cal. Government Code § 53083(b)'
+          - power: local-wage-labor-standards
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=1205
+            quote: 'This part shall not be deemed to restrict the exercise of local police powers in a more stringent manner.'
+            citation: 'Cal. Labor Code § 1205(c)'
+          - power: police-jail-budget
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=25303
+            quote: 'Nothing contained herein shall be construed to limit the budgetary authority of the board of supervisors over the district attorney or sheriff.'
+            citation: 'Cal. Government Code § 25303'
+          - power: public-health-programs
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=17001
+            quote: 'The board of supervisors of each county, or the agency authorized by county charter, shall adopt standards of aid and care for the indigent and dependent poor of the county or city and county.'
+            citation: 'Cal. Welfare and Institutions Code § 17001'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=SHC&sectionNum=941
+            quote: 'Boards of supervisors shall, by proper order, cause those highways which are necessary to public convenience to be established, recorded, constructed, and maintained in the manner provided in this division.'
+            citation: 'Cal. Streets and Highways Code § 941(a)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=2151
+            quote: 'The board of supervisors shall fix the rates of county and district taxes and shall levy the State, county, and district taxes as provided by law.'
+            citation: 'Cal. Revenue and Taxation Code § 2151'
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=25300
+            quote: 'The board of supervisors shall prescribe the compensation of all county officers, including the board of supervisors, and shall provide for the number, compensation, tenure, appointment, and conditions of employment of county employees.'
+            citation: 'Cal. Government Code § 25300'
+          - power: assessment-appeals
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=XIII
+            quote: 'The county board of supervisors, or one or more assessment appeals boards created by the county board of supervisors, shall constitute the county board of equalization for a county.'
+            citation: 'Cal. Const. art. XIII, § 16'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=53607
+            quote: 'The authority of the legislative body to invest or to reinvest funds of a local agency, or to sell or exchange securities so purchased, may be delegated for a one-year period by the legislative body to the treasurer of the local agency'
+            citation: 'Cal. Government Code § 53607'
+          - power: local-campaign-finance
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=85702.5
+            quote: 'A county or city may, by ordinance or resolution, impose a limit on contributions to a candidate for elective county or city office that is different from the limit set forth in subdivision (d) of Section 85301.'
+            citation: 'Cal. Government Code § 85702.5(a)'
         pay:
           local: true
         pay_range: null
@@ -94,7 +154,12 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: jail-and-patrol
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=26605
+            quote: 'the sheriff shall take charge of and be the sole and exclusive authority to keep the county jail and the prisoners in it'
+            citation: 'Cal. Government Code § 26605'
         pay:
           local: true
         pay_range: null
@@ -142,7 +207,12 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: charging-decisions
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=26500
+            quote: 'The district attorney is the public prosecutor, except as otherwise provided by law. The public prosecutor shall attend the courts, and within his or her discretion shall initiate and conduct on behalf of the people all prosecutions for public offenses.'
+            citation: 'Cal. Government Code § 26500'
         pay:
           local: true
         pay_range: null
@@ -190,7 +260,12 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: property-assessment
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=405
+            quote: 'Annually, the assessor shall assess all the taxable property in his county, except state-assessed property, to the persons owning, claiming, possessing, or controlling it on the lien date.'
+            citation: 'Cal. Revenue and Taxation Code § 405(a)'
         pay:
           local: true
         pay_range: null
@@ -236,7 +311,12 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=26802
+            quote: 'Except as provided by law, the county clerk shall register as voters any electors who apply for registration and shall perform any other duties required of him or her by the Elections Code. In those counties in which a registrar of voters office has been established, the registrar of voters shall discharge all duties vested by law in the county clerk that relate to and are a part of election procedure.'
+            citation: 'Cal. Government Code § 26802'
         pay:
           local: true
         pay_range: null
@@ -333,7 +413,12 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=27000.1
+            quote: 'Subject to Section 53607, the board of supervisors may, by ordinance, delegate to the county treasurer the authority to invest or reinvest the funds of the county and the funds of other depositors in the county treasury'
+            citation: 'Cal. Government Code § 27000.1'
         pay:
           local: true
         pay_range: null
@@ -570,6 +655,17 @@ government_types:
           quote: Section 11.2. At the general election to be held in 2028, a County Executive shall be elected, whose term shall begin at noon on the first Monday in December after their election and shall end at noon on the first Monday in December four years thereafter.
           citation: Los Angeles County Charter art. III-B, § 11.2 (Measure G, 2024)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 0
+          source_url: https://file.lacounty.gov/SDSInter/bos/supdocs/193728.pdf
+          quote: 'Section 11.2. At the general election to be held in 2028, a County Executive shall be elected, whose term shall begin at noon on the first Monday in December after their election and shall end at noon on the first Monday in December four years thereafter.'
+          citation: 'Los Angeles County Charter art. III-B, § 11.2 (Measure G, 2024)'
         schedule: ca_county_executive
         track_set: ca_local_nonpartisan
         partisan:
@@ -577,7 +673,17 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://file.lacounty.gov/SDSInter/bos/supdocs/193728.pdf
+            quote: 'Section 11.16. The County Executive or their designee shall be the sole representative of the public employer and shall have the duty to negotiate as such representative as required by federal or State law or County ordinance.'
+            citation: 'Los Angeles County Charter art. III-B, § 11.16 (Measure G, 2024)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://file.lacounty.gov/SDSInter/bos/supdocs/193728.pdf
+            quote: 'Section 11.24. The County Executive shall develop and submit the County annual budget to the Board of Supervisors for approval or amendment by that body, which shall transmit back any amendments to the budget to the County Executive, in accordance with State law. The County Executive shall also have the power to veto amendments made by the Board of Supervisors to the budget'
+            citation: 'Los Angeles County Charter art. III-B, § 11.24 (Measure G, 2024)'
         pay:
           local: true
         pay_range: null
