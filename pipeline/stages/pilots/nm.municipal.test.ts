@@ -1,6 +1,7 @@
 // New Mexico's municipal family (D-950): the fragment `data/templates/nm/municipal.yaml` checked
 // alone and expanded with `fragmentTemplateForTest` and the family's part over saved units of
-// Bernalillo County (35001), Sandoval County (35043) and Santa Fe County (35049). Every expected value below is written by
+// Bernalillo County (35001), Sandoval County (35043) and Santa Fe County (35049), and Las Cruces city
+// of Doña Ana County (35013) in its own folder. Every expected value below is written by
 // hand from the fragment, its cited sections and the saved listing rows, never computed by the
 // code under test. Only this family's offices are asserted.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -22,6 +23,15 @@ const TODAY = '2026-12-07';
 const NOW = new Date('2026-12-07T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'nm', 'municipal.yaml');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'nm', 'municipal');
+const LAS_CRUCES_FIXTURE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'nm',
+  'las-cruces',
+);
 
 const ALBUQUERQUE = 'census:170378'; // Albuquerque city: regular local election, mayor in 2025
 const LOS_RANCHOS = 'census:170379'; // Los Ranchos de Albuquerque village: mayor in 2023
@@ -31,6 +41,7 @@ const BERNALILLO = 'census:202185'; // Bernalillo town: municipal officer electi
 const CUBA = 'census:190925'; // Cuba village: on neither published list
 const JEMEZ_SPRINGS = 'census:170403'; // Jemez Springs village: no mayor on a proclamation read
 const SANTA_FE = 'census:109329'; // Santa Fe city: regular local election, mayor in 2025
+const LAS_CRUCES = 'census:208793'; // Las Cruces city: regular local election, mayor in 2023
 const ALL = [
   ALBUQUERQUE,
   LOS_RANCHOS,
@@ -67,6 +78,7 @@ const rules = composeStateRules({
 
 let fragment: FragmentTemplate;
 let run: PilotRun;
+let lasCrucesRun: PilotRun;
 let dir: string;
 
 beforeAll(async () => {
@@ -81,6 +93,13 @@ beforeAll(async () => {
     templatePath,
     rules,
     units: await loadPilotUnits(FIXTURE),
+    today: TODAY,
+    now: NOW,
+  });
+  lasCrucesRun = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(LAS_CRUCES_FIXTURE),
     today: TODAY,
     now: NOW,
   });
@@ -173,6 +192,7 @@ describe('New Mexico municipal family', () => {
           'mayor-officer-2026-1',
           'albuquerque-council-district',
           'rio-rancho-council-district',
+          'las-cruces-council-district',
           'governing-body-local',
           'governing-body-officer',
           'governing-body-unscheduled',
@@ -292,6 +312,39 @@ describe('New Mexico municipal family', () => {
       ['nonpartisan', '2028-01-11', '2028-01-11', '17:00'],
       ['write_in', '2028-01-18', '2028-01-18', '17:00'],
     ]);
+  });
+
+  it("Las Cruces's council is written by district from its charter", () => {
+    // Six single-member districts (Las Cruces City Charter § 2.01(d)), one councilor each; the
+    // mayor is elected at large on the 2023 cycle's group. No governing-body placeholder beside the
+    // districts (D-993 item 4).
+    const lasCruces = officesOf(lasCrucesRun, LAS_CRUCES)
+      .map((o): Row => [o.title, o.office_type_id, o.seats, o.placeholder])
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+    expect(lasCruces).toEqual([
+      ...[1, 2, 3, 4, 5, 6].map(
+        (n): Row => [`Las Cruces city Council, District ${String(n)}`, 'city-council', 1, false],
+      ),
+      ['Las Cruces city Mayor', 'mayor', 1, false],
+    ]);
+    const district = officesOf(lasCrucesRun, LAS_CRUCES).find(
+      (o) => o.title === 'Las Cruces city Council, District 3',
+    );
+    // Term four years (the 2023 proclamation's "District 1 Councilor FOUR-YEAR TERM" under the
+    // city); council of six councilors and the mayor (§ 2.01(a)); nonpartisan (§ 1-22-3(B)).
+    expect(district?.term_years).toBe(4);
+    expect(district?.body_size).toBe(7);
+    expect(district?.partisan).toBe(false);
+    // The 2023 and 2025 proclamations name the districts up (1, 2, 4 and 3, 5, 6), but a
+    // by-district entry carries no per-district year (D-997 item 8): with no certified result in
+    // the saved unit the districts have no contest (D-923, D-942), and the mayor keeps 2027.
+    expect(electionsOf(lasCrucesRun, district?.slug ?? '')).toEqual([]);
+    const mayor = officesOf(lasCrucesRun, LAS_CRUCES).find(
+      (o) => o.title === 'Las Cruces city Mayor',
+    );
+    expect(
+      electionsOf(lasCrucesRun, mayor?.slug ?? '').map((e) => [e.election_date, e.kind, e.party]),
+    ).toEqual([['2027-11-02', 'general', null]]);
   });
 
   it("the family's share of the full-state check: every saved unit gets an office", () => {

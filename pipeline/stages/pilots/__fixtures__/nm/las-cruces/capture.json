@@ -1,0 +1,24 @@
+{
+  "state": "NM",
+  "counties": [
+    "35013"
+  ],
+  "captured_at": "2026-12-08T15:45:49.725Z",
+  "stage1_finished_at": "2026-12-06T18:19:15.160Z",
+  "stage2_finished_at": "2026-12-04T11:38:52.782Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 2,
+    "districts": 2,
+    "district_fallbacks": 0,
+    "geometry": 2,
+    "listing": 1,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the county 35013 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut for the municipal family: one municipality (Las Cruces city, census:208793) with its place district.",
+    "Kept no stage 2 office ref: the municipal offices read none."
+  ]
+}
