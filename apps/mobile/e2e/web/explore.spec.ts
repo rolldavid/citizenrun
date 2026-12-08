@@ -168,10 +168,17 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     expect(answer.ok(), 'GET /v1/explore answers').toBe(true);
     const { items } = ExploreKindsSchema.parse(await answer.json());
     expect(items.length, 'the grid has items').toBeGreaterThan(0);
+    // The grid mixes posts in among the offices (L-explore-mix).
     expect(
-      items.filter((item) => item.kind !== 'office').map((item) => item.kind),
-      'the grid holds offices only',
+      items
+        .filter((item) => item.kind !== 'office' && item.kind !== 'post')
+        .map((item) => item.kind),
+      'the grid holds offices and posts only',
     ).toEqual([]);
+    expect(
+      items.some((item) => item.kind === 'office'),
+      'the grid holds offices',
+    ).toBe(true);
     await expect(page.getByTestId(explore.gridList).locator('a[href]').first()).toBeVisible();
     const hrefs = await hrefsIn(page, explore.gridList);
     expect(hrefs.length).toBeGreaterThan(0);
