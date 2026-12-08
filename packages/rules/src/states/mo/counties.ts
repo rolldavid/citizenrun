@@ -312,6 +312,7 @@ function runPlanFor(filer: TrackKind): RunPlanTemplate {
 
 /** The office types whose run plan this part answers: the county offices of its fragment. */
 export const MO_COUNTY_RUN_PLAN_TYPES = [
+  'county-executive',
   'county-commission',
   'county-clerk',
   'county-treasurer',
