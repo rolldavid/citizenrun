@@ -334,7 +334,7 @@ async function countStatements(
   }
 }
 
-describe('loadPushRows, milestone 5 types', () => {
+describe('loadPushRows, the social and account notice types', () => {
   it('loads the new types in a fixed number of statements', async () => {
     brand.supportEmail = 'support@example.test';
     const db = getTestDb();

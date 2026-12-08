@@ -973,7 +973,7 @@ describe('J-notify.event like', () => {
         singletonKey: `${author.id}:like`,
       },
     ]);
-    // A like is never emailed (R-138).
+    // A like is never emailed.
     expect(await emailJobs()).toEqual([]);
   });
 
@@ -1394,7 +1394,7 @@ describe('J-notify.event moderation notices', () => {
   });
 });
 
-describe('J-notify.event admin alerts, milestone 5', () => {
+describe('J-notify.event admin alerts', () => {
   async function admins() {
     const db = getTestDb();
     const active = [

@@ -66,7 +66,7 @@ async function isHeld(db: Db | Tx, ring: KeyRing, handle: string, now: Date): Pr
 
 /**
  * E-ME-07's availability order (L-handle-service): invalid, reserved word, a keyword-list term
- * (read as reserved, R-128), the caller's own handle, a held hash, taken by another user, otherwise
+ * (read as reserved), the caller's own handle, a held hash, taken by another user, otherwise
  * available. Every refusal reads alike to the client (CTL-42). The typed value is never logged.
  */
 export async function checkHandleAvailability(
@@ -110,7 +110,7 @@ export async function checkHandleAvailability(
 
 /**
  * E-ME-08 (L-handle-service): sets or changes the handle and advances onboarding from `handle`.
- * A handle holding a keyword-list term is refused with `text_not_allowed` (R-128).
+ * A handle holding a keyword-list term is refused with `text_not_allowed`.
  * The first set leaves `handle_changed_at` null; a change needs 30 days since the last one and holds
  * the old handle for 90 days as a keyed hash. A lost race on `users_handle_key` answers
  * `handle_taken`; the database error's text is never logged or answered.
@@ -151,7 +151,7 @@ export async function setHandle(
       if (await isHeld(tx, ring, handle, input.now)) {
         throw new ApiError('handle_reserved');
       }
-      // R-128: after the equality short cut, so a current handle set again is never refused here.
+      // After the equality short cut, so a current handle set again is never refused here.
       if (matchKeywordLists(handle) !== null) {
         throw new ApiError('text_not_allowed', { fields: { handle: 'not_allowed' } });
       }

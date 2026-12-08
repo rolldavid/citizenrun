@@ -5,7 +5,7 @@ import type { Deps } from '../../deps.ts';
 import { rankedDelta } from '../limits/ranked.ts';
 import { c, cu } from './comment-view.ts';
 
-// E-CMT-03: the comment's author or the post's author deletes a comment and its replies (R-138);
+// E-CMT-03: the comment's author or the post's author deletes a comment and its replies;
 // the counters fall by the live rows deleted, the ranked counter by those that pass the ranked
 // test against their authors.
 

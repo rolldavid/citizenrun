@@ -21,7 +21,7 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
 
-// E-USR-04: TEST-api-USR for GET /v1/users/:handle/following (INV-05, CTL-28, R-112).
+// E-USR-04: TEST-api-USR for GET /v1/users/:handle/following (INV-05, CTL-28).
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
 const DAY_MS = 24 * 60 * MINUTE_MS;

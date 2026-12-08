@@ -17,7 +17,7 @@ import { loadUserSummaries } from './user-summary.ts';
 
 // E-USR-07 to E-USR-09. A block answers the same whether or not the other side blocked first
 // (PC3C-39). The viewer's own blocked-accounts list is the one list without the block rule: it
-// lists whom the viewer blocked, and never who blocked the viewer (R-047).
+// lists whom the viewer blocked, and never who blocked the viewer.
 
 /** The statuses a user may be blocked in, and listed in the viewer's blocks with. */
 const BLOCKABLE = ['active', 'suspended'] as const;

@@ -27,7 +27,7 @@ export type Reporter = { userId: string; createdAt: Date };
 // CTL-58: reports on one item enqueue at most one screen in this window.
 const SCREEN_THROTTLE_SECONDS = 86_400;
 
-// D-352, R-133: the reasons that alert every admin at once, with the alert kind each raises.
+// D-352: the reasons that alert every admin at once, with the alert kind each raises.
 const URGENT_ALERTS: Partial<Record<ReportReason, AdminAlertKind>> = {
   child_safety: 'child_safety_report',
   intimate_image: 'intimate_image_report',

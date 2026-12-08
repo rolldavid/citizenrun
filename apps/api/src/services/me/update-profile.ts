@@ -52,7 +52,7 @@ function normaliseText(body: UpdateMeBody): NormalisedText {
 }
 
 /**
- * E-ME-02 step 4's refusals (R-128, T:960, D-474): a keyword-list term in the name; for an account
+ * E-ME-02 step 4's refusals (D-474): a keyword-list term in the name; for an account
  * under 7 days old, any link, and a changed bio that holds a link. The text is never logged.
  */
 function refuseProfileText(
@@ -78,7 +78,7 @@ function refuseProfileText(
 }
 
 /**
- * The bio rule of E-ME-02 step 4 (D-288, R-128) for a changed bio, inside the update's transaction:
+ * The bio rule of E-ME-02 step 4 (D-288) for a changed bio, inside the update's transaction:
  * the open flag on the old bio is resolved as removed; a null bio is not held; a keyword-tripped bio
  * is held with an open `keyword` flag and one screen and never released by the timeout; a new
  * account's bio is held with one screen and one release 10 seconds later; any other bio is shown.

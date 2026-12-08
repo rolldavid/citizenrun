@@ -181,7 +181,7 @@ export function targetSchemaFor<T extends StoredNotificationType>(
   return TARGET_SCHEMAS[type];
 }
 
-// The UTC date a social dedupe key ends with: one row per actor, type and target a day (R-138).
+// The UTC date a social dedupe key ends with: one row per actor, type and target a day.
 function dated(utcDate: string): string {
   return IsoDate.parse(utcDate);
 }

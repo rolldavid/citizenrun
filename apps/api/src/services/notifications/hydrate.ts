@@ -30,7 +30,7 @@ import type { GroupDescriptor } from './groups.ts';
 // target, never from `elections`; only the office's time zone is read now. Every target is parsed
 // with the one schema of its type (targetSchemaFor, D-432). An actor blocked either way is in
 // neither `actors` nor `actorCount`, and a post or comment the viewer may no longer see drops its
-// group (L-notification-groups step 5, R-139).
+// group (L-notification-groups step 5).
 
 const ACTORS_SHOWN = 3;
 // ActivityCommentRef.excerpt: the first 140 code points of the body.

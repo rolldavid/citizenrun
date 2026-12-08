@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 // L-notification-groups: a group is the rows of one user that share
 // coalesce(group_key, 'id:' || id) and one UTC day of their id's time. A row whose actor is not
-// active, or is blocked either way, is left out of the group (R-139). Days come from the id, never
+// active, or is blocked either way, is left out of the group. Days come from the id, never
 // from created_at: the id carries the application's clock, created_at the database's.
 
 export const NOTIFICATIONS_WINDOW_DAYS = 7; // L-notification-groups

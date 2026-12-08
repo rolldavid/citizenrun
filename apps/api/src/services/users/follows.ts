@@ -12,7 +12,7 @@ import { ownedPersonId } from './resolve-user.ts';
 
 // E-USR-05 and E-USR-06: user follows, idempotent by the follows primary key. A new follow raises
 // the `follow` notification; an unfollow ends the follow of the user and of the person they own
-// (R-158, PC3C-38).
+// (PC3C-38).
 
 const t = alias(users, 't');
 

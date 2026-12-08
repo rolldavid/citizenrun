@@ -13,11 +13,11 @@ import { loadUserSummaries } from './user-summary.ts';
 
 // The date a declaration's 14-day window is tested against: today wherever the day ends last.
 const RUNNING_ZONE = 'Pacific/Pago_Pago';
-const RUNNING_GRACE_DAYS = 14; // R-130
+const RUNNING_GRACE_DAYS = 14;
 
 type Counts = UserProfile['counts'];
 
-/** Distinct followers of the user or of the person the user owns (R-158). */
+/** Distinct followers of the user or of the person the user owns. */
 async function followersOf(db: Db | Tx, userId: string, personId: string | null): Promise<number> {
   // index: follows_target
   const [row] = await db.execute<{ followers: number }>(
@@ -120,7 +120,7 @@ export async function getUserProfile(
   const isSelf = viewerId === user.id;
   return {
     ...summary,
-    // A held bio is shown to its author alone (R-128).
+    // A held bio is shown to its author alone.
     bio: user.bioHeld && !isSelf ? null : user.bio,
     link: user.link,
     // A stored link always parses (users_link_check).

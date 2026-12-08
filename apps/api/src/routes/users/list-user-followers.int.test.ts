@@ -15,7 +15,7 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
 
-// E-USR-03: TEST-api-USR for GET /v1/users/:handle/followers (CTL-28, R-112, R-158).
+// E-USR-03: TEST-api-USR for GET /v1/users/:handle/followers (CTL-28).
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
 const DAY_MS = 24 * 60 * MINUTE_MS;

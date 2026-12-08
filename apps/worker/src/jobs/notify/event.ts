@@ -482,7 +482,7 @@ async function commentLive(payload: CommentLiveEvent, ctx: JobContext, now: Date
 
 async function follow(payload: FollowEvent, ctx: JobContext, now: Date): Promise<void> {
   const { event } = payload;
-  // A followed person's owner is told from milestone 8.
+  // A followed person's owner is not told yet.
   if (payload.targetType !== 'user') {
     ctx.log.warn('notify.event.unsupported', {
       notifyEvent: event,
@@ -636,7 +636,7 @@ async function noticeHolds(
   }
 }
 
-// The notices of milestone 5. A suspension is written to its suspended recipient; every other
+// The moderation notices. A suspension is written to its suspended recipient; every other
 // notice needs an active one (step 3). Only suspensions and restorations are emailed.
 async function accountNoticeOfModeration(
   payload: AccountNoticeEvent,
@@ -686,7 +686,7 @@ async function accountNotice(
   now: Date,
 ): Promise<void> {
   const { event, kind } = payload;
-  // The two links notices arrive with milestone 8.
+  // The two links notices are not written yet.
   if (kind === 'links_approved' || kind === 'links_rejected') {
     ctx.log.warn('notify.event.unsupported', { notifyEvent: event, kind });
     return;
@@ -826,7 +826,7 @@ async function adminAlert(payload: AdminAlertEvent, ctx: JobContext, now: Date):
 /**
  * J-notify.event: turns one domain event into notification rows, with the push of each inserted
  * row and its email where the type has one, in the transaction that writes the row. Social rows
- * are written under the block rule (R-139). A retry
+ * are written under the block rule. A retry
  * re-reads and inserts nothing twice (`notifications_one_dedupe`). Logs counts and enum values
  * only: no id but the job's own, no handle and no office.
  */
@@ -856,7 +856,7 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
       case 'report_decided':
         return reportDecided(payload, ctx);
       case 'repost':
-        // Reposts arrive with milestone 7.
+        // Reposts are not written yet.
         ctx.log.warn('notify.event.unsupported', { notifyEvent: payload.event });
         return;
       default:

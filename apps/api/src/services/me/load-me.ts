@@ -75,7 +75,7 @@ export async function loadConsentState(db: Db | Tx, userId: string): Promise<Con
 }
 
 /**
- * The five user-facing kill switches (R-135), read only through the server flag helper and its
+ * The five user-facing kill switches, read only through the server flag helper and its
  * 30-second cache; `ai_screening_on`, the logging switches and the notice rows are never sent.
  */
 async function loadKillSwitches(deps: Deps): Promise<KillSwitches> {

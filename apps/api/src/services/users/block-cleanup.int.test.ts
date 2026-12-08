@@ -13,7 +13,7 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { applyBlockCleanup } from './block-cleanup.ts';
 
-// L-block-cleanup steps 1 and 2 (R-139): follows both ways and the tags each put on the other,
+// L-block-cleanup steps 1 and 2: follows both ways and the tags each put on the other,
 // of the users and of the persons they own, and nothing else.
 
 let testApp: TestApp;

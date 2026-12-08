@@ -34,9 +34,9 @@ function maxBytesFor(kind: CreateUploadBody['kind'], platform: Platform): number
  * E-UPL-01: an `uploads` row and a presigned POST policy bound to one key, one content type, the
  * byte range 1 to the limit and UPLOAD_POLICY_TTL_S seconds (D-248, CTL-05). In order: a purpose
  * other than `avatar` before onboarding is done answers 403 `onboarding_incomplete`; the switch
- * `uploads_open`, then for a web video `web_video_open` (R-135); a size over the limit for the kind
+ * `uploads_open`, then for a web video `web_video_open`; a size over the limit for the kind
  * and the request's platform answers 422 `upload_too_large`; the twenty-first avatar ticket in 24
- * hours, or an upload past the daily quota of the account's age (R-028), answers 429
+ * hours, or an upload past the daily quota of the account's age, answers 429
  * `daily_limit_reached`. Both counts run with the user's row locked, so tickets asked for at once
  * are counted one after another. Nothing is logged here: never the URL, the fields or the key.
  */

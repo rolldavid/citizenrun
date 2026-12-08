@@ -607,7 +607,7 @@ function minutesBefore(minutes: number): string {
   return new Date(Date.parse(GROUP_NIGHT) - minutes * 60_000).toISOString();
 }
 
-describe('J-notify.push, milestone 5 types', () => {
+describe('J-notify.push, the social and account notice types', () => {
   it('rows of a blocked actor are never pushed', async () => {
     const db = getTestDb();
     const user = await recipient();

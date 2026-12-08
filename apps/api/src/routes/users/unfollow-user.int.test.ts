@@ -16,7 +16,7 @@ import type { TestApp } from '../../testing/app.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
 
-// E-USR-06: TEST-api-USR for DELETE /v1/users/:id/follow (R-158, PC3C-38).
+// E-USR-06: TEST-api-USR for DELETE /v1/users/:id/follow (PC3C-38).
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
 const DAY_MS = 24 * 60 * MINUTE_MS;

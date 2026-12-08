@@ -37,7 +37,7 @@ export const UPLOAD_EXTENSIONS = {
 export const AVATAR_UPLOADS_PER_DAY = 20;
 
 /**
- * Upload quotas per rolling 24 hours, every purpose counted (L-upload-policy, R-028): accounts 7 days
+ * Upload quotas per rolling 24 hours, every purpose counted (L-upload-policy): accounts 7 days
  * or older, and younger accounts. `bytes` is the sum of the declared sizes.
  */
 export const DAILY_UPLOAD_QUOTA = {

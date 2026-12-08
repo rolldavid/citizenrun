@@ -70,7 +70,7 @@ type StateRuleFlags = Pick<FlagReader, 'stateRule' | 'stateRulesAtLaunchDefault'
 
 /** What the creation checks ask of the flag helper: check 5's switch and check 7's state rules. */
 export type CreationFlags = StateRuleFlags & {
-  /** Check 5 (R-135): throws 403 `signups_closed` while `signups_open` is off. */
+  /** Check 5: throws 403 `signups_closed` while `signups_open` is off. */
   requireSignupsOpen(): Promise<void>;
 };
 

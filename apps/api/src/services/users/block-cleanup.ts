@@ -1,7 +1,7 @@
 import type { Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 
-// L-block-cleanup: what a block removes between the pair, in the block's transaction (R-139).
+// L-block-cleanup: what a block removes between the pair, in the block's transaction.
 // Step 1 ends the follows each way, of the user and of the person each owns; step 2 removes the
 // tags each put on the other, or on the other's person, on their own posts. Steps 3 and 4 arrive
 // with conversations and help offers. Nothing removed here comes back on unblock.

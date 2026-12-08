@@ -51,7 +51,7 @@ function linksByEmail(input: IdentityInput): input is IdentityInput & { email: s
 }
 
 /**
- * Input B of L-account-link (R-134): the subject, or the address when V holds, matches a
+ * Input B of L-account-link: the subject, or the address when V holds, matches a
  * `banned_identities` row under any key of the ring, so a ban made before a rotation still matches.
  * No hash, subject or email is logged.
  */

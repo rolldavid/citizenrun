@@ -50,7 +50,7 @@ type Parsed =
 
 type OpenDeclaration = { isPublic: boolean; nameInAlerts: boolean };
 
-// The notices pushed so far; the two links notices need their person and arrive with milestone 8.
+// The notices pushed so far; the two links notices need their person and are not pushed yet.
 const PUSHED_NOTICES: ReadonlySet<string> = new Set<PushedNotice>([
   'export_ready',
   'suspended',

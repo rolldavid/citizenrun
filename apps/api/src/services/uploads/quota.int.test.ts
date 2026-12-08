@@ -6,7 +6,7 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { checkUploadQuota } from './quota.ts';
 
-// L-upload-policy's daily quotas (R-028), counted from the uploads rows of the last 24 hours.
+// L-upload-policy's daily quotas, counted from the uploads rows of the last 24 hours.
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
 const HOUR_MS = 60 * MINUTE_MS;

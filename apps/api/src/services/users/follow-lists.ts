@@ -19,12 +19,12 @@ import { civicReadContextOf, loadOfficeSummaries, loadPersonSummaries } from '..
 import { ownedPersonId, resolveVisibleUser } from './resolve-user.ts';
 import { loadUserSummaries } from './user-summary.ts';
 
-// E-USR-03 and E-USR-04 (R-112, R-158, CTL-28, INV-05). Anyone but the list's owner is served at
+// E-USR-03 and E-USR-04 (CTL-28, INV-05). Anyone but the list's owner is served at
 // most FOLLOW_LIST_MAX_FOR_OTHERS entries; `n` in the cursor counts the entries served so far.
 // The cursor keeps `at` as the microsecond text SQL wrote: a Date would drop the microseconds and
 // repeat or skip rows that share a millisecond.
 
-/** The most entries of a follow list served to anyone but its owner (R-112). */
+/** The most entries of a follow list served to anyone but its owner. */
 export const FOLLOW_LIST_MAX_FOR_OTHERS = LIMITS.followListMaxForOthers;
 
 const AT_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/;
@@ -73,7 +73,7 @@ const fu = alias(users, 'fu');
 
 type FollowerRow = { at: string; followerId: string };
 
-/** E-USR-03: the user's followers, and the followers of the person they own listed once (R-158). */
+/** E-USR-03: the user's followers, and the followers of the person they own listed once. */
 export async function listUserFollowers(
   deps: Deps,
   viewer: Viewer,
@@ -158,8 +158,8 @@ type FollowingRow = {
 };
 
 /**
- * E-USR-04: what the user follows. Offices and unclaimed people are listed to the owner alone
- * (R-112); a followed user the viewer may not see is left out.
+ * E-USR-04: what the user follows. Offices and unclaimed people are listed to the owner alone;
+ * a followed user the viewer may not see is left out.
  */
 export async function listUserFollowing(
   deps: Deps,

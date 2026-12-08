@@ -211,7 +211,7 @@ describe('GET /v1/users/:handle', () => {
     expect(profile.claimedPerson).toEqual({ id: person.id, slug: person.slug });
     expect(profile.name).toBe(person.name);
     expect(profile.counts.followers).toBe(2);
-    // A follower of the person alone follows the user (R-158).
+    // A follower of the person alone follows the user.
     expect((await profileOf(owner.handle, personOnly.auth)).viewer.following).toBe(true);
   });
 

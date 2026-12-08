@@ -10,7 +10,7 @@ export type PushData = { url: string; nid: string | null; t: string };
 /** The facts of an office a push may name, read from current rows when sending. */
 export type PushOfficeFacts = { id: string; slug: string; title: string; timezone: string | null };
 
-/** The account notices pushed so far; the two links notices arrive with milestone 8. */
+/** The account notices pushed so far; the two links notices are not pushed yet. */
 export type PushedNotice =
   'export_ready' | 'suspended' | 'restored' | 'content_removed' | 'post_failed' | 'profile_reset';
 

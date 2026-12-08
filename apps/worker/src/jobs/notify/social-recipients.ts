@@ -3,7 +3,7 @@ import type { Db, Tx } from '@citizenrun/db';
 import { TagPolicySchema, canTagUser } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 
-// The recipients of the social events (J-notify.event steps 2 and 3, R-139, CTL-49): never the
+// The recipients of the social events (J-notify.event steps 2 and 3, CTL-49): never the
 // actor, never an account that is not active, and never across a block either way. The block rule
 // is symmetric, so the actor is the fragment's viewer and the recipient its expression.
 

@@ -10,7 +10,7 @@ import {
 import { describe, expect, it } from 'vitest';
 import { adminRecipients, socialRecipient, tagRecipients } from './social-recipients.ts';
 
-// The recipients of the social events (J-notify.event steps 2 and 3, R-139, CTL-49).
+// The recipients of the social events (J-notify.event steps 2 and 3, CTL-49).
 
 const SUSPENDED = { status: 'suspended', suspendedAt: new Date('2027-02-01T00:00:00Z') };
 

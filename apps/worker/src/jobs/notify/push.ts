@@ -231,7 +231,7 @@ export async function raiseCredentialsAlert(ctx: JobContext, tx: Tx): Promise<vo
   );
 }
 
-// Step 1's block test (R-139): no block either way between the recipient and the actor.
+// Step 1's block test: no block either way between the recipient and the actor.
 async function visible(ctx: JobContext, recipientId: string, actorId: string): Promise<boolean> {
   // index: blocks_pkey
   const rows = await ctx.db.execute<{ one: number }>(

@@ -3,7 +3,7 @@ import type { Db, Tx } from '@citizenrun/db';
 import { DAILY_UPLOAD_QUOTA, isNewAccount, uuidFloor } from '@citizenrun/shared';
 import { and, eq, gte, sql } from 'drizzle-orm';
 
-// The rolling 24 hours of L-upload-policy's quotas, counted from the uploads rows (R-028, D-240).
+// The rolling 24 hours of L-upload-policy's quotas, counted from the uploads rows (D-240).
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SECOND_MS = 1000;
 
@@ -35,7 +35,7 @@ export async function checkUploadQuota(
   const photos = counted?.photos ?? 0;
   const videos = counted?.videos ?? 0;
   const bytes = counted?.bytes ?? 0;
-  // This upload's size is added to the bytes already declared, so one large upload cannot pass (R-028).
+  // This upload's size is added to the bytes already declared, so one large upload cannot pass.
   const refused =
     (upload.kind === 'photo' && photos >= quota.photos) ||
     (upload.kind === 'video' && videos >= quota.videos) ||

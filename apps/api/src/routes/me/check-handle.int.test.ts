@@ -148,7 +148,7 @@ describe('GET /v1/handles/check', () => {
   });
 
   it('a keyword handle reads reserved', async () => {
-    // A term of either list, alone or as whole words of the handle (R-128).
+    // A term of either list, alone or as whole words of the handle.
     const cases: [string, string][] = [
       ['zzslurword', 'zzslurword'],
       ['@My_ZZSlurWord', 'my_zzslurword'],

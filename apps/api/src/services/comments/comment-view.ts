@@ -125,7 +125,7 @@ function baseOf(
     status: row.status,
     createdAt: row.createdAt.toISOString(),
     replyCount: input.replyCount,
-    // R-138: the comment's author or the post's author.
+    // The comment's author or the post's author.
     viewer: {
       canDelete: viewerId !== null && (row.authorId === viewerId || postAuthorId === viewerId),
     },

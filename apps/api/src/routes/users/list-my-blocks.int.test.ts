@@ -7,7 +7,7 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
 
-// E-USR-09: TEST-api-ME (blocks) for GET /v1/me/blocks (R-047).
+// E-USR-09: TEST-api-ME (blocks) for GET /v1/me/blocks.
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
 const DAY_MS = 24 * 60 * MINUTE_MS;
