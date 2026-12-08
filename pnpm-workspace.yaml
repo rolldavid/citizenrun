@@ -48,5 +48,7 @@ overrides:
   '@typescript-eslint/parser': 8.72.2
   # expo-atlas asks for an older expo-server than Expo's own; expo-doctor refuses two copies.
   'expo-atlas>expo-server': ^58.1.0
+  # GHSA-2756-j7rr-9464: exceljs pins an unzipper line with a zip path bypass.
+  'unzipper@<0.12.4': ^0.12.5
 
 engineStrict: true

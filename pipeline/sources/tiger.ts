@@ -92,6 +92,12 @@ export async function listLayer(
       files.push({ name, scope: match.scope });
     }
   }
+  // Every layer directory lists at least one file; a page that lists none is not the listing (a
+  // host's rejection page answered 200), so it is read as an unreadable page and the edition record
+  // stands in for it.
+  if (files.length === 0) {
+    throw new DirectoryPageError('no_files');
+  }
   files.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   perRun.set(dir, files);
   return files;

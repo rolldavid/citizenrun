@@ -334,6 +334,9 @@ describe('Mississippi courts part', () => {
         federalHolidayCalendar('MS'),
       ),
     ).toThrow(RangeError);
-    expect(rules.certificationDate({ office: circuit, contest: general('2026-11-03') })).toBeNull();
+    // 23-15-605: thirty days after Tuesday 3 November 2026 is Thursday 3 December.
+    expect(
+      rules.certificationDate({ office: circuit, contest: general('2026-11-03') })?.value,
+    ).toBe('2026-12-03');
   });
 });

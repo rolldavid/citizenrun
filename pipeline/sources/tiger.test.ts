@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
-import { EditionRecordSchema } from './dataset.ts';
+import { DirectoryPageError, EditionRecordSchema } from './dataset.ts';
 import { s01Sample, scriptedRun } from './dataset.fixtures.ts';
 import {
   TIGER_LAYERS,
@@ -49,6 +49,18 @@ describe('tiger', () => {
       `${TIGER_ROOT}STATE/`,
     ]);
     expect(fetcher.requests.every((request) => request.req.class === 'dataset')).toBe(true);
+  });
+
+  it('a page that lists no layer file is read as unreadable, not as an empty directory', async () => {
+    const rejected = new TextEncoder().encode(
+      '<html><body>The requested URL was rejected. Please consult with your administrator.</body></html>',
+    );
+    const { ctx } = scriptedRun((url) =>
+      url === `${TIGER_ROOT}COUSUB/`
+        ? { kind: 'body', contentType: 'text/html', body: rejected }
+        : undefined,
+    );
+    await expect(listLayer(ctx, 'COUSUB')).rejects.toThrow(DirectoryPageError);
   });
 
   it('matchLayerFile refuses another year and another layer', () => {

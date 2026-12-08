@@ -478,6 +478,46 @@ function runPlan(
   return version === undefined ? null : runPlanTemplate(version.rule, version.validFrom);
 }
 
+// Certification (D-322). For the Supreme Court and the Court of Appeals the counties send their
+// statements "within ten (10) days" and the State Board of Election Commissioners meets on a day the
+// Secretary of State fixes "within ten (10) days after the receipt" (23-15-607): the last day of the
+// two spans, the twentieth after the election, is the certification day. The chancery and circuit
+// judges are declared by the Secretary of State "not longer than thirty (30) days after the election"
+// (23-15-605, as 2025 H.B. 291 brings it forward). Justice court judges are county district offices,
+// which the county election commission certifies.
+const MSCODE = 'https://www.sos.ms.gov/sites/default/files/elections/MSCODE_Elections.pdf';
+const HB291_2025 = `${BILLS}/2025/html/HB/0200-0299/HB0291SG.htm`;
+const APPELLATE_DETERMINATION_DAYS = 20;
+const APPELLATE_DETERMINATION = cite(
+  'Miss. Code Ann. § 23-15-607',
+  MSCODE,
+  'the Secretary of State shall immediately notify each member of the State Board of Election Commissioners in writing to assemble at his or her office on a day to be fixed by him or her, to be within ten (10) days after the receipt by him or her of such statement',
+  FIRST_SERVED_DATE,
+);
+const TRIAL_DECLARATION_DAYS = 30;
+const TRIAL_DECLARATION = cite(
+  'Miss. Code Ann. § 23-15-605',
+  HB291_2025,
+  'The Secretary of State, immediately after receiving the returns of an election, not longer than thirty (30) days after the election, shall sum up the whole number of votes given for each candidate other than candidates for state offices, legislative offices composed of one (1) county or less, county offices and county district offices',
+  '2025-07-01',
+);
+
+function certificationDate(office: OfficeRef, contest: ContestRef): Computed<IsoDate> | null {
+  if (contest.kind !== 'general') {
+    return null;
+  }
+  if (office.schedule === MS_COURT_APPELLATE) {
+    return {
+      value: addDays(contest.date, APPELLATE_DETERMINATION_DAYS),
+      citation: APPELLATE_DETERMINATION,
+    };
+  }
+  if (office.schedule === MS_COURT_TRIAL && contest.date >= TRIAL_DECLARATION.validFrom) {
+    return { value: addDays(contest.date, TRIAL_DECLARATION_DAYS), citation: TRIAL_DECLARATION };
+  }
+  return null;
+}
+
 export const msCourtsPart: StateRulesPart = {
   family: 'courts',
   schedules: [MS_COURT_APPELLATE, MS_COURT_TRIAL, MS_COURT_JUSTICE],
@@ -488,6 +528,6 @@ export const msCourtsPart: StateRulesPart = {
   // § 23-15-603 has the county election commissioners send their certified statements within ten
   // days and the Secretary of State tabulate them, with no day by which the result is final: no
   // certification date (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ office, contest }) => certificationDate(office, contest),
   runPlan,
 };

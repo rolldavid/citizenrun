@@ -281,6 +281,24 @@ describe('MN courts rules', () => {
     ).toThrow(RangeError);
     const office = fixtureOffice('MN', ASSOCIATE_JUSTICE, 'hand');
     expect(() => rules.contests({ office, year: 2019 })).toThrow(RangeError);
-    expect(rules.certificationDate({ office, contest: GENERAL_2026 })).toBeNull();
+  });
+
+  it('the State Canvassing Board day for an appellate or multi-county seat, none for a one-county district', () => {
+    const office = fixtureOffice('MN', ASSOCIATE_JUSTICE, 'hand');
+    // 204C.33, subd. 3: the 16th day after Tuesday 3 November 2026 is Thursday 19 November.
+    const day = rules.certificationDate({ office, contest: GENERAL_2026 });
+    expect(day?.value).toBe('2026-11-19');
+    expect(day?.citation.citation).toBe('Minn. Stat. 204C.33, subd. 3');
+    const first = fixtureOffice('MN', FIRST_DISTRICT_JUDGE, 'hand');
+    expect(rules.certificationDate({ office: first, contest: GENERAL_2026 })?.value).toBe(
+      '2026-11-19',
+    );
+    const second = fixtureOffice(
+      'MN',
+      { ...FIRST_DISTRICT_JUDGE, templateKey: 'district-court-judge-2' },
+      'hand',
+    );
+    expect(rules.certificationDate({ office: second, contest: GENERAL_2026 })).toBeNull();
+    expect(rules.certificationDate({ office, contest: PRIMARY_2026 })).toBeNull();
   });
 });

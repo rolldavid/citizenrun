@@ -1,5 +1,5 @@
-// The five pilot state units and Illinois, California and Ohio (PIPE-state-unit items 1, 2, 3, 6
-// and 7): each state's template,
+// The five pilot state units, Illinois, California and Ohio, and Nebraska, Minnesota, Maine, South
+// Dakota, Mississippi, Utah and Tennessee (PIPE-state-unit items 1, 2, 3, 6 and 7): each state's template,
 // registered rules module, fixtures, time-zone entry and legislator mapping, read from the
 // committed files and the rules package's public entry. PILOT_EXPECT is written by hand from the
 // states' unit records, never computed by the code under test.
@@ -23,7 +23,12 @@ import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { rulesFixtureInfo } from '../shared/rules-fixtures.ts';
 
-type Chamber = { readonly officeType: 'state-senate' | 'state-house'; readonly highest: number };
+type Chamber = {
+  readonly officeType: 'state-senate' | 'state-house';
+  readonly highest: number;
+  /** For a chamber whose labels are lettered (D-313): labels and the GEOIDs they map to. */
+  readonly labels?: readonly (readonly [string, string])[];
+};
 
 type PilotExpect = {
   readonly name: string;
@@ -43,6 +48,12 @@ type PilotExpect = {
   readonly countyPayRuleEntries: boolean;
   readonly chambers: readonly Chamber[];
   readonly pensionBoard: boolean;
+  /**
+   * Schedules or template keys whose general election no statute gives a fixed certification day,
+   * each with its reason in the state's entry: the case asserts they have none and every other
+   * statewide and federal general has one.
+   */
+  readonly certificationNotFixed?: readonly string[];
 };
 
 const FIRE = '24 - LOCAL FIRE PROTECTION';
@@ -52,7 +63,24 @@ const HOSPITAL = '40 - HOSPITALS';
 const SOIL = '88 - SOIL AND WATER CONSERVATION';
 
 const PILOT_EXPECT: Readonly<
-  Record<'NC' | 'WA' | 'TX' | 'LA' | 'VA' | 'IL' | 'CA' | 'OH', PilotExpect>
+  Record<
+    | 'NC'
+    | 'WA'
+    | 'TX'
+    | 'LA'
+    | 'VA'
+    | 'IL'
+    | 'CA'
+    | 'OH'
+    | 'NE'
+    | 'MN'
+    | 'ME'
+    | 'SD'
+    | 'MS'
+    | 'UT'
+    | 'TN',
+    PilotExpect
+  >
 > = {
   NC: {
     name: 'North Carolina',
@@ -248,6 +276,223 @@ const PILOT_EXPECT: Readonly<
       { officeType: 'state-house', highest: 99 },
     ],
     pensionBoard: true,
+  },
+  NE: {
+    name: 'Nebraska',
+    fips: '31',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+      'university-regent',
+      'utility-commission',
+    ],
+    // One chamber: the unicameral Legislature's members are state senators.
+    specialDistrictFunctions: [FIRE, WATER, HOSPITAL],
+    partySelection: 'party_meeting',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [{ officeType: 'state-senate', highest: 49 }],
+    pensionBoard: false,
+    // The general election votes for the executive officers and the public service commissioners
+    // are canvassed by the Legislature at its next regular session (Neb. Rev. Stat. 32-1039), on no
+    // day a statute fixes.
+    certificationNotFixed: [
+      'ne_state_executive',
+      'ne_running_mate',
+      'ne_public_service_commission',
+    ],
+  },
+  MN: {
+    name: 'Minnesota',
+    fips: '27',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, SOIL],
+    partySelection: 'caucus',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 67 },
+      {
+        officeType: 'state-house',
+        highest: 67,
+        labels: [
+          ['1A', '2701A'],
+          ['1B', '2701B'],
+          ['67B', '2767B'],
+        ],
+      },
+    ],
+    pensionBoard: true,
+    // The 2nd (Ramsey) and 4th (Hennepin) judicial districts are one county each: their county
+    // canvassing board meets "between the third and eighth days" after the election (Minn. Stat.
+    // 204C.33, subd. 1), a window, not a day.
+    certificationNotFixed: ['district-court-judge-2', 'district-court-judge-4'],
+  },
+  ME: {
+    name: 'Maine',
+    fips: '23',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: ['governor'],
+    specialDistrictFunctions: [SOIL],
+    partySelection: 'caucus',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 35 },
+      { officeType: 'state-house', highest: 151 },
+    ],
+    pensionBoard: false,
+  },
+  SD: {
+    name: 'South Dakota',
+    fips: '46',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'oil-gas-land-commission',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+      'utility-commission',
+    ],
+    specialDistrictFunctions: [WATER, SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 35 },
+      {
+        officeType: 'state-house',
+        highest: 35,
+        labels: [
+          ['1', '46001'],
+          ['26A', '4626A'],
+          ['26B', '4626B'],
+          ['28A', '4628A'],
+          ['28B', '4628B'],
+          ['35', '46035'],
+        ],
+      },
+    ],
+    pensionBoard: true,
+    // The Board of State Canvassers opens the returns "Within seven days after the day of election"
+    // and may adjourn up to ten days for late returns (SDCL 12-20-47): no fixed day.
+    certificationNotFixed: [
+      'sd_gubernatorial',
+      'sd_running_mate',
+      'sd_convention',
+      'sd_primary_general',
+      'sd_court_supreme_retention',
+    ],
+  },
+  MS: {
+    name: 'Mississippi',
+    fips: '28',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'insurance-commissioner',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+      'utility-commission',
+    ],
+    specialDistrictFunctions: [FIRE, SOIL],
+    partySelection: 'party_meeting',
+    countyPay: 'mixed',
+    countyPayRuleEntries: true,
+    chambers: [
+      { officeType: 'state-senate', highest: 52 },
+      { officeType: 'state-house', highest: 122 },
+    ],
+    pensionBoard: true,
+    // The state offices are excluded from the Secretary of State's declaration (Miss. Code Ann.
+    // 23-15-605), and 23-15-603 gives the counties ten days to send their returns with no day for a
+    // declaration of a state office.
+    certificationNotFixed: ['ms_state'],
+  },
+  UT: {
+    name: 'Utah',
+    fips: '49',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [SOIL],
+    partySelection: 'party_meeting',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 29 },
+      { officeType: 'state-house', highest: 75 },
+    ],
+    pensionBoard: false,
+    // A State Board of Education district is canvassed by its county or, when it spans counties, by
+    // the state board of canvassers (Utah Code 20A-4-301, 20A-4-306); the office reference does not
+    // say which, so no day is given.
+    certificationNotFixed: ['ut_school_state_board'],
+  },
+  TN: {
+    name: 'Tennessee',
+    fips: '47',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'county-row-other',
+      'district-attorney',
+      'governor',
+      'state-appellate-judge',
+    ],
+    specialDistrictFunctions: [SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 33 },
+      { officeType: 'state-house', highest: 99 },
+    ],
+    pensionBoard: false,
+    // The Governor's returns are opened before the General Assembly (Tenn. Const. art. III, sec. 2),
+    // and the Governor, Secretary of State and Attorney General declare the legislative, federal and
+    // district attorney general offices "as soon as the returns are received" (Tenn. Code Ann.
+    // 2-8-110), with no day or deadline.
+    certificationNotFixed: ['tn_state_federal', 'tn_county_partisan'],
   },
 };
 
@@ -509,6 +754,13 @@ for (const [state, expected] of Object.entries(PILOT_EXPECT)) {
             if (contest.kind !== 'general') continue;
             generals += 1;
             const certified = rules.certificationDate({ office: ref, contest });
+            const notFixed = expected.certificationNotFixed ?? [];
+            if (notFixed.includes(ref.schedule) || notFixed.includes(ref.templateKey)) {
+              if (certified !== null) {
+                problems.push(`${path} ${contest.date}: a day where the statute fixes none`);
+              }
+              continue;
+            }
             if (certified === null) {
               problems.push(`${path} ${contest.date}: no certification date`);
               continue;
@@ -572,10 +824,16 @@ for (const [state, expected] of Object.entries(PILOT_EXPECT)) {
 
     it('item 3: the fixtures are listed and present', async () => {
       const dir = join(repoRoot(), 'packages', 'rules', 'src', '__fixtures__', st);
-      const files = (await readdir(dir)).filter((name) => name.endsWith('.fixtures.ts'));
-      const index = await readFile(join(dir, 'index.ts'), 'utf8');
-      const imports = [...index.matchAll(/from '\.\/([^']+\.fixtures)\.ts'/g)];
-      expect(imports.length).toBe(files.length);
+      // A state built by office family keeps each family's fixtures and index in a folder (D-950).
+      const entries = await readdir(dir, { recursive: true });
+      const files = entries.filter((name) => name.endsWith('.fixtures.ts'));
+      const indexes = entries.filter((name) => name === 'index.ts' || name.endsWith('/index.ts'));
+      let imports = 0;
+      for (const name of indexes) {
+        const index = await readFile(join(dir, name), 'utf8');
+        imports += [...index.matchAll(/from '\.\/([^'/]+\.fixtures)\.ts'/g)].length;
+      }
+      expect(imports).toBe(files.length);
       expect(files.length).toBeGreaterThanOrEqual(3);
       await expect(
         access(join(repoRoot(), 'packages', 'rules', 'src', 'states', `${st}.test.ts`)),
@@ -598,6 +856,12 @@ for (const [state, expected] of Object.entries(PILOT_EXPECT)) {
       const mapper = mapperFor(state, expected.fips);
       for (const chamber of expected.chambers) {
         const side = chamber.officeType === 'state-senate' ? 'upper' : 'lower';
+        if (chamber.labels !== undefined) {
+          for (const [label, geoid] of chamber.labels) {
+            expect(mapper(side, label), label).toBe(geoid);
+          }
+          continue;
+        }
         const highest = String(chamber.highest);
         expect(mapper(side, '1')).toBe(`${expected.fips}001`);
         expect(mapper(side, highest)).toBe(`${expected.fips}${highest.padStart(3, '0')}`);

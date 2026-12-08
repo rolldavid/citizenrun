@@ -1,5 +1,6 @@
 // The batch files under `ai-batches/` (PIPE-bucket-layout, D-284): the manifest written before its
 // batch exists and copied once it does, the open marker, and the results as received.
+import { CHARS_PER_TOKEN, PROMPT_TOKEN_LIMIT } from '@citizenrun/ai';
 import { IsoInstantSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -25,7 +26,7 @@ export const OpenMarkerSchema = z.strictObject({
   items: z.int().min(1).max(10_000),
 });
 
-const UsageSchema = z.strictObject({
+export const UsageSchema = z.strictObject({
   inputTokens: z.int().min(0),
   outputTokens: z.int().min(0),
   cacheWrite5mTokens: z.int().min(0),
@@ -33,13 +34,21 @@ const UsageSchema = z.strictObject({
   cacheReadTokens: z.int().min(0),
 });
 
+/**
+ * The longest text the API can cite: a cited text is a span of a document the request carried, and
+ * no request goes out estimated above PROMPT_TOKEN_LIMIT tokens of CHARS_PER_TOKEN characters
+ * (D-282). The API may cite a whole provision or table, so the results keep the span as received;
+ * what a findings file keeps of it is capped there.
+ */
+export const CITED_TEXT_MAX_CHARS = PROMPT_TOKEN_LIMIT * CHARS_PER_TOKEN;
+
 const OutcomeSchema = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('end_turn'),
     blocks: z.array(
       z.strictObject({
         text: z.string().max(50_000),
-        citedTexts: z.array(z.string().max(10_000)),
+        citedTexts: z.array(z.string().max(CITED_TEXT_MAX_CHARS)),
       }),
     ),
     usage: UsageSchema,

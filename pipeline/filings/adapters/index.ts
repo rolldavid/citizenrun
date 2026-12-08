@@ -17,6 +17,7 @@ import type { TableAdapterConfig } from './table/config.ts';
 import { tnSos } from './tn-sos/adapter.ts';
 import { txFinance } from './tx-finance/adapter.ts';
 import { txSos } from './tx-sos/adapter.ts';
+import { utLtgov } from './ut-ltgov/adapter.ts';
 import { vaElections } from './va-elections/adapter.ts';
 import { waFinance } from './wa-finance/adapter.ts';
 import { waSos } from './wa-sos/adapter.ts';
@@ -33,6 +34,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   tnSos,
   txFinance,
   txSos,
+  utLtgov,
   vaElections,
   waFinance,
   waSos,

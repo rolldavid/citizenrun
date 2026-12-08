@@ -196,6 +196,7 @@ export async function makeFetcher(opts: {
   apiKeys?: FetcherDeps['apiKeys'];
   zoneForState?: FetcherDeps['zoneForState'];
   electionDatesForState?: FetcherDeps['electionDatesForState'];
+  hostDailyCap?: number;
 }): Promise<TestFetcher> {
   const clock = opts.clock ?? new TestClock();
   const transport = opts.transport ?? new FakeTransport(clock, opts.handler);
@@ -214,6 +215,7 @@ export async function makeFetcher(opts: {
     zoneForState: opts.zoneForState ?? (() => null),
     electionDatesForState: opts.electionDatesForState ?? (() => []),
     stateDir,
+    hostDailyCap: opts.hostDailyCap,
   });
   return { fetcher, transport, clock, bucket, stateDir };
 }

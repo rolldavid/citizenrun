@@ -230,6 +230,8 @@ describe('values', () => {
     ['FEDERAL', 5],
     ['SPECIAL VOTES', 1],
     ['MANUALLY COUNTED EMERGENCY', 1],
+    ['', 10],
+    ['   ', 10],
   ] as const)('%s is never a candidate and never counted', (marker, votes) => {
     const tally = new ContestTally('zz-fixture-office', '2024-11-05', 'general', null);
     for (const [candidate, v] of [

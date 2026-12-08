@@ -911,11 +911,31 @@ function filingTracks(ctx: FilingContext): readonly TrackOut[] {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Certification (D-322): no canvass section read fixes a day by which results are final, so none is
-// given.
+// Certification (D-322). The Secretary of State declares the district and federal offices "not
+// longer than thirty (30) days after the election" (23-15-605, as 2025 H.B. 291 brings it forward):
+// the last day of that span is the certification day, as the county part reads its sections' ten
+// days. The state offices are excluded from 23-15-605, and 23-15-603 gives the counties ten days to
+// send their returns with no day for any declaration of a state office, so those have none.
 
-function certificationDate(): Computed<IsoDate> | null {
-  return null;
+const HB291_2025 =
+  'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm';
+const DECLARATION_DAYS = 30;
+const DECLARATION = cite(
+  'Miss. Code Ann. § 23-15-605',
+  HB291_2025,
+  'The Secretary of State, immediately after receiving the returns of an election, not longer than thirty (30) days after the election, shall sum up the whole number of votes given for each candidate other than candidates for state offices, legislative offices composed of one (1) county or less, county offices and county district offices',
+  '2025-07-01',
+);
+const DECLARED_SCHEDULES: readonly string[] = [MS_STATE_DISTRICT, MS_FEDERAL];
+
+function certificationDate(office: OfficeRef, contest: ContestRef): Computed<IsoDate> | null {
+  if (contest.kind !== 'general' || !DECLARED_SCHEDULES.includes(office.schedule)) {
+    return null;
+  }
+  if (contest.date < DECLARATION.validFrom) {
+    return null;
+  }
+  return computed(addDays(contest.date, DECLARATION_DAYS), DECLARATION);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1000,6 +1020,6 @@ export const msStatewidePart: StateRulesPart = {
   runPlanOfficeTypes: MS_STATEWIDE_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks({ office, contest, holidays }),
-  certificationDate: () => certificationDate(),
+  certificationDate: ({ office, contest }) => certificationDate(office, contest),
   runPlan: (officeTypeId, _track, on) => runPlan(officeTypeId, on),
 };
