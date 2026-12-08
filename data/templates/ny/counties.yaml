@@ -220,7 +220,11 @@ government_types:
           quote: 'The treasurer must also be elected, but this office may be eliminated under either the County Law or a home rule charter.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 5.5.4'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://www.nysenate.gov/legislation/laws/CNT/400'
+          quote: 'the terms of office of sheriff, county clerk, county treasurer and coroner shall be four years from and including the first day of January next succeeding his election.'
+          citation: 'N.Y. County Law § 400(1)'
         term_limit_terms: null
         term_start: null
         retention: null
@@ -263,7 +267,11 @@ government_types:
           quote: 'The treasurer must also be elected, but this office may be eliminated under either the County Law or a home rule charter.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 5.5.4'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://www.nysenate.gov/legislation/laws/CNT/400'
+          quote: 'the terms of office of sheriff, county clerk, county treasurer and coroner shall be four years from and including the first day of January next succeeding his election.'
+          citation: 'N.Y. County Law § 400(1)'
         term_limit_terms: null
         term_start: null
         retention: null
