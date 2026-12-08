@@ -1,0 +1,1000 @@
+import { createHash } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { gzipSync } from 'node:zlib';
+import { BUNDLE_SCHEMA_REVISION, BUNDLE_SCHEMA_VERSION, LOADER_SCHEMA_REVISION } from '@citizenrun/shared';
+import { RECORDS_FILES_R7, RECORDS_FILE_PART } from '@citizenrun/shared/kinds';
+import type { KindManifest, RecordsFileName } from '@citizenrun/shared/kinds';
+import { labelChangeKey } from '@citizenrun/shared/funding';
+import {
+  CLAIM_RULE_VERSION,
+  bodyMemberKey,
+  claimKey,
+  countClaim,
+  familyKey,
+  measureLabelKey,
+  measureSlug,
+  measureSponsorKey,
+  measureVersionKey,
+  memberVoteKey,
+  openStatesMeasureKey,
+  personQuoteKey,
+  rollCallKey,
+} from '@citizenrun/shared/record';
+import type { ClaimKind, CountedVote } from '@citizenrun/shared/record';
+import { putTestObject } from '../../../testing/storage.ts';
+
+// The fixture records bundles of TEST-records-bundle-gates: a records bundle that passes every
+// gate and one change per gate a bundle can fail. The bodies are the fixture state ZZ's two
+// chambers, every measure and roll call carries an all-zero fixture uuid, links are on
+// fixture.example.test, and the people and the issue are the live rows the test inserted. No real
+// person, body or measure.
+
+export type RecordsFixtureRows = {
+  [F in RecordsFileName]?: Array<{ part: string; row: Record<string, unknown> }>;
+};
+/** Live keys the test inserted; `receiptKey` is a live money receipt, for the gate that mixes money with votes. */
+export type RecordsFixtureWorld = {
+  personA: string;
+  personB: string;
+  issueId: string;
+  receiptKey?: string;
+};
+export type RecordsFixture = {
+  readonly version: string;
+  readonly manifest: KindManifest;
+  readonly files: ReadonlyMap<string, Uint8Array>;
+};
+export type RecordsFixtureOptions = {
+  version?: string;
+  schemaRevision?: number;
+  checks?: KindManifest['checks'];
+  bodies?: string[];
+  createdAt?: string;
+  kind?: string;
+};
+
+type Rows = Required<RecordsFixtureRows>;
+type Entry = { part: string; row: Record<string, unknown> };
+
+export const FIXTURE_RECORDS_VERSION = '20260601T110000Z-records';
+export const FIXTURE_RECORDS_CREATED_AT = '2026-06-01T11:00:00.000Z';
+export const FIXTURE_RECORDS_CHECKED_AT = '2026-06-01T10:00:00.000Z';
+export const FIXTURE_HOUSE = 'zz-house';
+export const FIXTURE_SENATE = 'zz-senate';
+export const FIXTURE_MEASURE_PART = 'ZZ';
+export const FIXTURE_RUBRIC_VERSION = '2026.1';
+const HOST = 'fixture.example.test';
+const GIT_SHA = 'e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2';
+const TEXT_SHA256 = 'f'.repeat(64);
+/** The base bundle's roll calls: one on each of measures 1 to 5. */
+export const BASE_ROLL_CALLS = 5;
+/** The base bundle's measures. */
+export const BASE_MEASURES = 6;
+
+const pad = (n: number, digits: number): string => String(n).padStart(digits, '0');
+
+/** The key of fixture measure `n`. */
+export function measureKeyOf(n: number): string {
+  return openStatesMeasureKey(`ocd-bill/00000000-0000-4000-8000-${pad(n, 12)}`);
+}
+/** The key of fixture measure `n`'s one version. */
+export function versionKeyOf(n: number): string {
+  return measureVersionKey(measureKeyOf(n), `t${pad(n, 12)}`);
+}
+/** The key of fixture roll call `n`, on measure `n`. */
+export function rollCallKeyOf(n: number): string {
+  return rollCallKey({
+    source: 'openstates',
+    voteId: `ocd-vote/00000000-0000-4000-8000-1${pad(n, 11)}`,
+  });
+}
+/** The family `<issue>.fixture-family-<name>`. */
+export function familyOf(issueId: string, name: 'a' | 'b' | 'c' = 'a'): string {
+  return familyKey(issueId, `fixture-family-${name}`);
+}
+/** The key of measure `n`'s label on a family (or on none). */
+export function labelKeyOf(n: number, issueId: string, familyId: string | null): string {
+  return measureLabelKey({ versionKey: versionKeyOf(n), issueId, familyId });
+}
+/** Roll call `n`'s date: a day per roll call from 2025-03-01. */
+export function voteDateOf(n: number): string {
+  return new Date(Date.UTC(2025, 2, n)).toISOString().slice(0, 10);
+}
+
+export function bodyRow(key: string, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  const house = key === FIXTURE_HOUSE;
+  return {
+    source_key: key,
+    name: house ? 'Fixture House' : 'Fixture Senate',
+    tier: 'state',
+    scope: 'ZZ',
+    state: 'ZZ',
+    office_type_ids: [house ? 'state-house' : 'state-senate'],
+    jurisdiction_key: null,
+    legistar_client: null,
+    coverage: 'votes',
+    coverage_reason: null,
+    stage: house ? 'directed' : 'listed',
+    audit_status: house ? 'passed' : 'none',
+    audited_on: house ? '2026-05-01' : null,
+    listed_on: '2026-04-01',
+    directed_on: house ? '2026-05-02' : null,
+    window_from: '2025-01-01',
+    as_of: '2026-05-31',
+    composition: house
+      ? {
+          since_year: 2025,
+          measures_counted: 5,
+          r_for_d_against: 2,
+          d_for_r_against: 2,
+          both_majorities: 1,
+          procedural_only: 0,
+          signed_on: '2026-05-01',
+        }
+      : null,
+    asymmetry: null,
+    motion_rules: house
+      ? [
+          {
+            kind: 'passage',
+            yes_relation: 'for_measure',
+            counted: true,
+            fast_track_statute: null,
+            examples: ['On passage'],
+          },
+        ]
+      : null,
+    motion_rules_version: house ? '2026.1' : null,
+    minutes_url: null,
+    source_url: `https://${HOST}/bodies/${key}`,
+    official_hosts: [HOST],
+    sort: house ? 10 : 20,
+    ...overrides,
+  };
+}
+
+export function familyRow(
+  issueId: string,
+  name: 'a' | 'b' | 'c',
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    source_key: familyOf(issueId, name),
+    issue_id: issueId,
+    topic_name: `Fixture topic ${name}`,
+    issue_topic_name: 'Fixture issue topic',
+    effect_phrase: `make fixture change ${name}`,
+    reverse_phrase: `undo fixture change ${name}`,
+    outcome_name: `fixture outcome ${name}`,
+    exclusions: [],
+    country: null,
+    sort: name === 'a' ? 1 : name === 'b' ? 2 : 3,
+    version: FIXTURE_RUBRIC_VERSION,
+    topic_name_es: null,
+    issue_topic_name_es: null,
+    effect_phrase_es: null,
+    reverse_phrase_es: null,
+    outcome_name_es: null,
+    ...overrides,
+  };
+}
+
+export function measureRow(n: number, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  const key = measureKeyOf(n);
+  const identifier = `HB ${String(n)}`;
+  return {
+    source_key: key,
+    slug: measureSlug('ZZ', '2025', identifier, key),
+    scope: 'ZZ',
+    body_key: FIXTURE_HOUSE,
+    session: '2025',
+    identifier,
+    measure_type: 'bill',
+    title: `Fixture measure ${String(n)}`,
+    source_url: `https://${HOST}/measures/${String(n)}`,
+    field_meta: {},
+    ...overrides,
+  };
+}
+
+export function versionRow(n: number, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    source_key: versionKeyOf(n),
+    measure_key: measureKeyOf(n),
+    version_code: `t${pad(n, 12)}`,
+    version_date: null,
+    text_basis: 'whole',
+    text_sha256: TEXT_SHA256,
+    text_chars: 1000,
+    source_url: null,
+    ...overrides,
+  };
+}
+
+/** Measure `n`'s audited, clean, binding label on `familyId` with yes advancing. */
+export function labelRow(
+  n: number,
+  issueId: string,
+  familyId: string,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    source_key: labelKeyOf(n, issueId, familyId),
+    version_key: versionKeyOf(n),
+    measure_key: measureKeyOf(n),
+    issue_id: issueId,
+    family_id: familyId,
+    country: null,
+    yes_means: 'advances',
+    clean: 'clean',
+    clean_quote: null,
+    binding: true,
+    quote: `Fixture label quote ${String(n)}`,
+    quote_source: 'text',
+    method: 'two_pass',
+    status: 'audited',
+    rubric_version: FIXTURE_RUBRIC_VERSION,
+    model: 'fixture-model',
+    audited_on: '2026-05-01',
+    checked_at: FIXTURE_RECORDS_CHECKED_AT,
+    ...overrides,
+  };
+}
+
+export function rollCallRow(n: number, overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    source_key: rollCallKeyOf(n),
+    body_key: FIXTURE_HOUSE,
+    measure_key: measureKeyOf(n),
+    version_key: versionKeyOf(n),
+    vote_date: voteDateOf(n),
+    session: '2025',
+    roll_number: String(n),
+    motion_text: 'On passage',
+    kind: 'passage',
+    yes_relation: 'for_measure',
+    fast_track_statute: null,
+    contest: 'contested',
+    yes_count: 60,
+    no_count: 40,
+    present_count: null,
+    not_voting_count: null,
+    party_tallies: null,
+    result: 'Passed',
+    passed: true,
+    not_counted_reason: null,
+    source_url: `https://${HOST}/roll-calls/${String(n)}`,
+    checked_at: FIXTURE_RECORDS_CHECKED_AT,
+    ...overrides,
+  };
+}
+
+export function memberVoteRow(n: number, personKey: string, option: string): Record<string, unknown> {
+  const rollCall = rollCallKeyOf(n);
+  return {
+    source_key: memberVoteKey({ rollCallKey: rollCall, personKey }),
+    roll_call_key: rollCall,
+    person_key: personKey,
+    option,
+  };
+}
+
+/** A current, complete member of `bodyKey` who cast all five base votes. */
+export function memberRow(
+  bodyKey: string,
+  personKey: string,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    source_key: bodyMemberKey({ bodyKey, personKey }),
+    body_key: bodyKey,
+    person_key: personKey,
+    office_key: null,
+    first_day: '2025-01-06',
+    last_day: null,
+    is_current: true,
+    roll_calls_in_service: BASE_ROLL_CALLS,
+    roll_calls_linked: BASE_ROLL_CALLS,
+    complete: true,
+    votes_cast: BASE_ROLL_CALLS,
+    ...overrides,
+  };
+}
+
+export function quoteRow(
+  personKey: string,
+  issueId: string,
+  quote: string,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    source_key: personQuoteKey({ personKey, issueId, quote }),
+    person_key: personKey,
+    issue_id: issueId,
+    roll_call_key: null,
+    quote,
+    source_kind: 'official_site',
+    source_url: `https://${HOST}/quotes/1`,
+    page_date: '2026-01-15',
+    checked_at: FIXTURE_RECORDS_CHECKED_AT,
+    replaced_by_key: null,
+    ...overrides,
+  };
+}
+
+/** A roll-call evidence entry: counted for a yes or no, an absence otherwise. */
+export function voteEvidence(
+  n: number,
+  label: string,
+  vote: string,
+  yesMeans: 'advances' | 'reverses' = 'advances',
+): Record<string, unknown> {
+  const counted = vote === 'yes' || vote === 'no';
+  return {
+    type: 'roll_call',
+    key: rollCallKeyOf(n),
+    label,
+    vote,
+    yes_means: counted ? yesMeans : null,
+    counted,
+  };
+}
+
+/** The roll-call facts of the rows, by key, as L-claim-rule reads them. */
+function rollFacts(rows: RecordsFixtureRows): Map<string, Record<string, unknown>> {
+  return new Map((rows.roll_calls ?? []).map((entry) => [String(entry.row.source_key), entry.row]));
+}
+
+/**
+ * A claim whose numbers L-claim-rule computes from `evidence` and the roll calls of `rows`; a
+ * measure entry takes `windowFrom` as its date. `overrides` replaces any field after.
+ */
+export function claimRow(
+  rows: RecordsFixtureRows,
+  p: {
+    personKey: string;
+    bodyKey: string;
+    issueId: string;
+    familyId: string;
+    kind?: ClaimKind;
+    evidence: Record<string, unknown>[];
+    windowFrom?: string;
+  },
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  const kind = p.kind ?? 'votes';
+  const rolls = rollFacts(rows);
+  const votes: CountedVote[] = [];
+  let notVoting = 0;
+  for (const entry of p.evidence) {
+    if (entry.type === 'roll_call' && entry.counted !== true) {
+      notVoting += 1;
+    } else if (entry.type === 'roll_call') {
+      const roll = rolls.get(String(entry.key));
+      votes.push({
+        rollCallKey: String(entry.key),
+        measureKey: String(roll?.measure_key ?? entry.key),
+        date: typeof roll?.vote_date === 'string' ? roll.vote_date : (p.windowFrom ?? '2025-03-01'),
+        vote: entry.vote === 'yes' ? 'yes' : 'no',
+        yesMeans: entry.yes_means === 'reverses' ? 'reverses' : 'advances',
+        fastTrack: roll?.kind === 'fast_track',
+        bodyPassed: roll?.passed === true,
+      });
+    } else if (entry.type === 'measure') {
+      votes.push({
+        rollCallKey: '',
+        measureKey: String(entry.key),
+        date: p.windowFrom ?? '2025-03-01',
+        vote: 'yes',
+        yesMeans: entry.yes_means === 'reverses' ? 'reverses' : 'advances',
+        fastTrack: false,
+        bodyPassed: false,
+      });
+    }
+  }
+  const counts = countClaim(votes, kind);
+  const dates = votes.map((vote) => vote.date).sort();
+  const from = p.windowFrom ?? dates[0] ?? '2025-03-01';
+  const to = dates.at(-1) ?? from;
+  return {
+    source_key: claimKey({ personKey: p.personKey, bodyKey: p.bodyKey, familyId: p.familyId, kind }),
+    person_key: p.personKey,
+    body_key: p.bodyKey,
+    office_key: null,
+    issue_id: p.issueId,
+    family_id: p.familyId,
+    kind,
+    advances: {
+      for: counts.advances.for,
+      of: counts.advances.of,
+      passed: kind === 'sponsorship' ? counts.advances.of : counts.bodyPassed.advances,
+    },
+    reverses: {
+      for: counts.reverses.for,
+      of: counts.reverses.of,
+      passed: kind === 'sponsorship' ? counts.reverses.of : counts.bodyPassed.reverses,
+    },
+    k_side: counts.kSide,
+    m_counted: counts.mCounted,
+    not_voting: notVoting,
+    fast_track: counts.fastTrack.advances + counts.fastTrack.reverses,
+    category: counts.category,
+    window: { from: from < to ? from : to, to: from < to ? to : from },
+    rule_version: CLAIM_RULE_VERSION,
+    rubric_version: FIXTURE_RUBRIC_VERSION,
+    evidence: p.evidence,
+    ...overrides,
+  };
+}
+
+/** The base claim of a person on family a over the base roll calls, voting `vote` on each. */
+function baseClaim(
+  rows: RecordsFixtureRows,
+  w: RecordsFixtureWorld,
+  personKey: string,
+  vote: 'yes' | 'no',
+): Record<string, unknown> {
+  const family = familyOf(w.issueId);
+  const evidence: Record<string, unknown>[] = [];
+  for (let n = 1; n <= BASE_ROLL_CALLS; n += 1) {
+    evidence.push(voteEvidence(n, labelKeyOf(n, w.issueId, family), vote));
+  }
+  return claimRow(rows, {
+    personKey,
+    bodyKey: FIXTURE_HOUSE,
+    issueId: w.issueId,
+    familyId: family,
+    evidence,
+  });
+}
+
+const none = (row: Record<string, unknown>): Entry => ({ part: '', row });
+const measurePart = (row: Record<string, unknown>): Entry => ({ part: FIXTURE_MEASURE_PART, row });
+const house = (row: Record<string, unknown>): Entry => ({ part: FIXTURE_HOUSE, row });
+
+/** A valid records bundle that passes every gate. */
+export function baseRecordsRows(w: RecordsFixtureWorld): Rows {
+  const family = familyOf(w.issueId);
+  const rows: Rows = {
+    record_bodies: [none(bodyRow(FIXTURE_HOUSE)), none(bodyRow(FIXTURE_SENATE))],
+    issue_families: [none(familyRow(w.issueId, 'a')), none(familyRow(w.issueId, 'b'))],
+    measures: [],
+    measure_versions: [],
+    measure_labels: [],
+    measure_sponsors: [
+      measurePart({
+        source_key: measureSponsorKey({ measureKey: measureKeyOf(1), personKey: w.personA }),
+        measure_key: measureKeyOf(1),
+        person_key: w.personA,
+        role: 'primary',
+      }),
+    ],
+    roll_calls: [],
+    member_votes: [],
+    record_body_members: [
+      house(memberRow(FIXTURE_HOUSE, w.personA)),
+      house(memberRow(FIXTURE_HOUSE, w.personB)),
+    ],
+    position_claims: [],
+    person_quotes: [
+      none(quoteRow(w.personA, w.issueId, 'Fixture words of person A on the fixture topic.')),
+    ],
+    label_changes: [
+      none({
+        source_key: labelChangeKey({
+          subjectType: 'measure_label',
+          subjectKey: measureKeyOf(1),
+          changedOn: '2026-05-01',
+          n: 1,
+        }),
+        subject_type: 'measure_label',
+        subject_key: measureKeyOf(1),
+        measure_key: measureKeyOf(1),
+        entity_key: null,
+        issue_id: w.issueId,
+        old_value: { issue_id: w.issueId, family, yes_means: 'advances', clean: 'clean', status: 'tagged' },
+        new_value: { issue_id: w.issueId, family, yes_means: 'advances', clean: 'clean', status: 'audited' },
+        reason: 'audit_correction',
+        report_id: null,
+        changed_on: '2026-05-01',
+      }),
+    ],
+    override_resolutions: [],
+    record_report_resolutions: [],
+  };
+  for (let n = 1; n <= BASE_MEASURES; n += 1) {
+    rows.measures.push(measurePart(measureRow(n)));
+    rows.measure_versions.push(measurePart(versionRow(n)));
+    rows.measure_labels.push(measurePart(labelRow(n, w.issueId, family)));
+  }
+  for (let n = 1; n <= BASE_ROLL_CALLS; n += 1) {
+    rows.roll_calls.push(house(rollCallRow(n)));
+    rows.member_votes.push(house(memberVoteRow(n, w.personA, 'yes')));
+    rows.member_votes.push(house(memberVoteRow(n, w.personB, 'no')));
+  }
+  rows.position_claims.push(house(baseClaim(rows, w, w.personA, 'yes')));
+  rows.position_claims.push(house(baseClaim(rows, w, w.personB, 'no')));
+  return rows;
+}
+
+function ndjsonGz(rows: readonly Record<string, unknown>[]): Uint8Array {
+  return new Uint8Array(
+    gzipSync(Buffer.from(rows.map((row) => `${JSON.stringify(row)}\n`).join(''), 'utf8')),
+  );
+}
+
+const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+
+/** The path of a file part: `<name>.ndjson.gz`, or `<name>/<part>.ndjson.gz` with `:` as `_`. */
+export function recordsFilePath(name: string, part: string): string {
+  return part === '' ? `${name}.ndjson.gz` : `${name}/${part.replaceAll(':', '_')}.ndjson.gz`;
+}
+
+/** The checks a pipeline run records: the motion rules and recall of each body, the rubric phrases and personal data. */
+export function fixtureChecks(bodies: readonly string[]): KindManifest['checks'] {
+  return [
+    ...bodies.flatMap((body) => [
+      { name: `motion_rules:${body}`, passed: true, detail: 'fixture' },
+      { name: `recall:${body}`, passed: true, detail: 'fixture' },
+    ]),
+    { name: 'rubric_phrases', passed: true, detail: 'fixture' },
+    { name: 'personal_data', passed: true, detail: 'fixture' },
+  ];
+}
+
+/**
+ * The bundle of `rows`: every unparted file given, each measure file for every measure part its
+ * rows name, and each body file for every body (the record_bodies rows' keys, or `bodies`), an
+ * empty file where a part has no row; and its manifest.
+ */
+export function buildRecordsFixture(
+  rows: RecordsFixtureRows,
+  opts: RecordsFixtureOptions = {},
+): RecordsFixture {
+  const version = opts.version ?? FIXTURE_RECORDS_VERSION;
+  const bodies =
+    opts.bodies ?? (rows.record_bodies ?? []).map((entry) => String(entry.row.source_key));
+  const measureParts = [
+    ...new Set(
+      RECORDS_FILES_R7.filter((file) => RECORDS_FILE_PART[file] === 'measure').flatMap((file) =>
+        (rows[file] ?? []).map((entry) => entry.part),
+      ),
+    ),
+  ].sort();
+  const files = new Map<string, Uint8Array>();
+  const entries: KindManifest['files'] = [];
+  for (const name of RECORDS_FILES_R7) {
+    const fileRows = rows[name];
+    if (fileRows === undefined) {
+      continue;
+    }
+    const kind = RECORDS_FILE_PART[name];
+    const parts = kind === 'none' ? [''] : kind === 'measure' ? measureParts : bodies;
+    for (const part of parts) {
+      const partRows = fileRows.filter((entry) => entry.part === part).map((entry) => entry.row);
+      const path = recordsFilePath(name, part);
+      const bytes = ndjsonGz(partRows);
+      files.set(path, bytes);
+      entries.push({
+        name,
+        part,
+        path,
+        sha256: sha256(bytes),
+        bytes: bytes.length,
+        rows: partRows.length,
+      });
+    }
+  }
+  const manifest = {
+    format: 'citizenrun-bundle',
+    kind: opts.kind ?? 'records',
+    version,
+    schema_version: BUNDLE_SCHEMA_VERSION,
+    schema_revision: opts.schemaRevision ?? BUNDLE_SCHEMA_REVISION,
+    created_at: opts.createdAt ?? FIXTURE_RECORDS_CREATED_AT,
+    git_sha: GIT_SHA,
+    scopes: ['ZZ'],
+    bodies,
+    rule_version: CLAIM_RULE_VERSION,
+    rubric_version: FIXTURE_RUBRIC_VERSION,
+    files: entries,
+    datasets: {
+      'openstates-zz': {
+        edition: '2026-05-31',
+        downloaded_on: '2026-06-01',
+        source_url: `https://${HOST}/data/openstates`,
+      },
+    },
+    checks: opts.checks ?? fixtureChecks(bodies),
+    reports_path: null,
+    attribution_path: null,
+  } as KindManifest;
+  return { version, manifest, files };
+}
+
+/** The bundle with one byte of a file part flipped; the manifest keeps the old SHA-256. */
+export function corruptFile(fx: RecordsFixture, file: RecordsFileName, part: string): RecordsFixture {
+  const path = recordsFilePath(file, part);
+  const bytes = fx.files.get(path);
+  if (bytes === undefined) {
+    throw new Error(`The fixture has no ${file} file for that part.`);
+  }
+  const copy = new Uint8Array(bytes);
+  const at = copy.length - 1;
+  copy[at] = (copy[at] ?? 0) ^ 0xff;
+  const files = new Map(fx.files);
+  files.set(path, copy);
+  return { ...fx, files };
+}
+
+/** The bundle with one file part left out of its manifest. */
+export function dropFile(fx: RecordsFixture, file: RecordsFileName, part: string): RecordsFixture {
+  return {
+    ...fx,
+    manifest: {
+      ...fx.manifest,
+      files: fx.manifest.files.filter((entry) => !(entry.name === file && entry.part === part)),
+    },
+  };
+}
+
+/** Writes the bundle under `<dir>/<version>/` and returns the manifest path. */
+export async function writeRecordsFixture(fx: RecordsFixture, dir: string): Promise<string> {
+  const folder = join(dir, fx.version);
+  for (const [path, bytes] of fx.files) {
+    const target = join(folder, path);
+    await mkdir(dirname(target), { recursive: true });
+    await writeFile(target, bytes);
+  }
+  await mkdir(folder, { recursive: true });
+  const manifestPath = join(folder, 'manifest.json');
+  await writeFile(manifestPath, JSON.stringify(fx.manifest));
+  return manifestPath;
+}
+
+/** Writes manifest.json and every file to `bundles/<version>/` of the test `data` bucket and returns the manifest key. */
+export async function putRecordsFixture(fx: RecordsFixture): Promise<string> {
+  for (const [path, bytes] of fx.files) {
+    await putTestObject('data', `bundles/${fx.version}/${path}`, bytes, 'application/gzip');
+  }
+  const key = `bundles/${fx.version}/manifest.json`;
+  await putTestObject(
+    'data',
+    key,
+    new Uint8Array(Buffer.from(JSON.stringify(fx.manifest), 'utf8')),
+    'application/json',
+  );
+  return key;
+}
+
+// Changing rows -------------------------------------------------------------------------------
+
+/** The base rows with `change` applied to a deep copy. */
+export function withRecordsChange(w: RecordsFixtureWorld, change: (rows: Rows) => void): Rows {
+  const rows = structuredClone(baseRecordsRows(w));
+  change(rows);
+  return rows;
+}
+
+/** Replaces the row of `file` whose source_key is `key` with `next(row)`, keeping its part. */
+export function replaceRecordsRow(
+  rows: RecordsFixtureRows,
+  file: RecordsFileName,
+  key: string,
+  next: (row: Record<string, unknown>) => Record<string, unknown>,
+): void {
+  const list = rows[file] ?? [];
+  const index = list.findIndex((entry) => entry.row.source_key === key);
+  const entry = list[index];
+  if (entry === undefined) {
+    throw new Error(`The fixture has no ${file} row of that key.`);
+  }
+  list[index] = { part: entry.part, row: next(entry.row) };
+}
+
+/** Removes the rows of `file` whose source_key `drop` accepts. */
+export function removeRecordsRows(
+  rows: RecordsFixtureRows,
+  file: RecordsFileName,
+  drop: (key: string, row: Record<string, unknown>) => boolean,
+): void {
+  rows[file] = (rows[file] ?? []).filter((entry) => !drop(String(entry.row.source_key), entry.row));
+}
+
+/** The claim of `personKey` on family a in zz-house. */
+export function baseClaimKey(w: RecordsFixtureWorld, personKey: string): string {
+  return claimKey({
+    personKey,
+    bodyKey: FIXTURE_HOUSE,
+    familyId: familyOf(w.issueId),
+    kind: 'votes',
+  });
+}
+
+/** Recomputes a claim's numbers from its evidence as it now stands. */
+export function rebuildClaim(rows: RecordsFixtureRows, key: string): void {
+  replaceRecordsRow(rows, 'position_claims', key, (row) =>
+    claimRow(rows, {
+      personKey: String(row.person_key),
+      bodyKey: String(row.body_key),
+      issueId: String(row.issue_id),
+      familyId: String(row.family_id),
+      kind: row.kind as ClaimKind,
+      evidence: row.evidence as Record<string, unknown>[],
+    }),
+  );
+}
+
+/** Removes roll call `n` with its member votes and evidence, and rebuilds the two base claims. */
+export function withoutRollCall(w: RecordsFixtureWorld, rows: Rows, n: number): void {
+  const key = rollCallKeyOf(n);
+  removeRecordsRows(rows, 'roll_calls', (k) => k === key);
+  removeRecordsRows(rows, 'member_votes', (_k, row) => row.roll_call_key === key);
+  for (const person of [w.personA, w.personB]) {
+    replaceRecordsRow(rows, 'position_claims', baseClaimKey(w, person), (row) => ({
+      ...row,
+      evidence: (row.evidence as Record<string, unknown>[]).filter((entry) => entry.key !== key),
+    }));
+    rebuildClaim(rows, baseClaimKey(w, person));
+  }
+}
+
+/**
+ * The base with measures 7 to 101 added, each with its version and label, and a roll call on the
+ * first `extra` of them in zz-house: 5 + `extra` roll calls in all.
+ */
+export function rollCallVolumeRows(w: RecordsFixtureWorld, extra: number): Rows {
+  return withRecordsChange(w, (rows) => {
+    const family = familyOf(w.issueId);
+    for (let n = BASE_MEASURES + 1; n <= BASE_MEASURES + 95; n += 1) {
+      rows.measures.push(measurePart(measureRow(n)));
+      rows.measure_versions.push(measurePart(versionRow(n)));
+      rows.measure_labels.push(measurePart(labelRow(n, w.issueId, family)));
+      if (n - BASE_MEASURES <= extra) {
+        rows.roll_calls.push(house(rollCallRow(n)));
+      }
+    }
+  });
+}
+
+/** Adds roll call 6 on measure 6 in zz-house, with person A's and B's options. */
+export function addRollCallSix(w: RecordsFixtureWorld, rows: Rows, a: string | null, b: string | null): void {
+  rows.roll_calls.push(house(rollCallRow(6)));
+  if (a !== null) {
+    rows.member_votes.push(house(memberVoteRow(6, w.personA, a)));
+  }
+  if (b !== null) {
+    rows.member_votes.push(house(memberVoteRow(6, w.personB, b)));
+  }
+}
+
+// The gate cases -------------------------------------------------------------------------------
+
+export type RecordsGateCase = {
+  readonly gate: string;
+  readonly outcome: 'rejected' | 'held';
+  /** The bundle loaded first. */
+  readonly preload?: (w: RecordsFixtureWorld) => RecordsFixtureRows;
+  readonly build: (w: RecordsFixtureWorld) => {
+    rows: RecordsFixtureRows;
+    options?: RecordsFixtureOptions;
+    corrupt?: [RecordsFileName, string];
+  };
+};
+
+/** One case per gate a records bundle can fail (TEST-records-bundle-gates). records_gate_03 has none: the row schema refuses every bundle that would. */
+export const RECORDS_GATE_CASES: readonly RecordsGateCase[] = [
+  {
+    gate: 'schema_compatible',
+    outcome: 'rejected',
+    build: (w) => ({
+      rows: baseRecordsRows(w),
+      options: { schemaRevision: LOADER_SCHEMA_REVISION + 1 },
+    }),
+  },
+  {
+    gate: 'pipeline_checks',
+    outcome: 'rejected',
+    build: (w) => ({
+      rows: baseRecordsRows(w),
+      options: {
+        checks: fixtureChecks([FIXTURE_HOUSE, FIXTURE_SENATE]).map((check) =>
+          check.name === `recall:${FIXTURE_HOUSE}` ? { ...check, passed: false } : check,
+        ),
+      },
+    }),
+  },
+  {
+    gate: 'checksums',
+    outcome: 'rejected',
+    build: (w) => ({ rows: baseRecordsRows(w), corrupt: ['roll_calls', FIXTURE_HOUSE] }),
+  },
+  {
+    gate: 'schema_valid',
+    outcome: 'rejected',
+    build: (w) => ({
+      rows: withRecordsChange(w, (rows) => {
+        replaceRecordsRow(rows, 'position_claims', baseClaimKey(w, w.personA), (row) => ({
+          ...row,
+          summary: 'Fixture prose',
+        }));
+      }),
+    }),
+  },
+  {
+    gate: 'references',
+    outcome: 'rejected',
+    build: (w) => ({
+      rows: withRecordsChange(w, (rows) => {
+        rows.record_body_members.push(house(memberRow(FIXTURE_HOUSE, 'fixture:unknown-person')));
+      }),
+    }),
+  },
+  {
+    gate: 'records_gate_01',
+    outcome: 'rejected',
+    build: (w) => ({
+      rows: withRecordsChange(w, (rows) => {
+        replaceRecordsRow(rows, 'position_claims', baseClaimKey(w, w.personA), (row) => {
+          const evidence = structuredClone(row.evidence as Record<string, unknown>[]);
+          const first = evidence[0];
+          if (first !== undefined) {
+            first.key = rollCallKeyOf(99);
+          }
+          return { ...row, evidence };
+        });
+      }),
+    }),
+  },
+  {
+    gate: 'records_gate_02',
+    outcome: 'rejected',
+    build: (w) => ({
+      rows: withRecordsChange(w, (rows) => {
+        replaceRecordsRow(rows, 'position_claims', baseClaimKey(w, w.personA), (row) => ({
+          ...row,
+          advances: { for: 4, of: 5, passed: 5 },
+          k_side: 4,
+        }));
+      }),
+    }),
+  },
+  {
+    gate: 'records_gate_04',
+    outcome: 'rejected',
+    build: (w) => ({
+      rows: withRecordsChange(w, (rows) => {
+        replaceRecordsRow(rows, 'measure_labels', labelKeyOf(1, w.issueId, familyOf(w.issueId)), (row) => ({
+          ...row,
+          status: 'tagged',
+          audited_on: null,
+        }));
+      }),
+    }),
+  },
+  {
+    gate: 'records_gate_05',
+    outcome: 'rejected',
+    build: (w) => ({
+      rows: withRecordsChange(w, (rows) => {
+        replaceRecordsRow(rows, 'record_body_members', bodyMemberKey({ bodyKey: FIXTURE_HOUSE, personKey: w.personA }), (row) => ({
+          ...row,
+          roll_calls_in_service: 100,
+          roll_calls_linked: 94,
+          complete: false,
+          votes_cast: 90,
+        }));
+      }),
+    }),
+  },
+  {
+    gate: 'records_gate_06',
+    outcome: 'rejected',
+    build: (w) => ({
+      rows: withRecordsChange(w, (rows) => {
+        if (w.receiptKey === undefined) {
+          throw new Error('The records_gate_06 case needs a live money receipt.');
+        }
+        const receipt = w.receiptKey;
+        replaceRecordsRow(rows, 'position_claims', baseClaimKey(w, w.personA), (row) => ({
+          ...row,
+          evidence: [
+            ...(row.evidence as Record<string, unknown>[]),
+            { type: 'money', key: receipt, counted: false },
+          ],
+        }));
+      }),
+    }),
+  },
+  {
+    gate: 'records_gate_07',
+    outcome: 'rejected',
+    build: (w) => ({
+      rows: withRecordsChange(w, (rows) => {
+        const family = familyOf(w.issueId);
+        const evidence: Record<string, unknown>[] = [];
+        for (let n = 1; n <= BASE_ROLL_CALLS; n += 1) {
+          evidence.push(voteEvidence(n, labelKeyOf(n, w.issueId, family), 'yes'));
+        }
+        rows.record_body_members.push({
+          part: FIXTURE_SENATE,
+          row: memberRow(FIXTURE_SENATE, w.personA),
+        });
+        rows.position_claims.push({
+          part: FIXTURE_SENATE,
+          row: claimRow(rows, {
+            personKey: w.personA,
+            bodyKey: FIXTURE_SENATE,
+            issueId: w.issueId,
+            familyId: family,
+            evidence,
+          }),
+        });
+      }),
+    }),
+  },
+  {
+    gate: 'records_gate_08',
+    outcome: 'rejected',
+    build: (w) => ({
+      rows: withRecordsChange(w, (rows) => {
+        const titleLabel = labelKeyOf(6, w.issueId, null);
+        rows.measure_labels.push(
+          measurePart(
+            labelRow(6, w.issueId, familyOf(w.issueId), {
+              source_key: titleLabel,
+              family_id: null,
+              yes_means: null,
+              clean: null,
+              binding: null,
+              quote: 'Fixture title 6',
+              quote_source: 'title',
+              method: 'title_only',
+              status: 'tagged',
+              rubric_version: null,
+              model: null,
+              audited_on: null,
+            }),
+          ),
+        );
+        addRollCallSix(w, rows, 'not_voting', 'no');
+        const key = baseClaimKey(w, w.personA);
+        replaceRecordsRow(rows, 'position_claims', key, (row) => ({
+          ...row,
+          evidence: [...(row.evidence as Record<string, unknown>[]), voteEvidence(6, titleLabel, 'not_voting')],
+        }));
+        rebuildClaim(rows, key);
+      }),
+    }),
+  },
+  {
+    gate: 'records_gate_09',
+    outcome: 'rejected',
+    build: (w) => ({
+      rows: withRecordsChange(w, (rows) => {
+        replaceRecordsRow(rows, 'issue_families', familyOf(w.issueId, 'b'), (row) => ({
+          ...row,
+          issue_topic_name: 'Another fixture issue topic',
+        }));
+      }),
+    }),
+  },
+  {
+    gate: 'records_gate_10',
+    outcome: 'held',
+    preload: (w) => rollCallVolumeRows(w, 95),
+    build: (w) => ({ rows: rollCallVolumeRows(w, 89) }),
+  },
+  {
+    gate: 'personal_data',
+    outcome: 'rejected',
+    build: (w) => ({
+      rows: withRecordsChange(w, (rows) => {
+        rows.person_quotes = [
+          none(quoteRow(w.personA, w.issueId, 'Call the fixture office at 919-555-0100 about this.')),
+        ];
+      }),
+    }),
+  },
+];
