@@ -1,0 +1,5427 @@
+[
+ {
+  "pid6": "109333",
+  "unit_name": "QUEMADO SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35003",
+  "active": true
+ },
+ {
+  "pid6": "109334",
+  "unit_name": "PARSONS DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35003",
+  "active": true
+ },
+ {
+  "pid6": "109337",
+  "unit_name": "CENTRAL CURRY SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35009",
+  "active": true
+ },
+ {
+  "pid6": "109338",
+  "unit_name": "ELEPHANT BUTTE IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "109339",
+  "unit_name": "ALTA VISTA GROUP DITCH ASSOCATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "109340",
+  "unit_name": "FRANCO COMMUNITY DITCH DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "109345",
+  "unit_name": "CENTRAL VALLEY SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35015",
+  "active": true
+ },
+ {
+  "pid6": "109346",
+  "unit_name": "SAN LORENZO COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "109347",
+  "unit_name": "MACEDONIO DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "109348",
+  "unit_name": "ANTON CHICO LAND GRANT COMMUNITY",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "35019",
+  "active": true
+ },
+ {
+  "pid6": "109350",
+  "unit_name": "HIDALGO SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35023",
+  "active": true
+ },
+ {
+  "pid6": "109351",
+  "unit_name": "GREENTREE SOLID WASTE AUTHORITY",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "109352",
+  "unit_name": "SEDILLO AND CRUZ DE JARA DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "109353",
+  "unit_name": "HALE SOUTH DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "109354",
+  "unit_name": "MES DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "109355",
+  "unit_name": "SUN VALLEY WATER AND SANITATION DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "109356",
+  "unit_name": "RAMAH VALLEY ACQUIA DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35031",
+  "active": true
+ },
+ {
+  "pid6": "109357",
+  "unit_name": "RAMAH WATER AND SANITATION DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35031",
+  "active": true
+ },
+ {
+  "pid6": "109358",
+  "unit_name": "MORA-WAGON MOUND SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "109359",
+  "unit_name": "SANTO TOMAS DITCH ASSOCIATION 3",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "109361",
+  "unit_name": "UPPER DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "109362",
+  "unit_name": "LE FEBRES DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "109363",
+  "unit_name": "ACEQUIA DE LOS LUNAS",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "109364",
+  "unit_name": "ACEQUIA DEL MOLINO AND ISLA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "109365",
+  "unit_name": "ACEQUIA DEL MEDIO",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "109366",
+  "unit_name": "CANONCITO DE LA CUEVA DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "109367",
+  "unit_name": "UPPER CLYDE DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "109368",
+  "unit_name": "LA CUEVA DITCH ASSOCIATON",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "109369",
+  "unit_name": "EL ALTO Y MARTINEZ DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "109370",
+  "unit_name": "NORTH FRESNAL DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35035",
+  "active": true
+ },
+ {
+  "pid6": "109371",
+  "unit_name": "ROSALIO LOPEZ COMMUNITY DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35035",
+  "active": true
+ },
+ {
+  "pid6": "109373",
+  "unit_name": "ACEQUIA DEL PORVENIR",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "109374",
+  "unit_name": "ACEQUIA DE LOS BRAZOS",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "109375",
+  "unit_name": "POLVADERA DITCH ASSOCIATION 2",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "109376",
+  "unit_name": "ACEQUIA OTRA VANDA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "109377",
+  "unit_name": "ACEQUIA DEL MEDIO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "109378",
+  "unit_name": "ACEQUIA DEL BOSQUE",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "109380",
+  "unit_name": "ACEQUIA DEL RIO DE CHAMA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "109381",
+  "unit_name": "JOSE PABLO GONZALES DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "109382",
+  "unit_name": "ACEQUIA MADRE DE TRUCHAS",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "109383",
+  "unit_name": "ACEQUIA MADRE DEL BOSQUE (LYDEN DITCH)",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "109385",
+  "unit_name": "RIO PUERCO DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "109387",
+  "unit_name": "DITCH WEST",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "109388",
+  "unit_name": "ACEQUIA DE LA OTRA VANDA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "109389",
+  "unit_name": "CRISTOBAL G CHAVEZ DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "109390",
+  "unit_name": "VALLECITOS WEST DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "109391",
+  "unit_name": "SANTA CRUZ DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "109394",
+  "unit_name": "UPPER CHAMA SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "109396",
+  "unit_name": "EAST LATERAL DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "109397",
+  "unit_name": "WEST SIDE DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "109398",
+  "unit_name": "LA JARA DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "109399",
+  "unit_name": "ACEQUIA DE LOS UTES",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "109400",
+  "unit_name": "SAN JUAN SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "109401",
+  "unit_name": "FARMINGTON ECHO DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "109402",
+  "unit_name": "RALSTON (EAST SIDE) DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "109403",
+  "unit_name": "FARMERS MUTUAL DITCH",
+  "function_name": "97 - NATURAL RESOURCES AND WATER SUPPLY",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "109404",
+  "unit_name": "HELTON DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "109405",
+  "unit_name": "TIERRA Y MONTES SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "109406",
+  "unit_name": "ACEQUIA DE LOS MARTINEZ",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "109407",
+  "unit_name": "ACEQUIA DE LAS TUSAS",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "109408",
+  "unit_name": "UPPER MAESTAS DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "109409",
+  "unit_name": "SAN AUGUSTINE DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "109410",
+  "unit_name": "LA FRAGUA DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "109411",
+  "unit_name": "GALLINAS CANAL AND STORAGE COMPANY",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35047",
+  "active": false
+ },
+ {
+  "pid6": "109412",
+  "unit_name": "EL GUICU DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "109413",
+  "unit_name": "ACEQUIA DEL LLANO",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "109415",
+  "unit_name": "ACEQUIA LARGA DE JACONA",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "109416",
+  "unit_name": "ACEQUIA DE LOS ORTEGAS",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "109417",
+  "unit_name": "ACEQUIA DE LOS MANSANITAS",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "109418",
+  "unit_name": "ACEQUIA DE DEPOSITO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "109420",
+  "unit_name": "CY MORE DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "109421",
+  "unit_name": "LOWER LAS ANIMAS DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35051",
+  "active": true
+ },
+ {
+  "pid6": "109422",
+  "unit_name": "SAN MIGUEL COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35051",
+  "active": true
+ },
+ {
+  "pid6": "109423",
+  "unit_name": "SOCORRO SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35053",
+  "active": true
+ },
+ {
+  "pid6": "109424",
+  "unit_name": "LAS TRAMPAS LAND GRANT COMMUNITY",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "109425",
+  "unit_name": "PILAR COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "109426",
+  "unit_name": "QUESTA CITIZENS DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "109427",
+  "unit_name": "CERRITOS DITCH 2",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "109428",
+  "unit_name": "SAUCITO DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "109429",
+  "unit_name": "ACEQUIA MADRE DEL RIO GRANDE",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "109430",
+  "unit_name": "LOS CORDOVAS DITCH 2 (ACEQUIA MARANO)",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "109431",
+  "unit_name": "ACEQUIA MADRE DEL PRADO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "109432",
+  "unit_name": "ACEQUIA MADRE DE LA LOMA AND SOUTH LA LOMA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "109434",
+  "unit_name": "ACEQUIA MADRE DE SANTA BARBARA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "109435",
+  "unit_name": "ACEQUIA ARRIBA DE EL VALLE",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "109436",
+  "unit_name": "WEST LATIR COMMUNITY DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "109437",
+  "unit_name": "EAST TORRANCE SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35057",
+  "active": true
+ },
+ {
+  "pid6": "109438",
+  "unit_name": "TORREON COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35057",
+  "active": true
+ },
+ {
+  "pid6": "109440",
+  "unit_name": "RIO SAN JOSE DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35006",
+  "active": true
+ },
+ {
+  "pid6": "131043",
+  "unit_name": "SAN FRANCISCO SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35003",
+  "active": true
+ },
+ {
+  "pid6": "131044",
+  "unit_name": "NORTHSIDE LUNA IRRIGATION COMMUNITY DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35003",
+  "active": true
+ },
+ {
+  "pid6": "131045",
+  "unit_name": "W S DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35003",
+  "active": true
+ },
+ {
+  "pid6": "131046",
+  "unit_name": "NORTH DITCH (SIPES) DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35003",
+  "active": true
+ },
+ {
+  "pid6": "131047",
+  "unit_name": "CHAVES SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35005",
+  "active": true
+ },
+ {
+  "pid6": "131049",
+  "unit_name": "VERMEJO CONSERVANCY DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35007",
+  "active": true
+ },
+ {
+  "pid6": "131050",
+  "unit_name": "DEBACA COUNTY SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35011",
+  "active": true
+ },
+ {
+  "pid6": "131053",
+  "unit_name": "G R S GROUP DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "131058",
+  "unit_name": "CARLSBAD SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35015",
+  "active": true
+ },
+ {
+  "pid6": "131059",
+  "unit_name": "TRI-CITY LANDFILL DISTRICT",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "131060",
+  "unit_name": "UPPER GILA DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "131061",
+  "unit_name": "HEREDIA COMMUNITY DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "131062",
+  "unit_name": "EBY AND BACA DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "131063",
+  "unit_name": "LOWER ANTON CHICO DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35019",
+  "active": true
+ },
+ {
+  "pid6": "131064",
+  "unit_name": "EAST DITCH AT PUERTO DE LUNA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35019",
+  "active": true
+ },
+ {
+  "pid6": "131065",
+  "unit_name": "MESA SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35021",
+  "active": true
+ },
+ {
+  "pid6": "131067",
+  "unit_name": "J AND P ANALLA DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "131068",
+  "unit_name": "PICACHO DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "131069",
+  "unit_name": "CHOSAS NORTH DITCH ASSOCIATION (A SANCHEZ COMMUNITY DITCH)",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "131070",
+  "unit_name": "LEOPOLDO GONZALES DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "131071",
+  "unit_name": "LOWER CHOSAS SOUTH DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "131072",
+  "unit_name": "ANALLA-BARRAGON COMMUNITY DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "131073",
+  "unit_name": "ACEQUIA LARGA DE LAS CRUCES",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "131074",
+  "unit_name": "ROMERO DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "131076",
+  "unit_name": "ACEQUIA DE LOS ROMEROS",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "131077",
+  "unit_name": "ACEQUIA DE LA MORADO ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "131079",
+  "unit_name": "MORA VALLEY NORTHSIDE DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "131080",
+  "unit_name": "NORTH GOLONDRINAS DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "131081",
+  "unit_name": "PHOENIX DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "131082",
+  "unit_name": "LA AGUILA DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "131083",
+  "unit_name": "LA ESLA DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "131084",
+  "unit_name": "ACEQUIA DE LOS MARTINEZ DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "131085",
+  "unit_name": "EL RITO DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "131086",
+  "unit_name": "ACEQUIA DE LA SIERRA DE HOLMAN DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "131087",
+  "unit_name": "TIMBERON WATER AND SANITATION DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "35035",
+  "active": true
+ },
+ {
+  "pid6": "131088",
+  "unit_name": "TULAROSA COMMUNITY DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35035",
+  "active": true
+ },
+ {
+  "pid6": "131089",
+  "unit_name": "SACRAMENTO WATER AND SANITATION DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35035",
+  "active": true
+ },
+ {
+  "pid6": "131090",
+  "unit_name": "SANTA CRUZ IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131091",
+  "unit_name": "ACEQUIA DE LA PUENTE",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131092",
+  "unit_name": "RUTHERTON DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131093",
+  "unit_name": "UPPER CANONES COMMUNITY DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131094",
+  "unit_name": "ACEQUIA MADRE",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131097",
+  "unit_name": "ACEQUIA DEL LLANO",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131099",
+  "unit_name": "SAN JOSE DE HERNANDEZ ACEQUIA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131100",
+  "unit_name": "LOS DURANES DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131102",
+  "unit_name": "MARTINEZ DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131103",
+  "unit_name": "ACEQUIA DEL LLANO QUEMADO",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131104",
+  "unit_name": "CHICOS DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131105",
+  "unit_name": "GARCIA DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131106",
+  "unit_name": "EL GUIQUE DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131107",
+  "unit_name": "(OJO CALIENTE DITCH) ACEQUIA LOS GALLEGOS",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131108",
+  "unit_name": "ACEQUIA DEL MOLINO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131109",
+  "unit_name": "ACEQUIA DE LAS CANOVAS",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131111",
+  "unit_name": "LA ACEQUIA DEL NORTE",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131112",
+  "unit_name": "WEST TUSAS DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131113",
+  "unit_name": "ACEQUIA DE LA MADERA",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131115",
+  "unit_name": "LA MESILLA DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131116",
+  "unit_name": "LOMITA DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131117",
+  "unit_name": "ACEQUIA DE LOS RANCHOS",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131119",
+  "unit_name": "BARTOLOME SANCHEZ LAND GRANT CORPORATION",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "131120",
+  "unit_name": "UPPER WEST DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "131121",
+  "unit_name": "WEST DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "131122",
+  "unit_name": "EAST AND WEST SANDOVAL DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "131123",
+  "unit_name": "VALLECITOS DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "131124",
+  "unit_name": "GARCIA LUCERO DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "131125",
+  "unit_name": "JEMEZ RIVER BASIN ACEQ ASSOCOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "131127",
+  "unit_name": "AZTEC DITCH",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "131128",
+  "unit_name": "STACEY DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "131129",
+  "unit_name": "INDEPENDENT DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "131130",
+  "unit_name": "HALFORD DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "131131",
+  "unit_name": "MCDERMOTT DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "131132",
+  "unit_name": "LA PUMPA DITCH (PUMP CANYON DITCH)",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "131133",
+  "unit_name": "HAMMOND CONSERVANCY DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "131134",
+  "unit_name": "LAS VEGAS LAND GRANT",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "131135",
+  "unit_name": "HERRERA DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "131136",
+  "unit_name": "RAMIREZ DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "131137",
+  "unit_name": "DAVIS Y PENA DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "131138",
+  "unit_name": "ROUND HOUSE DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "131139",
+  "unit_name": "EL MOLINO (MILL) DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "131140",
+  "unit_name": "ACEQUIA ANCON DE SARASINO DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "131141",
+  "unit_name": "SOUTH DITCH AT VILLANUEVA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "131143",
+  "unit_name": "SAN MIGUEL DEL BADO LAND GRANT",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "131144",
+  "unit_name": "GARDUNO DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "131145",
+  "unit_name": "ACEQUIA LA NUEVA",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "131146",
+  "unit_name": "ACEQUIA DE LAS JOYAS",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "131147",
+  "unit_name": "ACEQUIA DE LOS TRUJILLOS",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "131148",
+  "unit_name": "ACEQUIA DEL RIO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "131149",
+  "unit_name": "ACEQUIA DE LA PLACITA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "131151",
+  "unit_name": "HERRERA DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "131152",
+  "unit_name": "MARTINEZ ABAJO DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "131153",
+  "unit_name": "ACEQUIA DE LOS ESPINOSA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "131154",
+  "unit_name": "ACEQUIA CERRO GORDO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "131155",
+  "unit_name": "ACEQUIA MOLINO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "131157",
+  "unit_name": "RIO POJOAQUE ACEQUIA & W.W.A.",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "131158",
+  "unit_name": "CUCHILLO VALLEY WATER USERS ASSOCIATION DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35051",
+  "active": true
+ },
+ {
+  "pid6": "131159",
+  "unit_name": "VEGA-GONZALES-LUCHINI DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35051",
+  "active": true
+ },
+ {
+  "pid6": "131160",
+  "unit_name": "SALADO SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35053",
+  "active": true
+ },
+ {
+  "pid6": "131161",
+  "unit_name": "ACEQUIA MADRE DE LA JOYA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35053",
+  "active": true
+ },
+ {
+  "pid6": "131164",
+  "unit_name": "MANUEL ANDRES TRUJILLO DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "131165",
+  "unit_name": "J J SANTISTEVEN DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "131166",
+  "unit_name": "ACEQUIA PLAZA DE ARRIBA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "131167",
+  "unit_name": "ACEQUIA DE LA ISLA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "131168",
+  "unit_name": "TALPA RESEVOIR DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "131169",
+  "unit_name": "PUEBLITO DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "131170",
+  "unit_name": "ACEQUIA MADRE DEL LLANO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "131173",
+  "unit_name": "ACEQUIA DE RIO PUEBLO (LENA PESADA)",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "131174",
+  "unit_name": "ACEQUIA DE LOS MOLINOS 2",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "131176",
+  "unit_name": "ACEQUIAS DE CHAMISAL Y OJITO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "131177",
+  "unit_name": "ACEQUIA MADRE DE SAN CRISTOBAL",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "131179",
+  "unit_name": "LLANO IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "131180",
+  "unit_name": "TORREON LAND GRANT COMMUNITY",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "35057",
+  "active": true
+ },
+ {
+  "pid6": "131181",
+  "unit_name": "NORTHEASTERN SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35059",
+  "active": true
+ },
+ {
+  "pid6": "131182",
+  "unit_name": "SANCHEZ Y ROMERO DITCH (MRGCD)",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35061",
+  "active": true
+ },
+ {
+  "pid6": "131183",
+  "unit_name": "BLUEWATER WATER AND SANITATION DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "35006",
+  "active": true
+ },
+ {
+  "pid6": "131185",
+  "unit_name": "ACEQUA OJO DEL GALLO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35006",
+  "active": true
+ },
+ {
+  "pid6": "131186",
+  "unit_name": "BLUEWATER TOLTEC IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35006",
+  "active": true
+ },
+ {
+  "pid6": "139312",
+  "unit_name": "SINGH AND SINGH DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "139314",
+  "unit_name": "ANTHONY WATER AND SANITATION DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "139315",
+  "unit_name": "GILA FARM DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "139316",
+  "unit_name": "UPPER ANTON CHICO DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35019",
+  "active": true
+ },
+ {
+  "pid6": "139319",
+  "unit_name": "NORTHWEST NEW MEXICO REGIONAL SOLID WASTE AUTHORITY",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "35031",
+  "active": true
+ },
+ {
+  "pid6": "139320",
+  "unit_name": "GUADALUPITA DITCH ASSOCIATION (SANTO TOMAS DITCHES 1 AND 2)",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "139321",
+  "unit_name": "LAS ACEQUIAS DEL NORTE Y SUR DE LOS HUEROS",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "139325",
+  "unit_name": "ACEQUIA DE LAS PIEDRAS COLORADAS",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "139327",
+  "unit_name": "ACEQUIA DE PARKVIEW DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "139328",
+  "unit_name": "CANONES DITCH 1",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "139330",
+  "unit_name": "GONZALES DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "139332",
+  "unit_name": "VALLECITOS EAST DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "139333",
+  "unit_name": "RIO DE CHAMA ACEQUIA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "139334",
+  "unit_name": "CORONADO SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "139336",
+  "unit_name": "JAQUEZ DITCH (THE JAQUEZ DITCH)",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "139338",
+  "unit_name": "ACEQUIA DEL LLANO",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "139340",
+  "unit_name": "ACEQUIA DEL MOLINO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "139344",
+  "unit_name": "EL VALLE DE LOS RANCHOS WATER AND SANITATION DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "139348",
+  "unit_name": "RIO LUCIO SOUTHSIDE DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152496",
+  "unit_name": "MIDDLE RIO GRANDE CONSERVANCY DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35001",
+  "active": true
+ },
+ {
+  "pid6": "152498",
+  "unit_name": "ALBUQUERQUE METROPOLITAN ARROYO FLOOD CONTROL AUTHORITY",
+  "function_name": "63 - FLOOD CONTROL",
+  "county_geoid": "35001",
+  "active": true
+ },
+ {
+  "pid6": "152499",
+  "unit_name": "RANCHOS DE PLACITAS WATER AND SANITATION DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35001",
+  "active": true
+ },
+ {
+  "pid6": "152500",
+  "unit_name": "OAK DITCHES 1 AND 2",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35003",
+  "active": true
+ },
+ {
+  "pid6": "152501",
+  "unit_name": "MIDDLE FRISCO DITCH AND KIEHNE DITCH DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35003",
+  "active": true
+ },
+ {
+  "pid6": "152502",
+  "unit_name": "SAN FRANCISCO DITCH DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35003",
+  "active": true
+ },
+ {
+  "pid6": "152503",
+  "unit_name": "SPURGEON DITCH DISTRICT 2",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35003",
+  "active": true
+ },
+ {
+  "pid6": "152504",
+  "unit_name": "HIGH TOWER DITCH DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35003",
+  "active": true
+ },
+ {
+  "pid6": "152505",
+  "unit_name": "TULAROSA-CRUZVILLE DITCH DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35003",
+  "active": true
+ },
+ {
+  "pid6": "152507",
+  "unit_name": "SOUTH DITCH (ARAGON) DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35003",
+  "active": true
+ },
+ {
+  "pid6": "152508",
+  "unit_name": "HAGERMAN DEXTER SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35005",
+  "active": true
+ },
+ {
+  "pid6": "152509",
+  "unit_name": "PECOS VALLEY ARTESIAN CONSERVANCY DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35005",
+  "active": true
+ },
+ {
+  "pid6": "152513",
+  "unit_name": "COLFAX SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35007",
+  "active": true
+ },
+ {
+  "pid6": "152514",
+  "unit_name": "SOUTH CENTRAL COLFAX COUNTY SPECIAL HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "35007",
+  "active": true
+ },
+ {
+  "pid6": "152516",
+  "unit_name": "FORT SUMNER IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35011",
+  "active": true
+ },
+ {
+  "pid6": "152517",
+  "unit_name": "CABALLO SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "152518",
+  "unit_name": "B G B GROUP DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "152519",
+  "unit_name": "NELSON GROUP DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "152520",
+  "unit_name": "ACEQUIA DE MESILLA DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "152525",
+  "unit_name": "MYERS COMMUNITY GROUP DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "152529",
+  "unit_name": "RODEY COMMUNITY DITCH GROUP DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "152530",
+  "unit_name": "SLEEPY FARMS EL POBRE COMMUNITY DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "152532",
+  "unit_name": "OLD ENGLISH COMMUNITY DITCH GROUP ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "152533",
+  "unit_name": "TELLEZ GROUP",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "152535",
+  "unit_name": "DONA ANA SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "152536",
+  "unit_name": "CARLSBAD IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35015",
+  "active": true
+ },
+ {
+  "pid6": "152537",
+  "unit_name": "PENASCO SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35015",
+  "active": true
+ },
+ {
+  "pid6": "152538",
+  "unit_name": "ARTESIA SPECIAL HOSPITAL DISTRICT/ARTESIA GENERAL HOSPITAL",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "35015",
+  "active": true
+ },
+ {
+  "pid6": "152539",
+  "unit_name": "ARTESIA EAGLE DRAW FLOOD DISTRICT",
+  "function_name": "63 - FLOOD CONTROL",
+  "county_geoid": "35015",
+  "active": true
+ },
+ {
+  "pid6": "152540",
+  "unit_name": "GRANT SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "152541",
+  "unit_name": "GRANDPA HARPER DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "152542",
+  "unit_name": "FORT WEST DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "152545",
+  "unit_name": "ANCHETA GALAZ COMMUNITY DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "152546",
+  "unit_name": "LLANO DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "152547",
+  "unit_name": "TAJO DITCH ASSOCIATION (SAN JUAN COOPERATIVE DITCH)",
+  "function_name": "59 - OTHER NATURAL RESOURCES",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "152548",
+  "unit_name": "WARDWELL HERRON DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "152549",
+  "unit_name": "BACA DITCH (OLD U S GOVERNMENT DITCH)",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "152550",
+  "unit_name": "GUADALUPE SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35019",
+  "active": true
+ },
+ {
+  "pid6": "152551",
+  "unit_name": "HORMIGOSO COMMUNITY DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35019",
+  "active": true
+ },
+ {
+  "pid6": "152552",
+  "unit_name": "LAS COLONIAS COMMUNITY DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35019",
+  "active": true
+ },
+ {
+  "pid6": "152553",
+  "unit_name": "SANTA ROSA SWAMP DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35019",
+  "active": true
+ },
+ {
+  "pid6": "152554",
+  "unit_name": "WEST PUERTO DE LUNA DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35019",
+  "active": true
+ },
+ {
+  "pid6": "152555",
+  "unit_name": "LABADIE DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35021",
+  "active": true
+ },
+ {
+  "pid6": "152556",
+  "unit_name": "SUNSET DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35023",
+  "active": true
+ },
+ {
+  "pid6": "152557",
+  "unit_name": "LEA SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35025",
+  "active": true
+ },
+ {
+  "pid6": "152558",
+  "unit_name": "CARRIZOZO SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "152559",
+  "unit_name": "UPPER HONDO SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "152560",
+  "unit_name": "LINCOLN ACEQUIA WATER USERS DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "152561",
+  "unit_name": "PROVIDENCIA DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "152562",
+  "unit_name": "FRITZ AND GONZALES DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "152563",
+  "unit_name": "SERRANO DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35027",
+  "active": false
+ },
+ {
+  "pid6": "152564",
+  "unit_name": "AMBROSIO CHAVEZ DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "152565",
+  "unit_name": "MAXWELL DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "152567",
+  "unit_name": "AVENT-BRACKEN DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "152568",
+  "unit_name": "A SANCHEZ DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "152570",
+  "unit_name": "BARRAGON AND WEST DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "152571",
+  "unit_name": "CHOSAS SOUTH DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "152572",
+  "unit_name": "J TULLY DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "152574",
+  "unit_name": "ALPINE VILLAGE SANITATION DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "152575",
+  "unit_name": "SANTA FE-POJOAQUE SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35028",
+  "active": true
+ },
+ {
+  "pid6": "152576",
+  "unit_name": "DEMING SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35029",
+  "active": true
+ },
+ {
+  "pid6": "152577",
+  "unit_name": "MCKINLEY SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35031",
+  "active": true
+ },
+ {
+  "pid6": "152578",
+  "unit_name": "THOREAU WATER AND SANITATION DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "35031",
+  "active": true
+ },
+ {
+  "pid6": "152579",
+  "unit_name": "WILLIAMS ACRES WATER AND SANITATION DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "35031",
+  "active": true
+ },
+ {
+  "pid6": "152580",
+  "unit_name": "YAH-TA-HEY WATER AND SANITATION DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35031",
+  "active": true
+ },
+ {
+  "pid6": "152582",
+  "unit_name": "WESTERN MORA SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152583",
+  "unit_name": "TEODORA AND EUSILOIO ROMERO DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152585",
+  "unit_name": "LAS COCAS DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152586",
+  "unit_name": "MONTOYA DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152587",
+  "unit_name": "RAINSVILLE NORTH DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152588",
+  "unit_name": "ACEQUIA CANONCITO ENCINAL DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152589",
+  "unit_name": "LOWER DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152590",
+  "unit_name": "UPPER/LOWER TRUJILLO DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152591",
+  "unit_name": "ROMERO DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152593",
+  "unit_name": "ACEQUIA DE LOS COLONIAS",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152594",
+  "unit_name": "ACEQUIA DE LOS BORREGOS",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152595",
+  "unit_name": "ACEQUIA LOVATOS Y ROMERO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152596",
+  "unit_name": "LOVATOS Y RATON DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152597",
+  "unit_name": "ACEQUIA MADRE DE HOLMAN",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152598",
+  "unit_name": "ARELLANO Y ESSARY DITCH ASSOCIATION (LOS MARTINEZ DITCH)",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152599",
+  "unit_name": "TRAMPERO (ABAJO) DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152600",
+  "unit_name": "CASSIDY DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152601",
+  "unit_name": "ACEQUIA DEL MEDIO SOUTH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152602",
+  "unit_name": "ACEQUIA DE LA ORILLA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152603",
+  "unit_name": "BUENA VISTA DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152604",
+  "unit_name": "SANDOVAL DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152606",
+  "unit_name": "TIPTON DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152609",
+  "unit_name": "LA JOYA DITCH ASSOCIATON",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152610",
+  "unit_name": "LA BANDITA-MONTE DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152611",
+  "unit_name": "APLANADO DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152613",
+  "unit_name": "ACEQUIA DE LOS VALLECITOS DE SAN YSIDRO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152614",
+  "unit_name": "ENCINAL DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152615",
+  "unit_name": "ACEQUIA DE LOS LUCEROS DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152617",
+  "unit_name": "LA ISLA DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "152618",
+  "unit_name": "OTERO SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35035",
+  "active": true
+ },
+ {
+  "pid6": "152620",
+  "unit_name": "W G BROWNING DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35035",
+  "active": true
+ },
+ {
+  "pid6": "152621",
+  "unit_name": "MIDDLE FRESNAL DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35035",
+  "active": true
+ },
+ {
+  "pid6": "152623",
+  "unit_name": "NOGAL CANYON DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35035",
+  "active": true
+ },
+ {
+  "pid6": "152626",
+  "unit_name": "ARCH HURLEY CONSERVATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35037",
+  "active": true
+ },
+ {
+  "pid6": "152627",
+  "unit_name": "CANADIAN RIVER SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35037",
+  "active": true
+ },
+ {
+  "pid6": "152628",
+  "unit_name": "SOUTHWEST QUAY SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35037",
+  "active": true
+ },
+ {
+  "pid6": "152629",
+  "unit_name": "ABIQUIU LAND GRANT COMMUNITY",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152630",
+  "unit_name": "ACEQUIA DEL ABIQUIU",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152631",
+  "unit_name": "ACEQUIA DE LA ENSENADA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152632",
+  "unit_name": "ACEQUIA DE TIERRA AMARILLA DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152633",
+  "unit_name": "ACEQUIA DE LA PLAZA BLANCA DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152634",
+  "unit_name": "ACEQUIA DEL LLANO DE CANJILON DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152635",
+  "unit_name": "EL BORDO DITCH ASSOCIATION",
+  "function_name": "59 - OTHER NATURAL RESOURCES",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152636",
+  "unit_name": "LOWER CANONES COMMUNITY DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152637",
+  "unit_name": "CANONES NORTH AND SOUTH DITCH RANCHO RITA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152639",
+  "unit_name": "ADOLFO MORFIN DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152645",
+  "unit_name": "LA ACEQUIA DE LA PLAZA DE DIXON",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152646",
+  "unit_name": "ACEQUIA DE LA APODACA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152647",
+  "unit_name": "ACEQUIA DEL RINCON",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152649",
+  "unit_name": "ACEQUIA DE LAS NUTRIAS (UPPER)",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152651",
+  "unit_name": "CHAMITA COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152652",
+  "unit_name": "CHILI DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152653",
+  "unit_name": "MANZANARES AND MONTOYA DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152654",
+  "unit_name": "J V MARTINEZ DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152655",
+  "unit_name": "QUINTANA DITCH AT LA PUENTE",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152656",
+  "unit_name": "ABEYTA-TRUJILLO DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152657",
+  "unit_name": "M B DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152658",
+  "unit_name": "ACEQUIA DEL OJO SARCO",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152659",
+  "unit_name": "SAN MIGUEL ACEQUIA ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152660",
+  "unit_name": "ACEQUIA DEL LLANO",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152661",
+  "unit_name": "ACEQUIA DEL ALTO DEL ACEQUIA DEL LLANO",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152662",
+  "unit_name": "ACEQUIA DE LOS LLANITOS",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152663",
+  "unit_name": "ACEQUIA EL LLANO DE ABEYTA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152664",
+  "unit_name": "EL MEDIO VELARDE DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152665",
+  "unit_name": "LA CANOVA COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152666",
+  "unit_name": "RINCONADA ISLA DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152667",
+  "unit_name": "ALCALDE COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152668",
+  "unit_name": "EL MEDIO DITCH (ANCONES)",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152669",
+  "unit_name": "RINCONADA COMMUNITY DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152671",
+  "unit_name": "SANCHEZ-LUCERO-TRUJILLO DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152672",
+  "unit_name": "GALLEGOS-JARAMILLO DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152673",
+  "unit_name": "ACEQUIA ATRAS DE LA PLAZA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152674",
+  "unit_name": "(LA ZORRA SOUTH DITCH) DE TIO BORREGO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152675",
+  "unit_name": "(ACEQUIA DE LOS VARNALES) ACEQUIA DE LOS BARRIALES",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152676",
+  "unit_name": "MOLINO DITCH",
+  "function_name": "59 - OTHER NATURAL RESOURCES",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152678",
+  "unit_name": "JARITA DITCH ASSOCIATION",
+  "function_name": "59 - OTHER NATURAL RESOURCES",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152679",
+  "unit_name": "VALDEZ-MARTINEZ DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152680",
+  "unit_name": "G R SEWELL DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152681",
+  "unit_name": "ACEQUIA DEL CANONCITO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152682",
+  "unit_name": "(ACEQUIA DEL LLANITO) LA ACEQUIA DE COMUNIDAD DE EL LLANITO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152686",
+  "unit_name": "LA CIENEGA EAST DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152687",
+  "unit_name": "BARELA AND GRIEGO DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152688",
+  "unit_name": "RITO ENCINO DITCH (YOUNGSVILLE COMMUNITY)",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152689",
+  "unit_name": "ACEQUIA MESA DEL MEDIO 1",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152690",
+  "unit_name": "ACEQUIA DEL LA MESA DE POLEO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152691",
+  "unit_name": "ORTEGA COMMUNITY DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152692",
+  "unit_name": "UNSER DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152693",
+  "unit_name": "LLANO COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152694",
+  "unit_name": "GARCIA DITCH (INCLUDES LOS CHAMISOS DITCH)",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152695",
+  "unit_name": "RIO VALLECITOS ACEQUIA",
+  "function_name": "59 - OTHER NATURAL RESOURCES",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152696",
+  "unit_name": "LA ACEQUIA DE LA SIERRA",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152697",
+  "unit_name": "EAST RIO ARRIBA SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152698",
+  "unit_name": "ROSARIO SAN FERNANDO LAND GRANT",
+  "function_name": "86 - RECLAMATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152699",
+  "unit_name": "LA PETACA LAND GRANT",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "152700",
+  "unit_name": "ROOSEVELT NATURAL RESOURCE CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35041",
+  "active": true
+ },
+ {
+  "pid6": "152701",
+  "unit_name": "CUBA SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "152702",
+  "unit_name": "SOUTHERN SANDOVAL COUNTY ARROYO FLOOD CONTROL AUTHORITY",
+  "function_name": "63 - FLOOD CONTROL",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "152703",
+  "unit_name": "JEMEZ SPRINGS DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "152704",
+  "unit_name": "SOUTH UPPER DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "152705",
+  "unit_name": "SAN YSIDRO DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "152706",
+  "unit_name": "PLACITAS COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "152707",
+  "unit_name": "NACIMIENTO COMMUNITY DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "152708",
+  "unit_name": "PONDEROSA COMMUNITY DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "152709",
+  "unit_name": "CANON COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "152710",
+  "unit_name": "LOS PINOS DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "152711",
+  "unit_name": "LA CUEVA DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "152714",
+  "unit_name": "BLOOMFIELD IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "152715",
+  "unit_name": "ELEDGE (MILL DITCH)",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "152716",
+  "unit_name": "LOWER ANIMAS DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "152718",
+  "unit_name": "WRIGHT-LEGGETT DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "152719",
+  "unit_name": "KELLO BLANCETT DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "152720",
+  "unit_name": "RANCHMAN'S (TERRELL) DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "152721",
+  "unit_name": "CEDAR HILL DITCH (CEDAR DITCH)",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "152723",
+  "unit_name": "NORTH FARMINGTON DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "152724",
+  "unit_name": "PIONEER DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "152726",
+  "unit_name": "HIGHLAND DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "152727",
+  "unit_name": "CUNNINGHAM DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "152728",
+  "unit_name": "TURLEY (MANZANARES) DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "152729",
+  "unit_name": "JEWETT VALLEY DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "152730",
+  "unit_name": "HILLSIDE IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "152731",
+  "unit_name": "FARMERS IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "152733",
+  "unit_name": "EL ANCON COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "152734",
+  "unit_name": "EL ALCANTAR DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "152735",
+  "unit_name": "ACEQUIA DEL SOMBRILLO DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "152737",
+  "unit_name": "EAST JUSTO GONZALES DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "152738",
+  "unit_name": "WEST LOS GONZALES DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "152739",
+  "unit_name": "LOS ROMEROS DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "152740",
+  "unit_name": "ACEQUIA MADRE DE LAS VEGAS",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "152741",
+  "unit_name": "RIBERA DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "152742",
+  "unit_name": "RINCON DITCH PECOS",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "152743",
+  "unit_name": "EAST DITCH PECOS",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "152744",
+  "unit_name": "WEST PECOS COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "152745",
+  "unit_name": "EL LLANO DE LA PRESA DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "152746",
+  "unit_name": "ACEQUIA DE LA AGUA CALIENTE",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "152747",
+  "unit_name": "RANCHITO DITCH NEAR RIBERA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "152749",
+  "unit_name": "GONZALES DITCH AT SENA (LOVATO DITCH)",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "152750",
+  "unit_name": "NORTHSIDE DITCH AT VILLANUEVA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "152751",
+  "unit_name": "TECOLOTITO COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "152754",
+  "unit_name": "ACEQUIA DE LA CIENEGA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152755",
+  "unit_name": "ACEQUIA DE LOS ORTIZES",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152756",
+  "unit_name": "COMMUNITY DITCH (ACEQUIA DE LA COMMUNIDAD)",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152757",
+  "unit_name": "ACEQUIA BARRANCO ALTO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152758",
+  "unit_name": "JACONA ANCON DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152761",
+  "unit_name": "ACEQUIA DE LOS INDIOS",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152762",
+  "unit_name": "EL RANCHO DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152763",
+  "unit_name": "ACEQUIA OTRA VANDA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152764",
+  "unit_name": "ACEQUIA DEL BARRANCO DE JACONA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152765",
+  "unit_name": "ACEQUIA DE LOS BARRIALES",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152766",
+  "unit_name": "LA CIENEGA DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152767",
+  "unit_name": "CANDITO DITCH (ACEQUIA CANADITA)",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152768",
+  "unit_name": "ACEQUIA DEL MEDIO",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152770",
+  "unit_name": "FRESQUEZ DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152771",
+  "unit_name": "LOS MAESTAS DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152773",
+  "unit_name": "ACEQUIA DE LOS CUARTELES",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152775",
+  "unit_name": "LA BAJADA COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152777",
+  "unit_name": "ACEQUIA BARRANCO BLANCO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152778",
+  "unit_name": "ACEQUIA DE LOS ROMEROS DE HOLMAN",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152779",
+  "unit_name": "ACEQUIA DEL MEDIO DE TESUQUE",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152780",
+  "unit_name": "ACEQUIA MADRE DE TESUQUE",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152783",
+  "unit_name": "POJOAQUE VALLEY IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "152784",
+  "unit_name": "SIERRA SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35051",
+  "active": true
+ },
+ {
+  "pid6": "152785",
+  "unit_name": "MONTICELLO COMMUNITY DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35051",
+  "active": true
+ },
+ {
+  "pid6": "152786",
+  "unit_name": "GARAY COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35051",
+  "active": true
+ },
+ {
+  "pid6": "152787",
+  "unit_name": "OTERO COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35051",
+  "active": true
+ },
+ {
+  "pid6": "152793",
+  "unit_name": "TAOS SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152795",
+  "unit_name": "JACONA LAND GRANT COMMUNITY",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152797",
+  "unit_name": "EL PRADO WATER AND SANITATION DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152798",
+  "unit_name": "CRISTOBAL DE LA SERNA LAND GRANT",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152799",
+  "unit_name": "ALAMITOS DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152800",
+  "unit_name": "CABRESTO LAKE IRRIGATION DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152802",
+  "unit_name": "ACEQUIA MADRE DEL RIO CHIQUITO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152803",
+  "unit_name": "ACEQUIA MADRE DE RIO COSTILLA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152804",
+  "unit_name": "RIO COSTILLA ASSOCIATION DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152805",
+  "unit_name": "BALLEJOS-MARTINEZ",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152806",
+  "unit_name": "PENASQUITO ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152807",
+  "unit_name": "JOSE VENITO MARTINEZ DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152808",
+  "unit_name": "ACEQUIA DEL NORTE DEL CANON",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152809",
+  "unit_name": "ACEQUIA EN MEDIO LOS RIOS",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152810",
+  "unit_name": "ACEQUIA ABAJO DE LA LOMA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152812",
+  "unit_name": "ACEQUIA DEL MONTE",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152813",
+  "unit_name": "JAROSA DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152814",
+  "unit_name": "ACEQUIA DE TIO GERBACIO",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152817",
+  "unit_name": "ACEQUIA DE SAN ANTONIO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152818",
+  "unit_name": "CANONCITO NORTH AND SOUTH DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152819",
+  "unit_name": "ACEQUIA DE ATALAYA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152820",
+  "unit_name": "ACEQUIA MADRE DEL RIO LUCERO DEL ARROYO SECO DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152821",
+  "unit_name": "CORTEZ AND SISNEROS DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152822",
+  "unit_name": "MCCLURE DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152824",
+  "unit_name": "ACEQUIA DE PLACITAS DEL SUR VADITO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152825",
+  "unit_name": "ACEQUIA DE LA OTRA BANDA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152826",
+  "unit_name": "MOLINO DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152828",
+  "unit_name": "PACHECO COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152830",
+  "unit_name": "ACEQUIA MADRE DE PENASCO SUR ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152831",
+  "unit_name": "ACEQUIACITA DE PENASCO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152832",
+  "unit_name": "ACEQUIA SUR DE RODARTE",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152833",
+  "unit_name": "ACEQUIA MADRE DEL LLANO LARGO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152834",
+  "unit_name": "ACEQUIA MADRE DEL LLANO SAN JUAN",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152835",
+  "unit_name": "ACEQUIA DEL LLANO DE LA LLEGUA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152836",
+  "unit_name": "ACEQUIA ABAJO DE EL VALLE",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152837",
+  "unit_name": "MADRIL AND LUCERO DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152838",
+  "unit_name": "ACEQUIA MADRE DE CERRO DE GUADALUPE",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152839",
+  "unit_name": "ASSOC DE ACEQUIA DE VALLE RIO MELUREZ",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "152846",
+  "unit_name": "CLAUNCH-PINTO SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35057",
+  "active": true
+ },
+ {
+  "pid6": "152847",
+  "unit_name": "EDGEWOOD SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35057",
+  "active": true
+ },
+ {
+  "pid6": "152848",
+  "unit_name": "MANZANO SPRING COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35057",
+  "active": true
+ },
+ {
+  "pid6": "152849",
+  "unit_name": "TAJIQUE IRRIGATION DITCH SYSTEM",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35057",
+  "active": true
+ },
+ {
+  "pid6": "152850",
+  "unit_name": "UTE CREEK SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35059",
+  "active": true
+ },
+ {
+  "pid6": "152852",
+  "unit_name": "SAN RAFAEL WATER AND SANITATION DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "35006",
+  "active": true
+ },
+ {
+  "pid6": "152853",
+  "unit_name": "MURRAY ACRES IRRIGATION DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35006",
+  "active": true
+ },
+ {
+  "pid6": "152855",
+  "unit_name": "SEBOYETTA IRRIGATION DITCH SYSTEM",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35006",
+  "active": true
+ },
+ {
+  "pid6": "152856",
+  "unit_name": "RIO SAN JOSE FLOOD CONTROL DISTRICT",
+  "function_name": "63 - FLOOD CONTROL",
+  "county_geoid": "35006",
+  "active": true
+ },
+ {
+  "pid6": "152857",
+  "unit_name": "CEBOLLETA LAND GRANT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "35006",
+  "active": true
+ },
+ {
+  "pid6": "152858",
+  "unit_name": "CUBERO LAND GRANT COMMUNITY",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "35006",
+  "active": true
+ },
+ {
+  "pid6": "152859",
+  "unit_name": "LAVA SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35006",
+  "active": true
+ },
+ {
+  "pid6": "186599",
+  "unit_name": "NORTH DITCH (ARAGON) DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35003",
+  "active": true
+ },
+ {
+  "pid6": "186602",
+  "unit_name": "F SANCHEZ DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "186603",
+  "unit_name": "GREENWALD COMMUNITY DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35029",
+  "active": true
+ },
+ {
+  "pid6": "186604",
+  "unit_name": "SANTA RITA DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "186605",
+  "unit_name": "ACEQUIA DE LOS TRAMPEROS",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "186606",
+  "unit_name": "LA CANADA SECA DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "186608",
+  "unit_name": "ACEQUIA MARIANO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "186609",
+  "unit_name": "LA ZORRA NORTH DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "186610",
+  "unit_name": "TIERRA AMARILLA DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "186612",
+  "unit_name": "LA PLATA INDIAN DITCH (INDIAN DITCH)",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "186613",
+  "unit_name": "SAN MIGUEL COMMUNITY DITCH (RIBERA DITCH)",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "186614",
+  "unit_name": "ACEQUIA DEL MOLINO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "186615",
+  "unit_name": "TESUQUE ACEQUIA ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "186616",
+  "unit_name": "ACEQUIA DEL SUR DEL CANON",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "186618",
+  "unit_name": "VALENCIA SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35061",
+  "active": true
+ },
+ {
+  "pid6": "190926",
+  "unit_name": "LOWER FRISCO DITCH DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35003",
+  "active": true
+ },
+ {
+  "pid6": "190927",
+  "unit_name": "ELM GROUP DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "190929",
+  "unit_name": "NEW MODEL CANAL COMMUNITY DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35023",
+  "active": true
+ },
+ {
+  "pid6": "190931",
+  "unit_name": "ACEQUIA DE LOS ORTEGAS",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "190933",
+  "unit_name": "LA LUZ COMMUNITY DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35035",
+  "active": true
+ },
+ {
+  "pid6": "190935",
+  "unit_name": "ACEQUIA LA JUNTA Y CIENEGA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "190936",
+  "unit_name": "ACEQUIA DE LA POSESION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "190937",
+  "unit_name": "ACEQUIA DE LA JOYITA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "190938",
+  "unit_name": "ACEQUIA DE LOS ANCONES",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "190939",
+  "unit_name": "BORDER SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35041",
+  "active": true
+ },
+ {
+  "pid6": "190940",
+  "unit_name": "LA PLATA CONSERVANCY DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "190942",
+  "unit_name": "PLACITA ARRIBA DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "190943",
+  "unit_name": "LOS CHUPADEROS DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "190944",
+  "unit_name": "ACEQUIA ANCON DE JACONA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": false
+ },
+ {
+  "pid6": "190946",
+  "unit_name": "LAS PALOMAS COMMUNITY DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35051",
+  "active": true
+ },
+ {
+  "pid6": "190947",
+  "unit_name": "CERRITOS DITCH 1",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "190948",
+  "unit_name": "ACEQUIA EN MEDIO (HART DITCH)",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "190949",
+  "unit_name": "ACEQUIA DE PENASCO DEL CAMINO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "192164",
+  "unit_name": "MAYFIELD COMMUNITY DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "192165",
+  "unit_name": "PABLO CHAVEZ DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "192167",
+  "unit_name": "(ACEQUIA DE LA LADERA) EL MOLINO DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "192168",
+  "unit_name": "NUESTRA SENORA DE LOS DOLORES DE LAS VEGAS DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "192169",
+  "unit_name": "ACEQUIA ANTONIO MARIE GRAHAM",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "192170",
+  "unit_name": "BIBO IRRIGATION DITCH SYSTEM",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35006",
+  "active": true
+ },
+ {
+  "pid6": "192774",
+  "unit_name": "ANTELOPE VALLEY IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35007",
+  "active": true
+ },
+ {
+  "pid6": "192775",
+  "unit_name": "BADO DE JUAN PAIS DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35019",
+  "active": true
+ },
+ {
+  "pid6": "192776",
+  "unit_name": "NOR-LEA SPECIAL HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "35025",
+  "active": true
+ },
+ {
+  "pid6": "192777",
+  "unit_name": "LEVBA DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "192778",
+  "unit_name": "LA ACEQUIA DE MEDIO-CLEVELAND DE SAN ANTONIO ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "192779",
+  "unit_name": "POLVADERA DITCH ASSOCIATION 1",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "192781",
+  "unit_name": "LA CUEVA DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "192782",
+  "unit_name": "CHACON AND ASSOCIATION DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "192783",
+  "unit_name": "JACKSON DITCH",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "192784",
+  "unit_name": "SABINOSO COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "192785",
+  "unit_name": "ACEQUIA MADRE DITCH ASSOCIATION",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "192786",
+  "unit_name": "VADITO NORTH SIDE DITCH 2",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "195047",
+  "unit_name": "GAMERCO WATER AND SANITATION DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "35031",
+  "active": true
+ },
+ {
+  "pid6": "195092",
+  "unit_name": "CHILILI LAND GRANT",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "35001",
+  "active": true
+ },
+ {
+  "pid6": "195093",
+  "unit_name": "ATRISCO LAND GRANT",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "35001",
+  "active": true
+ },
+ {
+  "pid6": "195191",
+  "unit_name": "ACEQUIA MADRE DE LOS VIGILES",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "195192",
+  "unit_name": "EL PORVENIR DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "195859",
+  "unit_name": "ACEQUIA MADRE DE CARNUEL DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35001",
+  "active": true
+ },
+ {
+  "pid6": "195860",
+  "unit_name": "CANON DE CARNUEL LAND GRANT ASSOCIATION",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "35001",
+  "active": true
+ },
+ {
+  "pid6": "195861",
+  "unit_name": "CARNUEL MUTUAL DOMESTIC WATER AND WASTEWATER ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35001",
+  "active": true
+ },
+ {
+  "pid6": "196247",
+  "unit_name": "EL DORADO WATER AND SANITATION DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "196248",
+  "unit_name": "ANCON DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "196249",
+  "unit_name": "ACEQUIA DE LLANO FRIO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "196250",
+  "unit_name": "ACEQUIA DEL POTRERO",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "196251",
+  "unit_name": "ACEQUIA DE LA MURALLA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "196252",
+  "unit_name": "ACEQUIA CAJON GRANDE",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "204944",
+  "unit_name": "HOPE COMMUNITY DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35015",
+  "active": true
+ },
+ {
+  "pid6": "204946",
+  "unit_name": "JAL HOSPITAL DISTRICT",
+  "function_name": "32 - HEALTH",
+  "county_geoid": "35025",
+  "active": true
+ },
+ {
+  "pid6": "204947",
+  "unit_name": "STORM DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "206839",
+  "unit_name": "JACKSON DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35003",
+  "active": true
+ },
+ {
+  "pid6": "211788",
+  "unit_name": "GRIJALVA DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "212269",
+  "unit_name": "AGAPITO VIGIL DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "212661",
+  "unit_name": "CIUDAD SOIL AND WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "35001",
+  "active": true
+ },
+ {
+  "pid6": "220403",
+  "unit_name": "NORTH CENTRAL SOLID WASTE AUTHORITY",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "220404",
+  "unit_name": "SOUTHWEST SOLID WASTE AUTHORITY",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "220405",
+  "unit_name": "ESTANCIA VALLEY SOLID WASTE AUTHORITY",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "35057",
+  "active": true
+ },
+ {
+  "pid6": "220406",
+  "unit_name": "SOUTH CENTRAL SOLID WASTE AUTHORITY",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "220407",
+  "unit_name": "EUNICE SPECIAL HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "35025",
+  "active": true
+ },
+ {
+  "pid6": "220408",
+  "unit_name": "RAINSVILLE WATER AND SANITATION DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "220409",
+  "unit_name": "SOUTH CENTRAL REGIONAL TRANSIT DISTRICT",
+  "function_name": "94 - PUBLIC MASS TRANSIT UTILITY",
+  "county_geoid": "35051",
+  "active": true
+ },
+ {
+  "pid6": "220410",
+  "unit_name": "RIO METRO REGIONAL TRANSIT DISTRICT",
+  "function_name": "94 - PUBLIC MASS TRANSIT UTILITY",
+  "county_geoid": "35001",
+  "active": true
+ },
+ {
+  "pid6": "220411",
+  "unit_name": "SOUTH CENTRAL NEW MEXICO COTTON BOLL WEEVIL CONTROL DISTRICT",
+  "function_name": "59 - OTHER NATURAL RESOURCES",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "220443",
+  "unit_name": "NORTH CENTRAL REGIONAL TRANSIT DISTRICT",
+  "function_name": "94 - PUBLIC MASS TRANSIT UTILITY",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "220700",
+  "unit_name": "EASTERN SANDOVAL COUNTY ARROYO FLOOD CONTROL AUTHORITY",
+  "function_name": "63 - FLOOD CONTROL",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "220718",
+  "unit_name": "FORT SUMNER VALLEY DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35011",
+  "active": true
+ },
+ {
+  "pid6": "220719",
+  "unit_name": "GALLINA CAPULIN ACEQUIA ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "220720",
+  "unit_name": "RIO DE LAS GALLINAS ACEQUIA ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "220721",
+  "unit_name": "LA PLATA VALLEY ACEQUIA ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "220722",
+  "unit_name": "RIO QUEMADO-RIO FRIJOLES-RIO EN MEDIO-SANTA CRUZ STREAM S",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "220723",
+  "unit_name": "ACEQUIAS NORTENAS DE RIO ARRIBA ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "223608",
+  "unit_name": "QUAY COUNTY BOLL WEEVIL CONTROL DISTRICT",
+  "function_name": "59 - OTHER NATURAL RESOURCES",
+  "county_geoid": "35037",
+  "active": true
+ },
+ {
+  "pid6": "223609",
+  "unit_name": "PECOS VALLEY COTTON BOLL WEEVIL CONTROL DISTRICT",
+  "function_name": "59 - OTHER NATURAL RESOURCES",
+  "county_geoid": "35015",
+  "active": true
+ },
+ {
+  "pid6": "223610",
+  "unit_name": "CURRY AND ROOSEVELT COTTON BOLL WEEVIL CONTROL DISTRICT",
+  "function_name": "59 - OTHER NATURAL RESOURCES",
+  "county_geoid": "35009",
+  "active": true
+ },
+ {
+  "pid6": "223615",
+  "unit_name": "LEA COUNTY SOLID WASTE AUTHORITY",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "35025",
+  "active": true
+ },
+ {
+  "pid6": "223616",
+  "unit_name": "PENA BLANCA WATER AND SANITATION DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "225229",
+  "unit_name": "TIERRA AZUL DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "225231",
+  "unit_name": "ACEQUIA DE LA SAN JOSE",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "225232",
+  "unit_name": "LA TABLAS WEST DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "225370",
+  "unit_name": "ACEQUIA SANCOCHODA",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "225371",
+  "unit_name": "ACEQUIA DE LA MESA PRIETA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "225372",
+  "unit_name": "EL PUEBLO COMMUNITY DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "225373",
+  "unit_name": "PRANDO DITCH",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "225384",
+  "unit_name": "ACEQUIA DE LA VANDA",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "225385",
+  "unit_name": "ACEQUIA DE LOS DE CHUPADERO",
+  "function_name": "97 - NATURAL RESOURCES AND WATER SUPPLY",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "225386",
+  "unit_name": "ACEQUIA DEL FINADO",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "225387",
+  "unit_name": "MANZANO LAND GRANT",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "35057",
+  "active": true
+ },
+ {
+  "pid6": "235954",
+  "unit_name": "LOWER RIO GRANDE PUBLIC WATER WORKS AUTHORITY",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "236082",
+  "unit_name": "ANGEL FIRE PUBLIC IMPROVEMENT DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "35007",
+  "active": true
+ },
+ {
+  "pid6": "236085",
+  "unit_name": "EASTERN NEW MEXICO WATER UTILITY AUTHORITY",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35009",
+  "active": true
+ },
+ {
+  "pid6": "236086",
+  "unit_name": "MONTECITO ESTATES PUBLIC IMPROVEMENT DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "35001",
+  "active": true
+ },
+ {
+  "pid6": "236087",
+  "unit_name": "SALTILLO PUBLIC IMPROVEMENT DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "35001",
+  "active": true
+ },
+ {
+  "pid6": "236088",
+  "unit_name": "UTE LAKE RANCH PUBLIC IMPROVEMENT DISTRICT NO 2",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "35037",
+  "active": true
+ },
+ {
+  "pid6": "236089",
+  "unit_name": "ALTO LAKES WATER AND SANITATION DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "236097",
+  "unit_name": "NORTH RANCHOS DE PLACITAS WATER AND SANITATION DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "244549",
+  "unit_name": "RAINSVILLE SOUTH DITCH ASSOCIATION",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "248503",
+  "unit_name": "ABIQUIU MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248504",
+  "unit_name": "AGUA NEGRA MUTUAL DOMESTIC CONSUMERS WATER ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "248506",
+  "unit_name": "ARAGON MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35003",
+  "active": true
+ },
+ {
+  "pid6": "248507",
+  "unit_name": "PIE TOWN MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35003",
+  "active": true
+ },
+ {
+  "pid6": "248509",
+  "unit_name": "GREENFIELD MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35005",
+  "active": true
+ },
+ {
+  "pid6": "248510",
+  "unit_name": "SAN MATEO MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35006",
+  "active": true
+ },
+ {
+  "pid6": "248511",
+  "unit_name": "ALTO DEL LAS FLORES MUTUAL DOMESTIC CONSUMERS WATER ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "248516",
+  "unit_name": "DONA ANA MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "248517",
+  "unit_name": "GARFIELD MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "248519",
+  "unit_name": "LEASBURG MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "248520",
+  "unit_name": "MOUNTAIN VIEW MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "248521",
+  "unit_name": "PICACHO MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "248522",
+  "unit_name": "SAN PABLO MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "248523",
+  "unit_name": "WEST HAMMOND MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "248524",
+  "unit_name": "HANOVER MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "248525",
+  "unit_name": "NORTH HURLEY MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "248526",
+  "unit_name": "PINOS ALTOS MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "248527",
+  "unit_name": "ROSEDALE MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "248528",
+  "unit_name": "TYRONE MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35017",
+  "active": true
+ },
+ {
+  "pid6": "248529",
+  "unit_name": "ANTON CHICO MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35019",
+  "active": true
+ },
+ {
+  "pid6": "248530",
+  "unit_name": "PUERTO DE LUNA MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35019",
+  "active": true
+ },
+ {
+  "pid6": "248531",
+  "unit_name": "RIO PECOS VILLA MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35019",
+  "active": true
+ },
+ {
+  "pid6": "248532",
+  "unit_name": "SANGRE DE CRISTO MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35019",
+  "active": true
+ },
+ {
+  "pid6": "248533",
+  "unit_name": "TECOLOTITO MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35019",
+  "active": true
+ },
+ {
+  "pid6": "248534",
+  "unit_name": "LINCOLN MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "248535",
+  "unit_name": "NOGAL MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "248536",
+  "unit_name": "PECAN PARK MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35029",
+  "active": true
+ },
+ {
+  "pid6": "248537",
+  "unit_name": "BLUEWATER LAKE MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35031",
+  "active": true
+ },
+ {
+  "pid6": "248538",
+  "unit_name": "AGUA PURA MUTUAL DOMESTIC CONSUMERS WATER ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "248539",
+  "unit_name": "BUENA VISTA MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "248540",
+  "unit_name": "CLEVELAND MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "248541",
+  "unit_name": "DEL RIO MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "248542",
+  "unit_name": "EL ALTO MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "248543",
+  "unit_name": "GUADALUPITA MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "248544",
+  "unit_name": "LEDOUX MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "248545",
+  "unit_name": "MORA MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "248546",
+  "unit_name": "OJO FELIZ MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "248547",
+  "unit_name": "SAN ANTONIO DE CLEVELAND MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "248548",
+  "unit_name": "UPPER DILIA MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "248549",
+  "unit_name": "VISTA REDONDA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35033",
+  "active": true
+ },
+ {
+  "pid6": "248550",
+  "unit_name": "DOG CANYON MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35035",
+  "active": true
+ },
+ {
+  "pid6": "248551",
+  "unit_name": "DUNGAN MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35035",
+  "active": true
+ },
+ {
+  "pid6": "248552",
+  "unit_name": "LA LUZ MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35035",
+  "active": true
+ },
+ {
+  "pid6": "248553",
+  "unit_name": "OROGRANDE MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35035",
+  "active": true
+ },
+ {
+  "pid6": "248554",
+  "unit_name": "TWIN FORKS MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35035",
+  "active": true
+ },
+ {
+  "pid6": "248555",
+  "unit_name": "LIBERTY MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35037",
+  "active": true
+ },
+ {
+  "pid6": "248556",
+  "unit_name": "ALCALDE MUTUAL DOMESTIC CONSUMERS WATER ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248557",
+  "unit_name": "APODACA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248558",
+  "unit_name": "ARROYO DEL AGUA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248559",
+  "unit_name": "BARRANCO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248560",
+  "unit_name": "BRAZOS MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248561",
+  "unit_name": "CANON PLAZA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248562",
+  "unit_name": "CANONES MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248563",
+  "unit_name": "CAPULIN MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248564",
+  "unit_name": "CEBOLLA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248565",
+  "unit_name": "CHAMITA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248566",
+  "unit_name": "CORDOVA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248567",
+  "unit_name": "COYOTE MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248568",
+  "unit_name": "DIXON MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248569",
+  "unit_name": "EL LLANO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248570",
+  "unit_name": "EL RITO CANYON MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248571",
+  "unit_name": "EL RITO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248572",
+  "unit_name": "ENSENADA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248573",
+  "unit_name": "LA MADERA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248574",
+  "unit_name": "LA PUEBLA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248575",
+  "unit_name": "LOS OJOS MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248576",
+  "unit_name": "LUMBERTON MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248577",
+  "unit_name": "MONTECITO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248578",
+  "unit_name": "OJO SARCO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248579",
+  "unit_name": "PLACITAS MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248580",
+  "unit_name": "RUTHERON MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248581",
+  "unit_name": "TIERRA AMARILLA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248582",
+  "unit_name": "TRUCHAS MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248583",
+  "unit_name": "UPPER CANONCITO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248585",
+  "unit_name": "VALLECITOS MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248586",
+  "unit_name": "WINTERHAVEN MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248587",
+  "unit_name": "YOUNGSVILLE MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35039",
+  "active": true
+ },
+ {
+  "pid6": "248588",
+  "unit_name": "CANYON MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "248589",
+  "unit_name": "LYBROOK MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "248590",
+  "unit_name": "PONDEROSA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "248591",
+  "unit_name": "REGINA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35043",
+  "active": true
+ },
+ {
+  "pid6": "248592",
+  "unit_name": "BLANCO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "248593",
+  "unit_name": "WATROUS MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "248594",
+  "unit_name": "EAST PECOS MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248595",
+  "unit_name": "EL ANCON MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248596",
+  "unit_name": "EL CORUCO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248597",
+  "unit_name": "GABALDON MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248598",
+  "unit_name": "GONZALES RANCH MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248599",
+  "unit_name": "ILFELD MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248600",
+  "unit_name": "LA CUEVA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248601",
+  "unit_name": "LA PASADA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248602",
+  "unit_name": "LAS TUSAS MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248603",
+  "unit_name": "NORTH SAN YSIDRO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248604",
+  "unit_name": "RIVERA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248605",
+  "unit_name": "ROWE MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248606",
+  "unit_name": "SAN JOSE MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248607",
+  "unit_name": "SAN MIGUEL MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248608",
+  "unit_name": "SENA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248609",
+  "unit_name": "SOHAM MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248610",
+  "unit_name": "SOUTH SAN YSIDRO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248611",
+  "unit_name": "TECOLOTE MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248612",
+  "unit_name": "VELARDE MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "248613",
+  "unit_name": "CANADA DE LOS ALAMOS MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "248614",
+  "unit_name": "CEDAR GROVE MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "248615",
+  "unit_name": "CHIMAYO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "248616",
+  "unit_name": "CHUPADERO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "248617",
+  "unit_name": "CUNDIYO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "248618",
+  "unit_name": "GALISTEO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "248619",
+  "unit_name": "GLORIETA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "248620",
+  "unit_name": "LA CIENEGA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "248622",
+  "unit_name": "RIO EN MEDIO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "248623",
+  "unit_name": "SANTA CRUZ MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "248624",
+  "unit_name": "SILE MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "248625",
+  "unit_name": "TESUQUE MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "248626",
+  "unit_name": "VILLANUEVA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35049",
+  "active": true
+ },
+ {
+  "pid6": "248627",
+  "unit_name": "HILLSBORO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35051",
+  "active": true
+ },
+ {
+  "pid6": "248628",
+  "unit_name": "LA JOYA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35053",
+  "active": true
+ },
+ {
+  "pid6": "248629",
+  "unit_name": "POLVADERA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35053",
+  "active": true
+ },
+ {
+  "pid6": "248630",
+  "unit_name": "SAN ACACIA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35053",
+  "active": true
+ },
+ {
+  "pid6": "248631",
+  "unit_name": "SAN ANTONIO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35053",
+  "active": true
+ },
+ {
+  "pid6": "248632",
+  "unit_name": "ARROYO SECO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248633",
+  "unit_name": "CERRO REGIONAL MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248634",
+  "unit_name": "CANON MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248637",
+  "unit_name": "CHAMISAL MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248638",
+  "unit_name": "COSTILLA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248639",
+  "unit_name": "UNION DEL LLANO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248640",
+  "unit_name": "EL SALTO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248641",
+  "unit_name": "LLANO QUEMADO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248643",
+  "unit_name": "LOWER ARROYO HONDO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248644",
+  "unit_name": "LOWER DES MONTES MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248645",
+  "unit_name": "OJO CALIENTE MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248646",
+  "unit_name": "PENASCO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248647",
+  "unit_name": "RANCHOS DE TAOS MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248648",
+  "unit_name": "RIO LUCIO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248649",
+  "unit_name": "RODARTE MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248650",
+  "unit_name": "SAN CRISTOBAL MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248652",
+  "unit_name": "TALPA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248653",
+  "unit_name": "TRAMPAS MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248654",
+  "unit_name": "TRES PIEDRAS MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248655",
+  "unit_name": "UPPER ARROYO HONDO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248656",
+  "unit_name": "UPPER DES MONTES MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248657",
+  "unit_name": "UPPER HOLMAN MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35055",
+  "active": true
+ },
+ {
+  "pid6": "248659",
+  "unit_name": "MANZANO MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35057",
+  "active": true
+ },
+ {
+  "pid6": "248660",
+  "unit_name": "PUNTA DE AGUA MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35057",
+  "active": true
+ },
+ {
+  "pid6": "248661",
+  "unit_name": "TAJIQUE MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35057",
+  "active": true
+ },
+ {
+  "pid6": "248662",
+  "unit_name": "TORREON MUTUAL DOMESTIC WATER CONSUMERS ASSOC.",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35057",
+  "active": true
+ },
+ {
+  "pid6": "251498",
+  "unit_name": "CAMINO REAL REGIONAL UTILITY AUTHORITY",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "35013",
+  "active": true
+ },
+ {
+  "pid6": "251537",
+  "unit_name": "MCKINLEY COUNTY ELECTRIC GENERATING FACILITY ECONOMIC DISTRICT",
+  "function_name": "92 - ELECTRIC POWER UTILITY",
+  "county_geoid": "35031",
+  "active": true
+ },
+ {
+  "pid6": "253544",
+  "unit_name": "CEDAR CREEK MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "253545",
+  "unit_name": "CHAPELLE MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "253546",
+  "unit_name": "EL CRESTON MUTUAL DOMESTIC WATER CONSUMER'S ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "253547",
+  "unit_name": "ENCHANTED FOREST MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35027",
+  "active": true
+ },
+ {
+  "pid6": "253548",
+  "unit_name": "FAMBROUGH MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35005",
+  "active": true
+ },
+ {
+  "pid6": "253549",
+  "unit_name": "FLORA VISTA MUTUAL DOMESTIC WATER ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35045",
+  "active": true
+ },
+ {
+  "pid6": "253550",
+  "unit_name": "FRENCH MUTUAL DOMESTIC WATER ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35007",
+  "active": true
+ },
+ {
+  "pid6": "253551",
+  "unit_name": "PENDARIES VILLAGE MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35047",
+  "active": true
+ },
+ {
+  "pid6": "253552",
+  "unit_name": "TRANQUILLO PINES MUTUAL DOMESTIC WATER CONSUMERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35001",
+  "active": true
+ },
+ {
+  "pid6": "253553",
+  "unit_name": "WHITE CLIFFS MUTUAL DOMESTIC WATER USERS ASSOCIATION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "35031",
+  "active": true
+ }
+]
