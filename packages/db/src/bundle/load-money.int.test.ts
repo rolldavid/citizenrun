@@ -1,10 +1,10 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { civicId, newId } from '@citizenrun/shared';
+import { ISSUE_IDS, civicId, newId } from '@citizenrun/shared';
 import { KindBundleStatsSchema } from '@citizenrun/shared/kinds';
 import type { CivicTable } from '@citizenrun/shared';
-import { entitySpellingKey } from '@citizenrun/shared/funding';
+import { entitySpellingKey, labelChangeKey, topicLinkKey } from '@citizenrun/shared/funding';
 import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
@@ -30,6 +30,7 @@ import {
   directReceipt,
   earmarkedReceipt,
   personCycle,
+  topicBundle,
   withChange,
 } from './__fixtures__/money/build.ts';
 import type { MoneyFixtureOptions, MoneyFixtureRows } from './__fixtures__/money/build.ts';
@@ -740,6 +741,139 @@ describe('loadMoneyBundle', () => {
           'record-overrides.export',
         ]);
       });
+    });
+  });
+
+  describe('the topic files', () => {
+    const giver = fec(FIXTURE_GIVER);
+    const linkKey = topicLinkKey({ entityKey: giver, issueId: ISSUE_IDS[0] });
+
+    it('topic tables load and follow the file', async () => {
+      const first = await loaded(topicBundle(world).rows, { fixture: topicBundle(world).options });
+      expect(await countRows('entity_topic_links')).toBe(1);
+      expect(await countRows('issue_money_lists')).toBe(ISSUE_IDS.length);
+      expect(first.stats.counts.entity_topic_links).toEqual({
+        rows: 1,
+        inserted: 1,
+        updated: 0,
+        retired: 0,
+      });
+      expect(first.stats.counts.issue_money_lists?.inserted).toBe(19);
+      const link = await one<{ id: string; entity_id: string; issue_id: string; status: string }>(
+        sql`select id, entity_id, issue_id, status from entity_topic_links`,
+      );
+      expect(link).toEqual({
+        id: civicId('entity_topic_links', linkKey),
+        entity_id: civicId('donor_entities', giver),
+        issue_id: ISSUE_IDS[0],
+        status: 'listed',
+      });
+      const list = await one<{ id: string; scan_terms: string[]; approved_on: string }>(
+        sql`select id, scan_terms, approved_on::text from issue_money_lists where issue_id = ${ISSUE_IDS[0]}`,
+      );
+      expect(list).toEqual({
+        id: civicId('issue_money_lists', ISSUE_IDS[0]),
+        scan_terms: ['FIXTURE'],
+        approved_on: '2026-11-01',
+      });
+
+      const changed = topicBundle(world, (rows) => {
+        rows.entity_topic_links = [];
+        rows.issue_money_lists = rows.issue_money_lists.map((row) => ({
+          ...row,
+          subject: `Changed subject ${String(row.issue_id)}`,
+        }));
+      });
+      const second = await loaded(changed.rows, { fixture: changed.options });
+      expect(await countRows('entity_topic_links')).toBe(0);
+      expect(second.stats.counts.entity_topic_links?.retired).toBe(1);
+      expect(second.stats.counts.issue_money_lists).toEqual({
+        rows: 19,
+        inserted: 0,
+        updated: 19,
+        retired: 0,
+      });
+      const subjects = await db.execute<{ subject: string }>(
+        sql`select subject from issue_money_lists where subject like 'Changed subject %'`,
+        'objects',
+      );
+      expect(subjects).toHaveLength(19);
+    });
+
+    it('an r6 bundle leaves the topic tables untouched', async () => {
+      const topics = topicBundle(world);
+      await loaded(topics.rows, { fixture: topics.options });
+      const before = await snapshotMoney(db);
+      const result = await loaded(baseMoneyRows(world));
+      expect(result.stats.counts.entity_topic_links).toBeUndefined();
+      expect(result.stats.counts.issue_money_lists).toBeUndefined();
+      const after = await snapshotMoney(db);
+      expect(after.entity_topic_links).toBe(before.entity_topic_links);
+      expect(after.issue_money_lists).toBe(before.issue_money_lists);
+      expect(await countRows('entity_topic_links')).toBe(1);
+      expect(await countRows('issue_money_lists')).toBe(19);
+    });
+
+    it('a topic-link label change gets its entity', async () => {
+      const topics = topicBundle(world, (rows) => {
+        rows.label_changes.push({
+          source_key: labelChangeKey({
+            subjectType: 'entity_topic_link',
+            subjectKey: linkKey,
+            changedOn: '2026-11-01',
+            n: 1,
+          }),
+          subject_type: 'entity_topic_link',
+          subject_key: linkKey,
+          measure_key: null,
+          entity_key: giver,
+          issue_id: ISSUE_IDS[0],
+          old_value: null,
+          new_value: { issue_id: ISSUE_IDS[0], status: 'listed', basis: 'name' },
+          reason: 'owner_review',
+          report_id: null,
+          changed_on: '2026-11-01',
+        });
+      });
+      await loaded(topics.rows, { fixture: topics.options });
+      const change = await one<{
+        bundle_kind: string;
+        entity_id: string | null;
+        measure_id: string | null;
+        issue_id: string | null;
+      }>(
+        sql`select bundle_kind, entity_id, measure_id, issue_id from label_changes
+            where subject_type = 'entity_topic_link'`,
+      );
+      expect(change).toEqual({
+        bundle_kind: 'money',
+        entity_id: civicId('donor_entities', giver),
+        measure_id: null,
+        issue_id: ISSUE_IDS[0],
+      });
+    });
+
+    it('orphaned topic-link holds are counted and kept', async () => {
+      const topics = topicBundle(world);
+      await loaded(topics.rows, { fixture: topics.options });
+      const holdId = newId();
+      await db.execute(
+        sql`insert into record_holds (id, target_type, target_id, issue_id, target_key, placed_by)
+            values (${holdId}::uuid, 'entity_topic_link',
+                    ${civicId('entity_topic_links', linkKey)}::uuid, ${ISSUE_IDS[0]}, ${linkKey},
+                    'admin')`,
+      );
+      const kept = await loaded(topics.rows, { fixture: topics.options });
+      expect(kept.stats.holds_orphaned).toBe(0);
+      const gone = topicBundle(world, (rows) => {
+        rows.entity_topic_links = [];
+      });
+      const result = await loaded(gone.rows, { fixture: gone.options });
+      expect(result.stats.holds_orphaned).toBe(1);
+      const hold = await one<{ status: string }>(
+        sql`select status from record_holds where id = ${holdId}::uuid`,
+      );
+      expect(hold.status).toBe('active');
     });
   });
 

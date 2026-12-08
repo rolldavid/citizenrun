@@ -5,7 +5,7 @@ import { OverrideValueRowSchema } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { Db } from '../../client.ts';
 import { diskReader } from '../../bundle/reader.ts';
-import { loadMoneyBundle } from '../../records.ts';
+import { loadMoneyBundle, loadRecordsBundle } from '../../records.ts';
 import type { Enqueue } from '../../queue/enqueue.ts';
 import { SEED_USER_IDS, seedId } from '../ids.ts';
 import type { SeedStep } from '../index.ts';
@@ -13,15 +13,30 @@ import { SeedError } from '../step.ts';
 
 // Seed step 090-money-records (D-577 item 3, D-581): the committed sample money folder loaded
 // through the same core J-money.load runs, one open report by seed_user_01 with its hold, one
-// active override by seed_admin, and Funding switched on. With no sample folder it does nothing.
-// Every helper of the step lives in this file: the import fence admits only this seed file.
+// active override by seed_admin, and Funding switched on; then the sample records folder loaded
+// through the core J-records.load runs; then, whether or not either folder exists, the record
+// switches turned on for the seeded stack. The seed never runs in production, and the migrations
+// and the harness keep every switch off. Every helper of the step lives in this file: the import
+// fence admits only this seed file.
 
 /** The committed sample money folder's manifest; absent until the first real money bundle is copied (B-sample). */
 export const MONEY_SAMPLE_MANIFEST: string = fileURLToPath(
   new URL('../sample-bundle/money/manifest.json', import.meta.url),
 );
 
-export type SeedMoneyOptions = { readonly moneyManifestPath: string; readonly enqueue: Enqueue };
+/** The committed sample records folder's manifest; absent until the first label run's records bundle is copied (D-581). */
+export const RECORDS_SAMPLE_MANIFEST: string = fileURLToPath(
+  new URL('../sample-bundle/records/manifest.json', import.meta.url),
+);
+
+/** The scopes whose record directions the seeded stack shows (D-577 item 3). */
+export const SEED_DIRECTION_SCOPES = ['US', 'NC', 'WA'] as const;
+
+export type SeedMoneyOptions = {
+  readonly moneyManifestPath: string;
+  readonly recordsManifestPath: string;
+  readonly enqueue: Enqueue;
+};
 
 /** The two seeded rows' target: a loaded receipt that is not a small group. */
 type MoneyTarget = {
@@ -124,6 +139,62 @@ async function loadSample(db: Db, path: string, anchor: Date, enqueue: Enqueue):
 }
 
 /**
+ * Loads the sample records folder through every gate unless a loaded bundle of its version
+ * exists; a sample that fails one is a build error (D-581). True when it loaded now.
+ */
+async function loadRecordsSample(
+  db: Db,
+  path: string,
+  anchor: Date,
+  enqueue: Enqueue,
+): Promise<boolean> {
+  const reader = diskReader(path);
+  const manifest = await reader.readKindManifest(path);
+  // index: data_bundles_version_key
+  const [existing] = await money<{ status: string }>(
+    db,
+    sql`select status from data_bundles where version = ${manifest.version}`,
+  );
+  if (existing?.status === 'loaded') {
+    return false;
+  }
+  const [row] = await money<{ id: string }>(
+    db,
+    sql`insert into data_bundles (id, version, kind, status)
+        values (${newId()}::uuid, ${manifest.version}, 'records', 'loading')
+        on conflict (version) do update set status = 'loading'
+        returning id`,
+  );
+  if (row === undefined) {
+    throw new SeedError('the sample records bundle row could not be written');
+  }
+  const result = await loadRecordsBundle(db, reader, path, {
+    bundleId: row.id,
+    approved: false,
+    now: anchor,
+    enqueue,
+  });
+  if (result.status !== 'loaded') {
+    const gate = result.stats.gates.find((entry) => !entry.passed)?.name ?? 'none';
+    throw new SeedError(`sample records bundle ended ${result.status} at gate ${gate}`);
+  }
+  return true;
+}
+
+/** Turns records_on and topic_lines_on on, and directions on for SEED_DIRECTION_SCOPES, by seed_admin at the anchor. */
+async function switchRecordsOn(db: Db, anchor: Date): Promise<void> {
+  await db.execute(
+    sql`update app_flags set enabled = true where key in ('records_on', 'topic_lines_on')`,
+  );
+  await db.execute(
+    sql`update record_scope_rules
+        set directions = 'on', updated_at = ${anchor.toISOString()}::timestamptz,
+            updated_by = ${SEED_ADMIN}::uuid
+        where scope = any(${sql.param([...SEED_DIRECTION_SCOPES])}::text[])`,
+  );
+}
+
+/**
  * The first two receipts that are not small groups, by key, each with the person of the first
  * finance link it resolves through: the recipient's principal or authorized committee link for a
  * contribution, the candidate link for spending, the state filer link for a state row.
@@ -195,14 +266,10 @@ async function insertOverride(db: Db, target: MoneyTarget, anchor: Date): Promis
   );
 }
 
-/** Loads the sample money folder when present, writes the seeded report, hold and override, and turns funding_on on. */
-export async function seedMoneyRecords(
-  db: Db,
-  anchor: Date,
-  opts: SeedMoneyOptions,
-): Promise<{ readonly loaded: boolean }> {
+/** Loads the sample money folder when present with its report, hold and override and turns funding_on on. */
+async function seedMoney(db: Db, anchor: Date, opts: SeedMoneyOptions): Promise<boolean> {
   if (!existsSync(opts.moneyManifestPath)) {
-    return { loaded: false };
+    return false;
   }
   await deleteSeeded(db);
   await loadSample(db, opts.moneyManifestPath, anchor, opts.enqueue);
@@ -219,7 +286,25 @@ export async function seedMoneyRecords(
     sql`update app_flags set enabled = true, updated_by = null, updated_at = now()
         where key = 'funding_on'`,
   );
-  return { loaded: true };
+  return true;
+}
+
+/**
+ * Loads the sample money folder, then the sample records folder, each when present, and turns
+ * the record switches on whether or not either exists. `loaded` is the money folder's load,
+ * `recordsLoaded` whether the records folder loaded in this run.
+ */
+export async function seedMoneyRecords(
+  db: Db,
+  anchor: Date,
+  opts: SeedMoneyOptions,
+): Promise<{ readonly loaded: boolean; readonly recordsLoaded: boolean }> {
+  const loaded = await seedMoney(db, anchor, opts);
+  const recordsLoaded = existsSync(opts.recordsManifestPath)
+    ? await loadRecordsSample(db, opts.recordsManifestPath, anchor, opts.enqueue)
+    : false;
+  await switchRecordsOn(db, anchor);
+  return { loaded, recordsLoaded };
 }
 
 export const step: SeedStep = {
@@ -228,6 +313,7 @@ export const step: SeedStep = {
     // The core's own transactions become savepoints of the runner's transaction.
     const { loaded } = await seedMoneyRecords(tx, ctx.anchor, {
       moneyManifestPath: MONEY_SAMPLE_MANIFEST,
+      recordsManifestPath: RECORDS_SAMPLE_MANIFEST,
       enqueue: ctx.enqueue,
     });
     if (!loaded) {

@@ -1,8 +1,10 @@
 import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createLogger } from '@citizenrun/shared';
-import { sql } from 'drizzle-orm';
+import { Table, getTableName, is, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db, Tx } from '../client.ts';
+import * as recordsSchema from '../schema/records.ts';
 import { createEnqueue } from '../queue/enqueue.ts';
 import {
   KEEP_TABLES,
@@ -25,6 +27,7 @@ import {
 import type { SeedMedia, SeedStep } from './index.ts';
 import { step as sanity } from './steps/000-sanity.ts';
 import { step as users } from './steps/010-users.ts';
+import { seedMoneyRecords } from './steps/090-money-records.ts';
 import { restorePowersAfterEach } from '../testing/keep-powers.ts';
 
 // The sample bundle holds power_phrases, which write the kept powers table.
@@ -85,6 +88,12 @@ const MONEY_TABLES = [
   'money_receipts',
   'money_scopes',
 ];
+// The tables only the records loader writes (step 090): every table of schema/records.ts but
+// record_scope_rules, which its migration fills; empty while no sample records folder exists.
+const RECORD_TABLES = (Object.values(recordsSchema) as unknown[]) // the module's exports, tables and others
+  .filter((value): value is Table => is(value, Table))
+  .map((table) => getTableName(table))
+  .filter((name) => name !== 'record_scope_rules');
 // Every bio a seed user may carry.
 const BIO_TEMPLATE = /^Seed account \d{2} for local testing\.$/;
 
@@ -241,6 +250,17 @@ describe('runSeed', () => {
       'objects',
     );
     expect(exports?.n).toBe(1);
+    // Step 090 turned the record switches on, and a second run keeps them so.
+    const [rules] = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from record_scope_rules`,
+      'objects',
+    );
+    expect(rules?.n).toBe(57);
+    const directions = await texts(
+      db,
+      sql`select scope as value from record_scope_rules where directions = 'on' order by scope`,
+    );
+    expect(directions).toEqual(['NC', 'US', 'WA']);
 
     // The reference tables a migration fills keep their rows across resets: the seed leaves
     // them as it found them. The seeded and civic tables hold rows; every other table stays empty.
@@ -297,10 +317,21 @@ describe('runSeed', () => {
       ownTransactions: true,
       run: () => Promise.resolve(),
     };
-    // Step 090 with its money load stubbed: it writes no money row of its own.
+    // Step 090 with its money and records loads stubbed (neither folder exists): it writes no
+    // money or record row of its own, only the switches.
     const loadsNoMoney: SeedStep = {
       name: '090-money-records',
-      run: () => Promise.resolve(),
+      async run(tx, ctx) {
+        await seedMoneyRecords(tx, ctx.anchor, {
+          moneyManifestPath: fileURLToPath(
+            new URL('./no-sample/money/manifest.json', import.meta.url),
+          ),
+          recordsManifestPath: fileURLToPath(
+            new URL('./no-sample/records/manifest.json', import.meta.url),
+          ),
+          enqueue: ctx.enqueue,
+        });
+      },
     };
     await runSeed(db, {
       appEnv: 'local',
@@ -310,7 +341,8 @@ describe('runSeed', () => {
       steps: [sanity, users, loadsNothing, loadsNoMoney],
     });
     const counts = await rowCounts(db);
-    for (const name of [...CIVIC_TABLES, ...MONEY_TABLES]) {
+    expect(RECORD_TABLES).toHaveLength(13);
+    for (const name of [...CIVIC_TABLES, ...MONEY_TABLES, ...RECORD_TABLES]) {
       expect(counts[name] ?? 0, name).toBe(0);
     }
     const keep = new Set(KEEP_TABLES);

@@ -249,9 +249,9 @@ export async function releaseSplitHolds(
   return row?.n ?? 0;
 }
 
-/** Step 10: active holds of the money target types whose target row is gone; they stay active for the admin. */
+/** Step 10: active holds of the money target types whose target row is gone (a topic link by its key); they stay active for the admin. */
 export async function countOrphanedHolds(tx: Tx): Promise<number> {
-  // index: record_holds_active_entity, record_holds_active_person
+  // index: record_holds_active_entity, record_holds_active_person, entity_topic_links_source_key_key
   const [row] = await tx.execute<{ n: number }>(
     sql`select count(*)::int as n from record_holds h
         where h.status = 'active' and (
@@ -259,7 +259,9 @@ export async function countOrphanedHolds(tx: Tx): Promise<number> {
           or (h.target_type = 'entity_link' and not exists (select 1 from entity_links t where t.id = h.target_id))
           or (h.target_type = 'entity_platform' and not exists (select 1 from donor_entities t where t.id = h.target_id))
           or (h.target_type = 'finance_link'
-              and not exists (select 1 from finance_filer_links t where t.id = h.target_id)))`,
+              and not exists (select 1 from finance_filer_links t where t.id = h.target_id))
+          or (h.target_type = 'entity_topic_link'
+              and not exists (select 1 from entity_topic_links t where t.source_key = h.target_key)))`,
     'objects',
   );
   return row?.n ?? 0;
