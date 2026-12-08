@@ -64,7 +64,7 @@ describe('the courts part', () => {
     rules,
     fixtures: NY_COURTS_FIXTURES,
     declaredRules,
-    officialHosts: ['elections.erie.gov', 'legislation.nysenate.gov'],
+    officialHosts: ['elections.erie.gov', 'elections.ny.gov', 'legislation.nysenate.gov'],
     // Every judge of the part is a party's nominee or an independent body's (Election Law §§ 6-106,
     // 6-110, 6-138); the county judges' party-primary filers stand for the type.
     partisanOfficeTypes: ['trial-judge'],
@@ -124,6 +124,10 @@ describe('New York courts part', () => {
           'df82bd812664d2e4e2c97e917b871c2fa2dab61def6fea079265fb20c2ed7f31',
         ],
         [
+          '2024-political-calendar-quad-fold-final-draftv3.pdf',
+          'db69051a1fc6047b3504bb2cfbb6643e1a77fb5aec2179fee6c0d72e23de7710',
+        ],
+        [
           '2025%20Political%20Calendarnew.pdf',
           'bd32ab6cec07d6252ab46c46a89d950121d252898cd71eccac4a624288add59a',
         ],
@@ -131,10 +135,17 @@ describe('New York courts part', () => {
           '2026%20Political%20Calendar.pdf',
           'c228b43cfaf7eace877c335f2721c0f2aaaf0137544d2e8db4376e1d89c1de65',
         ],
+        [
+          '2026-political-calendar-quad-fold-12.9.2025-final.pdf',
+          'e17054fbcce79eecf8e3515d5d6ca9daea07843e79ca8f8a8c41b646c26bc582',
+        ],
       ],
     );
+    // The Erie County board's calendars and the State Board's own.
     for (const fixture of NY_COURTS_FIXTURES) {
-      expect(new URL(fixture.source.url).hostname).toBe('elections.erie.gov');
+      expect(['elections.erie.gov', 'elections.ny.gov']).toContain(
+        new URL(fixture.source.url).hostname,
+      );
     }
   });
 
@@ -439,7 +450,7 @@ describe('New York courts part', () => {
   it('no computed date in a fixture', () => {
     // data/wave-dates.yaml gives New York's first 2028 window as 2028-01-27 with basis
     // computed_from_statute: it never appears in a fixture (D-380), and no 2028 date does.
-    expect(NY_COURTS_FIXTURES).toHaveLength(4);
+    expect(NY_COURTS_FIXTURES).toHaveLength(6);
     for (const fixture of NY_COURTS_FIXTURES) {
       const text = JSON.stringify(fixture);
       expect(text).not.toContain('2028-01-27');

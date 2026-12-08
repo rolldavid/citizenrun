@@ -121,6 +121,7 @@ const suite: StateSuiteInput = {
   declaredRules,
   officialHosts: [
     'elections.erie.gov',
+    'elections.ny.gov',
     'tompkinscountyny.gov',
     'westchestergov.com',
     'nysenate.gov',

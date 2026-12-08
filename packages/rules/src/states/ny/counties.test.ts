@@ -93,7 +93,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures,
   declaredRules,
-  officialHosts: ['elections.erie.gov', 'tompkinscountyny.gov'],
+  officialHosts: ['elections.erie.gov', 'elections.ny.gov', 'tompkinscountyny.gov'],
   partisanOfficeTypes: [...new Set(NY_COUNTY_OFFICES.map((office) => office.officeTypeId))],
   partyPrimaryExempt: false,
 };
