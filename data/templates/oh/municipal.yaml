@@ -163,6 +163,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-731.13
             quote: 'The legislative authority of a village shall fix the compensation and bonds of all officers, clerks, and employees of the village except as otherwise provided by law.'
             citation: 'R.C. 731.13'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.14
+            quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
+            citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
         pay_range: null
@@ -274,7 +279,12 @@ government_types:
           source_url: https://codes.ohio.gov/ohio-revised-code/section-3513.01
           quote: or any municipal corporation having a population of less than two thousand,
           citation: R.C. 3513.01(C)
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.14
+            quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
+            citation: 'R.C. 135.14(B); treasurer: R.C. 135.01(M)'
         pay:
           local: true
         pay_range: null
@@ -431,6 +441,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-731.13
             quote: 'The legislative authority of a village shall fix the compensation and bonds of all officers, clerks, and employees of the village except as otherwise provided by law.'
             citation: 'R.C. 731.13'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.14
+            quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
+            citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
         pay_range: null
@@ -534,7 +549,12 @@ government_types:
         schedule: oh_municipal_primary
         track_set: oh_partisan
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.14
+            quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
+            citation: 'R.C. 135.14(B); treasurer: R.C. 135.01(M)'
         pay:
           local: true
         pay_range: null
@@ -694,6 +714,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-731.08
             quote: 'the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
             citation: 'R.C. 731.08'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.14
+            quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
+            citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
         pay_range: null
@@ -796,6 +821,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-731.08
             quote: 'the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
             citation: 'R.C. 731.08'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.14
+            quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
+            citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
         pay_range: null
@@ -898,6 +928,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-731.08
             quote: 'the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
             citation: 'R.C. 731.08'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.14
+            quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
+            citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
         pay_range: null
@@ -1000,6 +1035,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-731.08
             quote: 'the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
             citation: 'R.C. 731.08'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.14
+            quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
+            citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
         pay_range: null
@@ -1102,6 +1142,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-731.08
             quote: 'the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
             citation: 'R.C. 731.08'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.14
+            quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
+            citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
         pay_range: null
@@ -1204,6 +1249,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-731.08
             quote: 'the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
             citation: 'R.C. 731.08'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.14
+            quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
+            citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
         pay_range: null
@@ -1306,6 +1356,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-731.08
             quote: 'the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
             citation: 'R.C. 731.08'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.14
+            quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
+            citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
         pay_range: null
@@ -1408,6 +1463,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-731.08
             quote: 'the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
             citation: 'R.C. 731.08'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.14
+            quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
+            citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
         pay_range: null
@@ -1510,6 +1570,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-731.08
             quote: 'the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
             citation: 'R.C. 731.08'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.14
+            quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
+            citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
         pay_range: null
@@ -1612,6 +1677,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-731.08
             quote: 'the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
             citation: 'R.C. 731.08'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.14
+            quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
+            citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
         pay_range: null
@@ -1714,6 +1784,11 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-731.08
             quote: 'the legislative authority of a city, by ordinance or resolution, shall determine the number of officers, clerks, and employees in each department of the city government, and shall fix, by ordinance or resolution, their respective salaries and compensation'
             citation: 'R.C. 731.08'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.14
+            quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
+            citation: 'R.C. 135.14(B); governing board: R.C. 135.01(D)'
         pay:
           local: true
         pay_range: null
@@ -1864,7 +1939,12 @@ government_types:
         schedule: oh_municipal_primary
         track_set: oh_partisan
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-135.14
+            quote: 'The treasurer or governing board may invest or deposit any part or all of the interim moneys.'
+            citation: 'R.C. 135.14(B); treasurer: R.C. 135.01(M)'
         pay:
           local: true
         pay_range: null

@@ -491,13 +491,15 @@ describe('Ohio statute pass, municipal', () => {
     ]);
     expectQuotesOf(CELINA_CITY, 'Celina city Mayor', 'city-mayor');
     // A village council: zoning, building rules, utility prices, tax increment exemptions,
-    // police, streets, levies and pay (R.C. 713.07 to 731.13).
+    // police, streets, levies, pay and the investment of interim moneys (R.C. 713.07 to 731.13,
+    // 135.14).
     const villageCouncil: [string, number, string][] = [
       ['building-energy-codes', 2, `${RC}3781.01`],
       ['local-transport-funding', 2, `${RC}723.01`],
       ['police-jail-budget', 2, `${RC}737.16`],
       ['property-tax-levy', 2, `${RC}5705.03`],
       ['public-employee-bargaining', 2, `${RC}731.13`],
+      ['public-fund-investment', 2, `${RC}135.14`],
       ['tax-abatements', 3, `${RC}5709.40`],
       ['utility-rates', 2, `${RC}743.26`],
       ['zoning-land-use', 3, `${RC}713.07`],
@@ -506,13 +508,15 @@ describe('Ohio statute pass, municipal', () => {
     expect(ids(COLDWATER_VILLAGE, 'Coldwater village Council')).toEqual(villageCouncil);
     expectQuotesOf(COLDWATER_VILLAGE, 'Coldwater village Council', 'larger-village-council');
     // A statutory city's council, at large and by ward: the city's police force and board of
-    // health, and the pay of its employees (R.C. 737.05, 3709.05(A), 731.08).
+    // health, the pay of its employees and its interim moneys (R.C. 737.05, 3709.05(A), 731.08,
+    // 135.14).
     const cityCouncil: [string, number, string][] = [
       ['building-energy-codes', 2, `${RC}3781.01`],
       ['local-transport-funding', 2, `${RC}723.01`],
       ['police-jail-budget', 2, `${RC}737.05`],
       ['property-tax-levy', 2, `${RC}5705.03`],
       ['public-employee-bargaining', 2, `${RC}731.08`],
+      ['public-fund-investment', 2, `${RC}135.14`],
       ['public-health-programs', 2, `${RC}3709.05`],
       ['tax-abatements', 3, `${RC}5709.40`],
       ['utility-rates', 2, `${RC}743.26`],
@@ -537,6 +541,21 @@ describe('Ohio statute pass, municipal', () => {
       'Black Creek township Board of Trustees',
       'township-trustee',
     );
+    // A municipal treasurer invests interim moneys with the legislative authority (R.C. 135.14(B),
+    // 135.01(M)): the city-officer default, now quoted.
+    expect(ids(CELINA_CITY, 'Celina city Treasurer')).toEqual([
+      ['public-fund-investment', 2, `${RC}135.14`],
+    ]);
+    expectQuotesOf(CELINA_CITY, 'Celina city Treasurer', 'city-treasurer');
+    expect(ids(MENDON_VILLAGE, 'Mendon village Treasurer')).toEqual([
+      ['public-fund-investment', 2, `${RC}135.14`],
+    ]);
+    expectQuotesOf(COLDWATER_VILLAGE, 'Coldwater village Treasurer', 'larger-village-treasurer');
+    // The clerk, auditor and director of law have no entry powers: the city-officer default stays,
+    // with no quote (D-319).
+    expect(
+      powersOf(CELINA_CITY, 'Celina city Auditor').map((p) => [p.power_id, p.relevance, p.quote]),
+    ).toEqual([['public-fund-investment', 2, null]]);
     // The fiscal officer's sections (R.C. 507.01 to 507.12) grant no power an id names, and its
     // type has no default: no rows.
     expect(ids(BLACK_CREEK_TOWNSHIP, 'Black Creek township Fiscal Officer')).toEqual([]);
