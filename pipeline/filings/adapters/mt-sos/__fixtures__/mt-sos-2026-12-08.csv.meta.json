@@ -5,7 +5,7 @@
   "contentType": "text/csv",
   "originalSha256": "e384d36c7a8aab41f5a7ae1f23859bbb04ca93e029e092d86219f2d2a884d29a",
   "transformations": [
-    "the original is the combined body of the portal's two CSV exports, the 2026 primary's (e=450002928, saved 2026-12-08T06:13:02Z) and the 2026 general's (e=450002987, saved 06:13:31Z), as combineMtParts writes it: the Mailing Address, Email/Web Address and Phone columns are not in it",
+    "the combined body of the portal's 2026 primary (e=450002928) and general (e=450002987) CSV exports, as combineMtParts writes it, without the contact columns",
     "kept the header line and data rows 1, 2, 4, 5, 7, 29, 37, 69, 88, 381, 384, 393, 410, 462, 504 of 652, in file order",
     "CRLF line ends converted to LF"
   ]
