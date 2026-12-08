@@ -39,6 +39,11 @@ import {
   countDeclaredRunners,
   listDeclaredRunners,
 } from '../../services/offices/declared-runners.ts';
+import { resetRecordContextCache } from '../../services/records/context.ts';
+import {
+  insertRecordFixture,
+  turnRecordSwitches,
+} from '../../services/records/testing/record-fixture.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -1162,7 +1167,9 @@ describe('GET /v1/offices/:idOrSlug declared runners', () => {
     expect(await runnerReads(none.id)).toBe(2);
     expect(await runnerReads(one.id)).toBe(4);
     expect(await runnerReads(many.id)).toBe(4);
-    // On the page: two more with runners than with none, the same for 1 and for 25.
+    // On the page: two more with runners than with none, the same for 1 and for 25. The first
+    // request reads the record context, which the next ones take from its cache.
+    await detailOf(none.slug);
     expect((await detailOf(none.slug)).declaredRunners).toHaveLength(0);
     const forNone = testApp.statementCount();
     expect((await detailOf(one.slug)).declaredRunners).toHaveLength(1);
@@ -1205,5 +1212,53 @@ describe('GET /v1/offices/:idOrSlug funding pointer', () => {
     const cityHolder = await insertPerson(db);
     await insertOfficeholder(db, { personId: cityHolder.id, officeId: city.id });
     expect(pointers(await detailOf(city.slug))).toEqual([null]);
+  });
+});
+
+describe('GET /v1/offices/:idOrSlug record pointer', () => {
+  it('every listed person carries recordPointer beside fundingPointer', async () => {
+    resetRecordContextCache();
+    const f = await insertRecordFixture(testApp.deps.db);
+    const pointers = (detail: OfficeDetail) => [
+      ...detail.officeholders.map((h) => [h.person.id, h.recordPointer, h.fundingPointer] as const),
+      ...detail.candidates.map((c) => [c.person.id, c.recordPointer, c.fundingPointer] as const),
+    ];
+    const byPerson = (detail: OfficeDetail) =>
+      new Map(pointers(detail).map(([id, record]) => [id, record]));
+    const off = pointers(await detailOf(f.officeSlug));
+    expect(off).toHaveLength(3);
+    expect(off.every(([, record, funding]) => record === null && funding === null)).toBe(true);
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, {
+      records: true,
+      directions: ['US'],
+    });
+    const on = byPerson(await detailOf(f.officeSlug));
+    expect(on.get(f.member.id)).toEqual({ countedVotes: 6, issuesCounted: null });
+    expect(on.get(f.other.id)).toEqual({ countedVotes: 6, issuesCounted: null });
+    expect(on.get(f.candidate.id)).toBeNull();
+    // A signed-in viewer's picks are counted; the picks themselves are never sent.
+    const { userId, auth } = await signedIn();
+    await setUserIssues(testApp.deps.db, userId, [{ issueId: f.issueId }]);
+    const viewer = byPerson(await detailOf(f.officeSlug, { auth }));
+    expect(viewer.get(f.member.id)).toEqual({ countedVotes: 6, issuesCounted: 1 });
+  });
+
+  it('a logged-out read keeps both pointers, as the public office page carries them (D-949)', async () => {
+    resetRecordContextCache();
+    const f = await insertRecordFixture(testApp.deps.db);
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, {
+      records: true,
+      directions: ['US'],
+    });
+    const detail = await detailOf(f.officeSlug);
+    for (const holder of detail.officeholders) {
+      expect(Object.keys(holder)).toEqual(
+        expect.arrayContaining(['recordPointer', 'fundingPointer']),
+      );
+    }
+    expect(detail.officeholders.map((h) => h.recordPointer)).toEqual([
+      { countedVotes: 6, issuesCounted: null },
+      { countedVotes: 6, issuesCounted: null },
+    ]);
   });
 });

@@ -215,6 +215,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     holderParties: [],
     candidates: [],
     candidatesCount: 0,
+    recordPointers: new Map(),
     fundingPointer: null,
     declaredRunners: [],
     declaredRunnersCount: 0,
@@ -618,7 +619,12 @@ describe('buildOfficeDetail', () => {
     ];
     const detail = buildOfficeDetail(input({ officeholders }));
     expect(OfficeDetailSchema.parse(detail).officeholders).toEqual(
-      officeholders.map((item) => ({ ...item, partyLabel: UNKNOWN_PARTY, fundingPointer: null })),
+      officeholders.map((item) => ({
+        ...item,
+        partyLabel: UNKNOWN_PARTY,
+        recordPointer: null,
+        fundingPointer: null,
+      })),
     );
   });
 
@@ -771,5 +777,23 @@ describe('buildOfficeDetail funding pointer', () => {
       buildOfficeDetail(input({ officeholders: [holder(person())] })).officeholders[0]
         ?.fundingPointer,
     ).toBeNull();
+  });
+});
+
+describe('buildOfficeDetail record pointer', () => {
+  it('each officeholder carries its own pointer, and a person with none gets null', () => {
+    const counted = person(DEMOCRATIC);
+    const uncounted = { ...person(), id: '00000000-0000-7000-8000-000000000005' };
+    const detail = buildOfficeDetail(
+      input({
+        officeholders: [holder(counted), holder(uncounted)],
+        recordPointers: new Map([[counted.id, { countedVotes: 6, issuesCounted: null }]]),
+      }),
+    );
+    expect(OfficeDetailSchema.safeParse(detail).success).toBe(true);
+    expect(detail.officeholders.map((h) => h.recordPointer)).toEqual([
+      { countedVotes: 6, issuesCounted: null },
+      null,
+    ]);
   });
 });
