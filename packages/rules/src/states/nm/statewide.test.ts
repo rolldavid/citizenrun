@@ -76,7 +76,7 @@ runStateRulesSuite({
   rules,
   fixtures: NM_STATEWIDE_FIXTURES,
   declaredRules,
-  officialHosts: ['sos.nm.gov', 'santafecountynm.gov', 'nmonesource.com'],
+  officialHosts: ['sos.nm.gov', 'santafecountynm.gov', 'berncoclerk.gov', 'nmonesource.com'],
   partisanOfficeTypes: [
     'governor',
     'statewide-executive-other',

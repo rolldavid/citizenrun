@@ -142,7 +142,7 @@ const SUITE: StateSuiteInput = {
   fixtures: NM_FIXTURES,
   declaredRules,
   // The Secretary of State's host, the Compilation Commission's code host, and the clerks' hosts of
-  // Santa Fe County, the Town of Taos and the City of Rio Rancho; the Secretary of State's former
+  // Santa Fe and Bernalillo counties, the Town of Taos and the City of Rio Rancho; the Secretary of State's former
   // host name, under which the 2022 primary candidate guide was published.
   officialHosts: [
     'sos.nm.gov',
@@ -151,6 +151,7 @@ const SUITE: StateSuiteInput = {
     'nmonesource.com',
     'santafecountynm.gov',
     'www.santafecountynm.gov',
+    'www.berncoclerk.gov',
     'taosnm.gov',
     'www.taosnm.gov',
     'rrnm.gov',
@@ -248,10 +249,10 @@ describe('New Mexico composed rules', () => {
 
   it("every family's fixtures reproduce the published calendars", async () => {
     await eachZone(() => {
-      // Each family's fixtures are all here: 7 statewide, 7 counties, 7 municipal (the 2020
-      // municipal officer election among them), 6 schools, 3 special districts, 12 courts, none of
+      // Each family's fixtures are all here: 8 statewide, 7 counties, 7 municipal (the 2020
+      // municipal officer election among them), 6 schools, 4 special districts, 12 courts, none of
       // the party family.
-      expect(NM_FIXTURES).toHaveLength(42);
+      expect(NM_FIXTURES).toHaveLength(44);
       expect(checkMatchesCalendar(SUITE)).toEqual([]);
     });
   });

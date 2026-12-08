@@ -75,7 +75,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures: NM_SPECIAL_DISTRICTS_FIXTURES,
   declaredRules,
-  officialHosts: ['sos.nm.gov', 'santafecountynm.gov', 'nmonesource.com'],
+  officialHosts: ['sos.nm.gov', 'santafecountynm.gov', 'berncoclerk.gov', 'nmonesource.com'],
   // The regular local election is nonpartisan (1-22-3 (B)); no type is passed.
   partisanOfficeTypes: [],
   partyPrimaryExempt: false,
