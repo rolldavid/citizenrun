@@ -273,7 +273,7 @@ describe('PUT /v1/people/:id/replies/:issueId', () => {
     // A stored reply is not replaced by a refused one.
     await ok(await put({ auth: owner.auth }));
     await expectEnvelope(
-      await put({ auth: owner.auth, body: { text: `${FIXTURE_SLUR}` } }),
+      await put({ auth: owner.auth, body: { text: FIXTURE_SLUR } }),
       'text_not_allowed',
     );
     expect((await storedReplies())[0]?.body).toBe(TEXT);
