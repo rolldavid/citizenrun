@@ -978,9 +978,12 @@ function setPredicate(set: OfficeListSet, keepPlaceholders: boolean): SQL {
     // index: offices_district, district_fallbacks_via
     parts.push(
       set.includeContained
-        ? sql`(o.district_id = ${district}
-               or o.district_id in (select f.district_id from district_fallbacks f
-                                    where f.via_district_id = ${district}))`
+        ? // One list of districts, so the planner probes offices_district for each; an OR of the
+          // district and the contained ones scans every office (a 2-second timeout at state scale).
+          sql`o.district_id in (select ${district}
+                                union all
+                                select f.district_id from district_fallbacks f
+                                where f.via_district_id = ${district})`
         : sql`o.district_id = ${district}`,
     );
   }
