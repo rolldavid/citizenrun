@@ -21,8 +21,9 @@ import {
 import type { ErrorCode, Me } from '@citizenrun/shared';
 import { avatarKeys } from '@citizenrun/shared/storage';
 import { marker } from '@citizenrun/shared/testing';
-import { asc } from 'drizzle-orm';
+import { asc, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { flagsOf } from '../../deps.ts';
 import { signIn, signInAdmin } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -489,6 +490,71 @@ describe('GET /v1/me notifications', () => {
     const text = await response.text();
     expect(MeSchema.parse(JSON.parse(text)).calendarFeedEnabled).toBe(true);
     expect(text).not.toContain(hash);
+  });
+
+  it('tagPolicy and bioHeld are served', async () => {
+    const plain = await newUser();
+    const plainMe = await readMe(plain.auth);
+    expect(plainMe.tagPolicy).toBe('everyone');
+    expect(plainMe.bioHeld).toBe(false);
+    const held = await newUser({ tagPolicy: 'following', bioHeld: true, bio: 'Fixture held bio.' });
+    const heldMe = await readMe(held.auth);
+    expect(heldMe.tagPolicy).toBe('following');
+    expect(heldMe.bioHeld).toBe(true);
+    // The author always sees their own bio, held or not.
+    expect(heldMe.bio).toBe('Fixture held bio.');
+    const none = await newUser({ tagPolicy: 'none' });
+    expect((await readMe(none.auth)).tagPolicy).toBe('none');
+  });
+
+  it('a flag turned off shows enabled false with its message', async () => {
+    const { auth } = await newUser();
+    const on = { enabled: true, message: null };
+    expect((await readMe(auth)).flags).toEqual({
+      signupsOpen: on,
+      postingOpen: on,
+      uploadsOpen: on,
+      webVideoOpen: on,
+      dmsOpen: on,
+    });
+    await testApp.deps.db.execute(
+      sql`update app_flags set enabled = false, message = 'Fixture pause message.'
+          where key in ('posting_open', 'web_video_open')`,
+    );
+    flagsOf(testApp.deps).invalidate();
+    const off = { enabled: false, message: 'Fixture pause message.' };
+    expect((await readMe(auth)).flags).toEqual({
+      signupsOpen: on,
+      postingOpen: off,
+      uploadsOpen: on,
+      webVideoOpen: off,
+      dmsOpen: on,
+    });
+  });
+
+  it('the five user-facing flags are present and ai_screening_on is not', async () => {
+    const { auth } = await newUser();
+    const hidden = 'Fixture message of a switch never sent';
+    await testApp.deps.db.execute(
+      sql`update app_flags set enabled = false, message = ${hidden}
+          where key in ('ai_screening_on', 'feed_events_on', 'feed_features_on', 'funding_on',
+                        'safety_registrations_done', 'outside_media_seen')`,
+    );
+    flagsOf(testApp.deps).invalidate();
+    const response = await getMe({ auth });
+    expect(response.status).toBe(200);
+    const text = await response.text();
+    const body = JSON.parse(text) as { flags: Record<string, unknown> }; // checked against the schema below
+    MeSchema.parse(body);
+    expect(Object.keys(body.flags)).toEqual([
+      'signupsOpen',
+      'postingOpen',
+      'uploadsOpen',
+      'webVideoOpen',
+      'dmsOpen',
+    ]);
+    expect(text).not.toContain(hidden);
+    expect(text).not.toMatch(/ai_?screening/i);
   });
 
   it('a sign-in answer carries the same keys', async () => {

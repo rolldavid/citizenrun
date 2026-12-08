@@ -16,7 +16,7 @@ import {
 } from '@citizenrun/shared/crypto';
 import { and, eq, gt, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { enqueueOf, flagsOf } from '../../deps.ts';
+import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import {
@@ -29,7 +29,7 @@ import {
 import type { AppleIdClaims } from './apple.ts';
 import { consumeNonce } from './nonces.ts';
 import { applyExistingIdentity, resolveIdentity } from './resolve-identity.ts';
-import { checkCreationPreconditions, createUserWithIdentity } from './sign-up.ts';
+import { checkCreationPreconditions, createUserWithIdentity, creationFlagsOf } from './sign-up.ts';
 
 // The app's return path; the scheme in front of it comes from the brand module only (E-AUTH-05).
 const RETURN_PATH = '://auth/apple?';
@@ -152,7 +152,7 @@ export async function appleCallback(
 
   // 6. Refusals redirect with their code; a new user needs only the address limit here.
   const identity = appleIdentityInput(claims);
-  const resolution = await resolveIdentity(deps.db, identity);
+  const resolution = await resolveIdentity(deps.db, identity, deps.keyRing);
   if (resolution.kind === 'refused') {
     return refuse(resolution.code);
   }
@@ -164,12 +164,12 @@ export async function appleCallback(
         signup: null,
         platform: 'android',
         addrHash: input.addrHash,
-        flags: flagsOf(deps),
+        flags: creationFlagsOf(deps),
         now,
       });
     } catch (error) {
       if (error instanceof ApiError) {
-        return refuse('signup_limit_reached');
+        return refuse(error.code);
       }
       throw error;
     }
@@ -198,7 +198,7 @@ export async function appleCallback(
         throw new ApiError('nonce_invalid');
       }
       for (let attempt = 1; attempt <= MAX_RESOLUTIONS; attempt += 1) {
-        const current = await resolveIdentity(tx, identity);
+        const current = await resolveIdentity(tx, identity, deps.keyRing);
         if (current.kind === 'refused') {
           throw new ApiError(current.code);
         }

@@ -7,10 +7,10 @@ import {
   userConsents,
   users,
 } from '@citizenrun/db';
-import { insertUser } from '@citizenrun/db/testing';
+import { insertBannedIdentity, insertUser } from '@citizenrun/db/testing';
 import { LEGAL_VERSIONS, MeSchema } from '@citizenrun/shared';
 import type { SessionInfo } from '@citizenrun/shared';
-import { newEmailCode, randomToken } from '@citizenrun/shared/crypto';
+import { keyedHash, newEmailCode, randomToken } from '@citizenrun/shared/crypto';
 import { marker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -565,6 +565,56 @@ describe('POST /v1/auth/email/verify', () => {
     );
     expect(info.me.status).toBe('suspended');
     expect(info.me.suspension?.reason).toBe('spam');
+  });
+
+  it('a banned email blocks a new email-code account', async () => {
+    const email = 'banned-sign-up@example.test';
+    await insertBannedIdentity(testApp.deps.db, {
+      identityHash: keyedHash(testApp.deps.keyRing, { kind: 'email', email }),
+      kind: 'email',
+      reason: 'content_policy',
+    });
+    const before = await userCount();
+    const { row, pendingToken, code } = await challenge(email);
+    await expectError(
+      await verify({ pendingToken, code, signup: signup() }),
+      403,
+      'account_banned',
+    );
+    expect(await userByEmail(email)).toBeUndefined();
+    expect(await userCount()).toBe(before);
+    expect(await testApp.deps.db.select().from(sessions)).toEqual([]);
+    // The proved code is spent, as for every refusal of the resolution.
+    expect(await challengeRow(row.id)).toBeUndefined();
+  });
+
+  it('signups_open off refuses a new email and still signs in an existing user', async () => {
+    await testApp.deps.db.execute(
+      sql`update app_flags set enabled = false, message = 'Fixture pause message.' where key = 'signups_open'`,
+    );
+    testApp.deps.clock.advance(FLAG_CACHE_MS);
+    const before = await userCount();
+    const fresh = await challenge('closed-new@example.test');
+    await expectError(
+      await verify({ pendingToken: fresh.pendingToken, code: fresh.code, signup: signup() }),
+      403,
+      'signups_closed',
+    );
+    expect(await userCount()).toBe(before);
+    expect(await userByEmail('closed-new@example.test')).toBeUndefined();
+    // A creation-check refusal changes nothing: the challenge stays for a retry.
+    expect(await challengeRow(fresh.row.id)).toBeDefined();
+
+    const holder = await insertUser(testApp.deps.db, { email: 'closed-holder@example.test' });
+    const existing = await challenge('closed-holder@example.test');
+    const info = await expectSignedIn(
+      await verify({ pendingToken: existing.pendingToken, code: existing.code }),
+    );
+    expect(info.me.id).toBe(holder.id);
+    expect(info.me.flags.signupsOpen).toEqual({
+      enabled: false,
+      message: 'Fixture pause message.',
+    });
   });
 
   it('per-state sign-up rule, and per-state rules at sign-up', async () => {

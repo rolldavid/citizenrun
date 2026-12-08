@@ -35,7 +35,10 @@ export const setHandleRoute = defineRoute({
       content: ERROR_RESPONSE,
     },
     409: { description: 'The handle is reserved or taken.', content: ERROR_RESPONSE },
-    422: { description: 'The handle changed too recently.', content: ERROR_RESPONSE },
+    422: {
+      description: 'The handle changed too recently, or holds a term that is not allowed.',
+      content: ERROR_RESPONSE,
+    },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },
   meta: { auth: 'user', rateLimit: 'me.handleSet' },
@@ -47,6 +50,7 @@ export const setHandleRoute = defineRoute({
     'handle_reserved',
     'handle_taken',
     'handle_change_too_soon',
+    'text_not_allowed',
     'rate_limited',
   ],
 });

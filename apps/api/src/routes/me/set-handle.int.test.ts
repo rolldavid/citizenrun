@@ -3,11 +3,17 @@ import { insertRateCounter, insertUser } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, MeSchema } from '@citizenrun/shared';
 import type { ErrorCode, Me } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
+
+// The fixture keyword lists stand in for the real ones (L-text-gate).
+vi.mock('../../services/moderation/keyword-lists/index.ts', async () => {
+  const fixtures = await import('../../services/moderation/__fixtures__/keyword-lists.fixtures.ts');
+  return { KEYWORD_LISTS: fixtures.FIXTURE_KEYWORD_LISTS };
+});
 
 // E-ME-08: TEST-api-ME and TEST-handle-rules for PUT /v1/me/handle.
 const PATH = '/v1/me/handle';
@@ -187,6 +193,39 @@ describe('PUT /v1/me/handle', () => {
       await expectEnvelope(await putHandle(word, { auth }), 'handle_reserved');
     }
     expect((await userRow(user.id)).handle).toBeNull();
+  });
+
+  it('a keyword handle is 422 text_not_allowed with fields.handle not_allowed', async () => {
+    const { user, auth } = await atHandleStep();
+    for (const handle of ['zzslurword', 'my_zzslurword', 'zz_threat_phrase']) {
+      const envelope = await expectEnvelope(await putHandle(handle, { auth }), 'text_not_allowed');
+      expect(envelope.error.fields, handle).toEqual({ handle: 'not_allowed' });
+    }
+    const row = await userRow(user.id);
+    expect(row.handle).toBeNull();
+    expect(row.onboardingStep).toBe('handle');
+    expect(await testApp.deps.db.select().from(reservedHandles)).toEqual([]);
+
+    // The keyword check comes before the 30-day rule.
+    const recent = await atHandleStep({
+      handle: 'fixture_recent',
+      handleChangedAt: shift(now(), -5 * DAY_MS),
+    });
+    await expectEnvelope(await putHandle('zzslurword', { auth: recent.auth }), 'text_not_allowed');
+    await expectEnvelope(
+      await putHandle('fixture_other', { auth: recent.auth }),
+      'handle_change_too_soon',
+    );
+    expect((await userRow(recent.user.id)).handle).toBe('fixture_recent');
+  });
+
+  it('the current handle set again is 200 even with a keyword', async () => {
+    // A handle set before the lists existed: step 2's equality short cut comes first.
+    const { user, auth } = await atHandleStep({ handle: 'zzslurword' });
+    const me = await expectMe(await putHandle('ZZSlurWord', { auth }));
+    expect(me.handle).toBe('zzslurword');
+    expect(me.onboardingStep).toBe('issues');
+    expect((await userRow(user.id)).handleChangedAt).toBeNull();
   });
 
   it('the rules map to their field codes', async () => {

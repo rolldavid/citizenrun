@@ -1,7 +1,10 @@
-import { uploads, users } from '@citizenrun/db';
-import type { NewUserRow } from '@citizenrun/db';
+import { moderationFlags, uploads, users } from '@citizenrun/db';
+import type { NewUserRow, Tx } from '@citizenrun/db';
 import {
   ApiError,
+  containsLink,
+  isNewAccount,
+  newId,
   normalizeBio,
   normalizeProfileLink,
   normalizeProfileName,
@@ -12,6 +15,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import { enqueueOf } from '../../deps.ts';
 import type { Platform } from '../../middleware/session.ts';
+import { matchKeywordLists } from '../moderation/text-gate.ts';
 import { advanceOnboarding } from './onboarding.ts';
 
 type TextKey = 'name' | 'bio' | 'link';
@@ -48,7 +52,92 @@ function normaliseText(body: UpdateMeBody): NormalisedText {
 }
 
 /**
- * E-ME-02: edits name, bio, link and locale; attaches an avatar upload (consumed and
+ * E-ME-02 step 4's refusals (R-128, T:960, D-474): a keyword-list term in the name; for an account
+ * under 7 days old, any link, and a changed bio that holds a link. The text is never logged.
+ */
+function refuseProfileText(
+  text: NormalisedText,
+  account: { isNew: boolean; bio: string | null },
+): void {
+  if (typeof text.name === 'string' && matchKeywordLists(text.name) !== null) {
+    throw new ApiError('text_not_allowed', { fields: { name: 'not_allowed' } });
+  }
+  if (!account.isNew) {
+    return;
+  }
+  const fields: Record<string, FieldCode> = {};
+  if (typeof text.link === 'string') {
+    fields['link'] = 'not_allowed';
+  }
+  if (typeof text.bio === 'string' && text.bio !== account.bio && containsLink(text.bio)) {
+    fields['bio'] = 'not_allowed';
+  }
+  if (Object.keys(fields).length > 0) {
+    throw new ApiError('link_not_allowed_yet', { fields });
+  }
+}
+
+/**
+ * The bio rule of E-ME-02 step 4 (D-288, R-128) for a changed bio, inside the update's transaction:
+ * the open flag on the old bio is resolved as removed; a null bio is not held; a keyword-tripped bio
+ * is held with an open `keyword` flag and one screen and never released by the timeout; a new
+ * account's bio is held with one screen and one release 10 seconds later; any other bio is shown.
+ * Returns the value of `users.bio_held`.
+ */
+async function screenChangedBio(
+  deps: Deps,
+  tx: Tx,
+  input: { userId: string; bio: string | null; isNew: boolean; now: Date },
+): Promise<boolean> {
+  const { userId, bio, isNew, now } = input;
+  const enqueue = enqueueOf(deps);
+  // index: moderation_flags_target
+  await tx
+    .update(moderationFlags)
+    .set({ resolvedAt: now, resolution: 'removed' })
+    .where(
+      and(
+        eq(moderationFlags.targetType, 'user'),
+        eq(moderationFlags.targetId, userId),
+        eq(moderationFlags.field, 'bio'),
+        eq(moderationFlags.verdict, 'hold'),
+        isNull(moderationFlags.resolvedAt),
+      ),
+    );
+  if (bio === null) {
+    return false;
+  }
+  const list = matchKeywordLists(bio);
+  if (list !== null) {
+    await tx.insert(moderationFlags).values({
+      id: newId(),
+      targetType: 'user',
+      targetId: userId,
+      field: 'bio',
+      source: 'keyword',
+      label: list,
+      verdict: 'hold',
+      createdAt: now,
+    });
+    await enqueue('moderate.text', { kind: 'bio', targetId: userId, reason: 'keyword' }, { tx });
+    return true;
+  }
+  if (isNew) {
+    await enqueue(
+      'moderate.text',
+      { kind: 'bio', targetId: userId, reason: 'new_account' },
+      { tx },
+    );
+    // D-288's 10-second timeout.
+    await enqueue('moderate.release', { kind: 'bio', targetId: userId }, { tx, startAfter: 10 });
+    return true;
+  }
+  return false;
+}
+
+/**
+ * E-ME-02: edits name, bio, link, locale and the tag policy; screens the name, the link and the bio
+ * (step 4); attaches an avatar upload (consumed and
  * sent to `media.process.image` in the same transaction, advancing onboarding from `photo`) or
  * removes the avatar (one `uploads.cleanup` per old key). Never writes `email` or `role`. Nothing
  * here is logged: no name, bio, link or upload key.
@@ -60,6 +149,17 @@ export async function updateProfile(
   const { db } = deps;
   const { userId, body, now, platform } = input;
   const text = normaliseText(body);
+
+  // index: users_pkey
+  const [account] = await db
+    .select({ createdAt: users.createdAt, bio: users.bio })
+    .from(users)
+    .where(eq(users.id, userId));
+  if (account === undefined) {
+    throw new ApiError('unauthenticated');
+  }
+  const isNew = isNewAccount(account.createdAt, now);
+  refuseProfileText(text, { isNew, bio: account.bio });
 
   let uploadId: string | null = null;
   if (typeof body.avatarUploadKey === 'string') {
@@ -105,6 +205,7 @@ export async function updateProfile(
       changes.bio = text.bio;
       if (text.bio !== current.bio) {
         changes.bioAiScreenStatus = null;
+        changes.bioHeld = await screenChangedBio(deps, tx, { userId, bio: text.bio, isNew, now });
       }
     }
     if (text.link !== undefined) {
@@ -112,6 +213,9 @@ export async function updateProfile(
     }
     if (body.locale !== undefined) {
       changes.locale = body.locale;
+    }
+    if (body.tagPolicy !== undefined) {
+      changes.tagPolicy = body.tagPolicy;
     }
     if (body.avatarUploadKey === null) {
       changes.avatarKey = null;
