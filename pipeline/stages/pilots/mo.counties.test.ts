@@ -1,0 +1,408 @@
+// Missouri's counties fragment, alone (D-950): checked as a fragment and expanded over the captured
+// county units of Adair (third class), Boone (first class), Callaway (second class) and Harrison (a
+// township county), and of St. Louis County (a charter county), Johnson (fourth class) and Platte
+// (first class, in the sixth judicial circuit), with the counties part composed alone on the federal
+// holiday list. Every expected value is written by hand from the fragment, the cited sections and
+// the capture's listing rows; only this family's offices are asserted.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import {
+  MO_COUNTY_MIDTERM,
+  MO_COUNTY_PARTISAN,
+  MO_COUNTY_PRESIDENTIAL,
+  moCountiesPart,
+} from '@citizenrun/rules/states/mo/counties';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { checkFragment } from '../../templates/fragments.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const TODAY = '2026-01-15';
+const NOW = new Date('2026-01-15T12:00:00.000Z');
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'mo', 'counties.yaml');
+const FIXTURES = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'mo', 'counties');
+
+const ADAIR = 'census:168723'; // third class
+const BOONE = 'census:129424'; // first class, no charter
+const CALLAWAY = 'census:107552'; // second class
+const HARRISON = 'census:168737'; // a collector-treasurer county
+const ST_LOUIS_COUNTY = 'census:168767'; // charter
+const JOHNSON = 'census:129434'; // fourth class
+const PLATTE = 'census:129441'; // first class, sixth judicial circuit
+
+const federal = (year: number) => ({ state: 'MO', year, holidays: federalHolidays(year) });
+
+/**
+ * The sections fragmentTemplateForTest takes from the fixture template name ids with the state's
+ * prefix that no Missouri part exports yet. A test-only part declares those ids, and only those,
+ * with no contests, so the merged template validates while every id of this fragment must be one
+ * the counties part exports.
+ */
+function withStubbedIds(template: StateTemplate): StateRules {
+  const offices: { schedule: string; track_set: string }[] = [
+    ...template.statewide,
+    ...template.legislature,
+    ...Object.values(template.federal),
+    ...template.special_districts.flatMap((block) => block.offices),
+    ...template.party_committee.offices,
+    ...template.government_types.filter((t) => t.kind !== 'county').flatMap((t) => t.offices),
+  ];
+  const stubs: StateRulesPart = {
+    family: 'stubbed sections',
+    schedules: [...new Set(offices.map((o) => o.schedule))].filter(
+      (id) => !moCountiesPart.schedules.includes(id),
+    ),
+    trackSets: [...new Set(offices.map((o) => o.track_set))].filter(
+      (id) => !moCountiesPart.trackSets.includes(id),
+    ),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+  return composeStateRules({ state: 'MO', holidays: federal, parts: [moCountiesPart, stubs] });
+}
+
+let fragmentText: string;
+let template: StateTemplate;
+let rules: StateRules;
+let generalLaw: PilotRun;
+let classes: PilotRun;
+let tmp: string;
+
+beforeAll(async () => {
+  fragmentText = await readFile(FRAGMENT, 'utf8');
+  const whole = await fragmentTemplateForTest(FRAGMENT);
+  template = whole.template;
+  rules = withStubbedIds(whole.template);
+  tmp = await mkdtemp(join(tmpdir(), 'mo-counties-'));
+  const templatePath = join(tmp, 'mo.yaml');
+  await writeFile(templatePath, whole.text);
+  const expand = async (folder: string) =>
+    runPilotExpansion({
+      templatePath,
+      rules,
+      units: await loadPilotUnits(join(FIXTURES, folder)),
+      today: TODAY,
+      now: NOW,
+    });
+  generalLaw = await expand('general-law');
+  classes = await expand('classes');
+}, 60_000);
+
+afterAll(async () => {
+  await rm(tmp, { recursive: true, force: true });
+});
+
+type Row = [string, string, number, boolean];
+
+function byTitle(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+/** The unit's offices as [title, office type, seats, placeholder], by title. */
+function unitOffices(run: PilotRun, key: string): Row[] {
+  return officesOf(run, key)
+    .map((o): Row => [o.title, o.office_type_id, o.seats, o.placeholder])
+    .sort(byTitle);
+}
+
+function expected(rows: readonly Row[]): Row[] {
+  return [...rows].sort(byTitle);
+}
+
+/** The offices every county without a charter elects (RSMo 49.020, 51.020, 53.010, 56.010, 57.010, 473.730). */
+function common(county: string): Row[] {
+  return [
+    [`${county} Presiding Commissioner`, 'county-commission', 1, false],
+    [`${county} Commissioner, District 1`, 'county-commission', 1, false],
+    [`${county} Commissioner, District 2`, 'county-commission', 1, false],
+    [`${county} Clerk of the County Commission`, 'county-clerk', 1, false],
+    [`${county} Assessor`, 'county-assessor', 1, false],
+    [`${county} Prosecuting Attorney`, 'district-attorney', 1, false],
+    [`${county} Sheriff`, 'sheriff', 1, false],
+    [`${county} Public Administrator`, 'county-row-other', 1, false],
+  ];
+}
+
+function row(county: string, title: string, type: string): Row {
+  return [`${county} ${title}`, type, 1, false];
+}
+
+function officeByTitle(run: PilotRun, key: string, title: string) {
+  const found = officesOf(run, key).filter((o) => o.title === title);
+  if (found.length !== 1 || found[0] === undefined) {
+    throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+  }
+  return found[0];
+}
+
+function electionDates(
+  run: PilotRun,
+  key: string,
+  title: string,
+): [string, string, string | null][] {
+  return electionsOf(run, officeByTitle(run, key, title).slug).map((e) => [
+    e.election_date,
+    e.kind,
+    e.party,
+  ]);
+}
+
+// The window from 400 days before 15 January 2026 to 1,095 days after it (2024-12-11 to 2029-01-14).
+// The midterm schedule's offices are elected in 2026 (the 4 August primary of each established
+// party, RSMo 115.121.2, and the 3 November general); the presidential schedule's in 2028 (8 August
+// and 7 November).
+const ELECTED_2026: [string, string, string | null][] = [
+  ['2026-08-04', 'primary', 'democratic'],
+  ['2026-08-04', 'primary', 'libertarian'],
+  ['2026-08-04', 'primary', 'republican'],
+  ['2026-11-03', 'general', null],
+];
+const ELECTED_2028: [string, string, string | null][] = [
+  ['2028-08-08', 'primary', 'democratic'],
+  ['2028-08-08', 'primary', 'libertarian'],
+  ['2028-08-08', 'primary', 'republican'],
+  ['2028-11-07', 'general', null],
+];
+
+function sorted(dates: [string, string, string | null][]): [string, string, string | null][] {
+  return [...dates].sort((a, b) => (a.join() < b.join() ? -1 : a.join() > b.join() ? 1 : 0));
+}
+
+describe('Missouri counties fragment', () => {
+  it('the fragment checks alone', async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    expect(checkFragment(fragmentText, 'counties', { officeTypeIds }, { state: 'MO' })).toEqual({
+      ok: true,
+    });
+    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const result = validateTemplateText(whole.text, {
+      state: 'MO',
+      officeTypeIds,
+      powerIds,
+      rules,
+      isFixture: false,
+    });
+    expect(result.ok ? [] : result.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
+  });
+
+  it("the fragment names every id of the part, and only the part's", () => {
+    const offices = template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices);
+    expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual([
+      MO_COUNTY_MIDTERM,
+      MO_COUNTY_PRESIDENTIAL,
+    ]);
+    expect([...new Set(offices.map((o) => o.track_set))]).toEqual([MO_COUNTY_PARTISAN]);
+    expect(template.county_pay).toBe('mixed');
+    expect(moCountiesPart.countyPay).toBeDefined();
+    expect(offices.every((o) => o.pay !== null && 'local' in o.pay)).toBe(true);
+    expect(offices.every((o) => o.placeholder === undefined)).toBe(true);
+    expect(offices.every((o) => o.wikidata_position === null && o.district === null)).toBe(true);
+  });
+
+  it('a third-class county takes its commission and row offices', () => {
+    const c = 'Adair County';
+    expect(unitOffices(generalLaw, ADAIR)).toEqual(
+      expected([
+        ...common(c),
+        row(c, 'Collector of Revenue', 'county-treasurer'),
+        row(c, 'Treasurer', 'county-treasurer'),
+        row(c, 'Circuit Clerk', 'county-row-other'),
+        row(c, 'Recorder of Deeds', 'county-row-other'),
+        row(c, 'Coroner', 'county-row-other'),
+        row(c, 'Surveyor', 'county-row-other'),
+      ]),
+    );
+  });
+
+  it('a first-class county without a charter takes an auditor and no coroner or surveyor', () => {
+    for (const [run, key, c, circuitClerk] of [
+      [generalLaw, BOONE, 'Boone County', true],
+      [classes, PLATTE, 'Platte County', false],
+    ] as const) {
+      expect(unitOffices(run, key)).toEqual(
+        expected([
+          ...common(c),
+          row(c, 'Collector of Revenue', 'county-treasurer'),
+          row(c, 'Treasurer', 'county-treasurer'),
+          ...(circuitClerk ? [row(c, 'Circuit Clerk', 'county-row-other')] : []),
+          row(c, 'Recorder of Deeds', 'county-row-other'),
+          row(c, 'Auditor', 'county-clerk'),
+        ]),
+      );
+    }
+  });
+
+  it('a first-class county elects a coroner only where its commission kept the office', () => {
+    const entry = template.government_types
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === 'coroner-first-class');
+    const pattern = new RegExp(entry?.applies_to?.name_pattern ?? '^$');
+    expect(
+      ['Cape Girardeau', 'Christian', 'Cole', 'Jasper', 'St. Francois', 'Taney'].map((c) =>
+        pattern.test(`${c} County`),
+      ),
+    ).toEqual([true, true, true, true, true, true]);
+    expect(['Boone', 'Platte', 'Greene', 'Adair'].map((c) => pattern.test(`${c} County`))).toEqual([
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(entry?.schedule).toBe(MO_COUNTY_PRESIDENTIAL);
+  });
+
+  it('a second-class county with a medical examiner takes no coroner', () => {
+    const c = 'Callaway County';
+    expect(unitOffices(generalLaw, CALLAWAY)).toEqual(
+      expected([
+        ...common(c),
+        row(c, 'Collector of Revenue', 'county-treasurer'),
+        row(c, 'Treasurer', 'county-treasurer'),
+        row(c, 'Circuit Clerk', 'county-row-other'),
+        row(c, 'Recorder of Deeds', 'county-row-other'),
+        row(c, 'Surveyor', 'county-row-other'),
+        row(c, 'Auditor', 'county-clerk'),
+      ]),
+    );
+  });
+
+  it('a fourth-class county takes the treasurer of the third and fourth classes and an auditor', () => {
+    const c = 'Johnson County';
+    expect(unitOffices(classes, JOHNSON)).toEqual(
+      expected([
+        ...common(c),
+        row(c, 'Collector of Revenue', 'county-treasurer'),
+        row(c, 'Treasurer', 'county-treasurer'),
+        row(c, 'Circuit Clerk', 'county-row-other'),
+        row(c, 'Recorder of Deeds', 'county-row-other'),
+        row(c, 'Coroner', 'county-row-other'),
+        row(c, 'Surveyor', 'county-row-other'),
+        row(c, 'Auditor', 'county-clerk'),
+      ]),
+    );
+    expect(electionDates(classes, JOHNSON, 'Johnson County Treasurer')).toEqual(
+      sorted(ELECTED_2026),
+    );
+  });
+
+  it('a collector-treasurer county takes one collector-treasurer and a combined recorder', () => {
+    const c = 'Harrison County';
+    expect(unitOffices(generalLaw, HARRISON)).toEqual(
+      expected([
+        ...common(c),
+        row(c, 'Collector-Treasurer', 'county-treasurer'),
+        row(c, 'Circuit Clerk', 'county-row-other'),
+        row(c, 'Coroner', 'county-row-other'),
+        row(c, 'Surveyor', 'county-row-other'),
+      ]),
+    );
+    // Elected in 1956 and every four years after (RSMo 54.010.3): 2028 in the window.
+    expect(electionDates(generalLaw, HARRISON, 'Harrison County Collector-Treasurer')).toEqual(
+      sorted(ELECTED_2028),
+    );
+  });
+
+  it('a charter county takes only the public administrator from this fragment', () => {
+    expect(unitOffices(classes, ST_LOUIS_COUNTY)).toEqual([
+      ['St. Louis County Public Administrator', 'county-row-other', 1, false],
+    ]);
+  });
+
+  it('the district commissioners sit on the two commission districts', () => {
+    for (const n of [1, 2]) {
+      const office = officeByTitle(
+        generalLaw,
+        ADAIR,
+        `Adair County Commissioner, District ${String(n)}`,
+      );
+      expect(office.district_key).toBe(`parent_fallback:${ADAIR}:district-${String(n)}`);
+      expect([office.seats, office.body_size, office.term_years, office.partisan]).toEqual([
+        1,
+        3,
+        4,
+        true,
+      ]);
+    }
+    const presiding = officeByTitle(generalLaw, ADAIR, 'Adair County Presiding Commissioner');
+    expect(presiding.district_key).toBe('tiger:county:29001');
+    expect([presiding.seats, presiding.body_size, presiding.term_years]).toEqual([1, 3, 4]);
+  });
+
+  it('elections follow the schedules', () => {
+    const c = 'Adair County';
+    for (const title of [
+      'Presiding Commissioner',
+      'Clerk of the County Commission',
+      'Collector of Revenue',
+      'Treasurer',
+      'Prosecuting Attorney',
+      'Circuit Clerk',
+      'Recorder of Deeds',
+    ]) {
+      expect(sorted(electionDates(generalLaw, ADAIR, `${c} ${title}`)), title).toEqual(
+        sorted(ELECTED_2026),
+      );
+    }
+    for (const title of [
+      'Commissioner, District 1',
+      'Commissioner, District 2',
+      'Assessor',
+      'Sheriff',
+      'Public Administrator',
+      'Coroner',
+      'Surveyor',
+    ]) {
+      expect(sorted(electionDates(generalLaw, ADAIR, `${c} ${title}`)), title).toEqual(
+        sorted(ELECTED_2028),
+      );
+    }
+    expect(sorted(electionDates(generalLaw, BOONE, 'Boone County Treasurer'))).toEqual(
+      sorted(ELECTED_2028),
+    );
+    expect(sorted(electionDates(generalLaw, BOONE, 'Boone County Auditor'))).toEqual(
+      sorted(ELECTED_2026),
+    );
+    for (const run of [generalLaw, classes]) {
+      expect(run.expand.checks.filter((check) => !check.passed).map((c2) => c2.name)).toEqual([]);
+    }
+  });
+
+  it('the primary filing window closes at 5:00 p.m. on the last Tuesday in March', () => {
+    const clerk = officeByTitle(generalLaw, ADAIR, 'Adair County Clerk of the County Commission');
+    const primary = electionsOf(generalLaw, clerk.slug).find(
+      (e) => e.kind === 'primary' && e.party === 'republican',
+    );
+    expect(
+      tracksOf(generalLaw, primary?.source_key ?? '').map((t) => [
+        t.track,
+        t.opens_on,
+        t.closes_on,
+        t.closes_time,
+      ]),
+    ).toEqual([['party_primary', '2026-02-24', '2026-03-31', '17:00']]);
+    const general = electionsOf(generalLaw, clerk.slug).find((e) => e.kind === 'general');
+    expect(
+      tracksOf(generalLaw, general?.source_key ?? '').map((t) => [
+        t.track,
+        t.closes_on,
+        t.closes_time,
+      ]),
+    ).toEqual([
+      ['independent', '2026-07-27', '17:00'],
+      ['write_in', '2026-10-23', '17:00'],
+    ]);
+  });
+});
