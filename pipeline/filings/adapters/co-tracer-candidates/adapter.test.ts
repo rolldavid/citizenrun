@@ -53,7 +53,7 @@ describe('the Colorado TRACER candidate registrations', () => {
     expect(lines[1]).toContain('"election year 2024","ROE, RICHARD"');
     expect(lines[2]).toContain('"DOE, JANE ""JJ"""');
     const [doe] = parseCoTracerLists(new TextEncoder().encode(body)).rows.filter(
-      (filing) => filing.row.office_text === 'Sheriff',
+      (filing) => filing.row.office_text === 'Sheriff, DENVER',
     );
     expect(doe?.row.name).toBe('DOE, JANE "JJ"');
   });
@@ -93,10 +93,12 @@ describe('the Colorado TRACER candidate registrations', () => {
     const [senator] = rowsOf('ABSHIER, NATALIE');
     expect(senator?.row.election_date).toBe('2024-11-05');
     expect(senator?.row.district_text).toBe('Senate District 23');
+    expect(senator?.row.office_text).toBe('Colorado Senate, Senate District 23');
     expect(rowsOf('ALEXANDER, WILLIAM')[0]?.electionKind).toBe('retention');
     expect(rowsOf('BOATRIGHT, BRIAN')[0]?.electionKind).toBe('retention');
     const [sheriff] = rowsOf('BOSTON, JASON');
     expect(sheriff?.row.jurisdiction_text).toBe('EAGLE');
+    expect(sheriff?.row.office_text).toBe('Sheriff, EAGLE');
     expect(sheriff?.row.status).toBe('committee_registered');
     expect(rowsOf('ABBLETT, JOSHUA')[0]?.row.party).toBe('green');
   });

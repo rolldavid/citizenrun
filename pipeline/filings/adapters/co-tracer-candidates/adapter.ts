@@ -195,13 +195,18 @@ function readRecord(record: readonly string[]): Read | 'withheld' | 'skip' | nul
     return 'withheld';
   }
   const jurisdiction = cell(record, COLUMN.jurisdiction);
+  const county = jurisdiction === '' || STATEWIDE.test(jurisdiction) ? null : jurisdiction;
   const district = cell(record, COLUMN.district);
   const row: AllowedFilingRow = {
     name,
     ...nameParts(name, 'last_first'),
-    office_text: office,
+    // The office as the registration names it, with its county and district: one candidate can
+    // register for one office in two places.
+    office_text: [office, county, district === '' ? null : district]
+      .filter((part): part is string => part !== null)
+      .join(', '),
     district_text: district === '' ? null : district,
-    jurisdiction_text: jurisdiction === '' || STATEWIDE.test(jurisdiction) ? null : jurisdiction,
+    jurisdiction_text: county,
     party: filingParty(cell(record, COLUMN.party)),
     filed_on: null,
     status: 'committee_registered',
@@ -251,14 +256,11 @@ export function parseCoTracerLists(raw: Uint8Array): ParseResult {
       errors += 1;
       continue;
     }
-    // One candidate can register for one office in two districts (two commissioner districts).
     const key = filingKey({
       state: CO_STATE,
       source: CO_TRACER_CANDIDATES_SOURCE_ID,
       electionDate: read.row.election_date,
-      officeText: [read.row.office_text, read.row.jurisdiction_text, read.row.district_text]
-        .filter((part): part is string => part !== null)
-        .join(', '),
+      officeText: read.row.office_text,
       rawName: read.row.name,
     });
     const plain = JSON.stringify(read);
