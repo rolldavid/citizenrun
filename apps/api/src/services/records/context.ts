@@ -5,13 +5,17 @@ import { sql } from 'drizzle-orm';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 
-// The record context of one request: the kill switch through the one server flag helper,
-// and the money scopes read here and kept for the helper's 30 seconds, keyed by the database
-// handle, so a load is seen within the same 30 seconds as a switch (PC12C-04).
+// The record context of one request: the three kill switches through the one server flag helper,
+// and the scope rules and money scopes read here and kept for the helper's 30 seconds, keyed by the
+// database handle, so a rule changed or a load is seen within the same 30 seconds as a switch
+// (PC12C-04).
 
 type MoneyScopes = RecordContext['moneyScopes'];
+type ScopeRules = RecordContext['scopeRules'];
 type MoneyScopeDbRow = { scope: string; cycles: number[]; topic_lines_live: boolean };
-type CachedScopes = { loadedAt: number; scopes: Promise<MoneyScopes> };
+type ScopeRuleDbRow = { scope: string; lists: 'on' | 'off'; directions: 'on' | 'off' };
+type Scopes = { moneyScopes: MoneyScopes; scopeRules: ScopeRules };
+type CachedScopes = { loadedAt: number; scopes: Promise<Scopes> };
 
 let scopeCache = new WeakMap<Db, CachedScopes>();
 
@@ -31,12 +35,30 @@ async function loadMoneyScopes(db: Db): Promise<MoneyScopes> {
   return scopes;
 }
 
-function moneyScopesOf(db: Db, now: Date): Promise<MoneyScopes> {
+async function loadScopeRules(db: Db): Promise<ScopeRules> {
+  // The whole table, 57 rows: a full read is the plan, no index is needed.
+  const rows = await db.execute<ScopeRuleDbRow>(
+    sql`select scope, lists, directions from record_scope_rules`,
+    'objects',
+  );
+  const rules = new Map<string, { lists: 'on' | 'off'; directions: 'on' | 'off' }>();
+  for (const row of rows) {
+    rules.set(row.scope, { lists: row.lists, directions: row.directions });
+  }
+  return rules;
+}
+
+async function loadScopes(db: Db): Promise<Scopes> {
+  const [moneyScopes, scopeRules] = await Promise.all([loadMoneyScopes(db), loadScopeRules(db)]);
+  return { moneyScopes, scopeRules };
+}
+
+function scopesOf(db: Db, now: Date): Promise<Scopes> {
   const cached = scopeCache.get(db);
   if (cached !== undefined && now.getTime() - cached.loadedAt < FLAG_CACHE_MS) {
     return cached.scopes;
   }
-  const entry: CachedScopes = { loadedAt: now.getTime(), scopes: loadMoneyScopes(db) };
+  const entry: CachedScopes = { loadedAt: now.getTime(), scopes: loadScopes(db) };
   scopeCache.set(db, entry);
   // A failed read is not kept: the next request reads again.
   entry.scopes.catch(() => {
@@ -47,16 +69,23 @@ function moneyScopesOf(db: Db, now: Date): Promise<MoneyScopes> {
   return entry.scopes;
 }
 
-/** The switches and money scopes of this request, read once per request. */
+/** The switches, scope rules and money scopes of this request, read once per request. */
 export async function resolveRecordContext(deps: Deps, now: Date): Promise<RecordContext> {
-  const [fundingOn, moneyScopes] = await Promise.all([
-    flagsOf(deps).isOn('funding_on'),
-    moneyScopesOf(deps.db, now),
+  const flags = flagsOf(deps);
+  const [fundingOn, recordsOn, topicLinesOn, scopes] = await Promise.all([
+    flags.isOn('funding_on'),
+    flags.isOn('records_on'),
+    flags.isOn('topic_lines_on'),
+    scopesOf(deps.db, now),
   ]);
-  return { switches: { fundingOn }, moneyScopes };
+  return {
+    switches: { fundingOn, recordsOn, topicLinesOn },
+    scopeRules: scopes.scopeRules,
+    moneyScopes: scopes.moneyScopes,
+  };
 }
 
-/** Empties the money scopes cache (tests). */
+/** Empties the scope rules and money scopes cache (tests). */
 export function resetRecordContextCache(): void {
   scopeCache = new WeakMap<Db, CachedScopes>();
 }

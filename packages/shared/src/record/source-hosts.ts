@@ -21,6 +21,7 @@ export function hostAllowed(url: string, allowed: readonly HostPattern[]): boole
   return allowed.some((pattern) => hostMatchesPattern(pattern.toLowerCase(), host));
 }
 
+/** The allowed hosts of a target: lower-cased, each once, in first-seen order. */
 export function allowedHostsFor(
   targetType: z.infer<typeof RecordTargetTypeSchema>,
   facts: {
@@ -32,24 +33,26 @@ export function allowedHostsFor(
 ): HostPattern[] {
   let hosts: readonly HostPattern[];
   switch (targetType) {
+    case 'member_vote':
+    case 'measure_label':
+    case 'claim':
+      hosts = facts.bodyHosts;
+      break;
+    case 'person_quote':
+      hosts = facts.personSiteHosts;
+      break;
     case 'money_row':
+    case 'topic_line':
     case 'finance_link':
       hosts = [...FEC_HOSTS, ...facts.stateMoneyHosts];
       break;
     case 'funding_none':
-      hosts = FEC_HOSTS; // a state scope prints no "none"
+      hosts = FEC_HOSTS; // federal only: a state scope prints no "none"
       break;
+    case 'entity_topic_link':
     case 'entity_link':
     case 'entity_platform':
       hosts = [...FEC_HOSTS, ...facts.entityHosts];
-      break;
-    case 'member_vote':
-    case 'measure_label':
-    case 'claim':
-    case 'person_quote':
-    case 'topic_line':
-    case 'entity_topic_link':
-      hosts = []; // the record targets, topic lines and topic links have no allowed host yet
       break;
   }
   return [...new Set(hosts.map((h) => h.toLowerCase()))];

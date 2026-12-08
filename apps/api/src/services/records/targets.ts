@@ -98,7 +98,7 @@ function linkOf(
   if ((needsPerson && personSlug === null) || (!needsPerson && committeeFecId === null)) {
     return null;
   }
-  return itemUrl({ ...target, personSlug, committeeFecId });
+  return itemUrl({ ...target, personSlug, committeeFecId, issueId: null, measureSlug: null });
 }
 
 /** The host of a stored link, lower-cased; null when it does not parse. */
@@ -428,7 +428,8 @@ export async function resolveItemUrl(
   publicOrigin: string,
 ): Promise<ResolvedMoneyTarget | null> {
   const parsed = parseItemUrl(url, publicOrigin);
-  if (parsed === null) {
+  // A record link is not a money target: the money kind answers it as an unknown link.
+  if (parsed === null || !isMoneyTargetType(parsed.targetType)) {
     return null;
   }
   if (parsed.committeeFecId !== null) {
