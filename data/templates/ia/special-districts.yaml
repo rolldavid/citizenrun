@@ -1,0 +1,383 @@
+schema_version: 1
+state: 'IA'
+government_types:
+  # County agricultural extension districts are not counted as units by the listing: each county
+  # but Pottawattamie is one (176A.4), so its council is an office of the county. Pottawattamie's
+  # two extension districts have no unit of their own.
+  - key: 'county'
+    offices:
+      - key: 'county-agricultural-extension-council'
+        office_type: 'special-district-other'
+        applies_to:
+          name_pattern: '^(?!Pottawattamie County$).* County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Agricultural Extension Council'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 9
+            source_url: 'https://www.legis.iowa.gov/docs/code/176A.pdf'
+            quote: 'There shall be elected in each extension district an extension council consisting of nine members.'
+            citation: 'Iowa Code § 176A.5'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://www.legis.iowa.gov/docs/code/176A.pdf'
+          quote: 'There shall be elected in each extension district an extension council consisting of nine members.'
+          citation: 'Iowa Code § 176A.5'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/176A.pdf'
+          quote: 'Except as otherwise provided pursuant to law for members elected in 1990, the term of office of an extension council member is four years.'
+          citation: 'Iowa Code § 176A.7(1)'
+        term_limit_terms: null
+        schedule: 'ia_district_general'
+        track_set: 'ia_district_extension'
+        partisan:
+          value: false
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.pdf'
+          quote: 'There shall be elected at each general election, on a nonpartisan basis, the following officers:'
+          citation: 'Iowa Code § 39.21'
+        powers: []
+        # 176A states no pay for council members.
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'resident registered voter of the extension district'
+            source_url: 'https://www.legis.iowa.gov/docs/code/176A.pdf'
+            quote: 'Each member of the extension council shall be a resident registered voter of the extension district.'
+            citation: 'Iowa Code § 176A.5'
+          - kind: 'residency'
+            value: 'resident of the extension district'
+            source_url: 'https://www.legis.iowa.gov/docs/code/176A.pdf'
+            quote: 'Each member of the extension council shall be a resident registered voter of the extension district.'
+            citation: 'Iowa Code § 176A.5'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Four-year terms elected at each general election (D-993 item 1): no source gives a
+        # county's split.
+        elected_in_part:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/176A.pdf'
+          quote: 'An election shall be held biennially at the time of the general election in each extension district for the election of members of the extension council.'
+          citation: 'Iowa Code § 176A.6'
+special_districts:
+  - key: 'benefited-fire-district'
+    enabling_statute:
+      value: 'Iowa Code chapter 357B (benefited fire districts)'
+      source_url: 'https://www.legis.iowa.gov/docs/code/357B.pdf'
+      quote: 'A benefited fire district established under this chapter prior to July 1, 1975, shall provide fire protection within its boundaries until it is dissolved as provided in section 357B.5.'
+      citation: 'Iowa Code § 357B.1'
+    elected:
+      value: false
+      source_url: 'https://www.legis.iowa.gov/docs/code/357B.pdf'
+      quote: 'The members of the board of trustees shall be appointed by the board of supervisors from among the registered voters of the district.'
+      citation: 'Iowa Code § 357B.2'
+    classifier:
+      function_names: ['24 - LOCAL FIRE PROTECTION']
+      name_patterns: ['benefited fire']
+    offices: []
+  - key: 'benefited-water-district'
+    enabling_statute:
+      value: 'Iowa Code chapter 357 (benefited water districts)'
+      source_url: 'https://www.legis.iowa.gov/docs/code/357.pdf'
+      quote: 'The board of supervisors of any county shall, on the petition of twenty-five percent or more of the eligible electors residing in any proposed benefited water district, grant a hearing relative to the establishment of the proposed water district.'
+      citation: 'Iowa Code § 357.1A(1)'
+    elected:
+      value: true
+      source_url: 'https://www.legis.iowa.gov/docs/code/357.pdf'
+      quote: 'After the initial board of trustees is selected, a candidate for trustee shall be nominated by a personal affidavit of the candidate or by petition of at least ten eligible electors of the'
+      citation: 'Iowa Code § 357.13(2)'
+    classifier:
+      function_names: ['91 - WATER SUPPLY UTILITY']
+      name_patterns: ['benefited water']
+    offices:
+      - key: 'benefited-water-district-trustees'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://www.legis.iowa.gov/docs/code/357.pdf'
+            quote: 'the board of supervisors shall appoint three from among the five receiving the highest number of votes as trustees for the district, one to serve for one year, one for two years, and one for three years.'
+            citation: 'Iowa Code § 357.13(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://www.legis.iowa.gov/docs/code/357.pdf'
+          quote: 'the board of supervisors shall appoint three from among the five receiving the highest number of votes as trustees for the district, one to serve for one year, one for two years, and one for three years.'
+          citation: 'Iowa Code § 357.13(1)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.legis.iowa.gov/docs/code/357.pdf'
+          quote: 'The term of succeeding trustees shall be for three years.'
+          citation: 'Iowa Code § 357.13(1)'
+        term_limit_terms: null
+        # The chapter sets no date for the trustees' elections: they reach the data through notices
+        # (D-330).
+        schedule: 'ia_district_local'
+        track_set: 'ia_district_by_notice'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://www.legis.iowa.gov/docs/code/357.pdf'
+            quote: 'The trustees must be residents of the district.'
+            citation: 'Iowa Code § 357.13(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'rural-water-district'
+    enabling_statute:
+      value: 'Iowa Code chapter 357A (rural water districts and associations)'
+      source_url: 'https://www.legis.iowa.gov/docs/code/357A.pdf'
+      quote: '“District” means a rural water district incorporated and organized pursuant to the provisions of this chapter.'
+      citation: 'Iowa Code § 357A.1(4)'
+    elected:
+      value: false
+      source_url: 'https://www.legis.iowa.gov/docs/code/357A.pdf'
+      quote: 'As a part of the order incorporating the district, the supervisors shall fix the time and place at which the members shall meet to select from their number a board of directors.'
+      citation: 'Iowa Code § 357A.7'
+    classifier:
+      function_names: ['91 - WATER SUPPLY UTILITY']
+      name_patterns: ['rural water (district|association)', 'water association']
+    offices: []
+  - key: 'soil-and-water-conservation-district'
+    enabling_statute:
+      value: 'Iowa Code chapter 161A (soil and water conservation districts)'
+      source_url: 'https://www.legis.iowa.gov/docs/code/161A.pdf'
+      quote: 'means a governmental subdivision of this state, and a public body corporate and politic, organized for the purposes, with the powers, and subject to the restrictions in this chapter set forth.'
+      citation: 'Iowa Code § 161A.3(6)'
+    elected:
+      value: true
+      source_url: 'https://www.legis.iowa.gov/docs/code/161A.pdf'
+      quote: 'The governing body of each district shall consist of five commissioners elected on a nonpartisan basis for staggered four-year terms commencing on the first day of January that is not a Sunday or holiday following their election.'
+      citation: 'Iowa Code § 161A.5(2)(a)'
+    classifier:
+      function_names: ['88 - SOIL AND WATER CONSERVATION']
+      name_patterns: []
+    offices:
+      - key: 'soil-and-water-conservation-district-commissioners'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.legis.iowa.gov/docs/code/161A.pdf'
+            quote: 'The governing body of each district shall consist of five commissioners elected on a nonpartisan basis for staggered four-year terms commencing on the first day of January that is not a Sunday or holiday following their election.'
+            citation: 'Iowa Code § 161A.5(2)(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.legis.iowa.gov/docs/code/161A.pdf'
+          quote: 'The governing body of each district shall consist of five commissioners elected on a nonpartisan basis for staggered four-year terms commencing on the first day of January that is not a Sunday or holiday following their election.'
+          citation: 'Iowa Code § 161A.5(2)(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/161A.pdf'
+          quote: 'The governing body of each district shall consist of five commissioners elected on a nonpartisan basis for staggered four-year terms commencing on the first day of January that is not a Sunday or holiday following their election.'
+          citation: 'Iowa Code § 161A.5(2)(a)'
+        term_limit_terms: null
+        schedule: 'ia_district_general'
+        track_set: 'ia_district_swcd'
+        partisan:
+          value: false
+          source_url: 'https://www.legis.iowa.gov/docs/code/161A.pdf'
+          quote: 'The governing body of each district shall consist of five commissioners elected on a nonpartisan basis for staggered four-year terms commencing on the first day of January that is not a Sunday or holiday following their election.'
+          citation: 'Iowa Code § 161A.5(2)(a)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.legis.iowa.gov/docs/code/161A.pdf'
+          quote: 'A commissioner shall not receive compensation for the commissioner’s services.'
+          citation: 'Iowa Code § 161A.6(3)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'eligible elector residing in the district; at most two commissioners from one township'
+            source_url: 'https://www.legis.iowa.gov/docs/code/161A.pdf'
+            quote: 'Any eligible elector residing in the district is eligible to the office of commissioner, except that not more than two commissioners shall at any one time be a resident of any one township.'
+            citation: 'Iowa Code § 161A.5(2)(b)'
+          - kind: 'registered_voter'
+            value: 'eligible elector of the district'
+            source_url: 'https://www.legis.iowa.gov/docs/code/161A.pdf'
+            quote: 'Any eligible elector residing in the district is eligible to the office of commissioner, except that not more than two commissioners shall at any one time be a resident of any one township.'
+            citation: 'Iowa Code § 161A.5(2)(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Staggered four-year terms, a successor chosen at each general election (D-993 item 1):
+        # no source gives a district's split.
+        elected_in_part:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/161A.pdf'
+          quote: 'At each general election a successor shall be chosen for each commissioner whose term will expire in the succeeding January.'
+          citation: 'Iowa Code § 161A.5(3)'
+  - key: 'joint-911-service-board'
+    enabling_statute:
+      value: 'Iowa Code chapter 34A (joint 911 service boards)'
+      source_url: 'https://www.legis.iowa.gov/docs/code/34A.pdf'
+      quote: 'The board of supervisors of each county shall maintain a joint 911 service board.'
+      citation: 'Iowa Code § 34A.3(1)(a)'
+    elected:
+      value: false
+      source_url: 'https://www.legis.iowa.gov/docs/code/34A.pdf'
+      quote: 'Each political subdivision of the state having a public safety agency serving territory within the county and each local emergency management agency as defined in section 29C.2 operating within the area is entitled to voting membership on the joint 911 service board.'
+      citation: 'Iowa Code § 34A.3(1)(a)(1)'
+    classifier:
+      function_names: ['89 - OTHER SINGLE FUNCTION DISTRICTS']
+      name_patterns: ['911']
+    offices: []
+  - key: 'municipal-housing-agency'
+    enabling_statute:
+      value: 'Iowa Code chapter 403A (municipal housing agencies)'
+      source_url: 'https://www.legis.iowa.gov/docs/code/403A.pdf'
+      quote: 'Any municipality may create, in such municipality, a public body corporate and politic to be known as the “Municipal Housing Agency” of such municipality'
+      citation: 'Iowa Code § 403A.5(1)'
+    elected:
+      value: false
+      source_url: 'https://www.legis.iowa.gov/docs/code/403A.pdf'
+      quote: 'the mayor, by and with the advice and consent of the local governing body, shall appoint a board of commissioners of the municipal housing agency which board shall consist of five commissioners.'
+      citation: 'Iowa Code § 403A.5(2)'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      # Regional and area authorities and the tribal authority are not municipal agencies.
+      name_patterns: ['^(?!.*(regional|region |area |sac and fox)).*hous']
+    offices: []
+  - key: 'watershed-management-authority'
+    enabling_statute:
+      value: 'Iowa Code chapter 466B, subchapter II (watershed management authorities)'
+      source_url: 'https://www.legis.iowa.gov/docs/code/466B.pdf'
+      quote: 'Two or more political subdivisions may create, by chapter 28E agreement, a watershed management authority pursuant to this subchapter.'
+      citation: 'Iowa Code § 466B.22(1)'
+    elected:
+      value: false
+      source_url: 'https://www.legis.iowa.gov/docs/code/466B.pdf'
+      quote: 'Members of a board of directors of an authority shall be divided among the political subdivisions comprising the authority and shall be appointed by the respective political subdivision’s elected legislative body.'
+      citation: 'Iowa Code § 466B.24(1)'
+    classifier:
+      function_names: ['97 - NATURAL RESOURCES AND WATER SUPPLY']
+      name_patterns: ['watershed (management|mgmt)']
+    offices: []
+  - key: 'drainage-or-levee-district'
+    enabling_statute:
+      value: 'Iowa Code chapter 468 (drainage and levee districts)'
+      source_url: 'https://www.legis.iowa.gov/docs/code/468.pdf'
+      quote: 'any drainage or levee district in which the original construction has been completed and paid for by bond issue or otherwise, may be placed under the control and management of a board of trustees to be elected by the persons owning land in the district that has been assessed for benefits.'
+      citation: 'Iowa Code § 468.500(1)(a)'
+    elected:
+      value: false
+      source_url: 'https://www.legis.iowa.gov/docs/code/468.pdf'
+      quote: 'Each landowner eighteen years of age or over without regard to sex and any railway or other corporation owning land in said district assessed for benefits shall be entitled to one vote only, except as provided in section 468.511.'
+      citation: 'Iowa Code § 468.510'
+    classifier:
+      function_names: ['51 - DRAINAGE', '63 - FLOOD CONTROL']
+      name_patterns: ['drainage district', 'levee district']
+    offices: []
+  - key: 'rural-improvement-zone'
+    enabling_statute:
+      value: 'Iowa Code chapter 357H (rural improvement zones)'
+      source_url: 'https://www.legis.iowa.gov/docs/code/357H.pdf'
+      quote: 'may designate an area surrounding the lake, if it is an unincorporated area of the county, a rural improvement zone upon receipt of a petition pursuant to section 357H.2'
+      citation: 'Iowa Code § 357H.1(1)'
+    elected:
+      value: true
+      source_url: 'https://www.legis.iowa.gov/docs/code/357H.pdf'
+      quote: 'The election of trustees of a rural improvement zone shall take place at a special election on ballots which shall not reflect a nominee’s political affiliation.'
+      citation: 'Iowa Code § 357H.6'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['rural improvement zone']
+    offices:
+      - key: 'rural-improvement-zone-trustees'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.legis.iowa.gov/docs/code/357H.pdf'
+            quote: 'A plurality shall be sufficient to elect the five trustees of the rural improvement zone, and no primary election for that office shall be held.'
+            citation: 'Iowa Code § 357H.6'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.legis.iowa.gov/docs/code/357H.pdf'
+          quote: 'A plurality shall be sufficient to elect the five trustees of the rural improvement zone, and no primary election for that office shall be held.'
+          citation: 'Iowa Code § 357H.6'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.legis.iowa.gov/docs/code/357H.pdf'
+          quote: 'The terms of the succeeding trustees are for three years.'
+          citation: 'Iowa Code § 357H.6'
+        term_limit_terms: null
+        # Trustees are elected at a special election whose date the chapter does not set (D-330).
+        schedule: 'ia_district_local'
+        track_set: 'ia_district_by_notice'
+        partisan:
+          value: false
+          source_url: 'https://www.legis.iowa.gov/docs/code/357H.pdf'
+          quote: 'The election of trustees of a rural improvement zone shall take place at a special election on ballots which shall not reflect a nominee’s political affiliation.'
+          citation: 'Iowa Code § 357H.6'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.legis.iowa.gov/docs/code/357H.pdf'
+          quote: 'The trustees are allowed necessary expenses in the discharge of their duties, but they shall not receive salaries.'
+          citation: 'Iowa Code § 357H.7'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the zone'
+            source_url: 'https://www.legis.iowa.gov/docs/code/357H.pdf'
+            quote: 'The trustees must be residents of the zone.'
+            citation: 'Iowa Code § 357H.6'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'airport-authority'
+    enabling_statute:
+      value: 'Iowa Code chapter 330A (airport authorities)'
+      source_url: 'https://www.legis.iowa.gov/docs/code/330A.pdf'
+      quote: 'One or more municipalities may provide by ordinance for the creation of an airport authority in the manner and for the purposes provided under this chapter.'
+      citation: 'Iowa Code § 330A.3'
+    elected:
+      value: false
+      source_url: 'https://www.legis.iowa.gov/docs/code/330A.pdf'
+      quote: 'The board members shall be appointed by the governing bodies of the member municipalities.'
+      citation: 'Iowa Code § 330A.5'
+    classifier:
+      function_names: ['01 - AIR TRANSPORTATION']
+      name_patterns: ['airport authority', 'aviation authority']
+    offices: []
