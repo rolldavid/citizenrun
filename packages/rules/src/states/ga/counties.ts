@@ -212,7 +212,13 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   if (nonpartisanYear(office.schedule, year)) {
     // 21-2-140(d): with the general primary, no prior primary; a runoff 28 days later (21-2-501).
     return [
-      { date: primary, kind: 'general', party: null, dateCitation: CLEC_DAY, electsOutright: false },
+      {
+        date: primary,
+        kind: 'general',
+        party: null,
+        dateCitation: CLEC_DAY,
+        electsOutright: false,
+      },
       {
         date: addDays(primary, RUNOFF_DAYS_AFTER),
         kind: 'general_runoff',
@@ -224,9 +230,13 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   }
   const november = novemberElectionDay(year);
   const byParty = (date: IsoDate, kind: 'primary' | 'primary_runoff', citation: Citation) =>
-    PRIMARY_PARTIES.map(
-      (party): ContestOut => ({ date, kind, party, dateCitation: citation, electsOutright: false }),
-    );
+    PRIMARY_PARTIES.map((party): ContestOut => ({
+      date,
+      kind,
+      party,
+      dateCitation: citation,
+      electsOutright: false,
+    }));
   return [
     ...byParty(primary, 'primary', PRIMARY_DAY),
     ...byParty(addDays(primary, RUNOFF_DAYS_AFTER), 'primary_runoff', RUNOFF_DAY),
@@ -234,7 +244,8 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
       date: november,
       kind: 'general',
       party: null,
-      dateCitation: office.officeTypeId === 'county-commission' ? COUNTY_OFFICERS_IN_NOVEMBER : NOVEMBER_DAY,
+      dateCitation:
+        office.officeTypeId === 'county-commission' ? COUNTY_OFFICERS_IN_NOVEMBER : NOVEMBER_DAY,
       electsOutright: false,
     },
     {
@@ -267,7 +278,10 @@ function partyPrimaryTrack(primary: IsoDate): TrackOut {
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',
-        signatures: computed({ kind: 'percent_of_registered', percent: 1 } as const, PAUPER_PETITION),
+        signatures: computed(
+          { kind: 'percent_of_registered', percent: 1 } as const,
+          PAUPER_PETITION,
+        ),
       },
     ],
     whereToFile: computed(
@@ -293,7 +307,10 @@ function independentTrack(november: IsoDate): TrackOut {
     petitionOpens: computed(nthWeekdayOfMonth(year, 6, MONDAY, 4), NOMINATION_PETITION),
     petitionDue: computed(nthWeekdayOfMonth(year, 7, TUESDAY, 2), NOMINATION_PETITION),
     fee: computed({ kind: 'percent_of_annual_pay', percent: 3 } as const, COUNTY_FEE),
-    signatures: computed({ kind: 'percent_of_registered', percent: 5 } as const, PETITION_SIGNATURES),
+    signatures: computed(
+      { kind: 'percent_of_registered', percent: 5 } as const,
+      PETITION_SIGNATURES,
+    ),
     alternatives: [
       {
         kind: 'petition_in_lieu_of_fee',
@@ -438,7 +455,11 @@ export const GA_COUNTY_RUN_PLAN_TYPES = [
   'county-row-other',
 ] as const;
 
-const FILER_TRACKS: ReadonlySet<TrackKind> = new Set(['party_primary', 'independent', 'nonpartisan']);
+const FILER_TRACKS: ReadonlySet<TrackKind> = new Set([
+  'party_primary',
+  'independent',
+  'nonpartisan',
+]);
 
 function runPlan(
   officeTypeId: string,

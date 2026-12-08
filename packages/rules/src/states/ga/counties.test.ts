@@ -255,9 +255,7 @@ describe('Georgia counties family rules', () => {
         }),
       }),
     ]);
-    expect(track.alternatives[0]?.signatures.citation.citation).toBe(
-      'O.C.G.A. § 21-2-153(a.1)(1)',
-    );
+    expect(track.alternatives[0]?.signatures.citation.citation).toBe('O.C.G.A. § 21-2-153(a.1)(1)');
   });
 
   it('an independent files a notice in the qualifying week and a petition in July', () => {
@@ -419,7 +417,9 @@ describe('Georgia counties family rules', () => {
       }),
     ).toEqual([]);
     // An office of the partisan cycle in the same county keeps its party primary in 2028.
-    expect(refs(rules.contests({ office: office(CLAYTON_SHERIFF, 'sheriff'), year: 2028 }))[0]).toEqual({
+    expect(
+      refs(rules.contests({ office: office(CLAYTON_SHERIFF, 'sheriff'), year: 2028 }))[0],
+    ).toEqual({
       date: '2028-05-23',
       kind: 'primary',
       party: 'democratic',

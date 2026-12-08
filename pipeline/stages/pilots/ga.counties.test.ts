@@ -146,7 +146,11 @@ function officeByTitle(of: PilotRun, key: string, title: string) {
   return found[0];
 }
 
-function electionDates(of: PilotRun, key: string, title: string): [string, string, string | null][] {
+function electionDates(
+  of: PilotRun,
+  key: string,
+  title: string,
+): [string, string, string | null][] {
   return electionsOf(of, officeByTitle(of, key, title).slug).map((e) => [
     e.election_date,
     e.kind,
@@ -231,7 +235,9 @@ describe('Georgia counties fragment', () => {
     // Clayton County's offices other than its sheriff and governing authority take the schedule of
     // a county with no elected coroner (21-2-140(a)(1), (c)).
     expect(
-      offices.filter((o) => o.schedule === GA_COUNTY_CLEC).map((o) => [o.key, o.applies_to?.name_pattern]),
+      offices
+        .filter((o) => o.schedule === GA_COUNTY_CLEC)
+        .map((o) => [o.key, o.applies_to?.name_pattern]),
     ).toEqual([
       ['clayton-clerk-of-superior-court', '^Clayton County$'],
       ['clayton-tax-commissioner', '^Clayton County$'],
@@ -279,9 +285,9 @@ describe('Georgia counties fragment', () => {
     expect(rowsOf(consolidatedRun, ATHENS_CLARKE)).toEqual(
       constitutional('Athens-Clarke County unified government'),
     );
-    expect(
-      electionDates(consolidatedRun, MACON_BIBB, 'Macon-Bibb County Sheriff'),
-    ).toEqual(ELECTED_2028);
+    expect(electionDates(consolidatedRun, MACON_BIBB, 'Macon-Bibb County Sheriff')).toEqual(
+      ELECTED_2028,
+    );
     expect(
       officesOf(consolidatedRun, ATHENS_CLARKE).every(
         (o) => o.district_key === 'tiger:concity:1303436',
@@ -320,15 +326,12 @@ describe('Georgia counties fragment', () => {
         ...constitutional('Fulton County'),
         coroner('Fulton County'),
         ['Fulton County Board of Commissioners, Chairman', 'county-commission', 1, false] as Row,
-        ...Array.from(
-          { length: 6 },
-          (_, i): Row => [
-            `Fulton County Board of Commissioners, District ${String(i + 1)}`,
-            'county-commission',
-            1,
-            false,
-          ],
-        ),
+        ...Array.from({ length: 6 }, (_, i): Row => [
+          `Fulton County Board of Commissioners, District ${String(i + 1)}`,
+          'county-commission',
+          1,
+          false,
+        ]),
       ].sort(byTitle),
     );
     // DeKalb County: its chief executive officer, and its commission on the placeholder entry.
@@ -360,10 +363,18 @@ describe('Georgia counties fragment', () => {
   });
 
   it("a county's commission follows its act", () => {
-    const chairman = officeByTitle(run, FULTON_COUNTY, 'Fulton County Board of Commissioners, Chairman');
+    const chairman = officeByTitle(
+      run,
+      FULTON_COUNTY,
+      'Fulton County Board of Commissioners, Chairman',
+    );
     // The chairman's seat is its own entry, elected alone in its year: one of the board's seven.
     expect(chairman.body_size).toBe(1);
-    const district1 = officeByTitle(run, FULTON_COUNTY, 'Fulton County Board of Commissioners, District 1');
+    const district1 = officeByTitle(
+      run,
+      FULTON_COUNTY,
+      'Fulton County Board of Commissioners, District 1',
+    );
     expect(district1.body_size).toBe(7);
     expect(chairman.term_years).toBe(4);
     expect(chairman.district_key).toBe('tiger:county:13121');
@@ -371,7 +382,11 @@ describe('Georgia counties fragment', () => {
     expect(
       electionDates(run, FULTON_COUNTY, 'Fulton County Board of Commissioners, Chairman'),
     ).toEqual(ELECTED_2026);
-    const district6 = officeByTitle(run, FULTON_COUNTY, 'Fulton County Board of Commissioners, District 6');
+    const district6 = officeByTitle(
+      run,
+      FULTON_COUNTY,
+      'Fulton County Board of Commissioners, District 6',
+    );
     expect(district6.district_key).toBe(`parent_fallback:${FULTON_COUNTY}:district-6`);
     // No source read says which district seats are up when: no year is guessed.
     expect(electionsOf(run, district6.slug)).toEqual([]);
@@ -418,7 +433,7 @@ describe('Georgia counties fragment', () => {
     expect(electionDates(run, CLAYTON_COUNTY, 'Clayton County Sheriff')).toEqual(ELECTED_2028);
   });
 
-  it("a county with no elected coroner elects its officers without party from 2028", () => {
+  it('a county with no elected coroner elects its officers without party from 2028', () => {
     for (const office of [
       'Clerk of Superior Court',
       'Tax Commissioner',
