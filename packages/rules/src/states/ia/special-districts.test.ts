@@ -1,11 +1,13 @@
 // Iowa's special-district part alone (D-951): its fixtures through the shared checker on the
-// federal holiday list, and its own cases worked by hand from 39.1, 50.24, 161A.5 and 176A.8.
+// federal holiday list, and its own cases worked by hand from 39.1, 50.24, 161A.5, 176A.8 and
+// 347.25.
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { FILING_2024 } from '../../__fixtures__/ia/special-districts/2024-general.fixtures.ts';
 import { IA_SPECIAL_DISTRICTS_FIXTURES } from '../../__fixtures__/ia/special-districts/index.ts';
 import {
   EXTENSION_COUNCIL,
+  HOSPITAL_TRUSTEES,
   SWCD_COMMISSIONERS,
 } from '../../__fixtures__/ia/special-districts/offices.ts';
 import { WEDNESDAY, weekdayOf } from '../../dates.ts';
@@ -28,6 +30,7 @@ import {
   IA_DISTRICT_BY_NOTICE,
   IA_DISTRICT_EXTENSION,
   IA_DISTRICT_GENERAL,
+  IA_DISTRICT_HOSPITAL,
   IA_DISTRICT_LOCAL,
   IA_DISTRICT_SWCD,
   generalElectionDay,
@@ -61,6 +64,12 @@ const declaredRules: readonly RuleDeclaration[] = [
     track: 'nonpartisan',
     rolled: NEVER,
   },
+  {
+    id: `ia.${IA_DISTRICT_HOSPITAL}.nonpartisan`,
+    trackSet: IA_DISTRICT_HOSPITAL,
+    track: 'nonpartisan',
+    rolled: NEVER,
+  },
 ];
 
 const suite: StateSuiteInput = {
@@ -69,13 +78,14 @@ const suite: StateSuiteInput = {
   fixtures: IA_SPECIAL_DISTRICTS_FIXTURES,
   declaredRules,
   officialHosts: ['waynecountyelections.iowa.gov', 'legis.iowa.gov'],
-  // Every board of the family is elected on a nonpartisan ballot (39.21).
+  // Every board of the family is elected on a nonpartisan ballot (39.21, 347.25).
   partisanOfficeTypes: [],
   partyPrimaryExempt: false,
 };
 
 const SWCD: OfficeRef = fixtureOffice('IA', SWCD_COMMISSIONERS, 'hand');
 const EXTENSION: OfficeRef = fixtureOffice('IA', EXTENSION_COUNCIL, 'hand');
+const HOSPITAL: OfficeRef = fixtureOffice('IA', HOSPITAL_TRUSTEES, 'hand');
 const RIZ: OfficeRef = {
   ...SWCD,
   templateKey: 'rural-improvement-zone-trustees',
@@ -113,6 +123,7 @@ describe('IA special-district rules', () => {
       IA_DISTRICT_LOCAL,
       IA_DISTRICT_SWCD,
       IA_DISTRICT_EXTENSION,
+      IA_DISTRICT_HOSPITAL,
       IA_DISTRICT_BY_NOTICE,
     ]);
     for (const id of ids) {
@@ -176,6 +187,13 @@ describe('IA special-district rules', () => {
     expect(ext2030?.closesTime).toBeNull();
     expect(ext2030?.signatures?.value).toEqual({ kind: 'fixed', count: 25 });
     expect(ext2030?.closesOn.citation.citation).toBe('Iowa Code § 176A.8(3)(a)');
+    // 347.25: fifty signatures of the county's electors, no hour stated.
+    const [hosp2028] = rules.filingTracks({ office: HOSPITAL, contest: general('2028-11-07') });
+    expect(hosp2028?.closesOn.value).toBe('2028-08-30');
+    expect(hosp2028?.closesTime).toBeNull();
+    expect(hosp2028?.signatures?.value).toEqual({ kind: 'fixed', count: 50 });
+    expect(hosp2028?.whereToFile?.value).toBe('the county commissioner of elections');
+    expect(hosp2028?.closesOn.citation.citation).toBe('Iowa Code § 347.25(1)');
   });
 
   it('no track for a contest that is not the general election', () => {
@@ -201,7 +219,14 @@ describe('IA special-district rules', () => {
   });
 
   it('run plans pass the shared check', () => {
-    expect(iaSpecialDistrictsPart.runPlanOfficeTypes).toEqual(['soil-water-conservation-board']);
+    expect(iaSpecialDistrictsPart.runPlanOfficeTypes).toEqual([
+      'soil-water-conservation-board',
+      'hospital-district-board',
+    ]);
+    const petitionCitation: Record<string, string> = {
+      'soil-water-conservation-board': 'Iowa Code § 161A.5(3)(a)',
+      'hospital-district-board': 'Iowa Code § 347.25(1)',
+    };
     for (const on of ['2026-01-05', '2026-12-01']) {
       for (const officeTypeId of iaSpecialDistrictsPart.runPlanOfficeTypes) {
         for (const track of [null, 'nonpartisan'] as const) {
@@ -222,7 +247,7 @@ describe('IA special-district rules', () => {
             ]);
             expect(
               template.steps.find((s) => s.id === 'collect_signatures')?.note?.ruleCitation,
-            ).toBe('Iowa Code § 161A.5(3)(a)');
+            ).toBe(petitionCitation[officeTypeId]);
           }
         }
         expect(rules.runPlan(officeTypeId, 'party_primary', on)).toBeNull();
@@ -233,7 +258,9 @@ describe('IA special-district rules', () => {
   });
 
   it('the 2024 calendar row names the family’s offices', () => {
-    expect(FILING_2024).toContain('Soil and Water Commission and Ag Extension Council');
+    expect(FILING_2024).toContain(
+      'Hospital Trustees, Soil and Water Commission and Ag Extension Council',
+    );
     expect(FILING_2024).toContain('Wednesday, August 28');
   });
 

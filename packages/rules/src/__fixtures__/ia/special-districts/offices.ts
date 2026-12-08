@@ -32,3 +32,18 @@ export const EXTENSION_COUNCIL: FixtureOffice = {
   payAnnualCents: null,
   population: null,
 };
+
+/** A county public hospital's trustees (347.9, 347.25): the board's size is set per hospital. */
+export const HOSPITAL_TRUSTEES: FixtureOffice = {
+  templateKey: 'county-public-hospital-trustees',
+  officeTypeId: 'hospital-district-board',
+  jurisdictionKind: 'county',
+  schedule: 'ia_district_general',
+  trackSet: 'ia_district_hospital',
+  termYears: 4,
+  staggerGroup: null,
+  countyGeoid: null,
+  partisan: false,
+  payAnnualCents: null,
+  population: null,
+};

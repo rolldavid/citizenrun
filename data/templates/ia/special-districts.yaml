@@ -68,6 +68,47 @@ government_types:
           source_url: 'https://www.legis.iowa.gov/docs/code/176A.pdf'
           quote: 'An election shall be held biennially at the time of the general election in each extension district for the election of members of the extension council.'
           citation: 'Iowa Code § 176A.6'
+      # County public hospital trustees are elected at the general election (347.25), but each
+      # board has five or seven trustees as set when its hospital was established (347.9), so the
+      # board is a placeholder entry (PIPE-expand step 2). Narrowed to the counties whose elected
+      # hospital board is listed on the county's own election host.
+      - key: 'county-public-hospital-trustees'
+        office_type: 'hospital-district-board'
+        applies_to:
+          name_pattern: '^(Delaware|Lucas|Mitchell|Ringgold|Wayne) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Hospital Trustees'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+          quote: 'thereafter their successors shall be elected for regular terms of four years each.'
+          citation: 'Iowa Code § 347.9(1)'
+        term_limit_terms: null
+        schedule: 'ia_district_general'
+        track_set: 'ia_district_hospital'
+        partisan:
+          value: false
+          source_url: 'https://www.legis.iowa.gov/docs/code/347.pdf'
+          quote: 'The election of hospital trustees whose offices are established by this chapter or chapter 145A or 347A shall take place at the general election on ballots which shall not reflect a nominee’s political affiliation.'
+          citation: 'Iowa Code § 347.25(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
 special_districts:
   - key: 'benefited-fire-district'
     enabling_statute:

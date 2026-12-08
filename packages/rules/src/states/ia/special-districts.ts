@@ -2,9 +2,10 @@
 // special-district fragment elects. Soil and water conservation district commissioners and county
 // agricultural extension council members are elected at each general election on a nonpartisan
 // ballot (39.21), nominated by petition filed with the county commissioner of elections by the
-// sixty-ninth day before the election (161A.5, 176A.8). Benefited water district and rural
-// improvement zone trustees are elected at elections no statute dates (357.13, 357H.6): their
-// schedule gives no contest and they reach the data through notices (D-330).
+// sixty-ninth day before the election (161A.5, 176A.8); county public hospital trustees likewise
+// (347.25). Benefited water district and rural improvement zone trustees are elected at elections
+// no statute dates (357.13, 357H.6): their schedule gives no contest and they reach the data
+// through notices (D-330).
 import { addDays, daysBefore, novemberElectionDay, selectVersion } from '../../dates.ts';
 import type { Versioned } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
@@ -31,6 +32,8 @@ export const IA_DISTRICT_LOCAL = 'ia_district_local';
 export const IA_DISTRICT_SWCD = 'ia_district_swcd';
 /** County agricultural extension council members' petitions (176A.8). */
 export const IA_DISTRICT_EXTENSION = 'ia_district_extension';
+/** County public hospital trustees' petitions (347.25). */
+export const IA_DISTRICT_HOSPITAL = 'ia_district_hospital';
 /** Trustees nominated for a locally dated election: no filing track is computed. */
 export const IA_DISTRICT_BY_NOTICE = 'ia_district_by_notice';
 
@@ -81,6 +84,11 @@ const EXTENSION_SIGNATURES = cite(
   '176A',
   'To qualify for the election ballot, each nominee shall file a nominating petition signed by at least twenty-five eligible electors of the district with the county commissioner of elections at least sixty-nine days before the date of election.',
 );
+const HOSPITAL_PETITION = cite(
+  'Iowa Code § 347.25(1)',
+  '347',
+  'The petition form shall be furnished by the county commissioner of elections, shall be signed by fifty eligible electors of the county, and shall be filed with the county commissioner of elections at least sixty-nine days before the date of the election.',
+);
 
 const PETITIONS: Readonly<Record<string, readonly Versioned<PetitionRule>[]>> = {
   [IA_DISTRICT_SWCD]: [
@@ -104,6 +112,18 @@ const PETITIONS: Readonly<Record<string, readonly Versioned<PetitionRule>[]>> = 
         closesTime: null,
         signatures: computed({ kind: 'fixed', count: 25 }, EXTENSION_SIGNATURES),
         whereToFile: computed('the county commissioner of elections', EXTENSION_SIGNATURES),
+      },
+    },
+  ],
+  [IA_DISTRICT_HOSPITAL]: [
+    {
+      validFrom: FROM,
+      validTo: null,
+      rule: {
+        closes: HOSPITAL_PETITION,
+        closesTime: null,
+        signatures: computed({ kind: 'fixed', count: 50 }, HOSPITAL_PETITION),
+        whereToFile: computed('the county commissioner of elections', HOSPITAL_PETITION),
       },
     },
   ],
@@ -256,10 +276,11 @@ function plan(petition: Citation, closes: Citation): RunPlanTemplate {
   };
 }
 
-// Only the commissioners' type: `special-district-other` also holds trustees who file no papers
-// the part computes, so the extension council keeps the generic plan.
+// The commissioners' and the hospital trustees' types: `special-district-other` also holds trustees
+// who file no papers the part computes, so the extension council keeps the generic plan.
 const PLANS: Readonly<Record<string, RunPlanTemplate>> = {
   'soil-water-conservation-board': plan(SWCD_PETITION, SWCD_CLOSES),
+  'hospital-district-board': plan(HOSPITAL_PETITION, HOSPITAL_PETITION),
 };
 
 const RUN_PLAN_TYPES = Object.keys(PLANS);
@@ -279,7 +300,7 @@ function runPlan(
 export const iaSpecialDistrictsPart: StateRulesPart = {
   family: 'special-districts',
   schedules: [IA_DISTRICT_GENERAL, IA_DISTRICT_LOCAL],
-  trackSets: [IA_DISTRICT_SWCD, IA_DISTRICT_EXTENSION, IA_DISTRICT_BY_NOTICE],
+  trackSets: [IA_DISTRICT_SWCD, IA_DISTRICT_EXTENSION, IA_DISTRICT_HOSPITAL, IA_DISTRICT_BY_NOTICE],
   runPlanOfficeTypes: RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }) => tracks(office, contest),

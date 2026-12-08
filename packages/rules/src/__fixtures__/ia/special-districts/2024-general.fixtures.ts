@@ -1,8 +1,8 @@
-// The general election of November 5, 2024: nomination papers for soil and water conservation district
-// commissioners and agricultural extension council members closed at 5 p.m. on August 28, 2024 (the
-// Wayne County Auditor's "Filing Deadline - County" row).
+// The general election of November 5, 2024: nomination papers for soil and water conservation
+// district commissioners, agricultural extension council members and hospital trustees closed at 5
+// p.m. on August 28, 2024 (the Wayne County Auditor's "Filing Deadline - County" row).
 import type { RulesFixture } from '../../../types.ts';
-import { EXTENSION_COUNCIL, SWCD_COMMISSIONERS } from './offices.ts';
+import { EXTENSION_COUNCIL, HOSPITAL_TRUSTEES, SWCD_COMMISSIONERS } from './offices.ts';
 
 /** The calendar's election-day row. */
 export const ELECTION_2024 = 'Tuesday, November 5 Election Day Polls are open 7am - 8pm.';
@@ -36,6 +36,13 @@ export const fixture: RulesFixture = {
       expect: [CONTEST],
       quote: ELECTION_2024,
     },
+    {
+      id: 'ia-2024-contests-hospitalTrustees',
+      office: HOSPITAL_TRUSTEES,
+      year: 2024,
+      expect: [CONTEST],
+      quote: ELECTION_2024,
+    },
   ],
   cases: [
     {
@@ -48,6 +55,13 @@ export const fixture: RulesFixture = {
     {
       id: 'ia-2024-general-extensionCouncil',
       office: EXTENSION_COUNCIL,
+      contest: CONTEST,
+      expect: [{ track: 'nonpartisan', opensOn: null, closesOn: '2024-08-28' }],
+      quote: FILING_2024,
+    },
+    {
+      id: 'ia-2024-general-hospitalTrustees',
+      office: HOSPITAL_TRUSTEES,
       contest: CONTEST,
       expect: [{ track: 'nonpartisan', opensOn: null, closesOn: '2024-08-28' }],
       quote: FILING_2024,

@@ -1,8 +1,8 @@
 // Iowa's special-district fragment checked alone and expanded in process over saved units (one or
-// more special districts per block, four that no block classifies, and two counties for the
-// extension council) with the family's own rules part, before the folder is the state (D-950,
-// D-951). Every expected value below is worked by hand from the fragment, the saved listing rows
-// and the part; the test asserts on this family's offices only.
+// more special districts per block, four that no block classifies, and three counties for the
+// extension council and the hospital trustees) with the family's own rules part, before the folder
+// is the state (D-950, D-951). Every expected value below is worked by hand from the fragment, the
+// saved listing rows and the part; the test asserts on this family's offices only.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -30,9 +30,10 @@ const FIXTURE = join(
   'special-districts',
 );
 
-// Two counties, for the extension council.
+// Three counties, for the extension council and the hospital trustees.
 const POLK = 'census:104326';
 const POTTAWATTAMIE = 'census:190184';
+const WAYNE = 'census:126555';
 // One or more special districts per block.
 const POLK_SWCD = 'census:104556';
 const EAST_POTTAWATTAMIE_SWCD = 'census:147948';
@@ -58,6 +59,7 @@ const CENTRAL_IOWA_HOUSING = 'census:147923';
 
 const FAMILY_KEYS = new Set([
   'county-agricultural-extension-council',
+  'county-public-hospital-trustees',
   'benefited-water-district-trustees',
   'soil-and-water-conservation-district-commissioners',
   'rural-improvement-zone-trustees',
@@ -124,6 +126,7 @@ type Row = [string, string, number, boolean, string];
 const FAMILY_TYPES = new Set([
   'soil-water-conservation-board',
   'water-district-board',
+  'hospital-district-board',
   'special-district-other',
 ]);
 
@@ -227,6 +230,33 @@ describe('Iowa special districts', () => {
       ],
     ]);
     expect(offices(POTTAWATTAMIE)).toEqual([]);
+  });
+
+  it('a county whose elected hospital board is confirmed gets its placeholder trustees', () => {
+    // 347.9 and 347.25: elected trustees, five or seven as set per hospital, so one placeholder
+    // office on the county's own district, with the general election's schedule and track set.
+    expect(offices(WAYNE)).toEqual([
+      [
+        'Wayne County Agricultural Extension Council',
+        'special-district-other',
+        9,
+        false,
+        'tiger:county:19185',
+      ],
+      ['Wayne County Hospital Trustees', 'hospital-district-board', 1, true, 'tiger:county:19185'],
+    ]);
+    const [trustees] = familyOffices(WAYNE).filter(
+      (o) => o.office_type_id === 'hospital-district-board',
+    );
+    expect(trustees?.partisan).toBe(false);
+    expect(trustees?.seats_up_next).toBeNull();
+    expect(trustees === undefined ? [] : electionsOf(run, trustees.slug)).toHaveLength(
+      GENERALS.length,
+    );
+    // Polk's board is not confirmed on the county's own host: no office.
+    expect(
+      officesOf(run, POLK).filter((o) => o.office_type_id === 'hospital-district-board'),
+    ).toEqual([]);
   });
 
   it('a voter-elected board with no statutory date gets its trustees', () => {
