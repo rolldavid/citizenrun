@@ -1,5 +1,6 @@
 // The ward and town committees at the March 5, 2024 presidential primary, from the Secretary of
-// the Commonwealth's calendar for ward and town committee candidates.
+// the Commonwealth's calendar for ward and town committee candidates, on the Secretary's own page
+// (the owner's saved copy of its web.archive.org capture of 3 September 2024).
 import type { RulesFixture } from '../../../types.ts';
 import { CALENDAR_2024, WARD_TOWN_COMMITTEE_MEMBER } from './offices.ts';
 

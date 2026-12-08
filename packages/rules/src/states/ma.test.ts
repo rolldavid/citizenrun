@@ -8,11 +8,12 @@ import {
   MA_COUNTIES_DECLARED_RULES,
   MA_COUNTIES_FIXTURES,
   MA_COUNTIES_STATE_TEST_CASES,
-  MA_COUNTIES_STATUTE_CASES,
   MA_FIXTURES,
   MA_PARTY_FIXTURES,
   MA_PARTY_STATE_TEST_CASES,
+  MA_STATEWIDE_DECLARED_RULES,
   MA_STATEWIDE_FIXTURES,
+  MA_STATEWIDE_STATE_TEST_CASES,
 } from '../__fixtures__/ma/index.ts';
 import { NORFOLK_COMMISSIONER, NORFOLK_OFFICES } from '../__fixtures__/ma/counties/offices.ts';
 import { WARD_TOWN_COMMITTEE_MEMBER } from '../__fixtures__/ma/party/offices.ts';
@@ -61,13 +62,14 @@ const PARTY_DECLARATION: RuleDeclaration = {
   },
 };
 
-/** The union of the families' declarations: the counties' two and the party's one. */
+/** The union of the families' declarations: the statewide family's two, the counties' two and the party's one. */
 const declaredRules: readonly RuleDeclaration[] = [
+  ...MA_STATEWIDE_DECLARED_RULES,
   ...MA_COUNTIES_DECLARED_RULES,
   PARTY_DECLARATION,
 ];
 
-/** The statewide office types: nominated at a party's primary, with no published fixture yet. */
+/** The statewide family's office types: nominated at a party's primary or on unenrolled papers. */
 const STATEWIDE_PARTISAN_TYPES: readonly string[] = [
   'governor',
   'statewide-executive-other',
@@ -76,29 +78,31 @@ const STATEWIDE_PARTISAN_TYPES: readonly string[] = [
   'state-treasurer',
   'state-senate',
   'state-house',
+  'us-senate',
+  'us-house',
 ];
 
 const SUITE: StateSuiteInput = {
   state: 'MA',
   rules: maRules,
-  // The counties family's 2024 statute cases (D-969) run beside the published fixtures, as the
-  // family runs them.
-  fixtures: [...MA_FIXTURES, ...MA_COUNTIES_STATUTE_CASES],
+  fixtures: MA_FIXTURES,
   declaredRules,
   // The Secretary of the Commonwealth, the Legislature's General Laws, and the Secretary's ward
-  // and town committee calendars as the Office of Campaign and Political Finance and three town
+  // and town committee calendars as the Office of Campaign and Political Finance and two town
   // clerks publish them.
   officialHosts: [
     'sec.state.ma.us',
     'malegislature.gov',
     'www.eastlongmeadowma.gov',
     'ocpf2.blob.core.windows.net',
-    'townofcharlton.net',
     'www.uxbridge-ma.gov',
   ],
-  // The county offices nominated at a party's primary (c. 53, s. 2). The statewide family's types
-  // wait on the Secretary's published guides for their fixtures; the test below names them.
-  partisanOfficeTypes: [...new Set(NORFOLK_OFFICES.map((office) => office.officeTypeId))],
+  // The statewide family's types and the county offices nominated at a party's primary (c. 53,
+  // s. 2).
+  partisanOfficeTypes: [
+    ...STATEWIDE_PARTISAN_TYPES,
+    ...new Set(NORFOLK_OFFICES.map((office) => office.officeTypeId)),
+  ],
   partyPrimaryExempt: false,
 };
 
@@ -209,13 +213,13 @@ describe('Massachusetts composed rules', () => {
 
   it("every family's fixtures reproduce the published calendars", async () => {
     await eachZone(() => {
-      // 4 counties (the 2022 and 2026 guides) and 4 party (2016, 2020 and 2024 presidential
-      // primaries, the 2026 town calendar); the statewide, municipal, schools, special-district and
-      // courts families have none.
-      expect(MA_FIXTURES).toHaveLength(8);
-      expect(MA_FIXTURES.slice(0, 4)).toEqual(MA_COUNTIES_FIXTURES);
-      expect(MA_FIXTURES.slice(4)).toEqual(MA_PARTY_FIXTURES);
-      expect(MA_STATEWIDE_FIXTURES).toEqual([]);
+      // 6 statewide and 6 counties (the 2022 and 2026 guides and the 2024 page) and 4 party (2016,
+      // 2020 and 2024 presidential primaries, the 2026 town calendar); the municipal, schools,
+      // special-district and courts families have none.
+      expect(MA_FIXTURES).toHaveLength(16);
+      expect(MA_FIXTURES.slice(0, 6)).toEqual(MA_STATEWIDE_FIXTURES);
+      expect(MA_FIXTURES.slice(6, 12)).toEqual(MA_COUNTIES_FIXTURES);
+      expect(MA_FIXTURES.slice(12)).toEqual(MA_PARTY_FIXTURES);
       expect(checkMatchesCalendar(SUITE)).toEqual([]);
     });
   });
@@ -224,6 +228,7 @@ describe('Massachusetts composed rules', () => {
     await eachZone(() => {
       // No family left a case to this test: no published date moved over a Massachusetts holiday
       // the federal list lacks.
+      expect(MA_STATEWIDE_STATE_TEST_CASES).toEqual([]);
       expect(MA_COUNTIES_STATE_TEST_CASES).toEqual([]);
       expect(MA_PARTY_STATE_TEST_CASES).toEqual([]);
       // The party family's never-roll declaration, rerun on the state's own list: the registrars'
@@ -240,26 +245,18 @@ describe('Massachusetts composed rules', () => {
     });
   });
 
-  it('the statewide offices wait on their published calendars', async () => {
+  it('the statewide offices have their published calendars', async () => {
     await eachZone(() => {
-      // With the statewide types named, the checker reports each as having no party-primary and no
-      // independent case: the Secretary's guides for them are not fixtured yet.
-      const problems = checkPartyAndIndependent({
+      // Every statewide type has a party-primary and an independent case from the Secretary's
+      // guides; without the statewide fixtures the checker names each type.
+      expect(checkPartyAndIndependent(SUITE)).toEqual([]);
+      const without = checkPartyAndIndependent({
         ...SUITE,
-        partisanOfficeTypes: [...SUITE.partisanOfficeTypes, ...STATEWIDE_PARTISAN_TYPES],
+        fixtures: MA_FIXTURES.filter((f) => !MA_STATEWIDE_FIXTURES.includes(f)),
       });
-      const named = new Set(problems.map((p) => p.where));
+      const named = new Set(without.map((p) => p.where));
       for (const type of STATEWIDE_PARTISAN_TYPES) {
-        expect(
-          [...named].some((where) => where.includes(type)),
-          type,
-        ).toBe(true);
-      }
-      for (const type of SUITE.partisanOfficeTypes) {
-        expect(
-          [...named].some((where) => where === type || where.endsWith(`.${type}`)),
-          type,
-        ).toBe(false);
+        expect(named.has(type), type).toBe(true);
       }
     });
   });

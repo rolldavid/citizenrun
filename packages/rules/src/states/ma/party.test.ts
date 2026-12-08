@@ -91,10 +91,10 @@ const SUITE: StateSuiteInput = {
   fixtures: MA_PARTY_FIXTURES,
   declaredRules: [declaration],
   officialHosts: [
+    'sec.state.ma.us',
     'malegislature.gov',
     'www.eastlongmeadowma.gov',
     'ocpf2.blob.core.windows.net',
-    'townofcharlton.net',
     'www.uxbridge-ma.gov',
   ],
   // A ward or town committee member is chosen at the party's primary only: no independent filer.

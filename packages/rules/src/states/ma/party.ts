@@ -47,9 +47,10 @@ const C53_S46 = 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chap
 const C53_S48 = 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48';
 const C53_S70D = 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section70D';
 // The Secretary of the Commonwealth's page for ward and town committee candidates of the 2024
-// presidential primary, as the Town of Charlton's clerk publishes it.
+// presidential primary (the owner's saved copy of its web.archive.org capture of 3 September 2024;
+// D-987, D-990).
 const HOW_TO_RUN_2024 =
-  'https://townofcharlton.net/DocumentCenter/View/4312/How-to-Run-for-Town-Committee-PDF?bidId=';
+  'https://www.sec.state.ma.us/divisions/elections/getting-on-the-ballot/how-to-run-ward.htm';
 
 function cite(citation: string, sourceUrl: string, quote: string): Citation {
   return { citation, sourceUrl, quote, validFrom: SERVED_FROM, validTo: null };

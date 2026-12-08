@@ -1,11 +1,17 @@
 // Massachusetts's statewide family part, run alone on Massachusetts's legal holidays. Every expected
-// date is worked by hand from M.G.L. c. 53, §§ 6, 7, 10, 28, 44 and 48, c. 54, § 62, St. 2023,
-// c. 77, § 198, St. 2025, c. 34, § 1 and c. 4, §§ 7 and 9, never read from the module's output.
-// The published calendars are not fixtured yet (the fixture index is empty), so the shared fixture
-// suite is not run here.
+// date is worked by hand from M.G.L. c. 53, §§ 6, 7, 10, 13, 28, 44 and 48, c. 55B, § 5, c. 54,
+// § 62, St. 2022, c. 22, § 16, St. 2023, c. 77, § 198, St. 2025, c. 34, § 1 and c. 4, §§ 7 and 9,
+// or read from the Secretary of the Commonwealth's published calendars the fixtures reproduce,
+// never from the module's output. The shared fixture suite runs on those fixtures.
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
-import { MA_STATEWIDE_FIXTURES } from '../../__fixtures__/ma/statewide/index.ts';
+import {
+  MA_STATEWIDE_DECLARED_RULES,
+  MA_STATEWIDE_FIXTURES,
+  MA_STATEWIDE_STATE_TEST_CASES,
+} from '../../__fixtures__/ma/statewide/index.ts';
+import { runStateRulesSuite } from '../../testing/check-fixtures.ts';
+import type { StateSuiteInput } from '../../testing/check-fixtures.ts';
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind, TrackOut } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
@@ -21,6 +27,21 @@ import {
 } from './statewide.ts';
 
 const rules = partRulesForTest('MA', maStatewidePart, maHolidays);
+
+/** The family's partisan office types: nominated at a party's primary or on unenrolled papers. */
+const PARTISAN_TYPES: readonly string[] = [...MA_RUN_PLAN_OFFICE_TYPES, 'us-senate', 'us-house'];
+
+const suite: StateSuiteInput = {
+  state: 'MA',
+  rules,
+  fixtures: MA_STATEWIDE_FIXTURES,
+  declaredRules: MA_STATEWIDE_DECLARED_RULES,
+  officialHosts: ['sec.state.ma.us', 'malegislature.gov'],
+  partisanOfficeTypes: PARTISAN_TYPES,
+  partyPrimaryExempt: false,
+};
+
+runStateRulesSuite(suite);
 
 function office(officeTypeId: string, templateKey = officeTypeId): OfficeRef {
   return {
@@ -173,7 +194,16 @@ describe('MA statewide part', () => {
       expect(rules.contests({ office: GOVERNOR, year: 2026 }).every((c) => !c.electsOutright)).toBe(
         true,
       );
-      expect(() => rules.contests({ office: GOVERNOR, year: 2022 })).toThrow(RangeError);
+      // St. 2022, c. 22, § 16: September 6, 2022; the 2022 guide names two parties.
+      expect(of(2022)).toEqual([
+        '2022-09-06 primary democratic',
+        '2022-09-06 primary republican',
+        '2022-11-08 general',
+      ]);
+      expect(rules.contests({ office: GOVERNOR, year: 2022 })[0]?.dateCitation.citation).toBe(
+        'St. 2022, c. 22, § 16',
+      );
+      expect(() => rules.contests({ office: GOVERNOR, year: 2020 })).toThrow(RangeError);
       expect(
         rules.contests({ office: { ...GOVERNOR, schedule: 'ma_county_x' }, year: 2026 }),
       ).toEqual([]);
@@ -184,12 +214,12 @@ describe('MA statewide part', () => {
     await eachZone(() => {
       // 2026, a House office: filed with the state secretary by the last Tuesday in May (26th,
       // § 48), and with the registrars by 5 p.m. on the 28th day before (28 April, § 7). Section 48
-      // states no hour.
+      // states no hour; the Secretary's calendar gives 5 p.m.
       const house = byKind(tracksOf(HOUSE, primary('2026-09-01')), 'party_primary');
       expect(dates(house)).toEqual({
         petitionDue: '2026-04-28',
         closesOn: '2026-05-26',
-        closesTime: null,
+        closesTime: '17:00',
       });
       expect(house.petitionDue?.citation.citation).toBe('M.G.L. c. 53, § 7');
       expect(house.closesOn.citation.citation).toBe('M.G.L. c. 53, § 48');
@@ -200,34 +230,34 @@ describe('MA statewide part', () => {
       expect(dates(byKind(tracksOf(GOVERNOR, primary('2026-09-01')), 'party_primary'))).toEqual({
         petitionDue: '2026-05-05',
         closesOn: '2026-06-02',
-        closesTime: null,
+        closesTime: '17:00',
       });
       // The Governor's Council files with the district offices.
       expect(
         dates(byKind(tracksOf(COUNCIL, primary('2026-09-01', 'republican')), 'party_primary')),
-      ).toEqual({ petitionDue: '2026-04-28', closesOn: '2026-05-26', closesTime: null });
+      ).toEqual({ petitionDue: '2026-04-28', closesOn: '2026-05-26', closesTime: '17:00' });
       // 2024: 28 May and 30 April; 4 June and 7 May. 2022: 31 May and 3 May; 7 June and 10 May.
       const of = (o: OfficeRef, date: string) =>
         dates(byKind(tracksOf(o, primary(date)), 'party_primary'));
       expect(of(HOUSE, '2024-09-03')).toEqual({
         petitionDue: '2024-04-30',
         closesOn: '2024-05-28',
-        closesTime: null,
+        closesTime: '17:00',
       });
       expect(of(GOVERNOR, '2024-09-03')).toEqual({
         petitionDue: '2024-05-07',
         closesOn: '2024-06-04',
-        closesTime: null,
+        closesTime: '17:00',
       });
       expect(of(HOUSE, '2022-09-06')).toEqual({
         petitionDue: '2022-05-03',
         closesOn: '2022-05-31',
-        closesTime: null,
+        closesTime: '17:00',
       });
       expect(of(GOVERNOR, '2022-09-06')).toEqual({
         petitionDue: '2022-05-10',
         closesOn: '2022-06-07',
-        closesTime: null,
+        closesTime: '17:00',
       });
     });
   });
@@ -309,6 +339,10 @@ describe('MA statewide part', () => {
               expect(new Date(`${d}T12:00:00Z`).getUTCDay(), d).toBe(2);
               expect(holidays.has(d), d).toBe(false);
             }
+            // The last day to withdraw, three days later, is a Friday off the holiday list.
+            const w = t.withdrawalDeadline?.value ?? '';
+            expect(new Date(`${w}T12:00:00Z`).getUTCDay(), w).toBe(5);
+            expect(holidays.has(w), w).toBe(false);
           }
         }
       }
@@ -397,8 +431,43 @@ describe('MA statewide part', () => {
     expect(rules.runPlan('county-commission', 'party_primary', '2026-03-01')).toBeNull();
   });
 
-  it('no fixture yet', () => {
-    // The published calendars wait on the owner's saved copies; a computed date is never one.
-    expect(MA_STATEWIDE_FIXTURES).toEqual([]);
+  it('withdrawals close three days after the filing day', async () => {
+    await eachZone(() => {
+      // Chapter 53, § 13 allows a withdrawal within the time for objections, which c. 55B, § 5 sets
+      // at seventy-two hours from 5 p.m. of the filing day: the Friday after. 2026: a House party
+      // candidate files by 26 May and may withdraw until 29 May; the Governor's party papers 2 June
+      // and 5 June; the Governor's unenrolled papers 25 August and 28 August.
+      const house = byKind(tracksOf(HOUSE, primary('2026-09-01')), 'party_primary');
+      expect(house.withdrawalDeadline?.value).toBe('2026-05-29');
+      expect(house.withdrawalDeadline?.citation.citation).toBe('M.G.L. c. 55B, § 5');
+      expect(
+        byKind(tracksOf(GOVERNOR, primary('2026-09-01')), 'party_primary').withdrawalDeadline
+          ?.value,
+      ).toBe('2026-06-05');
+      expect(
+        byKind(tracksOf(GOVERNOR, general('2026-11-03')), 'independent').withdrawalDeadline?.value,
+      ).toBe('2026-08-28');
+      // 2028, computed: the last Tuesday in May is 30 May, so Friday 2 June.
+      expect(
+        byKind(tracksOf(HOUSE, primary('2028-09-19')), 'party_primary').withdrawalDeadline?.value,
+      ).toBe('2028-06-02');
+    });
+  });
+
+  it('three published years per rule', () => {
+    // The Secretary's 2022 and 2026 guides and the 2024 page: each rule has cases in each year.
+    for (const decl of MA_STATEWIDE_DECLARED_RULES) {
+      const years = new Set(
+        MA_STATEWIDE_FIXTURES.flatMap((f) =>
+          f.cases
+            .filter((c) => c.office.trackSet === decl.trackSet)
+            .filter((c) => c.expect.some((t) => t.track === decl.track))
+            .map((c) => c.contest.date.slice(0, 4)),
+        ),
+      );
+      expect([...years].sort(), decl.id).toEqual(['2022', '2024', '2026']);
+      expect('never' in decl.rolled, decl.id).toBe(true);
+    }
+    expect(MA_STATEWIDE_STATE_TEST_CASES).toEqual([]);
   });
 });
