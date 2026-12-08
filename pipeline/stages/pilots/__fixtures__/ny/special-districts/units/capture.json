@@ -1,0 +1,27 @@
+{
+  "state": "NY",
+  "counties": [
+    "36021",
+    "36045",
+    "36059",
+    "36103"
+  ],
+  "captured_at": "2026-12-07T23:45:14.021Z",
+  "stage1_finished_at": "2026-12-06T18:19:19.298Z",
+  "stage2_finished_at": "2026-12-04T11:38:57.340Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 10,
+    "districts": 14,
+    "district_fallbacks": 9,
+    "geometry": 14,
+    "listing": 9,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 36021, 36045, 36059, 36103 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept only 9 special districts: one per kind the fragment classifies and one no block classifies.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}
