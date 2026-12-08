@@ -140,6 +140,8 @@ describe('the lists', () => {
     expect(EXPRESS_ADVOCACY.en.test('Re-elect the holder.')).toBe(true);
     expect(EXPRESS_ADVOCACY.en.test('Elected in 2019.')).toBe(false);
     expect(EXPRESS_ADVOCACY.es.test('Vota por ella.')).toBe(true);
+    expect(EXPRESS_ADVOCACY.en.test('"Defeat the bill."')).toBe(true);
+    expect(EXPRESS_ADVOCACY.en.test('It is counted as a vote for the measure.')).toBe(false);
     expect(SECOND_PERSON.en.test('Yourself.')).toBe(true);
   });
 });
@@ -195,6 +197,24 @@ describe('scanCatalog', () => {
     expect(findings('record', 'record.all_for', 'Vote for the measure.')).toEqual([
       { rule: 'imperative', key: 'record.all_for', match: 'Vote' },
       { rule: 'express_advocacy', key: 'record.all_for', match: 'Vote for' },
+    ]);
+  });
+
+  it('express advocacy holds only in the imperative form, at the start of a sentence', () => {
+    expect(
+      ruleIds(
+        'record',
+        'record.fast_track_note_other',
+        '{{count}} of these were decided on a motion. A yes on that motion is counted as a vote for the measure.',
+      ),
+    ).toEqual([]);
+    expect(findings('record', 'record.x', 'The count is done. Vote for the measure.')).toEqual([
+      { rule: 'imperative', key: 'record.x', match: 'Vote' },
+      { rule: 'express_advocacy', key: 'record.x', match: 'Vote for' },
+    ]);
+    expect(ruleIds('record', 'record.x', 'The count is done. Re-elect the holder.')).toEqual([
+      'imperative',
+      'express_advocacy',
     ]);
   });
 
