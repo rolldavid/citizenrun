@@ -20,11 +20,14 @@ const STATE = 'ID';
 const STATUTE_PAGE =
   'https://legislature.idaho.gov/statutesrules/idstat/Title73/T73CH1/SECT73-108/';
 
-/** The first year the holiday list serves: the year before the earliest election year of the rules. */
-const FIRST_SERVED_YEAR = 2021;
+/**
+ * The first year the holiday list serves: the year before the earliest fixture year (the 2019 city
+ * election), whose roll walk reads it.
+ */
+const FIRST_SERVED_YEAR = 2018;
 const LAST_SERVED_YEAR = 2100;
-/** The list's days have stood unchanged since before the first served year. */
-const LIST_FROM: IsoDate = '2021-01-01';
+/** The list's days have stood unchanged since 2002 Idaho Sess. Laws ch. 146, before the first served year. */
+const LIST_FROM: IsoDate = '2018-01-01';
 
 function cite(quote: string): Citation {
   return {
@@ -97,7 +100,7 @@ function observed(holiday: Holiday): IsoDate {
 
 /**
  * Every holiday whose observed day falls in `year` (New Year's Day of the next year on a Saturday
- * is observed on 31 December of this one). RangeError outside 2021 to 2100.
+ * is observed on 31 December of this one). RangeError outside 2018 to 2100.
  */
 export function idHolidays(year: number): HolidayCalendar {
   if (!Number.isInteger(year) || year < FIRST_SERVED_YEAR || year > LAST_SERVED_YEAR) {

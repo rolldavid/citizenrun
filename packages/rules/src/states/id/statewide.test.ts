@@ -307,7 +307,7 @@ describe('ID statewide part', () => {
       expect(odd).toContain('2027-12-24');
       expect(odd).toContain('2027-12-31');
       expect(idHolidays(2029).holidays.map((h) => h.date)).toContain('2029-11-12');
-      expect(() => idHolidays(2020)).toThrow(RangeError);
+      expect(() => idHolidays(2017)).toThrow(RangeError);
     });
   });
 
