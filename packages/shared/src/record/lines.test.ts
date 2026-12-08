@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { createI18n } from '../i18n/index.ts';
+import type { RenderedLine } from '../schemas/record.ts';
+import { appendixMember } from './__fixtures__/appendix.ts';
 import { countClaim, type CountedVote } from './claim-rule.ts';
 import {
   compositionLines,
@@ -8,6 +11,8 @@ import {
   sideRule,
   type FamilyLinesInput,
 } from './lines.ts';
+import { renderLine } from './render-line.ts';
+import { line, TEMPLATE_VALUES } from './templates.ts';
 import type { ClaimKind, YesMeans } from './vocab.ts';
 
 type VoteSpec = {
@@ -284,11 +289,281 @@ describe('familyLines: the other cases', () => {
     ).toEqual([{ template: 'record.sponsored', values: { count: 2, phrase: PLAIN.reverse } }]);
   });
 
-  it('prior_office_votes throws', () => {
+  it('a prior-office claim throws RangeError', () => {
     const family = input(repeat(3, { yesMeans: 'advances', vote: 'yes' }), PLAIN, 'House', {
       kind: 'prior_office_votes',
     });
-    expect(() => familyLines(family)).toThrow(new RangeError('prior_office_votes'));
+    expect(() => familyLines(family)).toThrow(new RangeError('prior office lines are not built'));
+  });
+
+  it('every line carries exactly its template values', () => {
+    const families = [
+      input(repeat(9, { yesMeans: 'reverses', vote: 'yes', fastTrack: true }), ISRAEL, 'Senate'),
+      input(
+        [...repeat(2, { yesMeans: 'advances', vote: 'yes' }), { yesMeans: 'reverses', vote: 'no' }],
+        PLAIN,
+        'House',
+        { notVoting: 1 },
+      ),
+      input(repeat(2, { yesMeans: 'advances', vote: 'yes' }), PLAIN, 'House', { notVoting: 1 }),
+      input([], PLAIN, 'House', { relatedRows: 2 }),
+      input(repeat(2, { yesMeans: 'advances', vote: 'yes' }), PLAIN, 'House', {
+        kind: 'sponsorship',
+      }),
+    ];
+    for (const family of families) {
+      for (const line of familyLines(family)) {
+        expect(Object.keys(line.values).sort(), line.template).toEqual(
+          [...TEMPLATE_VALUES[line.template]].sort(),
+        );
+      }
+    }
+  });
+});
+
+const { t } = createI18n();
+
+/** Each line as English text from the real catalog; a line with no key fails the test. */
+function english(lines: readonly RenderedLine[]): string[] {
+  return lines.map((line) => {
+    const text = renderLine(line, t);
+    if (text === null) {
+      throw new Error(`no catalog key for ${line.template}`);
+    }
+    return text;
+  });
+}
+
+function memberLines(n: number): string[] {
+  const member = appendixMember(n);
+  return english(
+    familyLines({
+      kind: 'votes',
+      counts: countClaim(member.evidence, 'votes'),
+      notVoting: member.notVoting,
+      relatedRows: member.relatedRows,
+      phrases: member.phrases,
+      bodyName: member.bodyName,
+      priorOffice: null,
+    }),
+  );
+}
+
+describe('the six members read as the appendix', () => {
+  const FAST_TRACK_9 =
+    '9 of these were decided on a motion to bring the measure to a vote. A yes on that motion is counted as a vote for the measure.';
+
+  it('Fixture Member 1', () => {
+    expect(memberLines(1)).toEqual([
+      'Voted for all 9 contested measures that would block or cut weapons or military aid to Israel. (2024 to 2025, Senate)',
+      FAST_TRACK_9,
+      'The Senate passed 0 of these 9.',
+      'Taken together: 0 of 9 votes on the side of weapons or military aid to Israel.',
+      'Votes: mostly against weapons or military aid to Israel.',
+    ]);
+  });
+
+  it('Fixture Member 2', () => {
+    expect(memberLines(2)).toEqual([
+      'Voted against all 9 contested measures that would block or cut weapons or military aid to Israel. (2024 to 2025, Senate)',
+      FAST_TRACK_9,
+      'The Senate passed 0 of these 9.',
+      'Taken together: 9 of 9 votes on the side of weapons or military aid to Israel.',
+      'Votes: mostly for weapons or military aid to Israel.',
+    ]);
+  });
+
+  it('Fixture Member 3', () => {
+    expect(memberLines(3)).toEqual([
+      'Voted for all 6 contested measures that would direct the President to remove US forces from hostilities with Iran. (2026 to 2026, House)',
+      'The House passed 0 of these 6.',
+      'Taken together: 6 of 6 votes on the side of fixture outcome foreign-wars.remove-forces-iran.',
+      'Votes: mostly for fixture outcome foreign-wars.remove-forces-iran.',
+    ]);
+  });
+
+  it('Fixture Member 4', () => {
+    expect(memberLines(4)).toEqual([
+      'Voted for 4 of 6 contested measures that would direct the President to remove US forces from hostilities with Iran. (2026 to 2026, House)',
+      'The House passed 0 of these 6.',
+    ]);
+  });
+
+  it('Fixture Member 5', () => {
+    expect(memberLines(5)).toEqual([
+      'Voted for all 4 contested measures that would remove a limit on greenhouse-gas emissions. (2025 to 2025, House)',
+      'The House passed 4 of these 4.',
+      'Too few counted votes for a category.',
+    ]);
+  });
+
+  it('Fixture Member 6', () => {
+    expect(memberLines(6)).toEqual([
+      'Voted for 1 of 3 contested measures that would provide weapons or military aid to Israel. (2024 to 2024, House)',
+      'The House passed 2 of these 3.',
+      'Too few counted votes for a category.',
+    ]);
+    expect(appendixMember(6).largerBills).toBe(1);
+    expect(english([line('record.larger_bills', { count: 1 })])).toEqual([
+      '1 larger or mixed bill touches this topic. It is listed, not counted.',
+    ]);
+  });
+
+  it.each([
+    [
+      1,
+      'Voted for all 9 contested measures that would block or cut weapons or military aid to Israel.',
+    ],
+    [
+      3,
+      'Voted for all 6 contested measures that would direct the President to remove US forces from hostilities with Iran.',
+    ],
+    [4, 'Voted for 4 of 6'],
+    [
+      5,
+      'Voted for all 4 contested measures that would remove a limit on greenhouse-gas emissions.',
+    ],
+    [
+      6,
+      'Voted for 1 of 3 contested measures that would provide weapons or military aid to Israel.',
+    ],
+  ])("Fixture Member %i's first line starts with the appendix's sentence", (n, sentence) => {
+    const first = memberLines(n)[0] ?? '';
+    const prefix = first.slice(0, first.indexOf('.') + 1);
+    expect(prefix.startsWith(sentence)).toBe(true);
+  });
+});
+
+describe("the other cases read as the catalog's English", () => {
+  it('M 0 with 3 related rows', () => {
+    expect(english(familyLines(input([], PLAIN, 'House', { relatedRows: 3 })))).toEqual([
+      'No votes counted under our rules. 3 related votes are listed below.',
+    ]);
+  });
+
+  it('M 2 with one absence', () => {
+    expect(
+      english(
+        familyLines(
+          input(repeat(2, { yesMeans: 'advances', vote: 'yes' }), PLAIN, 'House', {
+            notVoting: 1,
+          }),
+        ),
+      ),
+    ).toEqual(['Counted votes: 2. They are listed below.', 'Did not vote on 1 more.']);
+  });
+
+  it('a repeal-only family below 5', () => {
+    const lines = english(
+      familyLines(input(repeat(3, { yesMeans: 'reverses', vote: 'no' }), PLAIN, 'House')),
+    );
+    expect(lines).toEqual([
+      'Voted against all 3 contested measures that would fixture reverse. (2025 to 2026, House)',
+      'The House passed 0 of these 3.',
+      'Too few counted votes for a category.',
+    ]);
+  });
+
+  it('both directions below 5', () => {
+    const lines = english(
+      familyLines(
+        input(
+          [
+            { yesMeans: 'advances', vote: 'yes' },
+            ...repeat(2, { yesMeans: 'reverses', vote: 'no' }),
+          ],
+          PLAIN,
+          'House',
+        ),
+      ),
+    );
+    expect(lines).toEqual([
+      'Voted for 1 of 1 contested measure that would fixture effect. (2025 to 2026, House)',
+      'The House passed 0 of these 1.',
+      'Voted against all 2 contested measures that would fixture reverse. (2025 to 2026, House)',
+      'The House passed 0 of these 2.',
+      'Taken together: 3 of 3 votes on the side of fixture outcome.',
+      'Too few counted votes for a category.',
+    ]);
+  });
+
+  it('M 7 with 5 on the side', () => {
+    const lines = english(
+      familyLines(
+        input(
+          [
+            ...repeat(5, { yesMeans: 'advances', vote: 'yes' }),
+            ...repeat(2, { yesMeans: 'advances', vote: 'no' }),
+          ],
+          PLAIN,
+          'House',
+        ),
+      ),
+    );
+    expect(lines).toEqual([
+      'Voted for 5 of 7 contested measures that would fixture effect. (2025 to 2026, House)',
+      'The House passed 0 of these 7.',
+    ]);
+  });
+
+  it('a sponsorship family', () => {
+    expect(
+      english(
+        familyLines(
+          input([{ yesMeans: 'advances', vote: 'yes' }], PLAIN, 'House', { kind: 'sponsorship' }),
+        ),
+      ),
+    ).toEqual(['Sponsored 1 measure that would fixture effect.']);
+  });
+
+  it('the side rule, the row lines and the composition lines', () => {
+    const family = input(
+      repeat(9, { yesMeans: 'reverses', vote: 'yes', fastTrack: true }),
+      ISRAEL,
+      'Senate',
+    );
+    expect(english([sideRule(family) ?? line('record.too_few', {})])).toEqual([
+      'A vote is on this side when it is for a measure that would provide weapons or military aid to Israel or against a measure that would block or cut weapons or military aid to Israel.',
+    ]);
+    expect(
+      english([
+        rowPlainWords('killing', 'stopped_measure') ?? line('record.too_few', {}),
+        rowPlainWords('procedure', 'none') ?? line('record.too_few', {}),
+        rowEffect('advances', ISRAEL),
+      ]),
+    ).toEqual([
+      'A yes vote stopped this measure.',
+      'A vote on procedure, not on the measure itself.',
+      'A measure that would provide weapons or military aid to Israel.',
+    ]);
+    expect(
+      english(
+        compositionLines({
+          counted: 0,
+          rBackedDOpposed: 0,
+          dBackedROpposed: 0,
+          both: 0,
+          proceduralOnly: 2,
+          sinceYear: 2023,
+          bodyName: 'House',
+        }),
+      ),
+    ).toEqual(['2 measures decided only on procedural votes are listed, not counted.']);
+    expect(
+      english(
+        compositionLines({
+          counted: 12,
+          rBackedDOpposed: 5,
+          dBackedROpposed: 4,
+          both: 3,
+          proceduralOnly: 0,
+          sinceYear: 2023,
+          bodyName: 'House',
+        }),
+      ),
+    ).toEqual([
+      'Of the 12 measures counted in the House since 2023, 5 were backed by most Republicans and opposed by most Democrats, 4 the reverse, and 3 had majorities of both.',
+    ]);
   });
 });
 

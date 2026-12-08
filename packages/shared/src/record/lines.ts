@@ -1,7 +1,9 @@
-// L-record-lines: which record template applies for given counts.
+// L-record-lines: which record template applies for given counts. Every line is a catalog template
+// id with exactly that template's values.
+import type { RenderedLine } from '../schemas/record.ts';
 import type { ClaimCounts } from './claim-rule.ts';
 import { DIRECTION_LINE_MIN } from './constants.ts';
-import type { RenderedLine } from './templates.ts';
+import { line } from './templates.ts';
 import type { ClaimKind, RollCallKind, YesMeans, YesRelation } from './vocab.ts';
 
 export type FamilyLinesInput = {
@@ -13,7 +15,7 @@ export type FamilyLinesInput = {
   /** Rubric data. */
   phrases: { effect: string; reverse: string; outcome: string };
   bodyName: string;
-  /** prior_office_votes only; ignored until that kind is built. */
+  /** prior_office_votes only; those lines are not built yet. */
   priorOffice: { officeTitle: string; fromYear: number; toYear: number } | null;
 };
 
@@ -23,93 +25,81 @@ function phraseOf(direction: YesMeans, phrases: { effect: string; reverse: strin
   return direction === 'advances' ? phrases.effect : phrases.reverse;
 }
 
+/** The direction lines of a family with at least DIRECTION_LINE_MIN counted votes. */
+function directionLines(i: FamilyLinesInput): RenderedLine[] {
+  const { counts, phrases, bodyName } = i;
+  const firstYear = counts.years?.from ?? null;
+  const lastYear = counts.years?.to ?? null;
+  const lines: RenderedLine[] = [];
+  for (const direction of DIRECTIONS) {
+    const n = counts[direction].of;
+    if (n < 1) {
+      continue;
+    }
+    const x = counts[direction].for;
+    const phrase = phraseOf(direction, phrases);
+    const shared = { count: n, phrase, firstYear, lastYear, body: bodyName };
+    if (n >= 2 && x === n) {
+      lines.push(line('record.all_for', shared));
+    } else if (n >= 2 && x === 0) {
+      lines.push(line('record.all_against', shared));
+    } else {
+      lines.push(line('record.direction_line', { x, ...shared }));
+    }
+    if (counts.fastTrack[direction] >= 1) {
+      lines.push(line('record.fast_track_note', { count: counts.fastTrack[direction] }));
+    }
+    lines.push(
+      line('record.body_line', { body: bodyName, j: counts.bodyPassed[direction], count: n }),
+    );
+  }
+  return lines;
+}
+
 /** The family's lines, in display order. */
 export function familyLines(i: FamilyLinesInput): RenderedLine[] {
   if (i.kind === 'prior_office_votes') {
-    throw new RangeError('prior_office_votes');
+    throw new RangeError('prior office lines are not built');
   }
-  const { counts, phrases, bodyName } = i;
+  const { counts, phrases } = i;
   if (i.kind === 'sponsorship') {
     const sponsored: RenderedLine[] = [];
     for (const direction of DIRECTIONS) {
       const of = counts[direction].of;
       if (of >= 1) {
-        sponsored.push({
-          template: 'record.sponsored',
-          values: { count: of, phrase: phraseOf(direction, phrases) },
-        });
+        sponsored.push(
+          line('record.sponsored', { count: of, phrase: phraseOf(direction, phrases) }),
+        );
       }
     }
     return sponsored;
   }
   const m = counts.mCounted;
   if (m === 0) {
-    return i.relatedRows >= 1
-      ? [{ template: 'record.listed_only', values: { count: i.relatedRows } }]
-      : [];
+    return i.relatedRows >= 1 ? [line('record.listed_only', { count: i.relatedRows })] : [];
   }
-  const lines: RenderedLine[] = [];
-  if (m < DIRECTION_LINE_MIN) {
-    lines.push({ template: 'record.one_or_two', values: { count: m } });
-  } else {
-    const firstYear = counts.years?.from ?? null;
-    const lastYear = counts.years?.to ?? null;
-    for (const direction of DIRECTIONS) {
-      const n = counts[direction].of;
-      if (n < 1) {
-        continue;
-      }
-      const x = counts[direction].for;
-      const phrase = phraseOf(direction, phrases);
-      if (n >= 2 && (x === n || x === 0)) {
-        lines.push({
-          template: x === n ? 'record.all_for' : 'record.all_against',
-          values: { count: n, phrase, firstYear, lastYear, body: bodyName },
-        });
-      } else {
-        lines.push({
-          template: 'record.direction_line',
-          values: { x, count: n, phrase, firstYear, lastYear, body: bodyName },
-        });
-      }
-      if (counts.fastTrack[direction] >= 1) {
-        lines.push({
-          template: 'record.fast_track_note',
-          values: { count: counts.fastTrack[direction] },
-        });
-      }
-      lines.push({
-        template: 'record.body_line',
-        values: { body: bodyName, j: counts.bodyPassed[direction], count: n },
-      });
-    }
-  }
+  const lines: RenderedLine[] =
+    m < DIRECTION_LINE_MIN ? [line('record.one_or_two', { count: m })] : directionLines(i);
   if ((counts.advances.of >= 1 && counts.reverses.of >= 1) || counts.category !== null) {
-    lines.push({
-      template: 'record.side_line',
-      values: { k: counts.kSide, count: m, outcome: phrases.outcome },
-    });
+    lines.push(line('record.side_line', { k: counts.kSide, count: m, outcome: phrases.outcome }));
   }
   if (counts.category === 'mostly_for') {
-    lines.push({ template: 'record.category_for', values: { outcome: phrases.outcome } });
+    lines.push(line('record.category_for', { outcome: phrases.outcome }));
   } else if (counts.category === 'mostly_against') {
-    lines.push({ template: 'record.category_against', values: { outcome: phrases.outcome } });
+    lines.push(line('record.category_against', { outcome: phrases.outcome }));
   } else if (m === 3 || m === 4) {
-    lines.push({ template: 'record.too_few', values: {} });
+    lines.push(line('record.too_few', {}));
   }
   if (i.notVoting >= 1) {
-    lines.push({ template: 'record.absences', values: { count: i.notVoting } });
+    lines.push(line('record.absences', { count: i.notVoting }));
   }
   return lines;
 }
 
 /** The side rule shown behind a tap, or null when no side line is shown. */
 export function sideRule(i: FamilyLinesInput): RenderedLine | null {
-  return familyLines(i).some((line) => line.template === 'record.side_line')
-    ? {
-        template: 'record.side_rule',
-        values: { effect: i.phrases.effect, reverse: i.phrases.reverse },
-      }
+  return familyLines(i).some((shown) => shown.template === 'record.side_line')
+    ? line('record.side_rule', { effect: i.phrases.effect, reverse: i.phrases.reverse })
     : null;
 }
 
@@ -125,20 +115,19 @@ export function compositionLines(i: {
 }): RenderedLine[] {
   const lines: RenderedLine[] = [];
   if (i.counted >= 1) {
-    lines.push({
-      template: 'record.composition',
-      values: {
+    lines.push(
+      line('record.composition', {
         count: i.counted,
         body: i.bodyName,
         sinceYear: i.sinceYear,
         a: i.rBackedDOpposed,
         b: i.dBackedROpposed,
         c: i.both,
-      },
-    });
+      }),
+    );
   }
   if (i.proceduralOnly >= 1) {
-    lines.push({ template: 'record.composition_procedural', values: { count: i.proceduralOnly } });
+    lines.push(line('record.composition_procedural', { count: i.proceduralOnly }));
   }
   return lines;
 }
@@ -146,10 +135,10 @@ export function compositionLines(i: {
 /** The plain-words line of a roll-call row, or null. */
 export function rowPlainWords(kind: RollCallKind, yesRelation: YesRelation): RenderedLine | null {
   if (yesRelation === 'stopped_measure') {
-    return { template: 'record.yes_stopped_measure', values: {} };
+    return line('record.yes_stopped_measure', {});
   }
   if (kind === 'procedure' || kind === 'special_rule') {
-    return { template: 'record.procedural_vote', values: {} };
+    return line('record.procedural_vote', {});
   }
   return null;
 }
@@ -159,5 +148,5 @@ export function rowEffect(
   yesMeans: YesMeans,
   phrases: { effect: string; reverse: string },
 ): RenderedLine {
-  return { template: 'record.effect', values: { phrase: phraseOf(yesMeans, phrases) } };
+  return line('record.effect', { phrase: phraseOf(yesMeans, phrases) });
 }
