@@ -16,6 +16,11 @@ import {
   insertWorkedExamples,
   turnFundingOn,
 } from '../../services/funding/testing/worked-examples.ts';
+import {
+  insertRecordFixture,
+  turnRecordSwitches,
+} from '../../services/records/testing/record-fixture.ts';
+import type { RecordFixture } from '../../services/records/testing/record-fixture.ts';
 import type { WorkedExamples } from '../../services/funding/testing/worked-examples.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -386,5 +391,165 @@ describe('GET /v1/corrections', () => {
     const many = await countFor();
     expect((await page('?limit=50')).items).toHaveLength(20);
     expect(many).toBe(few);
+  });
+});
+
+describe('GET /v1/corrections with the record', () => {
+  let f: RecordFixture;
+
+  beforeEach(async () => {
+    f = await insertRecordFixture(testApp.deps.db);
+  });
+
+  async function recordsOn(): Promise<void> {
+    await turnRecordSwitches(testApp.deps.db, testApp.deps.clock, {
+      records: true,
+      directions: ['US'],
+      lists: { US: 'on' },
+    });
+  }
+
+  function firstMeasure() {
+    const found = f.measures[0];
+    if (found === undefined) {
+      throw new Error('no fixture measure');
+    }
+    return found;
+  }
+
+  /** The first measure's label gaining its direction on `date`. */
+  function measureChange(date: string) {
+    const m = firstMeasure();
+    return insertLabelChange(testApp.deps.db, {
+      entity: udp(),
+      bundleKind: 'records',
+      subjectType: 'measure_label',
+      subjectKey: m.key,
+      sourceKey: `measure_label|${m.key}|${date}|1`,
+      entityId: null,
+      measureId: m.id,
+      issueId: f.issueId,
+      oldValue: {
+        issue_id: f.issueId,
+        family: f.familyKey,
+        yes_means: null,
+        clean: 'clean',
+        status: 'tagged',
+      },
+      newValue: {
+        issue_id: f.issueId,
+        family: f.familyKey,
+        yes_means: 'reverses',
+        clean: 'clean',
+        status: 'audited',
+      },
+      reason: 'audit_correction',
+      changedOn: date,
+    });
+  }
+
+  /** The first measure's label withdrawn on `date`. */
+  function measureWithdrawn(date: string) {
+    const m = firstMeasure();
+    return insertRecordOverride(testApp.deps.db, {
+      targetType: 'measure_label',
+      targetKey: m.key,
+      targetId: m.id,
+      measureId: m.id,
+      value: { target_type: 'measure_label', action: 'withdraw' },
+      createdAt: at(date),
+    });
+  }
+
+  it('both off is 404', async () => {
+    await measureChange('2026-11-02');
+    const off = await get();
+    expect(off.status).toBe(404);
+    await expectEnvelope(off, 'not_found');
+    await recordsOn();
+    expect((await get()).status).toBe(200);
+  });
+
+  it('records on and funding off lists the record items only', async () => {
+    await linkWithdrawn('2026-11-03');
+    await platformChange('2026-11-01', true);
+    await measureChange('2026-11-02');
+    await measureWithdrawn('2026-11-04');
+    await recordsOn();
+    expect(summary((await page()).items)).toEqual([
+      '2026-11-04 correction measure_label',
+      '2026-11-02 label_change measure_label',
+    ]);
+  });
+
+  it('label changes of both bundle kinds interleave by date', async () => {
+    await platformChange('2026-11-01', true);
+    await measureChange('2026-11-02');
+    await displayNameChange('2026-11-03', null, 'UDP');
+    await turnFundingOn(testApp);
+    await recordsOn();
+    expect(summary((await page()).items)).toEqual([
+      '2026-11-03 label_change entity_display_name',
+      '2026-11-02 label_change measure_label',
+      '2026-11-01 label_change entity_platform',
+    ]);
+  });
+
+  it('a label change sends the form codes and data values of its two sides, never a sentence', async () => {
+    const change = await measureChange('2026-11-02');
+    await recordsOn();
+    const m = firstMeasure();
+    const [item] = (await page()).items;
+    expect(item).toMatchObject({
+      id: change.id,
+      kind: 'label_change',
+      targetType: 'measure_label',
+      subject: { kind: 'measure', key: m.key, href: `/measures/${m.slug}` },
+      line: {
+        template: 'record.label_changed',
+        values: {
+          date: '2026-11-02',
+          reason: 'audit_correction',
+          oldForm: 'tagged',
+          oldTopic: 'Fixture housing topic',
+          oldRubricPhrase: null,
+          oldName: null,
+          newForm: 'directed',
+          newTopic: 'Fixture housing topic',
+          newRubricPhrase: 'cut fixture housing',
+          newName: null,
+        },
+      },
+    });
+    for (const value of Object.values(item?.line.values ?? {})) {
+      expect(value === null || typeof value === 'string').toBe(true);
+    }
+  });
+
+  it('the target type filter keeps measure labels', async () => {
+    await turnFundingOn(testApp);
+    await recordsOn();
+    await measureChange('2026-11-01');
+    await measureWithdrawn('2026-11-02');
+    await platformChange('2026-11-03', true);
+    await linkWithdrawn('2026-11-04');
+    expect(summary((await page('?targetType=measure_label')).items)).toEqual([
+      '2026-11-02 correction measure_label',
+      '2026-11-01 label_change measure_label',
+    ]);
+    expect(summary((await page('?targetType=member_vote')).items)).toEqual([]);
+  });
+
+  it('a page whose items do not show keeps its cursor on the last row read', async () => {
+    await recordsOn();
+    await measureChange('2026-11-01');
+    await measureWithdrawn('2026-11-02');
+    // A body shown off hides its measure's items after the statement has read them.
+    await testApp.deps.db.execute(
+      sql`update record_bodies set stage = 'off' where id = ${f.bodyId}::uuid`,
+    );
+    const first = await page('?limit=1');
+    expect(first.items).toEqual([]);
+    expect(first.nextCursor).not.toBeNull();
   });
 });

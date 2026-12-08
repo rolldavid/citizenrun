@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { OverrideValueRowSchema } from '../bundle/kinds-common.ts';
+import { MemberVoteOptionSchema, OverrideValueSchema } from '../schemas/record.ts';
 import type { OverrideValue } from '../schemas/record.ts';
 import { overrideValueFromStored, overrideValueToStored } from './override-value.ts';
 
@@ -86,7 +88,79 @@ const PAIRS: ReadonlyArray<[OverrideValue, Record<string, unknown>]> = [
   ],
 ];
 
+/** One input per record member, as an admin route receives it (the API schema's wire form). */
+const RECORD_INPUTS: ReadonlyArray<{ member: string; inputs: readonly unknown[] }> = [
+  {
+    member: 'measure_label withdraw',
+    inputs: [{ targetType: 'measure_label', action: 'withdraw' }],
+  },
+  {
+    member: 'measure_label set',
+    inputs: [
+      {
+        targetType: 'measure_label',
+        action: 'set',
+        yesMeans: 'reverses',
+        familyId: 'rent-housing.fixture-family',
+        clean: 'clean',
+      },
+      {
+        targetType: 'measure_label',
+        action: 'set',
+        yesMeans: null,
+        familyId: 'rent-housing.fixture-family',
+        clean: 'clean',
+      },
+    ],
+  },
+  {
+    member: 'member_vote set',
+    inputs: MemberVoteOptionSchema.options.map((option) => ({
+      targetType: 'member_vote',
+      action: 'set',
+      option,
+    })),
+  },
+  { member: 'member_vote withdraw', inputs: [{ targetType: 'member_vote', action: 'withdraw' }] },
+  { member: 'person_quote withdraw', inputs: [{ targetType: 'person_quote', action: 'withdraw' }] },
+  {
+    member: 'topic_line under_review',
+    inputs: [{ targetType: 'topic_line', action: 'under_review' }],
+  },
+  {
+    member: 'entity_topic_link withdraw',
+    inputs: [{ targetType: 'entity_topic_link', action: 'withdraw' }],
+  },
+];
+
 describe('override value forms', () => {
+  it('each record override round-trips from the API schema through the stored row schema', () => {
+    expect(RECORD_INPUTS).toHaveLength(7);
+    for (const { inputs } of RECORD_INPUTS) {
+      for (const input of inputs) {
+        const wire = OverrideValueSchema.parse(input);
+        const stored = OverrideValueRowSchema.parse(overrideValueToStored(wire));
+        expect(overrideValueFromStored(stored)).toEqual(input);
+      }
+    }
+    // The stored form of a label set is 12a's, snake case.
+    expect(
+      overrideValueToStored({
+        targetType: 'measure_label',
+        action: 'set',
+        yesMeans: 'reverses',
+        familyId: 'rent-housing.fixture-family',
+        clean: 'clean',
+      }),
+    ).toEqual({
+      target_type: 'measure_label',
+      action: 'set',
+      yes_means: 'reverses',
+      family_id: 'rent-housing.fixture-family',
+      clean: 'clean',
+    });
+  });
+
   it('each money override round-trips', () => {
     for (const [wire, stored] of PAIRS) {
       expect(overrideValueToStored(wire)).toEqual(stored);

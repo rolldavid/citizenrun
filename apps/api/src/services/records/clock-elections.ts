@@ -1,4 +1,5 @@
 import type { Db, Tx } from '@citizenrun/db';
+import { bodyOfficesSql } from '@citizenrun/db/records';
 import { localDateTimeIn } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 
@@ -48,6 +49,31 @@ export async function upcomingElectionsForPeople(
         join jurisdictions j on j.id = o.jurisdiction_id
         where e.retired_at is null and e.election_date >= ${today}::date
         order by e.election_date, e.id`,
+    'objects',
+  );
+  return rows.map((row) => ({ date: row.date, zone: row.zone }));
+}
+
+/**
+ * The upcoming elections of the offices of a body, by the office rule (`bodyOfficesSql`): the clock
+ * of a measure label.
+ */
+export async function upcomingElectionsForBody(
+  tx: Db | Tx,
+  bodyId: string,
+  now: Date,
+): Promise<ClockElection[]> {
+  const today = localDateTimeIn(PREFILTER_ZONE, now).date;
+  // index: record_bodies_pkey, elections_contest_key
+  const rows = await tx.execute<{ date: string; zone: string | null }>(
+    sql`select distinct e.election_date::text as date, j.timezone as zone
+        from record_bodies b
+        join offices o on ${bodyOfficesSql('o', 'b')} and o.retired_at is null
+        join elections e on e.office_id = o.id and e.retired_at is null
+         and e.election_date >= ${today}::date
+        join jurisdictions j on j.id = o.jurisdiction_id
+        where b.id = ${bodyId}::uuid
+        order by 1, 2`,
     'objects',
   );
   return rows.map((row) => ({ date: row.date, zone: row.zone }));
