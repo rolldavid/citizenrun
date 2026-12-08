@@ -608,7 +608,8 @@ county_sets:
     citation: 'Idaho Code § 1-807(1)'
   - id: 'court-district-7'
     name: 'Seventh Judicial District'
-    counties: ['16059', '16037', '16023', '16033', '16043', '16051', '16065', '16081', '16019', '16011']
+    counties:
+      ['16059', '16037', '16023', '16033', '16043', '16051', '16065', '16081', '16019', '16011']
     source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH8/SECT1-808/'
     quote: '(1) The seventh judicial district shall consist of the counties of Lemhi, Custer, Butte, Clark, Fremont, Jefferson, Madison, Teton, Bonneville and Bingham.'
     citation: 'Idaho Code § 1-808(1)'
