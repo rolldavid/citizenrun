@@ -100,6 +100,13 @@ import { nmPartyPart } from './states/nm/party.ts';
 import { nmSchoolsPart } from './states/nm/schools.ts';
 import { nmSpecialDistrictsPart } from './states/nm/special-districts.ts';
 import { nmStatewidePart } from './states/nm/statewide.ts';
+import { nyCountiesPart } from './states/ny/counties.ts';
+import { nyCourtsPart } from './states/ny/courts.ts';
+import { nyMunicipalPart } from './states/ny/municipal.ts';
+import { nyPartyPart } from './states/ny/party.ts';
+import { nySchoolsPart } from './states/ny/schools.ts';
+import { nySpecialDistrictsPart } from './states/ny/special-districts.ts';
+import { nyStatewidePart } from './states/ny/statewide.ts';
 import { paCountiesPart } from './states/pa/counties.ts';
 import { paCourtsPart } from './states/pa/courts.ts';
 import { paMunicipalPart } from './states/pa/municipal.ts';
@@ -146,7 +153,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(27);
+      expect(STATE_MODULES.size).toBe(28);
     });
   });
 
@@ -179,6 +186,7 @@ describe('@citizenrun/rules', () => {
         'NC',
         'NE',
         'NM',
+        'NY',
         'OH',
         'PA',
         'SD',
@@ -189,6 +197,36 @@ describe('@citizenrun/rules', () => {
         'WA',
         'WV',
       ]);
+    });
+  });
+
+  it('rulesFor returns NY', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('NY');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('NY');
+      expect(STATE_MODULES.get('NY')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...nyStatewidePart.schedules,
+        ...nyCountiesPart.schedules,
+        ...nyMunicipalPart.schedules,
+        ...nySchoolsPart.schedules,
+        ...nySpecialDistrictsPart.schedules,
+        ...nyCourtsPart.schedules,
+        ...nyPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...nyStatewidePart.trackSets,
+        ...nyCountiesPart.trackSets,
+        ...nyMunicipalPart.trackSets,
+        ...nySchoolsPart.trackSets,
+        ...nySpecialDistrictsPart.trackSets,
+        ...nyCourtsPart.trackSets,
+        ...nyPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('ny_primary_general');
+      expect(rules?.trackSets).toContain('ny_partisan');
     });
   });
 
