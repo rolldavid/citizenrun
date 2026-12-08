@@ -400,6 +400,18 @@
     kind: none
   consumer: null
   closed: true
+- id: ny-nyc-codes-amlegal
+  state: NY
+  title: 'New York City: the Charter, the Administrative Code and the Rules of the City of New York as American Legal Publishing publishes them'
+  url: https://codelibrary.amlegal.com/
+  folder: ny
+  save_as: 'newyorkcity-ny-1.pdf'
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
 - id: ny-dos-local-government-handbook
   state: NY
   title: 'New York Department of State: the Local Government Handbook'
