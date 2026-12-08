@@ -240,7 +240,9 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     if (first === undefined) {
       throw new Error('The search found nothing');
     }
-    expect(first.kind).toBe('office');
+    if (first.kind !== 'office') {
+      throw new Error('The first search item is not an office');
+    }
     const officeTypes: readonly string[] = ELECTRIC_RATES_TYPES;
     expect(officeTypes, 'the first office is of a type the question expects').toContain(
       first.office.officeTypeId,

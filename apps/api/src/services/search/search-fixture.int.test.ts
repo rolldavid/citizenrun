@@ -16,7 +16,7 @@ import {
   startsWithQuestionWord,
   synonymGroups,
 } from '@citizenrun/shared';
-import type { SearchResult } from '@citizenrun/shared';
+import type { SearchItem, SearchResult } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
@@ -34,6 +34,13 @@ import {
 } from './testing/search-vocabulary.fixtures.ts';
 import { readSearchId } from './search-token.ts';
 import { loadSynonyms } from './synonym-cache.ts';
+
+type OfficeItem = Extract<SearchItem, { kind: 'office' }>;
+
+/** The office items of a result, in order; user items come after them. */
+function officeItems(result: SearchResult): OfficeItem[] {
+  return result.items.flatMap((item) => (item.kind === 'office' ? [item] : []));
+}
 
 // TEST-search: the questions of the search fixtures on the fixture world, with the committed
 // sample's phrases and the starting synonyms.
@@ -105,7 +112,7 @@ async function searchLogRows(): Promise<
 
 function officeTypesOf(result: SearchResult, via?: 'power' | 'name'): Set<string> {
   return new Set(
-    result.items
+    officeItems(result)
       .filter((item) => via === undefined || item.via === via)
       .map((item) => item.office.officeTypeId),
   );
@@ -146,7 +153,7 @@ describe('TEST-search', () => {
       expect(types, type).toContain(type);
     }
     if (row.everyOfficeOfFixtureCounty) {
-      const ids = new Set(result.items.map((item) => item.office.id));
+      const ids = new Set(officeItems(result).map((item) => item.office.id));
       for (const id of world.officeIdByType.values()) {
         expect(ids).toContain(id);
       }
@@ -156,8 +163,8 @@ describe('TEST-search', () => {
   it('ordering', async () => {
     const { viewer, townCouncilId } = await insertFixtureTownViewer();
     const rates = await search('who sets my electric rates', {}, viewer);
-    expect(rates.items[0]?.office.id).toBe(townCouncilId);
-    const commission = rates.items.findIndex(
+    expect(officeItems(rates)[0]?.office.id).toBe(townCouncilId);
+    const commission = officeItems(rates).findIndex(
       (item) => item.office.id === world.officeIdByType.get('utility-commission'),
     );
     expect(commission).toBeGreaterThan(0);
@@ -169,11 +176,11 @@ describe('TEST-search', () => {
     );
     const treasurer = await search('Fixture County Treasurer');
     expect(treasurer.intent).toBe('name');
-    expect(treasurer.items[0]?.via).toBe('name');
+    expect(officeItems(treasurer)[0]?.via).toBe('name');
 
     const question = await search('who fixture county');
     expect(question.intent).toBe('power');
-    const vias = question.items.map((item) => item.via);
+    const vias = officeItems(question).map((item) => item.via);
     const lastPower = vias.lastIndexOf('power');
     const firstName = vias.indexOf('name');
     if (lastPower !== -1 && firstName !== -1) {
@@ -217,7 +224,7 @@ describe('TEST-search', () => {
     const [row] = await searchLogRows();
     expect(row?.query).toBe('who sets my electric rates');
     expect(row?.result_count).toBe(result.items.length);
-    expect(row?.result_office_ids).toEqual(result.items.map((item) => item.office.id));
+    expect(row?.result_office_ids).toEqual(officeItems(result).map((item) => item.office.id));
     const kept = keptPowers(await scoresOf('Who sets my electric rates?'));
     expect(row?.power_scores).toEqual(
       kept.slice(0, 5).map((power) => ({
@@ -276,14 +283,14 @@ describe('TEST-search', () => {
     });
     await refreshOfficeSearch(db, [clerk.id]);
     const byName = await search('Fixture County Placeholder Clerk');
-    expect(byName.items.find((item) => item.office.id === clerk.id)?.via).toBe('name');
+    expect(officeItems(byName).find((item) => item.office.id === clerk.id)?.via).toBe('name');
     const byPower = await search('who runs elections in my county');
-    expect(byPower.items.map((item) => item.office.id)).not.toContain(clerk.id);
+    expect(officeItems(byPower).map((item) => item.office.id)).not.toContain(clerk.id);
   });
 
   it('click binding', async () => {
     const first = await search('Who sets my electric rates?');
-    const officeId = first.items[0]?.office.id ?? '';
+    const officeId = officeItems(first)[0]?.office.id ?? '';
     const searchId = first.searchId ?? '';
     expect(readSearchId(testApp.deps.keyRing, searchId, T0)).not.toBeNull();
     // CTL-07: the token is good through the last second of its 30 minutes.
@@ -326,7 +333,7 @@ describe('TEST-search', () => {
     for (const type of ['office', 'all']) {
       const result = await search('who sets my electric rates', { type });
       expect(result.items.length).toBeGreaterThan(0);
-      expect(new Set(result.items.map((item) => item.kind))).toEqual(new Set(['office']));
+      expect(new Set(officeItems(result).map((item) => item.kind))).toEqual(new Set(['office']));
     }
     for (const type of ['person', 'user']) {
       const result = await search('who sets my electric rates', { type });
