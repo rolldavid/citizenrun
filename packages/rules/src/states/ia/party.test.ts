@@ -178,10 +178,7 @@ describe('Iowa party part', () => {
   it('an unknown id or an unserved year throws', () => {
     const holidays = (year: number) => ({ state: 'IA', year, holidays: [] });
     expect(() =>
-      iaPartyPart.contests(
-        { office: { ...member, schedule: 'ia_primary' }, year: 2026 },
-        holidays,
-      ),
+      iaPartyPart.contests({ office: { ...member, schedule: 'ia_primary' }, year: 2026 }, holidays),
     ).toThrow(new RangeError('IA party: unknown schedule ia_primary'));
     expect(() =>
       iaPartyPart.filingTracks(

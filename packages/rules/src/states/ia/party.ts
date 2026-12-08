@@ -36,7 +36,8 @@ export const PRECINCT_CAUCUS: Basis = {
 export const CAUCUS_DATE: Basis = {
   citation: 'Iowa Code § 43.4(1)',
   sourceUrl: `${CODE}43.4.pdf`,
-  quote: 'The state central committees of the political parties shall set the date for their caucuses.',
+  quote:
+    'The state central committees of the political parties shall set the date for their caucuses.',
 };
 
 /** Two county central committee members from each precinct. */
