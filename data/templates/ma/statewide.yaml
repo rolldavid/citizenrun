@@ -1,0 +1,636 @@
+schema_version: 1
+state: 'MA'
+calendar_pages:
+  - url: 'https://www.sec.state.ma.us/divisions/elections/getting-on-the-ballot/how-to-run-for-office.htm'
+    scope: 'state'
+    notes: "Secretary of the Commonwealth, Elections Division: running for state, district and county office, with the year's nomination-paper dates"
+# The parties with primaries: the Cambridge Election Commission's list of candidates for the
+# September 1, 2026 state primary
+# (https://www.cambridgema.gov/-/media/Files/electioncommission/2026stateprimary/sept2026candidatesincambridgedistricts.pdf)
+# has two ballots, "2026 Democratic State Primary" and "2026 Republican State Primary".
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Massachusetts'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'The governor, lieutenant-governor, secretary, treasurer and receiver-general, attorney general, and auditor shall be elected quadrennially and councillors, senators and representatives shall be elected biennially.'
+        citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The governor, lieutenant-governor, secretary, treasurer and receiver-general, attorney general, and auditor shall be elected quadrennially and councillors, senators and representatives shall be elected biennially.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The terms of the governor and lieutenant-governor shall begin at noon on the Thursday next following the first Wednesday in January succeeding their election and shall end at noon on the Thursday next following the first Wednesday in January in the fifth year following their election.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    term_limit_terms: null
+    schedule: 'ma_state_election'
+    track_set: 'ma_partisan'
+    partisan:
+      value: true
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
+      quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
+      citation: 'M.G.L. c. 53, § 2'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an inhabitant of Massachusetts for the seven years before the election'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'no person shall be eligible to this office, unless at the time of his election, he shall have been an inhabitant of this commonwealth for seven years next preceding;'
+        citation: 'Mass. Const. pt. 2, c. 2, § 1, art. II'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Massachusetts'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'The governor, lieutenant-governor, secretary, treasurer and receiver-general, attorney general, and auditor shall be elected quadrennially and councillors, senators and representatives shall be elected biennially.'
+        citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The governor, lieutenant-governor, secretary, treasurer and receiver-general, attorney general, and auditor shall be elected quadrennially and councillors, senators and representatives shall be elected biennially.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The terms of the governor and lieutenant-governor shall begin at noon on the Thursday next following the first Wednesday in January succeeding their election and shall end at noon on the Thursday next following the first Wednesday in January in the fifth year following their election.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    term_limit_terms: null
+    schedule: 'ma_state_election'
+    track_set: 'ma_partisan'
+    partisan:
+      value: true
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
+      quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
+      citation: 'M.G.L. c. 53, § 2'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an inhabitant of Massachusetts for the seven years before the election, as the Governor'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'There shall be [annually] elected a lieutenant governor of the commonwealth of Massachusetts, whose title shall be, His Honor and who shall be qualified, in point of [religion, property,] and residence in the commonwealth, in the same manner with the governor'
+        citation: 'Mass. Const. pt. 2, c. 2, § 2, art. I'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-the-commonwealth'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Secretary of the Commonwealth of Massachusetts'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'The governor, lieutenant-governor, secretary, treasurer and receiver-general, attorney general, and auditor shall be elected quadrennially and councillors, senators and representatives shall be elected biennially.'
+        citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The governor, lieutenant-governor, secretary, treasurer and receiver-general, attorney general, and auditor shall be elected quadrennially and councillors, senators and representatives shall be elected biennially.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The terms of the secretary, treasurer and receiver-general, attorney general, and auditor shall begin with the third Wednesday in January succeeding their election and shall extend to the third Wednesday in January in the fifth year following their election and until their successors are chosen and qualified.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 3
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The terms of the secretary, treasurer and receiver-general, attorney general, and auditor shall begin with the third Wednesday in January succeeding their election and shall extend to the third Wednesday in January in the fifth year following their election and until their successors are chosen and qualified.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    schedule: 'ma_state_election'
+    track_set: 'ma_partisan'
+    partisan:
+      value: true
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
+      quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
+      citation: 'M.G.L. c. 53, § 2'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an inhabitant of Massachusetts for the five years before the election'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'No person shall be eligible to either of said offices unless he shall have been an inhabitant of this commonwealth five years next preceding his election or appointment.'
+        citation: 'Mass. Const. amend. art. XVII'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Massachusetts'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'The governor, lieutenant-governor, secretary, treasurer and receiver-general, attorney general, and auditor shall be elected quadrennially and councillors, senators and representatives shall be elected biennially.'
+        citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The governor, lieutenant-governor, secretary, treasurer and receiver-general, attorney general, and auditor shall be elected quadrennially and councillors, senators and representatives shall be elected biennially.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The terms of the secretary, treasurer and receiver-general, attorney general, and auditor shall begin with the third Wednesday in January succeeding their election and shall extend to the third Wednesday in January in the fifth year following their election and until their successors are chosen and qualified.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 3
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The terms of the secretary, treasurer and receiver-general, attorney general, and auditor shall begin with the third Wednesday in January succeeding their election and shall extend to the third Wednesday in January in the fifth year following their election and until their successors are chosen and qualified.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    schedule: 'ma_state_election'
+    track_set: 'ma_partisan'
+    partisan:
+      value: true
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
+      quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
+      citation: 'M.G.L. c. 53, § 2'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an inhabitant of Massachusetts for the five years before the election'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'No person shall be eligible to either of said offices unless he shall have been an inhabitant of this commonwealth five years next preceding his election or appointment.'
+        citation: 'Mass. Const. amend. art. XVII'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'treasurer-and-receiver-general'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Treasurer and Receiver-General of Massachusetts'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'The governor, lieutenant-governor, secretary, treasurer and receiver-general, attorney general, and auditor shall be elected quadrennially and councillors, senators and representatives shall be elected biennially.'
+        citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The governor, lieutenant-governor, secretary, treasurer and receiver-general, attorney general, and auditor shall be elected quadrennially and councillors, senators and representatives shall be elected biennially.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The terms of the secretary, treasurer and receiver-general, attorney general, and auditor shall begin with the third Wednesday in January succeeding their election and shall extend to the third Wednesday in January in the fifth year following their election and until their successors are chosen and qualified.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 3
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The terms of the secretary, treasurer and receiver-general, attorney general, and auditor shall begin with the third Wednesday in January succeeding their election and shall extend to the third Wednesday in January in the fifth year following their election and until their successors are chosen and qualified.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    schedule: 'ma_state_election'
+    track_set: 'ma_partisan'
+    partisan:
+      value: true
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
+      quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
+      citation: 'M.G.L. c. 53, § 2'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an inhabitant of Massachusetts for the five years before the election'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'No person shall be eligible to either of said offices unless he shall have been an inhabitant of this commonwealth five years next preceding his election or appointment.'
+        citation: 'Mass. Const. amend. art. XVII'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q7836752'
+    roster_url: 'https://www.mass.gov/orgs/office-of-the-treasurer-and-receiver-general'
+  - key: 'state-auditor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'State Auditor of Massachusetts'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'The governor, lieutenant-governor, secretary, treasurer and receiver-general, attorney general, and auditor shall be elected quadrennially and councillors, senators and representatives shall be elected biennially.'
+        citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The governor, lieutenant-governor, secretary, treasurer and receiver-general, attorney general, and auditor shall be elected quadrennially and councillors, senators and representatives shall be elected biennially.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The terms of the secretary, treasurer and receiver-general, attorney general, and auditor shall begin with the third Wednesday in January succeeding their election and shall extend to the third Wednesday in January in the fifth year following their election and until their successors are chosen and qualified.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 3
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The terms of the secretary, treasurer and receiver-general, attorney general, and auditor shall begin with the third Wednesday in January succeeding their election and shall extend to the third Wednesday in January in the fifth year following their election and until their successors are chosen and qualified.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    schedule: 'ma_state_election'
+    track_set: 'ma_partisan'
+    partisan:
+      value: true
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
+      quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
+      citation: 'M.G.L. c. 53, § 2'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an inhabitant of Massachusetts for the five years before the election'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'No person shall be eligible to either of said offices unless he shall have been an inhabitant of this commonwealth five years next preceding his election or appointment.'
+        citation: 'Mass. Const. amend. art. XVII'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q6784375'
+    roster_url: 'https://www.mass.gov/orgs/office-of-the-state-auditor'
+  - key: 'governors-council'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: "Governor's Councillor, {label}"
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 8
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'shall divide the commonwealth into eight districts of contiguous territory, each containing a number of inhabitants as nearly equal as practicable, without dividing any town or ward of a city, and each entitled to elect one councillor'
+        citation: 'Mass. Const. amend. art. XVI'
+      label_pattern: 'District {n}'
+    body_size: null
+    stagger: []
+    term_years:
+      value: 2
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The terms of the councillors shall begin at noon on the Thursday next following the first Wednesday in January succeeding their election and shall end at noon on the Thursday next following the first Wednesday in January in the third year following their election.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    term_limit_terms: null
+    schedule: 'ma_state_election'
+    track_set: 'ma_partisan'
+    partisan:
+      value: true
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
+      quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
+      citation: 'M.G.L. c. 53, § 2'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'an inhabitant of Massachusetts for the five years before the election'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'No person shall be eligible to the office of councillor who has not been an inhabitant of the commonwealth for the term of five years immediately preceding his election.'
+        citation: 'Mass. Const. amend. art. XVI'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q6784274'
+    roster_url: 'https://www.mass.gov/orgs/governors-council'
+  - key: 'state-retirement-board-elected-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "State Board of Retirement, members elected by the members of the state employees' retirement system"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter10/Section18'
+        quote: 'a third and fourth member who shall be elected by the members in or retired from service of such system from among their numbers in such manner and for such term, not exceeding three years, as the commission shall determine'
+        citation: 'M.G.L. c. 10, § 18'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 3
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter10/Section18'
+      quote: 'his successor shall be elected, chosen or appointed as aforesaid for a three-year term or for the unexpired portion thereof'
+      citation: 'M.G.L. c. 10, § 18'
+    term_limit_terms: null
+    schedule: 'ma_pension_board'
+    track_set: 'ma_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'teachers-retirement-board-elected-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Teachers' Retirement Board, members elected by the members of the teachers' retirement system"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter15/Section16'
+        quote: 'two members who shall be elected by the members in or retired from service of such system from among their number in such manner and for such term, not exceeding four years, as the commission shall determine'
+        citation: 'M.G.L. c. 15, § 16'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter15/Section16'
+      quote: 'a successor shall be elected, chosen or appointed as aforesaid for a four-year term or for the unexpired portion thereof'
+      citation: 'M.G.L. c. 15, § 16'
+    term_limit_terms: null
+    schedule: 'ma_pension_board'
+    track_set: 'ma_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'prim-board-teachers-member'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Pension Reserves Investment Management Board, member elected by the members of the teachers' retirement system"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIV/Chapter32/Section23'
+        quote: 'an employee or retiree who is a member of the state teachers retirement system who shall be elected by the members in or retired from such a system for a term of three years in such a manner as the board shall determine'
+        citation: 'M.G.L. c. 32, § 23(2A)(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 3
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIV/Chapter32/Section23'
+      quote: 'an employee or retiree who is a member of the state teachers retirement system who shall be elected by the members in or retired from such a system for a term of three years in such a manner as the board shall determine'
+      citation: 'M.G.L. c. 32, § 23(2A)(a)'
+    term_limit_terms: null
+    schedule: 'ma_pension_board'
+    track_set: 'ma_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'prim-board-state-employees-member'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Pension Reserves Investment Management Board, member elected by the members of the state employees' retirement system"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIV/Chapter32/Section23'
+        quote: "an employee or retiree who is a member of the state employees' retirement system who shall be elected by the members in or retired from such system for a term of three years in such a manner as the board shall determine"
+        citation: 'M.G.L. c. 32, § 23(2A)(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 3
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIV/Chapter32/Section23'
+      quote: "an employee or retiree who is a member of the state employees' retirement system who shall be elected by the members in or retired from such system for a term of three years in such a manner as the board shall determine"
+      citation: 'M.G.L. c. 32, § 23(2A)(a)'
+    term_limit_terms: null
+    schedule: 'ma_pension_board'
+    track_set: 'ma_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  # Mass. Const. amend. art. LXXXII (art. LXIV, § 1): senators and representatives "shall be elected
+  # biennially"; art. CI, §§ 1 and 2: forty senatorial and one hundred and sixty representative
+  # districts, each electing one member.
+  - office_type: 'state-senate'
+    title: 'State Senator, {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The terms of senators and representatives shall begin with the first Wednesday in January succeeding their election and shall extend to the first Wednesday in January in the third year following their election and until their successors are chosen and qualified.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The terms of senators and representatives shall begin with the first Wednesday in January succeeding their election and shall extend to the first Wednesday in January in the third year following their election and until their successors are chosen and qualified.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    partisan:
+      value: true
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
+      quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
+      citation: 'M.G.L. c. 53, § 2'
+    pay: null
+    schedule: 'ma_state_election'
+    track_set: 'ma_partisan'
+    powers: []
+    eligibility:
+      - kind: 'residency'
+        value: 'an inhabitant of Massachusetts for the five years before the election, and of the district when elected'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'Each district shall elect one senator, who shall have been an inhabitant of this Commonwealth five years at least immediately preceding his election and at the time of his election shall be an inhabitant of the district for which he is chosen'
+        citation: 'Mass. Const. amend. art. CI, § 2'
+    job_restrictions: []
+  - office_type: 'state-house'
+    title: 'State Representative, {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The terms of senators and representatives shall begin with the first Wednesday in January succeeding their election and shall extend to the first Wednesday in January in the third year following their election and until their successors are chosen and qualified.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/Constitution'
+      quote: 'The terms of senators and representatives shall begin with the first Wednesday in January succeeding their election and shall extend to the first Wednesday in January in the third year following their election and until their successors are chosen and qualified.'
+      citation: 'Mass. Const. amend. art. LXXXII (art. LXIV, § 1)'
+    partisan:
+      value: true
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
+      quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
+      citation: 'M.G.L. c. 53, § 2'
+    pay: null
+    schedule: 'ma_state_election'
+    track_set: 'ma_partisan'
+    powers: []
+    eligibility:
+      - kind: 'residency'
+        value: 'an inhabitant of the district for the year before the election'
+        source_url: 'https://malegislature.gov/Laws/Constitution'
+        quote: 'Every representative, for one year at least immediately preceding his election, shall have been an inhabitant of the district for which he is chosen and shall cease to represent such district when he shall cease to be an inhabitant of the Commonwealth.'
+        citation: 'Mass. Const. amend. art. CI, § 1'
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
+      quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
+      citation: 'M.G.L. c. 53, § 2'
+    schedule: 'ma_state_election'
+    track_set: 'ma_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section2'
+      quote: 'candidates of political parties for all elective offices, except presidential elector, shall be nominated and members of political committees, except as provided in sections one and four of chapter fifty-two, shall be elected in primaries or caucuses'
+      citation: 'M.G.L. c. 53, § 2'
+    schedule: 'ma_state_election'
+    track_set: 'ma_partisan'
+eligibility_common: []
