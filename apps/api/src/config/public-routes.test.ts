@@ -50,7 +50,7 @@ describe('PUBLIC_ROUTES', () => {
     }
   });
 
-  it('the milestone 5 public reads are listed', () => {
+  it('the social public reads are listed', () => {
     const reads = [
       'GET /v1/comments/:id/replies',
       'GET /v1/offices/:id/posts',
