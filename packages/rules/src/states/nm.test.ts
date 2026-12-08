@@ -91,6 +91,19 @@ const declaredRules: readonly RuleDeclaration[] = [
   // Schools.
   never('nm_school_local_nonpartisan', 'nonpartisan', ['opensOn', 'closesOn'], LOCAL_TUESDAYS),
   never('nm_school_local_nonpartisan', 'write_in', ['opensOn', 'closesOn'], LOCAL_TUESDAYS),
+  never(
+    'nm_school_pec_partisan',
+    'party_primary',
+    ['opensOn', 'closesOn', 'petitionDue'],
+    PARTISAN_FILING,
+  ),
+  never('nm_school_pec_partisan', 'write_in', ['opensOn', 'closesOn'], PARTISAN_WRITE_IN),
+  never(
+    'nm_school_pec_partisan',
+    'independent',
+    ['opensOn', 'closesOn', 'petitionDue'],
+    TWENTY_THIRD_DAY,
+  ),
   // Special districts.
   never('nm_district_local', 'nonpartisan', ['opensOn', 'closesOn'], LOCAL_TUESDAYS),
   never('nm_district_local', 'write_in', ['opensOn', 'closesOn'], LOCAL_TUESDAYS),
@@ -129,10 +142,12 @@ const SUITE: StateSuiteInput = {
   fixtures: NM_FIXTURES,
   declaredRules,
   // The Secretary of State's host, the Compilation Commission's code host, and the clerks' hosts of
-  // Santa Fe County, the Town of Taos and the City of Rio Rancho.
+  // Santa Fe County, the Town of Taos and the City of Rio Rancho; the Secretary of State's former
+  // host name, under which the 2022 primary candidate guide was published.
   officialHosts: [
     'sos.nm.gov',
     'www.sos.nm.gov',
+    'www.sos.state.nm.us',
     'nmonesource.com',
     'santafecountynm.gov',
     'www.santafecountynm.gov',
@@ -140,8 +155,8 @@ const SUITE: StateSuiteInput = {
     'www.taosnm.gov',
     'rrnm.gov',
   ],
-  // Nominated at a party primary (1-8-1(A), 1-8-21): the executive, the legislature, the county
-  // offices, the district attorneys and the judges. The local election and municipal officer
+  // Nominated at a party primary (1-8-1(A), 1-8-21): the executive, the legislature, the Public
+  // Education Commission, the county offices, the district attorneys and the judges. The local election and municipal officer
   // election offices are nonpartisan (1-22-3(B), 1-22-3.1(D)(1)), and the party offices are chosen
   // at the parties' own meetings (1-7-3(H)).
   partisanOfficeTypes: [
@@ -153,6 +168,7 @@ const SUITE: StateSuiteInput = {
     'oil-gas-land-commission',
     'state-senate',
     'state-house',
+    'state-education-board',
     'county-commission',
     'county-clerk',
     'county-treasurer',
@@ -233,9 +249,9 @@ describe('New Mexico composed rules', () => {
   it("every family's fixtures reproduce the published calendars", async () => {
     await eachZone(() => {
       // Each family's fixtures are all here: 7 statewide, 7 counties, 7 municipal (the 2020
-      // municipal officer election among them), 3 schools, 3 special districts, 12 courts, none of
+      // municipal officer election among them), 6 schools, 3 special districts, 12 courts, none of
       // the party family.
-      expect(NM_FIXTURES).toHaveLength(39);
+      expect(NM_FIXTURES).toHaveLength(42);
       expect(checkMatchesCalendar(SUITE)).toEqual([]);
     });
   });

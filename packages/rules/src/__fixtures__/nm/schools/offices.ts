@@ -32,3 +32,25 @@ export const SAN_JUAN_COLLEGE_BOARD: FixtureOffice = {
   payAnnualCents: null,
   population: null,
 };
+
+/** A Public Education Commission district office: one commissioner, a four-year term, partisan. */
+function pecDistrict(district: number): FixtureOffice {
+  return {
+    templateKey: `public-education-commission-district-${String(district)}`,
+    officeTypeId: 'state-education-board',
+    jurisdictionKind: 'state',
+    schedule: 'nm_school_pec',
+    trackSet: 'nm_school_pec_partisan',
+    termYears: 4,
+    staggerGroup: null,
+    countyGeoid: null,
+    partisan: true,
+    payAnnualCents: 0,
+    population: null,
+  };
+}
+
+/** District 1: elected in 2024 and every fourth year (NMSA 1978, § 22-3B-3(D)). */
+export const PEC_DISTRICT_1: FixtureOffice = pecDistrict(1);
+/** District 2: elected in 2022 and every fourth year (NMSA 1978, § 22-3B-3(C)). */
+export const PEC_DISTRICT_2: FixtureOffice = pecDistrict(2);
