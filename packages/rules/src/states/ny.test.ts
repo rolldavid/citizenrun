@@ -356,7 +356,7 @@ describe('New York composed rules', () => {
     expect(nyRules.state).toBe('NY');
     expect(nyRules.schedules).toEqual(PARTS.flatMap((part) => part.schedules));
     expect(nyRules.trackSets).toEqual(PARTS.flatMap((part) => part.trackSets));
-    expect(nyRules.schedules).toHaveLength(18);
+    expect(nyRules.schedules).toHaveLength(19);
     expect(nyRules.trackSets).toHaveLength(16);
     expect(nyRules.holidays(2026)).toEqual(nyHolidays(2026));
   });

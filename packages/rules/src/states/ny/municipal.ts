@@ -4,9 +4,10 @@
 // City's offices in the years its Charter gives (§§ 4, 25), town offices biennially, in odd years
 // until 2025 and in even years from 2026 (Town Law § 80 as L. 2023, ch. 741 amended it, and § 5 of
 // that act). Village officers are nominated by party caucus or by independent nominating petition
-// and elected at the general village election in March (Election Law §§ 15-104, 15-108). A city
-// whose charter was not read takes the placeholder offices, whose years its charter sets (D-330):
-// no contest.
+// and elected at the general village election in March (Election Law §§ 15-104, 15-108). Buffalo,
+// Rochester, Syracuse, Albany and Yonkers elect their officers at the general election of the years
+// their charters state (an office whose charter states no year has no contest, D-923); any other
+// city takes the placeholder offices, whose years its charter sets (D-330): no contest.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
@@ -50,6 +51,11 @@ const TWN_80 = `${LAWS}/TWN/80`;
 /** L. 2023, ch. 741 (A.4282-B), as the Legislature publishes the bill. */
 const EVEN_YEAR_ACT = 'https://legislation.nysenate.gov/pdf/bills/2023/A4282B';
 const EVEN_YEAR_ACT_PAGE = 'https://www.nysenate.gov/legislation/bills/2023/A4282/amendment/B';
+/** The charters of Buffalo, Rochester, Albany and Yonkers as General Code publishes them. */
+const ECODE = 'https://ecode360.com';
+/** The Charter of the City of Syracuse--1960, as amended, on the City's site. */
+const SYRACUSE_CHARTER =
+  'https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf';
 /** The New York City Charter, as amended through December 18, 2009, on the City's site. */
 const NYC_CHARTER =
   'https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf';
@@ -73,10 +79,18 @@ export const NY_MUNI_NYC = 'ny_muni_nyc';
 export const NY_MUNI_VILLAGE = 'ny_muni_village';
 /** A city whose charter was not read: its charter sets the years, so no contest is given. */
 export const NY_MUNI_CITY = 'ny_muni_city';
+/** The officers of a city whose charter was read: the general election of the charter's years. */
+export const NY_MUNI_CHARTER = 'ny_muni_charter';
 /** City and town offices nominated at the primary: designating, opportunity and independent petitions. */
 export const NY_MUNI_PARTISAN = 'ny_muni_partisan';
 
-const SCHEDULES = [NY_MUNI_TOWN, NY_MUNI_NYC, NY_MUNI_VILLAGE, NY_MUNI_CITY] as const;
+const SCHEDULES = [
+  NY_MUNI_TOWN,
+  NY_MUNI_NYC,
+  NY_MUNI_VILLAGE,
+  NY_MUNI_CITY,
+  NY_MUNI_CHARTER,
+] as const;
 const TRACK_SETS = [NY_MUNI_PARTISAN, NY_MUNI_VILLAGE, NY_MUNI_CITY] as const;
 
 function cite(
@@ -203,6 +217,7 @@ function townYearCitation(year: number, templateKey: string): Citation | null {
 const NYC_MAYOR_FIRST = 1965;
 const NYC_COUNCIL_FIRST = 1977;
 const NYC_COUNCIL_ADDITIONAL_FIRST = 2003;
+const EVERY_SECOND = 2;
 const EVERY_FOURTH = 4;
 const EVERY_TWENTIETH = 20;
 /** The Charter's offices elected with the mayor (§§ 4, 24, 91). */
@@ -226,6 +241,169 @@ function nycYearCitation(year: number, templateKey: string): Citation | null {
     }
   }
   return null;
+}
+
+/** A charter's election years: the general election of `first` and every `every`th year after. */
+type CharterCycle = {
+  readonly first: number;
+  readonly every: number;
+  readonly citation: Citation;
+};
+
+function cycle(first: number, every: number, citation: Citation): CharterCycle {
+  return { first, every, citation };
+}
+
+const BUFFALO_MAYOR = cycle(
+  2001,
+  EVERY_FOURTH,
+  cite(
+    'Buffalo City Charter § 4-6',
+    `${ECODE}/13551107`,
+    'At the general election in the year 2001 and each fourth year thereafter a mayor shall be elected by the electors of the city for a term of four years.',
+  ),
+);
+const BUFFALO_COMPTROLLER = cycle(
+  2003,
+  EVERY_FOURTH,
+  cite(
+    'Buffalo City Charter § 7-2',
+    `${ECODE}/13551216`,
+    'At the general election held in the year 2003 and every fourth year thereafter a comptroller shall be elected by the electors of the entire city for a term of four years.',
+  ),
+);
+const BUFFALO_COUNCIL = cycle(
+  2003,
+  EVERY_FOURTH,
+  cite(
+    'Buffalo City Charter § 3-5',
+    `${ECODE}/13551020`,
+    'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.',
+  ),
+);
+const ROCHESTER_MAYOR = cycle(
+  1985,
+  EVERY_FOURTH,
+  cite(
+    'Rochester City Charter § 3-1',
+    `${ECODE}/28971266`,
+    'The Mayor shall be elected at the general election held in 1985 and every fourth year thereafter.',
+  ),
+);
+const SYRACUSE_MAYOR = cycle(
+  1961,
+  EVERY_FOURTH,
+  cite(
+    'Syracuse City Charter § 5-201',
+    SYRACUSE_CHARTER,
+    'At the city election in the year 1961 and each fourth year thereafter, a mayor shall be elected by the electors of the city for a term of four (4) years',
+  ),
+);
+const SYRACUSE_AUDITOR = cycle(
+  1963,
+  EVERY_FOURTH,
+  cite(
+    'Syracuse City Charter § 5-504(1)',
+    SYRACUSE_CHARTER,
+    'The city auditor shall be elected by the qualified electors of the city at the general election to be held on the first Tuesday following the first Monday in November in 1963 and each four (4) years thereafter.',
+  ),
+);
+/**
+ * The president and two councilors-at-large were first elected in 1961, two more councilors-at-large
+ * in 1963, a councilor from each district in both years (§ 3-103(1)(a), (b)); terms are four years
+ * at large and two by district (§ 3-101(2)), and each odd year's election fills the terms that end
+ * on the next first of January (§ 3-103(1)(b)).
+ */
+const SYRACUSE_COUNCIL_ODD_YEARS = cite(
+  'Syracuse City Charter § 3-103(1)(b)',
+  SYRACUSE_CHARTER,
+  'Thereafter on the first Tuesday following the first Monday of November of each odd-numbered year, election of members of council to fill vacancies which shall occur by expiration of terms of councilors on the first day of January next shall be held.',
+);
+const SYRACUSE_PRESIDENT = cycle(1961, EVERY_FOURTH, SYRACUSE_COUNCIL_ODD_YEARS);
+const SYRACUSE_COUNCIL = cycle(1963, EVERY_SECOND, SYRACUSE_COUNCIL_ODD_YEARS);
+const ALBANY_AUDITOR = cycle(
+  2009,
+  EVERY_FOURTH,
+  cite(
+    'Albany City Charter § 201',
+    `${ECODE}/13986660`,
+    'The first election of Chief City Auditor shall be at the general election held in November, 2009.',
+  ),
+);
+const YONKERS_ODD_HALF = cycle(
+  2003,
+  EVERY_FOURTH,
+  cite(
+    'Yonkers City Charter § C2-2(B)(1)',
+    `${ECODE}/15120364`,
+    'At the November 2003 general election: (a) the mayor and city councilors from city council districts one, three and five shall be elected for four year terms;',
+  ),
+);
+const YONKERS_EVEN_HALF = cycle(
+  2005,
+  EVERY_FOURTH,
+  cite(
+    'Yonkers City Charter § C2-2(B)(2)',
+    `${ECODE}/15120364`,
+    'At the November 2005 general election, the city council president and city councilors from city council districts two, four and six shall be elected for four year terms.',
+  ),
+);
+
+/** Buffalo's nine council districts as § 1-4 of its charter names them. */
+const BUFFALO_DISTRICTS = [
+  'south',
+  'niagara',
+  'north',
+  'delaware',
+  'university',
+  'ellicott',
+  'masten',
+  'lovejoy',
+  'fillmore',
+] as const;
+/** Rochester's four council districts (§ 5-3). */
+const ROCHESTER_DISTRICTS = ['northeast', 'east', 'south', 'northwest'] as const;
+
+/**
+ * The charter cities' entries and their years. `null`: the charter elects the office every four
+ * years (Albany § 202) or at the odd years' city election (Rochester § 2-22) but states no year it
+ * is elected in, so no contest is given (D-923).
+ */
+export const NY_CHARTER_CYCLES: Readonly<Record<string, CharterCycle | null>> = {
+  'buffalo-mayor': BUFFALO_MAYOR,
+  'buffalo-comptroller': BUFFALO_COMPTROLLER,
+  ...Object.fromEntries(BUFFALO_DISTRICTS.map((d) => [`buffalo-council-${d}`, BUFFALO_COUNCIL])),
+  'rochester-mayor': ROCHESTER_MAYOR,
+  'rochester-council-at-large': null,
+  ...Object.fromEntries(ROCHESTER_DISTRICTS.map((d) => [`rochester-council-${d}`, null])),
+  'syracuse-mayor': SYRACUSE_MAYOR,
+  'syracuse-auditor': SYRACUSE_AUDITOR,
+  'syracuse-council-president': SYRACUSE_PRESIDENT,
+  'syracuse-councilors-at-large': SYRACUSE_COUNCIL,
+  'syracuse-council': SYRACUSE_COUNCIL,
+  'albany-mayor': null,
+  'albany-treasurer': null,
+  'albany-chief-city-auditor': ALBANY_AUDITOR,
+  'yonkers-mayor': YONKERS_ODD_HALF,
+  'yonkers-council-president': YONKERS_EVEN_HALF,
+  'yonkers-council-district-1': YONKERS_ODD_HALF,
+  'yonkers-council-district-2': YONKERS_EVEN_HALF,
+  'yonkers-council-district-3': YONKERS_ODD_HALF,
+  'yonkers-council-district-4': YONKERS_EVEN_HALF,
+  'yonkers-council-district-5': YONKERS_ODD_HALF,
+  'yonkers-council-district-6': YONKERS_EVEN_HALF,
+};
+
+/** The citation of a charter year, or null when the office is not elected that year. */
+function charterYearCitation(year: number, templateKey: string): Citation | null {
+  const found = NY_CHARTER_CYCLES[templateKey];
+  if (found === undefined) {
+    throw new RangeError(`ny municipal: no charter years for ${templateKey}`);
+  }
+  if (found === null || year < found.first || (year - found.first) % found.every !== 0) {
+    return null;
+  }
+  return found.citation;
 }
 
 /** Each party's primary on the fourth Tuesday in June, then the November general election. */
@@ -273,6 +451,10 @@ function contests(input: {
           electsOutright: false,
         },
       ];
+    }
+    case NY_MUNI_CHARTER: {
+      const yearCitation = charterYearCitation(year, office.templateKey);
+      return yearCitation === null ? [] : partisanContests(year, yearCitation);
     }
     case NY_MUNI_CITY:
       return [];
