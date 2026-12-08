@@ -33,7 +33,7 @@ export const FRAGMENT_KEYS: Readonly<Record<FragmentId, readonly FragmentKey[]>>
     'calendar_pages',
     'government_types',
   ],
-  counties: ['government_types', 'county_pay', 'county_sets', 'calendar_pages'],
+  counties: ['government_types', 'statewide', 'county_pay', 'county_sets', 'calendar_pages'],
   municipal: ['government_types', 'calendar_pages'],
   schools: ['government_types', 'statewide', 'county_sets', 'calendar_pages'],
   'special-districts': ['special_districts', 'government_types', 'calendar_pages'],
@@ -117,14 +117,19 @@ export const NO_FAMILY_OFFICE_TYPES: readonly string[] = [
 export const LOCAL_OFFICE_TYPES_ANY_FAMILY: readonly string[] = ['pension-board'];
 
 /**
- * Office types a family may give only as `statewide` entries on a `county_union` it defines,
- * although another family owns them: offices elected by judicial district (a district attorney, a
+ * Office types a family may give as `statewide` entries on a `county_union` it defines. For the
+ * courts, types another family owns: offices elected by judicial district (a district attorney, a
  * district public defender, which takes the counties family's closest type) stand with the courts
- * on the judicial districts the courts fragment writes.
+ * on the judicial districts the courts fragment writes. For the counties, its own types, and its
+ * only `statewide` entries: county offices elected by a county with no county government or by a
+ * district of a county's towns (Massachusetts sheriffs, registers of probate and of deeds, clerks of
+ * courts and district attorneys, D-997 item 1) stand on the county sets the counties fragment
+ * writes.
  */
 export const COUNTY_UNION_OFFICE_TYPES: Readonly<
   Partial<Record<TemplateFamily, readonly string[]>>
 > = {
+  counties: ['sheriff', 'district-attorney', 'county-row-other'],
   courts: ['district-attorney', 'county-row-other'],
 };
 

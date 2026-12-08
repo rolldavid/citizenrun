@@ -1,0 +1,392 @@
+// Massachusetts's counties fragment, alone (D-950, D-951): checked as a fragment and expanded over
+// the captured rows of Barnstable County (25001), Bristol County (25005), Dukes County (25007) and
+// Norfolk County (25021), four of the five county governments of the Census listing, with the
+// counties part composed alone on the federal holiday list. Every expected value is written by hand
+// from the fragment, the cited sections and the capture's rows; only this family's offices are
+// asserted.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import {
+  MA_COUNTY_ASSEMBLY,
+  MA_COUNTY_PARTY,
+  MA_COUNTY_STATE,
+  maCountiesPart,
+} from '@citizenrun/rules/states/ma/counties';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { checkFragment } from '../../templates/fragments.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const TODAY = '2026-11-16';
+const NOW = new Date('2026-11-16T12:00:00.000Z');
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ma', 'counties.yaml');
+const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ma', 'counties');
+
+const BRISTOL_COUNTY = 'census:128097';
+const NORFOLK_COUNTY = 'census:128100';
+const BARNSTABLE_COUNTY = 'census:166435';
+const DUKES_COUNTY = 'census:212030';
+const CAPTURED = [BRISTOL_COUNTY, NORFOLK_COUNTY, BARNSTABLE_COUNTY, DUKES_COUNTY];
+
+/** Barnstable County's towns, each a county subdivision of the base load (the charter, s. 2-1). */
+const DELEGATE_TOWNS = [
+  'Barnstable',
+  'Bourne',
+  'Brewster',
+  'Chatham',
+  'Dennis',
+  'Eastham',
+  'Falmouth',
+  'Harwich',
+  'Mashpee',
+  'Orleans',
+  'Provincetown',
+  'Sandwich',
+  'Truro',
+  'Wellfleet',
+  'Yarmouth',
+];
+
+/**
+ * The keys of the county offices still held in the family record (Berkshire's northern and southern
+ * registry districts, whose towns are not derived): none may reach an office.
+ */
+const HELD_KEYS = ['berkshire-register-of-deeds-northern', 'berkshire-register-of-deeds-southern'];
+
+/** The state's jurisdiction, which holds the counties fragment's statewide entries. */
+const STATE = 'state:MA';
+
+const federal = (year: number) => ({ state: 'MA', year, holidays: federalHolidays(year) });
+
+/**
+ * The sections fragmentTemplateForTest takes from the fixture template name ids with the state's
+ * prefix that no Massachusetts part exports yet. A test-only part declares those ids, and only
+ * those, with no contests, so the merged template validates while every id of this fragment must
+ * be one the counties part exports.
+ */
+function withStubbedIds(template: StateTemplate): StateRules {
+  const offices: { schedule: string; track_set: string }[] = [
+    ...template.statewide,
+    ...template.legislature,
+    ...Object.values(template.federal),
+    ...template.special_districts.flatMap((block) => block.offices),
+    ...template.party_committee.offices,
+    ...template.government_types.filter((t) => t.kind !== 'county').flatMap((t) => t.offices),
+  ];
+  const stubs: StateRulesPart = {
+    family: 'stubbed sections',
+    schedules: [...new Set(offices.map((o) => o.schedule))].filter(
+      (id) => !maCountiesPart.schedules.includes(id),
+    ),
+    trackSets: [...new Set(offices.map((o) => o.track_set))].filter(
+      (id) => !maCountiesPart.trackSets.includes(id),
+    ),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+  return composeStateRules({ state: 'MA', holidays: federal, parts: [maCountiesPart, stubs] });
+}
+
+let fragmentText: string;
+let rules: StateRules;
+let run: PilotRun;
+let tmp: string;
+
+beforeAll(async () => {
+  fragmentText = await readFile(FRAGMENT, 'utf8');
+  const whole = await fragmentTemplateForTest(FRAGMENT);
+  rules = withStubbedIds(whole.template);
+  tmp = await mkdtemp(join(tmpdir(), 'ma-counties-'));
+  const templatePath = join(tmp, 'ma.yaml');
+  await writeFile(templatePath, whole.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(FIXTURE),
+    today: TODAY,
+    now: NOW,
+  });
+}, 60_000);
+
+afterAll(async () => {
+  await rm(tmp, { recursive: true, force: true });
+});
+
+function byTitle(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+type Row = [string, string, number, boolean];
+
+/** The county's offices as [title, office type, seats, placeholder], by title. */
+function countyOffices(key: string): Row[] {
+  return officesOf(run, key)
+    .map((o): Row => [o.title, o.office_type_id, o.seats, o.placeholder])
+    .sort(byTitle);
+}
+
+function officeByTitle(key: string, title: string) {
+  const found = officesOf(run, key).filter((o) => o.title === title);
+  if (found.length !== 1 || found[0] === undefined) {
+    throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+  }
+  return found[0];
+}
+
+function electionDates(key: string, title: string): [string, string, string | null][] {
+  return electionsOf(run, officeByTitle(key, title).slug).map((e) => [
+    e.election_date,
+    e.kind,
+    e.party,
+  ]);
+}
+
+function elected(primary: string, general: string): [string, string, string | null][] {
+  return [
+    [primary, 'primary', 'democratic'],
+    [primary, 'primary', 'republican'],
+    [general, 'general', null],
+  ];
+}
+
+// St. 2025, c. 34 and c. 54, s. 62; from 2028 the seventh Tuesday before the state election
+// (c. 53, s. 28). The window from 400 days before 16 November 2026 holds 2026 and 2028.
+const ELECTED_2026 = elected('2026-09-01', '2026-11-03');
+const ELECTED_2028 = elected('2028-09-19', '2028-11-07');
+
+describe('Massachusetts counties fragment', () => {
+  it('the fragment checks alone', async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    expect(checkFragment(fragmentText, 'counties', { officeTypeIds }, { state: 'MA' })).toEqual({
+      ok: true,
+    });
+    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const result = validateTemplateText(whole.text, {
+      state: 'MA',
+      officeTypeIds,
+      powerIds,
+      rules,
+      isFixture: false,
+    });
+    expect(result.ok ? [] : result.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
+  });
+
+  it("the fragment names every id of the part, and only the part's", async () => {
+    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const county = whole.template.government_types.filter((t) => t.kind === 'county');
+    const offices = county.flatMap((t) => t.offices);
+    // 4 commissions, 3 treasurers, 4 registers of deeds and 15 assembly delegates.
+    expect(offices).toHaveLength(27);
+    expect([...new Set(offices.map((o) => o.schedule))]).toEqual([MA_COUNTY_STATE]);
+    expect([...new Set(offices.map((o) => o.track_set))].sort()).toEqual([
+      MA_COUNTY_ASSEMBLY,
+      MA_COUNTY_PARTY,
+    ]);
+    // The sheriffs' salaries are fixed (c. 37, s. 17) and the other offices' are not (D-317).
+    expect(whole.template.county_pay).toBe('mixed');
+    expect(maCountiesPart.countyPay).toBeDefined();
+    const delegateSets = DELEGATE_TOWNS.map((town) =>
+      `ma-barnstable-delegate-${town}`.toLowerCase(),
+    );
+    const setIds = whole.template.county_sets.map((set) => set.id);
+    expect([...setIds].filter((id) => id.startsWith('ma-barnstable-delegate-')).sort()).toEqual(
+      [...delegateSets].sort(),
+    );
+    for (const set of whole.template.county_sets.filter((s) => delegateSets.includes(s.id))) {
+      expect(set.counties, set.id).toEqual([expect.stringMatching(/^25001\d{5}$/)]);
+    }
+    // The county offices of the counties with no government and the districts of towns:
+    // 14 sheriffs, 14 registers of probate, 16 clerks, 15 registers of deeds and 11 district
+    // attorneys, each on a county set of the fragment, with the county schedule and party tracks.
+    const statewide = whole.template.statewide.filter((o) => o.schedule === MA_COUNTY_STATE);
+    expect(statewide).toHaveLength(70);
+    const types = new Map<string, number>();
+    for (const o of statewide) {
+      types.set(o.office_type, (types.get(o.office_type) ?? 0) + 1);
+      expect(o.track_set, o.key).toBe(MA_COUNTY_PARTY);
+      expect(setIds, o.key).toContain(o.district?.county_union);
+    }
+    expect(Object.fromEntries(types)).toEqual({
+      sheriff: 14,
+      'county-row-other': 45,
+      'district-attorney': 11,
+    });
+    for (const key of HELD_KEYS) {
+      expect(statewide.map((o) => o.key)).not.toContain(key);
+    }
+  });
+
+  it('a county government takes its commissioners', () => {
+    expect(countyOffices(NORFOLK_COUNTY)).toEqual(
+      [
+        ['Norfolk County Commissioner', 'county-commission', 3, false],
+        ['Norfolk County Register of Deeds', 'county-row-other', 1, false],
+        ['Norfolk County Treasurer', 'county-treasurer', 1, false],
+      ].sort(byTitle),
+    );
+    expect(countyOffices(BRISTOL_COUNTY)).toEqual(
+      [
+        ['Bristol County Commissioner', 'county-commission', 3, false],
+        ['Bristol County Treasurer', 'county-treasurer', 1, false],
+      ].sort(byTitle),
+    );
+    // Dukes County: seven commissioners; its treasurer is appointed (St. 2020, c. 166).
+    expect(countyOffices(DUKES_COUNTY)).toEqual(
+      [
+        ['Dukes County Commissioner', 'county-commission', 7, false],
+        ['Dukes County Register of Deeds', 'county-row-other', 1, false],
+      ].sort(byTitle),
+    );
+    // Barnstable County: its charter's regional commissioners and assembly delegates, and its
+    // register of deeds; its treasurer is appointed (the charter, s. 4-2).
+    expect(countyOffices(BARNSTABLE_COUNTY)).toEqual(
+      [
+        ['Barnstable County Regional Commissioner', 'county-commission', 3, false],
+        ['Barnstable County Register of Deeds', 'county-row-other', 1, false],
+        ...DELEGATE_TOWNS.map((town): Row => [
+          `Barnstable County Assembly Delegate, ${town}`,
+          'county-commission',
+          1,
+          false,
+        ]),
+      ].sort(byTitle),
+    );
+    for (const key of CAPTURED) {
+      expect(
+        officesOf(run, key).filter((o) => o.placeholder),
+        key,
+      ).toEqual([]);
+    }
+  });
+
+  it('every county government of the listing has its offices', async () => {
+    // The full-state check for this family's kind: the five county units of the base load (their
+    // names as stage 1 sets them) each take at least one entry, so none is left uncovered.
+    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const offices = whole.template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices);
+    const units = [
+      'Barnstable County',
+      'Bristol County',
+      'Dukes County',
+      'Norfolk County',
+      'Plymouth County',
+    ];
+    const uncovered = units.filter(
+      (name) =>
+        !offices.some(
+          (o) =>
+            o.applies_to?.name_pattern != null && new RegExp(o.applies_to.name_pattern).test(name),
+        ),
+    );
+    expect(uncovered).toEqual([]);
+  });
+
+  it('a town-set office sits on its towns', () => {
+    const bourne = officeByTitle(BARNSTABLE_COUNTY, 'Barnstable County Assembly Delegate, Bourne');
+    expect(bourne.district_key).toBe('county_union:MA:ma-barnstable-delegate-bourne');
+    const district = run.expand.districts.find(
+      (d) => d.source_key === 'county_union:MA:ma-barnstable-delegate-bourne',
+    );
+    expect(district?.population).toBeNull();
+    expect(district?.geometry_quality).toBe('exact');
+    // Every other office stands on its county.
+    expect(officeByTitle(NORFOLK_COUNTY, 'Norfolk County Commissioner').district_key).not.toContain(
+      'county_union:',
+    );
+  });
+
+  it('a sheriff sits on its county set', () => {
+    // The state's office on the county union of one county (c. 54, s. 159), as each captured
+    // county's sheriff; Barnstable's sheriff is elected in 2028 (1926 and every sixth year).
+    const sheriffs = run.expand.offices
+      .filter((o) => o.office_type_id === 'sheriff')
+      .map((o) => [o.title, o.jurisdiction_key, o.district_key, o.seats])
+      .sort(byTitle);
+    expect(sheriffs).toEqual(
+      ['Barnstable', 'Bristol', 'Dukes', 'Norfolk'].map((county) => [
+        `${county} County Sheriff`,
+        STATE,
+        `county_union:MA:ma-county-${county.toLowerCase()}`,
+        1,
+      ]),
+    );
+    const district = run.expand.districts.find(
+      (d) => d.source_key === 'county_union:MA:ma-county-norfolk',
+    );
+    expect(district?.geometry_quality).toBe('exact');
+    expect(electionDates(STATE, 'Barnstable County Sheriff')).toEqual(ELECTED_2028);
+    // The Cape and Islands district attorney stands on the three counties' union (c. 12, s. 13).
+    expect(officeByTitle(STATE, 'District Attorney, Cape and Islands District').district_key).toBe(
+      'county_union:MA:ma-da-cape-and-islands',
+    );
+  });
+
+  it('held county offices are absent', () => {
+    const keys = new Set(run.expand.officeRefs.map((r) => r.template_key));
+    for (const key of HELD_KEYS) {
+      expect(keys.has(key), key).toBe(false);
+    }
+  });
+
+  it('elections follow the schedules', () => {
+    // c. 54, s. 158: one commissioner in 2026, two in 2028.
+    expect(electionDates(NORFOLK_COUNTY, 'Norfolk County Commissioner')).toEqual([
+      ...ELECTED_2026,
+      ...ELECTED_2028,
+    ]);
+    // After 16 November 2026 the next election is 7 November 2028, with group A's two seats up.
+    expect(officeByTitle(NORFOLK_COUNTY, 'Norfolk County Commissioner').seats_up_next).toBe(2);
+    // c. 54, s. 160: the treasurers in 2026; s. 157: the registers in 2024 and 2030, outside the
+    // window.
+    expect(electionDates(BRISTOL_COUNTY, 'Bristol County Treasurer')).toEqual(ELECTED_2026);
+    expect(electionDates(NORFOLK_COUNTY, 'Norfolk County Register of Deeds')).toEqual([]);
+    // Dukes County's two-year commissioners stand at each state election.
+    expect(electionDates(DUKES_COUNTY, 'Dukes County Commissioner')).toEqual([
+      ...ELECTED_2026,
+      ...ELECTED_2028,
+    ]);
+    // Barnstable's delegates: the state election only, every second year.
+    expect(electionDates(BARNSTABLE_COUNTY, 'Barnstable County Assembly Delegate, Truro')).toEqual([
+      ['2026-11-03', 'general', null],
+      ['2028-11-07', 'general', null],
+    ]);
+  });
+
+  it('party and unenrolled candidates have their own tracks', () => {
+    const commissioner = officeByTitle(NORFOLK_COUNTY, 'Norfolk County Commissioner');
+    const primary = electionsOf(run, commissioner.slug).find(
+      (e) => e.kind === 'primary' && e.party === 'republican' && e.election_date === '2026-09-01',
+    );
+    expect(
+      tracksOf(run, primary?.source_key ?? '').map((t) => [t.track, t.petition_due, t.closes_on]),
+    ).toEqual([['party_primary', '2026-04-28', '2026-05-26']]);
+    const general = electionsOf(run, commissioner.slug).find(
+      (e) => e.kind === 'general' && e.election_date === '2026-11-03',
+    );
+    expect(
+      tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.petition_due, t.closes_on]),
+    ).toEqual([['independent', '2026-04-28', '2026-05-26']]);
+    const truro = officeByTitle(BARNSTABLE_COUNTY, 'Barnstable County Assembly Delegate, Truro');
+    const [delegateGeneral] = electionsOf(run, truro.slug);
+    expect(
+      tracksOf(run, delegateGeneral?.source_key ?? '').map((t) => [
+        t.track,
+        t.petition_due,
+        t.closes_on,
+      ]),
+    ).toEqual([['nonpartisan', '2026-07-21', '2026-08-18']]);
+  });
+});

@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'NY'
+name: 'New York'
+rules_module: 'ny'
+notes: null

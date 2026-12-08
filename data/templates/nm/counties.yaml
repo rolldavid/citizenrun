@@ -1,0 +1,1771 @@
+schema_version: 1
+state: 'NM'
+county_pay: 'local'
+calendar_pages: []
+county_sets:
+  - id: 'nm-da-district-1'
+    name: '1st Judicial District'
+    counties:
+      - '35049'
+      - '35039'
+      - '35028'
+    source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18534/1/document.do'
+    quote: 'A. first judicial district, the counties of Santa Fe, Rio Arriba and Los Alamos;'
+    citation: 'NMSA 1978, § 34-6-1'
+  - id: 'nm-da-district-4'
+    name: '4th Judicial District'
+    counties:
+      - '35019'
+      - '35047'
+      - '35033'
+    source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18534/1/document.do'
+    quote: 'D. fourth judicial district, the counties of Guadalupe, San Miguel and Mora;'
+    citation: 'NMSA 1978, § 34-6-1'
+  - id: 'nm-da-district-5'
+    name: '5th Judicial District'
+    counties:
+      - '35015'
+      - '35005'
+      - '35025'
+    source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18534/1/document.do'
+    quote: 'E. fifth judicial district, the counties of Eddy, Chaves and Lea;'
+    citation: 'NMSA 1978, § 34-6-1'
+  - id: 'nm-da-district-6'
+    name: '6th Judicial District'
+    counties:
+      - '35017'
+      - '35029'
+      - '35023'
+    source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18534/1/document.do'
+    quote: 'F. sixth judicial district, the counties of Grant, Luna and Hidalgo;'
+    citation: 'NMSA 1978, § 34-6-1'
+  - id: 'nm-da-district-7'
+    name: '7th Judicial District'
+    counties:
+      - '35053'
+      - '35057'
+      - '35051'
+      - '35003'
+    source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18534/1/document.do'
+    quote: 'G. seventh judicial district, the counties of Socorro, Torrance, Sierra and Catron;'
+    citation: 'NMSA 1978, § 34-6-1'
+  - id: 'nm-da-district-8'
+    name: '8th Judicial District'
+    counties:
+      - '35055'
+      - '35007'
+      - '35059'
+    source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18534/1/document.do'
+    quote: 'H. eighth judicial district, the counties of Taos, Colfax and Union;'
+    citation: 'NMSA 1978, § 34-6-1'
+  - id: 'nm-da-district-9'
+    name: '9th Judicial District'
+    counties:
+      - '35009'
+      - '35041'
+    source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18534/1/document.do'
+    quote: 'I. ninth judicial district, the counties of Curry and Roosevelt;'
+    citation: 'NMSA 1978, § 34-6-1'
+  - id: 'nm-da-district-10'
+    name: '10th Judicial District'
+    counties:
+      - '35037'
+      - '35011'
+      - '35021'
+    source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18534/1/document.do'
+    quote: 'J. tenth judicial district, the counties of Quay, DeBaca and Harding;'
+    citation: 'NMSA 1978, § 34-6-1'
+  - id: 'nm-da-district-12'
+    name: '12th Judicial District'
+    counties:
+      - '35035'
+      - '35027'
+    source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18534/1/document.do'
+    quote: 'L. twelfth judicial district, the counties of Otero and Lincoln;'
+    citation: 'NMSA 1978, § 34-6-1'
+  - id: 'nm-da-district-13'
+    name: '13th Judicial District'
+    counties:
+      - '35006'
+      - '35043'
+      - '35061'
+    source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18534/1/document.do'
+    quote: 'M. thirteenth judicial district, the counties of Cibola, Sandoval and Valencia;'
+    citation: 'NMSA 1978, § 34-6-1'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+      quote: 'A. In every county all elected officials shall serve four-year terms, subject to the provisions of Subsection B of this section.'
+      citation: 'N.M. Const. art. X, § 2(A)'
+    offices:
+      - key: 'county-commission-bernalillo'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Bernalillo County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2026/04/2026-General-Election-Proclamation-English.pdf'
+            quote: 'TWO COUNTY COMMISSIONERS District 1 District 5'
+            citation: 'NMSA 1978, § 4-38-2(A); 2026 General Election Proclamation, Bernalillo County'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2026/04/2026-General-Election-Proclamation-English.pdf'
+          quote: 'TWO COUNTY COMMISSIONERS District 1 District 5'
+          citation: 'NMSA 1978, § 4-38-2(A); 2026 General Election Proclamation, Bernalillo County'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+          quote: 'A. In each county all county commissioners shall be elected to serve four-year terms, subject to the provisions of Subsection B of this section.'
+          citation: 'NMSA 1978, § 4-38-6(A)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
+          citation: 'N.M. Const. art. X, § 2(D)'
+        schedule: 'nm_county_commission'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
+          citation: 'NMSA 1978, § 1-8-21(C)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the commission district'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'One commissioner shall be elected from each district by the voters of the district and shall be a resident of the district from which he is elected.'
+            citation: 'NMSA 1978, § 4-38-3(A)'
+          - kind: 'residency'
+            value: 'resident of the district of the office on the date of the general election proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "(2) residence in the district of the office for which the person is a candidate on the date of the secretary of state's general election proclamation or in the case of a person seeking the office of United States senator or United States representative, residence within New Mexico on the date of the secretary of state's general election proclamation."
+            citation: 'NMSA 1978, § 1-8-18(A)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-chaves'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Chaves County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2026/04/2026-General-Election-Proclamation-English.pdf'
+            quote: 'TWO COUNTY COMMISSIONERS District 1 District 5'
+            citation: 'NMSA 1978, § 4-38-2(A); 2026 General Election Proclamation, Chaves County'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2026/04/2026-General-Election-Proclamation-English.pdf'
+          quote: 'TWO COUNTY COMMISSIONERS District 1 District 5'
+          citation: 'NMSA 1978, § 4-38-2(A); 2026 General Election Proclamation, Chaves County'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+          quote: 'A. In each county all county commissioners shall be elected to serve four-year terms, subject to the provisions of Subsection B of this section.'
+          citation: 'NMSA 1978, § 4-38-6(A)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
+          citation: 'N.M. Const. art. X, § 2(D)'
+        schedule: 'nm_county_commission'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
+          citation: 'NMSA 1978, § 1-8-21(C)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the commission district'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'One commissioner shall be elected from each district by the voters of the district and shall be a resident of the district from which he is elected.'
+            citation: 'NMSA 1978, § 4-38-3(A)'
+          - kind: 'residency'
+            value: 'resident of the district of the office on the date of the general election proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "(2) residence in the district of the office for which the person is a candidate on the date of the secretary of state's general election proclamation or in the case of a person seeking the office of United States senator or United States representative, residence within New Mexico on the date of the secretary of state's general election proclamation."
+            citation: 'NMSA 1978, § 1-8-18(A)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-dona-ana'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Doña Ana County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://www.donaana.gov/government/board_of_county_commissioners/district_5.php'
+            quote: 'District 5 encompasses a portion of northwestern Las Cruces and extends north to the Sierra County line'
+            citation: 'NMSA 1978, § 4-38-2(A); Doña Ana County Board of County Commissioners, District 5'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://www.donaana.gov/government/board_of_county_commissioners/district_5.php'
+          quote: 'District 5 encompasses a portion of northwestern Las Cruces and extends north to the Sierra County line'
+          citation: 'NMSA 1978, § 4-38-2(A); Doña Ana County Board of County Commissioners, District 5'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+          quote: 'A. In each county all county commissioners shall be elected to serve four-year terms, subject to the provisions of Subsection B of this section.'
+          citation: 'NMSA 1978, § 4-38-6(A)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
+          citation: 'N.M. Const. art. X, § 2(D)'
+        schedule: 'nm_county_commission'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
+          citation: 'NMSA 1978, § 1-8-21(C)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the commission district'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'One commissioner shall be elected from each district by the voters of the district and shall be a resident of the district from which he is elected.'
+            citation: 'NMSA 1978, § 4-38-3(A)'
+          - kind: 'residency'
+            value: 'resident of the district of the office on the date of the general election proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "(2) residence in the district of the office for which the person is a candidate on the date of the secretary of state's general election proclamation or in the case of a person seeking the office of United States senator or United States representative, residence within New Mexico on the date of the secretary of state's general election proclamation."
+            citation: 'NMSA 1978, § 1-8-18(A)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-eddy'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Eddy County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2026/04/2026-General-Election-Proclamation-English.pdf'
+            quote: 'ONE COUNTY ASSESSOR ONE COUNTY CLERK TWO COUNTY COMMISSIONERS District I District 4'
+            citation: 'NMSA 1978, § 4-38-2(A); 2026 General Election Proclamation, Eddy County'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2026/04/2026-General-Election-Proclamation-English.pdf'
+          quote: 'ONE COUNTY ASSESSOR ONE COUNTY CLERK TWO COUNTY COMMISSIONERS District I District 4'
+          citation: 'NMSA 1978, § 4-38-2(A); 2026 General Election Proclamation, Eddy County'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+          quote: 'A. In each county all county commissioners shall be elected to serve four-year terms, subject to the provisions of Subsection B of this section.'
+          citation: 'NMSA 1978, § 4-38-6(A)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
+          citation: 'N.M. Const. art. X, § 2(D)'
+        schedule: 'nm_county_commission'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
+          citation: 'NMSA 1978, § 1-8-21(C)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the commission district'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'One commissioner shall be elected from each district by the voters of the district and shall be a resident of the district from which he is elected.'
+            citation: 'NMSA 1978, § 4-38-3(A)'
+          - kind: 'residency'
+            value: 'resident of the district of the office on the date of the general election proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "(2) residence in the district of the office for which the person is a candidate on the date of the secretary of state's general election proclamation or in the case of a person seeking the office of United States senator or United States representative, residence within New Mexico on the date of the secretary of state's general election proclamation."
+            citation: 'NMSA 1978, § 1-8-18(A)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-lincoln'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Lincoln County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2026/04/2026-General-Election-Proclamation-English.pdf'
+            quote: 'THREE COUNTY COMMISSIONERS District 2 District 4 District 5'
+            citation: 'NMSA 1978, § 4-38-2(A); 2026 General Election Proclamation, Lincoln County'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2026/04/2026-General-Election-Proclamation-English.pdf'
+          quote: 'THREE COUNTY COMMISSIONERS District 2 District 4 District 5'
+          citation: 'NMSA 1978, § 4-38-2(A); 2026 General Election Proclamation, Lincoln County'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+          quote: 'A. In each county all county commissioners shall be elected to serve four-year terms, subject to the provisions of Subsection B of this section.'
+          citation: 'NMSA 1978, § 4-38-6(A)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
+          citation: 'N.M. Const. art. X, § 2(D)'
+        schedule: 'nm_county_commission'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
+          citation: 'NMSA 1978, § 1-8-21(C)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the commission district'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'One commissioner shall be elected from each district by the voters of the district and shall be a resident of the district from which he is elected.'
+            citation: 'NMSA 1978, § 4-38-3(A)'
+          - kind: 'residency'
+            value: 'resident of the district of the office on the date of the general election proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "(2) residence in the district of the office for which the person is a candidate on the date of the secretary of state's general election proclamation or in the case of a person seeking the office of United States senator or United States representative, residence within New Mexico on the date of the secretary of state's general election proclamation."
+            citation: 'NMSA 1978, § 1-8-18(A)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-roosevelt'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Roosevelt County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2026/04/2026-General-Election-Proclamation-English.pdf'
+            quote: 'THREE COUNTY COMMISSIONERS District 3 District 4 District 5'
+            citation: 'NMSA 1978, § 4-38-2(A); 2026 General Election Proclamation, Roosevelt County'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2026/04/2026-General-Election-Proclamation-English.pdf'
+          quote: 'THREE COUNTY COMMISSIONERS District 3 District 4 District 5'
+          citation: 'NMSA 1978, § 4-38-2(A); 2026 General Election Proclamation, Roosevelt County'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+          quote: 'A. In each county all county commissioners shall be elected to serve four-year terms, subject to the provisions of Subsection B of this section.'
+          citation: 'NMSA 1978, § 4-38-6(A)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
+          citation: 'N.M. Const. art. X, § 2(D)'
+        schedule: 'nm_county_commission'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
+          citation: 'NMSA 1978, § 1-8-21(C)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the commission district'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'One commissioner shall be elected from each district by the voters of the district and shall be a resident of the district from which he is elected.'
+            citation: 'NMSA 1978, § 4-38-3(A)'
+          - kind: 'residency'
+            value: 'resident of the district of the office on the date of the general election proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "(2) residence in the district of the office for which the person is a candidate on the date of the secretary of state's general election proclamation or in the case of a person seeking the office of United States senator or United States representative, residence within New Mexico on the date of the secretary of state's general election proclamation."
+            citation: 'NMSA 1978, § 1-8-18(A)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-sandoval'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Sandoval County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://www.sandovalcountynm.gov/commission/'
+            quote: 'The five members of the county commission are elected by voters within their respective districts.'
+            citation: 'Sandoval County, Board of County Commissioners'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://www.sandovalcountynm.gov/commission/'
+          quote: 'The five members of the county commission are elected by voters within their respective districts.'
+          citation: 'Sandoval County, Board of County Commissioners'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+          quote: 'A. In each county all county commissioners shall be elected to serve four-year terms, subject to the provisions of Subsection B of this section.'
+          citation: 'NMSA 1978, § 4-38-6(A)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
+          citation: 'N.M. Const. art. X, § 2(D)'
+        schedule: 'nm_county_commission'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
+          citation: 'NMSA 1978, § 1-8-21(C)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the commission district'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'One commissioner shall be elected from each district by the voters of the district and shall be a resident of the district from which he is elected.'
+            citation: 'NMSA 1978, § 4-38-3(A)'
+          - kind: 'residency'
+            value: 'resident of the district of the office on the date of the general election proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "(2) residence in the district of the office for which the person is a candidate on the date of the secretary of state's general election proclamation or in the case of a person seeking the office of United States senator or United States representative, residence within New Mexico on the date of the secretary of state's general election proclamation."
+            citation: 'NMSA 1978, § 1-8-18(A)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-santa-fe'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Santa Fe County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://www.santafecountynm.gov/uploads/documents/2024_Proclamation_English.pdf'
+            quote: 'THREE COUNTY COMMISSIONERS District 2 FOUR-YEAR TERM District 4 FOUR-YEAR TERM District 5 FOUR-YEAR TERM'
+            citation: 'NMSA 1978, § 4-38-2(A); Santa Fe County Clerk, 2024 General Election Proclamation'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://www.santafecountynm.gov/uploads/documents/2024_Proclamation_English.pdf'
+          quote: 'THREE COUNTY COMMISSIONERS District 2 FOUR-YEAR TERM District 4 FOUR-YEAR TERM District 5 FOUR-YEAR TERM'
+          citation: 'NMSA 1978, § 4-38-2(A); Santa Fe County Clerk, 2024 General Election Proclamation'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+          quote: 'A. In each county all county commissioners shall be elected to serve four-year terms, subject to the provisions of Subsection B of this section.'
+          citation: 'NMSA 1978, § 4-38-6(A)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
+          citation: 'N.M. Const. art. X, § 2(D)'
+        schedule: 'nm_county_commission'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
+          citation: 'NMSA 1978, § 1-8-21(C)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the commission district'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'One commissioner shall be elected from each district by the voters of the district and shall be a resident of the district from which he is elected.'
+            citation: 'NMSA 1978, § 4-38-3(A)'
+          - kind: 'residency'
+            value: 'resident of the district of the office on the date of the general election proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "(2) residence in the district of the office for which the person is a candidate on the date of the secretary of state's general election proclamation or in the case of a person seeking the office of United States senator or United States representative, residence within New Mexico on the date of the secretary of state's general election proclamation."
+            citation: 'NMSA 1978, § 1-8-18(A)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-taos'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Taos County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2026/04/2026-General-Election-Proclamation-English.pdf'
+            quote: 'THREE COUNTY COMMISSIONERS District 1 District 2 District 5'
+            citation: 'NMSA 1978, § 4-38-2(A); 2026 General Election Proclamation, Taos County'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2026/04/2026-General-Election-Proclamation-English.pdf'
+          quote: 'THREE COUNTY COMMISSIONERS District 1 District 2 District 5'
+          citation: 'NMSA 1978, § 4-38-2(A); 2026 General Election Proclamation, Taos County'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+          quote: 'A. In each county all county commissioners shall be elected to serve four-year terms, subject to the provisions of Subsection B of this section.'
+          citation: 'NMSA 1978, § 4-38-6(A)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
+          citation: 'N.M. Const. art. X, § 2(D)'
+        schedule: 'nm_county_commission'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
+          citation: 'NMSA 1978, § 1-8-21(C)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the commission district'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'One commissioner shall be elected from each district by the voters of the district and shall be a resident of the district from which he is elected.'
+            citation: 'NMSA 1978, § 4-38-3(A)'
+          - kind: 'residency'
+            value: 'resident of the district of the office on the date of the general election proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "(2) residence in the district of the office for which the person is a candidate on the date of the secretary of state's general election proclamation or in the case of a person seeking the office of United States senator or United States representative, residence within New Mexico on the date of the secretary of state's general election proclamation."
+            citation: 'NMSA 1978, § 1-8-18(A)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission'
+        office_type: 'county-commission'
+        applies_to: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+          quote: 'A. In each county all county commissioners shall be elected to serve four-year terms, subject to the provisions of Subsection B of this section.'
+          citation: 'NMSA 1978, § 4-38-6(A)'
+        term_limit_terms: null
+        schedule: 'nm_county_commission'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
+          citation: 'NMSA 1978, § 1-8-21(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'los-alamos-county-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Los Alamos County$'
+          population_min: null
+          population_max: null
+        title: 'Los Alamos County Council'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.losalamosnm.gov/Government/County-Council'
+            quote: 'The Council consists of seven councilors elected at large for four-year, staggered terms.'
+            citation: 'Los Alamos County, County Council'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.losalamosnm.gov/Government/County-Council'
+          quote: 'The Council consists of seven councilors elected at large for four-year, staggered terms.'
+          citation: 'Los Alamos County, County Council'
+        stagger:
+          - group: 'A'
+            seats: 4
+            every: 4
+            first: 2026
+          - group: 'B'
+            seats: 3
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.losalamosnm.gov/Government/County-Council'
+          quote: 'The Council consists of seven councilors elected at large for four-year, staggered terms.'
+          citation: 'Los Alamos County, County Council'
+        term_limit_terms: null
+        schedule: 'nm_county_commission'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2026/04/2026-General-Election-Proclamation-English.pdf'
+          quote: 'LOS ALAMOS COUNTY ONE MAGISTRATE JUDGE ONE MUNICIPAL JUDGE ONE COUNTY SHERJFF ONE COUNTY ASSESSOR FOUR COUNTY COUNCILORS'
+          citation: '2026 General Election Proclamation (offices for which the Democratic and Republican parties nominate candidates at the primary), Los Alamos County'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the district of the office on the date of the general election proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "(2) residence in the district of the office for which the person is a candidate on the date of the secretary of state's general election proclamation or in the case of a person seeking the office of United States senator or United States representative, residence within New Mexico on the date of the secretary of state's general election proclamation."
+            citation: 'NMSA 1978, § 1-8-18(A)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-clerk'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'B. In those counties that prior to 1992 have not had four-year terms for elected officials, the assessor, sheriff and probate judge shall be elected to four-year terms and the treasurer and clerk shall be elected to two-year terms in the first election following the adoption of this amendment.'
+            citation: 'N.M. Const. art. X, § 2(B)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'B. In those counties that prior to 1992 have not had four-year terms for elected officials, the assessor, sheriff and probate judge shall be elected to four-year terms and the treasurer and clerk shall be elected to two-year terms in the first election following the adoption of this amendment.'
+          citation: 'N.M. Const. art. X, § 2(B)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'A. In every county all elected officials shall serve four-year terms, subject to the provisions of Subsection B of this section.'
+          citation: 'N.M. Const. art. X, § 2(A)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
+          citation: 'N.M. Const. art. X, § 2(D)'
+        schedule: 'nm_county_row'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
+          citation: 'NMSA 1978, § 1-8-21(C)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the district of the office on the date of the general election proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "(2) residence in the district of the office for which the person is a candidate on the date of the secretary of state's general election proclamation or in the case of a person seeking the office of United States senator or United States representative, residence within New Mexico on the date of the secretary of state's general election proclamation."
+            citation: 'NMSA 1978, § 1-8-18(A)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?!Los Alamos County$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'B. In those counties that prior to 1992 have not had four-year terms for elected officials, the assessor, sheriff and probate judge shall be elected to four-year terms and the treasurer and clerk shall be elected to two-year terms in the first election following the adoption of this amendment.'
+            citation: 'N.M. Const. art. X, § 2(B)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'B. In those counties that prior to 1992 have not had four-year terms for elected officials, the assessor, sheriff and probate judge shall be elected to four-year terms and the treasurer and clerk shall be elected to two-year terms in the first election following the adoption of this amendment.'
+          citation: 'N.M. Const. art. X, § 2(B)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'A. In every county all elected officials shall serve four-year terms, subject to the provisions of Subsection B of this section.'
+          citation: 'N.M. Const. art. X, § 2(A)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
+          citation: 'N.M. Const. art. X, § 2(D)'
+        schedule: 'nm_county_row'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
+          citation: 'NMSA 1978, § 1-8-21(C)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the district of the office on the date of the general election proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "(2) residence in the district of the office for which the person is a candidate on the date of the secretary of state's general election proclamation or in the case of a person seeking the office of United States senator or United States representative, residence within New Mexico on the date of the secretary of state's general election proclamation."
+            citation: 'NMSA 1978, § 1-8-18(A)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-assessor'
+        office_type: 'county-assessor'
+        applies_to: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'B. In those counties that prior to 1992 have not had four-year terms for elected officials, the assessor, sheriff and probate judge shall be elected to four-year terms and the treasurer and clerk shall be elected to two-year terms in the first election following the adoption of this amendment.'
+            citation: 'N.M. Const. art. X, § 2(B)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'B. In those counties that prior to 1992 have not had four-year terms for elected officials, the assessor, sheriff and probate judge shall be elected to four-year terms and the treasurer and clerk shall be elected to two-year terms in the first election following the adoption of this amendment.'
+          citation: 'N.M. Const. art. X, § 2(B)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'A. In every county all elected officials shall serve four-year terms, subject to the provisions of Subsection B of this section.'
+          citation: 'N.M. Const. art. X, § 2(A)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
+          citation: 'N.M. Const. art. X, § 2(D)'
+        schedule: 'nm_county_row'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
+          citation: 'NMSA 1978, § 1-8-21(C)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the district of the office on the date of the general election proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "(2) residence in the district of the office for which the person is a candidate on the date of the secretary of state's general election proclamation or in the case of a person seeking the office of United States senator or United States representative, residence within New Mexico on the date of the secretary of state's general election proclamation."
+            citation: 'NMSA 1978, § 1-8-18(A)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'B. In those counties that prior to 1992 have not had four-year terms for elected officials, the assessor, sheriff and probate judge shall be elected to four-year terms and the treasurer and clerk shall be elected to two-year terms in the first election following the adoption of this amendment.'
+            citation: 'N.M. Const. art. X, § 2(B)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'B. In those counties that prior to 1992 have not had four-year terms for elected officials, the assessor, sheriff and probate judge shall be elected to four-year terms and the treasurer and clerk shall be elected to two-year terms in the first election following the adoption of this amendment.'
+          citation: 'N.M. Const. art. X, § 2(B)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'A. In every county all elected officials shall serve four-year terms, subject to the provisions of Subsection B of this section.'
+          citation: 'N.M. Const. art. X, § 2(A)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
+          citation: 'N.M. Const. art. X, § 2(D)'
+        schedule: 'nm_county_row'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
+          citation: 'NMSA 1978, § 1-8-21(C)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the district of the office on the date of the general election proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "(2) residence in the district of the office for which the person is a candidate on the date of the secretary of state's general election proclamation or in the case of a person seeking the office of United States senator or United States representative, residence within New Mexico on the date of the secretary of state's general election proclamation."
+            citation: 'NMSA 1978, § 1-8-18(A)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-1'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Santa Fe County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 1st Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        term_limit_terms: null
+        schedule: 'nm_county_district_attorney'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
+          citation: 'NMSA 1978, § 1-8-13(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'learned in the law'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of New Mexico for the three years before the election'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'The legislature shall have the power to provide for the election of additional district attorneys in any judicial district and to designate the counties therein for which the district attorneys shall serve; but no district attorney shall be elected for any district of which he is not a resident.'
+            citation: 'N.M. Const. art. VI, § 24'
+        job_restrictions: []
+        district:
+          county_union: 'nm-da-district-1'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-2'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Bernalillo County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 2nd Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        term_limit_terms: null
+        schedule: 'nm_county_district_attorney'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
+          citation: 'NMSA 1978, § 1-8-13(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'learned in the law'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of New Mexico for the three years before the election'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'The legislature shall have the power to provide for the election of additional district attorneys in any judicial district and to designate the counties therein for which the district attorneys shall serve; but no district attorney shall be elected for any district of which he is not a resident.'
+            citation: 'N.M. Const. art. VI, § 24'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-3'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Doña Ana County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 3rd Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        term_limit_terms: null
+        schedule: 'nm_county_district_attorney'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
+          citation: 'NMSA 1978, § 1-8-13(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'learned in the law'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of New Mexico for the three years before the election'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'The legislature shall have the power to provide for the election of additional district attorneys in any judicial district and to designate the counties therein for which the district attorneys shall serve; but no district attorney shall be elected for any district of which he is not a resident.'
+            citation: 'N.M. Const. art. VI, § 24'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-4'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Guadalupe County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 4th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        term_limit_terms: null
+        schedule: 'nm_county_district_attorney'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
+          citation: 'NMSA 1978, § 1-8-13(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'learned in the law'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of New Mexico for the three years before the election'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'The legislature shall have the power to provide for the election of additional district attorneys in any judicial district and to designate the counties therein for which the district attorneys shall serve; but no district attorney shall be elected for any district of which he is not a resident.'
+            citation: 'N.M. Const. art. VI, § 24'
+        job_restrictions: []
+        district:
+          county_union: 'nm-da-district-4'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-5'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Eddy County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 5th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        term_limit_terms: null
+        schedule: 'nm_county_district_attorney'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
+          citation: 'NMSA 1978, § 1-8-13(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'learned in the law'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of New Mexico for the three years before the election'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'The legislature shall have the power to provide for the election of additional district attorneys in any judicial district and to designate the counties therein for which the district attorneys shall serve; but no district attorney shall be elected for any district of which he is not a resident.'
+            citation: 'N.M. Const. art. VI, § 24'
+        job_restrictions: []
+        district:
+          county_union: 'nm-da-district-5'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-6'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Grant County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 6th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        term_limit_terms: null
+        schedule: 'nm_county_district_attorney'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
+          citation: 'NMSA 1978, § 1-8-13(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'learned in the law'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of New Mexico for the three years before the election'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'The legislature shall have the power to provide for the election of additional district attorneys in any judicial district and to designate the counties therein for which the district attorneys shall serve; but no district attorney shall be elected for any district of which he is not a resident.'
+            citation: 'N.M. Const. art. VI, § 24'
+        job_restrictions: []
+        district:
+          county_union: 'nm-da-district-6'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-7'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Socorro County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 7th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        term_limit_terms: null
+        schedule: 'nm_county_district_attorney'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
+          citation: 'NMSA 1978, § 1-8-13(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'learned in the law'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of New Mexico for the three years before the election'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'The legislature shall have the power to provide for the election of additional district attorneys in any judicial district and to designate the counties therein for which the district attorneys shall serve; but no district attorney shall be elected for any district of which he is not a resident.'
+            citation: 'N.M. Const. art. VI, § 24'
+        job_restrictions: []
+        district:
+          county_union: 'nm-da-district-7'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-8'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Taos County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 8th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        term_limit_terms: null
+        schedule: 'nm_county_district_attorney'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
+          citation: 'NMSA 1978, § 1-8-13(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'learned in the law'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of New Mexico for the three years before the election'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'The legislature shall have the power to provide for the election of additional district attorneys in any judicial district and to designate the counties therein for which the district attorneys shall serve; but no district attorney shall be elected for any district of which he is not a resident.'
+            citation: 'N.M. Const. art. VI, § 24'
+        job_restrictions: []
+        district:
+          county_union: 'nm-da-district-8'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-9'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Curry County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 9th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        term_limit_terms: null
+        schedule: 'nm_county_district_attorney'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
+          citation: 'NMSA 1978, § 1-8-13(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'learned in the law'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of New Mexico for the three years before the election'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'The legislature shall have the power to provide for the election of additional district attorneys in any judicial district and to designate the counties therein for which the district attorneys shall serve; but no district attorney shall be elected for any district of which he is not a resident.'
+            citation: 'N.M. Const. art. VI, § 24'
+        job_restrictions: []
+        district:
+          county_union: 'nm-da-district-9'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-10'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Quay County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 10th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        term_limit_terms: null
+        schedule: 'nm_county_district_attorney'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
+          citation: 'NMSA 1978, § 1-8-13(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'learned in the law'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of New Mexico for the three years before the election'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'The legislature shall have the power to provide for the election of additional district attorneys in any judicial district and to designate the counties therein for which the district attorneys shall serve; but no district attorney shall be elected for any district of which he is not a resident.'
+            citation: 'N.M. Const. art. VI, § 24'
+        job_restrictions: []
+        district:
+          county_union: 'nm-da-district-10'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-11-1'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^San Juan County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 11th Judicial District, Division 1'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18536/1/document.do'
+            quote: 'The district attorney in division 1 shall be elected by the qualified electors of San Juan county and the district attorney in division 2 shall be elected by the qualified electors in McKinley county.'
+            citation: 'NMSA 1978, § 36-1-8.3'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18536/1/document.do'
+          quote: 'The district attorney in division 1 shall be elected by the qualified electors of San Juan county and the district attorney in division 2 shall be elected by the qualified electors in McKinley county.'
+          citation: 'NMSA 1978, § 36-1-8.3'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        term_limit_terms: null
+        schedule: 'nm_county_district_attorney'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
+          citation: 'NMSA 1978, § 1-8-13(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'learned in the law'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of New Mexico for the three years before the election'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'The legislature shall have the power to provide for the election of additional district attorneys in any judicial district and to designate the counties therein for which the district attorneys shall serve; but no district attorney shall be elected for any district of which he is not a resident.'
+            citation: 'N.M. Const. art. VI, § 24'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-11-2'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^McKinley County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 11th Judicial District, Division 2'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18536/1/document.do'
+            quote: 'The district attorney in division 1 shall be elected by the qualified electors of San Juan county and the district attorney in division 2 shall be elected by the qualified electors in McKinley county.'
+            citation: 'NMSA 1978, § 36-1-8.3'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18536/1/document.do'
+          quote: 'The district attorney in division 1 shall be elected by the qualified electors of San Juan county and the district attorney in division 2 shall be elected by the qualified electors in McKinley county.'
+          citation: 'NMSA 1978, § 36-1-8.3'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        term_limit_terms: null
+        schedule: 'nm_county_district_attorney'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
+          citation: 'NMSA 1978, § 1-8-13(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'learned in the law'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of New Mexico for the three years before the election'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'The legislature shall have the power to provide for the election of additional district attorneys in any judicial district and to designate the counties therein for which the district attorneys shall serve; but no district attorney shall be elected for any district of which he is not a resident.'
+            citation: 'N.M. Const. art. VI, § 24'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-12'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Otero County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 12th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        term_limit_terms: null
+        schedule: 'nm_county_district_attorney'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
+          citation: 'NMSA 1978, § 1-8-13(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'learned in the law'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of New Mexico for the three years before the election'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'The legislature shall have the power to provide for the election of additional district attorneys in any judicial district and to designate the counties therein for which the district attorneys shall serve; but no district attorney shall be elected for any district of which he is not a resident.'
+            citation: 'N.M. Const. art. VI, § 24'
+        job_restrictions: []
+        district:
+          county_union: 'nm-da-district-12'
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney-13'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Cibola County$'
+          population_min: null
+          population_max: null
+        title: 'District Attorney, 13th Judicial District'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+          citation: 'N.M. Const. art. VI, § 24'
+        term_limit_terms: null
+        schedule: 'nm_county_district_attorney'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
+          citation: 'NMSA 1978, § 1-8-13(C)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'learned in the law'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of New Mexico for the three years before the election'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
+            citation: 'N.M. Const. art. VI, § 24'
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            quote: 'The legislature shall have the power to provide for the election of additional district attorneys in any judicial district and to designate the counties therein for which the district attorneys shall serve; but no district attorney shall be elected for any district of which he is not a resident.'
+            citation: 'N.M. Const. art. VI, § 24'
+        job_restrictions: []
+        district:
+          county_union: 'nm-da-district-13'
+        wikidata_position: null
+        roster_url: null

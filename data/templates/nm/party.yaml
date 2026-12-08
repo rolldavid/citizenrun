@@ -1,0 +1,93 @@
+# New Mexico: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# The Election Code puts no party office on a public ballot: a party qualifies by filing rules that
+# provide the method of selecting its central committee members, officers and convention delegates
+# (NMSA 1978, § 1-7-3(C), (D)), and the meetings that elect party officers, delegates included, are
+# held at a public place during the week the state party chair specifies (§ 1-7-3(H)). The selection
+# is a party meeting, and the offices have no election and no filing (D-318). Neither the code nor
+# the Secretary of State counts the members of a county central committee or the delegates, so both
+# entries hold no count. The Secretary of State publishes no party calendar page.
+schema_version: 1
+state: NM
+party_committee:
+  selection:
+    value: party_meeting
+    source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+    quote: that meetings to elect any party officers, including delegates, shall be held at a public place during the week specified by the state party chairman;
+    citation: NMSA 1978, § 1-7-3(H)
+  unit: county
+  seats_rule:
+    value: the central committee members, officers and convention delegates that each party's rules filed with the Secretary of State and the county clerks provide
+    source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+    quote: a method for selection of state central committee members, a state chairman and other party officers, and all other members of governing bodies of the party;
+    citation: NMSA 1978, § 1-7-3(D)
+  term_years: null
+  # D-318's fallback, one office per county party per major party: the Secretary of State's party
+  # page names the Democratic and Republican parties as the two major political parties (§ 1-7-7).
+  parties:
+    - democratic
+    - republican
+  offices:
+    # Delegates to the party's conventions, elected at the meetings § 1-7-3(H) requires and in the
+    # manner the state party rules provide (§ 1-8-21.1(B)); no count is written.
+    - key: convention-delegate
+      office_type: party-precinct-committee
+      applies_to: null
+      title: '{jurisdiction} Convention Delegate'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: nm_party_meeting
+      track_set: nm_party_no_filing
+      partisan:
+        value: true
+        source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+        quote: delegates to the convention shall be elected according to state party rules filed in the office of the secretary of state.
+        citation: NMSA 1978, § 1-8-21.1(B)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
+    # Members of the county party's central committee, whose number and selection the party's rules
+    # set (§ 1-8-8(C)); no count is written.
+    - key: county-central-committee-member
+      office_type: party-committee
+      applies_to: null
+      title: '{jurisdiction} Central Committee Member'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: nm_party_meeting
+      track_set: nm_party_no_filing
+      partisan:
+        value: true
+        source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+        quote: The county or state central committee members making the appointment pursuant to Subsection A of this section shall be as provided for in the rules of the respective party;
+        citation: NMSA 1978, § 1-8-8(C)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

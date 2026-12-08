@@ -1,0 +1,478 @@
+schema_version: 1
+state: 'NY'
+calendar_pages:
+  - url: 'https://elections.ny.gov/political-calendars'
+    scope: 'state'
+    notes: 'State Board of Elections: the political calendar of each year, with the designating, opportunity-to-ballot and independent petition dates'
+# The parties with primaries (Election Law § 6-110): the Putnam County Board of Elections' page on
+# political parties (https://boe.putnamcountyny.gov/?p=55): "To vote in a primary you must register
+# for one of the following constituted political parties by indicating your preference on the voter
+# registration form: Democratic, Republican, Conservative, or Working Families."
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+  - 'conservative'
+  - 'working_families'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of New York'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A4S1'
+        quote: 'The executive power shall be vested in the governor, who shall hold office for four years;'
+        citation: 'N.Y. Const. art. IV, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A4S1'
+      quote: 'The executive power shall be vested in the governor, who shall hold office for four years;'
+      citation: 'N.Y. Const. art. IV, § 1'
+    stagger:
+      # Art. IV, § 1: "The governor and lieutenant-governor shall be chosen at the general election
+      # held in the year nineteen hundred thirty-eight, and each fourth year thereafter."
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A4S1'
+      quote: 'The executive power shall be vested in the governor, who shall hold office for four years;'
+      citation: 'N.Y. Const. art. IV, § 1'
+    term_limit_terms: null
+    schedule: 'ny_primary_general'
+    track_set: 'ny_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.nysenate.gov/legislation/laws/ELN/6-110'
+      quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+      citation: 'N.Y. Election Law § 6-110'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A4S2'
+        quote: 'No person shall be eligible to the office of governor or lieutenant-governor, except a citizen of the United States, of the age of not less than thirty years, and who shall have been five years next preceding the election a resident of this state.'
+        citation: 'N.Y. Const. art. IV, § 2'
+      - kind: 'residency'
+        value: 'a resident of New York for the five years before the election'
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A4S2'
+        quote: 'No person shall be eligible to the office of governor or lieutenant-governor, except a citizen of the United States, of the age of not less than thirty years, and who shall have been five years next preceding the election a resident of this state.'
+        citation: 'N.Y. Const. art. IV, § 2'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A4S2'
+        quote: 'No person shall be eligible to the office of governor or lieutenant-governor, except a citizen of the United States, of the age of not less than thirty years, and who shall have been five years next preceding the election a resident of this state.'
+        citation: 'N.Y. Const. art. IV, § 2'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of New York'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A4S1'
+        quote: 'the lieutenant-governor shall be chosen at the same time, and for the same term.'
+        citation: 'N.Y. Const. art. IV, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A4S1'
+      quote: 'the lieutenant-governor shall be chosen at the same time, and for the same term.'
+      citation: 'N.Y. Const. art. IV, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A4S1'
+      quote: 'The executive power shall be vested in the governor, who shall hold office for four years; the lieutenant-governor shall be chosen at the same time, and for the same term.'
+      citation: 'N.Y. Const. art. IV, § 1'
+    term_limit_terms: null
+    schedule: 'ny_primary_general'
+    track_set: 'ny_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.nysenate.gov/legislation/laws/ELN/6-110'
+      quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+      citation: 'N.Y. Election Law § 6-110'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A4S2'
+        quote: 'No person shall be eligible to the office of governor or lieutenant-governor, except a citizen of the United States, of the age of not less than thirty years, and who shall have been five years next preceding the election a resident of this state.'
+        citation: 'N.Y. Const. art. IV, § 2'
+      - kind: 'residency'
+        value: 'a resident of New York for the five years before the election'
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A4S2'
+        quote: 'No person shall be eligible to the office of governor or lieutenant-governor, except a citizen of the United States, of the age of not less than thirty years, and who shall have been five years next preceding the election a resident of this state.'
+        citation: 'N.Y. Const. art. IV, § 2'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A4S2'
+        quote: 'No person shall be eligible to the office of governor or lieutenant-governor, except a citizen of the United States, of the age of not less than thirty years, and who shall have been five years next preceding the election a resident of this state.'
+        citation: 'N.Y. Const. art. IV, § 2'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of New York'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A5S1'
+        quote: 'The comptroller and attorney-general shall be chosen at the same general election as the governor and hold office for the same term'
+        citation: 'N.Y. Const. art. V, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A5S1'
+      quote: 'The comptroller and attorney-general shall be chosen at the same general election as the governor and hold office for the same term'
+      citation: 'N.Y. Const. art. V, § 1'
+    stagger:
+      # Art. V, § 1: "No election of a comptroller or an attorney-general shall be had except at
+      # the time of electing a governor."
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A5S1'
+      quote: 'The comptroller and attorney-general shall be chosen at the same general election as the governor and hold office for the same term'
+      citation: 'N.Y. Const. art. V, § 1; art. IV, § 1'
+    term_limit_terms: null
+    schedule: 'ny_primary_general'
+    track_set: 'ny_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.nysenate.gov/legislation/laws/ELN/6-110'
+      quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+      citation: 'N.Y. Election Law § 6-110'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A5S1'
+        quote: 'and shall possess the qualifications provided in section 2 of article IV.'
+        citation: 'N.Y. Const. art. V, § 1; art. IV, § 2'
+      - kind: 'residency'
+        value: 'a resident of New York for the five years before the election'
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A5S1'
+        quote: 'and shall possess the qualifications provided in section 2 of article IV.'
+        citation: 'N.Y. Const. art. V, § 1; art. IV, § 2'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A5S1'
+        quote: 'and shall possess the qualifications provided in section 2 of article IV.'
+        citation: 'N.Y. Const. art. V, § 1; art. IV, § 2'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'comptroller'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'New York State Comptroller'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A5S1'
+        quote: 'The comptroller and attorney-general shall be chosen at the same general election as the governor and hold office for the same term'
+        citation: 'N.Y. Const. art. V, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A5S1'
+      quote: 'The comptroller and attorney-general shall be chosen at the same general election as the governor and hold office for the same term'
+      citation: 'N.Y. Const. art. V, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A5S1'
+      quote: 'The comptroller and attorney-general shall be chosen at the same general election as the governor and hold office for the same term'
+      citation: 'N.Y. Const. art. V, § 1; art. IV, § 1'
+    term_limit_terms: null
+    schedule: 'ny_primary_general'
+    track_set: 'ny_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.nysenate.gov/legislation/laws/ELN/6-110'
+      quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+      citation: 'N.Y. Election Law § 6-110'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A5S1'
+        quote: 'and shall possess the qualifications provided in section 2 of article IV.'
+        citation: 'N.Y. Const. art. V, § 1; art. IV, § 2'
+      - kind: 'residency'
+        value: 'a resident of New York for the five years before the election'
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A5S1'
+        quote: 'and shall possess the qualifications provided in section 2 of article IV.'
+        citation: 'N.Y. Const. art. V, § 1; art. IV, § 2'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A5S1'
+        quote: 'and shall possess the qualifications provided in section 2 of article IV.'
+        citation: 'N.Y. Const. art. V, § 1; art. IV, § 2'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q16147532'
+    roster_url: 'https://www.osc.ny.gov/about/comptroller-biography'
+  - key: 'nystrs-teacher-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Teachers' Retirement System retirement board, members elected from among the members of the system"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://www.nysenate.gov/legislation/laws/EDN/504'
+        quote: 'Three members elected from among the members of the retirement system'
+        citation: 'N.Y. Education Law § 504'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 10
+      source_url: 'https://www.nysenate.gov/legislation/laws/EDN/504'
+      quote: 'The retirement board shall consist of ten members as follows.'
+      citation: 'N.Y. Education Law § 504'
+    stagger: []
+    term_years:
+      value: 3
+      source_url: 'https://www.nysenate.gov/legislation/laws/EDN/504'
+      quote: 'each to serve for a term of three years'
+      citation: 'N.Y. Education Law § 504'
+    term_limit_terms: null
+    schedule: 'ny_pension_board'
+    track_set: 'ny_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'nystrs-retired-member'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Teachers' Retirement System retirement board, retired teacher member elected by the retired members"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.nysenate.gov/legislation/laws/EDN/504'
+        quote: 'One member, who must be a retired teacher'
+        citation: 'N.Y. Education Law § 504'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 10
+      source_url: 'https://www.nysenate.gov/legislation/laws/EDN/504'
+      quote: 'The retirement board shall consist of ten members as follows.'
+      citation: 'N.Y. Education Law § 504'
+    stagger: []
+    term_years:
+      value: 3
+      source_url: 'https://www.nysenate.gov/legislation/laws/EDN/504'
+      quote: 'to serve for a term of three years'
+      citation: 'N.Y. Education Law § 504'
+    term_limit_terms: null
+    schedule: 'ny_pension_board'
+    track_set: 'ny_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a retired member of the retirement system, elected by the retired members'
+        source_url: 'https://www.nysenate.gov/legislation/laws/EDN/505-A'
+        quote: 'from among the retired members of the retirement system'
+        citation: 'N.Y. Education Law § 505-a(1)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A3S2'
+      quote: 'The senators elected in the year one thousand eight hundred and ninety-five shall hold their offices for three years, and their successors shall be chosen for two years.'
+      citation: 'N.Y. Const. art. III, § 2'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A13S4'
+      quote: 'The political year and legislative term shall begin on the first day of January;'
+      citation: 'N.Y. Const. art. XIII, § 4'
+    partisan:
+      value: true
+      source_url: 'https://www.nysenate.gov/legislation/laws/ELN/6-110'
+      quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+      citation: 'N.Y. Election Law § 6-110'
+    pay:
+      kind: 'salary'
+      amount_cents: 14200000
+      period: 'year'
+      source_url: 'https://www.nysenate.gov/legislation/laws/LEG/5'
+      quote: 'Effective January first, two thousand twenty-three, each member of the legislature shall receive a salary of one hundred forty-two thousand dollars per annum.'
+      citation: 'N.Y. Legislative Law § 5(1)'
+    schedule: 'ny_primary_general'
+    track_set: 'ny_partisan'
+    powers: []
+    eligibility:
+      - kind: 'residency'
+        value: 'a resident of New York for five years and of the district for the twelve months before the election'
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A3S7'
+        quote: 'No person shall serve as a member of the legislature unless he or she is a citizen of the United States and has been a resident of the state of New York for five years, and, except as hereinafter otherwise prescribed, of the assembly or senate district for the twelve months immediately preceding his or her election;'
+        citation: 'N.Y. Const. art. III, § 7'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A3S7'
+        quote: 'No person shall serve as a member of the legislature unless he or she is a citizen of the United States'
+        citation: 'N.Y. Const. art. III, § 7'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'a member elected to Congress or appointed to a civil or military office of the United States, New York or a city vacates the seat, except a member of the national guard, the naval militia or the reserve forces'
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A3S7'
+        quote: 'If a member of the legislature be elected to congress, or appointed to any office, civil or military, under the government of the United States, the state of New York, or under any city government except as a member of the national guard or naval militia of the state, or of the reserve forces of the United States, his or her acceptance thereof shall vacate his or her seat in the legislature,'
+        citation: 'N.Y. Const. art. III, § 7'
+  - office_type: 'state-house'
+    title: 'Member of the Assembly, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A3S2'
+      quote: 'The assembly members elected in the year one thousand nine hundred and thirty-eight, and their successors, shall be chosen for two years.'
+      citation: 'N.Y. Const. art. III, § 2'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A13S4'
+      quote: 'The political year and legislative term shall begin on the first day of January;'
+      citation: 'N.Y. Const. art. XIII, § 4'
+    partisan:
+      value: true
+      source_url: 'https://www.nysenate.gov/legislation/laws/ELN/6-110'
+      quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+      citation: 'N.Y. Election Law § 6-110'
+    pay:
+      kind: 'salary'
+      amount_cents: 14200000
+      period: 'year'
+      source_url: 'https://www.nysenate.gov/legislation/laws/LEG/5'
+      quote: 'Effective January first, two thousand twenty-three, each member of the legislature shall receive a salary of one hundred forty-two thousand dollars per annum.'
+      citation: 'N.Y. Legislative Law § 5(1)'
+    schedule: 'ny_primary_general'
+    track_set: 'ny_partisan'
+    powers: []
+    eligibility:
+      - kind: 'residency'
+        value: 'a resident of New York for five years and of the district for the twelve months before the election'
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A3S7'
+        quote: 'No person shall serve as a member of the legislature unless he or she is a citizen of the United States and has been a resident of the state of New York for five years, and, except as hereinafter otherwise prescribed, of the assembly or senate district for the twelve months immediately preceding his or her election;'
+        citation: 'N.Y. Const. art. III, § 7'
+      - kind: 'other'
+        value: 'a citizen of the United States'
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A3S7'
+        quote: 'No person shall serve as a member of the legislature unless he or she is a citizen of the United States'
+        citation: 'N.Y. Const. art. III, § 7'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'a member elected to Congress or appointed to a civil or military office of the United States, New York or a city vacates the seat, except a member of the national guard, the naval militia or the reserve forces'
+        source_url: 'https://www.nysenate.gov/legislation/laws/CNS/A3S7'
+        quote: 'If a member of the legislature be elected to congress, or appointed to any office, civil or military, under the government of the United States, the state of New York, or under any city government except as a member of the national guard or naval militia of the state, or of the reserve forces of the United States, his or her acceptance thereof shall vacate his or her seat in the legislature,'
+        citation: 'N.Y. Const. art. III, § 7'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://www.nysenate.gov/legislation/laws/ELN/6-110'
+      quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+      citation: 'N.Y. Election Law § 6-110'
+    schedule: 'ny_primary_general'
+    track_set: 'ny_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://www.nysenate.gov/legislation/laws/ELN/6-110'
+      quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+      citation: 'N.Y. Election Law § 6-110'
+    schedule: 'ny_primary_general'
+    track_set: 'ny_partisan'
+eligibility_common:
+  - kind: 'min_age'
+    value: '18'
+    source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
+    quote: 'No person shall be capable of holding a civil office who shall not, at the time he or she shall be chosen thereto, have attained the age of eighteen years'
+    citation: 'N.Y. Public Officers Law § 3(1)'
+  - kind: 'other'
+    value: 'a citizen of the United States and a resident of New York'
+    source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
+    quote: 'be a citizen of the United States, a resident of the state'
+    citation: 'N.Y. Public Officers Law § 3(1)'

@@ -1,0 +1,528 @@
+schema_version: 1
+state: 'ID'
+calendar_pages:
+  - url: 'https://voteidaho.gov/calendar/'
+    scope: 'state'
+    notes: 'Secretary of State: the election calendar of the current year'
+parties_with_primaries:
+  - 'constitution'
+  - 'democratic'
+  - 'libertarian'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Idaho'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+        quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+        citation: 'Idaho Const. art. IV, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+      citation: 'Idaho Const. art. IV, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+      citation: 'Idaho Const. art. IV, § 1'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+      citation: 'Idaho Const. art. IV, § 1'
+    schedule: 'id_executive'
+    track_set: 'id_partisan'
+    partisan:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
+      quote: 'Each political party candidate for federal, state, or legislative district office shall file a declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election and 5:00 p.m. on the twelfth Friday before the primary election.'
+      citation: 'Idaho Code § 34-704(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'No person shall be eligible to the office of governor or lieutenant governor unless he shall have attained the age of thirty years at the time of his election; nor to the office of secretary of state, state controller, or state treasurer, unless he shall have attained the age of twenty-five years; nor to the office of attorney general unless he shall have attained the age of thirty years, and have been admitted to practice in the Supreme Court of the state or territory of Idaho, and be in good standing at the time of his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+      - kind: 'residency'
+        value: 'resident of Idaho for the two years before the election'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'In addition to the qualifications above described each of the officers named shall be a citizen of the United States and shall have resided within the state or territory two years next preceding his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'In addition to the qualifications above described each of the officers named shall be a citizen of the United States and shall have resided within the state or territory two years next preceding his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Idaho'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+        quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+        citation: 'Idaho Const. art. IV, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+      citation: 'Idaho Const. art. IV, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+      citation: 'Idaho Const. art. IV, § 1'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+      citation: 'Idaho Const. art. IV, § 1'
+    schedule: 'id_executive'
+    track_set: 'id_partisan'
+    partisan:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
+      quote: 'Each political party candidate for federal, state, or legislative district office shall file a declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election and 5:00 p.m. on the twelfth Friday before the primary election.'
+      citation: 'Idaho Code § 34-704(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'No person shall be eligible to the office of governor or lieutenant governor unless he shall have attained the age of thirty years at the time of his election; nor to the office of secretary of state, state controller, or state treasurer, unless he shall have attained the age of twenty-five years; nor to the office of attorney general unless he shall have attained the age of thirty years, and have been admitted to practice in the Supreme Court of the state or territory of Idaho, and be in good standing at the time of his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+      - kind: 'residency'
+        value: 'resident of Idaho for the two years before the election'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'In addition to the qualifications above described each of the officers named shall be a citizen of the United States and shall have resided within the state or territory two years next preceding his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'In addition to the qualifications above described each of the officers named shall be a citizen of the United States and shall have resided within the state or territory two years next preceding his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Idaho Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+        quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+        citation: 'Idaho Const. art. IV, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+      citation: 'Idaho Const. art. IV, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+      citation: 'Idaho Const. art. IV, § 1'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+      citation: 'Idaho Const. art. IV, § 1'
+    schedule: 'id_executive'
+    track_set: 'id_partisan'
+    partisan:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
+      quote: 'Each political party candidate for federal, state, or legislative district office shall file a declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election and 5:00 p.m. on the twelfth Friday before the primary election.'
+      citation: 'Idaho Code § 34-704(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'No person shall be eligible to the office of governor or lieutenant governor unless he shall have attained the age of thirty years at the time of his election; nor to the office of secretary of state, state controller, or state treasurer, unless he shall have attained the age of twenty-five years; nor to the office of attorney general unless he shall have attained the age of thirty years, and have been admitted to practice in the Supreme Court of the state or territory of Idaho, and be in good standing at the time of his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+      - kind: 'residency'
+        value: 'resident of Idaho for the two years before the election'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'In addition to the qualifications above described each of the officers named shall be a citizen of the United States and shall have resided within the state or territory two years next preceding his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'In addition to the qualifications above described each of the officers named shall be a citizen of the United States and shall have resided within the state or territory two years next preceding his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-controller'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Idaho State Controller'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+        quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+        citation: 'Idaho Const. art. IV, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+      citation: 'Idaho Const. art. IV, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+      citation: 'Idaho Const. art. IV, § 1'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+      citation: 'Idaho Const. art. IV, § 1'
+    schedule: 'id_executive'
+    track_set: 'id_partisan'
+    partisan:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
+      quote: 'Each political party candidate for federal, state, or legislative district office shall file a declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election and 5:00 p.m. on the twelfth Friday before the primary election.'
+      citation: 'Idaho Code § 34-704(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'No person shall be eligible to the office of governor or lieutenant governor unless he shall have attained the age of thirty years at the time of his election; nor to the office of secretary of state, state controller, or state treasurer, unless he shall have attained the age of twenty-five years; nor to the office of attorney general unless he shall have attained the age of thirty years, and have been admitted to practice in the Supreme Court of the state or territory of Idaho, and be in good standing at the time of his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+      - kind: 'residency'
+        value: 'resident of Idaho for the two years before the election'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'In addition to the qualifications above described each of the officers named shall be a citizen of the United States and shall have resided within the state or territory two years next preceding his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'In addition to the qualifications above described each of the officers named shall be a citizen of the United States and shall have resided within the state or territory two years next preceding his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q5987532'
+    roster_url: 'https://sco.idaho.gov/'
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Idaho State Treasurer'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+        quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+        citation: 'Idaho Const. art. IV, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+      citation: 'Idaho Const. art. IV, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+      citation: 'Idaho Const. art. IV, § 1'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+      citation: 'Idaho Const. art. IV, § 1'
+    schedule: 'id_executive'
+    track_set: 'id_partisan'
+    partisan:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
+      quote: 'Each political party candidate for federal, state, or legislative district office shall file a declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election and 5:00 p.m. on the twelfth Friday before the primary election.'
+      citation: 'Idaho Code § 34-704(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'No person shall be eligible to the office of governor or lieutenant governor unless he shall have attained the age of thirty years at the time of his election; nor to the office of secretary of state, state controller, or state treasurer, unless he shall have attained the age of twenty-five years; nor to the office of attorney general unless he shall have attained the age of thirty years, and have been admitted to practice in the Supreme Court of the state or territory of Idaho, and be in good standing at the time of his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+      - kind: 'residency'
+        value: 'resident of Idaho for the two years before the election'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'In addition to the qualifications above described each of the officers named shall be a citizen of the United States and shall have resided within the state or territory two years next preceding his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'In addition to the qualifications above described each of the officers named shall be a citizen of the United States and shall have resided within the state or territory two years next preceding his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://sto.idaho.gov/'
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Idaho'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+        quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+        citation: 'Idaho Const. art. IV, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+      citation: 'Idaho Const. art. IV, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+      citation: 'Idaho Const. art. IV, § 1'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction, each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946, except as otherwise provided in this Constitution.'
+      citation: 'Idaho Const. art. IV, § 1'
+    schedule: 'id_executive'
+    track_set: 'id_partisan'
+    partisan:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
+      quote: 'Each political party candidate for federal, state, or legislative district office shall file a declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election and 5:00 p.m. on the twelfth Friday before the primary election.'
+      citation: 'Idaho Code § 34-704(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'No person shall be eligible to the office of governor or lieutenant governor unless he shall have attained the age of thirty years at the time of his election; nor to the office of secretary of state, state controller, or state treasurer, unless he shall have attained the age of twenty-five years; nor to the office of attorney general unless he shall have attained the age of thirty years, and have been admitted to practice in the Supreme Court of the state or territory of Idaho, and be in good standing at the time of his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+      - kind: 'residency'
+        value: 'resident of Idaho for the two years before the election'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'In addition to the qualifications above described each of the officers named shall be a citizen of the United States and shall have resided within the state or territory two years next preceding his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'In addition to the qualifications above described each of the officers named shall be a citizen of the United States and shall have resided within the state or territory two years next preceding his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+      - kind: 'other'
+        value: 'admitted to practice in the Supreme Court of Idaho and in good standing at the time of the election'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect3/'
+        quote: 'No person shall be eligible to the office of governor or lieutenant governor unless he shall have attained the age of thirty years at the time of his election; nor to the office of secretary of state, state controller, or state treasurer, unless he shall have attained the age of twenty-five years; nor to the office of attorney general unless he shall have attained the age of thirty years, and have been admitted to practice in the Supreme Court of the state or territory of Idaho, and be in good standing at the time of his election.'
+        citation: 'Idaho Const. art. IV, § 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIII/Sect3/'
+      quote: 'The senators and representatives shall be elected for the term of two years, from and after the first day of December next following the general election.'
+      citation: 'Idaho Const. art. III, § 3'
+    term_limit_terms: null
+    term_start:
+      value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIII/Sect3/'
+      quote: 'The senators and representatives shall be elected for the term of two years, from and after the first day of December next following the general election.'
+      citation: 'Idaho Const. art. III, § 3'
+    partisan:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
+      quote: 'Each political party candidate for federal, state, or legislative district office shall file a declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election and 5:00 p.m. on the twelfth Friday before the primary election.'
+      citation: 'Idaho Code § 34-704(2)'
+    pay: null
+    schedule: 'id_legislature'
+    track_set: 'id_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-614/'
+        quote: 'No person shall be elected to the office of representative or senator unless he shall have attained the age of twenty-one (21) years at the time of the general election, is a citizen of the United States'
+        citation: 'Idaho Code § 34-614(2)'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-614/'
+        quote: 'No person shall be elected to the office of representative or senator unless he shall have attained the age of twenty-one (21) years at the time of the general election, is a citizen of the United States'
+        citation: 'Idaho Code § 34-614(2)'
+      - kind: 'residency'
+        value: 'elector of the county or district for the year before the election'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIII/Sect6/'
+        quote: 'No person shall be a senator or representative who, at the time of his election, is not a citizen of the United States, and an elector of this state, nor anyone who has not been for one year next preceding his election an elector of the county or district whence he may be chosen.'
+        citation: 'Idaho Const. art. III, § 6'
+    job_restrictions: []
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}, {position}'
+    seats_per_district:
+      count:
+        value: 2
+        source_url: 'https://legislature.idaho.gov/house/'
+        quote: 'The state is divided into 35 legislative districts, each represented by two representatives and one senator.'
+        citation: 'Idaho Legislature, House of Representatives'
+      arrangement: 'positions'
+      position_label_pattern: 'Position {letter}'
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIII/Sect3/'
+      quote: 'The senators and representatives shall be elected for the term of two years, from and after the first day of December next following the general election.'
+      citation: 'Idaho Const. art. III, § 3'
+    term_limit_terms: null
+    term_start:
+      value: { month: 12, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIII/Sect3/'
+      quote: 'The senators and representatives shall be elected for the term of two years, from and after the first day of December next following the general election.'
+      citation: 'Idaho Const. art. III, § 3'
+    partisan:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
+      quote: 'Each political party candidate for federal, state, or legislative district office shall file a declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election and 5:00 p.m. on the twelfth Friday before the primary election.'
+      citation: 'Idaho Code § 34-704(2)'
+    pay: null
+    schedule: 'id_legislature'
+    track_set: 'id_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-614/'
+        quote: 'No person shall be elected to the office of representative or senator unless he shall have attained the age of twenty-one (21) years at the time of the general election, is a citizen of the United States'
+        citation: 'Idaho Code § 34-614(2)'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-614/'
+        quote: 'No person shall be elected to the office of representative or senator unless he shall have attained the age of twenty-one (21) years at the time of the general election, is a citizen of the United States'
+        citation: 'Idaho Code § 34-614(2)'
+      - kind: 'residency'
+        value: 'elector of the county or district for the year before the election'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIII/Sect6/'
+        quote: 'No person shall be a senator or representative who, at the time of his election, is not a citizen of the United States, and an elector of this state, nor anyone who has not been for one year next preceding his election an elector of the county or district whence he may be chosen.'
+        citation: 'Idaho Const. art. III, § 6'
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
+      quote: 'Each political party candidate for federal, state, or legislative district office shall file a declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election and 5:00 p.m. on the twelfth Friday before the primary election.'
+      citation: 'Idaho Code § 34-704(2)'
+    schedule: 'id_federal'
+    track_set: 'id_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
+      quote: 'Each political party candidate for federal, state, or legislative district office shall file a declaration of candidacy with the secretary of state’s office between 8:00 a.m. on the thirteenth Monday before the primary election and 5:00 p.m. on the twelfth Friday before the primary election.'
+      citation: 'Idaho Code § 34-704(2)'
+    schedule: 'id_federal'
+    track_set: 'id_partisan'
+eligibility_common:
+  - kind: 'other'
+    value: 'not convicted of a felony without restoration of the rights of citizenship'
+    source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtVI/Sect3/'
+    quote: 'No person is permitted to vote, serve as a juror, or hold any civil office who has, at any place, been convicted of a felony, and who has not been restored to the rights of citizenship, or who, at the time of such election, is confined in prison on conviction of a criminal offense.'
+    citation: 'Idaho Const. art. VI, § 3'

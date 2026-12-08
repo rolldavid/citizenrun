@@ -1,0 +1,26 @@
+{
+  "state": "NM",
+  "counties": [
+    "35001",
+    "35013",
+    "35045",
+    "35049"
+  ],
+  "captured_at": "2026-12-07T20:00:40.765Z",
+  "stage1_finished_at": "2026-12-06T18:19:15.160Z",
+  "stage2_finished_at": null,
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 6,
+    "districts": 8,
+    "district_fallbacks": 2,
+    "geometry": 8,
+    "listing": 5,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 5 units chosen by PID6 in the counties 35001, 35013, 35045, 35049.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the school and college board offices read none."
+  ]
+}

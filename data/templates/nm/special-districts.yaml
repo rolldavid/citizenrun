@@ -1,0 +1,593 @@
+schema_version: 1
+state: 'NM'
+special_districts:
+  - key: 'water-and-sanitation-district'
+    enabling_statute:
+      value: 'NMSA 1978, Chapter 73, Article 21 (Water and Sanitation District Act)'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+      quote: 'Chapter 73, Article 21 NMSA 1978 may be cited as the "Water and Sanitation District Act".'
+      citation: 'NMSA 1978, § 73-21-2'
+    elected:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+      quote: 'In any district, except a district created pursuant to a petition signed by the chair of the board of county commissioners of a county, in accordance with the Local Election Act [Chapter 1, Article 22 NMSA 1978] there shall be elected by the qualified electors of the district one member of the board to serve for a term of six years, except that if the district elects to adopt four-year terms, the member shall serve for a term of four years.'
+      citation: 'NMSA 1978, § 73-21-14(A)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '80 - SEWERAGE'
+      name_patterns:
+        - '\bsanitation district\b'
+    offices:
+      - key: 'water-and-sanitation-district-directors'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+            quote: 'In every district, three members of the board shall be elected by the qualified electors pursuant to the provisions of the Local Election Act [Chapter 1, Article 22 NMSA 1978].'
+            citation: 'NMSA 1978, § 73-21-15(A)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+          quote: 'In any district, except a district created pursuant to a petition signed by the chair of the board of county commissioners of a county, in accordance with the Local Election Act [Chapter 1, Article 22 NMSA 1978] there shall be elected by the qualified electors of the district one member of the board to serve for a term of six years, except that if the district elects to adopt four-year terms, the member shall serve for a term of four years.'
+          citation: 'NMSA 1978, § 73-21-14(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        retention: null
+        schedule: 'nm_district_local'
+        track_set: 'nm_district_local'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in the district and was registered to vote there on the date the proclamation was filed'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Part of the board is elected at each regular local election and no source states
+        # which seats of a given district are up in which year (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+          quote: 'In any district, except a district created pursuant to a petition signed by the chair of the board of county commissioners of a county, in accordance with the Local Election Act [Chapter 1, Article 22 NMSA 1978] there shall be elected by the qualified electors of the district one member of the board to serve for a term of six years, except that if the district elects to adopt four-year terms, the member shall serve for a term of four years.'
+          citation: 'NMSA 1978, § 73-21-14(A)'
+  # The directors are elected by the association's members, not by the registered voters (08 section 5.6 rule 3).
+  - key: 'mutual-domestic-water-consumers-association'
+    enabling_statute:
+      value: 'NMSA 1978, Chapter 3, Article 29 (Sanitary Projects Act)'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+      quote: 'Chapter 3, Article 29 NMSA 1978 may be cited as the "Sanitary Projects Act".'
+      citation: 'NMSA 1978, § 3-29-1'
+    elected:
+      value: false
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+      quote: 'The local administration of the association and the operation and maintenance of the project shall be carried out in each community by a board of directors composed of an odd number of at least three members. Members of the board of directors shall: (1) be elected annually or as specified in the bylaws of the association; (2) be members in good standing of the association;'
+      citation: 'NMSA 1978, § 3-29-12(A)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\bmutual domestic\b'
+    offices: []
+  - key: 'artesian-conservancy-district'
+    enabling_statute:
+      value: 'NMSA 1978, Chapter 73, Article 1 (artesian conservancy districts)'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+      quote: 'The purpose of this act [73-1-1 to 73-1-13 and 73-1-16 to 73-1-23 NMSA 1978] is to provide for the organization of artesian conservancy districts'
+      citation: 'NMSA 1978, § 73-1-1'
+    elected:
+      value: false
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+      quote: 'shall provide for the election of a director from each of said districts by popular vote of the property owners in the same respectively, owning property affected by the district, and whether residing therein or not.'
+      citation: 'NMSA 1978, § 73-1-13'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '64 - IRRIGATION'
+      name_patterns:
+        - '\bartesian conservancy district\b'
+    offices: []
+  - key: 'conservancy-district'
+    enabling_statute:
+      value: 'NMSA 1978, Chapter 73, Articles 14 to 18 (Conservancy Act of New Mexico)'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+      quote: 'The establishment of conservancy districts for the purposes and in the manner provided for in this act is hereby declared to be conducive to the public health, safety, convenience and welfare.'
+      citation: 'NMSA 1978, § 73-14-1'
+    elected:
+      value: false
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+      quote: '"qualified elector" means an individual who owns real property within the benefited area of the conservancy district and who has provided proof of an ownership interest to one of the sources specified in Subsection B of Section 73-14-20.1 NMSA 1978 within the required time period, or who resides on and owns legal or equitable title in tribal lands and who is over the age of majority;'
+      citation: 'NMSA 1978, § 73-14-20(E)'
+    classifier:
+      function_names:
+        - '64 - IRRIGATION'
+        - '88 - SOIL AND WATER CONSERVATION'
+      name_patterns:
+        - '\bconservancy district\b'
+    offices: []
+  - key: 'irrigation-district'
+    enabling_statute:
+      value: 'NMSA 1978, Chapter 73, Articles 9 to 13 (irrigation districts)'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+      quote: 'Whenever a majority of the resident freeholders owning more than one-half of the lands, or the evidence of title to the lands, in any district in the state desire to provide for the irrigation of the lands, they may propose the organization of an irrigation district'
+      citation: 'NMSA 1978, § 73-9-1(A)'
+    elected:
+      value: false
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+      quote: 'At said election and all elections held under the provisions of this article, all owners of land within such district, who are qualified electors under the Election Code [Chapter 1 NMSA 1978] shall be qualified electors;'
+      citation: 'NMSA 1978, § 73-9-5'
+    classifier:
+      function_names:
+        - '64 - IRRIGATION'
+      name_patterns:
+        - '\birrigation district\b'
+    offices: []
+  - key: 'acequia-community-ditch'
+    enabling_statute:
+      value: 'NMSA 1978, Chapter 73, Articles 2 and 3 (acequias and community ditches)'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+      quote: 'The officers of such community ditches or acequias shall consist of three commissioners and one mayordomo or superintendent'
+      citation: 'NMSA 1978, § 73-2-12'
+    elected:
+      value: false
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+      quote: 'Only those having water rights in the acequia or ditch and who are not delinquent in the payment of their assessments, and fail to [sic] proffer such delinquent assessment at the time they offer to vote, shall be allowed to vote;'
+      citation: 'NMSA 1978, § 73-2-14'
+    classifier:
+      function_names:
+        - '51 - DRAINAGE'
+        - '64 - IRRIGATION'
+        - '59 - OTHER NATURAL RESOURCES'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - '\b(acequia|acequa|aceq|ditch|zanja)'
+    offices: []
+  - key: 'eastern-new-mexico-water-utility-authority'
+    enabling_statute:
+      value: 'NMSA 1978, Chapter 73, Article 27 (Eastern New Mexico Water Utility Authority Act)'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+      quote: 'This act [73-27-1 to 73-27-19 NMSA 1978] may be cited as the "Eastern New Mexico Water Utility Authority Act".'
+      citation: 'NMSA 1978, § 73-27-1'
+    elected:
+      value: false
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+      quote: 'The board shall consist of six members, each of whom shall reside within the boundaries of the authority, appointed as follows:'
+      citation: 'NMSA 1978, § 73-27-5(A)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - '^eastern new mexico water utility authority$'
+    offices: []
+  - key: 'special-hospital-district'
+    enabling_statute:
+      value: 'NMSA 1978, Chapter 4, Article 48A (Special Hospital District Act)'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+      quote: 'Chapter 4, Article 48A NMSA 1978 may be cited as the "Special Hospital District Act".'
+      citation: 'NMSA 1978, § 4-48A-1'
+    elected:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+      quote: 'All elections of the special hospital district, unless otherwise provided in the Special Hospital District Act, shall be called, conducted and canvassed pursuant to the Local Election Act [Chapter 1, Article 22 NMSA 1978].'
+      citation: 'NMSA 1978, § 4-48A-17'
+    classifier:
+      function_names:
+        - '40 - HOSPITALS'
+        - '32 - HEALTH'
+      name_patterns:
+        - '\bhospital\b'
+    offices:
+      - key: 'special-hospital-district-trustees'
+        office_type: 'hospital-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'the board of trustees of a special hospital district shall consist of the greater of five members or a number of members equal to the number of counties which agree to form a special hospital district.'
+            citation: 'NMSA 1978, § 4-48A-6(A)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+          quote: '(a) two members shall be elected for an initial term of two years; and (b) three members shall be elected for an initial term of four years. Thereafter, all members shall be elected for four-year terms;'
+          citation: 'NMSA 1978, § 4-48A-6(B)(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        retention: null
+        schedule: 'nm_district_local'
+        track_set: 'nm_district_local'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+          quote: 'Each member of the board of trustees shall receive no compensation for the performance of his duties,'
+          citation: 'NMSA 1978, § 4-48A-8(B)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the district'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'Each member of the board of trustees shall be a qualified elector,'
+            citation: 'NMSA 1978, § 4-48A-7'
+          - kind: 'residency'
+            value: 'resides in the district and was registered to vote there on the date the proclamation was filed'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Part of the board is elected at each regular local election and no source states
+        # which seats of a given district are up in which year (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+          quote: '(a) two members shall be elected for an initial term of two years; and (b) three members shall be elected for an initial term of four years. Thereafter, all members shall be elected for four-year terms;'
+          citation: 'NMSA 1978, § 4-48A-6(B)(1)'
+  - key: 'soil-and-water-conservation-district'
+    enabling_statute:
+      value: 'NMSA 1978, §§ 73-20-25 to 73-20-48 (Soil and Water Conservation District Act)'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+      quote: 'Sections 73-20-25 through 73-20-48 NMSA 1978 may be cited as the "Soil and Water Conservation District Act".'
+      citation: 'NMSA 1978, § 73-20-25'
+    elected:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+      quote: 'The governing body of a district shall be composed of five supervisors who shall be residents of the district and shall be elected pursuant to the provisions of the Local Election Act [Chapter 1, Article 22 NMSA 1978];'
+      citation: 'NMSA 1978, § 73-20-37(A)'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+      name_patterns:
+        - '\bconservation district\b'
+    offices:
+      - key: 'soil-and-water-conservation-district-supervisors'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+            quote: 'The governing body of a district shall be composed of five supervisors who shall be residents of the district and shall be elected pursuant to the provisions of the Local Election Act [Chapter 1, Article 22 NMSA 1978];'
+            citation: 'NMSA 1978, § 73-20-37(A)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+          quote: 'In the first election of supervisors to serve a newly organized district, two supervisors shall be elected for terms of four years and three supervisors shall be elected for terms of two years. Thereafter, each elected supervisor shall serve a term of four years'
+          citation: 'NMSA 1978, § 73-20-37(B)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        retention: null
+        schedule: 'nm_district_local'
+        track_set: 'nm_district_local'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+          quote: 'Supervisors shall not receive compensation for their services'
+          citation: 'NMSA 1978, § 73-20-40'
+        pay_range: null
+        benefits:
+          value:
+            - 'health'
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+          quote: 'Supervisors may purchase group health insurance benefits for themselves and their dependents'
+          citation: 'NMSA 1978, § 73-20-40'
+        eligibility:
+          - kind: 'residency'
+            value: 'a resident of the district'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+            quote: 'The governing body of a district shall be composed of five supervisors who shall be residents of the district and shall be elected pursuant to the provisions of the Local Election Act [Chapter 1, Article 22 NMSA 1978];'
+            citation: 'NMSA 1978, § 73-20-37(A)'
+          - kind: 'other'
+            value: 'four of the five elected positions are filled by landowners within the district; the supervisor-at-large needs no landowner qualification'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+            quote: 'Four elected supervisor positions of each district shall be filled by landowners within the defined geographical area of their district. One elected supervisor position shall be designated supervisor-at-large, and the supervisor filling that position may serve the district without landowner qualification.'
+            citation: 'NMSA 1978, § 73-20-37(A)'
+          - kind: 'residency'
+            value: 'resides in the district and was registered to vote there on the date the proclamation was filed'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Part of the board is elected at each regular local election and no source states
+        # which seats of a given district are up in which year (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+          quote: 'In the first election of supervisors to serve a newly organized district, two supervisors shall be elected for terms of four years and three supervisors shall be elected for terms of two years. Thereafter, each elected supervisor shall serve a term of four years'
+          citation: 'NMSA 1978, § 73-20-37(B)'
+  - key: 'albuquerque-metropolitan-arroyo-flood-control-authority'
+    enabling_statute:
+      value: 'NMSA 1978, Chapter 72, Article 16 (Arroyo Flood Control Act)'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18575/1/document.do'
+      quote: 'There is hereby created a flood control authority to be known and designated as the Albuquerque metropolitan arroyo flood control authority.'
+      citation: 'NMSA 1978, § 72-16-5'
+    elected:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18575/1/document.do'
+      quote: 'Elections shall be held pursuant to the provisions of the Local Election Act [Chapter 1, Article 22 NMSA 1978]. Directors shall be elected from single-member districts in which they reside.'
+      citation: 'NMSA 1978, § 72-16-10(A)'
+    classifier:
+      function_names:
+        - '63 - FLOOD CONTROL'
+      name_patterns:
+        - '^albuquerque metropolitan arroyo flood control authority$'
+    offices:
+      - key: 'amafca-directors'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Director, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18575/1/document.do'
+            quote: 'The governing body of the authority hereby created is a board of directors consisting of five qualified electors of the authority.'
+            citation: 'NMSA 1978, § 72-16-8'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18575/1/document.do'
+          quote: 'Except for the first directors appointed as provided for in Section 72-16-9 NMSA 1978, and except for any director chosen to fill an unexpired term, the term of each director runs for six years.'
+          citation: 'NMSA 1978, § 72-16-8'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        retention: null
+        schedule: 'nm_district_local'
+        track_set: 'nm_district_flood_petition'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18575/1/document.do'
+          quote: 'Directors shall receive no compensation for their services as a director, officer, engineer, attorney, employee or other agent of the authority.'
+          citation: 'NMSA 1978, § 72-16-17'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in the single-member district'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18575/1/document.do'
+            quote: 'Directors shall be elected from single-member districts in which they reside.'
+            citation: 'NMSA 1978, § 72-16-10(A)'
+          - kind: 'residency'
+            value: 'resides in the district and was registered to vote there on the date the proclamation was filed'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'southern-sandoval-county-arroyo-flood-control-authority'
+    enabling_statute:
+      value: 'NMSA 1978, Chapter 72, Article 19 (Southern Sandoval County Arroyo Flood Control Act)'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18575/1/document.do'
+      quote: 'There is created a flood control authority to be known and designated as the "southern Sandoval county arroyo flood control authority".'
+      citation: 'NMSA 1978, § 72-19-5'
+    elected:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18575/1/document.do'
+      quote: 'At each local election thereafter, the qualified electors of the authority shall elect similarly one or two qualified electors as directors to serve six-year terms as directors.'
+      citation: 'NMSA 1978, § 72-19-10'
+    classifier:
+      function_names:
+        - '63 - FLOOD CONTROL'
+      name_patterns:
+        - '^southern sandoval county arroyo flood control authority$'
+    offices:
+      - key: 'sscafca-directors'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18575/1/document.do'
+            quote: 'The governing body of the authority is a board of directors consisting of five qualified electors of the authority.'
+            citation: 'NMSA 1978, § 72-19-8'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18575/1/document.do'
+          quote: 'At each local election thereafter, the qualified electors of the authority shall elect similarly one or two qualified electors as directors to serve six-year terms as directors.'
+          citation: 'NMSA 1978, § 72-19-10'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        retention: null
+        schedule: 'nm_district_local'
+        track_set: 'nm_district_flood_petition'
+        partisan:
+          value: false
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18575/1/document.do'
+          quote: 'Directors shall receive no compensation for their services as a director, officer, engineer, attorney, employee or other agent of the authority.'
+          citation: 'NMSA 1978, § 72-19-17'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in the district and was registered to vote there on the date the proclamation was filed'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Part of the board is elected at each regular local election and no source states
+        # which seats of a given district are up in which year (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18575/1/document.do'
+          quote: 'At each local election thereafter, the qualified electors of the authority shall elect similarly one or two qualified electors as directors to serve six-year terms as directors.'
+          citation: 'NMSA 1978, § 72-19-10'
+  - key: 'land-grant-merced'
+    enabling_statute:
+      value: 'NMSA 1978, Chapter 49, Article 1 (land grants-mercedes)'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18552/1/document.do'
+      quote: 'All land grants-mercedes in the state or land grants-mercedes described in Section 49-1-2 NMSA 1978 shall be managed, controlled and governed by their bylaws, by the Treaty of Guadalupe Hidalgo and as provided in Sections 49-1-1 through 49-1-18 NMSA 1978 as political subdivisions of the state.'
+      citation: 'NMSA 1978, § 49-1-1'
+    elected:
+      value: false
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18552/1/document.do'
+      quote: 'All qualified voting members of the land grant-merced are qualified to vote and may vote for trustees as specified in the land grant-merced bylaws.'
+      citation: 'NMSA 1978, § 49-1-5(B)'
+    classifier:
+      function_names:
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '86 - RECLAMATION'
+      name_patterns:
+        - '\bland grant\b'
+    offices: []
+  - key: 'regional-transit-district'
+    enabling_statute:
+      value: 'NMSA 1978, Chapter 73, Article 25 (Regional Transit District Act)'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+      quote: 'Chapter 73, Article 25 NMSA 1978 may be cited as the "Regional Transit District Act".'
+      citation: 'NMSA 1978, § 73-25-1'
+    elected:
+      value: false
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+      quote: 'The board shall be composed of at least one director from each governmental unit that is a member of the district. A director shall be an elected official or his designee.'
+      citation: 'NMSA 1978, § 73-25-5(D)'
+    classifier:
+      function_names:
+        - '94 - PUBLIC MASS TRANSIT UTILITY'
+      name_patterns:
+        - '\bregional transit district\b'
+    offices: []
+  - key: 'cotton-boll-weevil-control-district'
+    enabling_statute:
+      value: 'NMSA 1978, Chapter 76, Article 6A (Cotton Boll Weevil Control Act)'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18579/1/document.do'
+      quote: 'Chapter 76, Article 6A NMSA 1978 may be cited as the "Cotton Boll Weevil Control Act".'
+      citation: 'NMSA 1978, § 76-6A-1'
+    elected:
+      value: false
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18579/1/document.do'
+      quote: 'The cotton producers within a cotton boll weevil control district shall promptly establish, and shall elect not less than three nor more than seven members to, a cotton boll weevil control committee.'
+      citation: 'NMSA 1978, § 76-6A-10'
+    classifier:
+      function_names:
+        - '59 - OTHER NATURAL RESOURCES'
+      name_patterns:
+        - '\bboll weevil control district\b'
+    offices: []

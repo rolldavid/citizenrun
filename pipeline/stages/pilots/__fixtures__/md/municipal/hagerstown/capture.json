@@ -1,0 +1,24 @@
+{
+  "state": "MD",
+  "counties": [
+    "24043"
+  ],
+  "captured_at": "2026-12-07T20:00:31.195Z",
+  "stage1_finished_at": "2026-12-06T18:18:41.935Z",
+  "stage2_finished_at": "2026-12-04T11:38:25.329Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 2,
+    "districts": 2,
+    "district_fallbacks": 0,
+    "geometry": 2,
+    "listing": 1,
+    "known_refs": 128
+  },
+  "transformations": [
+    "Kept the state's own jurisdiction and district and, of the counties 24043, only these units:",
+    "census:211246, with their districts, fallbacks and geometry.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

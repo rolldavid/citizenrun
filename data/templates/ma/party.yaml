@@ -1,0 +1,80 @@
+# Massachusetts: party offices and precinct seats, one fragment of the state template
+# (PIPE-template-schema, D-950). Each political party elects a ward committee in every ward of a
+# city and a town committee in every town at the presidential primaries (M.G.L. c. 52, s. 2), with
+# three to thirty-five members that each committee fixes for its own ward or town (c. 52, s. 9).
+# One entry covers both, on every party jurisdiction: the number of members differs by ward and
+# town, so the entry carries no count (08 section 5.6 rule 2). The state committee members, one man
+# and one woman from each senatorial district (c. 52, s. 1), are elected by a legislative district
+# and are not in this fragment (contract gap 12).
+schema_version: 1
+state: 'MA'
+calendar_pages:
+  - url: 'https://www.sec.state.ma.us/divisions/elections/getting-on-the-ballot/how-to-run-ward.htm'
+    scope: 'state'
+    notes: "The Secretary of the Commonwealth's page for ward and town committee candidates, with the calendar of the presidential primary's committee deadlines."
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter52/Section2'
+    quote: 'Each political party shall, in every ward and town, elect at the presidential primaries a ward or town committee from among the members of the party who either have enrolled on or before the ninetieth day prior to the last day for filing nomination papers for such committees with the state secretary'
+    citation: 'M.G.L. c. 52, § 2'
+  unit: 'ward'
+  seats_rule:
+    value: 'three to thirty-five members for each ward of a city and each town, as each ward or town committee fixes the number'
+    source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter52/Section9'
+    quote: 'Ward and town committees, respectively, shall fix the number of members of ward and town committees to be elected at the presidential primaries, not less than three nor more than thirty-five for each ward and each town.'
+    citation: 'M.G.L. c. 52, § 9'
+  term_years:
+    value: 4
+    source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter52/Section2'
+    quote: 'Ward and town committee members shall hold office for a period of four years ending on the thirtieth day following the day on which the presidential primaries are next held and until their successors shall have organized.'
+    citation: 'M.G.L. c. 52, § 2'
+  parties: ['democratic', 'republican']
+  offices:
+    # The members of each party's ward committees (cities) and town committees (towns), elected on
+    # the party's presidential primary ballot every four years; each ward and town elects its own
+    # number, so the county's party jurisdiction carries one office with no count.
+    - key: 'ward-town-committee-member'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Ward and Town Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 4
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter52/Section2'
+        quote: 'Ward and town committee members shall hold office for a period of four years ending on the thirtieth day following the day on which the presidential primaries are next held and until their successors shall have organized.'
+        citation: 'M.G.L. c. 52, § 2'
+      term_limit_terms: null
+      schedule: 'ma_party_presidential_primary'
+      track_set: 'ma_party_ward_town_committee'
+      partisan:
+        value: true
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter52/Section2'
+        quote: 'Each political party shall, in every ward and town, elect at the presidential primaries a ward or town committee from among the members of the party'
+        citation: 'M.G.L. c. 52, § 2'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'enrolled in the party by the ninetieth day before the last day to file the papers with the state secretary, or newly registered and enrolled in the party, and not enrolled in another party during the preceding year'
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter52/Section2'
+          quote: 'from among the members of the party who either have enrolled on or before the ninetieth day prior to the last day for filing nomination papers for such committees with the state secretary, or are newly registered voters in their city or town enrolled in that political party and have not been enrolled in another political party during the year preceding such last day for filing nomination papers.'
+          citation: 'M.G.L. c. 52, § 2'
+        - kind: 'registered_voter'
+          value: 'a registered voter in the ward or town'
+          source_url: 'https://www.eastlongmeadowma.gov/DocumentCenter/View/2576'
+          quote: 'Each candidate for ward or town committee must be a registered voter in that ward or town and enrolled in the party during the 90 days before the filing deadline for nomination papers with the Office of the Secretary of the Commonwealth, or a newly registered voter enrolled in that party.'
+          citation: 'M.G.L. c. 52, § 2; Secretary of the Commonwealth, Election 2016 Ward and Town Committees'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

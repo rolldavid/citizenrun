@@ -3,15 +3,21 @@ import { caRules } from './ca.ts';
 import { coRules } from './co.ts';
 import { dcRules } from './dc.ts';
 import { hiRules } from './hi.ts';
+import { idRules } from './id.ts';
 import { ilRules } from './il.ts';
 import { inRules } from './in.ts';
 import { laRules } from './la.ts';
+import { maRules } from './ma.ts';
+import { mdRules } from './md.ts';
 import { meRules } from './me.ts';
 import { mnRules } from './mn.ts';
+import { moRules } from './mo.ts';
 import { msRules } from './ms.ts';
 import { mtRules } from './mt.ts';
 import { ncRules } from './nc.ts';
 import { neRules } from './ne.ts';
+import { nmRules } from './nm.ts';
+import { nyRules } from './ny.ts';
 import { ohRules } from './oh.ts';
 import { paRules } from './pa.ts';
 import { sdRules } from './sd.ts';
@@ -28,15 +34,21 @@ export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, St
   ['CO', coRules],
   ['DC', dcRules],
   ['HI', hiRules],
+  ['ID', idRules],
   ['IL', ilRules],
   ['IN', inRules],
   ['LA', laRules],
+  ['MA', maRules],
+  ['MD', mdRules],
   ['ME', meRules],
   ['MN', mnRules],
+  ['MO', moRules],
   ['MS', msRules],
   ['MT', mtRules],
   ['NC', ncRules],
   ['NE', neRules],
+  ['NM', nmRules],
+  ['NY', nyRules],
   ['OH', ohRules],
   ['PA', paRules],
   ['SD', sdRules],

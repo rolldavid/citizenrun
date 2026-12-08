@@ -1,0 +1,44 @@
+// The ward and town committees at the March 5, 2024 presidential primary, from the Secretary of
+// the Commonwealth's calendar for ward and town committee candidates.
+import type { RulesFixture } from '../../../types.ts';
+import { CALENDAR_2024, WARD_TOWN_COMMITTEE_MEMBER } from './offices.ts';
+
+const PRIMARY = 'Presidential Primaries Tuesday, March 5, 2024';
+const HOUR = 'All deadlines are at 5 p.m., unless otherwise noted.';
+const REGISTRARS =
+  'Deadline to submit nomination papers to local registrars Friday, November 10, 2023';
+const SECRETARY =
+  'Deadline to submit nomination papers to Elections Division Tuesday, November 21, 2023';
+
+export const fixture: RulesFixture = {
+  state: 'MA',
+  source: CALENDAR_2024,
+  contests: [
+    {
+      id: 'ma-2024-ward-town-committee-contests',
+      office: WARD_TOWN_COMMITTEE_MEMBER,
+      year: 2024,
+      expect: [{ date: '2024-03-05', kind: 'primary', party: null }],
+      quote:
+        'The 2024 Massachusetts Presidential Primaries will be held on March 5, 2024. In addition to candidates for President of the United States, the ballots will also include the party offices of state committee and ward or town committee.',
+    },
+  ],
+  cases: [
+    {
+      id: 'ma-2024-presidential-primary-wardTownCommittee',
+      office: WARD_TOWN_COMMITTEE_MEMBER,
+      contest: { date: '2024-03-05', kind: 'primary', party: null },
+      expect: [
+        {
+          track: 'party_primary',
+          opensOn: null,
+          petitionOpens: null,
+          petitionDue: '2023-11-10',
+          closesOn: '2023-11-21',
+          closesTime: '17:00',
+        },
+      ],
+      quote: `${HOUR} … ${REGISTRARS} … ${SECRETARY} … ${PRIMARY}`,
+    },
+  ],
+};
