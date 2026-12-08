@@ -19,7 +19,7 @@ import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { upcomingElectionsForBody, upcomingElectionsForPeople } from './clock-elections.ts';
 import { resolveRecordContext } from './context.ts';
-import { resolveMoneyTarget } from './targets.ts';
+import { resolveTarget } from './targets.ts';
 import type { ResolvedTarget } from './targets.ts';
 
 // A sourced dispute (E-REC-05, the /support form): the item, or for a label or a claim naming a
@@ -252,8 +252,9 @@ function uuidTimeMs(id: string): number {
 }
 
 /**
- * E-REC-05 for the money targets, after the auth gates: the target, the account's age, the cited
- * link, the daily limit, then the report and its hold, in one transaction.
+ * E-REC-05 for every target type, after the auth gates: the target, the account's age, the cited
+ * link with the measure guard, the daily limit, then the report and its hold, in one transaction.
+ * `measureKey` names a measure of a claim's evidence and is refused on any other target.
  */
 export async function createAppReport(
   deps: Deps,
@@ -263,9 +264,13 @@ export async function createAppReport(
   if (!reasonsFor(body.targetType).includes(body.reason)) {
     throw new ApiError('invalid_request', { fields: { reason: 'invalid_value' } });
   }
+  const measureKey = body.measureKey ?? null;
+  if (measureKey !== null && body.targetType !== 'claim') {
+    throw new ApiError('invalid_request', { fields: { measureKey: 'not_allowed' } });
+  }
   const ctx = await resolveRecordContext(deps, now);
   return deps.db.transaction(async (tx) => {
-    const target = await resolveMoneyTarget(tx, ctx, {
+    const target = await resolveTarget(tx, ctx, {
       targetType: body.targetType,
       targetKey: body.targetKey,
     });
@@ -279,6 +284,7 @@ export async function createAppReport(
       target,
       reason: body.reason,
       sourceUrl: body.sourceUrl,
+      measureKey,
       now,
     });
     if (!prepared.ok) {
