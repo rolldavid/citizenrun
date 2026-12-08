@@ -1,0 +1,127 @@
+schema_version: 1
+state: 'MA'
+special_districts:
+  - key: 'conservation-district'
+    enabling_statute:
+      value: 'M.G.L. c. 21, §§ 21 to 25 (conservation districts)'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter21/Section21'
+      quote: 'the state commission shall record such determinations; and thereupon the district shall be established, the boundaries of the district changed, or the district dissolved, as may be appropriate.'
+      citation: 'M.G.L. c. 21, § 21(2)'
+    elected:
+      value: false
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter21/Section22'
+      quote: 'Successors for full terms of three years shall be elected or removed for cause by the land occupiers in the district.'
+      citation: 'M.G.L. c. 21, § 22'
+    classifier:
+      function_names: ['88 - SOIL AND WATER CONSERVATION']
+      name_patterns: ['conservation district$']
+    offices: []
+  - key: 'city-housing-authority'
+    enabling_statute:
+      value: 'M.G.L. c. 121B, § 3 (housing authorities)'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section3'
+      quote: 'There is hereby created, in each city and town in the commonwealth, a public body politic and corporate'
+      citation: 'M.G.L. c. 121B, § 3'
+    elected:
+      value: false
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section5'
+      quote: 'In a city, four members of a housing or redevelopment authority shall be appointed by the mayor subject to confirmation by the city council'
+      citation: 'M.G.L. c. 121B, § 5'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns:
+        - '^(amesbury|attleboro|beverly|boston|brockton|cambridge|chelsea|chicopee|easthampton|everett|fall river|fitchburg|framingham|gardner) housing authority$'
+        - '^(gloucester|greenfield|haverhill|holyoke|lawrence|leominster|lowell|lynn|malden|marlborough|medford|melrose|methuen|new bedford) housing authority$'
+        - '^(newburyport|newton|north adams|northampton|peabody|pittsfield|quincy|revere|salem|somerville|springfield|taunton|waltham) housing authority$'
+        - '^(westfield|woburn|worcester) housing authority$'
+    offices: []
+  - key: 'town-housing-authority'
+    enabling_statute:
+      value: 'M.G.L. c. 121B, § 3 (housing authorities)'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section3'
+      quote: 'There is hereby created, in each city and town in the commonwealth, a public body politic and corporate'
+      citation: 'M.G.L. c. 121B, § 3'
+    elected:
+      value: true
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section5'
+      quote: 'Notwithstanding section 20 of chapter 43B or any other general or special law to the contrary, in a town, 1 member of a housing authority shall be a tenant member appointed by the board of selectmen and 3 members shall be elected by the town'
+      citation: 'M.G.L. c. 121B, § 5'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns:
+        - '^(?!.*regional)(?!(agawam|amherst|barnstable|braintree|bridgewater|franklin|north attleboro|palmer|randolph|southbridge|watertown|west springfield|weymouth|winthrop) ).* housing authority$'
+    offices:
+      - key: 'town-housing-authority-members'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Member'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section5'
+            quote: 'in a town, 1 member of a housing authority shall be a tenant member appointed by the board of selectmen and 3 members shall be elected by the town'
+            citation: 'M.G.L. c. 121B, § 5'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section5'
+          quote: 'Every housing and redevelopment authority shall be managed, controlled and governed by five members, appointed or elected as provided in this section, of whom three shall constitute a quorum.'
+          citation: 'M.G.L. c. 121B, § 5'
+        stagger: []
+        term_years:
+          value: 5
+          source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section5'
+          quote: 'Thereafter, as the term of a member of any housing or redevelopment authority expires, his successor shall be appointed or elected, in the same manner and by the same body, for a term of five years from such expiration.'
+          citation: 'M.G.L. c. 121B, § 5'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ma_district_town_election'
+        track_set: 'ma_district_town_nomination'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the town'
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter121B/Section5'
+            quote: 'Membership in a housing or redevelopment authority shall be restricted to residents of the city or town.'
+            citation: 'M.G.L. c. 121B, § 5'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'regional-transit-authority'
+    enabling_statute:
+      value: 'M.G.L. c. 161B, § 3 (regional transit authorities)'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXII/Chapter161B/Section3'
+      quote: 'Any such authority shall be deemed to be established upon written notification to the governor that the member municipalities have voted to establish a regional transit authority.'
+      citation: 'M.G.L. c. 161B, § 3'
+    elected:
+      value: false
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXII/Chapter161B/Section5'
+      quote: 'There shall be an advisory board to each authority consisting of the city manager, in the case of a Plan D or Plan E city, or the mayor of each other city, and the chairman of the board of selectmen of each town having such board, or the town manager or town administrator of each other town.'
+      citation: 'M.G.L. c. 161B, § 5'
+    classifier:
+      function_names: ['94 - PUBLIC MASS TRANSIT UTILITY']
+      name_patterns: ['(transit|transportation) authority$']
+    offices: []
+  - key: 'municipal-lighting-plant-cooperative'
+    enabling_statute:
+      value: 'M.G.L. c. 164, § 47C (municipal lighting plant cooperatives)'
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXII/Chapter164/Section47C'
+      quote: 'Any municipal lighting plant created in a manner provided for in this chapter shall be allowed to form cooperative public corporations'
+      citation: 'M.G.L. c. 164, § 47C(a)'
+    elected:
+      value: false
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXII/Chapter164/Section47C'
+      quote: 'The directors shall be elected by and from the members of the cooperative at such time, in such manner, and for such term of office as the bylaws may prescribe'
+      citation: 'M.G.L. c. 164, § 47C(e)'
+    classifier:
+      function_names: ['92 - ELECTRIC POWER UTILITY']
+      name_patterns: ['(power|light) cooperative']
+    offices: []
