@@ -1,0 +1,19 @@
+{
+  "url": "https://candidates.wvsos.gov/",
+  "fetchedAt": "2026-12-08T02:04:00.212Z",
+  "sha256": "81f855a7e8c92a29ccd4af5747da279dae787cd3e9d7400cddb7e75df92e1a4a",
+  "contentType": "text/csv",
+  "originalSha256": "fc1133b81e514be2562fdef28ff7ddc1d54d30278bd7e408095be9739feb8037",
+  "transformations": [
+    "the original is the combined body the adapter stored: List, ElectionYear, ElectionType and OfficeType, then the export columns of both tabs of the 2026 GENERAL listing",
+    "kept the header line and data rows 1, 2, 3, 4, 9, 15, 22, 35, 44, 48, 61, 82, 125, 200, 245, 246, 251, 253, 254 of 260, in file order",
+    "column City overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column State overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Residence County overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column MailingAddress overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column CampaignPhoneNumber overwritten with 555-0100 in every kept row",
+    "column Email overwritten with fixture@example.test in every kept row",
+    "CRLF line ends converted to LF",
+    "the Race column of the header renamed to Office"
+  ]
+}
