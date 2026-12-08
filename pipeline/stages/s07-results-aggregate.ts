@@ -111,7 +111,8 @@ export function medslKind(stage: string, special: boolean): ElectionKind | null 
 /** How a candidate name is treated: a candidate, a non-vote marker, or an aggregate write-in total. */
 export function nameRole(name: string): 'candidate' | 'non_vote' | 'aggregate_writein' {
   const upper = name.trim().replace(/\s+/g, ' ').toUpperCase();
-  if (NON_CANDIDATE_NAMES.has(upper)) {
+  // A row with no name (Utah's 2024 file writes some) names nobody, so its votes are no one's.
+  if (upper === '' || NON_CANDIDATE_NAMES.has(upper)) {
     return 'non_vote';
   }
   return AGGREGATE_WRITEIN_NAMES.has(upper) ? 'aggregate_writein' : 'candidate';

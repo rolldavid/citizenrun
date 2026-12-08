@@ -32,6 +32,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
     outputs:
       states: ${{ steps.plan.outputs.states }}
     steps:
@@ -66,6 +67,7 @@ jobs:
       DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup

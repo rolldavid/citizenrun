@@ -138,6 +138,16 @@ jobs:
           tags: citizenrun-backup:ci
           cache-from: type=gha,scope=backup
           cache-to: type=gha,mode=max,scope=backup
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          file: docker/worker.Dockerfile
+          context: .
+          target: media-test
+          load: true
+          push: false
+          tags: citizenrun-worker-media-test:local
+          cache-from: type=gha,scope=worker-media-test
+          cache-to: type=gha,mode=max,scope=worker-media-test
       - name: API smoke
         shell: bash
         run: |
@@ -200,6 +210,8 @@ jobs:
           pnpm --dir "$GITHUB_WORKSPACE" --filter @citizenrun/worker exec tsx src/backup/decrypt.ts --in "$PWD/backup.dump.enc" --out "$PWD/backup.dump" --key "$PWD/key.pem"
           docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/data" citizenrun-backup:ci pg_restore --list /data/backup.dump > list.txt
           grep -q ' TABLE DATA ' list.txt
+      - name: Media tests
+        run: pnpm test:media --no-build
 
   e2e:
     needs: web
@@ -235,6 +247,12 @@ jobs:
       # scripts/e2e-stack.ts drops and creates the stack's database with psql, which the Playwright
       # image lacks (as docker/e2e.Dockerfile installs it for the local job).
       - run: apt-get update && apt-get install -y --no-install-recommends postgresql-client
+      # The classifier files the worker checks at boot (D-279), cached by the manifest's hash.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/worker/models/*.onnx
+          key: classifier-${{ hashFiles('apps/worker/models/models.json') }}
+      - run: node scripts/fetch-models.ts
       - run: pnpm e2e:web
       - if: always()
         run: pnpm exec tsx scripts/flake-report.ts --report apps/mobile/test-results/results.json

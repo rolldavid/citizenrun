@@ -5,18 +5,21 @@ import {
   PutObjectCommand,
 } from '@aws-sdk/client-s3';
 import type { S3Client } from '@aws-sdk/client-s3';
-import { markAccountDeleting, users } from '@citizenrun/db';
-import type { Db } from '@citizenrun/db';
+import { markAccountDeleting, moderationFlags, users } from '@citizenrun/db';
+import type { Db, ModerationFlagRow } from '@citizenrun/db';
 import {
   captureLogs,
   getTestBucket,
   getTestDb,
   getTestObject,
+  insertMediaHashBlock,
+  insertUser,
   listTestKeys,
   resetStorage,
 } from '@citizenrun/db/testing';
 import { avatarUserPrefix } from '@citizenrun/shared/storage';
 import { FakeClock } from '@citizenrun/shared/testing';
+import { and, eq, sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
@@ -32,8 +35,11 @@ import {
   solidPng,
   truncated,
 } from '../../lib/media/images.fixtures.ts';
-import { sha256Of } from '../../lib/media/photo.ts';
+import { processPhoto, sha256Of } from '../../lib/media/photo.ts';
 import type { Bucket } from '../../lib/storage.ts';
+import { FakeAi } from '../../testing/fakes/ai.ts';
+import { FakeClassifier } from '../../testing/fakes/classifier.ts';
+import { stubKnownMaterial } from '../../testing/fakes/known-material.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
 import { uploadsCleanup } from '../cleanup/uploads-cleanup.ts';
 import {
@@ -515,5 +521,258 @@ describe('J-media.process for an avatar', () => {
     expect(user.avatarPendingKey).toBeNull();
     // The delete never went through, so the original is not marked deleted.
     expect((await uploadRow(fixture.upload.id)).objectDeletedAt).toBeNull();
+  });
+});
+
+// The screening parts of TEST-media-avatar, and CTL-59 for avatars.
+
+async function avatarFlags(userId: string): Promise<ModerationFlagRow[]> {
+  return getTestDb()
+    .select()
+    .from(moderationFlags)
+    .where(and(eq(moderationFlags.targetType, 'user'), eq(moderationFlags.targetId, userId)));
+}
+
+/** An avatar upload the route attached: its 320 key is the user's pending key. */
+async function pendingAvatar(
+  clock: FakeClock,
+  bytes: Uint8Array,
+  options: Parameters<typeof avatarUpload>[2] = {},
+): Promise<AvatarFixture> {
+  const fixture = await avatarUpload(clock, bytes, options);
+  await setAvatarColumns(fixture.user.id, { avatarPendingKey: fixture.keys.small });
+  return fixture;
+}
+
+function flipLowBits(value: bigint, count: number): bigint {
+  return BigInt.asIntN(64, value ^ ((1n << BigInt(count)) - 1n));
+}
+
+describe('J-media.process screens an avatar', () => {
+  it('a passing avatar is promoted', async () => {
+    const clock = new FakeClock();
+    const fixture = await pendingAvatar(clock, await solidJpeg(1200, 900));
+    const classifier = new FakeClassifier();
+
+    const result = await runJob(mediaProcessImage, fixture.payload, { clock, classifier });
+
+    expect(result.outcome).toBe('completed');
+    // The 1080 square is scored.
+    expect(classifier.calls).toEqual([{ count: 1, sizes: [{ width: 900, height: 900 }] }]);
+    const user = await userRow(fixture.user.id);
+    expect([user.avatarKey, user.avatarPendingKey]).toEqual([fixture.keys.small, null]);
+    expect(await avatarFlags(fixture.user.id)).toEqual([]);
+    expect(await getTestObject('media', fixture.upload.key)).toBeNull();
+  });
+
+  it('a held avatar stays pending', async () => {
+    const clock = new FakeClock();
+    const previous = await avatarUpload(clock, await solidJpeg(600, 600), {
+      createdAt: new Date(clock.now().getTime() - 2 * HOUR_MS),
+    });
+    const fixture = await pendingAvatar(clock, await solidJpeg(1200, 900), { user: previous.user });
+    await setAvatarColumns(fixture.user.id, { avatarKey: previous.keys.small });
+    const classifier = new FakeClassifier();
+    classifier.setDefault({ nsfw: 0.05, nsfl: 0.5 });
+
+    const result = await runJob(mediaProcessImage, fixture.payload, { clock, classifier });
+
+    expect(result.outcome).toBe('completed');
+    const user = await userRow(fixture.user.id);
+    expect([user.avatarKey, user.avatarPendingKey]).toEqual([
+      previous.keys.small,
+      fixture.keys.small,
+    ]);
+    expect(await avatarFlags(fixture.user.id)).toEqual([
+      expect.objectContaining({
+        field: 'avatar',
+        source: 'image',
+        label: 'nsfl',
+        verdict: 'hold',
+        blurred: false,
+        resolvedAt: null,
+      }),
+    ]);
+    expect((await peekQueue('moderate.photo')).map((job) => job.data)).toEqual([
+      { target: 'avatar', userId: fixture.user.id, uploadId: fixture.upload.id },
+    ]);
+    expect(await getTestObject('media', fixture.upload.key)).not.toBeNull();
+    expect((await uploadRow(fixture.upload.id)).objectDeletedAt).toBeNull();
+    expect(await peekQueue('uploads.cleanup')).toEqual([]);
+    // The derivatives wait for the decision under the pending key.
+    expect(await getTestObject('media', fixture.keys.small)).not.toBeNull();
+  });
+
+  it('admin_only never calls the AI client', async () => {
+    const clock = new FakeClock();
+    const fixture = await pendingAvatar(clock, await solidJpeg(1200, 900));
+    const classifier = new FakeClassifier();
+    classifier.setDefault({ nsfw: 0.6, nsfl: 0.05 });
+    const ai = new FakeAi();
+
+    const result = await runJob(mediaProcessImage, fixture.payload, { clock, classifier, ai });
+
+    expect(result.outcome).toBe('completed');
+    const user = await userRow(fixture.user.id);
+    expect([user.avatarKey, user.avatarPendingKey]).toEqual([null, fixture.keys.small]);
+    expect(await avatarFlags(fixture.user.id)).toEqual([
+      expect.objectContaining({ field: 'avatar', source: 'image', label: 'nsfw', blurred: true }),
+    ]);
+    expect(await peekQueue('moderate.photo')).toEqual([]);
+    expect(ai.screenRequests).toEqual([]);
+    expect(await getTestObject('media', fixture.upload.key)).not.toBeNull();
+  });
+
+  it('an exact block-list match clears the pending avatar', async () => {
+    const clock = new FakeClock();
+    const bytes = await solidJpeg(1200, 900, { r: 40, g: 90, b: 200 });
+    await insertMediaHashBlock(getTestDb(), { sha256: sha256Of(bytes) });
+    const fixture = await pendingAvatar(clock, bytes);
+    const classifier = new FakeClassifier();
+
+    const result = await runJob(mediaProcessImage, fixture.payload, { clock, classifier });
+
+    expect(result.outcome).toBe('completed');
+    expect((await userRow(fixture.user.id)).avatarPendingKey).toBeNull();
+    expect(await avatarFlags(fixture.user.id)).toEqual([
+      expect.objectContaining({
+        field: 'avatar',
+        source: 'hash',
+        label: 'blocklist_exact',
+        verdict: 'hold',
+        resolution: 'removed',
+      }),
+    ]);
+    expect((await avatarFlags(fixture.user.id))[0]?.resolvedAt).not.toBeNull();
+    expect(await getTestObject('media', fixture.upload.key)).toBeNull();
+    expect((await uploadRow(fixture.upload.id)).objectDeletedAt).not.toBeNull();
+    expect(await derivatives(fixture.user.id)).toEqual([]);
+    expect(classifier.calls).toEqual([]);
+    expect(events('media.failed')).toEqual([
+      expect.objectContaining({ target: 'avatar', reason: 'blocklist_exact' }),
+    ]);
+  });
+
+  it('a near match is admin only', async () => {
+    const clock = new FakeClock();
+    const bytes = await rotatedJpegWithGps(900, 600);
+    const { dhash } = await processPhoto(bytes, 'avatar');
+    await insertMediaHashBlock(getTestDb(), { sha256: null, dhash: flipLowBits(dhash, 2) });
+    const fixture = await pendingAvatar(clock, bytes);
+    const classifier = new FakeClassifier();
+
+    const result = await runJob(mediaProcessImage, fixture.payload, { clock, classifier });
+
+    expect(result.outcome).toBe('completed');
+    expect(classifier.calls).toEqual([]);
+    expect((await userRow(fixture.user.id)).avatarPendingKey).toBe(fixture.keys.small);
+    expect(await avatarFlags(fixture.user.id)).toEqual([
+      expect.objectContaining({ source: 'hash', label: 'blocklist_near', blurred: true }),
+    ]);
+    expect(await peekQueue('moderate.photo')).toEqual([]);
+  });
+
+  it('a classifier error holds the avatar', async () => {
+    const clock = new FakeClock();
+    const fixture = await pendingAvatar(clock, await solidJpeg(1200, 900));
+    const classifier = new FakeClassifier();
+    classifier.failAlways();
+
+    const first = await runJob(mediaProcessImage, fixture.payload, {
+      clock,
+      classifier,
+      retryCount: 0,
+    });
+    expect(first.outcome).toBe('failed');
+    expect(await avatarFlags(fixture.user.id)).toEqual([]);
+
+    const last = await runJob(mediaProcessImage, fixture.payload, {
+      clock,
+      classifier,
+      retryCount: 2,
+    });
+
+    expect(last.outcome).toBe('failed');
+    expect(last.error).toMatchObject({ name: 'RetryableJobError', reason: 'classifier' });
+    const user = await userRow(fixture.user.id);
+    expect([user.avatarKey, user.avatarPendingKey]).toEqual([null, fixture.keys.small]);
+    expect(await avatarFlags(fixture.user.id)).toEqual([
+      expect.objectContaining({ source: 'image', label: 'classifier_error', blurred: true }),
+    ]);
+    expect(await getTestObject('media', fixture.upload.key)).not.toBeNull();
+    expect(events('media.failed')).toEqual([]);
+    expect(events('media.classifier_error')).toEqual([
+      expect.objectContaining({ level: 'error', target: 'avatar' }),
+    ]);
+  });
+
+  it("known material holds the account's material", async () => {
+    const clock = new FakeClock();
+    const bytes = await solidJpeg(1200, 900);
+    const fixture = await pendingAvatar(clock, bytes);
+    const knownMaterial = stubKnownMaterial('match');
+    const classifier = new FakeClassifier();
+
+    const result = await runJob(mediaProcessImage, fixture.payload, {
+      clock,
+      knownMaterial,
+      classifier,
+    });
+
+    expect(result.outcome).toBe('completed');
+    expect(knownMaterial.calls).toEqual([
+      { subjectId: fixture.upload.id, byteLength: bytes.byteLength },
+    ]);
+    const holds = await peekQueue('legal.hold');
+    expect(holds.map((job) => job.data)).toEqual([
+      {
+        holdId: expect.stringMatching(/^[0-9a-f-]{36}$/),
+        reason: 'ncmec_report',
+        targetType: 'user',
+        targetId: fixture.user.id,
+        adminId: null,
+      },
+    ]);
+    expect(holds[0]?.singletonKey).toBe(`known-material:avatar:${fixture.upload.id}`);
+    expect(await derivatives(fixture.user.id)).toEqual([]);
+    expect(classifier.calls).toEqual([]);
+    expect(await avatarFlags(fixture.user.id)).toEqual([]);
+    expect((await userRow(fixture.user.id)).avatarPendingKey).toBe(fixture.keys.small);
+    expect(await getTestObject('media', fixture.upload.key)).not.toBeNull();
+    expect((await uploadRow(fixture.upload.id)).objectDeletedAt).toBeNull();
+  });
+
+  it('an outside avatar records the first outside upload', async () => {
+    const clock = new FakeClock();
+    const flag = async (): Promise<boolean> => {
+      const [row] = await getTestDb().execute<{ enabled: boolean }>(
+        sql`select enabled from app_flags where key = 'outside_media_seen'`,
+        'objects',
+      );
+      return row?.enabled === true;
+    };
+    const factory = await pendingAvatar(clock, await solidJpeg(600, 600));
+    await runJob(mediaProcessImage, factory.payload, { clock });
+    expect(await flag()).toBe(false);
+
+    const outsider = await insertUser(getTestDb(), { email: 'tester@elsewhere.test' });
+    const outside = await pendingAvatar(clock, await solidJpeg(600, 600), { user: outsider });
+    await runJob(mediaProcessImage, outside.payload, { clock });
+    expect(await flag()).toBe(true);
+  });
+
+  it('a held avatar is not processed twice', async () => {
+    const clock = new FakeClock();
+    const fixture = await pendingAvatar(clock, await solidJpeg(1200, 900));
+    const classifier = new FakeClassifier();
+    classifier.setDefault({ nsfw: 0.05, nsfl: 0.5 });
+
+    await runJob(mediaProcessImage, fixture.payload, { clock, classifier });
+    const rerun = await runJob(mediaProcessImage, fixture.payload, { clock, classifier });
+
+    expect(rerun.outcome).toBe('completed');
+    expect(await avatarFlags(fixture.user.id)).toHaveLength(1);
+    expect(await peekQueue('moderate.photo')).toHaveLength(1);
+    expect(classifier.calls).toHaveLength(1);
   });
 });

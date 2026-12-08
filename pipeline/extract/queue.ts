@@ -81,13 +81,26 @@ export function compareQueue(a: QueueEntry, b: QueueEntry): number {
   return byString(a.pass, b.pass);
 }
 
+/** The attributes two entries must share to be combined. */
+export type QueueUnionAttribute = 'text_sha256' | 'pass' | 'content' | 'state';
+
 /** A union of two entries that do not share their text, pass, content or state. */
 export class QueueUnionMismatch extends Error {
   override readonly name = 'QueueUnionMismatch';
+  /** The attributes that differ, in the order checked. */
+  readonly differs: readonly QueueUnionAttribute[];
 
-  constructor() {
-    super('only entries of one text, pass, content and state are combined');
+  constructor(differs: readonly QueueUnionAttribute[]) {
+    super(
+      `only entries of one text, pass, content and state are combined; these differ in ${differs.join(', ')}`,
+    );
+    this.differs = differs;
   }
+}
+
+function unionMismatch(a: QueueEntry, b: QueueEntry): QueueUnionAttribute[] {
+  const attributes: readonly QueueUnionAttribute[] = ['text_sha256', 'pass', 'content', 'state'];
+  return attributes.filter((attribute) => a[attribute] !== b[attribute]);
 }
 
 function minNullable(a: number | null, b: number | null): number | null {
@@ -151,13 +164,9 @@ function addedChars(
  * jurisdictions, refs (renumbered) and fields; pass B keeps the newer entry.
  */
 export function unionEntries(a: QueueEntry, b: QueueEntry): QueueEntry {
-  if (
-    a.text_sha256 !== b.text_sha256 ||
-    a.pass !== b.pass ||
-    a.content !== b.content ||
-    a.state !== b.state
-  ) {
-    throw new QueueUnionMismatch();
+  const differs = unionMismatch(a, b);
+  if (differs.length > 0) {
+    throw new QueueUnionMismatch(differs);
   }
   const [older, newer] = a.enqueued_at > b.enqueued_at ? [b, a] : [a, b];
   if (a.pass === 'B') {
@@ -201,6 +210,66 @@ export function unionEntries(a: QueueEntry, b: QueueEntry): QueueEntry {
     ...(resubmit ? { resubmit: true as const } : {}),
     ...(notBefore === undefined ? {} : { not_before: notBefore }),
   };
+}
+
+/** One pair of entries with the same key that could not be combined, as its log line names it. */
+export type QueueUnionMismatchSample = {
+  /** The first 12 hex characters of the text's hash: enough to find it, short of the log's mask. */
+  readonly textHashPrefix: string;
+  readonly pass: QueueEntry['pass'];
+  readonly differs: readonly QueueUnionAttribute[];
+  readonly queued: { readonly state: string; readonly content: QueueEntry['content'] };
+  readonly incoming: { readonly state: string; readonly content: QueueEntry['content'] };
+};
+
+/** What combining a queued entry with a later one of the same key gives. */
+export type CombinedEntry =
+  | { readonly kind: 'union'; readonly entry: QueueEntry }
+  | { readonly kind: 'refused' }
+  | { readonly kind: 'mismatch'; readonly sample: QueueUnionMismatchSample };
+
+/**
+ * The union of a queued entry and a later one of the same key; `refused` when the union is past
+ * the schema's bounds, `mismatch` when the two do not share their content or state (one text found
+ * in two states). In both cases the caller keeps the queued entry.
+ */
+export function combineEntries(queued: QueueEntry, incoming: QueueEntry): CombinedEntry {
+  let union: QueueEntry;
+  try {
+    union = unionEntries(queued, incoming);
+  } catch (error) {
+    if (!(error instanceof QueueUnionMismatch)) throw error;
+    return {
+      kind: 'mismatch',
+      sample: {
+        textHashPrefix: queued.text_sha256.slice(0, 12),
+        pass: queued.pass,
+        differs: error.differs,
+        queued: { state: queued.state, content: queued.content },
+        incoming: { state: incoming.state, content: incoming.content },
+      },
+    };
+  }
+  return QueueEntrySchema.safeParse(union).success
+    ? { kind: 'union', entry: union }
+    : { kind: 'refused' };
+}
+
+/** Samples a `ai_queue.union_mismatch` line carries; the count covers every pair. */
+const MISMATCH_SAMPLES_LOGGED = 20;
+
+/** One warn line for the pairs that could not be combined, naming each attribute that differs. */
+export function logUnionMismatches(
+  log: Logger,
+  step: 'merge' | 'collect',
+  samples: readonly QueueUnionMismatchSample[],
+): void {
+  if (samples.length === 0) return;
+  log.warn('ai_queue.union_mismatch', {
+    step,
+    entries: samples.length,
+    samples: samples.slice(0, MISMATCH_SAMPLES_LOGGED),
+  });
 }
 
 async function readEntries(bucket: DataBucket, key: string): Promise<QueueEntry[] | null> {
@@ -294,6 +363,7 @@ export async function mergedQueue(
   let merged = 0;
   let skippedDone = 0;
   let refused = 0;
+  const mismatches: QueueUnionMismatchSample[] = [];
   for (const key of listed) {
     // A key the crawl replaced between the list and the read is skipped.
     const entries = await readEntries(bucket, key);
@@ -313,19 +383,24 @@ export async function mergedQueue(
         merged += 1;
         continue;
       }
-      const union = unionEntries(existing, entry);
-      if (QueueEntrySchema.safeParse(union).success) {
-        byKey.set(id, union);
+      const combined = combineEntries(existing, entry);
+      if (combined.kind === 'union') {
+        byKey.set(id, combined.entry);
         merged += 1;
-      } else {
+      } else if (combined.kind === 'refused') {
         // A union past the schema's bounds (jurisdictions or refs) keeps the queued entry.
         refused += 1;
+      } else {
+        // One text in two states (or as text and as PDF) keeps the queued entry; one bad pair
+        // never stops the merge.
+        mismatches.push(combined.sample);
       }
     }
   }
   if (refused > 0) {
     log.warn('ai_queue.union_refused', { entries: refused });
   }
+  logUnionMismatches(log, 'merge', mismatches);
   return { queue: [...byKey.values()], keys, files: keys.length, merged, skippedDone };
 }
 

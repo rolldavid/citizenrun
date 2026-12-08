@@ -91,6 +91,11 @@ export const PipelineEnvSchema = z.object({
     .optional(),
   // PIPE-owner-saves: the owner's folder of files saved by hand; absent on GitHub Actions.
   OWNER_SAVES_DIR: z.string().max(MAX_VALUE_LENGTH).optional(),
+  // D-996: requests to one host in one UTC day; 0 means no cap, unset keeps the fetcher's default.
+  PIPELINE_HOST_DAILY_CAP: z
+    .string()
+    .regex(/^\d{1,9}$/)
+    .optional(),
 });
 
 export type PipelineEnv = Readonly<{
@@ -127,6 +132,8 @@ export type PipelineEnv = Readonly<{
   GITHUB_RUN_ATTEMPT?: number | undefined;
   /** An absolute path outside the repository: the folder `owner-saves load --from dir` reads (PIPE-owner-saves). */
   OWNER_SAVES_DIR?: string | undefined;
+  /** Requests to one host in one UTC day (D-996): 0 means no cap; unset keeps DAILY_CAP. */
+  PIPELINE_HOST_DAILY_CAP?: number | undefined;
 }>;
 
 /**
@@ -172,6 +179,10 @@ export function loadEnv(
     GITHUB_RUN_ATTEMPT:
       parsed.GITHUB_RUN_ATTEMPT === undefined ? undefined : Number(parsed.GITHUB_RUN_ATTEMPT),
     OWNER_SAVES_DIR: parsed.OWNER_SAVES_DIR,
+    PIPELINE_HOST_DAILY_CAP:
+      parsed.PIPELINE_HOST_DAILY_CAP === undefined
+        ? undefined
+        : Number(parsed.PIPELINE_HOST_DAILY_CAP),
   });
   const missing: { variable: string; ownerInput: string }[] = [];
   if (env.FEC_API_KEY === null) {

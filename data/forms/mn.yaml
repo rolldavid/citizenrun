@@ -1,0 +1,101 @@
+# Minnesota's official candidate forms (PIPE-forms, D-334): the Secretary of State's affidavits of candidacy and
+# petitions, and the Campaign Finance and Public Disclosure Board's committee registration. The Secretary of State's
+# web site terms prohibit data collection with automatic tools and automated browsers, and its host answers automated
+# requests with a bot-manager challenge, so each of its forms is link only until the owner seeds a copy saved in a
+# browser.
+- id: mn-affidavit-federal
+  kind: declaration
+  title: Affidavit of Candidacy for Federal
+  office_types:
+    - us-senate
+    - us-house
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.mn.gov/media/cz0lkkvt/affidavit-of-candidacy-for-federal.pdf
+  field_map: null
+- id: mn-affidavit-state-judicial
+  kind: declaration
+  title: State Affidavit of Candidacy
+  office_types:
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - attorney-general
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.mn.gov/media/555c0gz1/affidavit-of-candidacy-for-state-and-judicial.pdf
+  field_map: null
+- id: mn-affidavit-county-special-district
+  kind: declaration
+  title: Affidavit of Candidacy for County and Special District
+  office_types:
+    - county-commission
+    - county-clerk
+    - county-treasurer
+    - county-row-other
+    - district-attorney
+    - sheriff
+    - soil-water-conservation-board
+    - special-district-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.mn.gov/media/fareh5my/affidavit-of-candidacy-for-county-and-special-district.pdf
+  field_map: null
+- id: mn-affidavit-city-town-school-special-district
+  kind: declaration
+  title: Affidavit of Candidacy for City, Town, School District and Special District
+  office_types:
+    - mayor
+    - city-council
+    - township-board
+    - township-officer
+    - school-board
+    - special-district-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.mn.gov/media/13tfz2xq/affidavit-of-candidacy-for-city-town-school-district-and-special-district.pdf
+  field_map: null
+- id: mn-petition-in-place-of-filing-fee
+  kind: petition
+  title: Petition in Place of Filing Fee
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.mn.gov/media/1046/petition-in-place-of-filing-fee.pdf
+  field_map: null
+- id: mn-combined-nominating-petition
+  kind: petition
+  title: Combined Nominating Petition and Petition in Place of Filing Fee
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - attorney-general
+    - state-senate
+    - state-house
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.mn.gov/media/1889/combined-nominating-petition-and-petition-in-place-of-filing-fee.pdf
+  field_map: null
+- id: mn-cfb-candidate-registration
+  kind: finance_registration
+  title: Registration and Statement of Organization for Principal Campaign Committee
+  office_types:
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - attorney-general
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://cfb.mn.gov/pdf/forms/Candidate/Candidate_Registration.pdf
+  field_map: data/forms/mn/mn-cfb-candidate-registration.fieldmap.yaml

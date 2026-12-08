@@ -32,6 +32,14 @@ export const JOB_NAMES = [
   'notify.push',
   'notify.push-receipts',
   'notify.deadlines',
+  // m5
+  'media.process.video',
+  'moderate.text',
+  'moderate.release',
+  'moderate.photo',
+  'moderate.sweep',
+  // m5: sent by the media jobs before its handler exists
+  'legal.hold',
   // m5, built early with the dispute clock (D-976)
   'reports.sla',
   // m14
@@ -79,6 +87,12 @@ export const JOB_POLICIES = {
   'notify.push': 'standard',
   'notify.push-receipts': 'standard',
   'notify.deadlines': 'stately',
+  'media.process.video': 'standard',
+  'moderate.text': 'standard',
+  'moderate.release': 'standard',
+  'moderate.photo': 'standard',
+  'moderate.sweep': 'stately',
+  'legal.hold': 'standard',
   'reports.sla': 'stately',
   'money.poll': 'singleton',
   'money.load': 'singleton',
@@ -102,6 +116,7 @@ export const OpsAlertKindSchema = z.enum([
   'push_credentials',
   'cost_projection',
   'moderation_digest',
+  'stuck_items',
   'data_digest',
 ]);
 export type OpsAlertKind = z.infer<typeof OpsAlertKindSchema>;
@@ -182,6 +197,18 @@ export type DeadlineChangeField = DeadlineChange['field'];
 
 /** The events a `notify.event` job turns into notifications (D-432). */
 export const NotifyEventSchema = z.discriminatedUnion('event', [
+  z.object({ event: z.literal('like'), postId: Id, actorId: Id }).strict(),
+  z.object({ event: z.literal('comment_live'), commentId: Id }).strict(),
+  z.object({ event: z.literal('repost'), repostId: Id }).strict(),
+  z
+    .object({
+      event: z.literal('follow'),
+      followerId: Id,
+      targetType: z.enum(['user', 'person']),
+      targetId: Id,
+    })
+    .strict(),
+  z.object({ event: z.literal('post_live'), postId: Id }).strict(),
   z.object({ event: z.literal('public_declaration'), declarationId: Id }).strict(),
   z
     .object({
@@ -194,6 +221,7 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
       changes: z.array(DeadlineChangeSchema).min(1).max(20),
     })
     .strict(),
+  z.object({ event: z.literal('report_decided'), reportId: Id }).strict(),
   z
     .object({
       event: z.literal('account_notice'),
@@ -307,8 +335,10 @@ export const ReplayLogPayloadSchema = z
   })
   .strict();
 
-// The item a `media.process.image` job re-encodes. Milestone 1 has avatars only.
+// The item a `media.process.image` job re-encodes. Message photos and person photos arrive with
+// their paths.
 const MediaTargetSchema = z.discriminatedUnion('target', [
+  z.object({ target: z.literal('post_media'), mediaId: Id }).strict(),
   z.object({ target: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),
 ]);
 
@@ -334,7 +364,9 @@ export const JOB_PAYLOADS = {
   'account.export': z.object({ exportId: Id }).strict(),
   'cleanup.retention': z.object({ scope: z.enum(['hourly', 'nightly']) }).strict(),
   'uploads.cleanup': z.discriminatedUnion('scope', [
+    z.object({ scope: z.literal('post'), postId: Id, uploadIds: z.array(Id).max(10) }).strict(),
     z.object({ scope: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),
+    z.object({ scope: z.literal('upload'), uploadId: Id }).strict(),
   ]),
   'media.process.image': MediaTargetSchema,
   'notify.email': z.discriminatedUnion('template', [
@@ -381,6 +413,12 @@ export const JOB_PAYLOADS = {
     })
     .strict(),
   'notify.deadlines': Empty,
+  'media.process.video': MediaProcessVideoPayloadSchema,
+  'moderate.text': ModerateTextPayloadSchema,
+  'moderate.release': ModerateReleasePayloadSchema,
+  'moderate.photo': ModeratePhotoPayloadSchema,
+  'moderate.sweep': ModerateSweepPayloadSchema,
+  'legal.hold': LegalHoldPayloadSchema,
   'reports.sla': z.object({ scope: z.enum(['hourly', 'digest']) }).strict(),
   'money.poll': Empty,
   'money.load': z.object({ bundleId: Id, mode: z.enum(['new', 'approved', 'reload']) }).strict(),

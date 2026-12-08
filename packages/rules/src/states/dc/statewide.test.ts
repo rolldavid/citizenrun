@@ -79,26 +79,6 @@ const declaredRules: readonly RuleDeclaration[] = [
         'The Board removes each past year from its elections page, so its 2024 and 2026 calendars are the published years in reach; the 2022 statute case is worked by hand from § 1-1001.08(j)(1). The 90th day before the general is a Wednesday in early August, never a holiday.',
     },
   },
-  {
-    id: 'dc.dc_partisan.write_in',
-    trackSet: DC_PARTISAN,
-    track: 'write_in',
-    rolled: {
-      sparse: true,
-      publishedYears: PUBLISHED_YEARS,
-      awaited: AWAITED,
-      // The third day after 16 June 2026 is Friday 19 June, Juneteenth; the calendar prints Monday
-      // 22 June (§ 1-1001.08(r)(2) and § 1-1021.01).
-      roll: {
-        caseId: 'dc-statewide-2026-primary-council-ward',
-        field: 'closesOn',
-        unrolled: '2026-06-19',
-        direction: 'next_business_day',
-      },
-      reason:
-        'The Board removes each past year from its elections page, so its 2024 and 2026 calendars are the published years in reach; the 2022 statute cases are worked by hand from D.C. Law 23-192. The declaration is due on the third day after a primary and the seventh after a general; Juneteenth 2026 moves the primary one to Monday 22 June.',
-    },
-  },
 ];
 
 describe('fixtures reproduce the published calendars', () => {
@@ -374,40 +354,44 @@ describe('DC statewide part', () => {
         rules
           .filingTracks({ office: DELEGATE, contest: general('2026-11-03') })
           .map((t) => t.track),
-      ).toEqual(['independent', 'write_in']);
+      ).toEqual(['independent']);
     });
   });
 
-  it('write-in declarations follow the election', async () => {
+  it('no track closes after its election', async () => {
+    // § 1-1001.08(r)(2) and (3): a write-in candidate declares by the third day after a primary
+    // and the seventh after a general (2026: Monday 22 June, Juneteenth moving Friday 19 June, and
+    // Tuesday 10 November). No write-in paper is due on or before election day, and a filing track
+    // closes on or before its election (08 PIPE-plausibility), so neither contest has a write-in
+    // track and every track's dates fall on or before the contest.
     await eachZone(() => {
-      // 2026: the third day after the primary is Juneteenth (Friday 19 June), so Monday 22 June;
-      // the seventh after the general is Tuesday 10 November.
-      const p = byKind(
-        rules.filingTracks({ office: WARD_A, contest: primary('2026-06-16') }),
-        'write_in',
-      );
-      expect([p.closesOn.value, p.closesTime?.value]).toEqual(['2026-06-22', '17:00']);
-      expect(p.closesOn.citation.citation).toBe('D.C. Code § 1-1001.08(r)(2)');
-      const g = byKind(
-        rules.filingTracks({ office: WARD_A, contest: general('2026-11-03') }),
-        'write_in',
-      );
-      expect([g.closesOn.value, g.closesTime?.value]).toEqual(['2026-11-10', '17:00']);
-      // 2022, before D.C. Law 24-342: 4:45 p.m., Friday 24 June and Tuesday 15 November.
-      const p2022 = byKind(
-        rules.filingTracks({ office: WARD_A, contest: primary('2022-06-21') }),
-        'write_in',
-      );
-      expect([p2022.closesOn.value, p2022.closesTime?.value]).toEqual(['2022-06-24', '16:45']);
-      expect(p2022.closesTime?.citation.citation).toBe(
-        'D.C. Code § 1-1001.08(r)(2) (D.C. Law 24-342, § 2(f)(7)(A))',
-      );
-      const g2022 = byKind(
-        rules.filingTracks({ office: WARD_A, contest: general('2022-11-08') }),
-        'write_in',
-      );
-      expect([g2022.closesOn.value, g2022.closesTime?.value]).toEqual(['2022-11-15', '16:45']);
-      expect(g2022.signatures).toBeNull();
+      expect(
+        rules.filingTracks({ office: WARD_A, contest: primary('2026-06-16') }).map((t) => t.track),
+      ).toEqual(['party_primary']);
+      expect(
+        rules.filingTracks({ office: WARD_A, contest: general('2026-11-03') }).map((t) => t.track),
+      ).toEqual(['independent']);
+      const offices = [WARD_A, WARD_B, AT_LARGE, CHAIR, ATTORNEY_GENERAL, DELEGATE];
+      for (const o of [...offices, SHADOW_SENATORS, SHADOW_REPRESENTATIVE]) {
+        for (const year of [2022, 2024, 2026, 2028, 2030]) {
+          for (const contest of rules.contests({ office: o, year })) {
+            for (const t of rules.filingTracks({ office: o, contest })) {
+              const where = `${o.schedule} ${contest.date} ${t.track}`;
+              expect(t.track, where).not.toBe('write_in');
+              for (const date of [
+                t.opensOn?.value,
+                t.closesOn.value,
+                t.petitionOpens?.value,
+                t.petitionDue?.value,
+              ]) {
+                if (date !== undefined) {
+                  expect(date <= contest.date, `${where} ${date}`).toBe(true);
+                }
+              }
+            }
+          }
+        }
+      }
     });
   });
 

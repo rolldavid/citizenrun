@@ -163,3 +163,87 @@ describe('processPhoto', () => {
     expect(BigInt.asIntN(64, photo.dhash)).toBe(photo.dhash);
   });
 });
+
+describe('processPhoto for a post', () => {
+  it(
+    'post photos keep their aspect and never enlarge',
+    async () => {
+      const cases: [number, number, [number, number], [number, number]][] = [
+        [4000, 3000, [1080, 810], [320, 240]],
+        [800, 600, [800, 600], [320, 240]],
+        [300, 200, [300, 200], [300, 200]],
+      ];
+      for (const [width, height, large, small] of cases) {
+        const photo = await processPhoto(await solidJpeg(width, height), 'post');
+        expect(await sizes(photo), `${String(width)}x${String(height)}`).toEqual({
+          '1080.jpg': [...large, 'jpeg'],
+          '320.jpg': [...small, 'jpeg'],
+        });
+      }
+    },
+    SLOW_MS,
+  );
+
+  it(
+    'post photos turn upright and lose their metadata',
+    async () => {
+      const input = await rotatedJpegWithGps(4000, 3000);
+      expect((await sharp(input).metadata()).orientation).toBe(6);
+      expect(hasGpsIfd(input)).toBe(true);
+
+      const photo = await processPhoto(input, 'post');
+
+      expect(await sizes(photo)).toEqual({
+        '1080.jpg': [1080, 1440, 'jpeg'],
+        '320.jpg': [320, 427, 'jpeg'],
+      });
+      const large = output(photo, '1080.jpg');
+      // Stored left (red) becomes the top after a quarter turn clockwise; right (blue) the bottom.
+      expect(near(await pixelAt(large.bytes, 540, 100), RED)).toBe(true);
+      expect(near(await pixelAt(large.bytes, 540, 1340), BLUE)).toBe(true);
+      for (const item of photo.outputs) {
+        const metadata = await sharp(item.bytes).metadata();
+        expect(metadata.exif).toBeUndefined();
+        expect(metadata.icc).toBeUndefined();
+        expect(metadata.orientation).toBeUndefined();
+        expect(metadata.xmp).toBeUndefined();
+      }
+    },
+    SLOW_MS,
+  );
+
+  it('post photos carry a 4 by 3 BlurHash', async () => {
+    const photo = await processPhoto(await rotatedJpegWithGps(800, 600), 'post');
+    // 1 size character, 1 maximum, 4 for the DC value and 2 for each of the 11 AC components.
+    expect(photo.blurhash).toHaveLength(28);
+    expect(photo.dhash).toBeTypeOf('bigint');
+    // The first character holds the component counts: (4 - 1) + (3 - 1) * 9 = 21, base 83 'L'.
+    expect(photo.blurhash[0]).toBe('L');
+  });
+
+  it('post photos are refused as avatars are', async () => {
+    const reason = async (input: Uint8Array): Promise<PhotoRejectReason | 'none'> => {
+      try {
+        await processPhoto(input, 'post');
+        return 'none';
+      } catch (error) {
+        if (error instanceof PhotoRejected) {
+          return error.reason;
+        }
+        throw error;
+      }
+    };
+    expect(await reason(truncated(await solidJpeg(1200, 900)))).toBe('undecodable');
+    expect(await reason(await solidGif(40, 30))).toBe('unsupported_format');
+    const png = await processPhoto(await solidPng(2000, 2500), 'post');
+    expect(await sizes(png)).toEqual({
+      '1080.jpg': [1080, 1350, 'jpeg'],
+      '320.jpg': [320, 400, 'jpeg'],
+    });
+    const webp = await processPhoto(await solidWebp(1200, 900), 'post');
+    expect(await sizes(webp)).toEqual({
+      '1080.jpg': [1080, 810, 'jpeg'],
+      '320.jpg': [320, 240, 'jpeg'],
+    });
+  });
+});

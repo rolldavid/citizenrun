@@ -106,6 +106,7 @@ const GEO_KEY = 'fixture-geo-key';
 // Made for the run, never a real credential: `whsec_` and base64 of 32 random bytes.
 const WEBHOOK_SECRET = `whsec_${randomBytes(32).toString('base64')}`;
 const EXPO_TOKEN = 'fixture-expo-token-0001';
+const SCREENING_KEY = 'fixture-screening-key-0000000000';
 const DATAGOV_KEY = 'fixture-datagov-key';
 const DATA_KEY_ID = 'fixture-data-key-id';
 const DATA_SECRET = 'fixture-data-secret';
@@ -2353,6 +2354,14 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
         sealed: true,
         ownerInputs: ['OI-expo-push'],
       },
+      {
+        variable: 'ANTHROPIC_API_KEY',
+        services: ['worker'],
+        source: 'ANTHROPIC_SCREENING_API_KEY',
+        from: 'value',
+        sealed: true,
+        ownerInputs: ['OI-anthropic-workspaces'],
+      },
     ]);
   });
 
@@ -2603,6 +2612,7 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
       'api/GEO_API_KEY',
       'api/RESEND_WEBHOOK_SECRET',
       'worker/EXPO_ACCESS_TOKEN',
+      'worker/ANTHROPIC_API_KEY',
     ];
     expect(SEALED.map((row) => `${row.service}/${row.key}`)).toEqual(expected);
 
@@ -2616,6 +2626,7 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
         GEO_API_KEY: GEO_KEY,
         RESEND_WEBHOOK_SECRET: WEBHOOK_SECRET,
         EXPO_ACCESS_TOKEN: EXPO_TOKEN,
+        ANTHROPIC_SCREENING_API_KEY: SCREENING_KEY,
       },
     });
     expect(set.code).toBe(0);
@@ -2642,6 +2653,7 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
       GEO_KEY,
       WEBHOOK_SECRET,
       EXPO_TOKEN,
+      SCREENING_KEY,
     ]) {
       expect(set.output).not.toContain(value);
       for (const call of set.calls) {
@@ -2667,6 +2679,7 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
         APPLE_PRIVATE_KEY: null,
         APP_SECRET_PREVIOUS: null,
         EXPO_ACCESS_TOKEN: null,
+        ANTHROPIC_API_KEY: null,
       },
       admin: { APP_SECRET: null, RESEND_API_KEY: null, APP_SECRET_PREVIOUS: null },
     };
@@ -2690,6 +2703,7 @@ describe('sign-in, review and rotation values', { timeout: 30_000 }, () => {
     expect(without.output).not.toContain('GEO_API_KEY');
     expect(without.output).not.toContain('RESEND_WEBHOOK_SECRET');
     expect(without.output).not.toContain('EXPO_ACCESS_TOKEN');
+    expect(without.output).not.toContain('ANTHROPIC_API_KEY');
     expect(without.lines).toContain('seal owner-check seal worker/APPLE_PRIVATE_KEY');
 
     // A confirmed seal compares what Railway still returns with the key file's text.
@@ -3407,5 +3421,146 @@ describe('the pipeline key and the perf values', { timeout: 60_000 }, () => {
       'api/REVIEW_SIGNIN_CODE',
     );
     expect(result.lines).toContain('seal owner-check seal api/REVIEW_SIGNIN_CODE');
+  });
+});
+
+describe('the screening key', { timeout: 60_000 }, () => {
+  const PIPELINE_KEY = 'fixture-pipeline-key-00000000000';
+  const ghSets = (calls: readonly FakeCall[], name: string): FakeCall[] =>
+    calls.filter((call) => call.tool === 'gh' && call.args[1] === 'set' && call.args[2] === name);
+
+  it('sets the screening key on the worker only, from its own input key', async () => {
+    const result = await runCase(['--env', 'staging'], {
+      inputs: {
+        ANTHROPIC_SCREENING_API_KEY: SCREENING_KEY,
+        ANTHROPIC_PIPELINE_API_KEY: PIPELINE_KEY,
+      },
+      lists: ALL_KEYS_LISTED,
+    });
+    expect(result.code).toBe(0);
+    const sets = variableSets(result.calls, 'ANTHROPIC_API_KEY');
+    expect(sets.map(joined)).toEqual([
+      'railway variable set ANTHROPIC_API_KEY --stdin --service worker --environment staging --skip-deploys',
+    ]);
+    expect(sets[0]?.stdin).toBe(SCREENING_KEY);
+    expect(result.lines).toContain('owner-values ok set ANTHROPIC_API_KEY on worker');
+    expect(result.lines).toContain('owner-values owner-check seal worker/ANTHROPIC_API_KEY');
+    // The pipeline key goes to GitHub only, and the screening key never does.
+    const ghKey = ghSets(result.calls, 'ANTHROPIC_API_KEY');
+    expect(ghKey.map(joined)).toEqual(['gh secret set ANTHROPIC_API_KEY --env staging']);
+    expect(ghKey[0]?.stdin).toBe(PIPELINE_KEY);
+    for (const call of result.calls) {
+      if (call.tool === 'railway') {
+        expect(call.stdin, joined(call)).not.toBe(PIPELINE_KEY);
+      }
+      if (call.tool === 'gh') {
+        expect(call.stdin, joined(call)).not.toBe(SCREENING_KEY);
+      }
+    }
+    // Neither value reaches an argument or the output.
+    for (const value of [SCREENING_KEY, PIPELINE_KEY]) {
+      expect(result.output).not.toContain(value);
+      for (const call of result.calls) {
+        expect(call.args.join(' '), joined(call)).not.toContain(value);
+      }
+    }
+    // This version sets the key, so preflight no longer calls it a later key.
+    expect(result.output).not.toContain(
+      'ANTHROPIC_SCREENING_API_KEY (OI-anthropic-workspaces): not set by this version',
+    );
+    expect(result.output).not.toContain('absent ANTHROPIC_SCREENING_API_KEY');
+  });
+
+  it('skips a missing screening key by its id', async () => {
+    const result = await runCase(['--env', 'staging', '--only', 'owner-values']);
+    expect(result.code).toBe(0);
+    expect(result.lines).toContain('owner-values skip ANTHROPIC_API_KEY (OI-anthropic-workspaces)');
+    expect(variableSets(result.calls, 'ANTHROPIC_API_KEY')).toEqual([]);
+    const report = await runCase(['--env', 'staging', '--only', 'report']);
+    expect(report.code).toBe(0);
+    expect(report.lines).toContain(
+      'report absent ANTHROPIC_SCREENING_API_KEY (OI-anthropic-workspaces)',
+    );
+    // No step refuses to start without it (D-557: the promotion waits instead).
+    const full = await runCase(['--env', 'staging'], { lists: ALL_KEYS_LISTED });
+    expect(full.code).toBe(0);
+    expect(variableSets(full.calls, 'ANTHROPIC_API_KEY')).toEqual([]);
+  });
+
+  it('seals the screening key', async () => {
+    expect(SEALED.filter((row) => row.key === 'ANTHROPIC_API_KEY')).toEqual([
+      { service: 'worker', key: 'ANTHROPIC_API_KEY' },
+    ]);
+    const seal = await runCase(['--env', 'staging', '--only', 'seal'], {
+      inputs: { ANTHROPIC_SCREENING_API_KEY: SCREENING_KEY },
+      lists: { ...ALL_KEYS_LISTED, worker: { APP_SECRET: null, ANTHROPIC_API_KEY: null } },
+    });
+    expect(seal.code).toBe(0);
+    const listed = seal.lines.find((line) => line.startsWith('seal variables ')) ?? '';
+    expect(listed).toContain('worker/ANTHROPIC_API_KEY');
+    expect(listed).not.toContain('api/ANTHROPIC_API_KEY');
+    expect(seal.lines).toContain('seal owner-check seal worker/ANTHROPIC_API_KEY');
+    expect(seal.output).not.toContain(SCREENING_KEY);
+  });
+
+  it('accepts a rotation of the screening key', async () => {
+    const lists = { worker: { ANTHROPIC_API_KEY: null } };
+    const inputs = { ANTHROPIC_SCREENING_API_KEY: SCREENING_KEY };
+    const kept = await runCase(['--env', 'staging', '--only', 'owner-values'], { inputs, lists });
+    expect(kept.code).toBe(0);
+    expect(kept.lines).toContain(
+      'owner-values skip ANTHROPIC_API_KEY on worker is kept; pass --rotate ANTHROPIC_API_KEY to replace it',
+    );
+    expect(variableSets(kept.calls, 'ANTHROPIC_API_KEY')).toEqual([]);
+    const rotated = await runCase(
+      ['--env', 'staging', '--only', 'owner-values', '--rotate', 'ANTHROPIC_API_KEY'],
+      { inputs, lists },
+    );
+    expect(rotated.code).toBe(0);
+    const sets = variableSets(rotated.calls, 'ANTHROPIC_API_KEY');
+    expect(sets.map(serviceOf)).toEqual(['worker']);
+    expect(sets[0]?.stdin).toBe(SCREENING_KEY);
+    const refused = await runCase(['--env', 'staging', '--rotate', 'NOT_A_KEY']);
+    expect(refused.code).toBe(2);
+    expect(refused.lines).toHaveLength(1);
+    expect(refused.lines[0]).toMatch(/^usage: /);
+    expect(refused.calls).toEqual([]);
+  });
+
+  it('the inputs file checks the screening key', () => {
+    expect(parseInputsFile(`ANTHROPIC_SCREENING_API_KEY=${SCREENING_KEY}`)).toEqual({
+      ANTHROPIC_SCREENING_API_KEY: SCREENING_KEY,
+    });
+    for (const bad of [
+      'fixture-too-short',
+      `fixture-screening ${'0'.repeat(20)}`,
+      'k'.repeat(513),
+    ]) {
+      let message = '';
+      try {
+        parseInputsFile(`ANTHROPIC_SCREENING_API_KEY=${bad}`);
+      } catch (error) {
+        message = error instanceof Error ? error.message : '';
+      }
+      expect(message).toContain('ANTHROPIC_SCREENING_API_KEY');
+      expect(message).not.toContain(bad);
+    }
+  });
+
+  it('a dry run shows no value', async () => {
+    const result = await runCase(['--env', 'staging', '--dry-run'], {
+      inputs: {
+        ANTHROPIC_SCREENING_API_KEY: SCREENING_KEY,
+        ANTHROPIC_PIPELINE_API_KEY: PIPELINE_KEY,
+      },
+    });
+    expect(result.code).toBe(0);
+    for (const value of [SCREENING_KEY, PIPELINE_KEY]) {
+      expect(result.output).not.toContain(value);
+      for (const call of result.calls) {
+        expect(call.args.join(' '), joined(call)).not.toContain(value);
+        expect(call.stdin, joined(call)).not.toBe(value);
+      }
+    }
   });
 });

@@ -62,7 +62,8 @@ type RotateKey =
   | 'REVIEW_SIGNIN_CODE'
   | 'GEO_API_KEY'
   | 'RESEND_WEBHOOK_SECRET'
-  | 'EXPO_ACCESS_TOKEN';
+  | 'EXPO_ACCESS_TOKEN'
+  | 'ANTHROPIC_API_KEY';
 
 export type BootstrapArgs = {
   env: EnvName;
@@ -101,6 +102,7 @@ const ROTATE_KEYS: readonly RotateKey[] = [
   'GEO_API_KEY',
   'RESEND_WEBHOOK_SECRET',
   'EXPO_ACCESS_TOKEN',
+  'ANTHROPIC_API_KEY',
 ];
 
 function isStepName(value: string): value is StepName {
@@ -203,7 +205,7 @@ export const INPUT_KEYS = {
   FEC_API_KEY: { ownerInput: 'OI-datagov-key', setByThisVersion: true },
   // Copied to the GitHub staging Environment only, never to a Railway service (step 12).
   ANTHROPIC_PIPELINE_API_KEY: { ownerInput: 'OI-anthropic-workspaces', setByThisVersion: true },
-  ANTHROPIC_SCREENING_API_KEY: { ownerInput: 'OI-anthropic-workspaces', setByThisVersion: false },
+  ANTHROPIC_SCREENING_API_KEY: { ownerInput: 'OI-anthropic-workspaces', setByThisVersion: true },
   RESEND_WEBHOOK_SECRET: { ownerInput: 'OI-resend-webhook', setByThisVersion: true },
   EXPO_ACCESS_TOKEN: { ownerInput: 'OI-expo-push', setByThisVersion: true },
   ANDROID_CERT_FINGERPRINTS: { ownerInput: 'OI-play-fingerprint', setByThisVersion: false },
@@ -295,7 +297,11 @@ export const InputsFileSchema = z
     GEO_API_KEY: oneLine.optional(),
     FEC_API_KEY: oneLine.optional(),
     ANTHROPIC_PIPELINE_API_KEY: oneLine.optional(),
-    ANTHROPIC_SCREENING_API_KEY: oneLine.optional(),
+    // Printable, no space, as the worker reads it; set on the worker as ANTHROPIC_API_KEY (D-283).
+    ANTHROPIC_SCREENING_API_KEY: z
+      .string()
+      .regex(/^[\x21-\x7E]{20,512}$/)
+      .optional(),
     // The signing secret Resend shows for a webhook: `whsec_` and base64, as the API reads it.
     RESEND_WEBHOOK_SECRET: z
       .string()
@@ -633,6 +639,15 @@ export const OWNER_VALUE_TARGETS = [
     from: 'value',
     sealed: true,
     ownerInputs: ['OI-expo-push'],
+  },
+  {
+    // The screening workspace's key; the pipeline's key never reaches Railway (D-283).
+    variable: 'ANTHROPIC_API_KEY',
+    services: ['worker'],
+    source: 'ANTHROPIC_SCREENING_API_KEY',
+    from: 'value',
+    sealed: true,
+    ownerInputs: ['OI-anthropic-workspaces'],
   },
 ] as const satisfies readonly OwnerValueTarget[];
 
@@ -2918,7 +2933,7 @@ async function stepReport(ctx: Ctx): Promise<void> {
     const status = latest === undefined ? 'unknown' : (latest?.status ?? 'none');
     out(`service ${service} ${status}`);
   }
-  out('buckets media data backups');
+  out('buckets media data backups legal');
   out(`cors ${ctx.corsVerified ? 'verified' : 'not verified'}`);
   out(`limits ${ctx.limitsVerified ? 'verified' : 'not verified'}`);
   for (const check of ctx.ownerChecks) {

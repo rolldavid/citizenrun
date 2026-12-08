@@ -57,6 +57,24 @@ export function uploadIdOfAvatarKey(key: string): string | null {
   return AVATAR_KEY_PATTERN.exec(key)?.[1] ?? null;
 }
 
+/** posts/<post id>/<media id>/1080.jpg (image) or 720.mp4 (video); its 320.jpg thumbnail; poster.jpg for a video, else null. */
+export function postMediaKeys(
+  postId: string,
+  mediaId: string,
+  kind: 'image' | 'video',
+): { object: string; thumb: string; poster: string | null } {
+  const prefix = `${postPrefix(postId)}${id(mediaId)}/`;
+  if (kind === 'video') {
+    return { object: `${prefix}720.mp4`, thumb: `${prefix}320.jpg`, poster: `${prefix}poster.jpg` };
+  }
+  return { object: `${prefix}1080.jpg`, thumb: `${prefix}320.jpg`, poster: null };
+}
+
+/** posts/<post id>/ */
+export function postPrefix(postId: string): string {
+  return `posts/${id(postId)}/`;
+}
+
 /** exports/<user id>/<export id>.json */
 export function exportKey(userId: string, exportId: string): string {
   return `${exportUserPrefix(userId)}${id(exportId)}.json`;

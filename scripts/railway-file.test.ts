@@ -100,6 +100,13 @@ const DATA = [
   'DATA_ACCESS_KEY_ID',
   'DATA_SECRET_ACCESS_KEY',
 ];
+const LEGAL = [
+  'LEGAL_BUCKET',
+  'LEGAL_ENDPOINT',
+  'LEGAL_REGION',
+  'LEGAL_ACCESS_KEY_ID',
+  'LEGAL_SECRET_ACCESS_KEY',
+];
 
 function literal(value: string): Variable {
   return { type: 'literal', value };
@@ -130,7 +137,7 @@ describe('.railway/railway.ts', () => {
       sizeMB: 50000,
     });
     const buckets = list.filter((item) => item.type === 'bucket');
-    expect(buckets.map((item) => item.name)).toEqual(['media', 'data', 'backups']);
+    expect(buckets.map((item) => item.name)).toEqual(['media', 'data', 'backups', 'legal']);
     for (const bucket of buckets) {
       expect(bucket.config, bucket.name).toEqual({ region: 'iad' });
     }
@@ -333,6 +340,9 @@ describe('.railway/railway.ts', () => {
         'EMAIL_DAILY_QUOTA',
         ...DATA,
         'EXPO_ACCESS_TOKEN',
+        'ANTHROPIC_API_KEY',
+        'AI_BUDGET_USD',
+        ...LEGAL,
       ]);
     }
   });
@@ -396,6 +406,70 @@ describe('.railway/railway.ts', () => {
           ).not.toHaveProperty(key);
         }
       }
+    }
+  });
+
+  it('the worker holds the legal bucket, the screening key and its budget', async () => {
+    for (const env of ENVIRONMENTS) {
+      const worker = await envOf('worker', env);
+      for (const key of LEGAL) {
+        expect(worker[key], `${env} ${key}`).toEqual({
+          type: 'reference',
+          resource: 'bucket.legal',
+          output: key.slice('LEGAL_'.length),
+        });
+      }
+      expect(LEGAL.map((key) => key.slice('LEGAL_'.length))).toEqual([
+        'BUCKET',
+        'ENDPOINT',
+        'REGION',
+        'ACCESS_KEY_ID',
+        'SECRET_ACCESS_KEY',
+      ]);
+      expect(worker.ANTHROPIC_API_KEY, env).toEqual(PRESERVE);
+      expect(worker.AI_BUDGET_USD, env).toEqual(literal('8'));
+      // Not set on Railway: the binaries take their defaults.
+      expect(worker, env).not.toHaveProperty('FFMPEG_PATH');
+      expect(worker, env).not.toHaveProperty('FFPROBE_PATH');
+    }
+  });
+
+  it('no other service holds a legal or AI variable', async () => {
+    for (const env of ENVIRONMENTS) {
+      const list = await nodes(env);
+      for (const name of ['api', 'backup', 'admin', 'postgres']) {
+        const keys = Object.keys(serviceNode(list, name).variables ?? {});
+        expect(
+          keys.filter((key) => key.startsWith('LEGAL_')),
+          `${env} ${name}`,
+        ).toEqual([]);
+        expect(keys, `${env} ${name}`).not.toContain('ANTHROPIC_API_KEY');
+        expect(keys, `${env} ${name}`).not.toContain('AI_BUDGET_USD');
+        // No other service references the legal bucket under any name (D-025).
+        const legalRefs = Object.entries(serviceNode(list, name).variables ?? {}).filter(
+          ([, variable]) => variable.type === 'reference' && variable.resource === 'bucket.legal',
+        );
+        expect(legalRefs, `${env} ${name}`).toEqual([]);
+      }
+    }
+  });
+
+  it('the worker links to the admin host', async () => {
+    const hosts = { staging: 'admin.staging.example.test', production: 'admin.example.test' };
+    for (const env of ENVIRONMENTS) {
+      const worker = await envOf('worker', env);
+      expect(worker.ADMIN_URL, env).toEqual(literal(`https://${hosts[env]}`));
+      expect(await envOf('api', env), env).not.toHaveProperty('ADMIN_URL');
+    }
+  });
+
+  it('the legal bucket is a resource in the bucket region', async () => {
+    for (const env of ENVIRONMENTS) {
+      const list = await nodes(env);
+      const names = list.map((item) => `${item.type}.${item.name}`);
+      const legal = list.find((item) => item.type === 'bucket' && item.name === 'legal');
+      expect(legal?.config, env).toEqual({ region: 'iad' });
+      expect(names.indexOf('bucket.legal'), env).toBe(names.indexOf('bucket.backups') + 1);
     }
   });
 

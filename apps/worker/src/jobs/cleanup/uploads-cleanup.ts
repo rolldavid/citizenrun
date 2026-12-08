@@ -1,13 +1,14 @@
 import { uploads, users } from '@citizenrun/db';
-import { avatarUploadPrefix } from '@citizenrun/shared/storage';
-import { and, eq, isNull } from 'drizzle-orm';
+import { assertNever } from '@citizenrun/shared';
+import { avatarUploadPrefix, postPrefix } from '@citizenrun/shared/storage';
+import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { deleteKeys, deletePrefix } from '../../lib/bucket-ops.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
 
-// One of the few jobs allowed to delete media. Deleting a missing object succeeds and rows
-// are only marked, so a repeated job is harmless.
+// One of the few jobs allowed to delete media. Deleting a missing object succeeds and
+// rows are only marked, so a repeated job is harmless. Logs carry counts, never a key.
 
 async function cleanAvatar(
   payload: { scope: 'avatar'; userId: string; uploadId: string },
@@ -52,17 +53,127 @@ async function cleanAvatar(
   ctx.log.info('uploads.cleanup.done', { scope: 'avatar', objects });
 }
 
+// Scope `post`: the post's prefix and the named originals, once the post is gone or failed, or
+// removed with a block-listed hash (D-491); never while an active legal hold covers it.
+async function cleanPost(
+  payload: { scope: 'post'; postId: string; uploadIds: string[] },
+  ctx: JobContext,
+): Promise<void> {
+  const { postId, uploadIds } = payload;
+  // One read for every refusal (step 2). index: media_hash_blocklist_one_sha256, legal_holds_target
+  const [state] = await ctx.db.execute<{ status: string | null; listed: boolean; held: boolean }>(
+    sql`select p.status,
+          exists (select 1 from post_media m
+                  join media_hash_blocklist b on b.sha256 = m.sha256 or b.sha256 = m.original_sha256
+                  where m.post_id = ${postId}::uuid) as listed,
+          exists (select 1 from legal_holds
+                  where status = 'active'
+                    and ((target_type = 'post' and target_id = ${postId}::uuid)
+                      or (target_type = 'post_media'
+                          and target_id in (select id from post_media where post_id = ${postId}::uuid)))) as held
+        from (select 1) as one
+        left join posts p on p.id = ${postId}::uuid`,
+    'objects',
+  );
+  const status = state?.status ?? null;
+  if (status !== null && status !== 'failed' && !(status === 'removed' && state?.listed === true)) {
+    ctx.log.info('uploads.cleanup.in_use', { scope: 'post' });
+    return;
+  }
+  if (state?.held === true) {
+    ctx.log.info('uploads.cleanup.held', { scope: 'post' });
+    return;
+  }
+
+  let deleted = await deletePrefix(ctx.storage.media, postPrefix(postId), { signal: ctx.signal });
+  if (uploadIds.length > 0) {
+    const originals = await ctx.db
+      .select({ key: uploads.key })
+      .from(uploads)
+      .where(and(inArray(uploads.id, uploadIds), isNull(uploads.objectDeletedAt)));
+    if (originals.length > 0) {
+      deleted += await deleteKeys(
+        ctx.storage.media,
+        originals.map((row) => row.key),
+        { signal: ctx.signal },
+      );
+    }
+    await ctx.db
+      .update(uploads)
+      .set({ objectDeletedAt: ctx.now() })
+      .where(and(inArray(uploads.id, uploadIds), isNull(uploads.objectDeletedAt)));
+  }
+  ctx.log.info('uploads.cleanup.done', { scope: 'post', deleted });
+}
+
+// Scope `upload`: one kept original, once its post is neither processing nor held, and never
+// while an active legal hold covers its medium, its post or its owner.
+async function cleanUpload(
+  payload: { scope: 'upload'; uploadId: string },
+  ctx: JobContext,
+): Promise<void> {
+  const { uploadId } = payload;
+  // index: post_media_upload, legal_holds_target
+  const [upload] = await ctx.db.execute<{
+    key: string;
+    pending: boolean;
+    post_status: string | null;
+    held: boolean;
+  }>(
+    sql`select u.key, u.object_deleted_at is null as pending,
+          (select p.status from post_media m join posts p on p.id = m.post_id
+           where m.upload_id = u.id limit 1) as post_status,
+          exists (select 1 from legal_holds h
+                  where h.status = 'active'
+                    and ((h.target_type = 'post_media'
+                          and h.target_id in (select m.id from post_media m where m.upload_id = u.id))
+                      or (h.target_type = 'post'
+                          and h.target_id in (select m.post_id from post_media m where m.upload_id = u.id))
+                      or (h.target_type = 'user' and h.target_id = u.user_id))) as held
+        from uploads u where u.id = ${uploadId}::uuid`,
+    'objects',
+  );
+  if (upload === undefined) {
+    ctx.log.info('uploads.cleanup.done', { scope: 'upload', deleted: 0 });
+    return;
+  }
+  if (upload.post_status === 'processing' || upload.post_status === 'held') {
+    ctx.log.info('uploads.cleanup.in_use', { scope: 'upload' });
+    return;
+  }
+  if (upload.held) {
+    ctx.log.info('uploads.cleanup.held', { scope: 'upload' });
+    return;
+  }
+  let deleted = 0;
+  if (upload.pending) {
+    deleted = await deleteKeys(ctx.storage.media, [upload.key], { signal: ctx.signal });
+    await ctx.db
+      .update(uploads)
+      .set({ objectDeletedAt: ctx.now() })
+      .where(and(eq(uploads.id, uploadId), isNull(uploads.objectDeletedAt)));
+  }
+  ctx.log.info('uploads.cleanup.done', { scope: 'upload', deleted });
+}
+
 /**
- * J-uploads.cleanup: deletes the objects of an upload that is no longer in use, with its original,
- * and marks the original deleted. Milestone 1 has the `avatar` scope only.
+ * J-uploads.cleanup: deletes the objects of an upload or a post that is no longer in use, with
+ * their originals, and marks the originals deleted. Every scope refuses before it deletes.
  */
 export const uploadsCleanup: JobDefinition<'uploads.cleanup'> = {
   name: 'uploads.cleanup',
   queue: QUEUE_OPTIONS['uploads.cleanup'].queue,
   work: QUEUE_OPTIONS['uploads.cleanup'].work,
   async handle(payload, ctx) {
-    // One scope so far, so there is nothing to switch on: a second member of the payload union
-    // makes this call fail to compile until the handler switches on `payload.scope`.
-    return cleanAvatar(payload, ctx);
+    switch (payload.scope) {
+      case 'avatar':
+        return cleanAvatar(payload, ctx);
+      case 'post':
+        return cleanPost(payload, ctx);
+      case 'upload':
+        return cleanUpload(payload, ctx);
+      default:
+        return assertNever(payload);
+    }
   },
 };

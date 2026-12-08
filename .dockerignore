@@ -33,4 +33,5 @@ CLAUDE.md
 **/credentials.json
 **/*.dump
 **/*.md
+**/*.onnx
 !apps/api/assets/**/*.md

@@ -1,7 +1,7 @@
-import { uploads, users } from '@citizenrun/db';
-import type { Db, Tx } from '@citizenrun/db';
-import { avatarKeys, uploadIdOfAvatarKey } from '@citizenrun/shared/storage';
-import { and, eq, gt, isNotNull, isNull } from 'drizzle-orm';
+import { moderationFlags, uploads, users } from '@citizenrun/db';
+import { newId } from '@citizenrun/shared';
+import { avatarKeys } from '@citizenrun/shared/storage';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import {
   ObjectTooLargeError,
@@ -10,13 +10,19 @@ import {
   headObject,
   putObject,
 } from '../../lib/bucket-ops.ts';
+import { finishAvatarPass, hasNewerAvatar, promoteAvatar } from '../../lib/media/avatar-pass.ts';
+import { isExactBlocked, isNearBlocked } from '../../lib/media/blocklist.ts';
+import { holdLabel, imageBand } from '../../lib/media/classifier-bands.ts';
+import { ClassifierError } from '../../lib/media/classifier.ts';
+import { noteOutsideMedia } from '../../lib/media/outside-media.ts';
 import { PhotoRejected, processPhoto, sha256Of } from '../../lib/media/photo.ts';
-import type { PhotoOutput } from '../../lib/media/photo.ts';
+import type { PhotoOutput, ProcessedPhoto } from '../../lib/media/photo.ts';
 import { familyOfContentType, sniffImage } from '../../lib/media/sniff.ts';
+import { RetryableJobError } from '../types.ts';
 
-// J-media.process for an avatar (CTL-60, CTL-63): re-encode the upload into two squares, make it
-// the user's avatar, delete its original and queue the cleanup of the avatar it replaced. No log
-// line, error or payload carries a key, a URL or a hash of the bytes.
+// J-media.process for an avatar (CTL-59, CTL-60, CTL-63): re-encode the upload into two
+// squares, screen it, and make it the user's avatar, or hold it pending for the admin. No log
+// line, error or payload carries a key, a URL, a hash, a score or the user's email.
 
 export type AvatarTarget = { target: 'avatar'; userId: string; uploadId: string };
 
@@ -29,6 +35,12 @@ export type AvatarFailReason =
   | 'undecodable'
   | 'too_many_pixels'
   | 'retries_exhausted';
+
+/** A held avatar's flag: its source, label and whether others see it blurred in the queue. */
+type AvatarHold =
+  | { source: 'image'; label: 'nsfw' | 'nsfl'; blurred: boolean }
+  | { source: 'image'; label: 'classifier_error'; blurred: true }
+  | { source: 'hash'; label: 'blocklist_near'; blurred: true };
 
 // D-249: derivatives never change under their key.
 const DERIVATIVE_CACHE_CONTROL = 'public, max-age=31536000, immutable';
@@ -53,10 +65,13 @@ type Avatar = {
   userId: string;
   upload: Upload;
   keys: { small: string; large: string };
+  /** The user's role and email, for the first outside upload (D-556). */
+  uploader: { role: string; email: string | null };
+  pendingKey: string | null;
 };
 
-/** How far one attempt got: derivatives written, then made the avatar. */
-type Progress = { written: boolean; promoted: boolean };
+/** How far one attempt got: derivatives written, then made the avatar, or held for review. */
+type Progress = { written: boolean; promoted: boolean; held: boolean };
 
 /** A failure no retry can fix; the job records it and returns. */
 class AvatarRefused extends Error {
@@ -69,23 +84,6 @@ class AvatarRefused extends Error {
   }
 }
 
-// A newer consumed avatar upload of the user replaces this one (index uploads_user).
-async function hasNewerAvatar(db: Db | Tx, userId: string, uploadId: string): Promise<boolean> {
-  const rows = await db
-    .select({ id: uploads.id })
-    .from(uploads)
-    .where(
-      and(
-        eq(uploads.userId, userId),
-        eq(uploads.purpose, 'avatar'),
-        isNotNull(uploads.consumedAt),
-        gt(uploads.id, uploadId),
-      ),
-    )
-    .limit(1);
-  return rows.length > 0;
-}
-
 async function markOriginalDeleted(ctx: JobContext, uploadId: string): Promise<void> {
   await ctx.db
     .update(uploads)
@@ -93,7 +91,7 @@ async function markOriginalDeleted(ctx: JobContext, uploadId: string): Promise<v
     .where(and(eq(uploads.id, uploadId), isNull(uploads.objectDeletedAt)));
 }
 
-// CTL-63 "Upload original": the original goes once its derivatives are the avatar.
+// CTL-63 "Upload original": the original goes once it is refused or failed.
 async function deleteOriginal(ctx: JobContext, upload: Upload): Promise<void> {
   await deleteKeys(ctx.storage.media, [upload.key], { signal: ctx.signal });
   await markOriginalDeleted(ctx, upload.id);
@@ -106,6 +104,20 @@ async function clearPending(ctx: JobContext, avatar: Avatar): Promise<void> {
     .where(and(eq(users.id, avatar.userId), eq(users.avatarPendingKey, avatar.keys.small)));
 }
 
+// An open hold on the user's avatar: the upload is already held for the admin or the second look.
+async function avatarHeld(ctx: JobContext, userId: string): Promise<boolean> {
+  // index: moderation_flags_target
+  const [row] = await ctx.db.execute<{ found: boolean }>(
+    sql`select exists (
+          select 1 from moderation_flags
+          where target_type = 'user' and target_id = ${userId}::uuid and field = 'avatar'
+            and verdict = 'hold' and resolved_at is null
+        ) as found`,
+    'objects',
+  );
+  return row?.found === true;
+}
+
 // Step 1: the user and the upload, or null when the job has nothing to do.
 async function load(ctx: JobContext, payload: AvatarTarget): Promise<Avatar | null> {
   const { userId, uploadId } = payload;
@@ -113,6 +125,8 @@ async function load(ctx: JobContext, payload: AvatarTarget): Promise<Avatar | nu
     .select({
       id: users.id,
       status: users.status,
+      role: users.role,
+      email: users.email,
       avatarKey: users.avatarKey,
       avatarPendingKey: users.avatarPendingKey,
     })
@@ -144,7 +158,13 @@ async function load(ctx: JobContext, payload: AvatarTarget): Promise<Avatar | nu
   if (user.status === 'deleting') {
     return null;
   }
-  const avatar: Avatar = { userId, upload, keys: avatarKeys(userId, uploadId) };
+  const avatar: Avatar = {
+    userId,
+    upload,
+    keys: avatarKeys(userId, uploadId),
+    uploader: { role: user.role, email: user.email },
+    pendingKey: user.avatarPendingKey,
+  };
   // Already done: only the original's deletion may be left.
   if (user.avatarKey === avatar.keys.small) {
     if (upload.objectDeletedAt === null) {
@@ -202,18 +222,122 @@ function outputNamed(outputs: readonly PhotoOutput[], name: PhotoOutput['name'])
   return found;
 }
 
-// Step 6: promote the avatar in one transaction, unless the account is now being deleted or a
-// newer avatar came in meanwhile; then this upload's objects go to the cleanup job instead.
-async function promote(
+// An exact block-list match (D-353): the pending key is cleared and a resolved flag recorded in
+// one transaction; the original goes after the commit. When the store refuses the delete, the
+// avatar cleanup job deletes it, since nothing points at the upload any more.
+async function refuseBlocked(ctx: JobContext, avatar: Avatar): Promise<void> {
+  const { userId, upload, keys } = avatar;
+  await ctx.db.transaction(async (tx) => {
+    await tx
+      .update(users)
+      .set({ avatarPendingKey: null })
+      .where(and(eq(users.id, userId), eq(users.avatarPendingKey, keys.small)));
+    await tx.insert(moderationFlags).values({
+      id: newId(),
+      targetType: 'user',
+      targetId: userId,
+      field: 'avatar',
+      source: 'hash',
+      label: 'blocklist_exact',
+      verdict: 'hold',
+      blurred: false,
+      resolvedAt: ctx.now(),
+      resolution: 'removed',
+    });
+  });
+  try {
+    await deleteOriginal(ctx, upload);
+  } catch {
+    ctx.log.warn('media.original_delete_failed', { target: 'avatar' });
+    await ctx.enqueue('uploads.cleanup', { scope: 'avatar', userId, uploadId: upload.id });
+  }
+  ctx.log.warn('media.failed', { target: 'avatar', reason: 'blocklist_exact' });
+}
+
+// A known-material match (D-280): the legal hold is queued and nothing else happens; the pending
+// key and the original stay for J-legal.hold.
+async function holdKnownMaterial(ctx: JobContext, avatar: Avatar): Promise<void> {
+  await ctx.enqueue(
+    'legal.hold',
+    {
+      holdId: newId(),
+      reason: 'ncmec_report',
+      targetType: 'user',
+      targetId: avatar.userId,
+      adminId: null,
+    },
+    { singletonKey: `known-material:avatar:${avatar.upload.id}` },
+  );
+  ctx.log.warn('media.known_material', { target: 'avatar' });
+}
+
+type Screened = { hold: AvatarHold | null; secondLook: boolean; classifierError: boolean };
+
+// The near block-list match on the difference hash, else the classifier's band on the 1080
+// square. Only the ai_review band gets the AI second look (INV-10, D-074).
+async function screen(
+  ctx: JobContext,
+  photo: ProcessedPhoto,
+  large: PhotoOutput,
+): Promise<Screened> {
+  if (await isNearBlocked(ctx.db, photo.dhash)) {
+    return {
+      hold: { source: 'hash', label: 'blocklist_near', blurred: true },
+      secondLook: false,
+      classifierError: false,
+    };
+  }
+  let scores;
+  try {
+    [scores] = await ctx.classifier.score([large.bytes], ctx.signal);
+    if (scores === undefined) {
+      throw new ClassifierError('no score');
+    }
+  } catch (error) {
+    if (!(error instanceof ClassifierError) || ctx.signal.aborted) {
+      throw error;
+    }
+    if (!ctx.job.isFinalAttempt) {
+      throw new RetryableJobError('classifier');
+    }
+    // Held for the admin, never made current unscored (CTL-59).
+    return {
+      hold: { source: 'image', label: 'classifier_error', blurred: true },
+      secondLook: false,
+      classifierError: true,
+    };
+  }
+  switch (imageBand(scores)) {
+    case 'pass':
+      return { hold: null, secondLook: false, classifierError: false };
+    case 'ai_review':
+      return {
+        hold: { source: 'image', label: 'nsfl', blurred: false },
+        secondLook: true,
+        classifierError: false,
+      };
+    case 'admin_only':
+      return {
+        hold: { source: 'image', label: holdLabel(scores), blurred: true },
+        secondLook: false,
+        classifierError: false,
+      };
+  }
+}
+
+// A held avatar (CTL-60): it stays pending, others keep the old avatar or the default, and the
+// original is kept for the decision. An account being deleted, or a newer avatar that came in
+// meanwhile, gets this upload's objects queued for the cleanup job instead.
+async function holdAvatar(
   ctx: JobContext,
   avatar: Avatar,
-  size: number,
-  sha256: string,
-): Promise<'passed' | 'discarded'> {
+  hold: AvatarHold,
+  secondLook: boolean,
+): Promise<'held' | 'discarded'> {
   const { userId, upload, keys } = avatar;
   return ctx.db.transaction(async (tx) => {
     const [locked] = await tx
-      .select({ avatarKey: users.avatarKey, status: users.status })
+      .select({ status: users.status })
       .from(users)
       .where(eq(users.id, userId))
       .for('update');
@@ -229,21 +353,26 @@ async function promote(
       );
       return 'discarded';
     }
-    await tx
-      .update(users)
-      .set({ avatarKey: keys.small, avatarPendingKey: null })
-      .where(eq(users.id, userId));
-    await tx.update(uploads).set({ bytes: size, sha256 }).where(eq(uploads.id, upload.id));
-    const previous = locked.avatarKey;
-    const previousUploadId = previous === null ? null : uploadIdOfAvatarKey(previous);
-    if (previous !== keys.small && previousUploadId !== null) {
+    await tx.update(users).set({ avatarPendingKey: keys.small }).where(eq(users.id, userId));
+    await tx.insert(moderationFlags).values({
+      id: newId(),
+      targetType: 'user',
+      targetId: userId,
+      field: 'avatar',
+      source: hold.source,
+      label: hold.label,
+      verdict: 'hold',
+      blurred: hold.blurred,
+      resolvedAt: null,
+    });
+    if (secondLook) {
       await ctx.enqueue(
-        'uploads.cleanup',
-        { scope: 'avatar', userId, uploadId: previousUploadId },
+        'moderate.photo',
+        { target: 'avatar', userId, uploadId: upload.id },
         { tx },
       );
     }
-    return 'passed';
+    return 'held';
   });
 }
 
@@ -252,22 +381,33 @@ async function processLoaded(ctx: JobContext, avatar: Avatar, progress: Progress
   const { upload, keys } = avatar;
   const bytes = await readOriginal(ctx, upload);
   const sha256 = sha256Of(bytes);
-  let outputs: readonly PhotoOutput[];
+  // Step 2, on the original's hash, then the known-material match on its bytes (CTL-59).
+  if (await isExactBlocked(ctx.db, sha256)) {
+    await refuseBlocked(ctx, avatar);
+    return;
+  }
+  if ((await ctx.knownMaterial(bytes, upload.id)) === 'match') {
+    await holdKnownMaterial(ctx, avatar);
+    return;
+  }
+  let photo: ProcessedPhoto;
   try {
-    outputs = (await processPhoto(bytes, 'avatar')).outputs;
+    photo = await processPhoto(bytes, 'avatar');
   } catch (error) {
     if (error instanceof PhotoRejected) {
       throw new AvatarRefused(error.reason);
     }
     throw error;
   }
+  const large = outputNamed(photo.outputs, '1080.jpg');
+  const small = outputNamed(photo.outputs, '320.jpg');
+  const screened = await screen(ctx, photo, large);
   // A retry overwrites the same keys.
-  const written: [string, PhotoOutput][] = [
-    [keys.large, outputNamed(outputs, '1080.jpg')],
-    [keys.small, outputNamed(outputs, '320.jpg')],
-  ];
   progress.written = true;
-  for (const [key, output] of written) {
+  for (const [key, output] of [
+    [keys.large, large],
+    [keys.small, small],
+  ] as const) {
     await putObject(
       ctx.storage.media,
       key,
@@ -276,30 +416,48 @@ async function processLoaded(ctx: JobContext, avatar: Avatar, progress: Progress
       ctx.signal,
     );
   }
-  if ((await promote(ctx, avatar, bytes.byteLength, sha256)) === 'discarded') {
+  if (screened.hold !== null) {
+    const held = await holdAvatar(ctx, avatar, screened.hold, screened.secondLook);
+    if (held === 'discarded') {
+      ctx.log.info('media.superseded', { target: 'avatar' });
+      return;
+    }
+    progress.held = true;
+    if (screened.classifierError) {
+      ctx.log.error('media.classifier_error', { target: 'avatar' });
+      throw new RetryableJobError('classifier');
+    }
+    return;
+  }
+  const promoted = await ctx.db.transaction((tx) =>
+    promoteAvatar(
+      tx,
+      { userId: avatar.userId, uploadId: upload.id, size: bytes.byteLength, sha256 },
+      ctx.enqueue,
+    ),
+  );
+  if (promoted !== 'promoted') {
     ctx.log.info('media.superseded', { target: 'avatar' });
     return;
   }
   progress.promoted = true;
-  // Only after the commit: a rollback after the delete would fail a good avatar on its retry.
-  await deleteOriginal(ctx, upload);
-  const latencyMs =
-    upload.consumedAt === null ? null : ctx.now().getTime() - upload.consumedAt.getTime();
-  ctx.log.info('media.done', { target: 'avatar', latencyMs });
+  await finishAvatarPass(ctx, upload);
 }
 
-// Step 8: the original goes, the pending key is cleared, and the user keeps the previous avatar or
-// the default. A bucket error here is retryable and leaves every row as it was.
+// Step 7, a permanent failure: the original goes, the pending key is cleared, and the user keeps
+// the previous avatar or the default. A bucket error here is retryable and leaves every row as it
+// was.
 async function refuse(ctx: JobContext, avatar: Avatar, reason: AvatarFailReason): Promise<void> {
   await deleteOriginal(ctx, avatar.upload);
   await clearPending(ctx, avatar);
   ctx.log.warn('media.failed', { target: 'avatar', reason });
 }
 
-// Step 9: the last attempt gives up. Each write is tried on its own, so a bucket that is down does
-// not stop the database write; the original is marked deleted only once its delete went through.
-// An avatar this attempt already made current has passed: only its original was left. Derivatives
-// written for an avatar that never became current go to the cleanup job, as a discarded upload's do.
+// Step 7, the last attempt gives up. Each write is tried on its own, so a bucket that is down
+// does not stop the database write; the original is marked deleted only once its delete went
+// through. An avatar this attempt already made current has passed: only its original was left.
+// Derivatives written for an avatar that never became current go to the cleanup job, as a
+// discarded upload's do.
 async function giveUp(ctx: JobContext, avatar: Avatar, progress: Progress): Promise<void> {
   try {
     await deleteOriginal(ctx, avatar.upload);
@@ -334,7 +492,13 @@ export async function processAvatar(payload: AvatarTarget, ctx: JobContext): Pro
   if (avatar === null) {
     return;
   }
-  const progress: Progress = { written: false, promoted: false };
+  // D-556: before any refusal, so an avatar that is then blocked still counts.
+  await noteOutsideMedia(ctx.db, avatar.uploader, ctx.flags);
+  // Already held for the admin or the second look: a rerun changes nothing.
+  if (avatar.pendingKey === avatar.keys.small && (await avatarHeld(ctx, avatar.userId))) {
+    return;
+  }
+  const progress: Progress = { written: false, promoted: false, held: false };
   try {
     try {
       await processLoaded(ctx, avatar, progress);
@@ -346,8 +510,12 @@ export async function processAvatar(payload: AvatarTarget, ctx: JobContext): Pro
       throw error;
     }
   } catch (error) {
-    if (ctx.job.isFinalAttempt) {
+    // A held avatar keeps its pending key and its original for the decision (D-281).
+    if (ctx.job.isFinalAttempt && !progress.held) {
       await giveUp(ctx, avatar, progress);
+    }
+    if (ctx.signal.aborted) {
+      throw new RetryableJobError('shutdown');
     }
     throw error;
   }

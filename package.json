@@ -17,6 +17,8 @@
     "typecheck": "pnpm -r --if-present run typecheck && tsc -p tsconfig.json",
     "test": "vitest run --project 'unit:*' --project 'dom:*'",
     "test:integration": "vitest run --project 'int:*'",
+    "test:media": "tsx scripts/test-media.ts",
+    "eval:screening": "pnpm --filter @citizenrun/ai run eval:screening",
     "verify": "pnpm lint && pnpm typecheck && pnpm check:gen && pnpm check:db && pnpm check:i18n && pnpm check:licenses && pnpm test && pnpm test:integration && pnpm build:web && pnpm check:bundle",
     "gen": "pnpm gen:brand && pnpm gen:api && pnpm cards:gen && pnpm gen:credits && pnpm gen:map",
     "gen:credits": "tsx pipeline/bundle/write-source-credits.ts",

@@ -1,0 +1,31 @@
+form_id: sd-independent-petition-letter
+sha256: 3aa65a09fb9c438ee3d599cdaf0c65c23c706b481e50221e20c60fe47ecb3b75
+flatten: true
+rows_per_sheet: null
+# The form has no signature, oath or notary field: the candidate and the officer sign on paper.
+never_fill: []
+fields:
+  - {
+      pdf_name: Candidate Name,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The candidate the signers nominate.',
+    }
+  - {
+      pdf_name: Office,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'The office sought; a legislative candidate writes State House of Representatives or State Senate.',
+    }
+  - {
+      pdf_name: Candidate Name 2,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'The declaration of candidate, the name as it is to appear on the ballot.',
+    }

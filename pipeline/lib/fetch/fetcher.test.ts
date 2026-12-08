@@ -223,6 +223,24 @@ describe('reads and records robots.txt, never refusing for it (D-982)', () => {
     expect(transport.requests.map((req) => req.path)).toEqual(['/robots.txt', '/page']);
   });
 
+  it('with a host daily cap of 0 a request past the default cap is sent and counted', async () => {
+    const stateDir = await tempStateDir();
+    const clock = new TestClock('2026-12-05T12:00:00.000Z');
+    const counts = join(stateDir, 'counts', '2026-12-05');
+    await mkdir(counts, { recursive: true });
+    await writeFile(join(counts, HOST), String(DAILY_CAP));
+    const { fetcher, transport } = await makeFetcher({
+      handler: site(() => ok(), { [HOST]: DISALLOW_ALL }),
+      clock,
+      stateDir,
+      hostDailyCap: 0,
+    });
+    expect((await fetcher.fetch({ url: PAGE, class: 'crawl' })).kind).toBe('ok');
+    expect((await fetcher.fetch({ url: `https://${HOST}/next`, class: 'crawl' })).kind).toBe('ok');
+    expect(transport.requests.map((req) => req.path)).toEqual(['/robots.txt', '/page', '/next']);
+    expect(await readFile(join(counts, HOST), 'utf8')).toBe(String(DAILY_CAP + 3));
+  });
+
   it('a disallowed path still backs off on 429 and blocks the host after three', async () => {
     const { fetcher, transport, clock } = await makeFetcher({
       handler: site(() => ({ status: 429 }), { [HOST]: DISALLOW_ALL }),

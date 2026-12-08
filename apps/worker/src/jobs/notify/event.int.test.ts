@@ -9,6 +9,7 @@ import {
   captureLogs,
   getTestDb,
   insertBookmark,
+  insertComment,
   insertDataBundle,
   insertDataExport,
   insertDeclaration,
@@ -16,6 +17,10 @@ import {
   insertFollow,
   insertJurisdiction,
   insertOffice,
+  insertPerson,
+  insertPost,
+  insertReport,
+  insertRepost,
   insertUser,
 } from '@citizenrun/db/testing';
 import type { DeclarationOverrides } from '@citizenrun/db/testing';
@@ -673,6 +678,43 @@ describe('J-notify.event account_notice', () => {
     );
     expect(line?.raw).toContain('"kind":"suspended"');
     expect(line?.raw).not.toContain(user.id);
+  });
+});
+
+describe('J-notify.event early events', () => {
+  it('events this milestone sends early are left for their step', async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const actor = await insertUser(db);
+    const post = await insertPost(db, { authorId: author.id });
+    const comment = await insertComment(db, { postId: post.id, authorId: actor.id });
+    const repost = await insertRepost(db, { original: post.id, authorId: actor.id });
+    const report = await insertReport(db, { reporterId: actor.id, targetId: post.id });
+    const person = await insertPerson(db);
+    const events: NotifyEvent[] = [
+      { event: 'like', postId: post.id, actorId: actor.id },
+      { event: 'comment_live', commentId: comment.id },
+      { event: 'repost', repostId: repost.id },
+      { event: 'follow', followerId: actor.id, targetType: 'user', targetId: author.id },
+      { event: 'follow', followerId: actor.id, targetType: 'person', targetId: person.id },
+      { event: 'post_live', postId: post.id },
+      { event: 'report_decided', reportId: report.id },
+    ];
+    for (const event of events) {
+      captureLogs().clear();
+      await run(event);
+      expect(await rows(), event.event).toEqual([]);
+      expect(logLines('notify.event.unsupported'), event.event).toEqual([
+        expect.objectContaining({
+          level: 'warn',
+          event: 'notify.event.unsupported',
+          notifyEvent: event.event,
+        }),
+      ]);
+      expect(logLines('notify.event.done'), event.event).toEqual([]);
+    }
+    expect(await peekQueue('notify.push')).toEqual([]);
+    expect(await peekQueue('notify.email')).toEqual([]);
   });
 });
 
