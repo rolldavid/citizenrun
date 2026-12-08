@@ -2959,6 +2959,23 @@
   cadence: hourly_in_filing_window
   schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
+- id: wa-scheduled-races
+  kind: crawl_host
+  name: Washington scheduled races (VoteWA)
+  publisher: Washington Secretary of State
+  url: https://voter.votewa.gov/ScheduledRaces.aspx
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-07
+  basis: Records of the Secretary of State, available for public inspection and copying under the Public Records Act (RCW 42.56.070), as the office's privacy policy states; no other terms of use are stated.
+  licence_spdx: null
+  attribution: Washington Secretary of State
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  state: WA
+  notes: 'The races scheduled for election, with the incumbent and filing fee of each. Robots, voter.votewa.gov: /robots.txt answered 404 to the pipeline''s fetcher on 2026-12-07, so every path is allowed (RFC 9309, 4xx); ScheduledRaces.aspx answered 200. Terms: the Secretary of State''s web sites privacy policy, as for wa-sos. The page is a grid with a Year and a County select and an Export to CSV control; the export, pressed on the page as loaded, returns the whole list (16,803 rows on 2026-12-07, every county), and choosing a year changes neither the grid nor the export, so the list carries no year: on 2026-12-07 every row was a 2026 race. Columns: District, Lead County, County, Office, Term (for example "4-year Regular term, Partisan", "2-year Unexpired term, Nonpartisan", "2-year Short & Full term, Partisan"), Incumbent, Filing Fee ("$676.88"). No personal data. Lead County "State" marks the 155 races the Secretary of State files (federal, legislative, Supreme Court, Court of Appeals, superior court); every other row is a county auditor''s race (precinct committee officers at $0.00, county, city, port, fire, public utility and other district offices). The Incumbent of a race decided at the November 2026 general names, once the results are certified, the winner (Congressional District 4: Amanda McKinney, whose term begins January 2027), so it is not the holder of the day between certification and the start of the term. The Filing Fee is one percent of the salary in force in the filing week (RCW 29A.24.091): $676.88 for a legislator in 2026, 1% of the commission''s salary from July 1, 2025 ($67,688), not of the current $72,494. The snapshot archiver stores the export each day (data/snapshot-sources.yaml); no stage reads it yet.'
+  cadence: daily
+  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+
 - id: la-sos
   kind: adapter
   name: Louisiana Candidate Inquiry

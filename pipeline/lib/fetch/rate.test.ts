@@ -76,6 +76,17 @@ describe('HostLimiter', () => {
     }
   });
 
+  it('no DailyCapError past the default cap when the cap is 0, and the count goes on', async () => {
+    const dir = await tempStateDir();
+    const clock = new TestClock();
+    await mkdir(join(dir, 'counts', TODAY), { recursive: true });
+    await writeFile(join(dir, 'counts', TODAY, 'a.example.test'), String(DAILY_CAP));
+    const limiter = new HostLimiter(clock, new HostLock(dir, clock, 0));
+    const release = await limiter.acquire('a.example.test', TODAY);
+    release();
+    expect(await limiter.requestsToday('a.example.test', TODAY)).toBe(DAILY_CAP + 1);
+  });
+
   it('a second release does nothing', async () => {
     const dir = await tempStateDir();
     const clock = new TestClock();

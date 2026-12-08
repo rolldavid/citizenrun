@@ -16,6 +16,14 @@
     election_ids_from: https://voter.votewa.gov/CandidateList.aspx
     export_button_text: Export to CSV
 
+- source: wa-scheduled-races
+  state: WA
+  always: true
+  recipe:
+    kind: playwright_export
+    url: https://voter.votewa.gov/ScheduledRaces.aspx
+    export_button_text: Export to CSV
+
 - source: va-elections
   state: VA
   always: true
