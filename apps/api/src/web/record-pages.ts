@@ -2,7 +2,13 @@
 // from the meta builders and a page-data block holding the exact logged-out body of the screen's
 // `/v1` read, rebuilt on every request under the switches, holds and overrides in force. The
 // values come from the funding, record and people services only; nothing here reads a table.
-import { committeePageMeta, methodPageMeta, recordPageMeta } from '@citizenrun/shared';
+import {
+  committeePageMeta,
+  measurePageMeta,
+  methodPageMeta,
+  recordPageMeta,
+  topicRecordLine,
+} from '@citizenrun/shared';
 import type { PublicPageMeta, RecordPageData, TFunction } from '@citizenrun/shared';
 import type { Deps } from '../deps.ts';
 import { buildCommitteeDetail } from '../services/funding/committee.ts';
@@ -12,6 +18,10 @@ import { committeePageName, fundingVisible } from '../services/funding/web-statu
 import { loadPersonDetail } from '../services/people/get-person.ts';
 import { resolveRecordContext } from '../services/records/context.ts';
 import { listCorrections } from '../services/records/corrections.ts';
+import { buildMeasureDetail } from '../services/records/measures.ts';
+import { buildPersonRecord } from '../services/records/person-record.ts';
+import { buildRubric } from '../services/records/rubric.ts';
+import { buildVoteRowsPage } from '../services/records/votes.ts';
 import {
   issueExists,
   measurePageIdentifier,
@@ -35,6 +45,8 @@ const MEASURE_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const MEASURE_SLUG_MAX = 160;
 // The first page of E-REC-06, as the screen reads it.
 const CORRECTIONS_FIRST_PAGE = { limit: 20 } as const;
+// The first page of E-REC-02 with no query, as the screen reads it.
+const VOTES_FIRST_PAGE = { bodyKey: null, group: 'votes', cursor: null, limit: 20 } as const;
 
 type PageInput = { deps: Deps; now: Date; t: TFunction; origin: string };
 
@@ -123,7 +135,7 @@ async function methodPagesVisible(input: PageInput): Promise<boolean> {
  * issue route.
  */
 type RecordSubject =
-  | { kind: 'shown_person'; slug: string; name: string; issueId: string | null }
+  | { kind: 'shown_person'; id: string; slug: string; name: string; issueId: string | null }
   | { kind: 'shown_measure'; slug: string; identifier: string };
 
 /**
@@ -164,7 +176,7 @@ async function recordPersonGate(
   if (issueId !== null && !(await issueExists(input.deps, issueId))) {
     return NOT_FOUND;
   }
-  return { kind: 'shown_person', slug: person.slug, name: person.name, issueId };
+  return { kind: 'shown_person', id: person.id, slug: person.slug, name: person.name, issueId };
 }
 
 /**
@@ -187,13 +199,94 @@ async function measureGate(
 }
 
 /**
- * The answer for a record or measure path (E-RWEB-05 to E-RWEB-07). Its data block is the
- * logged-out body of E-REC-01, E-REC-02's first page or E-REC-03 (D-949); `RecordPageData` holds
- * no member for these three routes, so a subject that shows answers not found like one that does
- * not, and only the redirects differ.
+ * The answer for a record or measure path (E-RWEB-05 to E-RWEB-07): a redirect or not found as the
+ * gate answered, else the page whose data block is the logged-out body of E-REC-01, E-REC-02's
+ * first page or E-REC-03 (D-949), built with no viewer under the switches, holds and overrides in
+ * force.
  */
-function subjectPage(gate: RecordPageResult | RecordSubject): RecordPageResult {
-  return gate.kind === 'shown_person' || gate.kind === 'shown_measure' ? NOT_FOUND : gate;
+async function subjectPage(
+  input: PageInput,
+  gate: RecordPageResult | RecordSubject,
+): Promise<RecordPageResult> {
+  if (gate.kind === 'shown_measure') {
+    return measurePage(input, gate.slug, gate.identifier);
+  }
+  if (gate.kind !== 'shown_person') {
+    return gate;
+  }
+  const ctx = await readContext(input);
+  const record = await buildPersonRecord(input.deps.db, input.deps, ctx, {
+    id: gate.id,
+    viewerId: null,
+    now: input.now,
+  });
+  if (record === 'not_found') {
+    return NOT_FOUND;
+  }
+  if (gate.issueId === null) {
+    const path = `/c/${gate.slug}/record`;
+    return {
+      kind: 'page',
+      meta: recordPageMeta({ name: gate.name, path }, input.t, input.origin),
+      data: {
+        v: 1,
+        route: 'person_record',
+        params: { slug: gate.slug },
+        mode: 'placeholder',
+        data: record,
+      },
+    };
+  }
+  const page = await buildVoteRowsPage(input.deps.db, ctx, {
+    id: gate.id,
+    issueId: gate.issueId,
+    ...VOTES_FIRST_PAGE,
+  });
+  if (page === 'not_found') {
+    return NOT_FOUND;
+  }
+  const topic = record.topics.find((item) => item.issueId === gate.issueId) ?? null;
+  const path = `/c/${gate.slug}/record/${gate.issueId}`;
+  const line =
+    topic === null
+      ? null
+      : topicRecordLine({ count: topic.listedCount, topic: topic.topicName }, input.t);
+  return {
+    kind: 'page',
+    meta: recordPageMeta({ name: gate.name, path, line }, input.t, input.origin),
+    data: {
+      v: 1,
+      route: 'person_record_issue',
+      params: { slug: gate.slug, issueId: gate.issueId },
+      mode: 'placeholder',
+      data: page,
+    },
+  };
+}
+
+// E-RWEB-07.
+async function measurePage(
+  input: PageInput,
+  slug: string,
+  identifier: string,
+): Promise<RecordPageResult> {
+  const detail = await buildMeasureDetail(input.deps.db, await readContext(input), slug);
+  if (detail === 'not_found') {
+    return NOT_FOUND;
+  }
+  const votedOn = detail.rollCalls.reduce<string | null>(
+    (newest, rollCall) => (newest === null || rollCall.date > newest ? rollCall.date : newest),
+    null,
+  );
+  return {
+    kind: 'page',
+    meta: measurePageMeta(
+      { identifier, path: `/measures/${slug}`, title: detail.title, votedOn },
+      input.t,
+      input.origin,
+    ),
+    data: { v: 1, route: 'measure', params: { slug }, mode: 'placeholder', data: detail },
+  };
 }
 
 // E-RWEB-03.
@@ -201,14 +294,27 @@ async function howWeCountPage(input: PageInput): Promise<RecordPageResult> {
   if (!(await methodPagesVisible(input))) {
     return NOT_FOUND;
   }
-  const money = await buildMoneyMethod(input.deps.db, await readContext(input));
-  if (money === 'not_found') {
+  const ctx = await readContext(input);
+  const [money, rubric] = await Promise.all([
+    buildMoneyMethod(input.deps.db, ctx),
+    buildRubric(input.deps.db, ctx),
+  ]);
+  if (money === 'not_found' && rubric === 'not_found') {
     return NOT_FOUND;
   }
   return {
     kind: 'page',
     meta: methodPageMeta({ page: 'how_we_count', path: '/how-we-count' }, input.t, input.origin),
-    data: { v: 1, route: 'how_we_count', params: {}, mode: 'placeholder', data: { money } },
+    data: {
+      v: 1,
+      route: 'how_we_count',
+      params: {},
+      mode: 'placeholder',
+      data: {
+        money: money === 'not_found' ? null : money,
+        rubric: rubric === 'not_found' ? null : rubric,
+      },
+    },
   };
 }
 
@@ -246,14 +352,14 @@ export async function resolveRecordPage(input: PageInput, path: string): Promise
   const issueId = segments[3];
   if (first === 'c' && third === 'record' && second !== undefined) {
     if (segments.length === 3) {
-      return subjectPage(await recordPersonGate(input, second, null));
+      return subjectPage(input, await recordPersonGate(input, second, null));
     }
     if (segments.length === 4 && issueId !== undefined) {
-      return subjectPage(await recordPersonGate(input, second, issueId));
+      return subjectPage(input, await recordPersonGate(input, second, issueId));
     }
   }
   if (segments.length === 2 && first === 'measures' && second !== undefined) {
-    return subjectPage(await measureGate(input, second));
+    return subjectPage(input, await measureGate(input, second));
   }
   if (segments.length === 2 && first === 'committees' && second !== undefined) {
     return committeePage(input, second);

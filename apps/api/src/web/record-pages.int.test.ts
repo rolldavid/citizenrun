@@ -5,6 +5,7 @@ import {
   insertMoneySurfaceFixture,
   insertPerson,
   insertRecordBody,
+  insertRecordHold,
 } from '@citizenrun/db/testing';
 import type { MoneySurfaceFixture } from '@citizenrun/db/testing';
 import { RecordPageDataSchema, brandVariant } from '@citizenrun/shared';
@@ -289,7 +290,7 @@ describe('GET /how-we-count and /corrections', () => {
   it("the data block holds the page's values and nothing held", async () => {
     const count = pageData(await okPage(await get('/how-we-count')));
     expect(count.route).toBe('how_we_count');
-    expect(count.data).toEqual({ money: await logOut('/v1/money/method') });
+    expect(count.data).toEqual({ money: await logOut('/v1/money/method'), rubric: null });
     const corrections = pageData(await okPage(await get('/corrections')));
     expect(corrections.route).toBe('corrections');
     expect(corrections.data).toEqual(await logOut('/v1/corrections'));
@@ -343,6 +344,56 @@ describe('GET /c/:slug/record, /c/:slug/record/:issueId and /measures/:slug', ()
     for (const path of paths()) {
       await notFoundPage(await get(path));
     }
+  });
+
+  it('the head has the title and the summary line, is indexed, no image', async () => {
+    await recordsOn();
+    const record = await productionPage(`/c/${f.member.slug}/record`);
+    expect(headOf(record)).toContain('<meta name="description" content="Record">');
+    expect(headOf(record)).not.toContain(NOINDEX);
+    const issue = await okPage(await get(`/c/${f.member.slug}/record/${f.issueId}`));
+    expect(headOf(issue)).toMatch(/<meta name="description" content="\d+ recorded votes? on /);
+    expect(headOf(issue)).not.toContain(NOINDEX);
+    expect(headOf(issue)).not.toContain('og:image');
+    const measure = await okPage(await get(`/measures/${measureSlug()}`));
+    expect(headOf(measure)).toContain(': Measure | ');
+    expect(headOf(measure)).not.toContain(NOINDEX);
+    expect(measure).not.toContain('os-hero');
+  });
+
+  it('the data block equals the logged-out read', async () => {
+    await recordsOn();
+    const pages: [string, string, RecordPageData['route']][] = [
+      [`/c/${f.member.slug}/record`, `/v1/people/${f.member.id}/record`, 'person_record'],
+      [
+        `/c/${f.member.slug}/record/${f.issueId}`,
+        `/v1/people/${f.member.id}/record/${f.issueId}/votes`,
+        'person_record_issue',
+      ],
+      [`/measures/${measureSlug()}`, `/v1/measures/${measureSlug()}`, 'measure'],
+    ];
+    for (const [page, read, route] of pages) {
+      const data = pageData(await okPage(await get(page)));
+      expect(data.route, page).toBe(route);
+      expect(data.data, page).toEqual(await logOut(read));
+    }
+  });
+
+  it('a hold placed between two requests leaves the second HTML without the held item', async () => {
+    await recordsOn();
+    const slug = measureSlug();
+    const measure = f.measures[0];
+    expect(measure).toBeDefined();
+    const before = pageData(await okPage(await get(`/measures/${slug}`)));
+    await insertRecordHold(app.deps.db, {
+      targetType: 'measure_label',
+      targetKey: measure?.key ?? '',
+      targetId: measure?.id ?? '',
+      measureId: measure?.id ?? '',
+    });
+    const after = pageData(await okPage(await get(`/measures/${slug}`)));
+    expect(after.data).not.toEqual(before.data);
+    expect(after.data).toEqual(await logOut(`/v1/measures/${slug}`));
   });
 
   it('an unknown person is 404', async () => {
@@ -434,6 +485,15 @@ describe('the method pages with records on', () => {
     const corrections = pageData(await okPage(await get('/corrections')));
     expect(corrections.route).toBe('corrections');
     expect(corrections.data).toEqual(await logOut('/v1/corrections'));
+  });
+
+  it('how-we-count answers while only records is on', async () => {
+    await switchFundingOff();
+    await notFoundPage(await get('/how-we-count'));
+    await turnRecordSwitches(app.deps.db, app.deps.clock, { records: true });
+    const count = pageData(await okPage(await get('/how-we-count')));
+    expect(count.route).toBe('how_we_count');
+    expect(count.data).toEqual({ money: null, rubric: await logOut('/v1/rubric') });
   });
 
   it('both are 404 with both switches off', async () => {
