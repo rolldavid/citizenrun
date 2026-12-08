@@ -57,15 +57,8 @@ import {
   writeLedgerObject,
   writeMonthTotal,
 } from './ledger.ts';
-import {
-  QueueEntrySchema,
-  QueueUnionMismatch,
-  queueKey,
-  readQueue,
-  unionEntries,
-  writeQueue,
-} from './queue.ts';
-import type { QueueEntry, QueueRef } from './queue.ts';
+import { combineEntries, logUnionMismatches, queueKey, readQueue, writeQueue } from './queue.ts';
+import type { QueueEntry, QueueRef, QueueUnionMismatchSample } from './queue.ts';
 import { findingsExist, mergeIncoming } from './queue.ts';
 
 export type CollectDeps = {
@@ -721,6 +714,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
   // Collect step 6: the queue is written once with every re-queued and pass B entry.
   if (toQueue.length > 0) {
     const queue = new Map((await readQueue(bucket)).map((entry) => [queueKey(entry), entry]));
+    const mismatches: QueueUnionMismatchSample[] = [];
     for (const entry of toQueue) {
       const key = queueKey(entry);
       const existing = queue.get(key);
@@ -728,15 +722,14 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
         queue.set(key, entry);
         continue;
       }
-      try {
-        const union = unionEntries(existing, entry);
-        if (QueueEntrySchema.safeParse(union).success) {
-          queue.set(key, union);
-        }
-      } catch (error) {
-        if (!(error instanceof QueueUnionMismatch)) throw error;
+      const combined = combineEntries(existing, entry);
+      if (combined.kind === 'union') {
+        queue.set(key, combined.entry);
+      } else if (combined.kind === 'mismatch') {
+        mismatches.push(combined.sample);
       }
     }
+    logUnionMismatches(log, 'collect', mismatches);
     await writeQueue(bucket, [...queue.values()]);
   }
 
