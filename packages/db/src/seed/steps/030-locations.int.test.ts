@@ -13,7 +13,7 @@ import {
 } from '../../testing/index.ts';
 import { SEED_USER_IDS } from '../ids.ts';
 import type { SeedUserKey } from '../ids.ts';
-import { runSeed } from '../index.ts';
+import { SEED_STEPS, runSeed } from '../index.ts';
 import { FIELD_REPORT_LINK, FIELD_REPORT_MESSAGE } from './030-locations.ts';
 import { restorePowersAfterEach } from '../../testing/keep-powers.ts';
 
@@ -40,6 +40,7 @@ async function seed(now: Date = NOW): Promise<void> {
     media: await getTestBucket('media'),
     enqueue: createEnqueue(await createTestBoss()),
     log: createLogger({ service: 'api', level: 'info', sink: capture.sink }),
+    steps: SEED_STEPS.filter((step) => step.name <= '030-locations'),
   });
 }
 

@@ -16,6 +16,7 @@ apps/mobile/.gitignore
 *.tsbuildinfo
 *.meta.json
 !**/__fixtures__/**/*.meta.json
+!packages/db/src/seed/media/*.meta.json
 
 .env
 .env.*

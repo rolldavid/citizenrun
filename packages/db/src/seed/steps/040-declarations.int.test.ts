@@ -29,12 +29,12 @@ import {
 import { restorePowersAfterEach } from '../../testing/keep-powers.ts';
 import { SEED_USER_IDS, seedId } from '../ids.ts';
 import type { SeedUserKey } from '../ids.ts';
-import { runSeed } from '../index.ts';
+import { SEED_STEPS, runSeed } from '../index.ts';
 
 // The sample bundle holds power_phrases, which write the kept powers table.
 restorePowersAfterEach();
 
-// TEST-seed-declarations: runSeed with every step on the committed sample. Nothing of the sample
+// TEST-seed-declarations: runSeed with steps 000 to 040 on the committed sample. Nothing of the sample
 // (a count, slug or name) is written here; each expectation is recomputed from the loaded rows.
 
 const NOW = new Date('2027-03-05T12:00:30.000Z');
@@ -59,6 +59,7 @@ async function seed(): Promise<void> {
     media: await getTestBucket('media'),
     enqueue: createEnqueue(await createTestBoss()),
     log: createLogger({ service: 'api', level: 'error', sink: () => undefined }),
+    steps: SEED_STEPS.filter((step) => step.name <= '040-declarations'),
   });
 }
 

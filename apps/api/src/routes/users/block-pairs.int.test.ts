@@ -1,0 +1,579 @@
+import { follows, postTags, posts as postsTable, users } from '@citizenrun/db';
+import { idAt, insertPostTag, insertUpload } from '@citizenrun/db/testing';
+import { ERROR_CODES, OfficeDetailSchema } from '@citizenrun/shared';
+import { and, eq, inArray, or } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createTestApp } from '../../testing/app.ts';
+import type { TestApp } from '../../testing/app.ts';
+import { blockBetween, buildBlockWorld, unblockBetween } from '../../testing/block-world.ts';
+import type { BlockWorld, WorldUser } from '../../testing/block-world.ts';
+import type { TestAuth, TestResponse } from '../../testing/request.ts';
+
+// TEST-social-block-pairs (TEST-block-visibility): for a blocked pair, in both
+// directions, neither signed-in side sees the other in any list or read (rule 1); a third user, and
+// a logged-out reader of a public read, see both (rule 2); after the unblock both see each other
+// again (rule 3). Every case builds its own world (D-236).
+
+const UNKNOWN_ID = '00000000-0000-7000-8000-00000000ffff';
+const MISSING_HANDLE = 'test_bw_nobody';
+const DIRECTIONS = ['A blocks B', 'B blocks A'] as const;
+type Direction = (typeof DIRECTIONS)[number];
+type Side = 'a' | 'b';
+
+let testApp: TestApp;
+
+beforeEach(async () => {
+  testApp = await createTestApp();
+});
+
+type Blocked = { w: BlockWorld; blocker: WorldUser; blocked: WorldUser };
+
+/** A fresh world with the block of `direction` made through the API. */
+async function blockedWorld(direction: Direction): Promise<Blocked> {
+  const w = await buildBlockWorld(testApp, testApp.deps.db, { now: testApp.deps.clock.now() });
+  const [blocker, blocked] = direction === 'A blocks B' ? [w.a, w.b] : [w.b, w.a];
+  await blockBetween(testApp, blocker, blocked);
+  return { w, blocker, blocked };
+}
+
+function other(side: Side): Side {
+  return side === 'a' ? 'b' : 'a';
+}
+
+/** The texts that name one side or its content: its id, handle, post and comments. */
+function marksOf(w: BlockWorld, side: Side): string[] {
+  return side === 'a'
+    ? [w.a.id, w.a.handle, w.posts.a, w.comments.aOnC]
+    : [w.b.id, w.b.handle, w.posts.b, w.comments.bOnC, w.comments.bReplyToA];
+}
+
+async function get(
+  path: string,
+  auth: TestAuth | null,
+  query: Record<string, string> = {},
+): Promise<{ status: number; body: string }> {
+  const response = await testApp.request.get(path, { auth, query });
+  return { status: response.status, body: await response.text() };
+}
+
+/** 404 with exactly the body a missing resource of the same route gets. */
+async function expectMissing(
+  seen: { status: number; body: string },
+  missingPath: string,
+  auth: TestAuth | null,
+  label: string,
+): Promise<void> {
+  const missing = await get(missingPath, auth);
+  expect(missing.status, label).toBe(404);
+  expect(seen.status, label).toBe(404);
+  expect(JSON.parse(seen.body), label).toEqual(JSON.parse(missing.body));
+}
+
+function expectNone(body: string, marks: readonly string[], label: string): void {
+  for (const mark of marks) {
+    expect(body, `${label}: ${mark}`).not.toContain(mark);
+  }
+}
+
+function expectAll(body: string, marks: readonly string[], label: string): void {
+  for (const mark of marks) {
+    expect(body, `${label}: ${mark}`).toContain(mark);
+  }
+}
+
+/**
+ * A route that reads one side's content: hidden from the other side of the pair (404 like a
+ * missing resource when `single`, else a 200 without it), shown to C and, when public, to a
+ * logged-out reader, and shown again to both after the unblock.
+ */
+type SideRead = {
+  read(
+    w: BlockWorld,
+    about: Side,
+    auth: TestAuth | null,
+  ): Promise<{ status: number; body: string }>;
+  /** The texts a reader who sees `about` finds in the answer. */
+  shown(w: BlockWorld, about: Side): string[];
+  /** The path of a missing resource of the same route, for a single read. */
+  missing?: string;
+  publicRead: boolean;
+};
+
+async function runSideRead(direction: Direction, route: SideRead): Promise<void> {
+  const { w, blocker, blocked } = await blockedWorld(direction);
+  const sides: Array<[Side, Side]> = [
+    ['a', 'b'],
+    ['b', 'a'],
+  ];
+  // Rule 1: each side sees nothing of the other.
+  for (const [viewer, about] of sides) {
+    const label = `${direction}: ${viewer.toUpperCase()} reads ${about.toUpperCase()}`;
+    const seen = await route.read(w, about, w[viewer].auth);
+    if (route.missing === undefined) {
+      expect(seen.status, label).toBe(200);
+      expectNone(seen.body, marksOf(w, about), label);
+    } else {
+      await expectMissing(seen, route.missing, w[viewer].auth, label);
+    }
+  }
+  // Rule 2: C sees both; a logged-out reader of a public read sees both.
+  for (const about of ['a', 'b'] as const) {
+    const byC = await route.read(w, about, w.c.auth);
+    expect(byC.status, `${direction}: C reads ${about}`).toBe(200);
+    expectAll(byC.body, route.shown(w, about), `${direction}: C reads ${about}`);
+    const loggedOut = await route.read(w, about, null);
+    if (route.publicRead) {
+      expect(loggedOut.status, `${direction}: logged out reads ${about}`).toBe(200);
+      expectAll(loggedOut.body, route.shown(w, about), `${direction}: logged out reads ${about}`);
+    } else {
+      expect(loggedOut.status).toBe(401);
+    }
+  }
+  // Rule 3: after the unblock both see each other again.
+  await unblockBetween(testApp, blocker, blocked);
+  for (const [viewer, about] of sides) {
+    const label = `${direction} lifted: ${viewer.toUpperCase()} reads ${about.toUpperCase()}`;
+    const seen = await route.read(w, about, w[viewer].auth);
+    expect(seen.status, label).toBe(200);
+    expectAll(seen.body, route.shown(w, about), label);
+  }
+}
+
+/** A list both sides appear in: neither sees the other there, C (and logged out) see both. */
+type SharedList = {
+  read(w: BlockWorld, auth: TestAuth | null): Promise<{ status: number; body: string }>;
+  shown(w: BlockWorld, side: Side): string[];
+  publicRead: boolean;
+};
+
+async function runSharedList(direction: Direction, route: SharedList): Promise<void> {
+  const { w, blocker, blocked } = await blockedWorld(direction);
+  for (const viewer of ['a', 'b'] as const) {
+    const label = `${direction}: ${viewer.toUpperCase()}'s list`;
+    const seen = await route.read(w, w[viewer].auth);
+    expect(seen.status, label).toBe(200);
+    expectNone(seen.body, marksOf(w, other(viewer)), label);
+  }
+  const byC = await route.read(w, w.c.auth);
+  expect(byC.status).toBe(200);
+  expectAll(byC.body, [...route.shown(w, 'a'), ...route.shown(w, 'b')], `${direction}: C's list`);
+  const loggedOut = await route.read(w, null);
+  if (route.publicRead) {
+    expect(loggedOut.status).toBe(200);
+    expectAll(
+      loggedOut.body,
+      [...route.shown(w, 'a'), ...route.shown(w, 'b')],
+      `${direction}: logged-out list`,
+    );
+  } else {
+    expect(loggedOut.status).toBe(401);
+  }
+  await unblockBetween(testApp, blocker, blocked);
+  for (const viewer of ['a', 'b'] as const) {
+    const label = `${direction} lifted: ${viewer.toUpperCase()}'s list`;
+    const seen = await route.read(w, w[viewer].auth);
+    expect(seen.status, label).toBe(200);
+    expectAll(seen.body, route.shown(w, other(viewer)), label);
+  }
+}
+
+describe('getUser hides each from the other', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      await runSideRead(direction, {
+        read: (w, about, auth) => get(`/v1/users/${w[about].handle}`, auth),
+        shown: (w, about) => [w[about].id],
+        missing: `/v1/users/${MISSING_HANDLE}`,
+        publicRead: true,
+      });
+    });
+  }
+});
+
+describe('listUserPosts hides each from the other', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      await runSideRead(direction, {
+        read: (w, about, auth) => get(`/v1/users/${w[about].handle}/posts`, auth),
+        shown: (w, about) => [w.posts[about]],
+        missing: `/v1/users/${MISSING_HANDLE}/posts`,
+        publicRead: true,
+      });
+    });
+  }
+});
+
+/** The cases of one follow list: the other's list, and C's list holding both. */
+function followListCases(list: 'followers' | 'following'): void {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      // The other's own list is 404 like a missing user's.
+      await runSideRead(direction, {
+        read: (w, about, auth) => get(`/v1/users/${w[about].handle}/${list}`, auth),
+        shown: (w) => [w.c.id],
+        missing: `/v1/users/${MISSING_HANDLE}/${list}`,
+        publicRead: false,
+      });
+    });
+    it(`${direction}, in C's list`, async () => {
+      // C's list holds both; neither of the pair finds the other in it.
+      await runSharedList(direction, {
+        read: (w, auth) => get(`/v1/users/${w.c.handle}/${list}`, auth),
+        shown: (w, side) => [w[side].id],
+        publicRead: false,
+      });
+    });
+  }
+}
+
+describe('listUserFollowers hides each from the other', () => {
+  followListCases('followers');
+});
+
+describe('listUserFollowing hides each from the other', () => {
+  followListCases('following');
+});
+
+describe('listMyBlocks never lists who blocked the viewer', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      const { w, blocker, blocked } = await blockedWorld(direction);
+      const mine = async (user: WorldUser) => get('/v1/me/blocks', user.auth);
+      const byBlocker = await mine(blocker);
+      expect(byBlocker.status).toBe(200);
+      expect(byBlocker.body).toContain(blocked.id);
+      const byBlocked = await mine(blocked);
+      expect(byBlocked.status).toBe(200);
+      expectNone(byBlocked.body, [blocker.id, blocker.handle], `${direction}: the blocked's list`);
+      const byC = await mine(w.c);
+      expectNone(byC.body, [w.a.id, w.b.id], `${direction}: C's list`);
+      expect((await get('/v1/me/blocks', null)).status).toBe(401);
+      await unblockBetween(testApp, blocker, blocked);
+      expectNone((await mine(blocker)).body, [blocked.id], `${direction} lifted`);
+    });
+  }
+});
+
+describe('getPost hides each from the other', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      await runSideRead(direction, {
+        read: (w, about, auth) => get(`/v1/posts/${w.posts[about]}`, auth),
+        shown: (w, about) => [w.posts[about], w[about].id],
+        missing: `/v1/posts/${UNKNOWN_ID}`,
+        publicRead: true,
+      });
+    });
+  }
+});
+
+describe('listComments hides each from the other', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      // C's post holds A's and B's comments and B's reply to A.
+      await runSharedList(direction, {
+        read: (w, auth) => get(`/v1/posts/${w.posts.c}/comments`, auth),
+        shown: (w, side) => (side === 'a' ? [w.comments.aOnC] : [w.comments.bOnC]),
+        publicRead: true,
+      });
+    });
+    it(`${direction}, on the other's post`, async () => {
+      await runSideRead(direction, {
+        read: (w, about, auth) => get(`/v1/posts/${w.posts[about]}/comments`, auth),
+        shown: () => [],
+        missing: `/v1/posts/${UNKNOWN_ID}/comments`,
+        publicRead: true,
+      });
+    });
+  }
+});
+
+describe('listReplies hides each from the other', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      const { w, blocker, blocked } = await blockedWorld(direction);
+      const path = `/v1/comments/${w.comments.aOnC}/replies`;
+      // A reads the replies to its own comment: B's reply is not there.
+      const byA = await get(path, w.a.auth);
+      expect(byA.status).toBe(200);
+      expectNone(byA.body, marksOf(w, 'b'), `${direction}: A`);
+      // B cannot reach A's comment at all.
+      await expectMissing(
+        await get(path, w.b.auth),
+        `/v1/comments/${UNKNOWN_ID}/replies`,
+        w.b.auth,
+        `${direction}: B`,
+      );
+      for (const auth of [w.c.auth, null]) {
+        const seen = await get(path, auth);
+        expect(seen.status).toBe(200);
+        expect(seen.body).toContain(w.comments.bReplyToA);
+      }
+      await unblockBetween(testApp, blocker, blocked);
+      for (const viewer of [w.a, w.b]) {
+        const seen = await get(path, viewer.auth);
+        expect(seen.status).toBe(200);
+        expect(seen.body).toContain(w.comments.bReplyToA);
+      }
+    });
+  }
+});
+
+describe('listOfficePosts hides each from the other', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      await runSharedList(direction, {
+        read: (w, auth) => get(`/v1/offices/${w.officeId}/posts`, auth),
+        shown: (w, side) => [w.posts[side]],
+        publicRead: true,
+      });
+    });
+  }
+});
+
+describe('listPersonPosts hides each from the other', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      await runSharedList(direction, {
+        read: (w, auth) => get(`/v1/people/${w.personId}/posts`, auth),
+        shown: (w, side) => [w.posts[side]],
+        publicRead: true,
+      });
+    });
+  }
+});
+
+describe('office declarations hide each from the other', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      await runSharedList(direction, {
+        read: (w, auth) => get(`/v1/offices/${w.officeId}/declarations`, auth),
+        shown: (w, side) => [w[side].id],
+        publicRead: true,
+      });
+    });
+  }
+});
+
+describe('office page declared runners hide each from the other', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      const { w, blocker, blocked } = await blockedWorld(direction);
+      const runners = async (auth: TestAuth | null) => {
+        const seen = await get(`/v1/offices/${w.officeId}`, auth);
+        expect(seen.status).toBe(200);
+        const detail = OfficeDetailSchema.parse(JSON.parse(seen.body));
+        return {
+          users: detail.declaredRunners.map((runner) => runner.user.id).sort(),
+          count: detail.declaredRunnersCount,
+        };
+      };
+      const both = [w.a.id, w.b.id].sort();
+      expect(await runners(w.a.auth), `${direction}: A`).toEqual({ users: [w.a.id], count: 1 });
+      expect(await runners(w.b.auth), `${direction}: B`).toEqual({ users: [w.b.id], count: 1 });
+      expect(await runners(w.c.auth), `${direction}: C`).toEqual({ users: both, count: 2 });
+      expect(await runners(null), `${direction}: logged out`).toEqual({ users: both, count: 2 });
+      await unblockBetween(testApp, blocker, blocked);
+      expect(await runners(w.a.auth)).toEqual({ users: both, count: 2 });
+      expect(await runners(w.b.auth)).toEqual({ users: both, count: 2 });
+    });
+  }
+});
+
+describe('explore posts hide each from the other', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      await runSharedList(direction, {
+        read: (w, auth) => get('/v1/explore', auth, { limit: '48' }),
+        shown: (w, side) => [w.posts[side]],
+        publicRead: false,
+      });
+    });
+  }
+});
+
+describe('user search hides each from the other', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      await runSharedList(direction, {
+        read: (w, auth) => get('/v1/search', auth, { q: 'test_bw', type: 'user' }),
+        shown: (w, side) => [w[side].id],
+        publicRead: false,
+      });
+    });
+  }
+});
+
+describe('notifications hide each from the other', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      // A holds B's like, B holds A's like, and C holds both of theirs.
+      await runSharedList(direction, {
+        read: (w, auth) => get('/v1/notifications', auth),
+        shown: (w, side) => [w[side].id],
+        publicRead: false,
+      });
+    });
+  }
+});
+
+describe('tagging is refused between the pair', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      const { w, blocker, blocked } = await blockedWorld(direction);
+      const tag = async (author: WorldUser, target: WorldUser): Promise<TestResponse> => {
+        const upload = await insertUpload(testApp.deps.db, { userId: author.id, purpose: 'post' });
+        return testApp.request.post('/v1/posts', {
+          auth: author.auth,
+          body: {
+            id: idAt(testApp.deps.clock.now()),
+            caption: 'Fixture tagging post.',
+            media: [{ uploadKey: upload.key }],
+            tags: [{ targetType: 'user', targetId: target.id }],
+          },
+        });
+      };
+      for (const [author, target] of [
+        [w.a, w.b],
+        [w.b, w.a],
+      ] as const) {
+        const refused = await tag(author, target);
+        expect(refused.status, direction).toBe(ERROR_CODES.tag_not_allowed.status);
+        expect((await refused.json<{ error: { code: string } }>()).error.code).toBe(
+          'tag_not_allowed',
+        );
+      }
+      expect((await tag(w.c, w.a)).status).toBe(201);
+      expect((await tag(w.c, w.b)).status).toBe(201);
+      await unblockBetween(testApp, blocker, blocked);
+      expect((await tag(w.a, w.b)).status).toBe(201);
+      expect((await tag(w.b, w.a)).status).toBe(201);
+    });
+  }
+});
+
+describe('blocking deletes follows and mutual tags', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      const w = await buildBlockWorld(testApp, testApp.deps.db, {
+        now: testApp.deps.clock.now(),
+      });
+      const { db } = testApp.deps;
+      // Each of the pair tags the other, and A also tags C.
+      await insertPostTag(db, { postId: w.posts.a, targetType: 'user', targetId: w.b.id });
+      await insertPostTag(db, { postId: w.posts.b, targetType: 'user', targetId: w.a.id });
+      await insertPostTag(db, { postId: w.posts.a, targetType: 'user', targetId: w.c.id });
+      const [blocker, blocked] = direction === 'A blocks B' ? [w.a, w.b] : [w.b, w.a];
+      await blockBetween(testApp, blocker, blocked);
+      const userFollows = await db
+        .select({ follower: follows.followerId, target: follows.targetId })
+        .from(follows)
+        .where(
+          and(
+            eq(follows.targetType, 'user'),
+            inArray(follows.followerId, [w.a.id, w.b.id, w.c.id]),
+          ),
+        );
+      const pairs = userFollows.map((row) => `${row.follower}:${row.target}`).sort();
+      expect(pairs).toEqual(
+        [
+          `${w.a.id}:${w.c.id}`,
+          `${w.b.id}:${w.c.id}`,
+          `${w.c.id}:${w.a.id}`,
+          `${w.c.id}:${w.b.id}`,
+        ].sort(),
+      );
+      const userTags = await db
+        .select({ post: postTags.postId, target: postTags.targetId })
+        .from(postTags)
+        .where(
+          and(
+            eq(postTags.targetType, 'user'),
+            or(eq(postTags.postId, w.posts.a), eq(postTags.postId, w.posts.b)),
+          ),
+        );
+      expect(userTags).toEqual([{ post: w.posts.a, target: w.c.id }]);
+      // The unblock restores neither.
+      await unblockBetween(testApp, blocker, blocked);
+      const after = await db
+        .select({ follower: follows.followerId })
+        .from(follows)
+        .where(
+          or(
+            and(eq(follows.followerId, w.a.id), eq(follows.targetId, w.b.id)),
+            and(eq(follows.followerId, w.b.id), eq(follows.targetId, w.a.id)),
+          ),
+        );
+      expect(after).toEqual([]);
+      expect(
+        await db
+          .select({ post: postTags.postId })
+          .from(postTags)
+          .where(and(eq(postTags.targetType, 'user'), eq(postTags.targetId, blocked.id))),
+      ).toEqual([]);
+    });
+  }
+});
+
+describe('a suspended or deleting author is hidden from everyone', () => {
+  for (const status of ['suspended', 'deleting'] as const) {
+    it(status, async () => {
+      const { db } = testApp.deps;
+      const w = await buildBlockWorld(testApp, db, { now: testApp.deps.clock.now() });
+      await db
+        .update(users)
+        .set(
+          status === 'suspended'
+            ? { status, suspendedAt: testApp.deps.clock.now(), suspendedReason: 'other' }
+            : { status },
+        )
+        .where(eq(users.id, w.a.id));
+      for (const [who, auth] of [
+        ['B', w.b.auth],
+        ['C', w.c.auth],
+        ['logged out', null],
+      ] as const) {
+        const label = `${status}: ${who}`;
+        await expectMissing(
+          await get(`/v1/users/${w.a.handle}`, auth),
+          `/v1/users/${MISSING_HANDLE}`,
+          auth,
+          label,
+        );
+        await expectMissing(
+          await get(`/v1/posts/${w.posts.a}`, auth),
+          `/v1/posts/${UNKNOWN_ID}`,
+          auth,
+          label,
+        );
+        for (const path of [
+          `/v1/offices/${w.officeId}/posts`,
+          `/v1/people/${w.personId}/posts`,
+          `/v1/posts/${w.posts.c}/comments`,
+          `/v1/offices/${w.officeId}/declarations`,
+        ]) {
+          const seen = await get(path, auth);
+          expect(seen.status, `${label} ${path}`).toBe(200);
+          expectNone(seen.body, marksOf(w, 'a'), `${label} ${path}`);
+        }
+      }
+      for (const viewer of [w.b, w.c]) {
+        for (const path of [
+          `/v1/users/${w.c.handle}/followers`,
+          '/v1/explore',
+          '/v1/notifications',
+        ]) {
+          const seen = await get(path, viewer.auth, path === '/v1/explore' ? { limit: '48' } : {});
+          expect(seen.status, `${status}: ${path}`).toBe(200);
+          expectNone(seen.body, marksOf(w, 'a'), `${status}: ${path}`);
+        }
+        const found = await get('/v1/search', viewer.auth, { q: 'test_bw', type: 'user' });
+        expectNone(found.body, [w.a.id], `${status}: search`);
+      }
+      // The rows are kept; only their visibility changed.
+      expect(
+        await db.select({ id: postsTable.id }).from(postsTable).where(eq(postsTable.id, w.posts.a)),
+      ).toHaveLength(1);
+    });
+  }
+});

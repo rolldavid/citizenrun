@@ -34,15 +34,23 @@ const STEPS_DIR = new URL('./steps/', import.meta.url);
 const NOW = new Date('2027-03-05T22:17:42.123Z');
 // The full seed loads the sample bundle; every case that runs it may take longer than the default.
 const SEED_TIMEOUT_MS = 300_000;
-// The tables steps 010, 030 and 040 write.
+// The tables steps 010, 030, 040 and 050 write.
 const SEEDED_TABLES = [
   'auth_identities',
+  'blocks',
   'bookmarks',
+  'comments',
   'data_exports',
   'declarations',
   'field_reports',
   'follows',
+  'likes',
+  'moderation_flags',
   'notifications',
+  'post_media',
+  'post_tags',
+  'posts',
+  'reports',
   'uploads',
   'user_consents',
   'user_districts',
@@ -87,6 +95,10 @@ const MONEY_TABLES = [
 ];
 // Every bio a seed user may carry.
 const BIO_TEMPLATE = /^Seed account \d{2} for local testing\.$/;
+// Every caption, comment body and report note the seed writes.
+const CAPTION_TEMPLATE = /^Seed post \d+\.$/;
+const COMMENT_TEMPLATE = /^Seed comment \d+\.$/;
+const REPORT_NOTE_TEMPLATE = /^Seed report\.$/;
 
 async function media(): Promise<SeedMedia> {
   return getTestBucket('media');
@@ -99,6 +111,17 @@ async function seedOptions() {
     enqueue: createEnqueue(await createTestBoss()),
     log: createLogger({ service: 'api', level: 'error', sink: () => undefined }),
   };
+}
+
+/** Every media key a seed post's media rows name: object, thumbnail and poster keys. */
+async function seedPostMediaKeys(db: Db): Promise<string[]> {
+  const rows = await db.execute<{ key: string }>(
+    sql`select object_key as key from post_media
+        union all select thumb_key from post_media where thumb_key is not null
+        union all select poster_key from post_media where poster_key is not null`,
+    'objects',
+  );
+  return rows.map((row) => row.key).sort();
 }
 
 /** Every media key a seed row names: the avatar keys and their 1080 siblings. */
@@ -159,6 +182,7 @@ describe('runSeed', () => {
       '020-sample-bundle',
       '030-locations',
       '040-declarations',
+      '050-posts',
       '090-money-records',
     ]);
     expect(SEED_STEPS.filter((step) => step.ownTransactions === true).map((s) => s.name)).toEqual([
@@ -264,6 +288,10 @@ describe('runSeed', () => {
       expect(await getTestObject('media', key), key).not.toBeNull();
     }
     expect((await listTestKeys('media', 'avatars/')).sort()).toEqual(named);
+    // The same for the seed posts' media, and no object under posts/ is left without a row.
+    const postKeys = await seedPostMediaKeys(db);
+    expect(postKeys).toHaveLength(163 * 2 + 4 * 3);
+    expect((await listTestKeys('media', 'posts/')).sort()).toEqual(postKeys);
   });
 
   it('marks every person and account as fake', { timeout: SEED_TIMEOUT_MS }, async () => {
@@ -287,6 +315,24 @@ describe('runSeed', () => {
     expect(bios).toHaveLength(20);
     for (const bio of bios) {
       expect(bio).toMatch(BIO_TEMPLATE);
+    }
+    const captions = await texts(
+      db,
+      sql`select caption as value from posts where caption is not null`,
+    );
+    expect(captions.length).toBeGreaterThan(0);
+    for (const caption of captions) {
+      expect(caption).toMatch(CAPTION_TEMPLATE);
+    }
+    const bodies = await texts(db, sql`select body as value from comments`);
+    expect(bodies.length).toBeGreaterThan(0);
+    for (const body of bodies) {
+      expect(body).toMatch(COMMENT_TEMPLATE);
+    }
+    const notes = await texts(db, sql`select note as value from reports where note is not null`);
+    expect(notes.length).toBeGreaterThan(0);
+    for (const note of notes) {
+      expect(note).toMatch(REPORT_NOTE_TEMPLATE);
     }
   });
 
@@ -360,6 +406,30 @@ describe('runSeed', () => {
       'objects',
     );
     expect(declared).toEqual({ n: 10, public: 4 });
+    const [posted] = await db.execute<{
+      live: number;
+      held: number;
+      removed: number;
+      images: number;
+      videos: number;
+      comments: number;
+    }>(
+      sql`select (select count(*)::int from posts where status = 'live') as live,
+                 (select count(*)::int from posts where status = 'held') as held,
+                 (select count(*)::int from posts where status = 'removed') as removed,
+                 (select count(*)::int from post_media where kind = 'image') as images,
+                 (select count(*)::int from post_media where kind = 'video') as videos,
+                 (select count(*)::int from comments) as comments`,
+      'objects',
+    );
+    expect(posted).toEqual({
+      live: 125,
+      held: 1,
+      removed: 1,
+      images: 163,
+      videos: 4,
+      comments: 107,
+    });
   });
 
   it('refuses where it must', { timeout: SEED_TIMEOUT_MS }, async () => {

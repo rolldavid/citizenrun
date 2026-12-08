@@ -1,16 +1,30 @@
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { eq, sql } from 'drizzle-orm';
-import { declarations, fieldReports, pushTokens, userDistricts, users } from '@citizenrun/db';
+import {
+  comments,
+  declarations,
+  fieldReports,
+  posts,
+  pushTokens,
+  reports,
+  userDistricts,
+  users,
+} from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
   getTestDb,
+  idAt,
+  insertBlock,
+  insertComment,
   insertConsents,
   insertElection,
   insertFilingTrack,
   insertJurisdiction,
   insertMoneySurfaceFixture,
   insertOffice,
+  insertPost,
+  insertUpload,
   insertUser,
   registerScanValue,
 } from '@citizenrun/db/testing';
@@ -23,6 +37,8 @@ import {
   CalendarFeedLinkSchema,
   CheckHandleQuerySchema,
   CreateClientErrorBodySchema,
+  CreateCommentBodySchema,
+  CreatePostBodySchema,
   DeclarationDetailSchema,
   ERROR_CODES,
   FieldReportInputSchema,
@@ -33,6 +49,7 @@ import {
   ReceiveResendWebhookBodySchema,
   RecordReportInputSchema,
   RegisterPushTokenBodySchema,
+  ReportInputSchema,
   RunForOfficeBodySchema,
   SearchQuerySchema,
   SetHandleBodySchema,
@@ -1711,6 +1728,160 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       return { testApp, response, secrets: [secret, address] };
     },
   },
+  createPost: {
+    path: '/v1/posts',
+    fields: ['caption'],
+    validBody: () => ({
+      id: newId(),
+      caption: 'Fixture caption.',
+      media: [{ uploadKey: `incoming/${newId()}/${newId()}.jpg` }],
+    }),
+    isValid: (body) => CreatePostBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 201,
+    // The marked caption reaches posts, its one store.
+    success: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const upload = await insertUpload(testApp.deps.db, { userId, purpose: 'post' });
+      const response = await sendSignedIn(
+        testApp,
+        '/v1/posts',
+        {
+          id: idAt(testApp.deps.clock.now()),
+          caption: markedNote(),
+          media: [{ uploadKey: upload.key }],
+        },
+        {},
+        auth,
+      );
+      expect(response.status).toBe(201);
+      const [row] = await getTestDb().select().from(posts).where(eq(posts.authorId, userId));
+      expect(row?.caption).toBe(markedNote());
+      return { testApp, response, secrets: [] };
+    },
+    // A consumed upload key beside the marked caption: refused, nothing written.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const consumed = await insertUpload(testApp.deps.db, {
+        userId,
+        purpose: 'post',
+        consumedAt: testApp.deps.clock.now(),
+      });
+      const response = await sendSignedIn(
+        testApp,
+        '/v1/posts',
+        {
+          id: idAt(testApp.deps.clock.now()),
+          caption: markedNote(),
+          media: [{ uploadKey: consumed.key }],
+        },
+        {},
+        auth,
+      );
+      await expectEnvelope(response, 'upload_invalid');
+      expect(await getTestDb().select().from(posts).where(eq(posts.authorId, userId))).toEqual([]);
+      return { testApp, response, secrets: [] };
+    },
+  },
+  createComment: {
+    path: `/v1/posts/${UNKNOWN_ID}/comments`,
+    fields: ['body'],
+    validBody: () => ({ body: 'Fixture comment.' }),
+    isValid: (body) => CreateCommentBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 201,
+    // The marked body reaches comments, its one store.
+    success: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const post = await insertPost(testApp.deps.db, { caption: 'Fixture post.' });
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/posts/${post.id}/comments`,
+        { body: markedNote() },
+        {},
+        auth,
+      );
+      expect(response.status).toBe(201);
+      const [row] = await getTestDb().select().from(comments).where(eq(comments.authorId, userId));
+      expect(row?.body).toBe(markedNote());
+      return { testApp, response, secrets: [] };
+    },
+    // A parent on another post beside the marked body: refused, nothing written.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const { db } = testApp.deps;
+      const elsewhere = await insertPost(db, { caption: 'Fixture post.' });
+      const parent = await insertComment(db, { postId: elsewhere.id, body: 'Fixture comment.' });
+      const post = await insertPost(db, { caption: 'Fixture post.' });
+      const response = await sendSignedIn(
+        testApp,
+        `/v1/posts/${post.id}/comments`,
+        { body: markedNote(), parentId: parent.id },
+        {},
+        auth,
+      );
+      await expectEnvelope(response, 'invalid_parent');
+      expect(
+        await getTestDb().select().from(comments).where(eq(comments.authorId, userId)),
+      ).toEqual([]);
+      return { testApp, response, secrets: [] };
+    },
+  },
+  createReport: {
+    path: '/v1/reports',
+    fields: ['note'],
+    validBody: () => ({
+      targetType: 'post',
+      targetId: UNKNOWN_ID,
+      reason: 'spam',
+      note: 'Fixture note.',
+    }),
+    isValid: (body) => ReportInputSchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 201,
+    // The marked note reaches reports, its one store.
+    success: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const post = await insertPost(testApp.deps.db, { caption: 'Fixture post.' });
+      const response = await sendSignedIn(
+        testApp,
+        '/v1/reports',
+        { targetType: 'post', targetId: post.id, reason: 'spam', note: markedNote() },
+        {},
+        auth,
+      );
+      expect(response.status).toBe(201);
+      const [row] = await getTestDb().select().from(reports).where(eq(reports.reporterId, userId));
+      expect(row?.note).toBe(markedNote());
+      return { testApp, response, secrets: [] };
+    },
+    // A post whose author blocked the reporter: 404 like a missing post, nothing written.
+    failInside: async () => {
+      const testApp = await createTestApp();
+      const { userId, auth } = await unmarkedUserWithId(testApp);
+      const { db } = testApp.deps;
+      const author = await insertUser(db);
+      await insertBlock(db, { blockerId: author.id, blockedId: userId });
+      const post = await insertPost(db, { authorId: author.id, caption: 'Fixture post.' });
+      const response = await sendSignedIn(
+        testApp,
+        '/v1/reports',
+        { targetType: 'post', targetId: post.id, reason: 'spam', note: markedNote() },
+        {},
+        auth,
+      );
+      await expectEnvelope(response, 'not_found');
+      expect(
+        await getTestDb().select().from(reports).where(eq(reports.reporterId, userId)),
+      ).toEqual([]);
+      return { testApp, response, secrets: [] };
+    },
+  },
 };
 
 /** A cursor of another sort than the office list's default: refused before any statement. */
@@ -1744,6 +1915,14 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   getCommittee: 'Codes, keys and cursors only.',
   getMoneyMethod: 'Codes, keys and cursors only.',
   listCorrections: 'Codes, keys and cursors only.',
+  listUserPosts: 'An opaque cursor the server made.',
+  listUserFollowers: 'An opaque cursor the server made.',
+  listUserFollowing: 'An opaque cursor the server made.',
+  listMyBlocks: 'An opaque cursor the server made.',
+  listComments: 'An opaque cursor the server made.',
+  listReplies: 'An opaque cursor the server made.',
+  listOfficePosts: 'An opaque cursor the server made.',
+  listPersonPosts: 'An opaque cursor the server made and an enumerated kind.',
 };
 
 function setAt(body: Record<string, unknown>, path: string, value: unknown): void {
