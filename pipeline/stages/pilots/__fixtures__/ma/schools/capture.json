@@ -1,0 +1,26 @@
+{
+  "state": "MA",
+  "counties": [
+    "25013",
+    "25015",
+    "25017",
+    "25027"
+  ],
+  "captured_at": "2026-12-07T21:58:02.096Z",
+  "stage1_finished_at": "2026-12-06T18:18:43.630Z",
+  "stage2_finished_at": "2026-12-04T11:38:23.091Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 15,
+    "districts": 18,
+    "district_fallbacks": 3,
+    "geometry": 18,
+    "listing": 14,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 14 school units chosen by PID6 in the counties 25013, 25015, 25017, 25027.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the school board offices read none."
+  ]
+}
