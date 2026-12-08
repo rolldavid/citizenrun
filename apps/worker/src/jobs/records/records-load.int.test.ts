@@ -636,6 +636,32 @@ describe('J-records.load', () => {
     expect(await allJobs()).toEqual([]);
   });
 
+  it('is idempotent', async () => {
+    // The same payload twice on a bundle a gate rejects: one rejection, one alert, nothing more.
+    const rejected = RECORDS_GATE_CASES.find(
+      (gateCase) => gateCase.outcome === 'rejected' && gateCase.preload === undefined,
+    );
+    if (rejected === undefined) {
+      throw new Error('a rejected gate case with no preload is missing');
+    }
+    const built = rejected.build(world);
+    const bundleId = await publish(built.rows, 1, {
+      ...(built.options === undefined ? {} : { fixture: built.options }),
+      ...(built.corrupt === undefined ? {} : { corrupt: built.corrupt }),
+    });
+    expect((await run(bundleId)).outcome).toBe('completed');
+    const stored = await row(bundleId);
+    expect(stored.status).toBe('rejected');
+    const firstAlerts = await alerts();
+    expect(firstAlerts).toHaveLength(1);
+    expect((await run(bundleId)).outcome).toBe('completed');
+    expect(await row(bundleId)).toEqual(stored);
+    expect(await alerts()).toEqual(firstAlerts);
+    expect(events('bundle.load.skipped')).toHaveLength(1);
+    expect(events('bundle.loaded')).toHaveLength(0);
+    expect((await allJobs()).map((job) => job.name)).toEqual(['ops.alert']);
+  });
+
   it('the last attempt of a failing load rejects with load_error', async () => {
     const bundleId = await publish(baseRecordsRows(world), 1);
     await deleteKeys(await getTestBucket('data'), [`bundles/${version(1)}/manifest.json`]);
