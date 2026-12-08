@@ -1,13 +1,95 @@
 import { z } from 'zod';
 import { RecordTargetTypeSchema } from '../bundle/kinds-common.ts';
 import { FUNDING_TEMPLATE_IDS, RECORD_TEMPLATE_IDS } from '../record/templates.ts';
-import { MEMBER_VOTE_OPTIONS, YES_MEANS } from '../record/vocab.ts';
-import { pageSchema } from './common.ts';
+import { ISSUE_IDS } from '../design/issues.ts';
+import { codePointCount } from '../policy/code-points.ts';
+import {
+  CLAIM_CATEGORIES,
+  CLAIM_KINDS,
+  CONTESTS,
+  LABEL_STATUSES,
+  MEMBER_VOTE_OPTIONS,
+  NOT_COUNTED_REASONS,
+  ROLL_CALL_KINDS,
+  ROLL_CALL_NOT_COUNTED_REASONS,
+  TEXT_BASES,
+  YES_MEANS,
+  YES_RELATIONS,
+} from '../record/vocab.ts';
+import { InstantSchema, pageSchema } from './common.ts';
 
 // The dispute and correction shapes of the records and funding feature (REC), the line every
 // record or funding route sends, and the override value the read-time layer applies.
 
 export type { RenderedLine, TemplateId } from '../record/templates.ts';
+export type {
+  RollCallKind,
+  YesRelation,
+  Contest,
+  RollCallNotCountedReason,
+  NotCountedReason,
+  MemberVoteOption,
+  TextBasis,
+  YesMeans,
+  LabelStatus,
+  ClaimKind,
+  ClaimCategory,
+} from '../record/vocab.ts';
+
+// The vocabularies the pure logic uses, built from its arrays and never restated.
+export const RollCallKindSchema = z.enum(ROLL_CALL_KINDS).meta({ id: 'RollCallKind' });
+export const YesRelationSchema = z.enum(YES_RELATIONS).meta({ id: 'YesRelation' });
+export const ContestSchema = z.enum(CONTESTS).meta({ id: 'Contest' });
+export const RollCallNotCountedReasonSchema = z
+  .enum(ROLL_CALL_NOT_COUNTED_REASONS)
+  .meta({ id: 'RollCallNotCountedReason' });
+export const NotCountedReasonSchema = z.enum(NOT_COUNTED_REASONS).meta({ id: 'NotCountedReason' });
+export const MemberVoteOptionSchema = z.enum(MEMBER_VOTE_OPTIONS).meta({ id: 'MemberVoteOption' });
+export const TextBasisSchema = z.enum(TEXT_BASES).meta({ id: 'TextBasis' });
+export const YesMeansSchema = z.enum(YES_MEANS).meta({ id: 'YesMeans' });
+export const LabelStatusSchema = z.enum(LABEL_STATUSES).meta({ id: 'LabelStatus' });
+export const ClaimKindSchema = z.enum(CLAIM_KINDS).meta({ id: 'ClaimKind' });
+export const ClaimCategorySchema = z.enum(CLAIM_CATEGORIES).meta({ id: 'ClaimCategory' });
+
+// The other record vocabularies, defined here.
+export const RecordTierSchema = z.enum(['congress', 'state', 'local']).meta({ id: 'RecordTier' });
+export type RecordTier = z.infer<typeof RecordTierSchema>;
+
+export const RecordBodyCoverageSchema = z
+  .enum(['votes', 'no_vote_data', 'documents_only', 'no_recorded_votes'])
+  .meta({ id: 'RecordBodyCoverage' });
+export type RecordBodyCoverage = z.infer<typeof RecordBodyCoverageSchema>;
+
+export const RecordStageSchema = z.enum(['off', 'listed', 'directed']).meta({ id: 'RecordStage' });
+export type RecordStage = z.infer<typeof RecordStageSchema>;
+
+export const PersonRecordCoverageSchema = z
+  .enum([
+    'covered',
+    'no_votes_yet',
+    'incomplete',
+    'no_vote_data',
+    'documents_only',
+    'no_recorded_votes',
+    'no_covered_office',
+  ])
+  .meta({ id: 'PersonRecordCoverage' });
+export type PersonRecordCoverage = z.infer<typeof PersonRecordCoverageSchema>;
+
+export const LabelMethodSchema = z
+  .enum(['two_pass', 'tag_only', 'title_only'])
+  .meta({ id: 'LabelMethod' });
+export type LabelMethod = z.infer<typeof LabelMethodSchema>;
+
+export const QuoteSourceKindSchema = z
+  .enum(['official_site', 'campaign_site', 'filed_questionnaire', 'official_statement'])
+  .meta({ id: 'QuoteSourceKind' });
+export type QuoteSourceKind = z.infer<typeof QuoteSourceKindSchema>;
+
+export const TopicMoneyLineStatusSchema = z
+  .enum(['names', 'none', 'under_review', 'not_live', 'no_link', 'window_gap', 'race_pending'])
+  .meta({ id: 'TopicMoneyLineStatus' });
+export type TopicMoneyLineStatus = z.infer<typeof TopicMoneyLineStatusSchema>;
 
 /** Every record target type; the bundle's one list, named for the API. */
 export const RecordTargetTypeApiSchema = RecordTargetTypeSchema.meta({ id: 'RecordTargetType' });
@@ -110,11 +192,20 @@ export const ReportTargetSchema = z
   .meta({ id: 'ReportTarget' });
 export type ReportTarget = z.infer<typeof ReportTargetSchema>;
 
-/** The body of `POST /v1/record-reports` (E-REC-05). */
+/** A measure's source key: Congress, Open States or Legistar (12a `measures_source_key_check`). */
+const MeasureKeySchema = z
+  .string()
+  .max(200)
+  .regex(
+    /^(congress:[0-9]{1,3}:[a-z]+:[0-9]+|openstates:ocd-bill\/[0-9a-f-]{36}|legistar:[a-z0-9]+(-[a-z0-9]+)*:[0-9]+)$/,
+  );
+
+/** The body of `POST /v1/record-reports` (E-REC-05); `measureKey` belongs to a claim only (the route's rule). */
 export const RecordReportInputSchema = z
   .object({
     targetType: RecordTargetTypeApiSchema,
     targetKey: z.string().min(1).max(300),
+    measureKey: MeasureKeySchema.nullable().optional(),
     sourceUrl: z.string().min(1).max(2048),
     reason: RecordReportReasonSchema,
     note: z.string().trim().min(1).max(1000).nullable().optional(),
@@ -186,7 +277,7 @@ export const OverrideValueSchema = z
     z.strictObject({
       targetType: z.literal('measure_label'),
       action: z.literal('set'),
-      yesMeans: z.enum(YES_MEANS).nullable(),
+      yesMeans: YesMeansSchema.nullable(),
       familyId: z
         .string()
         .max(120)
@@ -197,7 +288,7 @@ export const OverrideValueSchema = z
     z.strictObject({
       targetType: z.literal('member_vote'),
       action: z.literal('set'),
-      option: z.enum(MEMBER_VOTE_OPTIONS),
+      option: MemberVoteOptionSchema,
     }),
     z.strictObject({ targetType: z.literal('member_vote'), action: z.literal('withdraw') }),
     z.strictObject({ targetType: z.literal('person_quote'), action: z.literal('withdraw') }),
@@ -206,3 +297,484 @@ export const OverrideValueSchema = z
   ])
   .meta({ id: 'OverrideValue' });
 export type OverrideValue = z.infer<typeof OverrideValueSchema>;
+
+// ---------------------------------------------------------------------------------------------------
+// The record shapes (REC reads).
+
+const DateSchema = z.iso.date();
+const CountSchema = z.number().int().min(0);
+const LinesSchema = z.array(RenderedLineSchema);
+const YearsSchema = z.object({ from: z.number().int(), to: z.number().int() }).nullable();
+const NamedKeySchema = z.object({ key: z.string(), name: z.string() });
+const CycleSchema = z.number().int().min(1976).max(2100);
+
+/** The longest reply, in characters (code points). */
+const REPLY_MAX = 500;
+/** The most line breaks a reply may hold. */
+const REPLY_MAX_BREAKS = 5;
+
+/** A current or earlier "has said" quote of a person, with its source and dates (E-REC-08). */
+export const PersonQuoteSchema = z
+  .object({
+    id: z.uuid(),
+    issueId: z.string(),
+    topicName: z.string(),
+    quote: z.string(),
+    sourceKind: QuoteSourceKindSchema,
+    sourceUrl: z.string(),
+    sourceDomain: z.string(),
+    pageDate: DateSchema,
+    checkedOn: DateSchema,
+    current: z.boolean(),
+    line: RenderedLineSchema,
+    underReview: z.boolean(),
+    itemUrl: z.string(),
+    reportTarget: ReportTargetSchema,
+  })
+  .meta({ id: 'PersonQuote' });
+export type PersonQuote = z.infer<typeof PersonQuoteSchema>;
+
+export const PersonQuotePageSchema = pageSchema(PersonQuoteSchema, 'PersonQuotePage');
+export type PersonQuotePage = z.infer<typeof PersonQuotePageSchema>;
+
+/** The claimed owner's reply on one topic, plain text. */
+export const PersonReplySchema = z
+  .object({
+    issueId: z.string(),
+    text: z
+      .string()
+      .min(1)
+      .refine((text) => codePointCount(text) <= REPLY_MAX, {
+        params: { code: 'too_long' },
+        message: 'The reply is too long.',
+      }),
+    updatedAt: InstantSchema,
+  })
+  .meta({ id: 'PersonReply' });
+export type PersonReply = z.infer<typeof PersonReplySchema>;
+
+const ForOfSchema = z.object({ for: CountSchema, of: CountSchema });
+const DirectionCountsSchema = z.object({ advances: CountSchema, reverses: CountSchema });
+
+/** One family's line for a person in one body, recomputed after holds and overrides. */
+export const FamilyClaimSchema = z
+  .object({
+    claimKey: z.string(),
+    reportTarget: ReportTargetSchema,
+    bodyKey: z.string(),
+    familyId: z.string(),
+    kind: ClaimKindSchema,
+    outcomeName: z.string(),
+    effectPhrase: z.string(),
+    reversePhrase: z.string(),
+    advances: ForOfSchema,
+    reverses: ForOfSchema,
+    kSide: CountSchema,
+    mCounted: CountSchema,
+    notVoting: CountSchema,
+    fastTrack: DirectionCountsSchema,
+    bodyPassed: DirectionCountsSchema,
+    category: ClaimCategorySchema.nullable(),
+    years: YearsSchema,
+    heldCount: CountSchema,
+    ruleVersion: z.string(),
+    rubricVersion: z.string(),
+    lines: LinesSchema,
+    sideRule: RenderedLineSchema.nullable(),
+  })
+  .meta({ id: 'FamilyClaim' });
+export type FamilyClaim = z.infer<typeof FamilyClaimSchema>;
+
+/** The topic line of L-money-topic-line: names only, or none with its counts, or a state. */
+export const TopicMoneyLineSchema = z
+  .object({
+    status: TopicMoneyLineStatusSchema,
+    committees: z.array(NamedKeySchema),
+    window: z.object({ fromCycle: CycleSchema, toCycle: CycleSchema }).nullable(),
+    through: DateSchema.nullable(),
+    checked: CountSchema.nullable(),
+    unchecked: CountSchema.nullable(),
+    uncheckedCommittees: z.array(NamedKeySchema),
+  })
+  .meta({ id: 'TopicMoneyLine' });
+export type TopicMoneyLine = z.infer<typeof TopicMoneyLineSchema>;
+
+/** One topic of a person's Record section. */
+export const RecordTopicSchema = z
+  .object({
+    issueId: z.string(),
+    reportTarget: ReportTargetSchema.nullable(),
+    topicName: z.string(),
+    families: z.array(FamilyClaimSchema),
+    listedCount: CountSchema,
+    largerCount: CountSchema,
+    lines: LinesSchema,
+    ownWords: PersonQuoteSchema.nullable(),
+    reply: PersonReplySchema.nullable(),
+    moneyLine: TopicMoneyLineSchema,
+    votesHref: z.string(),
+  })
+  .meta({ id: 'RecordTopic' });
+export type RecordTopic = z.infer<typeof RecordTopicSchema>;
+
+/** A body shown for a person, at its stage as shown. */
+export const RecordBodyViewSchema = z
+  .object({
+    bodyKey: z.string(),
+    name: z.string(),
+    tier: RecordTierSchema,
+    scope: z.string(),
+    relation: z.enum(['current', 'prior_office']),
+    stage: z.enum(['listed', 'directed']),
+    memberCoverage: z.enum(['covered', 'no_votes_yet', 'incomplete']),
+    asOf: DateSchema,
+    years: YearsSchema,
+    lines: LinesSchema,
+    summary: LinesSchema.nullable(),
+    composition: LinesSchema.nullable(),
+  })
+  .meta({ id: 'RecordBodyView' });
+export type RecordBodyView = z.infer<typeof RecordBodyViewSchema>;
+
+/** The Record section of one person (E-REC-01). */
+export const PersonRecordSchema = z
+  .object({
+    personId: z.uuid(),
+    coverage: PersonRecordCoverageSchema,
+    coverageLine: RenderedLineSchema.nullable(),
+    minutesUrl: z.string().nullable(),
+    bodies: z.array(RecordBodyViewSchema),
+    topics: z.array(RecordTopicSchema),
+    footers: LinesSchema,
+    itemUrl: z.string(),
+  })
+  .meta({ id: 'PersonRecord' });
+export type PersonRecord = z.infer<typeof PersonRecordSchema>;
+
+const TalliesSchema = z.object({
+  yes: CountSchema,
+  no: CountSchema,
+  present: CountSchema.nullable(),
+  notVoting: CountSchema.nullable(),
+});
+
+const PartyTalliesSchema = z
+  .array(z.object({ party: z.string(), yes: CountSchema, no: CountSchema }))
+  .nullable();
+
+const RecordLinksSchema = z.array(
+  z.object({
+    kind: z.enum(['roll_call', 'measure']),
+    url: z.url().startsWith('https://'),
+    host: z.string(),
+  }),
+);
+
+/** One roll call of a topic's receipts, with the person's vote (E-REC-02). */
+export const RecordVoteRowSchema = z
+  .object({
+    rollCallKey: z.string(),
+    reportTargets: z.array(ReportTargetSchema),
+    bodyKey: z.string(),
+    bodyName: z.string(),
+    date: DateSchema,
+    measure: z.object({
+      key: z.string(),
+      slug: z.string(),
+      identifier: z.string(),
+      title: z.string(),
+    }),
+    motion: z.string(),
+    kind: RollCallKindSchema,
+    plainWords: RenderedLineSchema.nullable(),
+    option: MemberVoteOptionSchema.nullable(),
+    tallies: TalliesSchema,
+    partyTallies: PartyTalliesSchema,
+    result: z.string().nullable(),
+    contest: ContestSchema,
+    label: z
+      .object({
+        status: z.enum(['tagged', 'audited']),
+        issueId: z.string(),
+        familyId: z.string().nullable(),
+        quote: z.string(),
+        quoteSource: z.string(),
+        method: LabelMethodSchema,
+        confidence: z.literal('medium'),
+        effect: RenderedLineSchema.nullable(),
+      })
+      .nullable(),
+    counted: z.boolean().nullable(),
+    notCountedReason: NotCountedReasonSchema.nullable(),
+    group: z.enum(['votes', 'larger']),
+    textChanged: z.boolean(),
+    localLine: RenderedLineSchema.nullable(),
+    underReview: z.boolean(),
+    links: RecordLinksSchema,
+    itemUrl: z.string(),
+  })
+  .meta({ id: 'RecordVoteRow' });
+export type RecordVoteRow = z.infer<typeof RecordVoteRowSchema>;
+
+export const RecordVoteRowPageSchema = pageSchema(RecordVoteRowSchema, 'RecordVoteRowPage');
+export type RecordVoteRowPage = z.infer<typeof RecordVoteRowPageSchema>;
+
+/** The measure page (E-REC-03): versions, labels, roll calls and the change log; no member list. */
+export const MeasureDetailSchema = z
+  .object({
+    key: z.string(),
+    slug: z.string(),
+    identifier: z.string(),
+    title: z.string(),
+    bodyKey: z.string(),
+    bodyName: z.string(),
+    session: z.string().nullable(),
+    sourceUrl: z.string(),
+    stage: z.enum(['listed', 'directed']),
+    versions: z.array(
+      z.object({
+        code: z.string(),
+        date: DateSchema.nullable(),
+        textBasis: TextBasisSchema,
+        sourceUrl: z.string(),
+      }),
+    ),
+    // A held measure's labels, and a title-only label's stored nulls, send null (E-REC-03).
+    labels: z.array(
+      z.object({
+        versionCode: z.string(),
+        issueId: z.string(),
+        topicName: z.string(),
+        familyId: z.string().nullable(),
+        country: z.string().nullable(),
+        clean: z.enum(['clean', 'mixed']).nullable(),
+        cleanQuote: z.string().nullable(),
+        quote: z.string().nullable(),
+        quoteSource: z.string().nullable(),
+        method: LabelMethodSchema,
+        status: z.enum(['tagged', 'audited']),
+        rubricVersion: z.string().nullable(),
+        model: z.string().nullable(),
+        checkedAt: InstantSchema,
+        effect: RenderedLineSchema.nullable(),
+        underReview: z.boolean(),
+        reportTarget: ReportTargetSchema,
+      }),
+    ),
+    rollCalls: z.array(
+      z.object({
+        key: z.string(),
+        date: DateSchema,
+        motion: z.string(),
+        kind: RollCallKindSchema,
+        plainWords: RenderedLineSchema.nullable(),
+        contest: ContestSchema,
+        tallies: TalliesSchema,
+        partyTallies: PartyTalliesSchema,
+        result: z.string().nullable(),
+        versionCode: z.string().nullable(),
+        counted: z.boolean().nullable(),
+        notCountedReason: NotCountedReasonSchema.nullable(),
+        textChanged: z.boolean(),
+        links: RecordLinksSchema,
+      }),
+    ),
+    changes: z.array(CorrectionItemSchema),
+    itemUrl: z.string(),
+  })
+  .meta({ id: 'MeasureDetail' });
+export type MeasureDetail = z.infer<typeof MeasureDetailSchema>;
+
+/** The rubric and method numbers of `/how-we-count` (E-REC-04). */
+export const RubricSchema = z
+  .object({
+    ruleVersion: z.string(),
+    thresholds: z.object({
+      directionLineMin: CountSchema,
+      categoryMin: CountSchema,
+      contestedShareBp: CountSchema,
+      lopsidedBelowBp: CountSchema,
+      completenessBp: CountSchema,
+      wilsonZ: z.number(),
+      smallestPassing: z.array(z.object({ of: CountSchema, for: CountSchema })),
+    }),
+    issues: z.array(
+      z.object({
+        issueId: z.string(),
+        topicName: z.string(),
+        version: z.string(),
+        families: z.array(
+          z.object({
+            familyId: z.string(),
+            outcomeName: z.string(),
+            effectPhrase: z.string(),
+            reversePhrase: z.string(),
+            exclusions: z.array(z.string()),
+            country: z.string().nullable(),
+            sort: z.number().int(),
+          }),
+        ),
+      }),
+    ),
+    motionRules: z.array(
+      z.object({
+        bodyKey: z.string(),
+        bodyName: z.string(),
+        version: z.string(),
+        kinds: z.array(
+          z.object({
+            kind: RollCallKindSchema,
+            examples: z.array(z.string()),
+            yesRelation: YesRelationSchema,
+            counted: z.enum([
+              'counted',
+              'counted_fast_track',
+              'listed',
+              'not_listed',
+              'out_of_scope',
+            ]),
+          }),
+        ),
+      }),
+    ),
+    modelUse: z.object({
+      labelPasses: z.literal(2),
+      stateScreen: z.literal(true),
+      ownWords: z.literal(true),
+    }),
+  })
+  .meta({ id: 'Rubric' });
+export type Rubric = z.infer<typeof RubricSchema>;
+
+/** Every body with its stage as shown, `off` included (E-REC-07). */
+export const RecordCoverageSchema = z
+  .object({
+    bodies: z.array(
+      z.object({
+        bodyKey: z.string(),
+        name: z.string(),
+        tier: RecordTierSchema,
+        scope: z.string(),
+        coverage: RecordBodyCoverageSchema,
+        stage: RecordStageSchema,
+        asOf: DateSchema.nullable(),
+        minutesUrl: z.string().nullable(),
+        reason: z.string().nullable(),
+        composition: z
+          .object({
+            counted: CountSchema,
+            rBackedDOpposed: CountSchema,
+            dBackedROpposed: CountSchema,
+            both: CountSchema,
+            proceduralOnly: CountSchema,
+            sinceYear: z.number().int(),
+          })
+          .nullable(),
+        asymmetry: z
+          .object({
+            asOf: DateSchema,
+            byMajority: z.array(
+              z.object({
+                majority: z.enum(['republican', 'democratic', 'both', 'neither']),
+                labels: CountSchema,
+                errors: CountSchema,
+                upheldDisputes: CountSchema,
+              }),
+            ),
+          })
+          .nullable(),
+      }),
+    ),
+  })
+  .meta({ id: 'RecordCoverage' });
+export type RecordCoverage = z.infer<typeof RecordCoverageSchema>;
+
+// Request schemas. Unknown keys are dropped.
+
+/** An issue id of the reference list, as the issue parameters of the civic routes take it. */
+const IssueIdParamSchema = z.enum(ISSUE_IDS);
+
+const BodyKeyQuerySchema = z
+  .string()
+  .max(80)
+  .regex(/^(us-house|us-senate|[a-z]{2}-[a-z]+(-[a-z]+)*|legistar:[a-z0-9]+(-[a-z0-9]+)*)$/);
+
+const RecordLimitSchema = z.coerce.number().int().min(1).max(50).default(20);
+
+export const PersonRecordParamsSchema = z.object({ id: z.uuid() });
+export type PersonRecordParams = z.infer<typeof PersonRecordParamsSchema>;
+
+export const PersonRecordVotesParamsSchema = z.object({
+  id: z.uuid(),
+  issueId: IssueIdParamSchema,
+});
+export type PersonRecordVotesParams = z.infer<typeof PersonRecordVotesParamsSchema>;
+
+/** The query of `GET /v1/people/:id/record/:issueId/votes` (E-REC-02). */
+export const PersonRecordVotesQuerySchema = z.object({
+  bodyKey: BodyKeyQuerySchema.optional(),
+  group: z.enum(['votes', 'larger']).default('votes'),
+  cursor: z.string().max(512).optional(),
+  limit: RecordLimitSchema,
+});
+export type PersonRecordVotesQuery = z.infer<typeof PersonRecordVotesQuerySchema>;
+
+/** The path of `GET /v1/measures/:idOrSlug` (E-REC-03): a uuid or a measure slug. */
+export const MeasureParamsSchema = z.object({
+  idOrSlug: z.union([
+    z.uuid(),
+    z
+      .string()
+      .max(160)
+      .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+  ]),
+});
+export type MeasureParams = z.infer<typeof MeasureParamsSchema>;
+
+/** The query of `GET /v1/records/coverage` (E-REC-07). */
+export const RecordCoverageQuerySchema = z.object({
+  scope: z
+    .string()
+    .regex(/^(US|[A-Z]{2})$/)
+    .optional(),
+});
+export type RecordCoverageQuery = z.infer<typeof RecordCoverageQuerySchema>;
+
+/** The query of `GET /v1/people/:id/quotes` (E-REC-08). */
+export const PersonQuotesQuerySchema = z.object({
+  issueId: IssueIdParamSchema.optional(),
+  cursor: z.string().max(512).optional(),
+  limit: RecordLimitSchema,
+});
+export type PersonQuotesQuery = z.infer<typeof PersonQuotesQuerySchema>;
+
+export const PersonReplyParamsSchema = z.object({ id: z.uuid(), issueId: IssueIdParamSchema });
+export type PersonReplyParams = z.infer<typeof PersonReplyParamsSchema>;
+
+/**
+ * The body of `PUT /v1/people/:id/replies/:issueId` (E-REC-09): line ends made `\n` and the text
+ * trimmed, then 1 to 500 characters with at most 5 line breaks; the stored body is this text.
+ */
+export const PutPersonReplyBodySchema = z
+  .object({
+    text: z
+      .string()
+      .max(REPLY_MAX * 4)
+      .transform((raw) => raw.replace(/\r\n?/g, '\n').trim())
+      .superRefine((text, ctx) => {
+        const length = codePointCount(text);
+        if (length === 0) {
+          ctx.addIssue({ code: 'custom', params: { code: 'too_short' }, message: 'Empty.' });
+        } else if (length > REPLY_MAX) {
+          ctx.addIssue({ code: 'custom', params: { code: 'too_long' }, message: 'Too long.' });
+        } else if (text.split('\n').length - 1 > REPLY_MAX_BREAKS) {
+          ctx.addIssue({
+            code: 'custom',
+            params: { code: 'too_many' },
+            message: 'Too many line breaks.',
+          });
+        }
+      }),
+  })
+  .meta({ id: 'PutPersonReplyBody' });
+export type PutPersonReplyBody = z.infer<typeof PutPersonReplyBodySchema>;

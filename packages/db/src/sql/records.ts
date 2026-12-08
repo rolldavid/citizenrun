@@ -1,6 +1,16 @@
 import { overrideValueFromStored } from '@citizenrun/shared/record';
-import type { OverrideValue } from '@citizenrun/shared';
+import type {
+  ClaimKind,
+  MemberVoteOption,
+  OverrideValue,
+  RecordBodyCoverage,
+  RecordStage,
+  RecordTier,
+  RollCallKind,
+  YesMeans,
+} from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 
 // The holds and overrides in force, read on every request through their one-target indexes and
@@ -141,4 +151,628 @@ export async function activeOverridesFor(
 export async function activeHoldOn(db: Db | Tx, target: TargetRef): Promise<ActiveHoldRow | null> {
   const [hold] = await activeHoldsFor(db, [target]);
   return hold ?? null;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// The bodies, members, labelled votes, claims and families of the record reads. Each runs one
+// statement whatever the number of ids, and none for an empty id list.
+
+function dateText(value: Date | string | null): string | null {
+  if (value === null) {
+    return null;
+  }
+  return typeof value === 'string' ? value : value.toISOString().slice(0, 10);
+}
+
+/**
+ * The office rule of T-record_bodies, written once (L-record-visibility): the predicate that an
+ * office alias sits in a body alias, by office type, state and jurisdiction, the body not retired.
+ */
+export function bodyOfficesSql(officeAlias: string, bodyAlias: string): SQL {
+  const o = sql.identifier(officeAlias);
+  const b = sql.identifier(bodyAlias);
+  return sql`${o}.office_type_id = any(${b}.office_type_ids)
+    and (${b}.state is null or ${b}.state = ${o}.state)
+    and (${b}.jurisdiction_id is null or ${b}.jurisdiction_id = ${o}.jurisdiction_id)
+    and ${b}.retired_at is null`;
+}
+
+export type RecordBodyRow = {
+  id: string;
+  sourceKey: string;
+  name: string;
+  tier: RecordTier;
+  scope: string;
+  state: string | null;
+  coverage: RecordBodyCoverage;
+  coverageReason: string | null;
+  stage: RecordStage;
+  auditStatus: 'none' | 'in_progress' | 'passed' | 'failed';
+  windowFrom: string | null;
+  asOf: string | null;
+  composition: unknown;
+  asymmetry: unknown;
+  motionRules: unknown;
+  motionRulesVersion: string | null;
+  minutesUrl: string | null;
+  sourceUrl: string | null;
+  officialHosts: string[];
+  sort: number;
+};
+
+type RecordBodyDbRow = {
+  id: string;
+  source_key: string;
+  name: string;
+  tier: RecordTier;
+  scope: string;
+  state: string | null;
+  coverage: RecordBodyCoverage;
+  coverage_reason: string | null;
+  stage: RecordStage;
+  audit_status: RecordBodyRow['auditStatus'];
+  window_from: Date | string | null;
+  as_of: Date | string | null;
+  composition: unknown;
+  asymmetry: unknown;
+  motion_rules: unknown;
+  motion_rules_version: string | null;
+  minutes_url: string | null;
+  source_url: string | null;
+  official_hosts: string[];
+  sort: number;
+};
+
+/** The bodies that are not retired, by id or scope (both optional), in `sort` then key order. */
+export async function recordBodies(
+  db: Db | Tx,
+  filter: { ids?: readonly string[]; scope?: string | null },
+): Promise<RecordBodyRow[]> {
+  if (filter.ids?.length === 0) {
+    return [];
+  }
+  const ids = filter.ids === undefined ? null : [...filter.ids];
+  const scope = filter.scope ?? null;
+  // index: record_bodies_scope
+  const rows = await db.execute<RecordBodyDbRow>(
+    sql`select id, source_key, name, tier, scope, state, coverage, coverage_reason, stage,
+               audit_status, window_from, as_of, composition, asymmetry, motion_rules,
+               motion_rules_version, minutes_url, source_url, official_hosts, sort
+        from record_bodies
+        where retired_at is null
+          and (${sql.param(ids)}::uuid[] is null or id = any(${sql.param(ids)}::uuid[]))
+          and (${scope}::text is null or scope = ${scope}::text)
+        order by sort, source_key`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    sourceKey: row.source_key,
+    name: row.name,
+    tier: row.tier,
+    scope: row.scope,
+    state: row.state,
+    coverage: row.coverage,
+    coverageReason: row.coverage_reason,
+    stage: row.stage,
+    auditStatus: row.audit_status,
+    windowFrom: dateText(row.window_from),
+    asOf: dateText(row.as_of),
+    composition: row.composition,
+    asymmetry: row.asymmetry,
+    motionRules: row.motion_rules,
+    motionRulesVersion: row.motion_rules_version,
+    minutesUrl: row.minutes_url,
+    sourceUrl: row.source_url,
+    officialHosts: row.official_hosts,
+    sort: row.sort,
+  }));
+}
+
+export type PersonBodyLink = {
+  personId: string;
+  bodyId: string;
+  officeId: string;
+  via: 'seat' | 'candidacy';
+};
+
+type PersonBodyDbRow = { person_id: string; body_id: string; office_id: string };
+
+/** The bodies of each person's current seats, through the office rule; ordered by person, then body. */
+export async function seatBodiesOf(
+  db: Db | Tx,
+  personIds: readonly string[],
+): Promise<PersonBodyLink[]> {
+  if (personIds.length === 0) {
+    return [];
+  }
+  // index: officeholders by person, offices primary key, record_bodies_scope
+  const rows = await db.execute<PersonBodyDbRow>(
+    sql`select oh.person_id, b.id as body_id, o.id as office_id
+        from officeholders oh
+        join offices o on o.id = oh.office_id and o.retired_at is null
+        join record_bodies b on ${bodyOfficesSql('o', 'b')}
+        where oh.person_id = any(${sql.param([...personIds])}::uuid[]) and oh.until is null
+        order by oh.person_id, b.sort, b.source_key`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    personId: row.person_id,
+    bodyId: row.body_id,
+    officeId: row.office_id,
+    via: 'seat',
+  }));
+}
+
+/**
+ * The body of the office of each person's newest non-withdrawn candidacy, when that office maps to
+ * a body. A newer candidacy for an office with no body gives none; it is not skipped for an older one.
+ */
+export async function candidacyBodiesOf(
+  db: Db | Tx,
+  personIds: readonly string[],
+): Promise<PersonBodyLink[]> {
+  if (personIds.length === 0) {
+    return [];
+  }
+  // index: candidacies by person, elections primary key, offices primary key
+  const rows = await db.execute<PersonBodyDbRow>(
+    sql`select nc.person_id, b.id as body_id, nc.office_id
+        from (select distinct on (c.person_id) c.person_id, e.office_id
+              from candidacies c join elections e on e.id = c.election_id
+              where c.person_id = any(${sql.param([...personIds])}::uuid[]) and c.status <> 'withdrawn'
+              order by c.person_id, e.election_date desc, c.id desc) nc
+        join offices o on o.id = nc.office_id
+        join record_bodies b on ${bodyOfficesSql('o', 'b')}
+        order by nc.person_id, b.sort, b.source_key`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    personId: row.person_id,
+    bodyId: row.body_id,
+    officeId: row.office_id,
+    via: 'candidacy',
+  }));
+}
+
+export type BodyMemberRow = {
+  bodyId: string;
+  personId: string;
+  firstDay: string;
+  lastDay: string | null;
+  isCurrent: boolean;
+  rollCallsInService: number;
+  rollCallsLinked: number;
+  complete: boolean;
+  votesCast: number;
+};
+
+type BodyMemberDbRow = {
+  body_id: string;
+  person_id: string;
+  first_day: Date | string;
+  last_day: Date | string | null;
+  is_current: boolean;
+  roll_calls_in_service: number;
+  roll_calls_linked: number;
+  complete: boolean;
+  votes_cast: number;
+};
+
+/** The memberships of the people in the bodies; no statement when either list is empty. */
+export async function bodyMembers(
+  db: Db | Tx,
+  personIds: readonly string[],
+  bodyIds: readonly string[],
+): Promise<BodyMemberRow[]> {
+  if (personIds.length === 0 || bodyIds.length === 0) {
+    return [];
+  }
+  // index: record_body_members_person
+  const rows = await db.execute<BodyMemberDbRow>(
+    sql`select body_id, person_id, first_day, last_day, is_current, roll_calls_in_service,
+               roll_calls_linked, complete, votes_cast
+        from record_body_members
+        where person_id = any(${sql.param([...personIds])}::uuid[])
+          and body_id = any(${sql.param([...bodyIds])}::uuid[])`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    bodyId: row.body_id,
+    personId: row.person_id,
+    firstDay: dateText(row.first_day) ?? '',
+    lastDay: dateText(row.last_day),
+    isCurrent: row.is_current,
+    rollCallsInService: row.roll_calls_in_service,
+    rollCallsLinked: row.roll_calls_linked,
+    complete: row.complete,
+    votesCast: row.votes_cast,
+  }));
+}
+
+/** One roll call of a person with one label of its measure, as the statement returns it. */
+export type LabelledVoteRow = {
+  option: MemberVoteOption;
+  rollCallId: string;
+  rollCallKey: string;
+  bodyId: string;
+  voteDate: string;
+  motionText: string;
+  kind: RollCallKind;
+  yesRelation: 'for_measure' | 'stopped_measure' | 'none';
+  fastTrackStatute: string | null;
+  contest: 'contested' | 'lopsided' | 'unanimous';
+  yesCount: number;
+  noCount: number;
+  presentCount: number | null;
+  notVotingCount: number | null;
+  partyTallies: unknown;
+  result: string;
+  passed: boolean | null;
+  notCountedReason: string | null;
+  rollCallUrl: string;
+  votedVersionId: string | null;
+  measureId: string;
+  measureKey: string;
+  measureSlug: string;
+  identifier: string;
+  title: string;
+  measureUrl: string;
+  labelId: string;
+  labelVersionId: string;
+  issueId: string;
+  familyId: string | null;
+  familyKey: string | null;
+  familySort: number | null;
+  yesMeans: YesMeans | null;
+  clean: 'clean' | 'mixed' | null;
+  binding: boolean | null;
+  quote: string;
+  quoteSource: string;
+  method: 'two_pass' | 'tag_only';
+  status: 'tagged' | 'audited';
+  textBasis: 'whole' | 'abstract' | 'capped' | 'title';
+  labelVersionDate: string | null;
+  labelVersionCode: string;
+};
+
+type LabelledVoteDbRow = {
+  option: MemberVoteOption;
+  roll_call_id: string;
+  roll_call_key: string;
+  body_id: string;
+  vote_date: Date | string;
+  motion_text: string;
+  kind: RollCallKind;
+  yes_relation: LabelledVoteRow['yesRelation'];
+  fast_track_statute: string | null;
+  contest: LabelledVoteRow['contest'];
+  yes_count: number;
+  no_count: number;
+  present_count: number | null;
+  not_voting_count: number | null;
+  party_tallies: unknown;
+  result: string;
+  passed: boolean | null;
+  not_counted_reason: string | null;
+  roll_call_url: string;
+  voted_version_id: string | null;
+  measure_id: string;
+  measure_key: string;
+  measure_slug: string;
+  identifier: string;
+  title: string;
+  measure_url: string;
+  label_id: string;
+  label_version_id: string;
+  issue_id: string;
+  family_id: string | null;
+  family_key: string | null;
+  family_sort: number | null;
+  yes_means: YesMeans | null;
+  clean: 'clean' | 'mixed' | null;
+  binding: boolean | null;
+  quote: string;
+  quote_source: string;
+  method: LabelledVoteRow['method'];
+  status: LabelledVoteRow['status'];
+  text_basis: LabelledVoteRow['textBasis'];
+  label_version_date: Date | string | null;
+  label_version_code: string;
+};
+
+/**
+ * A person's votes in the bodies on roll calls whose measure has a tagged or audited label that is
+ * not title-only, one row per roll call and label, optionally of one issue. The caller orders them
+ * and picks the label each row shows.
+ */
+export async function personLabelledVotes(
+  db: Db | Tx,
+  q: { personId: string; bodyIds: readonly string[]; issueId: string | null },
+): Promise<LabelledVoteRow[]> {
+  if (q.bodyIds.length === 0) {
+    return [];
+  }
+  // index: member_votes_person, roll_calls primary key, measure_labels_measure
+  const rows = await db.execute<LabelledVoteDbRow>(
+    sql`select mv.option, rc.id as roll_call_id, rc.source_key as roll_call_key, rc.body_id,
+               rc.vote_date, rc.motion_text, rc.kind, rc.yes_relation, rc.fast_track_statute,
+               rc.contest, rc.yes_count, rc.no_count, rc.present_count, rc.not_voting_count,
+               rc.party_tallies, rc.result, rc.passed, rc.not_counted_reason,
+               rc.source_url as roll_call_url, rc.measure_version_id as voted_version_id,
+               m.id as measure_id, m.source_key as measure_key, m.slug as measure_slug,
+               m.identifier, m.title, m.source_url as measure_url,
+               ml.id as label_id, ml.measure_version_id as label_version_id, ml.issue_id,
+               ml.family_id, f.source_key as family_key, f.sort as family_sort, ml.yes_means,
+               ml.clean, ml.binding, ml.quote, ml.quote_source, ml.method, ml.status,
+               mv2.text_basis, mv2.version_date as label_version_date,
+               mv2.version_code as label_version_code
+        from member_votes mv
+        join roll_calls rc on rc.id = mv.roll_call_id
+        join measures m on m.id = rc.measure_id
+        join measure_labels ml on ml.measure_id = rc.measure_id
+          and ml.status in ('tagged', 'audited') and ml.method <> 'title_only'
+        join measure_versions mv2 on mv2.id = ml.measure_version_id
+        left join issue_families f on f.id = ml.family_id
+        where mv.person_id = ${q.personId}
+          and rc.body_id = any(${sql.param([...q.bodyIds])}::uuid[])
+          and (${q.issueId}::text is null or ml.issue_id = ${q.issueId}::text)`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    option: row.option,
+    rollCallId: row.roll_call_id,
+    rollCallKey: row.roll_call_key,
+    bodyId: row.body_id,
+    voteDate: dateText(row.vote_date) ?? '',
+    motionText: row.motion_text,
+    kind: row.kind,
+    yesRelation: row.yes_relation,
+    fastTrackStatute: row.fast_track_statute,
+    contest: row.contest,
+    yesCount: row.yes_count,
+    noCount: row.no_count,
+    presentCount: row.present_count,
+    notVotingCount: row.not_voting_count,
+    partyTallies: row.party_tallies,
+    result: row.result,
+    passed: row.passed,
+    notCountedReason: row.not_counted_reason,
+    rollCallUrl: row.roll_call_url,
+    votedVersionId: row.voted_version_id,
+    measureId: row.measure_id,
+    measureKey: row.measure_key,
+    measureSlug: row.measure_slug,
+    identifier: row.identifier,
+    title: row.title,
+    measureUrl: row.measure_url,
+    labelId: row.label_id,
+    labelVersionId: row.label_version_id,
+    issueId: row.issue_id,
+    familyId: row.family_id,
+    familyKey: row.family_key,
+    familySort: row.family_sort,
+    yesMeans: row.yes_means,
+    clean: row.clean,
+    binding: row.binding,
+    quote: row.quote,
+    quoteSource: row.quote_source,
+    method: row.method,
+    status: row.status,
+    textBasis: row.text_basis,
+    labelVersionDate: dateText(row.label_version_date),
+    labelVersionCode: row.label_version_code,
+  }));
+}
+
+export type ClaimRow = {
+  id: string;
+  sourceKey: string;
+  personId: string;
+  personKey: string;
+  bodyId: string;
+  bodyKey: string;
+  issueId: string;
+  familyId: string;
+  familyKey: string;
+  kind: ClaimKind;
+  notVoting: number;
+  mCounted: number;
+  windowFrom: string;
+  windowTo: string;
+  ruleVersion: string;
+  rubricVersion: string;
+};
+
+export type EvidenceRow = {
+  claimId: string;
+  ordinal: number;
+  type: 'roll_call' | 'measure' | 'money' | 'quote';
+  counted: boolean;
+  vote: MemberVoteOption | null;
+  yesMeans: YesMeans | null;
+  rollCallKey: string | null;
+  voteDate: string | null;
+  rollCallKind: RollCallKind | null;
+  passed: boolean | null;
+  measureKey: string | null;
+  measureLabelId: string | null;
+};
+
+type ClaimDbRow = {
+  id: string;
+  source_key: string;
+  person_id: string;
+  person_key: string;
+  body_id: string;
+  body_key: string;
+  issue_id: string;
+  family_id: string;
+  family_key: string;
+  kind: ClaimKind;
+  not_voting: number;
+  m_counted: number;
+  window_from: Date | string;
+  window_to: Date | string;
+  rule_version: string;
+  rubric_version: string;
+};
+
+type EvidenceDbRow = {
+  claim_id: string;
+  ordinal: number;
+  type: EvidenceRow['type'];
+  counted: boolean;
+  vote: MemberVoteOption | null;
+  yes_means: YesMeans | null;
+  roll_call_key: string | null;
+  vote_date: Date | string | null;
+  roll_call_kind: RollCallKind | null;
+  passed: boolean | null;
+  measure_key: string | null;
+  measure_label_id: string | null;
+};
+
+/**
+ * The people's claims in the bodies, each with its evidence in ordinal order: two statements
+ * whatever the number of people, the second only when there is a claim.
+ */
+export async function claimsWithEvidence(
+  db: Db | Tx,
+  q: { personIds: readonly string[]; bodyIds: readonly string[] },
+): Promise<Array<ClaimRow & { evidence: EvidenceRow[] }>> {
+  if (q.personIds.length === 0 || q.bodyIds.length === 0) {
+    return [];
+  }
+  // index: position_claims_person
+  const claims = await db.execute<ClaimDbRow>(
+    sql`select pc.id, pc.source_key, pc.person_id, p.source_key as person_key, pc.body_id,
+               b.source_key as body_key, pc.issue_id, pc.family_id, f.source_key as family_key,
+               pc.kind, pc.not_voting, pc.m_counted, pc.window_from, pc.window_to,
+               pc.rule_version, pc.rubric_version
+        from position_claims pc
+        join people p on p.id = pc.person_id
+        join record_bodies b on b.id = pc.body_id
+        join issue_families f on f.id = pc.family_id
+        where pc.person_id = any(${sql.param([...q.personIds])}::uuid[])
+          and pc.body_id = any(${sql.param([...q.bodyIds])}::uuid[])
+        order by pc.person_id, pc.source_key`,
+    'objects',
+  );
+  if (claims.length === 0) {
+    return [];
+  }
+  // index: position_claim_evidence primary key
+  const evidence = await db.execute<EvidenceDbRow>(
+    sql`select e.claim_id, e.ordinal, e.type, e.counted, e.vote, e.yes_means,
+               rc.source_key as roll_call_key, rc.vote_date, rc.kind as roll_call_kind, rc.passed,
+               coalesce(rm.source_key, mm.source_key) as measure_key, e.measure_label_id
+        from position_claim_evidence e
+        left join roll_calls rc on rc.id = e.roll_call_id
+        left join measures rm on rm.id = rc.measure_id
+        left join measures mm on mm.id = e.measure_id
+        where e.claim_id = any(${sql.param(claims.map((claim) => claim.id))}::uuid[])
+        order by e.claim_id, e.ordinal`,
+    'objects',
+  );
+  const byClaim = new Map<string, EvidenceRow[]>();
+  for (const row of evidence) {
+    const list = byClaim.get(row.claim_id) ?? [];
+    list.push({
+      claimId: row.claim_id,
+      ordinal: row.ordinal,
+      type: row.type,
+      counted: row.counted,
+      vote: row.vote,
+      yesMeans: row.yes_means,
+      rollCallKey: row.roll_call_key,
+      voteDate: dateText(row.vote_date),
+      rollCallKind: row.roll_call_kind,
+      passed: row.passed,
+      measureKey: row.measure_key,
+      measureLabelId: row.measure_label_id,
+    });
+    byClaim.set(row.claim_id, list);
+  }
+  return claims.map((row) => ({
+    id: row.id,
+    sourceKey: row.source_key,
+    personId: row.person_id,
+    personKey: row.person_key,
+    bodyId: row.body_id,
+    bodyKey: row.body_key,
+    issueId: row.issue_id,
+    familyId: row.family_id,
+    familyKey: row.family_key,
+    kind: row.kind,
+    notVoting: row.not_voting,
+    mCounted: row.m_counted,
+    windowFrom: dateText(row.window_from) ?? '',
+    windowTo: dateText(row.window_to) ?? '',
+    ruleVersion: row.rule_version,
+    rubricVersion: row.rubric_version,
+    evidence: byClaim.get(row.id) ?? [],
+  }));
+}
+
+export type FamilyRow = {
+  id: string;
+  sourceKey: string;
+  issueId: string;
+  issueSort: number;
+  topicName: string;
+  issueTopicName: string;
+  effectPhrase: string;
+  reversePhrase: string;
+  outcomeName: string;
+  exclusions: string[];
+  country: string | null;
+  sort: number;
+  version: string;
+};
+
+type FamilyDbRow = {
+  id: string;
+  source_key: string;
+  issue_id: string;
+  issue_sort: number;
+  topic_name: string;
+  issue_topic_name: string;
+  effect_phrase: string;
+  reverse_phrase: string;
+  outcome_name: string;
+  exclusions: string[];
+  country: string | null;
+  sort: number;
+  version: string;
+};
+
+/** Every family that is not retired, in issue order, then the family's own order. */
+export async function issueFamilies(db: Db | Tx): Promise<FamilyRow[]> {
+  // index: none; the rubric's few hundred rows are read whole
+  const rows = await db.execute<FamilyDbRow>(
+    sql`select f.id, f.source_key, f.issue_id, i.sort as issue_sort, f.topic_name,
+               f.issue_topic_name, f.effect_phrase, f.reverse_phrase, f.outcome_name,
+               f.exclusions, f.country, f.sort, f.version
+        from issue_families f
+        join issues i on i.id = f.issue_id
+        where f.retired_at is null
+        order by i.sort, f.sort`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    sourceKey: row.source_key,
+    issueId: row.issue_id,
+    issueSort: row.issue_sort,
+    topicName: row.topic_name,
+    issueTopicName: row.issue_topic_name,
+    effectPhrase: row.effect_phrase,
+    reversePhrase: row.reverse_phrase,
+    outcomeName: row.outcome_name,
+    exclusions: row.exclusions,
+    country: row.country,
+    sort: row.sort,
+    version: row.version,
+  }));
 }

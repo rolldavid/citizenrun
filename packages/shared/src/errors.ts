@@ -76,6 +76,11 @@ export const ERROR_CODES = {
     message: 'The ballot line is not available for this office.',
   },
   source_not_official: { status: 422, message: 'The cited link is not on an allowed host.' },
+  measure_recently_reviewed: {
+    status: 409,
+    message:
+      'A report on this measure was rejected in the last 30 days with the same official page.',
+  },
   already_decided: { status: 409, message: 'The item was already decided.' },
   already_held: { status: 409, message: 'A legal hold exists for this item.' },
   already_active: { status: 409, message: 'The version is already active.' },

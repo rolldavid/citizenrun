@@ -1,13 +1,40 @@
-import { newId } from '@citizenrun/shared';
+import { ISSUE_IDS, newId } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import {
+  captureStatements,
   getTestDb,
+  insertCandidacy,
+  insertElection,
+  insertIssueFamily,
+  insertJurisdiction,
+  insertMeasure,
+  insertMeasureLabel,
+  insertMeasureVersion,
+  insertMemberVote,
+  insertOffice,
+  insertOfficeholder,
   insertPerson,
+  insertPositionClaim,
+  insertPositionClaimEvidence,
+  insertRecordBody,
+  insertRecordBodyMember,
   insertRecordHold,
   insertRecordOverride,
+  insertRollCall,
 } from '../testing/index.ts';
-import { activeHoldOn, activeHoldsFor, activeOverridesFor } from './records.ts';
+import {
+  activeHoldOn,
+  activeHoldsFor,
+  activeOverridesFor,
+  bodyMembers,
+  candidacyBodiesOf,
+  claimsWithEvidence,
+  issueFamilies,
+  personLabelledVotes,
+  recordBodies,
+  seatBodiesOf,
+} from './records.ts';
 
 const ROW_A = 'fec:2026:C99999801:C99999901:direct';
 const ROW_B = 'fec:2026:C99999802:C99999901:direct';
@@ -128,5 +155,407 @@ describe('holds and overrides in force', () => {
     });
     expect(byId.get(none.id)?.createdAt).toBeInstanceOf(Date);
     expect(rows).toHaveLength(2);
+  });
+});
+
+// Fixture rows only: every body, office and person here is a factory's, in state `ZZ` unless a
+// case names another.
+
+type Ref = { id: string; sourceKey: string };
+
+function refOf(row: { id: string; sourceKey: string }): Ref {
+  return { id: row.id, sourceKey: row.sourceKey };
+}
+
+/** A person seated in a new office of `officeTypeId`, in `ZZ` unless a jurisdiction is given. */
+async function seated(
+  db: Db,
+  officeTypeId: string,
+  options: { jurisdictionId?: string; until?: string | null } = {},
+): Promise<{ personId: string; officeId: string }> {
+  const office = await insertOffice(db, {
+    officeTypeId,
+    ...(options.jurisdictionId === undefined ? {} : { jurisdictionId: options.jurisdictionId }),
+  });
+  const person = await insertPerson(db);
+  await insertOfficeholder(db, {
+    officeId: office.id,
+    personId: person.id,
+    until: options.until ?? null,
+  });
+  return { personId: person.id, officeId: office.id };
+}
+
+describe('the office rule and the bodies of people', () => {
+  it('the office rule matches by type, state and jurisdiction', async () => {
+    const db = getTestDb();
+    const house = await insertRecordBody(db, { congress: 'us-house' });
+    const zzChamber = await insertRecordBody(db);
+    // A state chamber of NC: the same office type, another state.
+    await insertRecordBody(db, { sourceKey: 'nc-fixture', scope: 'NC', state: 'NC' });
+    // A retired body takes nothing.
+    await insertRecordBody(db, { retiredAt: new Date('2026-01-01T00:00:00.000Z') });
+    const city = await insertJurisdiction(db);
+    const otherCity = await insertJurisdiction(db);
+    const council = await insertRecordBody(db, {
+      tier: 'local',
+      scope: 'ZZ',
+      state: 'ZZ',
+      jurisdictionId: city.id,
+      legistarClient: 'fixture-city',
+      sourceKey: 'legistar:fixture-city',
+      officeTypeIds: ['city-council'],
+    });
+
+    const member = await seated(db, 'us-house');
+    const legislator = await seated(db, 'state-house');
+    const councillor = await seated(db, 'city-council', { jurisdictionId: city.id });
+    const elsewhere = await seated(db, 'city-council', { jurisdictionId: otherCity.id });
+
+    const links = await seatBodiesOf(db, [
+      member.personId,
+      legislator.personId,
+      councillor.personId,
+      elsewhere.personId,
+    ]);
+    const bodiesOf = (personId: string): string[] =>
+      links.filter((link) => link.personId === personId).map((link) => link.bodyId);
+    expect(bodiesOf(member.personId)).toEqual([house.id]);
+    expect(bodiesOf(legislator.personId)).toEqual([zzChamber.id]);
+    expect(bodiesOf(councillor.personId)).toEqual([council.id]);
+    expect(bodiesOf(elsewhere.personId)).toEqual([]);
+    expect(links.find((link) => link.personId === member.personId)).toEqual({
+      personId: member.personId,
+      bodyId: house.id,
+      officeId: member.officeId,
+      via: 'seat',
+    });
+  });
+
+  it('a seat body comes from a current seat only', async () => {
+    const db = getTestDb();
+    await insertRecordBody(db, { congress: 'us-house' });
+    const former = await seated(db, 'us-house', { until: '2025-01-03' });
+    expect(await seatBodiesOf(db, [former.personId])).toEqual([]);
+  });
+
+  it('the newest candidacy decides even when an older one maps', async () => {
+    const db = getTestDb();
+    const house = await insertRecordBody(db, { congress: 'us-house' });
+    const houseOffice = await insertOffice(db, { officeTypeId: 'us-house' });
+    const governor = await insertOffice(db, { officeTypeId: 'governor' });
+    const older = await insertElection(db, {
+      officeId: houseOffice.id,
+      electionDate: '2024-11-05',
+    });
+    const newer = await insertElection(db, { officeId: governor.id, electionDate: '2026-11-03' });
+
+    const switched = await insertPerson(db);
+    await insertCandidacy(db, { personId: switched.id, electionId: older.id });
+    await insertCandidacy(db, { personId: switched.id, electionId: newer.id });
+
+    // A newer candidacy that was withdrawn is passed over.
+    const withdrew = await insertPerson(db);
+    await insertCandidacy(db, { personId: withdrew.id, electionId: older.id });
+    await insertCandidacy(db, { personId: withdrew.id, electionId: newer.id, status: 'withdrawn' });
+
+    const links = await candidacyBodiesOf(db, [switched.id, withdrew.id]);
+    expect(links).toEqual([
+      { personId: withdrew.id, bodyId: house.id, officeId: houseOffice.id, via: 'candidacy' },
+    ]);
+  });
+
+  it('bodies are read by id and scope, retired ones never', async () => {
+    const db = getTestDb();
+    const house = await insertRecordBody(db, { congress: 'us-house', sort: 1 });
+    const senate = await insertRecordBody(db, { congress: 'us-senate', sort: 2 });
+    const zz = await insertRecordBody(db);
+    await insertRecordBody(db, { retiredAt: new Date('2026-01-01T00:00:00.000Z') });
+    expect((await recordBodies(db, { scope: 'US' })).map((body) => body.id)).toEqual([
+      house.id,
+      senate.id,
+    ]);
+    expect((await recordBodies(db, { ids: [zz.id, house.id] })).map((body) => body.id)).toEqual([
+      house.id,
+      zz.id,
+    ]);
+    expect(await recordBodies(db, { ids: [zz.id], scope: 'US' })).toEqual([]);
+    expect(await recordBodies(db, {})).toHaveLength(3);
+    const [read] = await recordBodies(db, { ids: [house.id] });
+    expect(read).toMatchObject({
+      sourceKey: 'us-house',
+      tier: 'congress',
+      scope: 'US',
+      state: null,
+      coverage: 'votes',
+      stage: 'off',
+      auditStatus: 'none',
+      asOf: null,
+      officialHosts: ['fixture.example.test'],
+      sort: 1,
+    });
+  });
+
+  it('memberships are read for the people and bodies given', async () => {
+    const db = getTestDb();
+    const body = refOf(await insertRecordBody(db));
+    const other = refOf(await insertRecordBody(db));
+    const person = refOf(await insertPerson(db));
+    await insertRecordBodyMember(db, { body, person, complete: false, rollCallsLinked: 90 });
+    await insertRecordBodyMember(db, { body: other, person });
+    expect(await bodyMembers(db, [person.id], [body.id])).toEqual([
+      {
+        bodyId: body.id,
+        personId: person.id,
+        firstDay: '2025-01-03',
+        lastDay: null,
+        isCurrent: true,
+        rollCallsInService: 100,
+        rollCallsLinked: 90,
+        complete: false,
+        votesCast: 90,
+      },
+    ]);
+  });
+});
+
+/** A roll call in `body` on a new measure version, with `person`'s yes on it. */
+async function votedRollCall(
+  db: Db,
+  body: Ref,
+  person: Ref,
+): Promise<{ rollCallId: string; version: Ref & { measureId: string } }> {
+  const measure = refOf(await insertMeasure(db));
+  const versionRow = await insertMeasureVersion(db, { measure });
+  const version = { ...refOf(versionRow), measureId: versionRow.measureId };
+  const rollCall = await insertRollCall(db, { body, measure, version });
+  await insertMemberVote(db, { rollCall, person });
+  return { rollCallId: rollCall.id, version };
+}
+
+describe('labelled votes', () => {
+  it('labelled votes skip title-only and withdrawn labels', async () => {
+    const db = getTestDb();
+    const body = refOf(await insertRecordBody(db));
+    const person = refOf(await insertPerson(db));
+    const family = await insertIssueFamily(db);
+    const familyRef = { id: family.id, sourceKey: family.sourceKey, issueId: family.issueId };
+
+    const tagged = await votedRollCall(db, body, person);
+    const label = await insertMeasureLabel(db, { version: tagged.version, family: familyRef });
+
+    const titleOnly = await votedRollCall(db, body, person);
+    await insertMeasureLabel(db, {
+      version: titleOnly.version,
+      family: familyRef,
+      familyId: null,
+      yesMeans: null,
+      clean: null,
+      binding: null,
+      method: 'title_only',
+      quoteSource: 'title',
+      rubricVersion: null,
+      model: null,
+    });
+
+    const withdrawn = await votedRollCall(db, body, person);
+    await insertMeasureLabel(db, {
+      version: withdrawn.version,
+      family: familyRef,
+      status: 'withdrawn',
+    });
+
+    // Another body's vote is not read.
+    const otherBody = refOf(await insertRecordBody(db));
+    const elsewhere = await votedRollCall(db, otherBody, person);
+    await insertMeasureLabel(db, { version: elsewhere.version, family: familyRef });
+
+    const rows = await personLabelledVotes(db, {
+      personId: person.id,
+      bodyIds: [body.id],
+      issueId: null,
+    });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      option: 'yes',
+      rollCallId: tagged.rollCallId,
+      bodyId: body.id,
+      kind: 'passage',
+      yesRelation: 'for_measure',
+      contest: 'contested',
+      yesCount: 60,
+      noCount: 40,
+      passed: true,
+      votedVersionId: tagged.version.id,
+      measureId: tagged.version.measureId,
+      labelId: label.id,
+      labelVersionId: tagged.version.id,
+      issueId: family.issueId,
+      familyId: family.id,
+      familyKey: family.sourceKey,
+      familySort: family.sort,
+      yesMeans: 'advances',
+      clean: 'clean',
+      method: 'two_pass',
+      status: 'tagged',
+      textBasis: 'whole',
+      labelVersionCode: 'ih',
+      labelVersionDate: null,
+    });
+    expect(rows[0]?.voteDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('labelled votes filter by issue', async () => {
+    const db = getTestDb();
+    const body = refOf(await insertRecordBody(db));
+    const person = refOf(await insertPerson(db));
+    const first = await insertIssueFamily(db, { issueId: ISSUE_IDS[0] });
+    const second = await insertIssueFamily(db, { issueId: ISSUE_IDS[1] });
+    const vote = await votedRollCall(db, body, person);
+    for (const family of [first, second]) {
+      await insertMeasureLabel(db, {
+        version: vote.version,
+        family: { id: family.id, sourceKey: family.sourceKey, issueId: family.issueId },
+      });
+    }
+    const all = await personLabelledVotes(db, {
+      personId: person.id,
+      bodyIds: [body.id],
+      issueId: null,
+    });
+    expect(all.map((row) => row.issueId).sort()).toEqual([ISSUE_IDS[0], ISSUE_IDS[1]].sort());
+    const one = await personLabelledVotes(db, {
+      personId: person.id,
+      bodyIds: [body.id],
+      issueId: ISSUE_IDS[1],
+    });
+    expect(one.map((row) => row.issueId)).toEqual([ISSUE_IDS[1]]);
+  });
+});
+
+describe('claims and families', () => {
+  it('claims come with their evidence in ordinal order', async () => {
+    const db = getTestDb();
+    const person = refOf(await insertPerson(db));
+    const body = refOf(await insertRecordBody(db));
+    const familyRow = await insertIssueFamily(db);
+    const family = { id: familyRow.id, sourceKey: familyRow.sourceKey, issueId: familyRow.issueId };
+    const claim = await insertPositionClaim(db, {
+      person,
+      body,
+      family,
+      notVoting: 2,
+    });
+    const second = await insertPositionClaimEvidence(db, {
+      claimId: claim.id,
+      personId: person.id,
+      ordinal: 2,
+      counted: false,
+      vote: 'not_voting',
+    });
+    const first = await insertPositionClaimEvidence(db, {
+      claimId: claim.id,
+      personId: person.id,
+      ordinal: 1,
+    });
+    // Another body's claim is not read.
+    await insertPositionClaim(db, { person, family });
+
+    const claims = await claimsWithEvidence(db, { personIds: [person.id], bodyIds: [body.id] });
+    expect(claims).toHaveLength(1);
+    expect(claims[0]).toMatchObject({
+      id: claim.id,
+      sourceKey: claim.sourceKey,
+      personId: person.id,
+      personKey: person.sourceKey,
+      bodyId: body.id,
+      bodyKey: body.sourceKey,
+      issueId: family.issueId,
+      familyId: family.id,
+      familyKey: family.sourceKey,
+      kind: 'votes',
+      notVoting: 2,
+      mCounted: 1,
+      ruleVersion: 'r2',
+      rubricVersion: '2026.1',
+    });
+    expect(claims[0]?.windowFrom).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    const evidence = claims[0]?.evidence ?? [];
+    expect(evidence.map((row) => row.ordinal)).toEqual([1, 2]);
+    expect(evidence[0]).toMatchObject({
+      claimId: claim.id,
+      type: 'roll_call',
+      counted: true,
+      vote: 'yes',
+      yesMeans: 'advances',
+      rollCallKind: 'passage',
+      passed: true,
+      measureLabelId: first.measureLabelId,
+    });
+    expect(evidence[0]?.rollCallKey).toMatch(/^house:/);
+    expect(evidence[0]?.measureKey).toMatch(/^congress:/);
+    expect(evidence[1]).toMatchObject({
+      counted: false,
+      vote: 'not_voting',
+      measureLabelId: second.measureLabelId,
+    });
+  });
+
+  it('an empty id list runs no statement', async () => {
+    const db = getTestDb();
+    const person = refOf(await insertPerson(db));
+    const { statements } = await captureStatements(async () => {
+      expect(await recordBodies(db, { ids: [] })).toEqual([]);
+      expect(await seatBodiesOf(db, [])).toEqual([]);
+      expect(await candidacyBodiesOf(db, [])).toEqual([]);
+      expect(await bodyMembers(db, [], [newId()])).toEqual([]);
+      expect(await bodyMembers(db, [person.id], [])).toEqual([]);
+      expect(
+        await personLabelledVotes(db, { personId: person.id, bodyIds: [], issueId: null }),
+      ).toEqual([]);
+      expect(await claimsWithEvidence(db, { personIds: [], bodyIds: [newId()] })).toEqual([]);
+      expect(await claimsWithEvidence(db, { personIds: [person.id], bodyIds: [] })).toEqual([]);
+    });
+    expect(statements).toHaveLength(0);
+  });
+
+  it("twenty people's claims load in two statements", async () => {
+    const db = getTestDb();
+    const body = refOf(await insertRecordBody(db));
+    const familyRow = await insertIssueFamily(db);
+    const family = { id: familyRow.id, sourceKey: familyRow.sourceKey, issueId: familyRow.issueId };
+    const personIds: string[] = [];
+    for (let i = 0; i < 20; i += 1) {
+      const person = refOf(await insertPerson(db));
+      personIds.push(person.id);
+      const claim = await insertPositionClaim(db, { person, body, family });
+      await insertPositionClaimEvidence(db, { claimId: claim.id, personId: person.id });
+    }
+    const { result, statements } = await captureStatements(() =>
+      claimsWithEvidence(db, { personIds, bodyIds: [body.id] }),
+    );
+    expect(result).toHaveLength(20);
+    expect(result.every((claim) => claim.evidence.length === 1)).toBe(true);
+    expect(statements).toHaveLength(2);
+  });
+
+  it('families come in issue order without retired ones', async () => {
+    const db = getTestDb();
+    const later = await insertIssueFamily(db, { issueId: ISSUE_IDS[1], sort: 1 });
+    const firstB = await insertIssueFamily(db, { issueId: ISSUE_IDS[0], sort: 2 });
+    const firstA = await insertIssueFamily(db, { issueId: ISSUE_IDS[0], sort: 1 });
+    await insertIssueFamily(db, { retiredAt: new Date('2026-01-01T00:00:00.000Z') });
+    const families = await issueFamilies(db);
+    expect(families.map((family) => family.id)).toEqual([firstA.id, firstB.id, later.id]);
+    expect(families[0]).toMatchObject({
+      sourceKey: firstA.sourceKey,
+      issueId: ISSUE_IDS[0],
+      topicName: firstA.topicName,
+      issueTopicName: 'Fixture issue topic',
+      exclusions: [],
+      country: null,
+      version: '2026.1',
+    });
+    expect(typeof families[0]?.issueSort).toBe('number');
   });
 });

@@ -69,6 +69,8 @@ export const errors = {
   declaration_ended: 'This run has ended.',
   ballot_line_invalid: "That ballot line isn't open for this office.",
   source_not_official: 'That link is not on an official site for this item.',
+  measure_recently_reviewed:
+    'This measure was reviewed in the last 30 days. A new report needs a different official page.',
   already_decided: 'This was already decided. Refresh to see the decision.',
   already_held: 'This item already has a legal hold.',
   already_active: 'This version is already active.',

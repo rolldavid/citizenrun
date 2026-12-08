@@ -120,6 +120,9 @@ export const RATE_LIMIT_POLICIES = {
   'record.report': [
     { subject: 'user', action: 'record_report', limit: 5, window: '1m', store: 'db' },
   ],
+  'record.reply': [
+    { subject: 'user', action: 'record_reply', limit: 20, window: '1h', store: 'db' },
+  ],
   // D-854: a /v1 request that no route's metadata matches
   'v1.unmatched': [
     { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },
