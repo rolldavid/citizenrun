@@ -15,10 +15,15 @@ const CHAPTER_4_SECTION_7 =
 const CHAPTER_4_SECTION_9 =
   'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleI/Chapter4/Section9';
 
-/** The first year served: the first contest year of the statewide rules. */
-const FIRST_YEAR = 2022;
+/** The first year served: the year before the earliest fixture contest year the families check. */
+const FIRST_YEAR = 2014;
 const LAST_YEAR = 2100;
-const SERVED_FROM: IsoDate = '2022-01-01';
+const SERVED_FROM: IsoDate = '2014-01-01';
+/**
+ * June nineteenth entered clause Eighteenth by the supplemental budget approved on 24 July 2020,
+ * after that year's June 19, so it is a legal holiday from 2021.
+ */
+const JUNETEENTH_FROM = 2021;
 
 /** Clause Eighteenth: the days it names for the whole Commonwealth. */
 export const MA_LEGAL_HOLIDAYS: Citation = {
@@ -59,7 +64,7 @@ function moving(date: IsoDate, name: string): Holiday {
 }
 
 /**
- * Massachusetts's statewide legal holidays of `year`, in date order. RangeError outside 2022 to
+ * Massachusetts's statewide legal holidays of `year`, in date order. RangeError outside 2014 to
  * 2100.
  */
 export function maHolidays(year: number): HolidayCalendar {
@@ -72,7 +77,7 @@ export function maHolidays(year: number): HolidayCalendar {
     moving(nthWeekdayOfMonth(year, 2, MONDAY, 3), "Washington's Birthday"),
     moving(nthWeekdayOfMonth(year, 4, MONDAY, 3), "Patriots' Day"),
     moving(nthWeekdayOfMonth(year, 5, MONDAY, -1), 'Memorial Day'),
-    fixed(year, 6, 19, 'Juneteenth Independence Day'),
+    ...(year >= JUNETEENTH_FROM ? [fixed(year, 6, 19, 'Juneteenth Independence Day')] : []),
     fixed(year, 7, 4, 'Independence Day'),
     moving(nthWeekdayOfMonth(year, 9, MONDAY, 1), 'Labor Day'),
     moving(nthWeekdayOfMonth(year, 10, MONDAY, 2), 'Columbus Day'),

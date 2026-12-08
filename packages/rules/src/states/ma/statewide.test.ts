@@ -111,7 +111,11 @@ describe('MA statewide part', () => {
       expect(of2022).toContain('2022-12-26');
       expect(of2022).toContain('2022-01-01');
       expect(of2022).not.toContain('2022-06-19');
-      expect(() => maHolidays(2021)).toThrow(RangeError);
+      expect(() => maHolidays(2013)).toThrow(RangeError);
+      expect(maHolidays(2020).holidays.map((h) => h.name)).not.toContain(
+        'Juneteenth Independence Day',
+      );
+      expect(maHolidays(2021).holidays.map((h) => h.name)).toContain('Juneteenth Independence Day');
       expect(() => maHolidays(2101)).toThrow(RangeError);
     });
   });
