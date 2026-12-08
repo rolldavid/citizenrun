@@ -3001,6 +3001,7 @@ export function defaultCliDeps(): CliDeps {
         // no source is marked results_host yet
         electionDatesForState: () => [],
         stateDir: fetchStateDir(),
+        hostDailyCap: env.PIPELINE_HOST_DAILY_CAP,
       });
     },
     filingAdapters: FILING_ADAPTERS,

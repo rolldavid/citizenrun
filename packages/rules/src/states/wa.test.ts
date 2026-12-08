@@ -332,6 +332,46 @@ describe('WA rules module', () => {
     });
   });
 
+  it('a commission-set salary gives the fee only of a filing week in which it is in force', async () => {
+    // RCW 29A.24.091: one percent of the salary "at the time of filing". The pay is the commission's
+    // current salary, in force from July 1, 2026; the May 2026 filing week paid the 2025 salary
+    // (the Secretary of State's list: $676.88 for a legislator, 1% of $67,688).
+    await eachZone(() => {
+      const feeIn = (ref: OfficeRef, date: string) =>
+        only(waRules.filingTracks({ office: ref, contest: { date, kind: 'general', party: null } }))
+          .fee;
+      const percent = { kind: 'percent_of_annual_pay', percent: 1 };
+      for (const officeTypeId of [
+        'state-house',
+        'state-senate',
+        'governor',
+        'state-appellate-judge',
+      ]) {
+        const ref = office({
+          templateKey: officeTypeId,
+          officeTypeId,
+          jurisdictionKind: 'state',
+          countyGeoid: null,
+          schedule: 'wa_state_general',
+          payAnnualCents: 7_249_400,
+        });
+        expect(feeIn(ref, '2026-11-03'), officeTypeId).toBeNull();
+        expect(feeIn(ref, '2027-11-02')?.value, officeTypeId).toEqual(percent);
+        expect(feeIn(ref, '2028-11-07'), officeTypeId).toBeNull();
+      }
+      // Congress's pay and a county officer's are not the commission's.
+      const usHouse = office({
+        templateKey: 'us-house',
+        officeTypeId: 'us-house',
+        jurisdictionKind: 'state',
+        countyGeoid: null,
+        schedule: 'wa_state_general',
+      });
+      expect(feeIn(usHouse, '2026-11-03')?.value).toEqual(percent);
+      expect(feeIn(office({}), '2026-11-03')?.value).toEqual(percent);
+    });
+  });
+
   it('precinct committee officers file without a fee, with the county auditor', async () => {
     await eachZone(() => {
       const ref = office({
@@ -352,7 +392,8 @@ describe('WA rules module', () => {
 
   it('the filing officer and fee follow the statute', async () => {
     await eachZone(() => {
-      const contest: ContestRef = { date: '2026-11-03', kind: 'general', party: null };
+      // A filing week in which the commission's current salary is in force (May 3 to 7, 2027).
+      const contest: ContestRef = { date: '2027-11-02', kind: 'general', party: null };
       const superior = only(
         waRules.filingTracks({
           office: office({ templateKey: 'superior-court-judge', officeTypeId: 'trial-judge' }),
@@ -563,7 +604,8 @@ describe('WA trial courts', () => {
       ]) {
         const track = only(waRules.filingTracks({ office: superior(key), contest }));
         expect(track.whereToFile?.value, key).toBe('the secretary of state');
-        expect(track.fee?.value, key).toEqual({ kind: 'percent_of_annual_pay', percent: 1 });
+        // May 2028 is after the commission's current salary: the fee is not known from it.
+        expect(track.fee, key).toBeNull();
         expect([track.opensOn?.value, track.closesOn.value, track.closesTime?.value]).toEqual([
           '2028-05-01',
           '2028-05-05',

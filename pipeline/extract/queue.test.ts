@@ -6,6 +6,7 @@ import { writeFindings } from './findings-file.ts';
 import {
   QueueEntrySchema,
   QueueUnionMismatch,
+  combineEntries,
   compareQueue,
   findingsExist,
   mergeIncoming,
@@ -148,6 +149,50 @@ describe('union', () => {
     expect(() => unionEntries(first, { ...second, content: 'pdf' })).toThrow(QueueUnionMismatch);
     expect(() => unionEntries(first, { ...second, state: 'YY' })).toThrow(QueueUnionMismatch);
   });
+
+  it('names each attribute that differs', () => {
+    const mismatchOf = (b: QueueEntry): QueueUnionMismatch | null => {
+      try {
+        unionEntries(first, b);
+        return null;
+      } catch (error) {
+        return error instanceof QueueUnionMismatch ? error : null;
+      }
+    };
+    expect(mismatchOf({ ...second, state: 'YY' })?.differs).toEqual(['state']);
+    const both = mismatchOf({ ...second, state: 'YY', content: 'pdf' });
+    expect(both?.differs).toEqual(['content', 'state']);
+    expect(both?.message).toContain('differ in content, state');
+  });
+});
+
+describe('combineEntries', () => {
+  it('gives the union, a refusal past the bounds, or the mismatch with what differs', () => {
+    const queued = fixtureEntry({ text_sha256: HASH_A, state: 'YY' });
+    const union = combineEntries(queued, fixtureEntry({ text_sha256: HASH_A, state: 'YY' }));
+    expect(union).toEqual({ kind: 'union', entry: unionEntries(queued, queued) });
+    const wide = fixtureEntry({
+      text_sha256: HASH_A,
+      state: 'YY',
+      jurisdiction_keys: Array.from(
+        { length: 50 },
+        (_, i) => `census:${String(i + 100).padStart(6, '0')}`,
+      ),
+    });
+    expect(combineEntries(queued, wide)).toEqual({ kind: 'refused' });
+    expect(
+      combineEntries(queued, fixtureEntry({ text_sha256: HASH_A, state: 'ZZ', content: 'pdf' })),
+    ).toEqual({
+      kind: 'mismatch',
+      sample: {
+        textHashPrefix: HASH_A.slice(0, 12),
+        pass: 'A',
+        differs: ['content', 'state'],
+        queued: { state: 'YY', content: 'text' },
+        incoming: { state: 'ZZ', content: 'pdf' },
+      },
+    });
+  });
 });
 
 describe('merge', () => {
@@ -208,6 +253,50 @@ describe('merge', () => {
       merged: 0,
       skippedDone: 0,
     });
+    expect(await readQueue(bucket)).toEqual(once);
+  });
+
+  it('a text found in two states keeps the queued entry, merges the rest and logs the pair', async () => {
+    const bucket = createMemoryBucket();
+    const yy = fixtureEntry({ text_sha256: HASH_A, state: 'YY' });
+    const zzShared = fixtureEntry({
+      text_sha256: HASH_A,
+      state: 'ZZ',
+      jurisdiction_keys: ['census:000009'],
+    });
+    const zzOwn = fixtureEntry({ text_sha256: HASH_B, state: 'ZZ' });
+    await writeIncoming(bucket, 'YY', 'run-1', [yy]);
+    await writeIncoming(bucket, 'ZZ', 'run-1', [zzShared, zzOwn]);
+    const { log, lines } = captureLogger();
+    expect(await mergeIncoming(bucket, log)).toEqual({ files: 2, merged: 2, skippedDone: 0 });
+    expect(await readQueue(bucket)).toEqual([yy, zzOwn].sort(compareQueue));
+    expect(bucket.keys().filter((key) => key.startsWith('pipeline-state/ai/incoming/'))).toEqual(
+      [],
+    );
+    const warned = lines.filter((line) => line.parsed.event === 'ai_queue.union_mismatch');
+    expect(warned.map((line) => line.parsed)).toEqual([
+      expect.objectContaining({
+        level: 'warn',
+        step: 'merge',
+        entries: 1,
+        samples: [
+          {
+            textHashPrefix: HASH_A.slice(0, 12),
+            pass: 'A',
+            differs: ['state'],
+            queued: { state: 'YY', content: 'text' },
+            incoming: { state: 'ZZ', content: 'text' },
+          },
+        ],
+      }),
+    ]);
+    // The line names the pair and never the page: no URL, no label.
+    expect(warned[0]?.raw).not.toContain(yy.url);
+    expect(warned[0]?.raw).not.toContain(yy.refs[0]?.label ?? 'label');
+    // A repeated merge of the same files is idempotent.
+    const once = await readQueue(bucket);
+    await writeIncoming(bucket, 'ZZ', 'run-1', [zzShared, zzOwn]);
+    await mergeIncoming(bucket, quietLog());
     expect(await readQueue(bucket)).toEqual(once);
   });
 

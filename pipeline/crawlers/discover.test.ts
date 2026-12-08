@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import { COUNTY_KEY, CRAWL_NOW } from '../__fixtures__/s06/zz-crawl.ts';
 import type { PageIndexRow } from '../extract/stage6-files.ts';
 import { cacheRaw, harness, html, htmlPage } from './discover.fixtures.ts';
@@ -171,6 +172,22 @@ describe('discovery', () => {
     const found = await discoverSite(h.ctx, site, new Map());
     expect(found).toEqual({ pages: [], requests: 1, stopped: 'blocked' });
     expect(h.urls()).toEqual([SITE]);
+  });
+
+  it('a link to a host the fetch layer cannot name is not followed', () => {
+    const page = htmlPage('Home', [
+      ['https://events_board.fixturecounty.test/agenda', 'Agenda'],
+      ['/clerk', 'Clerk'],
+    ]);
+    expect(extractLinks(page, SITE).map((link) => link.url)).toEqual([at('/clerk')]);
+  });
+
+  it('a forbidden host is refused like a blocked host, not thrown', async () => {
+    const h = harness({}, CRAWL_NOW);
+    const fetcher = h.fetcher as unknown as { fetch: (req: { url: string }) => Promise<unknown> };
+    fetcher.fetch = (req) => Promise.reject(new ForbiddenHostError(new URL(req.url).hostname));
+    const found = await discoverSite(h.ctx, site, new Map());
+    expect(found).toEqual({ pages: [], requests: 1, stopped: 'blocked' });
   });
 
   it('the host daily cap stops the jurisdiction', async () => {

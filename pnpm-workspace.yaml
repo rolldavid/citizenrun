@@ -34,6 +34,7 @@ allowBuilds:
   '@railway/cli': true # downloads the CLI binary the scripts call
   better-sqlite3: false # mapshaper's GeoPackage support, which the pipeline does not use
   msgpackr-extract: false # optional native speed-up; msgpackr falls back to plain JavaScript
+  onnxruntime-node: false # CPU binaries ship in the package; the install script fetches GPU providers only (D-110)
 
 # Force one copy across the tree: a second TypeScript, React or React Native breaks lint, hooks and native builds.
 overrides:
@@ -49,5 +50,7 @@ overrides:
   '@typescript-eslint/parser': 8.72.2
   # expo-atlas asks for an older expo-server than Expo's own; expo-doctor refuses two copies.
   'expo-atlas>expo-server': ^58.1.0
+  # GHSA-2756-j7rr-9464: exceljs pins an unzipper line with a zip path bypass.
+  'unzipper@<0.12.4': ^0.12.5
 
 engineStrict: true

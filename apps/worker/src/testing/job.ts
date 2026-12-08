@@ -1,5 +1,6 @@
-import { createEnqueue } from '@citizenrun/db';
-import type { Db, Enqueue } from '@citizenrun/db';
+import type { ScreeningClient } from '@citizenrun/ai';
+import { createEnqueue, createFlagReader } from '@citizenrun/db';
+import type { Db, Enqueue, FlagReader } from '@citizenrun/db';
 import {
   captureLogs,
   createTestBoss,
@@ -23,12 +24,16 @@ import type { JobContext, WorkerRuntime } from '../context.ts';
 import type { WorkerEnv } from '../env.ts';
 import { JobFailedError, errorClassOf } from '../jobs/types.ts';
 import type { AnyJobDefinition, JobDefinition } from '../jobs/types.ts';
+import type { ImageClassifier } from '../lib/media/classifier.ts';
+import type { KnownMaterialMatcher } from '../lib/media/known-material.ts';
 import type { OutboundFetch } from '../lib/outbound-fetch.ts';
 import type { PushClient } from '../lib/push.ts';
 import type { Bucket } from '../lib/storage.ts';
 import { QUEUE_OPTIONS } from '../queue-options.ts';
 import { QUEUE_REGISTRY, executeJob } from '../queues.ts';
-import { testWorkerEnv } from './env.ts';
+import { legalBucketEnv, testWorkerEnv } from './env.ts';
+import { FakeClassifier } from './fakes/classifier.ts';
+import { stubKnownMaterial } from './fakes/known-material.ts';
 import { CaptureMailer } from './fakes/mailer.ts';
 import { createFakeOutbound } from './fakes/outbound.ts';
 import { FakePush } from './fakes/push.ts';
@@ -57,6 +62,16 @@ export type RunJobOverrides = {
   outbound?: OutboundFetch;
   /** Default: a new FakePush. */
   push?: PushClient;
+  /** Default: the test `legal` bucket; only job runs get it, never the API's test app. */
+  legal?: Bucket | null;
+  /** Default: null, as in local and ci with no screening key. */
+  ai?: ScreeningClient | null;
+  /** Default: a new FakeClassifier, whose answer is a pass. */
+  classifier?: ImageClassifier;
+  /** Default: a new stubKnownMaterial(), which answers 'no_match'. */
+  knownMaterial?: KnownMaterialMatcher;
+  /** Default: a new flag reader on the test database, timed by the call's clock. */
+  flags?: FlagReader;
   /** The job's metadata: drives `isFinalAttempt` and the replay key. */
   job?: Partial<{ id: string; retryCount: number; createdOn: Date }>;
   retryCount?: number;
@@ -72,7 +87,21 @@ export type RunJobResult = {
   mailer: CaptureMailer;
   /** The push client the handler got. */
   push: PushClient;
+  /** The screening client, classifier, matcher and flag reader the handler got. */
+  ai: ScreeningClient | null;
+  classifier: ImageClassifier;
+  knownMaterial: KnownMaterialMatcher;
+  flags: FlagReader;
   logs: CapturedLine[];
+};
+
+/** The members of a job context that runJob and runQueued fill with a test default. */
+type ContextOverrides = {
+  legal?: Bucket | null;
+  ai?: ScreeningClient | null;
+  classifier?: ImageClassifier;
+  knownMaterial?: KnownMaterialMatcher;
+  flags?: FlagReader;
 };
 
 const DEFAULT_RUN_QUEUED_MAX = 50;
@@ -136,16 +165,25 @@ async function testRuntime(input: {
   media?: Bucket;
   keys?: KeyRing;
   outbound?: OutboundFetch;
+  context?: ContextOverrides;
 }): Promise<WorkerRuntime> {
   const backups = input.storage?.backups ?? (await getTestBucket('backups'));
   const media = input.media ?? input.storage?.media ?? (await getTestBucket('media'));
   const data = input.storage?.data ?? (await getTestBucket('data'));
+  const context = input.context ?? {};
+  const legal =
+    context.legal !== undefined
+      ? context.legal
+      : input.storage?.legal !== undefined
+        ? input.storage.legal
+        : await getTestBucket('legal');
   const env = buildEnv(
     {
       DATABASE_URL: getTestDatabaseUrl(),
       BACKUPS_BUCKET: backups.bucket,
       MEDIA_BUCKET: media.bucket,
       DATA_BUCKET: data.bucket,
+      ...legalBucketEnv(legal === null ? null : legal.bucket),
     },
     input.env,
   );
@@ -154,11 +192,15 @@ async function testRuntime(input: {
     logger: createLogger({ service: 'worker', level: 'debug', sink: captureLogs().sink }),
     db: input.db ?? getTestDb(),
     enqueue: input.enqueue ?? createEnqueue(await testBoss()),
-    storage: { backups, media, data },
+    storage: { backups, media, data, legal },
     mailer: input.mailer,
     push: input.push,
     keys: input.keys ?? loadKeyRing(env.APP_SECRET, env.APP_SECRET_PREVIOUS),
     outbound: input.outbound ?? createFakeOutbound().fetch,
+    ai: context.ai === undefined ? null : context.ai,
+    classifier: context.classifier ?? new FakeClassifier(),
+    knownMaterial: context.knownMaterial ?? stubKnownMaterial(),
+    flags: context.flags ?? createFlagReader(getTestDb(), input.clock),
     clock: input.clock,
     abort: new AbortController(),
   };
@@ -166,8 +208,9 @@ async function testRuntime(input: {
 
 /**
  * Runs one handler in process with the test dependencies (TEST-harness-job): this worker's
- * database, a send-only boss, the test `backups`, `media` and `data` buckets, a new CaptureMailer, the
- * test key ring, an outbound fake with no routes, a new FakePush, the log capture, the test
+ * database, a send-only boss, the test `backups`, `media`, `data` and `legal` buckets, a new CaptureMailer, the
+ * test key ring, an outbound fake with no routes, a new FakePush, no screening client, a new
+ * FakeClassifier, a stub matcher answering 'no_match', a new flag reader, the log capture, the test
  * environment, a FakeClock, a no-op `touch` and `retryLimit` 2. The payload is parsed as the worker parses it; a
  * payload that fails its schema never reaches `handle` and is `permanent`. Reports `completed`,
  * `permanent` or `failed` without throwing.
@@ -191,6 +234,7 @@ export async function runJob<N extends JobName>(
     ...(overrides.media === undefined ? {} : { media: overrides.media }),
     ...(overrides.keys === undefined ? {} : { keys: overrides.keys }),
     ...(overrides.outbound === undefined ? {} : { outbound: overrides.outbound }),
+    context: contextOverrides(overrides),
   });
   const built = createJobContext(
     runtime,
@@ -212,7 +256,22 @@ export async function runJob<N extends JobName>(
     ctx,
     mailer,
     push: ctx.push,
+    ai: ctx.ai,
+    classifier: ctx.classifier,
+    knownMaterial: ctx.knownMaterial,
+    flags: ctx.flags,
     logs: captureLogs().lines,
+  };
+}
+
+// Only the members a caller set, so an absent one takes its default.
+function contextOverrides(options: ContextOverrides): ContextOverrides {
+  return {
+    ...(options.legal === undefined ? {} : { legal: options.legal }),
+    ...(options.ai === undefined ? {} : { ai: options.ai }),
+    ...(options.classifier === undefined ? {} : { classifier: options.classifier }),
+    ...(options.knownMaterial === undefined ? {} : { knownMaterial: options.knownMaterial }),
+    ...(options.flags === undefined ? {} : { flags: options.flags }),
   };
 }
 
@@ -236,8 +295,9 @@ async function oldestReadyQueue(names: readonly JobName[]): Promise<JobName | nu
  * gives each queue, oldest first, completing or failing each job, until no ready job is left in
  * `queues` (default every registry queue) or `max` (default 50) ran. A permanent failure completes
  * its job. Throws when a ready job's queue has no handler in the registry. The contexts get
- * runJob's defaults: the test buckets and key ring, an outbound fake with no routes and a new
- * FakePush.
+ * runJob's defaults: the test buckets and key ring, an outbound fake with no routes, a new
+ * FakePush, no screening client, a FakeClassifier, a stub matcher and a flag reader, one instance
+ * of each shared by every job of the call.
  */
 export async function runQueued(
   options: {
@@ -247,7 +307,7 @@ export async function runQueued(
     clock?: FakeClock;
     mailer?: CaptureMailer;
     push?: PushClient;
-  } = {},
+  } & ContextOverrides = {},
 ): Promise<{ name: string; id: string; outcome: 'completed' | 'failed' }[]> {
   const registry = options.registry ?? QUEUE_REGISTRY;
   const names = options.queues ?? registry.map((definition) => definition.name);
@@ -261,6 +321,7 @@ export async function runQueued(
     clock: options.clock ?? new FakeClock(),
     mailer: options.mailer ?? new CaptureMailer(),
     push: options.push ?? new FakePush(),
+    context: contextOverrides(options),
   });
   while (ran.length < max) {
     const name = await oldestReadyQueue(names);

@@ -348,6 +348,26 @@ const ONE_PERCENT_FEE: ReadonlySet<string> = new Set([
 ]);
 const PRECINCT_COMMITTEE = 'party-precinct-committee';
 
+/**
+ * The offices whose salary the Citizens' Commission on Salaries for Elected Officials sets (Wash.
+ * Const. art. XXVIII, sec. 1): the legislators, the statewide elected officers and the judges. The
+ * template's pay of these offices is the commission's "Current Salary".
+ */
+const COMMISSION_SALARY: ReadonlySet<string> = new Set([
+  ...[...FILED_WITH_SECRETARY].filter((type) => type !== 'us-senate' && type !== 'us-house'),
+  'trial-judge',
+]);
+
+/**
+ * The days the commission's "Current Salary" is in force: from July 1, 2026, until the schedule's
+ * next column, "Salary Effective 7/1/2027", takes over. RCW 29A.24.091 takes the fee from the salary
+ * "at the time of filing", so the template's pay gives the fee only of a filing week inside these
+ * days; any other filing week paid, or will pay, another year's salary, which the template does not
+ * hold (the May 2026 filing week paid one percent of the salary in force from July 1, 2025). Moves
+ * with the template's pay of these offices.
+ */
+const COMMISSION_SALARY_IN_FORCE = { from: '2026-07-01', to: '2027-06-30' } as const;
+
 function filedWithSecretary(office: OfficeRef): boolean {
   if (office.officeTypeId === 'trial-judge') {
     return office.templateKey.startsWith(SUPERIOR_COURT_KEY_PREFIX);
@@ -355,9 +375,17 @@ function filedWithSecretary(office: OfficeRef): boolean {
   return FILED_WITH_SECRETARY.has(office.officeTypeId);
 }
 
-function fee(office: OfficeRef): Computed<FeeRule> | null {
+/** The fee of a declaration filed from `opensOn` to `closesOn`. */
+function fee(office: OfficeRef, opensOn: IsoDate, closesOn: IsoDate): Computed<FeeRule> | null {
   if (office.officeTypeId === PRECINCT_COMMITTEE) {
     return computed({ kind: 'none' }, FEE_NONE_PRECINCT_COMMITTEE);
+  }
+  if (
+    COMMISSION_SALARY.has(office.officeTypeId) &&
+    (opensOn < COMMISSION_SALARY_IN_FORCE.from || closesOn > COMMISSION_SALARY_IN_FORCE.to)
+  ) {
+    // The salary at the time of filing is not the one the office's pay holds: not known.
+    return null;
   }
   if (ONE_PERCENT_FEE.has(office.officeTypeId)) {
     return computed({ kind: 'percent_of_annual_pay', percent: 1 }, FEE_ONE_PERCENT);
@@ -379,7 +407,7 @@ function filingWeekTrack(office: OfficeRef, contest: ContestRef): TrackOut {
     closesTime: computed('17:00', FILING_WEEK_RULE),
     petitionOpens: null,
     petitionDue: null,
-    fee: fee(office),
+    fee: fee(office, opensOn, closesOn),
     signatures: null,
     alternatives: [],
     whereToFile: filedWithSecretary(office)

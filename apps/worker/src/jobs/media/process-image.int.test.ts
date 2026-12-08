@@ -1,5 +1,17 @@
-import { getTestBucket, getTestObject, resetStorage } from '@citizenrun/db/testing';
-import { avatarUserPrefix } from '@citizenrun/shared/storage';
+import {
+  getTestBucket,
+  getTestDb,
+  getTestObject,
+  insertPost,
+  insertPostMedia,
+  insertUpload,
+  insertUser,
+  listTestKeys,
+  putTestObject,
+  resetStorage,
+} from '@citizenrun/db/testing';
+import { newId } from '@citizenrun/shared';
+import { avatarUserPrefix, postMediaKeys, postPrefix } from '@citizenrun/shared/storage';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { solidJpeg } from '../../lib/media/images.fixtures.ts';
@@ -73,5 +85,40 @@ describe('J-media.process', () => {
     expect(await getTestObject('media', fixture.upload.key)).toBeNull();
     expect((await uploadRow(fixture.upload.id)).objectDeletedAt?.getTime()).toBe(deletedAt);
     expect((await userRow(fixture.user.id)).avatarKey).toBe(fixture.keys.small);
+  });
+
+  it('routes a post photo', async () => {
+    const clock = new FakeClock();
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const post = await insertPost(db, { authorId: author.id, status: 'processing' });
+    const bytes = await solidJpeg(1600, 1200);
+    const upload = await insertUpload(db, {
+      userId: author.id,
+      purpose: 'post',
+      kind: 'photo',
+      declaredBytes: bytes.byteLength,
+      consumedAt: clock.now(),
+    });
+    await putTestObject('media', upload.key, bytes, 'image/jpeg');
+    const mediaId = newId();
+    const keys = postMediaKeys(post.id, mediaId, 'image');
+    await insertPostMedia(db, {
+      id: mediaId,
+      postId: post.id,
+      uploadId: upload.id,
+      unfinished: true,
+      objectKey: keys.object,
+      thumbKey: keys.thumb,
+      posterKey: keys.poster,
+    });
+
+    const result = await runJob(mediaProcessImage, { target: 'post_media', mediaId }, { clock });
+
+    expect(result.outcome).toBe('completed');
+    expect(await listTestKeys('media', postPrefix(post.id))).toEqual(
+      [keys.object, keys.thumb].sort(),
+    );
+    expect(await getTestObject('media', upload.key)).toBeNull();
   });
 });

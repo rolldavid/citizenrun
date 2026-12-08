@@ -21,6 +21,7 @@ import {
 import { AI_MODEL } from './config.ts';
 import { toMessageParams, toOutcome } from './messages.ts';
 import { EXTRACT_V1_INSTRUCTIONS } from './prompts/extract-v1.ts';
+import { createScreeningClient, ScreenKindError, type ScreenKind } from './screening.ts';
 import { PromptTooLargeError } from './tokens.ts';
 import type { AiRequest } from './types.ts';
 
@@ -572,6 +573,51 @@ describe('the AI client', () => {
     expect(JSON.stringify(fields)).not.toContain(FIXTURE_KEY);
     expect(String(error.stack)).not.toContain(FIXTURE_KEY);
     expect(error.cause).toBeUndefined();
+  });
+});
+
+describe('what screening sends', () => {
+  const FIXTURE_USER = {
+    id: '01900000-0000-7000-8000-00000000f1a7',
+    handle: 'test_fixture_screened',
+    email: 'test_fixture_screened@example.test',
+  };
+
+  function screeningWith(fetch: FakeFetch) {
+    return createScreeningClient({ apiKey: FIXTURE_KEY, userAgent: 'fixture-worker/0.0.0', fetch });
+  }
+
+  it('no identifier fields in the request', async () => {
+    const fetch = fakeFetchFrom(['screen-allow.json']);
+    const result = await screeningWith(fetch).screenText(
+      {
+        kind: 'comment',
+        text: 'Fixture Hale skipped the budget hearing again.',
+        parentCaption: 'Fixture Hale on the county budget',
+      },
+      { signal: new AbortController().signal },
+    );
+    expect(result.status).toBe('ok');
+    expect(fetch.calls).toHaveLength(1);
+    const body = bodyOf(fetch);
+    expect(Object.keys(body)).not.toContain('metadata');
+    const serialised = JSON.stringify(body);
+    for (const value of Object.values(FIXTURE_USER)) {
+      expect(serialised).not.toContain(value);
+    }
+  });
+
+  it('a message type is refused', async () => {
+    const fetch = fakeFetchFrom(['screen-allow.json']);
+    const err = await rejectionOf(
+      screeningWith(fetch).screenText(
+        // a message kind is not a ScreenKind; the runtime guard must refuse it
+        { kind: 'message' as ScreenKind, text: 'x', parentCaption: null },
+        { signal: new AbortController().signal },
+      ),
+    );
+    expect(err).toBeInstanceOf(ScreenKindError);
+    expect(fetch.calls).toHaveLength(0);
   });
 });
 

@@ -8,7 +8,7 @@ export { DAILY_CAP, MIN_GAP_MS };
 /** Hosts with a request in flight in one process (D-331). */
 export const MAX_HOSTS_IN_FLIGHT = 8;
 
-/** The host has had DAILY_CAP requests today; no request is sent. */
+/** The host has reached today's daily cap; no request is sent. */
 export class DailyCapError extends Error {
   override readonly name = 'DailyCapError';
   readonly host: string;
@@ -38,7 +38,7 @@ export class HostLimiter {
 
   /**
    * Waits for the host's turn, then takes its lock; the returned function gives both back. With
-   * `capped` false (a keyed API request, D-981) the day's count is kept but DAILY_CAP not applied.
+   * `capped` false (a keyed API request, D-981) the day's count is kept but the daily cap not applied.
    */
   async acquire(host: string, today: string, capped = true): Promise<() => void> {
     const name = host.toLowerCase();

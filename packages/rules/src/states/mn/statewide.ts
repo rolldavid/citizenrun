@@ -476,6 +476,18 @@ function filingTracks(
   }
 }
 
+/**
+ * The State Canvassing Board's day after a state general election (Minn. Stat. 204C.33, subd. 3),
+ * for every office it declares: federal offices and state offices voted on in more than one county.
+ */
+export function mnStateGeneralCanvass(
+  general: IsoDate,
+  holidays: StateHolidays,
+): Computed<IsoDate> {
+  const canvass = selectVersion(GENERAL_CANVASS, general);
+  return computed(canvass.day(general, holidays), canvass.citation);
+}
+
 function certificationDate(
   office: OfficeRef,
   contest: ContestRef,
@@ -488,8 +500,7 @@ function certificationDate(
     return computed(addDays(contest.date, 7), PRIMARY_CANVASS);
   }
   if (contest.kind === 'general') {
-    const canvass = selectVersion(GENERAL_CANVASS, contest.date);
-    return computed(canvass.day(contest.date, holidays), canvass.citation);
+    return mnStateGeneralCanvass(contest.date, holidays);
   }
   return null;
 }

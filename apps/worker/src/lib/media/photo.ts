@@ -1,3 +1,4 @@
+import { assertNever } from '@citizenrun/shared';
 import { createHash } from 'node:crypto';
 import { encode } from 'blurhash';
 import sharp from 'sharp';
@@ -12,7 +13,8 @@ import type { ImageFamily } from './sniff.ts';
 export const PHOTO_MAX_INPUT_PIXELS = 50_000_000; // D-250
 export const PHOTO_JPEG_QUALITY = 82; // D-250
 export const AVATAR_SIZES = [1080, 320] as const; // L-object-keys
-export type PhotoKind = 'avatar'; // later milestones add their kinds
+export const POST_WIDTHS = [1080, 320] as const; // D-250
+export type PhotoKind = 'avatar' | 'post'; // later milestones add their kinds
 export type PhotoOutput = {
   name: '1080.jpg' | '320.jpg';
   bytes: Uint8Array;
@@ -53,11 +55,6 @@ const BLURHASH_Y_COMPONENTS = 3; // D-250
 const QUARTER_TURNS: ReadonlySet<number> = new Set([5, 6, 7, 8]);
 
 const OUTPUT_NAMES = { 1080: '1080.jpg', 320: '320.jpg' } as const;
-
-// The squares each kind is made into.
-const SQUARE_SIZES: { readonly [K in PhotoKind]: readonly (typeof AVATAR_SIZES)[number][] } = {
-  avatar: AVATAR_SIZES,
-};
 
 /** Lower-case hex SHA-256 of the bytes: content hashing, not a credential. */
 export function sha256Of(bytes: Uint8Array): string {
@@ -108,6 +105,45 @@ async function squareOutput(
   };
 }
 
+// One width of a post photo: aspect kept, never enlarged (D-250).
+async function widthOutput(
+  input: Uint8Array,
+  width: (typeof POST_WIDTHS)[number],
+): Promise<PhotoOutput> {
+  const { data, info } = await sharp(input, INPUT_OPTIONS)
+    .autoOrient()
+    .resize({ width, withoutEnlargement: true })
+    .jpeg({ quality: PHOTO_JPEG_QUALITY, mozjpeg: true })
+    .toBuffer({ resolveWithObject: true });
+  const bytes = new Uint8Array(data);
+  return {
+    name: OUTPUT_NAMES[width],
+    bytes,
+    width: info.width,
+    height: info.height,
+    sha256: sha256Of(bytes),
+  };
+}
+
+// The outputs of one kind, made one at a time.
+async function outputsOf(input: Uint8Array, kind: PhotoKind, side: number): Promise<PhotoOutput[]> {
+  const outputs: PhotoOutput[] = [];
+  switch (kind) {
+    case 'avatar':
+      for (const size of AVATAR_SIZES) {
+        outputs.push(await squareOutput(input, size, side));
+      }
+      return outputs;
+    case 'post':
+      for (const width of POST_WIDTHS) {
+        outputs.push(await widthOutput(input, width));
+      }
+      return outputs;
+    default:
+      return assertNever(kind);
+  }
+}
+
 async function blurhashOf(small: PhotoOutput): Promise<string> {
   const { data, info } = await sharp(small.bytes)
     .resize(BLURHASH_WIDTH)
@@ -127,7 +163,8 @@ async function blurhashOf(small: PhotoOutput): Promise<string> {
  * Checks, orients and re-encodes one photo. Throws PhotoRejected with `unsupported_format` for any
  * format but JPEG, PNG and WebP, `too_many_pixels` above PHOTO_MAX_INPUT_PIXELS (checked before any
  * decode), and `undecodable` for anything sharp refuses. Avatars give two centred squares, 1080 and
- * 320 on a side or the short side when that is smaller, made one at a time.
+ * 320 on a side or the short side when that is smaller; post photos give 1080 and 320 wide, aspect
+ * kept and never enlarged. Outputs are made one at a time.
  */
 export async function processPhoto(input: Uint8Array, kind: PhotoKind): Promise<ProcessedPhoto> {
   const metadata = await readMetadata(input);
@@ -144,10 +181,7 @@ export async function processPhoto(input: Uint8Array, kind: PhotoKind): Promise<
   const side = Math.min(orientedWidth, orientedHeight);
 
   try {
-    const outputs: PhotoOutput[] = [];
-    for (const size of SQUARE_SIZES[kind]) {
-      outputs.push(await squareOutput(input, size, side));
-    }
+    const outputs = await outputsOf(input, kind, side);
     const small = outputs.find((output) => output.name === OUTPUT_NAMES[320]);
     if (small === undefined) {
       throw new PhotoRejected('undecodable');

@@ -18,8 +18,6 @@ const LAST_DAY =
   'Wednesday, August 7, 2024 (5:00 p.m.) Last day to file nominating petitions, petition supplements, Declarations of Candidacy,';
 const ELECTION =
   'TUESDAY, NOVEMBER 5, 2024 – GENERAL ELECTION DAY';
-const WRITE_IN =
-  'Tuesday, November 12, 2024 Deadline (5:00 p.m.) for write-in candidate to file an Affirmation of Write-In Candidacy or Declaration of Candidacy with the Board to be eligible for nomination to office';
 
 export const fixture: RulesFixture = {
   state: 'DC',
@@ -37,9 +35,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2024-11-05', kind: 'general', party: null },
       expect: [
         { track: 'independent', petitionOpens: '2024-06-14', closesOn: '2024-08-07', closesTime: '17:00', petitionDue: '2024-08-07' },
-        { track: 'write_in', closesOn: '2024-11-12', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … Ward Member of the Council of the District of Columbia (Wards 2, 4, 7 & 8) … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … Ward Member of the Council of the District of Columbia (Wards 2, 4, 7 & 8) … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2024-general-council-at-large',
@@ -47,9 +44,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2024-11-05', kind: 'general', party: null },
       expect: [
         { track: 'independent', petitionOpens: '2024-06-14', closesOn: '2024-08-07', closesTime: '17:00', petitionDue: '2024-08-07' },
-        { track: 'write_in', closesOn: '2024-11-12', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … At-large Member of the Council of the District of Columbia … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … At-large Member of the Council of the District of Columbia … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2024-general-delegate',
@@ -57,9 +53,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2024-11-05', kind: 'general', party: null },
       expect: [
         { track: 'independent', petitionOpens: '2024-06-14', closesOn: '2024-08-07', closesTime: '17:00', petitionDue: '2024-08-07' },
-        { track: 'write_in', closesOn: '2024-11-12', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … Delegate to the United States House of Representatives … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … Delegate to the United States House of Representatives … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2024-general-shadow-senators',
@@ -67,9 +62,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2024-11-05', kind: 'general', party: null },
       expect: [
         { track: 'independent', petitionOpens: '2024-06-14', closesOn: '2024-08-07', closesTime: '17:00', petitionDue: '2024-08-07' },
-        { track: 'write_in', closesOn: '2024-11-12', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … United States Senator … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … United States Senator … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2024-general-shadow-representative',
@@ -77,9 +71,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2024-11-05', kind: 'general', party: null },
       expect: [
         { track: 'independent', petitionOpens: '2024-06-14', closesOn: '2024-08-07', closesTime: '17:00', petitionDue: '2024-08-07' },
-        { track: 'write_in', closesOn: '2024-11-12', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … United States Representative … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … United States Representative … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION}`,
     },
   ],
 };

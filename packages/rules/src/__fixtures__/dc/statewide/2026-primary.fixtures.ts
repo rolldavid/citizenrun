@@ -23,8 +23,6 @@ const LAST_DAY =
   'Wednesday, March 18, 2026 (5:00 p.m.) Last day to file nominating petitions, petition supplements, Declarations of Candidacy,';
 const ELECTION =
   'TUESDAY, JUNE 16, 2026 – PRIMARY ELECTION DAY';
-const WRITE_IN =
-  'Monday, June 22, 2026 Deadline (5:00 p.m.) for write-in candidate to file an Affirmation of Write-In Candidacy or Declaration of Candidacy with the Board to be eligible for nomination to office';
 
 export const fixture: RulesFixture = {
   state: 'DC',
@@ -42,9 +40,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2026-06-16', kind: 'primary', party: 'democratic' },
       expect: [
         { track: 'party_primary', opensOn: '2026-02-23', petitionOpens: '2026-01-23', closesOn: '2026-03-18', closesTime: '17:00', petitionDue: '2026-03-18' },
-        { track: 'write_in', closesOn: '2026-06-22', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … Ward Member of the Council of the District of Columbia (Wards 1, 3, 5 & 6) … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … Ward Member of the Council of the District of Columbia (Wards 1, 3, 5 & 6) … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2026-primary-council-at-large',
@@ -52,9 +49,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2026-06-16', kind: 'primary', party: 'republican' },
       expect: [
         { track: 'party_primary', opensOn: '2026-02-23', petitionOpens: '2026-01-23', closesOn: '2026-03-18', closesTime: '17:00', petitionDue: '2026-03-18' },
-        { track: 'write_in', closesOn: '2026-06-22', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … At-large Member of the Council of the District of Columbia … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … At-large Member of the Council of the District of Columbia … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2026-primary-council-chair',
@@ -62,9 +58,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2026-06-16', kind: 'primary', party: 'd_c_statehood_green' },
       expect: [
         { track: 'party_primary', opensOn: '2026-02-23', petitionOpens: '2026-01-23', closesOn: '2026-03-18', closesTime: '17:00', petitionDue: '2026-03-18' },
-        { track: 'write_in', closesOn: '2026-06-22', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … Chairman of the Council of the District of Columbia … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … Chairman of the Council of the District of Columbia … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2026-primary-mayor',
@@ -72,9 +67,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2026-06-16', kind: 'primary', party: 'democratic' },
       expect: [
         { track: 'party_primary', opensOn: '2026-02-23', petitionOpens: '2026-01-23', closesOn: '2026-03-18', closesTime: '17:00', petitionDue: '2026-03-18' },
-        { track: 'write_in', closesOn: '2026-06-22', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … Mayor of the District of Columbia … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … Mayor of the District of Columbia … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2026-primary-attorney-general',
@@ -82,9 +76,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2026-06-16', kind: 'primary', party: 'republican' },
       expect: [
         { track: 'party_primary', opensOn: '2026-02-23', petitionOpens: '2026-01-23', closesOn: '2026-03-18', closesTime: '17:00', petitionDue: '2026-03-18' },
-        { track: 'write_in', closesOn: '2026-06-22', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … Attorney General … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … Attorney General … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2026-primary-delegate',
@@ -92,9 +85,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2026-06-16', kind: 'primary', party: 'd_c_statehood_green' },
       expect: [
         { track: 'party_primary', opensOn: '2026-02-23', petitionOpens: '2026-01-23', closesOn: '2026-03-18', closesTime: '17:00', petitionDue: '2026-03-18' },
-        { track: 'write_in', closesOn: '2026-06-22', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … Delegate to the United States House of Representatives … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … Delegate to the United States House of Representatives … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2026-primary-shadow-senators',
@@ -102,9 +94,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2026-06-16', kind: 'primary', party: 'democratic' },
       expect: [
         { track: 'party_primary', opensOn: '2026-02-23', petitionOpens: '2026-01-23', closesOn: '2026-03-18', closesTime: '17:00', petitionDue: '2026-03-18' },
-        { track: 'write_in', closesOn: '2026-06-22', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … United States Senator … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … United States Senator … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2026-primary-shadow-representative',
@@ -112,9 +103,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2026-06-16', kind: 'primary', party: 'republican' },
       expect: [
         { track: 'party_primary', opensOn: '2026-02-23', petitionOpens: '2026-01-23', closesOn: '2026-03-18', closesTime: '17:00', petitionDue: '2026-03-18' },
-        { track: 'write_in', closesOn: '2026-06-22', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … United States Representative … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … United States Representative … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION}`,
     },
   ],
 };

@@ -1,0 +1,184 @@
+# Maine's official candidate forms (PIPE-forms, D-334): the Secretary of State's petitions and candidate's consent
+# forms, and the Commission on Governmental Ethics and Election Practices' candidate registration. Both offices
+# publish on www.maine.gov, which refuses automated requests, so every entry is link only until the owner seeds the
+# file. The Secretary of State's consent forms are one per office; offices whose form was not found have no entry,
+# and the declaration of write-in candidacy (one per office, 21-A M.R.S. 722-A) has none.
+- id: me-primary-petition
+  kind: petition
+  title: 2026 Primary Petition
+  office_types: &state_and_county
+    - governor
+    - us-senate
+    - us-house
+    - state-senate
+    - state-house
+    - county-commission
+    - sheriff
+    - district-attorney
+    - county-treasurer
+    - county-row-other
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/2026%20Primary%20Petition_1.pdf
+  field_map: null
+- id: me-non-party-petition
+  kind: petition
+  title: Non-Party General Petition 2026
+  office_types: *state_and_county
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/Non-Party%20General%20Petition%202026.pdf
+  field_map: null
+- id: me-consent-governor
+  kind: declaration
+  title: Governor - Party Consent and Enrollment
+  office_types:
+    - governor
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/Governor%20-%20Party%20Consent%20and%20Enrollment.pdf
+  field_map: null
+- id: me-consent-us-senate
+  kind: declaration
+  title: US Senate - Party Consent and Enrollment
+  office_types:
+    - us-senate
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/US%20Senate%20-%20Party%20Consent%20and%20Enrollment.pdf
+  field_map: null
+- id: me-consent-state-senator
+  kind: declaration
+  title: State Senator - Party Consent and Enrollment
+  office_types:
+    - state-senate
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/State%20Senator%20-%20Party%20Consent%20and%20Enrollment.pdf
+  field_map: null
+- id: me-consent-representative
+  kind: declaration
+  title: Rep to Legislature - Party Consent and Enrollment
+  office_types:
+    - state-house
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/Rep%20to%20Legislature%20-%20Party%20Consent%20and%20Enrollment.pdf
+  field_map: null
+- id: me-consent-county-commissioner
+  kind: declaration
+  title: County Commissioner - Party Consent and Enrollment
+  office_types:
+    - county-commission
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/County%20Commissioner%20-%20Party%20Consent%20and%20Enrollment.pdf
+  field_map: null
+- id: me-consent-sheriff
+  kind: declaration
+  title: Sheriff - Party Consent and Enrollment
+  office_types:
+    - sheriff
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/Sheriff%20-%20Party%20Consent%20and%20Enrollment.pdf
+  field_map: null
+- id: me-non-party-consent-governor
+  kind: declaration
+  title: Governor - Non-Party Consent and Unenrollment
+  office_types:
+    - governor
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/Governor%20-Non-Party%20Consent%20and%20Unenrollment.pdf
+  field_map: null
+- id: me-non-party-consent-representative-to-congress
+  kind: declaration
+  title: Rep to Congress - Non-Party Consent and Unenrollment
+  office_types:
+    - us-house
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/Rep%20to%20Congress%20-%20Non-Party%20Consent%20and%20Unenrollment.pdf
+  field_map: null
+- id: me-non-party-consent-state-senator
+  kind: declaration
+  title: State Senator - Non-Party Consent and Unenrollment
+  office_types:
+    - state-senate
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/State%20Senator%20-%20Non-Party%20Consent%20and%20Unenrollment.pdf
+  field_map: null
+- id: me-non-party-consent-representative
+  kind: declaration
+  title: Rep to Legislature - Non-Party Consent and Unenrollment
+  office_types:
+    - state-house
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/Rep%20to%20Legislature%20-%20Non-Party%20Consent%20and%20Unenrollment.pdf
+  field_map: null
+- id: me-non-party-consent-county-commissioner
+  kind: declaration
+  title: County Commissioner - Non-Party Consent and Unenrollment
+  office_types:
+    - county-commission
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/County%20Commissioner%20-%20Non-Party%20Consent%20and%20Unenrollment.pdf
+  field_map: null
+- id: me-non-party-consent-sheriff
+  kind: declaration
+  title: Sheriff - Non-Party Consent and Unenrollment
+  office_types:
+    - sheriff
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/Sheriff%20-%20Non-Party%20Consent%20and%20Unenrollment.pdf
+  field_map: null
+- id: me-non-party-consent-district-attorney
+  kind: declaration
+  title: District Attorney - Non-Party Consent and Unenrollment
+  office_types:
+    - district-attorney
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/District%20Attorney%20-%20Non-Party%20Consent%20and%20Unenrollment.pdf
+  field_map: null
+- id: me-non-party-consent-register-of-deeds
+  kind: declaration
+  title: Register of Deeds - Non-Party Consent and Unenrollment
+  office_types:
+    - county-row-other
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/Register%20of%20Deeds%20-%20Non-Party%20Consent%20and%20Unenrollment.pdf
+  field_map: null
+- id: me-non-party-consent-probate-judge
+  kind: declaration
+  title: Probate Judge - Non-Party Consent and Unenrollment
+  office_types:
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/Probate%20Judge%20-%20Non-Party%20Consent%20and%20Unenrollment.pdf
+  field_map: null
+- id: me-candidate-registration
+  kind: finance_registration
+  title: Candidate Registration
+  office_types:
+    - governor
+    - state-senate
+    - state-house
+    - county-commission
+    - sheriff
+    - district-attorney
+    - county-treasurer
+    - county-row-other
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.maine.gov/ethics/sites/maine.gov.ethics/files/inline-files/Candidate%20Registration%20-UPDATED.pdf
+  field_map: null

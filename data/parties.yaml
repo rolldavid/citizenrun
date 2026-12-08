@@ -23,7 +23,7 @@ aliases:
   communist: [com]
   concerned_citizens_party_of_connecticut: [cnc]
   conservative: [crv]
-  constitution: [con]
+  constitution: [con, constitution]
   constitutional: [cst]
   country: [cou]
   d_c_statehood_green: [dcg]
@@ -38,7 +38,7 @@ aliases:
   green_rainbow: [gr]
   human_rights: [hrp]
   independence: [idp]
-  independent_american: [iap]
+  independent_american: [iap, independent american]
   independent_conservative_democratic: [icd]
   independent_green: [igr]
   independent_party_of_delaware: [ide]
@@ -118,6 +118,11 @@ names:
     source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
     quote: AKI Alaskan Independence Party
     retrieved_on: 2026-12-05
+  america_first:
+    name: America First Party
+    source_url: https://sos.nebraska.gov/sites/default/files/doc/news-releases/Secretary%20of%20State%20certifies%20two%20new%20political%20parties.pdf
+    quote: The official party order on the ballot will be the Republican Party, Democratic Party, Libertarian Party, Legal Marijuana NOW Party, Nebraska Working People Party, and the America First Party.
+    retrieved_on: 2026-12-06
   american:
     name: American Party
     source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
@@ -248,6 +253,11 @@ names:
     source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
     quote: GRE Green Party
     retrieved_on: 2026-12-05
+  green_independent:
+    name: Green Independent
+    source_url: https://lldc.mainelegislature.org/Open/Rpts/kf4920_z99m235_2026.pdf
+    quote: 'As of December 29, 2025, Maine has four (4) parties qualified for the 2026 election: Democratic, Green Independent, Libertarian, and Republican.'
+    retrieved_on: 2026-12-06
   green_rainbow:
     name: Green-Rainbow
     source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
@@ -308,6 +318,11 @@ names:
     source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
     quote: LBR Labor Party
     retrieved_on: 2026-12-05
+  legal_marijuana_now:
+    name: Legal Marijuana NOW Party
+    source_url: https://sos.nebraska.gov/sites/default/files/doc/news-releases/Secretary%20of%20State%20certifies%20two%20new%20political%20parties.pdf
+    quote: The official party order on the ballot will be the Republican Party, Democratic Party, Libertarian Party, Legal Marijuana NOW Party, Nebraska Working People Party, and the America First Party.
+    retrieved_on: 2026-12-06
   less_federal_taxes:
     name: Less Federal Taxes
     source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
@@ -343,6 +358,11 @@ names:
     source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/
     quote: NLP Natural Law Party
     retrieved_on: 2026-12-05
+  nebraska_working_people:
+    name: Nebraska Working People Party
+    source_url: https://sos.nebraska.gov/sites/default/files/doc/news-releases/Secretary%20of%20State%20certifies%20two%20new%20political%20parties.pdf
+    quote: The official party order on the ballot will be the Republican Party, Democratic Party, Libertarian Party, Legal Marijuana NOW Party, Nebraska Working People Party, and the America First Party.
+    retrieved_on: 2026-12-06
   new_alliance:
     name: New Alliance
     source_url: https://www.fec.gov/campaign-finance-data/party-code-descriptions/

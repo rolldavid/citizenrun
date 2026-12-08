@@ -5,7 +5,7 @@
   level: federal
   illustration: congress
   electorate: public
-  aliases: ['united states senator', 'u.s. senate', 'us senate']
+  aliases: ['united states senator', 'u.s. senate', 'us senate', 'united states senate']
 - id: us-house
   name: 'U.S. Representative'
   level: federal
@@ -17,6 +17,8 @@
       'u.s. house of representatives',
       'representative in congress',
       'us house',
+      'u.s. house',
+      'united states house of representatives',
     ]
 - id: us-president
   name: 'President of the United States'
@@ -49,6 +51,7 @@
       'commissioner of agriculture',
       'board of equalization member',
       'auditor of state',
+      'auditor of public accounts',
     ]
 - id: attorney-general
   name: 'State attorney general'
@@ -87,6 +90,7 @@
       'house of delegates',
       'state assembly',
       'state assembly member',
+      'state house',
     ]
 - id: utility-commission
   name: 'Public utility or public service commissioner'
@@ -99,13 +103,14 @@
       'public service commission',
       'public utility commissioner',
       'public utility commission',
+      'public utilities commissioner',
     ]
 - id: oil-gas-land-commission
   name: 'Oil and gas regulator or land commissioner'
   level: state
   illustration: oil-gas-land-commission
   electorate: public
-  aliases: ['railroad commissioner', 'land commissioner']
+  aliases: ['railroad commissioner', 'land commissioner', 'commissioner of school and public lands']
 - id: insurance-commissioner
   name: 'Insurance commissioner'
   level: state
@@ -123,7 +128,8 @@
   level: state
   illustration: state-education-board
   electorate: public
-  aliases: ['state board of education', 'superintendent of public instruction']
+  aliases:
+    ['state board of education', 'superintendent of public instruction', 'state school board']
 - id: university-regent
   name: 'Elected university regent, trustee or governor'
   level: state
@@ -135,7 +141,15 @@
   level: state
   illustration: state-appellate-judge
   electorate: public
-  aliases: ['supreme court justice', 'court of appeals judge']
+  aliases:
+    [
+      'supreme court justice',
+      'court of appeals judge',
+      'associate justice supreme court',
+      'chief justice supreme court',
+      'justice of the supreme court',
+      'judge of the court of appeals',
+    ]
 - id: county-commission
   name: 'County commissioner, supervisor or council member'
   level: county
@@ -196,7 +210,14 @@
   level: county
   illustration: trial-judge
   electorate: public
-  aliases: ['trial court judge', 'housing judge', 'justice of the peace']
+  aliases:
+    [
+      'trial court judge',
+      'housing judge',
+      'justice of the peace',
+      'judge of the district court',
+      'judge of the juvenile court',
+    ]
 - id: justice-of-the-peace
   name: 'Justice of the peace (justice court, elected by precinct)'
   level: county

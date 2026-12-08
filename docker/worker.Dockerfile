@@ -23,6 +23,13 @@ COPY . .
 # from the store keeps only this service's production dependencies (D-829).
 RUN rm -rf node_modules && pnpm install --frozen-lockfile --offline --prod --filter @citizenrun/worker
 
+# The classifier files of D-279, fetched at build time from the pinned manifest and checked by SHA-256.
+FROM ${NODE_IMAGE} AS models
+WORKDIR /app
+COPY apps/worker/models/models.json apps/worker/models/models.json
+COPY scripts/fetch-models.ts scripts/fetch-models.ts
+RUN node scripts/fetch-models.ts --dest apps/worker/models
+
 # The operating-system layer of the deployed image.
 FROM ${NODE_IMAGE} AS system
 RUN apt-get update \
@@ -32,6 +39,16 @@ RUN apt-get update \
  && ffmpeg -version && ffprobe -version \
  && ffmpeg -hide_banner -filters | grep -q zscale
 ENV LD_PRELOAD=/usr/local/lib/libjemalloc.so.2
+
+# The media tests on the production ffmpeg and ONNX runtime. Never deployed.
+FROM system AS media-test
+ENV NODE_ENV=test CI=true
+WORKDIR /app
+COPY --from=build --chown=node:node /app ./
+COPY --from=models --chown=node:node /app/apps/worker/models ./apps/worker/models
+USER node
+WORKDIR /app/apps/worker
+CMD ["/app/node_modules/.bin/vitest", "run", "--config", "vitest.media.config.ts"]
 
 # The deployed image. It stays the last stage, so a build without --target (Railway's) produces it.
 FROM system AS runtime
@@ -43,5 +60,6 @@ COPY --from=build /app/apps/worker/dist ./apps/worker/dist
 COPY --from=build /app/packages/db/dist ./packages/db/dist
 COPY --from=build /app/packages/db/migrations ./packages/db/migrations
 COPY --from=build /app/packages/cards/assets/fonts ./packages/cards/assets/fonts
+COPY --from=models /app/apps/worker/models ./apps/worker/models
 USER node
 CMD ["node", "--enable-source-maps", "apps/worker/dist/main.js"]

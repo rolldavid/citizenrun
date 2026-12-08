@@ -11,8 +11,14 @@ export type WorkerOwnerInputVariable = {
     | 'APPLE_TEAM_ID'
     | 'APPLE_KEY_ID'
     | 'APPLE_PRIVATE_KEY'
-    | 'EXPO_ACCESS_TOKEN';
-  ownerInput: 'OI-resend' | 'OI-admin-emails' | 'OI-apple-identifiers' | 'OI-expo-push';
+    | 'EXPO_ACCESS_TOKEN'
+    | 'ANTHROPIC_API_KEY';
+  ownerInput:
+    | 'OI-resend'
+    | 'OI-admin-emails'
+    | 'OI-apple-identifiers'
+    | 'OI-expo-push'
+    | 'OI-anthropic-workspaces';
 };
 
 /** The worker's validated environment and the named values derived from it. */
@@ -40,6 +46,12 @@ export type WorkerEnv = Readonly<{
   DATA_REGION: string;
   DATA_ACCESS_KEY_ID: string;
   DATA_SECRET_ACCESS_KEY: string;
+  /** The `legal` bucket: material preserved under a legal hold. Worker only (D-025, D-075). */
+  LEGAL_BUCKET: string;
+  LEGAL_ENDPOINT: string;
+  LEGAL_REGION: string;
+  LEGAL_ACCESS_KEY_ID: string;
+  LEGAL_SECRET_ACCESS_KEY: string;
   S3_FORCE_PATH_STYLE: boolean;
   /** 64 lower-case hex characters, the same value as the API's (D-244). */
   APP_SECRET: string;
@@ -54,6 +66,12 @@ export type WorkerEnv = Readonly<{
   /** J-cost.check's `geocoding_day` line: the daily request cap, the same value as the API's (D-212). */
   GEO_DAILY_CAP: number;
   RAILWAY_GIT_COMMIT_SHA: string | null;
+  /** The ffmpeg binary, default `ffmpeg` (D-150). */
+  FFMPEG_PATH: string;
+  /** The ffprobe binary, default `ffprobe` (D-150). */
+  FFPROBE_PATH: string;
+  /** This consumer's monthly AI share in dollars (D-283), or null in local and ci while unset. */
+  AI_BUDGET_USD: number | null;
   RESEND_API_KEY: string | null;
   EMAIL_FROM: string | null;
   ADMIN_EMAILS: readonly string[] | null;
@@ -63,6 +81,8 @@ export type WorkerEnv = Readonly<{
   APPLE_PRIVATE_KEY: string | null;
   /** The push service's access token (enhanced push security, D-247), or null. */
   EXPO_ACCESS_TOKEN: string | null;
+  /** The key of the `screening` workspace (D-283), or null: no AI call is made. */
+  ANTHROPIC_API_KEY: string | null;
   /** What loadEnv found for the owner inputs, for the start-up report. */
   ownerInputReport: Readonly<{
     missing: readonly WorkerOwnerInputVariable[];
@@ -72,6 +92,8 @@ export type WorkerEnv = Readonly<{
   captureMail: boolean;
   /** True in local and ci while EXPO_ACCESS_TOKEN is unset: pushes are held in memory (D-557). */
   capturePush: boolean;
+  /** AI_BUDGET_USD in millionths of a dollar, the unit of every ledger amount; null with it. */
+  aiBudgetMicroUsd: number | null;
   envLabel: 'local' | 'ci' | 'staging' | 'production';
 }>;
 
@@ -84,6 +106,7 @@ export const WORKER_OWNER_INPUTS: readonly WorkerOwnerInputVariable[] = Object.f
   Object.freeze({ variable: 'APPLE_KEY_ID', ownerInput: 'OI-apple-identifiers' } as const),
   Object.freeze({ variable: 'APPLE_PRIVATE_KEY', ownerInput: 'OI-apple-identifiers' } as const),
   Object.freeze({ variable: 'EXPO_ACCESS_TOKEN', ownerInput: 'OI-expo-push' } as const),
+  Object.freeze({ variable: 'ANTHROPIC_API_KEY', ownerInput: 'OI-anthropic-workspaces' } as const),
 ]);
 
 // The owner inputs a deployed worker cannot start without (D-557); the Apple ones are optional.
@@ -92,6 +115,7 @@ const REQUIRED_WHEN_DEPLOYED: ReadonlySet<string> = new Set([
   'EMAIL_FROM',
   'ADMIN_EMAILS',
   'EXPO_ACCESS_TOKEN',
+  'ANTHROPIC_API_KEY',
 ]);
 
 type OwnerVariable = WorkerOwnerInputVariable['variable'];
@@ -113,6 +137,14 @@ const APP_SECRET_PATTERN = /^[0-9a-fA-F]{64}$/;
 const APPLE_ID_PATTERN = /^[A-Z0-9]{10}$/;
 // Printable ASCII with no space, 16 to 512 characters.
 const EXPO_ACCESS_TOKEN_PATTERN = /^[\x21-\x7E]{16,512}$/;
+// Printable ASCII with no space, 20 to 512 characters.
+const ANTHROPIC_API_KEY_PATTERN = /^[\x21-\x7E]{20,512}$/;
+// Dollars above 0 with at most two decimals, below 10,000 (D-283).
+const AI_BUDGET_USD_PATTERN = /^(0|[1-9][0-9]{0,3})(\.[0-9]{1,2})?$/;
+const MICRO_USD_PER_USD = 1_000_000;
+const BINARY_PATH_MAX_LENGTH = 1024;
+const DEFAULT_FFMPEG_PATH = 'ffmpeg'; // D-150
+const DEFAULT_FFPROBE_PATH = 'ffprobe'; // D-150
 const APPLE_PRIVATE_KEY_MAX_LENGTH = 8192;
 const PEM_HEADER = '-----BEGIN PRIVATE KEY-----';
 const PEM_FOOTER = '-----END PRIVATE KEY-----';
@@ -126,6 +158,8 @@ const DEFAULT_GEO_DAILY_CAP = 2_800; // D-212
 // Refused at any value, the empty one included: with it set, the email provider's library prints
 // the provider's raw error text outside the logger (D-807).
 const RESEND_DEBUG = 'RESEND_DEBUG';
+
+const BUDGET_WITH_KEY = 'AI_BUDGET_USD is required when ANTHROPIC_API_KEY is set';
 
 const AppEnvSchema = z.object({ APP_ENV: z.enum(['local', 'ci', 'staging', 'production']) });
 
@@ -161,6 +195,26 @@ const originUrl = z
   });
 
 const bucketValue = z.string().min(1).max(MAX_BUCKET_VALUE_LENGTH);
+
+// A binary's name or path: 1 to 1,024 characters with no NUL, carriage return or line feed; spaces
+// are allowed (D-150).
+function binaryPath(fallback: string) {
+  return z
+    .string()
+    .min(1)
+    .max(BINARY_PATH_MAX_LENGTH)
+    .refine((value) => !/[\0\r\n]/.test(value))
+    .default(fallback);
+}
+
+// Read in dollars; null while unset, which only local and ci allow (checked in loadEnv).
+const aiBudgetUsd = z
+  .string()
+  .regex(AI_BUDGET_USD_PATTERN)
+  .transform(Number)
+  .pipe(z.number().gt(0))
+  .optional()
+  .transform((value) => value ?? null);
 
 // 64 hex characters, stored lower-case.
 const appSecret = z
@@ -211,6 +265,12 @@ const WorkerEnvSchema = z.object({
   DATA_REGION: bucketValue,
   DATA_ACCESS_KEY_ID: bucketValue,
   DATA_SECRET_ACCESS_KEY: bucketValue,
+  // Infrastructure values, required everywhere like the other bucket sets; worker only (D-025).
+  LEGAL_BUCKET: bucketValue,
+  LEGAL_ENDPOINT: urlWithProtocol(['http:', 'https:']),
+  LEGAL_REGION: bucketValue,
+  LEGAL_ACCESS_KEY_ID: bucketValue,
+  LEGAL_SECRET_ACCESS_KEY: bucketValue,
   S3_FORCE_PATH_STYLE: booleanFlag,
   APP_SECRET: appSecret,
   APP_SECRET_PREVIOUS: appSecret.optional().transform((value) => value ?? null),
@@ -224,6 +284,9 @@ const WorkerEnvSchema = z.object({
     .regex(COMMIT_SHA_PATTERN)
     .optional()
     .transform((value) => value ?? null),
+  FFMPEG_PATH: binaryPath(DEFAULT_FFMPEG_PATH),
+  FFPROBE_PATH: binaryPath(DEFAULT_FFPROBE_PATH),
+  AI_BUDGET_USD: aiBudgetUsd,
 });
 
 const AdminEmailSchema = z.email().max(MAX_ADMIN_EMAIL_LENGTH);
@@ -286,6 +349,10 @@ function isExpoAccessToken(value: string): boolean {
   return EXPO_ACCESS_TOKEN_PATTERN.test(value);
 }
 
+function isAnthropicApiKey(value: string): boolean {
+  return ANTHROPIC_API_KEY_PATTERN.test(value);
+}
+
 function inReportOrder(variables: ReadonlySet<OwnerVariable>): readonly WorkerOwnerInputVariable[] {
   return Object.freeze(WORKER_OWNER_INPUTS.filter((row) => variables.has(row.variable)));
 }
@@ -313,6 +380,7 @@ type OwnerValues = {
   APPLE_KEY_ID: string | null;
   APPLE_PRIVATE_KEY: string | null;
   EXPO_ACCESS_TOKEN: string | null;
+  ANTHROPIC_API_KEY: string | null;
   missing: readonly WorkerOwnerInputVariable[];
   invalid: readonly WorkerOwnerInputVariable[];
 };
@@ -321,11 +389,11 @@ function valueOf<T>(parsed: Parsed<T>): T | null {
   return parsed.kind === 'ok' ? parsed.value : null;
 }
 
-// The owner inputs (D-416): null when unset; RESEND_API_KEY, EMAIL_FROM, ADMIN_EMAILS and
-// EXPO_ACCESS_TOKEN required in staging and production (D-557), the Apple ones optional
-// everywhere; the key and the sender together; and a malformed value treated as unset in local
-// and ci (reported as invalid) and refused in staging and production. The worker reads no other
-// Apple variable (D-423).
+// The owner inputs (D-416): null when unset; RESEND_API_KEY, EMAIL_FROM, ADMIN_EMAILS,
+// EXPO_ACCESS_TOKEN and ANTHROPIC_API_KEY required in staging and production (D-557), the Apple
+// ones optional everywhere; the key and the sender together; and a malformed value treated as
+// unset in local and ci (reported as invalid) and refused in staging and production. The worker
+// reads no other Apple variable (D-423).
 function parseOwnerInputs(
   appEnv: WorkerEnv['APP_ENV'],
   source: Source,
@@ -346,6 +414,7 @@ function parseOwnerInputs(
     APPLE_KEY_ID: read('APPLE_KEY_ID', matching(isAppleId)),
     APPLE_PRIVATE_KEY: read('APPLE_PRIVATE_KEY', parseApplePrivateKey),
     EXPO_ACCESS_TOKEN: read('EXPO_ACCESS_TOKEN', matching(isExpoAccessToken)),
+    ANTHROPIC_API_KEY: read('ANTHROPIC_API_KEY', matching(isAnthropicApiKey)),
   } satisfies Record<OwnerVariable, Parsed<unknown>>;
 
   const unset = new Set<OwnerVariable>();
@@ -388,6 +457,7 @@ function parseOwnerInputs(
     APPLE_KEY_ID: valueOf(parsed.APPLE_KEY_ID),
     APPLE_PRIVATE_KEY: valueOf(parsed.APPLE_PRIVATE_KEY),
     EXPO_ACCESS_TOKEN: valueOf(parsed.EXPO_ACCESS_TOKEN),
+    ANTHROPIC_API_KEY: valueOf(parsed.ANTHROPIC_API_KEY),
     missing: inReportOrder(reportedMissing),
     invalid: isDeployed ? Object.freeze([]) : inReportOrder(invalid),
   };
@@ -436,8 +506,20 @@ export function loadEnv(source: Source = process.env): WorkerEnv {
   if (infra !== null && !isHttpsOnDeployed(appEnv, infra.ADMIN_URL)) {
     problems.add('ADMIN_URL');
   }
+  // The screening budget: required on a deployed worker, and with the key in every environment
+  // (D-283, D-557). A malformed budget is already named by the schema.
+  const budgetUnset = values.AI_BUDGET_USD === undefined;
+  const isDeployed = appEnv === 'staging' || appEnv === 'production';
+  const budgetWithKey = budgetUnset && owner.ANTHROPIC_API_KEY !== null;
+  if (budgetUnset && (isDeployed || budgetWithKey)) {
+    problems.add('AI_BUDGET_USD');
+  }
   if (infra === null || problems.size > 0) {
-    throw new EnvError([...problems].sort());
+    const error = new EnvError([...problems].sort());
+    if (budgetWithKey) {
+      error.message = `${error.message} (${BUDGET_WITH_KEY})`;
+    }
+    throw error;
   }
 
   return Object.freeze({
@@ -450,9 +532,13 @@ export function loadEnv(source: Source = process.env): WorkerEnv {
     APPLE_KEY_ID: owner.APPLE_KEY_ID,
     APPLE_PRIVATE_KEY: owner.APPLE_PRIVATE_KEY,
     EXPO_ACCESS_TOKEN: owner.EXPO_ACCESS_TOKEN,
+    ANTHROPIC_API_KEY: owner.ANTHROPIC_API_KEY,
     ownerInputReport: Object.freeze({ missing: owner.missing, invalid: owner.invalid }),
     captureMail: (appEnv === 'local' || appEnv === 'ci') && owner.RESEND_API_KEY === null,
     capturePush: (appEnv === 'local' || appEnv === 'ci') && owner.EXPO_ACCESS_TOKEN === null,
+    // Converted once, here: ledger amounts are millionths of a dollar.
+    aiBudgetMicroUsd:
+      infra.AI_BUDGET_USD === null ? null : Math.round(infra.AI_BUDGET_USD * MICRO_USD_PER_USD),
     envLabel: appEnv,
   });
 }

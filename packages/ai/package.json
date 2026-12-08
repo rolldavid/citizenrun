@@ -9,7 +9,8 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "eval:screening": "tsx scripts/eval-screening.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

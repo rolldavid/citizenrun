@@ -1,0 +1,23 @@
+{
+  "origin": "reference",
+  "request": {
+    "method": "POST",
+    "path": "/v1/messages"
+  },
+  "status": 429,
+  "headers": {
+    "content-type": "application/json",
+    "request-id": "req_fixture_screen_13"
+  },
+  "body": {
+    "type": "error",
+    "error": {
+      "type": "rate_limit_error",
+      "message": "Your organization has reached its monthly spend limit for its usage tier.",
+      "details": {
+        "error_code": "enforced_spend_limit_reached"
+      }
+    },
+    "request_id": "req_fixture_screen_13"
+  }
+}

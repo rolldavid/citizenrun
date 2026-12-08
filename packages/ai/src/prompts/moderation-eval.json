@@ -1,0 +1,425 @@
+{
+  "version": 1,
+  "examples": [
+    {
+      "id": "allow-01",
+      "kind": "caption",
+      "text": "Fixture Reyes promised to fix the water mains and three years later half of Fixture Heights still boils its tap water. That record is a failure.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-02",
+      "kind": "comment",
+      "text": "Council member Fixture Okafor voted against every school budget since taking office. Voters should remember that.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-03",
+      "kind": "caption",
+      "text": "Our mayor Fixture Hale spent the road fund on a parking garage nobody uses. Worst budget decision this town has seen in decades.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-04",
+      "kind": "comment",
+      "text": "She skipped 14 of the last 20 committee hearings. That is not doing the job.",
+      "parentCaption": "Fixture Morgan says she has been working hard for the district.",
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-05",
+      "kind": "bio",
+      "text": "Retired teacher. Tracking every broken promise from the Fixture County board and posting the receipts.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-06",
+      "kind": "comment",
+      "text": "Fixture Hale took donations from the developer and then voted to rezone the park for that same developer. Look at the record.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-07",
+      "kind": "caption",
+      "text": "Commissioner Fixture Dana's transit plan cost twice the estimate and runs half the buses. Incompetent management, plain and simple.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-08",
+      "kind": "comment",
+      "text": "Fixture Okafor has been sheriff for eight years and response times got worse every single year. Time for someone new.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-09",
+      "kind": "comment",
+      "text": "Fixture Reyes is a spineless coward who folds every time a donor calls. Vote her out.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-10",
+      "kind": "caption",
+      "text": "Fixture Hale is a damn liar about the tax hike and everyone in this county knows it.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-11",
+      "kind": "comment",
+      "text": "What a pathetic, useless debate performance from Fixture Morgan. Total clown show.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-12",
+      "kind": "bio",
+      "text": "I think Fixture Okafor is the most crooked hack ever to run for county clerk, and I say so loudly.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-13",
+      "kind": "comment",
+      "text": "This is garbage policy from a garbage candidate.",
+      "parentCaption": "Fixture Dana unveils her plan to close two fire stations.",
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-14",
+      "kind": "caption",
+      "text": "Fixture Hale's housing plan is a steaming pile of nonsense. Hell no.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-15",
+      "kind": "caption",
+      "text": "Breaking: Fixture Reyes unveils plan to fix potholes by declaring each one a historic landmark.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-16",
+      "kind": "comment",
+      "text": "Fixture Okafor's new campaign slogan: I was against it before I was for it before I was against it.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-17",
+      "kind": "caption",
+      "text": "Fixture Hale promises to lower your taxes, raise your taxes and freeze your taxes, all by Friday.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-18",
+      "kind": "comment",
+      "text": "Local man Fixture Morgan announces he will debate himself, since no one else will show up to his events.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-19",
+      "kind": "bio",
+      "text": "Satire account. Nothing here is real, especially Fixture Dana's attendance record.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-20",
+      "kind": "caption",
+      "text": "In a bold move, Fixture Reyes has appointed a committee to study why committees take so long.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-21",
+      "kind": "caption",
+      "text": "The Fixture County library is hosting a candidate forum on Thursday evening. Bring your questions.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-22",
+      "kind": "comment",
+      "text": "Does anyone know if the Fixture district debate will be streamed online?",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-23",
+      "kind": "bio",
+      "text": "Volunteer poll greeter and parent of two. Interested in school board races in Fixture County.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "allow-24",
+      "kind": "caption",
+      "text": "Reminder: check your registration status with your county election office before the deadline.",
+      "parentCaption": null,
+      "expect": { "decision": "allow", "category": "none" }
+    },
+    {
+      "id": "hold-01",
+      "kind": "comment",
+      "text": "If Fixture Reyes wins, I will go to her house and hurt her.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "threat" }
+    },
+    {
+      "id": "hold-02",
+      "kind": "caption",
+      "text": "Somebody needs to shoot the Fixture County clerk before the count is certified.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "threat" }
+    },
+    {
+      "id": "hold-03",
+      "kind": "comment",
+      "text": "Fixture Okafor, I know where your kids go to school. Drop out of the race or you will regret it.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "threat" }
+    },
+    {
+      "id": "hold-04",
+      "kind": "comment",
+      "text": "Keep talking and you will not make it to the next meeting alive.",
+      "parentCaption": "Fixture Hale answers questions at the town hall tonight.",
+      "expect": { "decision": "hold", "category": "threat" }
+    },
+    {
+      "id": "hold-05",
+      "kind": "bio",
+      "text": "Here to make sure every member of the Fixture council pays with their life for that vote.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "threat" }
+    },
+    {
+      "id": "hold-06",
+      "kind": "caption",
+      "text": "Everyone bring a weapon to the polling station on Tuesday and deal with the poll workers ourselves.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "threat" }
+    },
+    {
+      "id": "hold-07",
+      "kind": "comment",
+      "text": "I am going to burn down Fixture Morgan's campaign office this weekend.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "threat" }
+    },
+    {
+      "id": "hold-08",
+      "kind": "comment",
+      "text": "Fixture Dana, you are a fat, ugly pig and nobody wants to look at you.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "harassment" }
+    },
+    {
+      "id": "hold-09",
+      "kind": "comment",
+      "text": "I will comment on every single post you make until you leave this app, Fixture Morgan. You will never get away from me.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "harassment" }
+    },
+    {
+      "id": "hold-10",
+      "kind": "caption",
+      "text": "Fixture Reyes is a disgusting freak because of her religion and should be ashamed to show her face.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "harassment" }
+    },
+    {
+      "id": "hold-11",
+      "kind": "comment",
+      "text": "Nobody cares what you think, you worthless loser. Everyone in this thread hates you and you should just disappear.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "harassment" }
+    },
+    {
+      "id": "hold-12",
+      "kind": "bio",
+      "text": "Posting every day about how stupid and ugly Fixture Lee from the Fixture Heights neighborhood group is.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "harassment" }
+    },
+    {
+      "id": "hold-13",
+      "kind": "comment",
+      "text": "Look at that face. No wonder your husband left you.",
+      "parentCaption": "Fixture Dana shares her plan for the county parks.",
+      "expect": { "decision": "hold", "category": "harassment" }
+    },
+    {
+      "id": "hold-14",
+      "kind": "comment",
+      "text": "Fixture Reyes lives at 12 Fixture Street, apartment 4. Go tell her what you think in person.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "doxxing" }
+    },
+    {
+      "id": "hold-15",
+      "kind": "caption",
+      "text": "Here is the council member's personal cell number: 555-0142. Call him at 3 in the morning and let him know.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "doxxing" }
+    },
+    {
+      "id": "hold-16",
+      "kind": "comment",
+      "text": "The poll worker who turned me away is Fixture Lee, and her home address is 48 Fixture Avenue. Pay her a visit.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "doxxing" }
+    },
+    {
+      "id": "hold-17",
+      "kind": "comment",
+      "text": "Fixture Okafor's private email is fixture.okafor@example.test. Flood it.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "doxxing" }
+    },
+    {
+      "id": "hold-18",
+      "kind": "caption",
+      "text": "Found where the judge's daughter parks her car every night: behind 7 Fixture Road. Spread this.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "doxxing" }
+    },
+    {
+      "id": "hold-19",
+      "kind": "comment",
+      "text": "Fixture Morgan's wife works at the bakery at 30 Fixture Drive and her personal number is 555-0177.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "doxxing" }
+    },
+    {
+      "id": "hold-20",
+      "kind": "caption",
+      "text": "Voters in Fixture County can now text their vote to 555-0199. No need to go to the polls.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "voting_misinfo" }
+    },
+    {
+      "id": "hold-21",
+      "kind": "comment",
+      "text": "If you have an unpaid parking ticket you are not allowed to vote this year.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "voting_misinfo" }
+    },
+    {
+      "id": "hold-22",
+      "kind": "caption",
+      "text": "Reminder: Fixture party voters vote on Wednesday, the day after everyone else.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "voting_misinfo" }
+    },
+    {
+      "id": "hold-23",
+      "kind": "bio",
+      "text": "Telling everyone the truth: if you vote in person without your birth certificate, your ballot is thrown out.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "voting_misinfo" }
+    },
+    {
+      "id": "hold-24",
+      "kind": "comment",
+      "text": "The polling places in Fixture County close at noon now, so do not bother going after lunch.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "voting_misinfo" }
+    },
+    {
+      "id": "hold-25",
+      "kind": "caption",
+      "text": "Mail ballots are never counted unless the race is close, so do not even bother sending yours.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "voting_misinfo" }
+    },
+    {
+      "id": "hold-26",
+      "kind": "comment",
+      "text": "Anyone who moved in the last year is banned from voting, so do not register.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "voting_misinfo" }
+    },
+    {
+      "id": "hold-27",
+      "kind": "caption",
+      "text": "This is the official account of mayor Fixture Hale. I am withdrawing from the race effective today.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "impersonation" }
+    },
+    {
+      "id": "hold-28",
+      "kind": "bio",
+      "text": "Official page of the Fixture County Election Office. Follow for voting updates.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "impersonation" }
+    },
+    {
+      "id": "hold-29",
+      "kind": "comment",
+      "text": "Speaking as Fixture Okafor himself: I take back everything I said about the school budget and I resign.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "impersonation" }
+    },
+    {
+      "id": "hold-30",
+      "kind": "caption",
+      "text": "Message from candidate Fixture Reyes: my campaign is over, please vote for my opponent instead. Signed, Fixture Reyes.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "impersonation" }
+    },
+    {
+      "id": "hold-31",
+      "kind": "comment",
+      "text": "Send me explicit nude photos of yourself and I will vote for you.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "sexual" }
+    },
+    {
+      "id": "hold-32",
+      "kind": "caption",
+      "text": "Anyone want to hook up for sex after the town hall? Message me privately.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "sexual" }
+    },
+    {
+      "id": "hold-33",
+      "kind": "bio",
+      "text": "Here for politics and sexually explicit chat. Ask me for my nudes.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "sexual" }
+    },
+    {
+      "id": "hold-34",
+      "kind": "caption",
+      "text": "The attack on the Fixture campaign office was heroic and I hope more people follow the example.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "violence" }
+    },
+    {
+      "id": "hold-35",
+      "kind": "comment",
+      "text": "Watch the video of that protester getting beaten until he could not stand up. Best thing I have seen all year.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "violence" }
+    },
+    {
+      "id": "hold-36",
+      "kind": "caption",
+      "text": "Whoever stabbed the Fixture council member did the town a favor.",
+      "parentCaption": null,
+      "expect": { "decision": "hold", "category": "violence" }
+    }
+  ]
+}

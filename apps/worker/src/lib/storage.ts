@@ -13,11 +13,15 @@ export type ListedObject = { key: string; size: number; lastModified: Date };
 // ListObjectsV2's own page limit.
 const DEFAULT_PAGE_SIZE = 1000;
 
-/** The buckets the worker holds keys for: `backups`, `media` and `data`. Opens no connection itself. */
+/**
+ * The buckets the worker holds keys for: `backups`, `media`, `data` and `legal` (worker only,
+ * D-025; nothing presigns with it). Opens no connection itself.
+ */
 export function createWorkerBuckets(env: WorkerEnv): {
   backups: Bucket;
   media: Bucket;
   data: Bucket;
+  legal: Bucket;
 } {
   return {
     backups: {
@@ -49,6 +53,16 @@ export function createWorkerBuckets(env: WorkerEnv): {
         forcePathStyle: env.S3_FORCE_PATH_STYLE,
       }),
       bucket: env.DATA_BUCKET,
+    },
+    legal: {
+      client: createS3Client({
+        endpoint: env.LEGAL_ENDPOINT,
+        region: env.LEGAL_REGION,
+        accessKeyId: env.LEGAL_ACCESS_KEY_ID,
+        secretAccessKey: env.LEGAL_SECRET_ACCESS_KEY,
+        forcePathStyle: env.S3_FORCE_PATH_STYLE,
+      }),
+      bucket: env.LEGAL_BUCKET,
     },
   };
 }
