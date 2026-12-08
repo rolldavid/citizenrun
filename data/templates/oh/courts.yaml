@@ -1131,7 +1131,7 @@ government_types:
       - key: common-pleas-judge-2a
         office_type: trial-judge
         applies_to:
-          name_pattern: ^(Adams|Champaign|Hardin|Henry|Logan|Morrow|Sandusky) County$
+          name_pattern: ^(Adams|Morrow|Sandusky) County$
           population_min: null
           population_max: null
         title: '{jurisdiction} Court of Common Pleas Judge'
@@ -1229,7 +1229,7 @@ government_types:
       - key: common-pleas-judge-3
         office_type: trial-judge
         applies_to:
-          name_pattern: ^(Allen|Ashtabula|Delaware|Fairfield|Marion|Medina|Muskingum|Portage|Scioto|Wood) County$
+          name_pattern: ^(Ashtabula|Wood) County$
           population_min: null
           population_max: null
         title: '{jurisdiction} Court of Common Pleas Judge'
@@ -1238,14 +1238,14 @@ government_types:
           count:
             value: 3
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-            quote: In Allen county, three judges
+            quote: In Ashtabula county, three judges
             citation: R.C. 2301.02(B)
           district_count: null
           label_pattern: null
         body_size:
           value: 3
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
-          quote: In Allen county, three judges
+          quote: In Ashtabula county, three judges
           citation: R.C. 2301.02(B)
         stagger: []
         term_years:
@@ -1278,24 +1278,24 @@ government_types:
       - key: common-pleas-judge-4
         office_type: trial-judge
         applies_to:
-          name_pattern: ^(Clark|Erie|Greene|Licking|Richland|Warren) County$
+          name_pattern: ^(Clark|Erie|Warren) County$
           population_min: null
           population_max: null
-        title: '{jurisdiction} Court of Common Pleas Judge'
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
-            value: 4
+            value: 3
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
             quote: In Erie county, four judges
-            citation: R.C. 2301.02(B)
+            citation: R.C. 2301.02(B), less the judge of R.C. 2301.03(N)(1); Clark less 2301.03(W)(1), Warren less 2301.03(R)
           district_count: null
           label_pattern: null
         body_size:
-          value: 4
+          value: 3
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
           quote: In Erie county, four judges
-          citation: R.C. 2301.02(B)
+          citation: R.C. 2301.02(B), less the judge of R.C. 2301.03(N)(1); Clark less 2301.03(W)(1), Warren less 2301.03(R)
         stagger: []
         term_years:
           value: 6
@@ -1330,21 +1330,21 @@ government_types:
           name_pattern: ^(Clermont) County$
           population_min: null
           population_max: null
-        title: '{jurisdiction} Court of Common Pleas Judge'
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
-            value: 5
+            value: 4
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
             quote: In Clermont county, five judges
-            citation: R.C. 2301.02(B)
+            citation: R.C. 2301.02(B), less the judge of R.C. 2301.03(Q)
           district_count: null
           label_pattern: null
         body_size:
-          value: 5
+          value: 4
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
           quote: In Clermont county, five judges
-          citation: R.C. 2301.02(B)
+          citation: R.C. 2301.02(B), less the judge of R.C. 2301.03(Q)
         stagger: []
         term_years:
           value: 6
@@ -1379,21 +1379,21 @@ government_types:
           name_pattern: ^(Lake|Trumbull) County$
           population_min: null
           population_max: null
-        title: '{jurisdiction} Court of Common Pleas Judge'
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
-            value: 6
+            value: 4
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
             quote: In Lake county, six judges
-            citation: R.C. 2301.02(B)
+            citation: R.C. 2301.02(B), less the judges of R.C. 2301.03(M)(1) and (2); Trumbull less 2301.03(J)
           district_count: null
           label_pattern: null
         body_size:
-          value: 6
+          value: 4
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
           quote: In Lake county, six judges
-          citation: R.C. 2301.02(B)
+          citation: R.C. 2301.02(B), less the judges of R.C. 2301.03(M)(1) and (2); Trumbull less 2301.03(J)
         stagger: []
         term_years:
           value: 6
@@ -1428,21 +1428,21 @@ government_types:
           name_pattern: ^(Mahoning) County$
           population_min: null
           population_max: null
-        title: '{jurisdiction} Court of Common Pleas Judge'
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
-            value: 7
+            value: 5
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
             quote: In Mahoning county, seven judges
-            citation: R.C. 2301.02(C)
+            citation: R.C. 2301.02(C), less the judges of R.C. 2301.03(E)(1) and (2)
           district_count: null
           label_pattern: null
         body_size:
-          value: 7
+          value: 5
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
           quote: In Mahoning county, seven judges
-          citation: R.C. 2301.02(C)
+          citation: R.C. 2301.02(C), less the judges of R.C. 2301.03(E)(1) and (2)
         stagger: []
         term_years:
           value: 6
@@ -1477,21 +1477,21 @@ government_types:
           name_pattern: ^(Stark) County$
           population_min: null
           population_max: null
-        title: '{jurisdiction} Court of Common Pleas Judge'
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
-            value: 8
+            value: 5
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
             quote: In Stark county, eight judges
-            citation: R.C. 2301.02(C)
+            citation: R.C. 2301.02(C), less the judges of R.C. 2301.03(H)(1)
           district_count: null
           label_pattern: null
         body_size:
-          value: 8
+          value: 5
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
           quote: In Stark county, eight judges
-          citation: R.C. 2301.02(C)
+          citation: R.C. 2301.02(C), less the judges of R.C. 2301.03(H)(1)
         stagger: []
         term_years:
           value: 6
@@ -1526,21 +1526,21 @@ government_types:
           name_pattern: ^(Lorain) County$
           population_min: null
           population_max: null
-        title: '{jurisdiction} Court of Common Pleas Judge'
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
-            value: 9
+            value: 6
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
             quote: In Lorain county, nine judges
-            citation: R.C. 2301.02(B)
+            citation: R.C. 2301.02(B), less the judges of R.C. 2301.03(C)(1)(a)
           district_count: null
           label_pattern: null
         body_size:
-          value: 9
+          value: 6
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
           quote: In Lorain county, nine judges
-          citation: R.C. 2301.02(B)
+          citation: R.C. 2301.02(B), less the judges of R.C. 2301.03(C)(1)(a)
         stagger: []
         term_years:
           value: 6
@@ -1575,21 +1575,21 @@ government_types:
           name_pattern: ^(Butler) County$
           population_min: null
           population_max: null
-        title: '{jurisdiction} Court of Common Pleas Judge'
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
-            value: 11
+            value: 7
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
             quote: In Butler county, eleven judges
-            citation: R.C. 2301.02(B)
+            citation: R.C. 2301.02(B), less the judges of R.C. 2301.03(K)(1) and (2)
           district_count: null
           label_pattern: null
         body_size:
-          value: 11
+          value: 7
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
           quote: In Butler county, eleven judges
-          citation: R.C. 2301.02(B)
+          citation: R.C. 2301.02(B), less the judges of R.C. 2301.03(K)(1) and (2)
         stagger: []
         term_years:
           value: 6
@@ -1624,21 +1624,21 @@ government_types:
           name_pattern: ^(Summit) County$
           population_min: null
           population_max: null
-        title: '{jurisdiction} Court of Common Pleas Judge'
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
-            value: 13
+            value: 10
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
             quote: In Summit county, thirteen judges
-            citation: R.C. 2301.02(C)
+            citation: R.C. 2301.02(C), less the judges of R.C. 2301.03(I)(1) and (2)
           district_count: null
           label_pattern: null
         body_size:
-          value: 13
+          value: 10
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
           quote: In Summit county, thirteen judges
-          citation: R.C. 2301.02(C)
+          citation: R.C. 2301.02(C), less the judges of R.C. 2301.03(I)(1) and (2)
         stagger: []
         term_years:
           value: 6
@@ -1673,21 +1673,21 @@ government_types:
           name_pattern: ^(Lucas) County$
           population_min: null
           population_max: null
-        title: '{jurisdiction} Court of Common Pleas Judge'
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
-            value: 14
+            value: 10
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
             quote: In Lucas county, fourteen judges
-            citation: R.C. 2301.02(C)
+            citation: R.C. 2301.02(C), less the judges of R.C. 2301.03(D)(1) and (2)
           district_count: null
           label_pattern: null
         body_size:
-          value: 14
+          value: 10
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
           quote: In Lucas county, fourteen judges
-          citation: R.C. 2301.02(C)
+          citation: R.C. 2301.02(C), less the judges of R.C. 2301.03(D)(1) and (2)
         stagger: []
         term_years:
           value: 6
@@ -1722,21 +1722,21 @@ government_types:
           name_pattern: ^(Montgomery) County$
           population_min: null
           population_max: null
-        title: '{jurisdiction} Court of Common Pleas Judge'
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
-            value: 15
+            value: 11
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
             quote: In Montgomery county, fifteen judges
-            citation: R.C. 2301.02(C)
+            citation: R.C. 2301.02(C), less the judges of R.C. 2301.03(F)(1) and (2)
           district_count: null
           label_pattern: null
         body_size:
-          value: 15
+          value: 11
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
           quote: In Montgomery county, fifteen judges
-          citation: R.C. 2301.02(C)
+          citation: R.C. 2301.02(C), less the judges of R.C. 2301.03(F)(1) and (2)
         stagger: []
         term_years:
           value: 6
@@ -1771,21 +1771,21 @@ government_types:
           name_pattern: ^(Hamilton) County$
           population_min: null
           population_max: null
-        title: '{jurisdiction} Court of Common Pleas Judge'
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
-            value: 21
+            value: 15
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
             quote: In Hamilton county, twenty-one judges
-            citation: R.C. 2301.02(C)
+            citation: R.C. 2301.02(C), less the judges of R.C. 2301.03(B)(1), (2) and (3)
           district_count: null
           label_pattern: null
         body_size:
-          value: 21
+          value: 15
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
           quote: In Hamilton county, twenty-one judges
-          citation: R.C. 2301.02(C)
+          citation: R.C. 2301.02(C), less the judges of R.C. 2301.03(B)(1), (2) and (3)
         stagger: []
         term_years:
           value: 6
@@ -1820,21 +1820,21 @@ government_types:
           name_pattern: ^(Franklin) County$
           population_min: null
           population_max: null
-        title: '{jurisdiction} Court of Common Pleas Judge'
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
-            value: 24
+            value: 17
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
             quote: In Franklin county, twenty-four judges
-            citation: R.C. 2301.02(C)
+            citation: R.C. 2301.02(C), less the judges of R.C. 2301.03(A)
           district_count: null
           label_pattern: null
         body_size:
-          value: 24
+          value: 17
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
           quote: In Franklin county, twenty-four judges
-          citation: R.C. 2301.02(C)
+          citation: R.C. 2301.02(C), less the judges of R.C. 2301.03(A)
         stagger: []
         term_years:
           value: 6
@@ -1869,21 +1869,707 @@ government_types:
           name_pattern: ^(Cuyahoga) County$
           population_min: null
           population_max: null
-        title: '{jurisdiction} Court of Common Pleas Judge'
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
         seats:
           arrangement: at_large
           count:
-            value: 39
+            value: 34
             source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
             quote: In Cuyahoga county, thirty-nine judges
-            citation: R.C. 2301.02(C)
+            citation: R.C. 2301.02(C), less the judges of R.C. 2301.03(L)(1)
           district_count: null
           label_pattern: null
         body_size:
-          value: 39
+          value: 34
           source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
           quote: In Cuyahoga county, thirty-nine judges
-          citation: R.C. 2301.02(C)
+          citation: R.C. 2301.02(C), less the judges of R.C. 2301.03(L)(1)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-general-judge-1
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Champaign|Hardin|Henry|Logan) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Henry county, two judges
+            citation: R.C. 2301.02(A), less the judge of R.C. 2301.03(BB); Champaign less 2301.03(DD)(1), Hardin less 2301.03(FF)(1), Logan less 2301.03(CC)(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Henry county, two judges
+          citation: R.C. 2301.02(A), less the judge of R.C. 2301.03(BB); Champaign less 2301.03(DD)(1), Hardin less 2301.03(FF)(1), Logan less 2301.03(CC)(1)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-general-judge-2
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Allen|Delaware|Fairfield|Greene|Licking|Marion|Medina|Muskingum|Portage|Richland|Scioto) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas, General Division Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+            quote: In Greene county, four judges
+            citation: R.C. 2301.02(B), less the judges of R.C. 2301.03(O)(1) and (2); the others less 2301.03(G), (P), (S), (T), (U), (V), (X), (Z)(1), (AA), (EE)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.02
+          quote: In Greene county, four judges
+          citation: R.C. 2301.02(B), less the judges of R.C. 2301.03(O)(1) and (2); the others less 2301.03(G), (P), (S), (T), (U), (V), (X), (Z)(1), (AA), (EE)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-domestic-relations-judge-1
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Allen|Clark|Clermont|Delaware|Fairfield|Greene|Hardin|Henry|Lake|Mahoning|Medina|Muskingum|Portage|Richland|Scioto|Warren) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas, Domestic Relations Division Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+            quote: (P) In Portage county, the judge of the court of common pleas, whose term begins January 2, 1987, and successors, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as the other judges of the court of common pleas of Portage county and shall be elected and designated as judge of the court of common pleas, division of domestic relations.
+            citation: R.C. 2301.03(P); likewise (E)(1), (G)(1), (M)(1), (O)(1), (Q), (R), (T), (U), (V), (W)(1), (X), (AA), (BB), (EE), (FF)(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+          quote: (P) In Portage county, the judge of the court of common pleas, whose term begins January 2, 1987, and successors, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as the other judges of the court of common pleas of Portage county and shall be elected and designated as judge of the court of common pleas, division of domestic relations.
+          citation: R.C. 2301.03(P); likewise (E)(1), (G)(1), (M)(1), (O)(1), (Q), (R), (T), (U), (V), (W)(1), (X), (AA), (BB), (EE), (FF)(1)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-domestic-relations-judge-2
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Butler|Licking|Lucas|Montgomery|Summit|Trumbull) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas, Domestic Relations Division Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+            quote: (J) In Trumbull county, the judges of the court of common pleas whose terms begin on January 1, 1953, and January 2, 1977, and successors, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as other judges of the court of common pleas of Trumbull county and shall be elected and designated as judges of the court of common pleas, division of domestic relations.
+            citation: R.C. 2301.03(J); likewise (D)(1), (F)(1), (I)(1), (K)(1), (S)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+          quote: (J) In Trumbull county, the judges of the court of common pleas whose terms begin on January 1, 1953, and January 2, 1977, and successors, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as other judges of the court of common pleas of Trumbull county and shall be elected and designated as judges of the court of common pleas, division of domestic relations.
+          citation: R.C. 2301.03(J); likewise (D)(1), (F)(1), (I)(1), (K)(1), (S)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-domestic-relations-judge-3
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Hamilton|Lorain) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas, Domestic Relations Division Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+            quote: The judges of the court of common pleas whose terms begin on January 5, 1957, January 16, 1981, and July 1, 1991, and successors, shall be elected and designated as judges of the court of common pleas, division of domestic relations,
+            citation: R.C. 2301.03(B)(2); Lorain 2301.03(C)(1)(a) and (c)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+          quote: The judges of the court of common pleas whose terms begin on January 5, 1957, January 16, 1981, and July 1, 1991, and successors, shall be elected and designated as judges of the court of common pleas, division of domestic relations,
+          citation: R.C. 2301.03(B)(2); Lorain 2301.03(C)(1)(a) and (c)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-domestic-relations-judge-cuyahoga
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Cuyahoga) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas, Domestic Relations Division Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+            quote: (L)(1) In Cuyahoga county, the judges of the court of common pleas whose terms begin on January 8, 1961, January 9, 1961, January 18, 1975, January 19, 1975, and January 13, 1987, and successors, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as other judges of the court of common pleas of Cuyahoga county and shall be elected and designated as judges of the court of common pleas, division of domestic relations.
+            citation: R.C. 2301.03(L)(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+          quote: (L)(1) In Cuyahoga county, the judges of the court of common pleas whose terms begin on January 8, 1961, January 9, 1961, January 18, 1975, January 19, 1975, and January 13, 1987, and successors, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as other judges of the court of common pleas of Cuyahoga county and shall be elected and designated as judges of the court of common pleas, division of domestic relations.
+          citation: R.C. 2301.03(L)(1)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-domestic-relations-judge-franklin
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Franklin) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas, Domestic Relations Division Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+            quote: (A) In Franklin county, the judges of the court of common pleas whose terms begin on January 1, 1953, January 2, 1953, January 5, 1969, January 5, 1977, January 2, 1997, January 9, 2019, and January 3, 2021, and successors, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as other judges of the court of common pleas of Franklin county and shall be elected and designated as judges of the court of common pleas, division of domestic relations.
+            citation: R.C. 2301.03(A)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+          quote: (A) In Franklin county, the judges of the court of common pleas whose terms begin on January 1, 1953, January 2, 1953, January 5, 1969, January 5, 1977, January 2, 1997, January 9, 2019, and January 3, 2021, and successors, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as other judges of the court of common pleas of Franklin county and shall be elected and designated as judges of the court of common pleas, division of domestic relations.
+          citation: R.C. 2301.03(A)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-juvenile-judge-1
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Erie|Greene|Lake|Mahoning|Richland|Summit) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas, Juvenile Division Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+            quote: The judge of the court of common pleas whose term begins on January 4, 1979, and successors, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as other judges of the court of common pleas of Lake county, shall be elected and designated as judge of the court of common pleas, juvenile division,
+            citation: R.C. 2301.03(M)(2); likewise (E)(2), (G)(2), (I)(2), (N)(1), (O)(2)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+          quote: The judge of the court of common pleas whose term begins on January 4, 1979, and successors, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as other judges of the court of common pleas of Lake county, shall be elected and designated as judge of the court of common pleas, juvenile division,
+          citation: R.C. 2301.03(M)(2); likewise (E)(2), (G)(2), (I)(2), (N)(1), (O)(2)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-juvenile-judge-2
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Butler|Hamilton|Lucas|Montgomery) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas, Juvenile Division Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+            quote: The judges of the court of common pleas whose terms begin on January 3, 1987, and January 2, 2003, and successors, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as other judges of the court of common pleas of Butler county, shall be elected and designated as judges of the court of common pleas, juvenile division,
+            citation: R.C. 2301.03(K)(2); likewise (B)(1), (D)(2), (F)(2)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+          quote: The judges of the court of common pleas whose terms begin on January 3, 1987, and January 2, 2003, and successors, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as other judges of the court of common pleas of Butler county, shall be elected and designated as judges of the court of common pleas, juvenile division,
+          citation: R.C. 2301.03(K)(2); likewise (B)(1), (D)(2), (F)(2)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-family-court-judge-stark
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Stark) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas, Family Court Division Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+            quote: (H)(1) In Stark county, the judges of the court of common pleas whose terms begin on January 1, 1953, January 2, 1959, and January 1, 1993, and successors, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as other judges of the court of common pleas of Stark county and shall be elected and designated as judges of the court of common pleas, family court division.
+            citation: R.C. 2301.03(H)(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+          quote: (H)(1) In Stark county, the judges of the court of common pleas whose terms begin on January 1, 1953, January 2, 1959, and January 1, 1993, and successors, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as other judges of the court of common pleas of Stark county and shall be elected and designated as judges of the court of common pleas, family court division.
+          citation: R.C. 2301.03(H)(1)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-family-court-judge-logan
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Logan) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas, Family Court Division Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+            quote: (CC)(1) In Logan county, the judge of the court of common pleas whose term begins January 2, 2005, and the successors to that judge, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as the other judges of the court of common pleas of Logan county and shall be elected and designated as judge of the court of common pleas, family court division.
+            citation: R.C. 2301.03(CC)(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+          quote: (CC)(1) In Logan county, the judge of the court of common pleas whose term begins January 2, 2005, and the successors to that judge, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as the other judges of the court of common pleas of Logan county and shall be elected and designated as judge of the court of common pleas, family court division.
+          citation: R.C. 2301.03(CC)(1)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-domestic-relations-juvenile-probate-judge-marion
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Marion) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas, Domestic Relations-Juvenile-Probate Division Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+            quote: (Z)(1) In Marion county, the judge of the court of common pleas whose term begins on February 9, 1999, and the successors to that judge, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as the other judges of the court of common pleas of Marion county and shall be elected and designated as judge of the court of common pleas, domestic relations-juvenile-probate division.
+            citation: R.C. 2301.03(Z)(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+          quote: (Z)(1) In Marion county, the judge of the court of common pleas whose term begins on February 9, 1999, and the successors to that judge, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as the other judges of the court of common pleas of Marion county and shall be elected and designated as judge of the court of common pleas, domestic relations-juvenile-probate division.
+          citation: R.C. 2301.03(Z)(1)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-domestic-relations-juvenile-probate-judge-champaign
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Champaign) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Court of Common Pleas, Domestic Relations-Juvenile-Probate Division Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+            quote: (DD)(1) In Champaign county, the judge of the court of common pleas whose term begins February 9, 2003, and the judge of the court of common pleas whose term begins February 10, 2009, and the successors to those judges, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as the other judges of the court of common pleas of Champaign county and shall be elected and designated as judges of the court of common pleas, domestic relations-juvenile-probate division.
+            citation: R.C. 2301.03(DD)(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+          quote: (DD)(1) In Champaign county, the judge of the court of common pleas whose term begins February 9, 2003, and the judge of the court of common pleas whose term begins February 10, 2009, and the successors to those judges, shall have the same qualifications, exercise the same powers and jurisdiction, and receive the same compensation as the other judges of the court of common pleas of Champaign county and shall be elected and designated as judges of the court of common pleas, domestic relations-juvenile-probate division.
+          citation: R.C. 2301.03(DD)(1)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.01
+          quote: Each judge of a court of common pleas shall be elected for six years at the general election
+          citation: R.C. 2301.01(B)
+        term_limit_terms: null
+        schedule: oh_judicial
+        track_set: oh_judicial
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: common-pleas-drug-court-judge-hamilton
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Hamilton) County$
+          population_min: null
+          population_max: null
+        title: Hamilton County Court of Common Pleas Drug Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+            quote: (3) The judge of the court of common pleas of Hamilton county whose term begins on January 3, 1997, and the successors to that judge shall each be elected and designated as the drug court judge of the court of common pleas of Hamilton county.
+            citation: R.C. 2301.03(B)(3)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-2301.03
+          quote: (3) The judge of the court of common pleas of Hamilton county whose term begins on January 3, 1997, and the successors to that judge shall each be elected and designated as the drug court judge of the court of common pleas of Hamilton county.
+          citation: R.C. 2301.03(B)(3)
         stagger: []
         term_years:
           value: 6
@@ -1915,7 +2601,7 @@ government_types:
       - key: probate-judge
         office_type: trial-judge
         applies_to:
-          name_pattern: ^(?!(Cuyahoga|Harrison|Henry|Morgan|Morrow|Noble|Wyandot) County$).* County$
+          name_pattern: ^(?!(Champaign|Cuyahoga|Harrison|Henry|Morgan|Morrow|Noble|Wyandot) County$).* County$
           population_min: null
           population_max: null
         title: '{jurisdiction} Court of Common Pleas, Probate Division Judge'

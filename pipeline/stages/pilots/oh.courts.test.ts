@@ -278,8 +278,8 @@ describe('Ohio courts family', () => {
     // Every id the fragment names is the base module's or the part's, and the part's is named.
     const entries = templateOfficeEntries(fragment.template).map(({ entry }) => entry);
     const courts = entries.filter((e) => FAMILY_OFFICE_TYPES.courts.includes(e.office_type));
-    // The fragment's 14 statewide entries and 55 county entries; the rest is the stubbed township.
-    expect(courts).toHaveLength(69);
+    // The fragment's 14 statewide entries and 69 county entries; the rest is the stubbed township.
+    expect(courts).toHaveLength(83);
     for (const entry of courts) {
       expect(MODULE.schedules).toContain(entry.schedule);
       expect(MODULE.trackSets).toContain(entry.track_set);
@@ -316,18 +316,21 @@ describe('Ohio courts family', () => {
     // The judges of the twelve courts sum to 69 (R.C. 2501.02(B) and 2501.011 to 2501.013).
     const appeals = fragment.template.statewide.filter((e) => e.district !== null);
     expect(appeals.map((e) => e.seats.count?.value)).toEqual([6, 5, 4, 4, 6, 5, 4, 12, 5, 8, 5, 5]);
-    // R.C. 2301.02: each county in exactly one common pleas entry; 311 judges in all.
-    const commonPleas = countyEntries().filter((e) => e.key.startsWith('common-pleas-judge-'));
+    // R.C. 2301.02: 311 judges in all, each county's in one office or, where R.C. 2301.03 elects
+    // judges to a division, one office for each division; Champaign's probate judge is a judge of its
+    // domestic relations-juvenile-probate division (R.C. 2301.03(DD)), so 312 seats.
+    const commonPleas = countyEntries().filter((e) => e.key.startsWith('common-pleas-'));
     let judges = 0;
     for (const name of COUNTIES) {
-      const keys = entriesOf(name).filter((key) => key.startsWith('common-pleas-judge-'));
-      expect(keys, name).toHaveLength(1);
-      judges += commonPleas.find((e) => e.key === keys[0])?.seats.count?.value ?? 0;
+      const entries = commonPleas.filter((e) => entriesOf(name).includes(e.key));
+      expect(entries.length, name).toBeGreaterThanOrEqual(1);
+      expect(new Set(entries.map((e) => e.title)).size, name).toBe(entries.length);
+      judges += entries.reduce((sum, e) => sum + (e.seats.count?.value ?? 0), 0);
     }
-    expect(judges).toBe(311);
+    expect(judges).toBe(312);
     // R.C. 2101.02 and 2301.02: a probate judge in every county but the six whose common pleas judge
-    // does the probate work; Cuyahoga has two (R.C. 2101.021).
-    const noProbate = ['Harrison', 'Henry', 'Morgan', 'Morrow', 'Noble', 'Wyandot'];
+    // does the probate work and Champaign (R.C. 2301.03(DD)); Cuyahoga has two (R.C. 2101.021).
+    const noProbate = ['Champaign', 'Harrison', 'Henry', 'Morgan', 'Morrow', 'Noble', 'Wyandot'];
     for (const name of COUNTIES) {
       const probate = entriesOf(name).filter((key) => key.startsWith('probate-judge'));
       const want = noProbate.includes(name)
@@ -430,11 +433,21 @@ describe('Ohio courts family', () => {
         'tiger:county:39067',
       ],
     ]);
+    // R.C. 2301.03(A) elects seven of Franklin's 24 judges to the division of domestic relations.
     expect(view(FRANKLIN)).toEqual([
       [
-        'Franklin County Court of Common Pleas Judge',
+        'Franklin County Court of Common Pleas, Domestic Relations Division Judge',
         'trial-judge',
-        24,
+        7,
+        null,
+        6,
+        false,
+        'tiger:county:39049',
+      ],
+      [
+        'Franklin County Court of Common Pleas, General Division Judge',
+        'trial-judge',
+        17,
         null,
         6,
         false,
@@ -459,11 +472,21 @@ describe('Ohio courts family', () => {
         'tiger:county:39049',
       ],
     ]);
+    // R.C. 2301.03(L)(1) elects five of Cuyahoga's 39 judges to the division of domestic relations.
     expect(view(CUYAHOGA)).toEqual([
       [
-        'Cuyahoga County Court of Common Pleas Judge',
+        'Cuyahoga County Court of Common Pleas, Domestic Relations Division Judge',
         'trial-judge',
-        39,
+        5,
+        null,
+        6,
+        false,
+        'tiger:county:39035',
+      ],
+      [
+        'Cuyahoga County Court of Common Pleas, General Division Judge',
+        'trial-judge',
+        34,
         null,
         6,
         false,
@@ -531,9 +554,10 @@ describe('Ohio courts family', () => {
     expect(electionView(celina)).toEqual([['2029-11-06', 'general', null]]);
     // Common pleas and probate judges: no year from a cited source (D-923).
     for (const [unit, title] of [
-      [FRANKLIN, 'Franklin County Court of Common Pleas Judge'],
+      [FRANKLIN, 'Franklin County Court of Common Pleas, General Division Judge'],
+      [FRANKLIN, 'Franklin County Court of Common Pleas, Domestic Relations Division Judge'],
       [FRANKLIN, 'Franklin County Court of Common Pleas, Probate Division Judge'],
-      [CUYAHOGA, 'Cuyahoga County Court of Common Pleas Judge'],
+      [CUYAHOGA, 'Cuyahoga County Court of Common Pleas, General Division Judge'],
       [HARRISON, 'Harrison County Court of Common Pleas Judge'],
     ] as const) {
       expect(electionView(officeSlug(unit, title)), title).toEqual([]);
