@@ -24,6 +24,7 @@ export const LOAD_QUEUES = [
   'bundle.load',
   'bundle.revert',
   'money.load',
+  'records.load',
 ] as const satisfies readonly JobName[];
 
 const MINUTE_MS = 60_000;

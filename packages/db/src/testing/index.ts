@@ -66,6 +66,33 @@ export {
   insertMoneyWorld,
 } from '../bundle/__fixtures__/money/world.ts';
 export type { InsertedMoneyWorld } from '../bundle/__fixtures__/money/world.ts';
+export {
+  FIXTURE_HOUSE,
+  RECORDS_GATE_CASES,
+  baseClaimKey,
+  baseRecordsRows,
+  bodyRow,
+  buildRecordsFixture,
+  corruptFile as corruptRecordsFile,
+  measureKeyOf,
+  putRecordsFixture,
+  removeRecordsRows,
+  replaceRecordsRow,
+  rollCallKeyOf,
+  withRecordsChange,
+} from '../bundle/__fixtures__/records/build.ts';
+export type {
+  RecordsFixtureOptions,
+  RecordsFixtureRows,
+  RecordsGateCase,
+} from '../bundle/__fixtures__/records/build.ts';
+export {
+  RECORDS_LIVE_TABLES,
+  RECORDS_LOAD_NOW,
+  insertRecordsWorld,
+  snapshotRecords,
+} from '../bundle/__fixtures__/records/world.ts';
+export type { InsertedRecordsWorld } from '../bundle/__fixtures__/records/world.ts';
 export type { BucketKind } from './names.ts';
 export {
   TILE_WORLD_BOXES,

@@ -673,4 +673,38 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 10, // J-data-ops.digest
     },
   },
+  'records.poll': {
+    queue: {
+      policy: JOB_POLICIES['records.poll'], // J-records.poll
+      retryLimit: 2, // D-238
+      retryDelay: 60, // J-records.poll
+      retryBackoff: true, // D-238
+      retryDelayMax: 900, // J-records.poll
+      expireInSeconds: 300, // J-records.poll
+      heartbeatSeconds: null, // J-records.poll
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-records.poll
+      pollingIntervalSeconds: 10, // J-records.poll
+    },
+  },
+  'records.load': {
+    queue: {
+      policy: JOB_POLICIES['records.load'], // J-records.load
+      retryLimit: 2, // D-238
+      retryDelay: 300, // J-records.load
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600, // J-records.load
+      expireInSeconds: 14400, // J-records.load
+      heartbeatSeconds: 60, // J-records.load
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-records.load
+      pollingIntervalSeconds: 5, // J-records.load
+    },
+  },
 };
