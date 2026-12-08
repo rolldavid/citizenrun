@@ -1,0 +1,46 @@
+form_id: pa-candidate-committee-authorization
+sha256: ad89cedd7beb53a1aebe8e25e9e2fc727d14ee2cebac7cd52defe3788438d2ed
+flatten: true
+rows_per_sheet: null
+never_fill: ['Signature Of Candidate', 'Date of Authorization', 'FOR OFFICE USE ONLY']
+fields:
+  - {
+      pdf_name: 'NAME OF CANDIDATE AUTHORIZING POLITICAL COMMITTEE',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: 'ADDRESS OF CANDIDATE',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: "The candidate's address; city, state and ZIP have their own boxes, left for the candidate.",
+    }
+  - {
+      pdf_name: 'OFFICE SOUGHT BY CANDIDATE',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: 'DISTRICT NUMBER',
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: 'NAME OF POLITICAL PARTYBODY',
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
