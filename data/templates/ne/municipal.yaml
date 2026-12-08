@@ -46,7 +46,22 @@ government_types:
           source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
           quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
           citation: Neb. Rev. Stat. 32-557
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-216
+            quote: 'The vote of five members of the city council shall be required to override any veto by the mayor.'
+            citation: Neb. Rev. Stat. 14-216
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-216
+            quote: 'The vote of five members of the city council shall be required to override any veto by the mayor.'
+            citation: Neb. Rev. Stat. 14-216
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-216
+            quote: 'The vote of five members of the city council shall be required to override any veto by the mayor.'
+            citation: Neb. Rev. Stat. 14-216
         pay:
           local: true
         pay_range: null
@@ -91,7 +106,47 @@ government_types:
           source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
           quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
           citation: Neb. Rev. Stat. 32-557
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-402
+            quote: 'Within such districts the city council may regulate, restrict, or prohibit the erection, construction, reconstruction, alteration, or use of buildings, structures, or land.'
+            citation: Neb. Rev. Stat. 14-402(1)
+          - power: building-energy-codes
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-132
+            quote: '(1) The city council of any city or board of trustees of any village may adopt by ordinance the conditions, provisions, limitations, and terms of a plumbing code, an electrical code, a fire prevention code, a building or construction code, and any other standard code which contains rules and regulations printed as a code in book, pamphlet, or electronic form, by reference to such code, or portions thereof, alone, without setting forth in the ordinance the conditions, provisions, limitations, and terms of such code.'
+            citation: Neb. Rev. Stat. 18-132(1)
+          - power: utility-rates
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-106
+            quote: 'The city council of a city of the metropolitan class shall have the power to regulate and provide for the lighting of streets, laying down gas and other pipes, and erection of lampposts, electric towers, or other apparatus; to regulate the sale and use of gas and electric lights; to fix and determine from time to time the price of gas, the charge of electric lights and power, and the rents of gas meters within the city, when not furnished by public authority, and regulate the inspection of such gas meters;'
+            citation: Neb. Rev. Stat. 14-106
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-2116
+            quote: '(1) Following the public hearings required under section 18-2115, the governing body may approve a redevelopment plan if (a) it finds and documents in writing that the plan is feasible and in conformity with the general plan for the development of the city as a whole and the plan is in conformity with the legislative declarations and determinations set forth in the Community Development Law and (b) it finds and documents in writing that, if the plan uses funds authorized in section 18-2147, (i) the redevelopment project in the plan would not be economically feasible without the use of tax-increment financing, (ii) the redevelopment project would not occur in the community redevelopment area without the use of tax-increment financing, and (iii) the costs and benefits of the redevelopment project, including costs and benefits to other affected political subdivisions, the economy of the community, and the demand for public and private services, have been analyzed by the governing body and have been found to be in the long-term best interest of the community impacted by the redevelopment project.'
+            citation: Neb. Rev. Stat. 18-2116(1)
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-103
+            quote: 'The city council may create a board of health in cases of a general epidemic or may cooperate with the boards of health provided by the laws of this state.'
+            citation: Neb. Rev. Stat. 14-103
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-385
+            quote: '(1) Subject to sections 14-384 to 14-3,127, any city shall have the power and is authorized to: (a) Pave, repave, surface, resurface, and relay paving;'
+            citation: Neb. Rev. Stat. 14-385(1)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-102
+            quote: 'In addition to the powers granted in section 14-101, cities of the metropolitan class shall have power by ordinance: (1) To levy any tax or special assessment authorized by law;'
+            citation: Neb. Rev. Stat. 14-102(1)
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-215
+            quote: 'The city council of a city of the metropolitan class shall have power to: (1) Create any office or board deemed necessary; (2) Discontinue any employment or abolish any office at any time when, in the judgment of the city council, such employment or office is no longer necessary; (3) Fix the salary and compensation of all city officers and employees where such salary or compensation is not fixed or established by law; and'
+            citation: Neb. Rev. Stat. 14-215(3)
         pay:
           local: true
         pay_range: null
@@ -138,7 +193,12 @@ government_types:
           source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
           quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
           citation: Neb. Rev. Stat. 32-557
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=15-202
+            quote: 'A city of the primary class shall have the power to levy taxes for general revenue purposes on all property within the corporate limits of the city taxable according to the laws of Nebraska and to levy an occupation tax on public service property or corporations in such amounts as may be proper and necessary, in the judgment of the mayor and city council, for purposes of revenue.'
+            citation: Neb. Rev. Stat. 15-202
         pay:
           local: true
         pay_range: null
@@ -171,7 +231,47 @@ government_types:
           source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
           quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
           citation: Neb. Rev. Stat. 32-557
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=15-902
+            quote: '(1) Every city of the primary class shall have power within the corporate limits of the city or within the extraterritorial zoning jurisdiction of the city to regulate and restrict: (a) The location, height, bulk, and size of buildings and other structures; (b) the percentage of a lot that may be occupied; (c) the size of yards, courts, and other open spaces; (d) the density of population; and (e) the locations and uses of buildings, structures, and land for trade, industry, business, residences, and other purposes.'
+            citation: Neb. Rev. Stat. 15-902(1)
+          - power: building-energy-codes
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-132
+            quote: '(1) The city council of any city or board of trustees of any village may adopt by ordinance the conditions, provisions, limitations, and terms of a plumbing code, an electrical code, a fire prevention code, a building or construction code, and any other standard code which contains rules and regulations printed as a code in book, pamphlet, or electronic form, by reference to such code, or portions thereof, alone, without setting forth in the ordinance the conditions, provisions, limitations, and terms of such code.'
+            citation: Neb. Rev. Stat. 18-132(1)
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=15-223
+            quote: 'A city of the primary class shall have the power to fix the rate to be paid for the use of water furnished by the city or any person or corporation by means of waterworks and provide by ordinance that any tax for the use of water furnished by such city shall be a lien upon the property where such water is furnished.'
+            citation: Neb. Rev. Stat. 15-223
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-2116
+            quote: '(1) Following the public hearings required under section 18-2115, the governing body may approve a redevelopment plan if (a) it finds and documents in writing that the plan is feasible and in conformity with the general plan for the development of the city as a whole and the plan is in conformity with the legislative declarations and determinations set forth in the Community Development Law and (b) it finds and documents in writing that, if the plan uses funds authorized in section 18-2147, (i) the redevelopment project in the plan would not be economically feasible without the use of tax-increment financing, (ii) the redevelopment project would not occur in the community redevelopment area without the use of tax-increment financing, and (iii) the costs and benefits of the redevelopment project, including costs and benefits to other affected political subdivisions, the economy of the community, and the demand for public and private services, have been analyzed by the governing body and have been found to be in the long-term best interest of the community impacted by the redevelopment project.'
+            citation: Neb. Rev. Stat. 18-2116(1)
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=15-236
+            quote: 'The city may create a department of health, make laws and regulations for that purpose, and enforce such ordinances, bylaws, rules, and regulations as provided in section 15-263.'
+            citation: Neb. Rev. Stat. 15-236
+          - power: local-transport-funding
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=15-701
+            quote: 'The city council of a city of the primary class shall have the power by ordinance to create, open, widen, or otherwise improve, vacate, control, name, and rename any street, alley, or public way or ways, including the sidewalk space within the corporate limits of the city, except that all damages sustained by the owners of the property thereon by opening or widening shall be ascertained as provided in sections 76-704 to 76-724.'
+            citation: Neb. Rev. Stat. 15-701
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=15-202
+            quote: 'A city of the primary class shall have the power to levy taxes for general revenue purposes on all property within the corporate limits of the city taxable according to the laws of Nebraska and to levy an occupation tax on public service property or corporations in such amounts as may be proper and necessary, in the judgment of the mayor and city council, for purposes of revenue.'
+            citation: Neb. Rev. Stat. 15-202
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=15-309
+            quote: '(1) Subject to subsection (2) of this section, the city council of a city of the primary class shall have the power by ordinance to fix the salaries of the officers and employees of the city and provide by ordinance for the forfeiting of the salary of any officer or employee.'
+            citation: Neb. Rev. Stat. 15-309(1)
         pay: null
         pay_range: null
         benefits: null
@@ -212,7 +312,27 @@ government_types:
           source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
           quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
           citation: Neb. Rev. Stat. 32-557
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=16-313
+            quote: 'The mayor of a city of the first class shall have the power to approve or veto any ordinance passed by the city council and to approve or veto any order, bylaw, resolution, award of or vote to enter into any contract, or the allowance of any claim.'
+            citation: Neb. Rev. Stat. 16-313
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=16-238
+            quote: 'In all other cities, a board of health shall be created consisting of five members: The mayor, who shall be chairperson, a physician, who shall be medical adviser, the chief of police, who shall be secretary and quarantine officer, the president of the city council, and one other member.'
+            citation: Neb. Rev. Stat. 16-238
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=16-313
+            quote: 'The mayor of a city of the first class shall have the power to approve or veto any ordinance passed by the city council and to approve or veto any order, bylaw, resolution, award of or vote to enter into any contract, or the allowance of any claim.'
+            citation: Neb. Rev. Stat. 16-313
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=16-310
+            quote: 'The officers and employees in cities of the first class shall receive such compensation as the mayor and city council shall fix by ordinance.'
+            citation: Neb. Rev. Stat. 16-310
         pay:
           local: true
         pay_range: null
@@ -250,7 +370,57 @@ government_types:
           source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
           quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
           citation: Neb. Rev. Stat. 32-557
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=19-901
+            quote: '(1) For the purpose of promoting health, safety, morals, or the general welfare of the community, the city council of a city of the first class or city of the second class or the village board of trustees of a village may adopt zoning regulations which regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lots that may be occupied, the size of yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures, and land for trade, industry, residence, or other purposes.'
+            citation: Neb. Rev. Stat. 19-901(1)
+          - power: building-energy-codes
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-132
+            quote: '(1) The city council of any city or board of trustees of any village may adopt by ordinance the conditions, provisions, limitations, and terms of a plumbing code, an electrical code, a fire prevention code, a building or construction code, and any other standard code which contains rules and regulations printed as a code in book, pamphlet, or electronic form, by reference to such code, or portions thereof, alone, without setting forth in the ordinance the conditions, provisions, limitations, and terms of such code.'
+            citation: Neb. Rev. Stat. 18-132(1)
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=16-681
+            quote: 'Any city of the first class owning, operating or maintaining its own gas, water, power, light, or heat system shall furnish any person applying therefor, along the line of its pipes, mains, wires, or other conduits, subject to reasonable rules and regulations, with gas, water, power, light, or heat. Such city shall regulate and fix the rental or rate for gas, water, power, light, or heat and regulate and fix the charges for water meters, power meters, gas meters, light meters, or heat meters or other device or means necessary for determining the consumption of gas, water, power, light, or heat.'
+            citation: Neb. Rev. Stat. 16-681
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=16-681
+            quote: 'Any city of the first class owning, operating or maintaining its own gas, water, power, light, or heat system shall furnish any person applying therefor, along the line of its pipes, mains, wires, or other conduits, subject to reasonable rules and regulations, with gas, water, power, light, or heat. Such city shall regulate and fix the rental or rate for gas, water, power, light, or heat and regulate and fix the charges for water meters, power meters, gas meters, light meters, or heat meters or other device or means necessary for determining the consumption of gas, water, power, light, or heat.'
+            citation: Neb. Rev. Stat. 16-681
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-2116
+            quote: '(1) Following the public hearings required under section 18-2115, the governing body may approve a redevelopment plan if (a) it finds and documents in writing that the plan is feasible and in conformity with the general plan for the development of the city as a whole and the plan is in conformity with the legislative declarations and determinations set forth in the Community Development Law and (b) it finds and documents in writing that, if the plan uses funds authorized in section 18-2147, (i) the redevelopment project in the plan would not be economically feasible without the use of tax-increment financing, (ii) the redevelopment project would not occur in the community redevelopment area without the use of tax-increment financing, and (iii) the costs and benefits of the redevelopment project, including costs and benefits to other affected political subdivisions, the economy of the community, and the demand for public and private services, have been analyzed by the governing body and have been found to be in the long-term best interest of the community impacted by the redevelopment project.'
+            citation: Neb. Rev. Stat. 18-2116(1)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=16-225
+            quote: 'A city of the first class may regulate its police force, establish and support a night watch, impose fines, forfeitures, confinement, and penalties for the breach of any ordinance, and for recovery and collection of such fines, forfeitures, and penalties.'
+            citation: Neb. Rev. Stat. 16-225
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=16-238
+            quote: 'In all other cities, a board of health shall be created consisting of five members: The mayor, who shall be chairperson, a physician, who shall be medical adviser, the chief of police, who shall be secretary and quarantine officer, the president of the city council, and one other member.'
+            citation: Neb. Rev. Stat. 16-238
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=16-249
+            quote: 'A city of the first class may provide for the grading, repairing, and sprinkling of any street, avenue, or alley, and the construction of bridges, culverts, and sewers, and shall defray the repairs of the street, avenue, alley, bridge, culvert, or sewer out of the proper fund of such city, but no street shall be graded except the street ordered to be done by the affirmative vote of two-thirds of the city council.'
+            citation: Neb. Rev. Stat. 16-249
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=16-203
+            quote: 'A city of the first class may levy taxes for general revenue purposes in any one year, not exceeding forty-two cents on each one hundred dollars upon the taxable value of all the taxable property in the limits of such city.'
+            citation: Neb. Rev. Stat. 16-203
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=16-310
+            quote: 'The officers and employees in cities of the first class shall receive such compensation as the mayor and city council shall fix by ordinance.'
+            citation: Neb. Rev. Stat. 16-310
         pay: null
         pay_range: null
         benefits: null
@@ -291,7 +461,32 @@ government_types:
           source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
           quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
           citation: Neb. Rev. Stat. 32-557
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-111
+            quote: 'The mayor in any city of the second class shall have power to veto or sign any ordinance passed by the city council and to approve or veto any order, bylaw, resolution, award of or vote to enter into any contract, or the allowance of any claim.'
+            citation: Neb. Rev. Stat. 17-111
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-107
+            quote: '(3)(a) The mayor, by and with the consent of the city council, shall appoint such a number of regular police officers as may be necessary.'
+            citation: Neb. Rev. Stat. 17-107(3)(a)
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-121
+            quote: '(3) In all other cities of the second class, a board of health shall be created consisting of four members: The mayor, who shall be chairperson, the president of the city council, and two other members.'
+            citation: Neb. Rev. Stat. 17-121(3)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-111
+            quote: 'The mayor in any city of the second class shall have power to veto or sign any ordinance passed by the city council and to approve or veto any order, bylaw, resolution, award of or vote to enter into any contract, or the allowance of any claim.'
+            citation: Neb. Rev. Stat. 17-111
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-108
+            quote: 'The officers and employees of a city of the second class shall receive such compensation as the mayor and city council shall fix by ordinance.'
+            citation: Neb. Rev. Stat. 17-108
         pay:
           local: true
         pay_range: null
@@ -334,7 +529,52 @@ government_types:
           source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
           quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
           citation: Neb. Rev. Stat. 32-557
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=19-901
+            quote: '(1) For the purpose of promoting health, safety, morals, or the general welfare of the community, the city council of a city of the first class or city of the second class or the village board of trustees of a village may adopt zoning regulations which regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lots that may be occupied, the size of yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures, and land for trade, industry, residence, or other purposes.'
+            citation: Neb. Rev. Stat. 19-901(1)
+          - power: building-energy-codes
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-132
+            quote: '(1) The city council of any city or board of trustees of any village may adopt by ordinance the conditions, provisions, limitations, and terms of a plumbing code, an electrical code, a fire prevention code, a building or construction code, and any other standard code which contains rules and regulations printed as a code in book, pamphlet, or electronic form, by reference to such code, or portions thereof, alone, without setting forth in the ordinance the conditions, provisions, limitations, and terms of such code.'
+            citation: Neb. Rev. Stat. 18-132(1)
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-542
+            quote: 'The city council of a city of the second class or village board of trustees is hereby expressly given the power to fix the rates to be paid by water consumers of such city or village for the use of water from the waterworks of such city or village, including the power to require, as a condition precedent to the use of such water, the furnishing of water meters at the expense of such water consumers as may be provided by ordinance of such city or village.'
+            citation: Neb. Rev. Stat. 17-542
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-2116
+            quote: '(1) Following the public hearings required under section 18-2115, the governing body may approve a redevelopment plan if (a) it finds and documents in writing that the plan is feasible and in conformity with the general plan for the development of the city as a whole and the plan is in conformity with the legislative declarations and determinations set forth in the Community Development Law and (b) it finds and documents in writing that, if the plan uses funds authorized in section 18-2147, (i) the redevelopment project in the plan would not be economically feasible without the use of tax-increment financing, (ii) the redevelopment project would not occur in the community redevelopment area without the use of tax-increment financing, and (iii) the costs and benefits of the redevelopment project, including costs and benefits to other affected political subdivisions, the economy of the community, and the demand for public and private services, have been analyzed by the governing body and have been found to be in the long-term best interest of the community impacted by the redevelopment project.'
+            citation: Neb. Rev. Stat. 18-2116(1)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-124
+            quote: 'A city of the second class shall have the power to establish a night watch and police and to define the duties and powers of such night watch and police.'
+            citation: Neb. Rev. Stat. 17-124
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-121
+            quote: '(3) In all other cities of the second class, a board of health shall be created consisting of four members: The mayor, who shall be chairperson, the president of the city council, and two other members.'
+            citation: Neb. Rev. Stat. 17-121(3)
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-508
+            quote: 'Cities of the second class and villages shall have the power to provide for the grading and repair of any street, avenue, or alley and the construction of bridges, culverts, and sewers.'
+            citation: Neb. Rev. Stat. 17-508
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-506
+            quote: 'Cities of the second class and villages shall have power to levy taxes for general revenue purposes in any one year not to exceed thirty-five cents on each one hundred dollars upon the taxable value of all the taxable property in such cities and villages.'
+            citation: Neb. Rev. Stat. 17-506
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-108
+            quote: 'The officers and employees of a city of the second class shall receive such compensation as the mayor and city council shall fix by ordinance.'
+            citation: Neb. Rev. Stat. 17-108
         pay: null
         pay_range: null
         benefits: null
@@ -367,7 +607,42 @@ government_types:
           source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
           quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
           citation: Neb. Rev. Stat. 32-557
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=19-901
+            quote: '(1) For the purpose of promoting health, safety, morals, or the general welfare of the community, the city council of a city of the first class or city of the second class or the village board of trustees of a village may adopt zoning regulations which regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lots that may be occupied, the size of yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures, and land for trade, industry, residence, or other purposes.'
+            citation: Neb. Rev. Stat. 19-901(1)
+          - power: building-energy-codes
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-132
+            quote: '(1) The city council of any city or board of trustees of any village may adopt by ordinance the conditions, provisions, limitations, and terms of a plumbing code, an electrical code, a fire prevention code, a building or construction code, and any other standard code which contains rules and regulations printed as a code in book, pamphlet, or electronic form, by reference to such code, or portions thereof, alone, without setting forth in the ordinance the conditions, provisions, limitations, and terms of such code.'
+            citation: Neb. Rev. Stat. 18-132(1)
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-542
+            quote: 'The city council of a city of the second class or village board of trustees is hereby expressly given the power to fix the rates to be paid by water consumers of such city or village for the use of water from the waterworks of such city or village, including the power to require, as a condition precedent to the use of such water, the furnishing of water meters at the expense of such water consumers as may be provided by ordinance of such city or village.'
+            citation: Neb. Rev. Stat. 17-542
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-2116
+            quote: '(1) Following the public hearings required under section 18-2115, the governing body may approve a redevelopment plan if (a) it finds and documents in writing that the plan is feasible and in conformity with the general plan for the development of the city as a whole and the plan is in conformity with the legislative declarations and determinations set forth in the Community Development Law and (b) it finds and documents in writing that, if the plan uses funds authorized in section 18-2147, (i) the redevelopment project in the plan would not be economically feasible without the use of tax-increment financing, (ii) the redevelopment project would not occur in the community redevelopment area without the use of tax-increment financing, and (iii) the costs and benefits of the redevelopment project, including costs and benefits to other affected political subdivisions, the economy of the community, and the demand for public and private services, have been analyzed by the governing body and have been found to be in the long-term best interest of the community impacted by the redevelopment project.'
+            citation: Neb. Rev. Stat. 18-2116(1)
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-508
+            quote: 'Cities of the second class and villages shall have the power to provide for the grading and repair of any street, avenue, or alley and the construction of bridges, culverts, and sewers.'
+            citation: Neb. Rev. Stat. 17-508
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-506
+            quote: 'Cities of the second class and villages shall have power to levy taxes for general revenue purposes in any one year not to exceed thirty-five cents on each one hundred dollars upon the taxable value of all the taxable property in such cities and villages.'
+            citation: Neb. Rev. Stat. 17-506
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-209
+            quote: 'The appointive officials and other employees of the village shall receive such compensation as the chairperson and village board of trustees shall designate by ordinance;'
+            citation: Neb. Rev. Stat. 17-209
         pay: null
         pay_range: null
         benefits: null
@@ -419,7 +694,12 @@ government_types:
           source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-530
           quote: The township officers shall be elected on the nonpartisan ballot.
           citation: Neb. Rev. Stat. 32-530
-        powers: []
+        powers:
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=39-1523
+            quote: 'Where any contract is let by the township board, the expense of which is to be borne exclusively by the township, it shall be paid from the township fund;'
+            citation: Neb. Rev. Stat. 39-1523
         pay:
           local: true
         pay_range: null
