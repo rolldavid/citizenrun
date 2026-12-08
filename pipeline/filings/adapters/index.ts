@@ -6,6 +6,7 @@ import type { Fetcher } from '../../lib/fetch/types.ts';
 import type { FilingAdapter } from '../types.ts';
 import { caSos } from './ca-sos/adapter.ts';
 import { coSos } from './co-sos/adapter.ts';
+import { coTracerCandidates } from './co-tracer-candidates/adapter.ts';
 import { fecAdapter } from './fec/adapter.ts';
 import { fecF2Adapter } from './fec-f2/adapter.ts';
 import { laSos } from './la-sos/adapter.ts';
@@ -27,6 +28,7 @@ import { waSos } from './wa-sos/adapter.ts';
 export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   caSos,
   coSos,
+  coTracerCandidates,
   fecAdapter,
   fecF2Adapter,
   laSos,
@@ -43,7 +45,11 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
 ];
 
 /** The adapters that read a campaign-finance agency's candidate registrations (`finance_registration`). */
-export const FINANCE_REGISTRATION_IDS: ReadonlySet<string> = new Set(['tx-finance', 'wa-finance']);
+export const FINANCE_REGISTRATION_IDS: ReadonlySet<string> = new Set([
+  'co-tracer-candidates',
+  'tx-finance',
+  'wa-finance',
+]);
 
 /** The registered adapter with this id, or null. */
 export function adapterById(id: string): FilingAdapter | null {

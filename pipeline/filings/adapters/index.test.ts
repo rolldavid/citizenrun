@@ -56,6 +56,7 @@ describe('the filing adapter registry', () => {
     const expected = new Set([
       'ca-sos',
       'co-sos',
+      'co-tracer-candidates',
       'fec',
       'fec-f2',
       ...(built('la-sos') ? ['la-sos'] : []),
@@ -127,6 +128,7 @@ describe('the filing adapter registry', () => {
       'tn-sos': 'fragmented',
       'ut-ltgov': 'fragmented',
       'co-sos': 'single_file',
+      'co-tracer-candidates': 'single_file',
       'ne-sos': 'single_file',
       'mt-sos': 'form_driven',
     };
@@ -155,7 +157,11 @@ describe('the filing adapter registry', () => {
 
 describe('the finance registration sources', () => {
   it('are registered adapters of their states', () => {
-    expect([...FINANCE_REGISTRATION_IDS].sort()).toEqual(['tx-finance', 'wa-finance']);
+    expect([...FINANCE_REGISTRATION_IDS].sort()).toEqual([
+      'co-tracer-candidates',
+      'tx-finance',
+      'wa-finance',
+    ]);
     for (const id of FINANCE_REGISTRATION_IDS) {
       expect(adapterById(id)?.state, id).toBe(id.slice(0, 2).toUpperCase());
     }

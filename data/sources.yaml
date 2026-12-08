@@ -5068,6 +5068,23 @@
   hosts: [www.coloradosos.gov, sos.state.co.us, tracer.sos.colorado.gov]
   notes: 'Adapter class single_file over two pages: the general list, https://www.coloradosos.gov/pubs/elections/vote/generalCandidates.html ("certified to the counties on September 4"), and the primary list, https://www.coloradosos.gov/pubs/elections/vote/primaryCandidates.html ("the state ballot content certified to the counties on May 1"), each a table with an Excel copy linked beside it. Columns: Candidate name, Office, District, Party, Write in?; a withdrawn candidate''s row is struck through ("A candidate''s name that is stricken through has withdrawn"). Personal-data columns: none. Covers U.S. Senate and House, the state executive offices, State Board of Education, CU Regents, State Senate and House, RTD directors, and the judges standing for retention. The election dates come from the Secretary of State''s 2026 election calendar ("Primary Election: June 30, 2026", "General Election: November 3, 2026"). The terms forbid automated collection, so the hosts here (and TRACER''s) are refused by the fetcher; the owner''s saved copies of 2026-12-06 are stored with pnpm run pipeline filings seed and read by filings --from-archive. The Secretary of State''s Authorization Request for Automated Data Collection is the route to reading it on schedule.'
 
+- id: co-tracer-candidates
+  kind: adapter
+  name: 'TRACER candidate registrations'
+  publisher: 'Colorado Secretary of State'
+  url: https://tracer.sos.colorado.gov/PublicSite/Search.aspx
+  terms_url: https://www.coloradosos.gov/pubs/info_center/terms.html
+  terms_read_on: '2026-12-06'
+  basis: 'Terms forbid automated collection: "Use of computerized “robots” or “data mining” of the information and images presented here is prohibited." The host is never requested; the registrations are public records read only from copies the owner saved (D-989).'
+  licence_spdx: null
+  attribution: 'Colorado Secretary of State'
+  robots_checked_on: '2026-12-06'
+  ci_status: unknown
+  state: CO
+  forbidden: true
+  hosts: [tracer.sos.colorado.gov]
+  notes: 'Adapter class single_file over the yearly exports of TRACER''s candidate search, one per election year (2024 and 2026 saved 2026-12-08; the export''s own address was not recorded with the save, so rows cite TRACER''s search page). Columns: CandidateName, Party, ElectionYear, Jurisdiction, Office, District, CampaignStatus, CandidateStatus, CandidateID; personal-data columns: none. The export does not double a quote inside a field (a nickname such as "JERRY"), so each line is split on the quoted separator. A registration is a candidacy fact, so every row is committee_registered, dated by the November general of its election year (a judge''s row as retention); a terminated registration is not read as a withdrawal. Special district, school board, charter commission and associate court registrations name no election day and give no row (counted as withheld). Covers state, legislative, judicial, RTD, CU Regent, State Board of Education, district attorney and county offices.'
+
 - id: co-sos-primary
   kind: crawl_host
   name: 'Official Primary Election Candidate List'
