@@ -1,0 +1,24 @@
+{
+  "state": "GA",
+  "counties": [
+    "13067",
+    "13135"
+  ],
+  "captured_at": "2026-12-08T16:22:05.878Z",
+  "stage1_finished_at": "2026-12-06T18:18:08.305Z",
+  "stage2_finished_at": "2026-12-04T11:38:02.341Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 4 units chosen by PID6 in the counties 13067, 13135.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the school offices read none."
+  ]
+}
