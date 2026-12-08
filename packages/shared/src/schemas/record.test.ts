@@ -6,6 +6,7 @@ import { medianLine } from '../funding/median.ts';
 import type { MedianLine } from '../funding/median.ts';
 import { FORBIDDEN_RECORD_KEYS } from '../record/forbidden-keys.ts';
 import type { RenderedLine } from '../record/templates.ts';
+import { MEMBER_VOTE_OPTIONS, YES_MEANS } from '../record/vocab.ts';
 import * as record from './record.ts';
 import {
   MONEY_TARGET_TYPES,
@@ -87,7 +88,7 @@ describe('record shapes', () => {
   });
 
   it('an unknown template is refused', () => {
-    expect(RenderedLineSchema.safeParse({ template: 'money.pointer', values: {} }).success).toBe(
+    expect(RenderedLineSchema.safeParse({ template: 'money.bundled', values: {} }).success).toBe(
       false,
     );
     expect(
@@ -175,13 +176,70 @@ describe('override values', () => {
     }
   });
 
-  it('a label override is refused', () => {
+  it('each record override parses', () => {
+    const values = [
+      { targetType: 'measure_label', action: 'withdraw' },
+      {
+        targetType: 'measure_label',
+        action: 'set',
+        yesMeans: 'reverses',
+        familyId: 'rent-housing.limit-rent-increases',
+        clean: 'clean',
+      },
+      { targetType: 'member_vote', action: 'set', option: 'no' },
+      { targetType: 'member_vote', action: 'withdraw' },
+      { targetType: 'person_quote', action: 'withdraw' },
+      { targetType: 'topic_line', action: 'under_review' },
+      { targetType: 'entity_topic_link', action: 'withdraw' },
+    ];
+    for (const value of values) {
+      expect(OverrideValueSchema.parse(value)).toEqual(value);
+    }
+  });
+
+  it('a claim override is refused', () => {
+    expect(OverrideValueSchema.safeParse({ targetType: 'claim', action: 'withdraw' }).success).toBe(
+      false,
+    );
+  });
+
+  it('a member vote set needs an option', () => {
     expect(
-      OverrideValueSchema.safeParse({ targetType: 'measure_label', action: 'withdraw' }).success,
+      OverrideValueSchema.safeParse({ targetType: 'member_vote', action: 'set' }).success,
     ).toBe(false);
+  });
+
+  it('a label set with an unknown family form is refused', () => {
     expect(
-      OverrideValueSchema.safeParse({ targetType: 'member_vote', action: 'withdraw' }).success,
+      OverrideValueSchema.safeParse({
+        targetType: 'measure_label',
+        action: 'set',
+        yesMeans: 'advances',
+        familyId: 'Rent',
+        clean: 'clean',
+      }).success,
     ).toBe(false);
+  });
+
+  it('the vote option and direction come from the vocabularies', () => {
+    for (const option of MEMBER_VOTE_OPTIONS) {
+      expect(
+        OverrideValueSchema.safeParse({ targetType: 'member_vote', action: 'set', option }).success,
+        option,
+      ).toBe(true);
+    }
+    for (const yesMeans of [...YES_MEANS, null]) {
+      expect(
+        OverrideValueSchema.safeParse({
+          targetType: 'measure_label',
+          action: 'set',
+          yesMeans,
+          familyId: null,
+          clean: 'clean',
+        }).success,
+        String(yesMeans),
+      ).toBe(true);
+    }
   });
 
   it('a money row correction needs an amount', () => {

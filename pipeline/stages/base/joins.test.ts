@@ -8,7 +8,7 @@ import { readListing } from '../../sources/census-gus.ts';
 import { readSchoolFinance } from '../../sources/school-finance.ts';
 import { readDbfBytes } from '../../sources/tiger.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
-import { featureId, joinUnits, refusedPlaceOverrides } from './joins.ts';
+import { cityCousubs, featureId, joinUnits, refusedPlaceOverrides } from './joins.ts';
 import { applyUnitOverrides } from './listing.ts';
 import type { JoinLayer, JoinUnit, TigerGeoids } from './joins.ts';
 import { unitKind } from './listing.ts';
@@ -283,6 +283,52 @@ describe('the four joins match on each pilot state fixture', () => {
     ];
     expect(result.joins.get('990001')).toEqual({ layer: 'place', geoid: '9971550' });
     expect(refusedPlaceOverrides(units, overrides, result)).toEqual(['990002']);
+  });
+
+  it('a New England city draws its county subdivision too, by codes only', () => {
+    const unit = (
+      pid6: string,
+      kind: JoinUnit['kind'],
+      st: string,
+      county: string,
+      place: string,
+    ): JoinUnit => ({
+      pid6,
+      tab: 'General Purpose',
+      kind,
+      fips_state: st,
+      fips_county: county,
+      fips_place: place,
+    });
+    const empty = new Set<string>();
+    const tiger: TigerGeoids = {
+      county: new Set(['25003', '25015', '34001']),
+      place: new Set(['2553960', '2519370', '2507000', '3402080']),
+      // Pittsfield and Boston are county subdivisions with their place codes; Easthampton's county
+      // subdivision code (19365) is not its place code (19370); Lenox is a town.
+      cousub: new Set(['2500353960', '2501519365', '2502507000', '2500335285', '3400102080']),
+      concity: empty,
+      unsd: empty,
+      elsd: empty,
+      scsd: empty,
+    };
+    const units = [
+      unit('990001', 'city', '25', '003', '53960'), // Pittsfield
+      unit('990002', 'city', '25', '015', '19370'), // Easthampton
+      unit('990003', 'township', '25', '003', '35285'), // Lenox
+      unit('990004', 'city', '25', '003', '35285'), // a city naming the town's code
+      unit('990005', 'city', '34', '001', '02080'), // a state with no city county subdivisions
+      unit('990007', 'city', '25', '025', '07000'), // Boston
+      unit('990006', 'city', '25', '025', '07000'), // a second unit naming Boston's code
+    ];
+    const result = joinUnits(units, tiger, new Map());
+    // The city's own join stays PLACE.
+    expect(result.joins.get('990001')).toEqual({ layer: 'place', geoid: '2553960' });
+    expect(result.joins.get('990003')).toEqual({ layer: 'cousub', geoid: '2500335285' });
+    expect([...cityCousubs(units, tiger, result)]).toEqual([
+      ['990001', { layer: 'cousub', geoid: '2500353960' }],
+      ['990006', { layer: 'cousub', geoid: '2502507000' }],
+    ]);
   });
 
   it('an override fips_place replaces the listing code', () => {

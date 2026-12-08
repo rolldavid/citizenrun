@@ -1,0 +1,575 @@
+// New York's counties fragment, alone (D-950, D-951): checked as a fragment, with the counties
+// part composed alone on the federal holiday list, each of the 57 county names of the listing
+// matched against the fragment's entries as PIPE-expand step 2 matches them, and the fragment
+// expanded over five saved units (Erie, a charter county with an executive and a legislature;
+// Hamilton, a county governed by its board of supervisors; Nassau, whose sheriff is appointed; and
+// the New York city unit with New York County). Every expected value is written by hand from the
+// fragment, the saved units and the cited sources; only this family's offices are asserted.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import {
+  NY_COUNTY_CONSTITUTIONAL,
+  NY_COUNTY_EVEN_YEAR,
+  NY_COUNTY_NYC,
+  NY_COUNTY_PARTISAN,
+  nyCountiesPart,
+} from '@citizenrun/rules/states/ny/counties';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import { patternMatches } from '../expand/match.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ny', 'counties.yaml');
+const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ny', 'counties');
+const TODAY = '2026-12-07';
+const NOW = new Date('2026-12-07T12:00:00.000Z');
+/** The saved units. */
+const ERIE = 'census:170419';
+const HAMILTON = 'census:170421';
+const NASSAU = 'census:170425';
+const NEW_YORK_CITY = 'census:194805';
+/** The offices the counties family gives, so the stubbed sections' offices are left out. */
+const FAMILY_TYPES = new Set([
+  'county-commission',
+  'county-executive',
+  'county-clerk',
+  'county-treasurer',
+  'district-attorney',
+  'sheriff',
+]);
+/** The municipal family's city type, which New York City's county officers extend. */
+const STUB_KINDS = { stubKinds: { city: 'city' } } as const;
+/**
+ * The boroughs whose county the saved units hold: stage 1's output has no geometry row for the
+ * other four counties of the city (tiger:county:36005, 36047, 36081, 36085), so the expansion runs
+ * on the template without their sets and their offices.
+ */
+const CAPTURED_BOROUGHS = new Set(['nyc-borough-new-york']);
+
+const federal = (year: number) => ({ state: 'NY', year, holidays: federalHolidays(year) });
+
+/** The 57 county units of the listing (New York City's five counties are not among them). */
+const COUNTIES = [
+  'Albany',
+  'Allegany',
+  'Broome',
+  'Cattaraugus',
+  'Cayuga',
+  'Chautauqua',
+  'Chemung',
+  'Chenango',
+  'Clinton',
+  'Columbia',
+  'Cortland',
+  'Delaware',
+  'Dutchess',
+  'Erie',
+  'Essex',
+  'Franklin',
+  'Fulton',
+  'Genesee',
+  'Greene',
+  'Hamilton',
+  'Herkimer',
+  'Jefferson',
+  'Lewis',
+  'Livingston',
+  'Madison',
+  'Monroe',
+  'Montgomery',
+  'Nassau',
+  'Niagara',
+  'Oneida',
+  'Onondaga',
+  'Ontario',
+  'Orange',
+  'Orleans',
+  'Oswego',
+  'Otsego',
+  'Putnam',
+  'Rensselaer',
+  'Rockland',
+  'St. Lawrence',
+  'Saratoga',
+  'Schenectady',
+  'Schoharie',
+  'Schuyler',
+  'Seneca',
+  'Steuben',
+  'Suffolk',
+  'Sullivan',
+  'Tioga',
+  'Tompkins',
+  'Ulster',
+  'Warren',
+  'Washington',
+  'Wayne',
+  'Westchester',
+  'Wyoming',
+  'Yates',
+];
+/** The Department of State's table: a county executive elected in 18 counties. */
+const EXECUTIVE = new Set([
+  'Albany',
+  'Broome',
+  'Chautauqua',
+  'Chemung',
+  'Dutchess',
+  'Erie',
+  'Monroe',
+  'Montgomery',
+  'Nassau',
+  'Oneida',
+  'Onondaga',
+  'Orange',
+  'Putnam',
+  'Rensselaer',
+  'Rockland',
+  'Suffolk',
+  'Ulster',
+  'Westchester',
+]);
+/** The counties governed by a board of the town supervisors, with no legislature of their own. */
+const SUPERVISORS = new Set([
+  'Chenango',
+  'Columbia',
+  'Delaware',
+  'Essex',
+  'Fulton',
+  'Hamilton',
+  'Livingston',
+  'Madison',
+  'Ontario',
+  'Saratoga',
+  'Schoharie',
+  'Seneca',
+  'Warren',
+  'Washington',
+  'Wayne',
+  'Wyoming',
+]);
+/** The counties the Department of State's table lists with no charter, whose treasurer the County Law elects. */
+const NO_CHARTER = new Set([
+  'Allegany',
+  'Cattaraugus',
+  'Cayuga',
+  'Chenango',
+  'Clinton',
+  'Columbia',
+  'Cortland',
+  'Delaware',
+  'Essex',
+  'Franklin',
+  'Fulton',
+  'Genesee',
+  'Greene',
+  'Hamilton',
+  'Jefferson',
+  'Lewis',
+  'Livingston',
+  'Madison',
+  'Niagara',
+  'Ontario',
+  'Orleans',
+  'Oswego',
+  'Otsego',
+  'St. Lawrence',
+  'Saratoga',
+  'Schoharie',
+  'Schuyler',
+  'Seneca',
+  'Steuben',
+  'Tioga',
+  'Warren',
+  'Washington',
+  'Wayne',
+  'Wyoming',
+  'Yates',
+]);
+/** The counties whose sheriff a charter makes appointive. */
+const APPOINTED_SHERIFF = new Set(['Nassau', 'Westchester']);
+
+/**
+ * The sections fragmentTemplateForTest takes from the fixture template name ids with the state's
+ * prefix that no New York part exports yet. A test-only part declares those ids, and only those,
+ * with no contests, so the merged template validates while every id of this fragment must be one
+ * the counties part exports.
+ */
+function withStubbedIds(template: StateTemplate): StateRules {
+  const offices: { schedule: string; track_set: string }[] = [
+    ...template.statewide,
+    ...template.legislature,
+    ...Object.values(template.federal),
+    ...template.special_districts.flatMap((block) => block.offices),
+    ...template.party_committee.offices,
+    ...template.government_types
+      .filter((t) => t.kind !== 'county' && t.key !== 'city')
+      .flatMap((t) => t.offices),
+  ];
+  const stubs: StateRulesPart = {
+    family: 'stubbed sections',
+    schedules: [...new Set(offices.map((o) => o.schedule))].filter(
+      (id) => !nyCountiesPart.schedules.includes(id),
+    ),
+    trackSets: [...new Set(offices.map((o) => o.track_set))].filter(
+      (id) => !nyCountiesPart.trackSets.includes(id),
+    ),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+  return composeStateRules({ state: 'NY', holidays: federal, parts: [nyCountiesPart, stubs] });
+}
+
+/** The template without the borough sets the saved units hold no geometry for, nor their offices. */
+function withCapturedBoroughs(template: StateTemplate): StateTemplate {
+  const copy = structuredClone(template);
+  copy.county_sets = copy.county_sets.filter(
+    (set) => !set.id.startsWith('nyc-borough-') || CAPTURED_BOROUGHS.has(set.id),
+  );
+  for (const type of copy.government_types) {
+    type.offices = type.offices.filter(
+      (o) =>
+        o.district === null ||
+        !o.district.county_union.startsWith('nyc-borough-') ||
+        CAPTURED_BOROUGHS.has(o.district.county_union),
+    );
+  }
+  return copy;
+}
+
+let fragmentText: string;
+let wholeText: string;
+let template: StateTemplate;
+let rules: StateRules;
+let run: PilotRun;
+let dir: string;
+
+beforeAll(async () => {
+  fragmentText = await readFile(FRAGMENT, 'utf8');
+  const whole = await fragmentTemplateForTest(FRAGMENT, STUB_KINDS);
+  wholeText = whole.text;
+  template = whole.template;
+  rules = withStubbedIds(template);
+  dir = await mkdtemp(join(tmpdir(), 'ny-counties-'));
+  const templatePath = join(dir, 'ny.yaml');
+  await writeFile(templatePath, serializeTemplate(withCapturedBoroughs(template)));
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(UNITS),
+    today: TODAY,
+    now: NOW,
+  });
+}, 120_000);
+
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+/** The family's offices of one saved unit: title, type, seats, district, placeholder. */
+function familyOffices(key: string) {
+  return officesOf(run, key)
+    .filter((o) => FAMILY_TYPES.has(o.office_type_id))
+    .map((o) => [o.title, o.office_type_id, o.seats, o.district_key, o.placeholder]);
+}
+
+const dates = (slug: string): readonly string[] =>
+  electionsOf(run, slug).map(
+    (e) => `${e.election_date} ${e.kind}${e.party === null ? '' : ` ${e.party}`}`,
+  );
+
+function officeTitled(key: string, title: string) {
+  const found = officesOf(run, key).find((o) => o.title === title);
+  if (found === undefined) {
+    throw new Error(`no ${title}`);
+  }
+  return found;
+}
+
+function countyType() {
+  const types = template.government_types.filter((t) => t.kind === 'county');
+  expect(types).toHaveLength(1);
+  const [county] = types;
+  if (county === undefined) {
+    throw new Error('no county type');
+  }
+  return county;
+}
+
+/** The titles PIPE-expand step 2 gives a county unit of this name, by the entries that apply. */
+function titlesFor(name: string): string[] {
+  const holds = (entry: { applies_to: { name_pattern: string | null } | null }) => {
+    const pattern = entry.applies_to?.name_pattern ?? null;
+    return pattern === null || patternMatches(pattern, name);
+  };
+  const ordinary = countyType().offices.filter((e) => e.placeholder !== true && holds(e));
+  const types = new Set(ordinary.map((e) => e.office_type));
+  const placeholders = countyType().offices.filter(
+    (e) => e.placeholder === true && holds(e) && !types.has(e.office_type),
+  );
+  return [...ordinary, ...placeholders]
+    .map((entry) => entry.title.replace('{jurisdiction}', name))
+    .sort();
+}
+
+/** The years of 2029's June primary (the fourth Tuesday, June 26) and its November election. */
+const YEAR_2029 = [
+  '2029-06-26 primary conservative',
+  '2029-06-26 primary democratic',
+  '2029-06-26 primary republican',
+  '2029-06-26 primary working_families',
+  '2029-11-06 general',
+];
+
+describe('New York counties fragment', () => {
+  it('the fragment checks alone', async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    expect(checkFragment(fragmentText, 'counties', { officeTypeIds }, { state: 'NY' })).toEqual({
+      ok: true,
+    });
+    const result = validateTemplateText(wholeText, {
+      state: 'NY',
+      officeTypeIds,
+      powerIds,
+      rules,
+      isFixture: false,
+    });
+    expect(result.ok ? [] : result.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
+  });
+
+  it("the fragment names every id of the part, and only the part's", () => {
+    const offices = template.government_types
+      .filter((t) => t.kind === 'county' || t.key === 'city')
+      .flatMap((t) => t.offices)
+      .filter((o) => o.schedule.startsWith('ny_county_'));
+    expect(offices).toHaveLength(17);
+    expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual(
+      [NY_COUNTY_CONSTITUTIONAL, NY_COUNTY_EVEN_YEAR, NY_COUNTY_NYC].sort(),
+    );
+    expect([...new Set(offices.map((o) => o.track_set))]).toEqual([NY_COUNTY_PARTISAN]);
+    expect([...nyCountiesPart.schedules].sort()).toEqual(
+      [NY_COUNTY_CONSTITUTIONAL, NY_COUNTY_EVEN_YEAR, NY_COUNTY_NYC].sort(),
+    );
+    expect(nyCountiesPart.trackSets).toEqual([NY_COUNTY_PARTISAN]);
+    // Each county sets its officers' pay; the part gives no countyPay (D-317). The borough
+    // presidents' salary is the Charter's (§ 81(c)).
+    expect(template.county_pay).toBe('local');
+    const isPresident = (key: string) => key.startsWith('nyc-borough-president-');
+    expect(
+      offices
+        .filter((o) => o.placeholder !== true && !isPresident(o.key))
+        .every((o) => o.pay !== null && 'local' in o.pay),
+    ).toBe(true);
+    const presidentPay = offices
+      .filter((o) => isPresident(o.key))
+      .map((o) => (o.pay !== null && 'amount_cents' in o.pay ? o.pay.amount_cents : null));
+    expect(presidentPay).toEqual([21180000, 21180000, 21180000, 21180000, 21180000]);
+    expect(nyCountiesPart.countyPay).toBeUndefined();
+  });
+
+  it('a county takes its constitutional offices', () => {
+    // N.Y. Const. art. XIII, § 13(a): a sheriff, a county clerk and a district attorney in each
+    // county, the sheriff's office appointive by charter in Nassau and Westchester.
+    const keys = countyType().offices.map((o) => [o.key, o.office_type, o.schedule]);
+    expect(keys).toEqual([
+      ['sheriff', 'sheriff', NY_COUNTY_CONSTITUTIONAL],
+      ['county-clerk', 'county-clerk', NY_COUNTY_CONSTITUTIONAL],
+      ['district-attorney', 'district-attorney', NY_COUNTY_CONSTITUTIONAL],
+      ['county-treasurer-1', 'county-treasurer', NY_COUNTY_EVEN_YEAR],
+      ['county-treasurer-2', 'county-treasurer', NY_COUNTY_EVEN_YEAR],
+      ['county-executive', 'county-executive', NY_COUNTY_EVEN_YEAR],
+      ['county-legislature', 'county-commission', NY_COUNTY_EVEN_YEAR],
+    ]);
+    for (const key of ['sheriff', 'county-clerk', 'district-attorney']) {
+      const entry = countyType().offices.find((o) => o.key === key);
+      expect(entry?.seats.count?.citation, key).toBe('N.Y. Const. art. XIII, § 13(a)');
+      expect(entry?.term_years?.value, key).toBe(4);
+      expect(entry?.stagger, key).toEqual([]);
+    }
+  });
+
+  it('each county gets the offices its form of government gives', () => {
+    expect(COUNTIES).toHaveLength(57);
+    expect(NO_CHARTER.size).toBe(35);
+    for (const short of COUNTIES) {
+      const name = `${short} County`;
+      const expected = [`${name} Clerk`, `${name} District Attorney`];
+      if (!APPOINTED_SHERIFF.has(short)) {
+        expected.push(`${name} Sheriff`);
+      }
+      if (NO_CHARTER.has(short)) {
+        expected.push(`${name} Treasurer`);
+      }
+      if (EXECUTIVE.has(short)) {
+        expected.push(`${name} Executive`);
+      }
+      if (!SUPERVISORS.has(short)) {
+        expected.push(`${name} Legislature`);
+      }
+      expect(titlesFor(name), name).toEqual(expected.sort());
+    }
+    // The family's share of the full-state check: every county unit takes an office.
+    expect(COUNTIES.filter((short) => titlesFor(`${short} County`).length === 0)).toEqual([]);
+  });
+
+  it('each saved unit expands to its offices', () => {
+    const erie = 'tiger:county:36029';
+    expect(familyOffices(ERIE)).toEqual([
+      ['Erie County Clerk', 'county-clerk', 1, erie, false],
+      ['Erie County District Attorney', 'district-attorney', 1, erie, false],
+      ['Erie County Executive', 'county-executive', 1, erie, false],
+      ['Erie County Legislature', 'county-commission', 1, erie, true],
+      ['Erie County Sheriff', 'sheriff', 1, erie, false],
+    ]);
+    // Hamilton is governed by its board of supervisors, the town supervisors: no legislature here.
+    const hamilton = 'tiger:county:36041';
+    expect(familyOffices(HAMILTON)).toEqual([
+      ['Hamilton County Clerk', 'county-clerk', 1, hamilton, false],
+      ['Hamilton County District Attorney', 'district-attorney', 1, hamilton, false],
+      ['Hamilton County Sheriff', 'sheriff', 1, hamilton, false],
+      ['Hamilton County Treasurer', 'county-treasurer', 1, hamilton, false],
+    ]);
+    // Nassau's sheriff is appointed by the county executive (Nassau County Charter § 2001).
+    const nassau = 'tiger:county:36059';
+    expect(familyOffices(NASSAU)).toEqual([
+      ['Nassau County Clerk', 'county-clerk', 1, nassau, false],
+      ['Nassau County District Attorney', 'district-attorney', 1, nassau, false],
+      ['Nassau County Executive', 'county-executive', 1, nassau, false],
+      ['Nassau County Legislature', 'county-commission', 1, nassau, true],
+    ]);
+  });
+
+  it('a body each unit sets gets its placeholder office', () => {
+    // Each county's local law sets its legislature's size and districts; the fragment gives none,
+    // so Erie takes the placeholder entry's office: one seat, every act-on field null, no
+    // election, and no step 3 placeholder beside it (its fixed officers apply).
+    const legislature = officeTitled(ERIE, 'Erie County Legislature');
+    expect([legislature.placeholder, legislature.seats, legislature.term_years]).toEqual([
+      true,
+      1,
+      null,
+    ]);
+    expect([legislature.seats_up_next, legislature.pay_annual_cents]).toEqual([null, null]);
+    expect(electionsOf(run, legislature.slug)).toEqual([]);
+    expect(
+      officesOf(run, ERIE)
+        .filter((o) => o.placeholder)
+        .map((o) => o.title),
+    ).toEqual(['Erie County Legislature']);
+    expect(officesOf(run, HAMILTON).filter((o) => o.placeholder)).toEqual([]);
+  });
+
+  it('New York City takes its offices and the boroughs sit on their counties', () => {
+    // The borough president and the district attorney of New York County, each on the borough's
+    // single-county union; the other four boroughs' offices are written the same way on their own
+    // sets (the saved units hold no geometry for those counties).
+    const union = 'county_union:NY:nyc-borough-new-york';
+    expect(familyOffices(NEW_YORK_CITY)).toEqual([
+      ['New York Borough President', 'county-executive', 1, union, false],
+      ['New York County District Attorney', 'district-attorney', 1, union, false],
+    ]);
+    const district = run.expand.districts.find((d) => d.source_key === union);
+    expect([district?.name, district?.level, district?.jurisdiction_key]).toEqual([
+      'New York County',
+      'county',
+      'state:NY',
+    ]);
+    const extension = template.government_types
+      .filter((t) => t.key === 'city')
+      .flatMap((t) => t.offices);
+    expect(extension.map((o) => [o.key, o.district?.county_union, o.stagger[0]?.first])).toEqual([
+      ['nyc-borough-president-bronx', 'nyc-borough-bronx', 2025],
+      ['nyc-borough-president-kings', 'nyc-borough-kings', 2025],
+      ['nyc-borough-president-new-york', 'nyc-borough-new-york', 2025],
+      ['nyc-borough-president-queens', 'nyc-borough-queens', 2025],
+      ['nyc-borough-president-richmond', 'nyc-borough-richmond', 2025],
+      ['nyc-district-attorney-bronx', 'nyc-borough-bronx', 2023],
+      ['nyc-district-attorney-kings', 'nyc-borough-kings', 2025],
+      ['nyc-district-attorney-new-york', 'nyc-borough-new-york', 2025],
+      ['nyc-district-attorney-queens', 'nyc-borough-queens', 2023],
+      ['nyc-district-attorney-richmond', 'nyc-borough-richmond', 2023],
+    ]);
+    for (const entry of extension) {
+      const pattern = entry.applies_to?.name_pattern ?? '';
+      expect(patternMatches(pattern, 'New York city'), entry.key).toBe(true);
+      expect(patternMatches(pattern, 'Buffalo city'), entry.key).toBe(false);
+    }
+    expect(
+      template.county_sets
+        .filter((set) => set.id.startsWith('nyc-borough-'))
+        .map((set) => [set.id, set.counties]),
+    ).toEqual([
+      ['nyc-borough-bronx', ['36005']],
+      ['nyc-borough-kings', ['36047']],
+      ['nyc-borough-new-york', ['36061']],
+      ['nyc-borough-queens', ['36081']],
+      ['nyc-borough-richmond', ['36085']],
+    ]);
+  });
+
+  it('elections follow the schedules', () => {
+    // The window runs from 400 days before 7 December 2026 (2 November 2025) to 1,095 days after
+    // it. New York County's borough president and district attorney were elected in 2025 and are
+    // elected every fourth odd year: the 2025 election (4 November; its 24 June primary is before
+    // the window), then 2029. The county officers outside the city carry no cited years and no
+    // derived cycle in a capture, so they get no election (D-923).
+    const odd = ['2025-11-04 general', ...YEAR_2029];
+    expect(dates(officeTitled(NEW_YORK_CITY, 'New York Borough President').slug)).toEqual(odd);
+    expect(dates(officeTitled(NEW_YORK_CITY, 'New York County District Attorney').slug)).toEqual(
+      odd,
+    );
+    for (const title of [
+      'Erie County Clerk',
+      'Erie County District Attorney',
+      'Erie County Executive',
+      'Erie County Sheriff',
+    ]) {
+      expect(electionsOf(run, officeTitled(ERIE, title).slug), title).toEqual([]);
+    }
+  });
+
+  it("the 2029 borough president's tracks follow the petition windows", () => {
+    // June 26, 2029 less 119, 85 and 82 days: signing from Tuesday February 27, filing Monday April
+    // 2 to Thursday April 5; the opportunity-to-ballot petitions due on Thursday April 12; the
+    // independent petitions signed from Tuesday April 17 and filed May 22 to May 29.
+    const elections = electionsOf(
+      run,
+      officeTitled(NEW_YORK_CITY, 'New York Borough President').slug,
+    );
+    const primary = elections.find((e) => e.kind === 'primary' && e.party === 'democratic');
+    expect(
+      tracksOf(run, primary?.source_key ?? '').map((t) => [
+        t.track,
+        t.petition_opens,
+        t.opens_on,
+        t.closes_on,
+        t.petition_due,
+        t.closes_time,
+      ]),
+    ).toEqual([
+      ['party_primary', '2029-02-27', '2029-04-02', '2029-04-05', '2029-04-05', null],
+      ['write_in', '2029-03-20', null, '2029-04-12', '2029-04-12', null],
+    ]);
+    const general = elections.find((e) => e.kind === 'general' && e.election_date === '2029-11-06');
+    expect(
+      tracksOf(run, general?.source_key ?? '').map((t) => [
+        t.track,
+        t.petition_opens,
+        t.opens_on,
+        t.closes_on,
+      ]),
+    ).toEqual([['independent', '2029-04-17', '2029-05-22', '2029-05-29']]);
+  });
+});

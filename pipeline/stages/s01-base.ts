@@ -110,6 +110,7 @@ import {
 import type { GeometryRow, LayerFeature, LayerId, MultiPolygonCoords } from './base/geometry.ts';
 import {
   JOIN_KINDS,
+  cityCousubs,
   featureId,
   joinRateCheck,
   joinUnits,
@@ -636,6 +637,28 @@ export async function runState(
     }
   }
   ctx.log.info('districts.undefined_skipped', { state, count: undefinedSkipped });
+  // The county subdivision of each Massachusetts city, a member a county set of named towns may name
+  // (D-997 item 1). It is the state's district, not the city's: the city's own district stays its
+  // PLACE feature.
+  const cityCousubRefs = cityCousubs(
+    units.map((unit) => ({ ...unit.row, kind: unit.kind })),
+    tiger,
+    joined,
+  );
+  for (const ref of cityCousubRefs.values()) {
+    const key = districtKey(ref.layer, ref.geoid);
+    if (exact.has(key)) continue;
+    exact.set(key, {
+      key,
+      layer: ref.layer,
+      geoid: ref.geoid,
+      jurisdictionKey: stateKey(state),
+      level: levelFor(ref.layer),
+    });
+  }
+  if (cityCousubRefs.size > 0) {
+    ctx.log.info('districts.city_cousubs', { state, count: cityCousubRefs.size });
+  }
 
   // Approximate and fallback districts, and the county districts they stand in through.
   const unitNames = new Map<string, string>();

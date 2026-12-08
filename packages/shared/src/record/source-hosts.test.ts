@@ -27,17 +27,60 @@ describe('allowedHostsFor', () => {
     expect(allowedHostsFor('entity_platform', FACTS)).toEqual(hosts);
   });
 
-  it('a record target type, a topic line and a topic link allow nothing yet', () => {
-    for (const target of [
-      'member_vote',
-      'measure_label',
-      'claim',
-      'person_quote',
-      'topic_line',
-      'entity_topic_link',
-    ] as const) {
-      expect(allowedHostsFor(target, FACTS)).toEqual([]);
+  it('member_vote, measure_label and claim: the body hosts', () => {
+    for (const target of ['member_vote', 'measure_label', 'claim'] as const) {
+      expect(allowedHostsFor(target, FACTS)).toEqual(['clerk.example.test']);
     }
+  });
+
+  it('person_quote: the person site hosts', () => {
+    expect(allowedHostsFor('person_quote', FACTS)).toEqual(['person.example.test']);
+  });
+
+  it('topic_line: the FEC hosts, then the state money hosts', () => {
+    expect(allowedHostsFor('topic_line', FACTS)).toEqual([
+      'fec.gov',
+      'www.fec.gov',
+      'docquery.fec.gov',
+      '*.money.example.test',
+    ]);
+    expect(allowedHostsFor('topic_line', FEDERAL)).toEqual([...FEC_HOSTS]);
+  });
+
+  it('entity_topic_link: the FEC hosts, then the entity hosts', () => {
+    expect(allowedHostsFor('entity_topic_link', FACTS)).toEqual([
+      'fec.gov',
+      'www.fec.gov',
+      'docquery.fec.gov',
+      'committee.example.test',
+    ]);
+  });
+
+  it('body hosts are lower-cased and kept once, in first-seen order', () => {
+    const facts = {
+      ...FACTS,
+      bodyHosts: ['Clerk.House.gov', 'www.congress.gov', 'clerk.house.gov'],
+    };
+    expect(allowedHostsFor('measure_label', facts)).toEqual([
+      'clerk.house.gov',
+      'www.congress.gov',
+    ]);
+  });
+
+  it('voteview.com is refused for a vote whose body hosts are clerk.house.gov', () => {
+    const hosts = allowedHostsFor('member_vote', { ...FACTS, bodyHosts: ['clerk.house.gov'] });
+    expect(hostAllowed('https://voteview.com/rollcall/RH1190123', hosts)).toBe(false);
+    expect(hostAllowed('https://clerk.house.gov/Votes/2025123', hosts)).toBe(true);
+  });
+
+  it('*.house.gov matches clerk.house.gov and not house.gov', () => {
+    expect(hostAllowed('https://clerk.house.gov/Votes/2025123', ['*.house.gov'])).toBe(true);
+    expect(hostAllowed('https://house.gov/x', ['*.house.gov'])).toBe(false);
+  });
+
+  it('http:// is refused for a record target', () => {
+    const hosts = allowedHostsFor('claim', { ...FACTS, bodyHosts: ['clerk.house.gov'] });
+    expect(hostAllowed('http://clerk.house.gov/Votes/2025123', hosts)).toBe(false);
   });
 });
 

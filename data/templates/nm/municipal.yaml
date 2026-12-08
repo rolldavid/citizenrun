@@ -1,0 +1,833 @@
+# New Mexico: municipalities (the municipal fragment, D-950). New Mexico has no township
+# government: its municipalities are cities, towns and villages (NMSA 1978, § 3-1-2(G)).
+schema_version: 1
+state: NM
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+      quote: 'The elective officers of a municipality having a mayor-council form of government are: (1) one mayor; (2) the members of the governing body; and (3) a municipal judge.'
+      citation: 'NMSA 1978, § 3-10-1(A)'
+    offices:
+      - key: mayor-local-2025-1
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(Alamogordo city|Albuquerque city|Anthony city|Belen city|Bloomfield city|Chama village|Corrales village|Dora village|Eagle Nest village|Elephant Butte city|Elida town|Estancia town|Eunice city)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The elective officers of a municipality having a mayor-council form of government are: (1) one mayor;'
+            citation: 'NMSA 1978, § 3-10-1(A)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.sos.nm.gov/wp-content/uploads/2025/08/FinalProclamation_2025_English.pdf
+          quote: 'Mayor FOUR-YEAR TERM'
+          citation: '2025 Regular Local Election Proclamation (NMSA 1978, § 1-22-4)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: nm_muni_local_2025
+        track_set: nm_muni_local_filing
+        partisan:
+          value: false
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'resides within the municipality, or the district the office represents'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: registered_voter
+            value: 'registered to vote in the area to be represented on the date of the proclamation'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mayor-local-2025-2
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(Folsom village|Gallup city|Hagerman town|Hatch village|Hobbs city|Hope village|House village|Hurley town|Jal city|Kirtland town|Lake Arthur town|Las Vegas city|Lordsburg city|Magdalena village)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The elective officers of a municipality having a mayor-council form of government are: (1) one mayor;'
+            citation: 'NMSA 1978, § 3-10-1(A)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.sos.nm.gov/wp-content/uploads/2025/08/FinalProclamation_2025_English.pdf
+          quote: 'Mayor FOUR-YEAR TERM'
+          citation: '2025 Regular Local Election Proclamation (NMSA 1978, § 1-22-4)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: nm_muni_local_2025
+        track_set: nm_muni_local_filing
+        partisan:
+          value: false
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'resides within the municipality, or the district the office represents'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: registered_voter
+            value: 'registered to vote in the area to be represented on the date of the proclamation'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mayor-local-2025-3
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(Maxwell village|Milan village|Mountainair town|Pecos village|Peralta town|Portales city|Rio Communities city|Roswell city|Roy village|Ruidoso Downs city|San Ysidro village|Santa Fe city)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The elective officers of a municipality having a mayor-council form of government are: (1) one mayor;'
+            citation: 'NMSA 1978, § 3-10-1(A)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.sos.nm.gov/wp-content/uploads/2025/08/FinalProclamation_2025_English.pdf
+          quote: 'Mayor FOUR-YEAR TERM'
+          citation: '2025 Regular Local Election Proclamation (NMSA 1978, § 1-22-4)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: nm_muni_local_2025
+        track_set: nm_muni_local_filing
+        partisan:
+          value: false
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'resides within the municipality, or the district the office represents'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: registered_voter
+            value: 'registered to vote in the area to be represented on the date of the proclamation'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mayor-local-2025-4
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(Silver City town|Springer town|Taos town|Tatum town|Texico city|Virden village|Wagon Mound village|Willard village)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The elective officers of a municipality having a mayor-council form of government are: (1) one mayor;'
+            citation: 'NMSA 1978, § 3-10-1(A)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.sos.nm.gov/wp-content/uploads/2025/08/FinalProclamation_2025_English.pdf
+          quote: 'Mayor FOUR-YEAR TERM'
+          citation: '2025 Regular Local Election Proclamation (NMSA 1978, § 1-22-4)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: nm_muni_local_2025
+        track_set: nm_muni_local_filing
+        partisan:
+          value: false
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'resides within the municipality, or the district the office represents'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: registered_voter
+            value: 'registered to vote in the area to be represented on the date of the proclamation'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mayor-local-2027-1
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(Angel Fire village|Bayard city|Bosque Farms village|Capitan village|Carlsbad city|Carrizozo town|Causey village|Cimarron village|Clayton town|Cloudcroft village|Columbus village|Corona village)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The elective officers of a municipality having a mayor-council form of government are: (1) one mayor;'
+            citation: 'NMSA 1978, § 3-10-1(A)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.taosnm.gov/DocumentCenter/View/3978/Proclamation---November-7-2023-Regular-Local-Election-English
+          quote: 'Mayor FOUR-YEAR TERM'
+          citation: '2023 Regular Local Election Proclamation (NMSA 1978, § 1-22-4)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: nm_muni_local_2027
+        track_set: nm_muni_local_filing
+        partisan:
+          value: false
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'resides within the municipality, or the district the office represents'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: registered_voter
+            value: 'registered to vote in the area to be represented on the date of the proclamation'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mayor-local-2027-2
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(Deming city|Dexter town|Encino village|Farmington city|Floyd village|Fort Sumner village|Grady village|Las Cruces city|Logan village|Los Lunas village|Los Ranchos de Albuquerque village)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The elective officers of a municipality having a mayor-council form of government are: (1) one mayor;'
+            citation: 'NMSA 1978, § 3-10-1(A)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.taosnm.gov/DocumentCenter/View/3978/Proclamation---November-7-2023-Regular-Local-Election-English
+          quote: 'Mayor FOUR-YEAR TERM'
+          citation: '2023 Regular Local Election Proclamation (NMSA 1978, § 1-22-4)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: nm_muni_local_2027
+        track_set: nm_muni_local_filing
+        partisan:
+          value: false
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'resides within the municipality, or the district the office represents'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: registered_voter
+            value: 'registered to vote in the area to be represented on the date of the proclamation'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mayor-local-2027-3
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(Loving village|Melrose village|Mesilla town|Moriarty city|Mosquero village|Red River town|Reserve village|San Jon village|Santa Clara village|Socorro city|Sunland Park city|Taos Ski Valley village)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The elective officers of a municipality having a mayor-council form of government are: (1) one mayor;'
+            citation: 'NMSA 1978, § 3-10-1(A)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.taosnm.gov/DocumentCenter/View/3978/Proclamation---November-7-2023-Regular-Local-Election-English
+          quote: 'Mayor FOUR-YEAR TERM'
+          citation: '2023 Regular Local Election Proclamation (NMSA 1978, § 1-22-4)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: nm_muni_local_2027
+        track_set: nm_muni_local_filing
+        partisan:
+          value: false
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'resides within the municipality, or the district the office represents'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: registered_voter
+            value: 'registered to vote in the area to be represented on the date of the proclamation'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mayor-local-2027-4
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(Tijeras village|Tularosa village|Vaughn town|Williamsburg village)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The elective officers of a municipality having a mayor-council form of government are: (1) one mayor;'
+            citation: 'NMSA 1978, § 3-10-1(A)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.taosnm.gov/DocumentCenter/View/3978/Proclamation---November-7-2023-Regular-Local-Election-English
+          quote: 'Mayor FOUR-YEAR TERM'
+          citation: '2023 Regular Local Election Proclamation (NMSA 1978, § 1-22-4)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: nm_muni_local_2027
+        track_set: nm_muni_local_filing
+        partisan:
+          value: false
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'resides within the municipality, or the district the office represents'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: registered_voter
+            value: 'registered to vote in the area to be represented on the date of the proclamation'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mayor-officer-2026-1
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(Artesia city|Bernalillo town|Española city|Rio Rancho city|Ruidoso village|Santa Rosa city)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do
+            quote: 'The elective officers of a municipality having a mayor-council form of government are: (1) one mayor;'
+            citation: 'NMSA 1978, § 3-10-1(A)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://rrnm.gov/DocumentCenter/View/88442/2026-Municipal-Officer-Proclamation_English
+          quote: 'Mayor FOUR-YEAR TERM'
+          citation: '2026 Municipal Officer Election Proclamation (NMSA 1978, § 1-22-3.1(E)(1))'
+        term_limit_terms: null
+        schedule: nm_muni_officer_2026
+        track_set: nm_muni_officer_filing
+        partisan:
+          value: false
+          source_url: https://rrnm.gov/DocumentCenter/View/88442/2026-Municipal-Officer-Proclamation_English
+          quote: 'That a Municipal Officer Election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation'
+          citation: '2026 Municipal Officer Election Proclamation (NMSA 1978, § 1-22-3.1(E)(1))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'resides within the municipality, or the district the office represents'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: registered_voter
+            value: 'registered to vote in the area to be represented on the date of the proclamation'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: albuquerque-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Albuquerque city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://www.cabq.gov/council/council-history
+            quote: 'Structurally the City Council is represented by nine geographic districts.'
+            citation: 'City of Albuquerque, City Council, Structure, History, and Responsibilities of the City Council'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: https://www.cabq.gov/council/council-history
+          quote: 'Structurally the City Council is represented by nine geographic districts.'
+          citation: 'City of Albuquerque, City Council, Structure, History, and Responsibilities of the City Council'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.cabq.gov/council/council-history
+          quote: 'Each district elects one councilor to represent that district for four years, with elections staggered between odd-numbered districts and even-numbered districts.'
+          citation: 'City of Albuquerque, City Council, Structure, History, and Responsibilities of the City Council'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: nm_muni_local_derived
+        track_set: nm_muni_local_filing
+        partisan:
+          value: false
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'resides within the municipality, or the district the office represents'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: registered_voter
+            value: 'registered to vote in the area to be represented on the date of the proclamation'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: rio-rancho-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Rio Rancho city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://rrnm.gov/212/City-Council-Districts
+            quote: 'Rio Rancho is divided into six districts with one council member.'
+            citation: 'City of Rio Rancho, City Council Districts'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 6
+          source_url: https://rrnm.gov/29/Governing-Body
+          quote: 'The City of Rio Rancho is governed by six council members elected from six separate districts and a full-time mayor elected at-large'
+          citation: 'City of Rio Rancho, Governing Body'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://rrnm.gov/DocumentCenter/View/88442/2026-Municipal-Officer-Proclamation_English
+          quote: 'District 2 Councilor FOUR-YEAR TERM'
+          citation: '2026 Municipal Officer Election Proclamation (NMSA 1978, § 1-22-3.1(E)(1))'
+        term_limit_terms: null
+        schedule: nm_muni_officer_derived
+        track_set: nm_muni_officer_filing
+        partisan:
+          value: false
+          source_url: https://rrnm.gov/DocumentCenter/View/88442/2026-Municipal-Officer-Proclamation_English
+          quote: 'That a Municipal Officer Election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation'
+          citation: '2026 Municipal Officer Election Proclamation (NMSA 1978, § 1-22-3.1(E)(1))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'resides within the municipality, or the district the office represents'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+          - kind: registered_voter
+            value: 'registered to vote in the area to be represented on the date of the proclamation'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: las-cruces-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Las Cruces city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://www.lascruces.gov/DocumentCenter/View/2159/City-Charter
+            quote: 'The city shall be divided into six (6) geographical districts numbered one (1) to six (6), inclusively, and each district shall be represented by one (1) councilor.'
+            citation: 'Las Cruces City Charter, § 2.01(d)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: https://www.lascruces.gov/DocumentCenter/View/2159/City-Charter
+          quote: 'The legislative power of the city shall be vested in the council, comprised of six (6) members to be known as councilors and one (1) member to be known as mayor.'
+          citation: 'Las Cruces City Charter, § 2.01(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.taosnm.gov/DocumentCenter/View/3978/Proclamation---November-7-2023-Regular-Local-Election-English
+          quote: 'CITY OF LAS CRUCES – ONE MAYOR, THREE COUNCILORS AND ONE MUNICIPAL JUDGE Mayor FOUR-YEAR TERM District 1 Councilor FOUR-YEAR TERM District 2 Councilor FOUR-YEAR TERM District 4 Councilor FOUR-YEAR TERM'
+          citation: '2023 Regular Local Election Proclamation (NMSA 1978, § 1-22-4)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: "The term of office of a candidate elected in a regular local election or ensuing top-two runoff election shall begin on January 1 following the candidate's election"
+          citation: 'NMSA 1978, § 1-22-18'
+        schedule: nm_muni_local_derived
+        track_set: nm_muni_local_filing
+        partisan:
+          value: false
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'resides in the district the councilor represents'
+            source_url: https://www.lascruces.gov/DocumentCenter/View/2159/City-Charter
+            quote: 'Only qualified voters and residents of a respective district shall be eligible to hold the office of councilor from that district.'
+            citation: 'Las Cruces City Charter, § 2.01(b)'
+          - kind: registered_voter
+            value: 'registered to vote in the area to be represented on the date of the proclamation'
+            source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+            quote: "No person shall become a candidate in a regular local election unless the person physically resides within the boundaries of the district or districted area in which the person desires to be elected or to represent and the person's record of voter registration shows that the person is both a qualified elector of the state and was registered to vote in the area to be elected to represent on the date the proclamation calling a local election is filed in the office of the secretary of state."
+            citation: 'NMSA 1978, § 1-22-3(B)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: governing-body-local
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?!(Albuquerque city|Artesia city|Bernalillo town|Clovis city|Cuba village|Española city|Las Cruces city|Rio Rancho city|Ruidoso village|Santa Rosa city)$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Governing Body'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: nm_muni_local
+        track_set: nm_muni_local_filing
+        partisan:
+          value: false
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: governing-body-officer
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(Artesia city|Bernalillo town|Clovis city|Española city|Ruidoso village|Santa Rosa city)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Governing Body'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: nm_muni_officer
+        track_set: nm_muni_officer_filing
+        partisan:
+          value: false
+          source_url: https://rrnm.gov/DocumentCenter/View/88442/2026-Municipal-Officer-Proclamation_English
+          quote: 'That a Municipal Officer Election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation'
+          citation: '2026 Municipal Officer Election Proclamation (NMSA 1978, § 1-22-3.1(E)(1))'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: governing-body-unscheduled
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Cuba village$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Governing Body'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: nm_muni_unanchored
+        track_set: nm_muni_local_filing
+        partisan:
+          value: false
+          source_url: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do
+          quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
+          citation: 'NMSA 1978, § 1-22-3(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+calendar_pages:
+  - url: https://www.sos.nm.gov/candidate-and-campaigns/how-to-become-a-candidate/
+    scope: city
+    notes: The Secretary of State's candidate pages, with each regular local election's and municipal officer election's filing days.

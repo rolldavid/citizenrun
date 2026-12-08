@@ -234,6 +234,7 @@ catalogs:
 overrides:
   typescript: ~6.0.3
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.2
+  exceljs>unzipper: ^0.12.5
   react: 19.3.0
   react-dom: 19.3.0
   '@typescript-eslint/eslint-plugin': 8.72.2

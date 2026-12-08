@@ -1,8 +1,13 @@
-// L-record-hold: which reasons a target accepts, and what a sourced report does at once.
-import { MONEY_TARGET_TYPES } from '../schemas/record.ts';
-import type { MoneyTargetType, RecordReportReason, RecordTargetType } from '../schemas/record.ts';
+// L-record-hold: which reasons a target accepts, and what a sourced report does at once: refused,
+// queued, joined to the active hold, or a new hold (one per measure, the 30-day guard).
+import { parseSafeUrl } from '../policy/links.ts';
+import type { RecordReportReason, RecordTargetType } from '../schemas/record.ts';
 import { hostAllowed } from './source-hosts.ts';
 import type { HostPattern } from './source-hosts.ts';
+
+export const HOLD_GUARD_DAYS = 30; // L-record-hold
+
+const CITED_URL_MAX = 200; // L-record-source-hosts
 
 const REASONS: Readonly<Record<RecordTargetType, readonly RecordReportReason[]>> = {
   member_vote: ['wrong_value', 'wrong_person'],
@@ -23,40 +28,84 @@ export function reasonsFor(targetType: RecordTargetType): readonly RecordReportR
   return REASONS[targetType];
 }
 
+/**
+ * A cited page as the guard compares it: the URL as parseSafeUrl returns it (host lower-cased),
+ * its fragment dropped and one trailing `/` of its path dropped; null when parseSafeUrl refuses it.
+ */
+export function normaliseSourceUrl(url: string): string | null {
+  const safe = parseSafeUrl(url, CITED_URL_MAX);
+  if (safe === null) {
+    return null;
+  }
+  const hash = safe.url.indexOf('#');
+  const whole = hash < 0 ? safe.url : safe.url.slice(0, hash);
+  const question = whole.indexOf('?');
+  const path = question < 0 ? whole : whole.slice(0, question);
+  const query = question < 0 ? '' : whole.slice(question);
+  return (path.endsWith('/') ? path.slice(0, -1) : path) + query;
+}
+
 export type HoldDecision =
-  | { kind: 'hold'; holdTargetType: MoneyTargetType; holdTargetKey: string }
+  | { kind: 'hold'; holdTargetType: RecordTargetType; holdTargetKey: string }
   | { kind: 'join'; holdId: string }
   | { kind: 'queue' }
-  | { kind: 'refuse'; code: 'source_not_official' };
+  | { kind: 'refuse'; code: 'source_not_official' | 'measure_recently_reviewed' };
+
+/** A report the table never holds on: it waits in the queue. */
+function queueOnly(i: {
+  targetType: RecordTargetType;
+  reason: RecordReportReason;
+  measureKey: string | null;
+  measureInEvidence: boolean;
+}): boolean {
+  if (i.targetType === 'entity_platform') {
+    return true;
+  }
+  if (i.targetType === 'person_quote') {
+    return i.reason === 'newer_statement';
+  }
+  if (i.targetType === 'claim') {
+    return i.measureKey === null || !i.measureInEvidence;
+  }
+  return false;
+}
 
 /**
- * What a report on a money target does at once: refused without an allowed source, queued for a
- * target that is never held, joined to the active hold, or a new hold on the target itself.
- * Throws RangeError for a target that is not a money target, or a reason the target does not
- * accept (the route answers 400 first).
+ * What a report does at once. Throws RangeError for a reason the target does not accept (the
+ * route answers 400 first). `rejectedSources` holds the normalised source URLs of the reports on
+ * the same measure rejected in the last HOLD_GUARD_DAYS days, as the caller reads them.
  */
 export function decideHold(i: {
-  targetType: MoneyTargetType;
+  targetType: RecordTargetType;
   targetKey: string;
   reason: RecordReportReason;
+  measureKey: string | null;
+  measureInEvidence: boolean;
   sourceUrl: string;
   allowedHosts: readonly HostPattern[];
   activeHoldId: string | null;
+  rejectedSources: readonly string[];
 }): HoldDecision {
-  if (!(MONEY_TARGET_TYPES as readonly string[]).includes(i.targetType)) {
-    throw new RangeError('not a money target');
-  }
   if (!reasonsFor(i.targetType).includes(i.reason)) {
     throw new RangeError('the target does not accept this reason');
   }
   if (!hostAllowed(i.sourceUrl, i.allowedHosts)) {
     return { kind: 'refuse', code: 'source_not_official' };
   }
-  if (i.targetType === 'entity_platform') {
+  if (queueOnly(i)) {
     return { kind: 'queue' };
   }
+  const measureHold = i.targetType === 'measure_label' || i.targetType === 'claim';
+  const holdTargetType: RecordTargetType = measureHold ? 'measure_label' : i.targetType;
+  const holdTargetKey = measureHold ? (i.measureKey ?? i.targetKey) : i.targetKey;
   if (i.activeHoldId !== null) {
     return { kind: 'join', holdId: i.activeHoldId };
   }
-  return { kind: 'hold', holdTargetType: i.targetType, holdTargetKey: i.targetKey };
+  if (measureHold) {
+    const source = normaliseSourceUrl(i.sourceUrl);
+    if (source !== null && i.rejectedSources.includes(source)) {
+      return { kind: 'refuse', code: 'measure_recently_reviewed' };
+    }
+  }
+  return { kind: 'hold', holdTargetType, holdTargetKey };
 }

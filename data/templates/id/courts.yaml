@@ -1,0 +1,664 @@
+schema_version: 1
+state: 'ID'
+statewide:
+  - key: 'supreme-court-justice'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Justice of the Idaho Supreme Court'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect6/'
+        quote: 'The Supreme Court shall consist of five justices, a majority of whom shall be necessary to make a quorum or pronounce a decision.'
+        citation: 'Idaho Const. art. V, sec. 6'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect6/'
+      quote: 'The terms of office of the justices of the Supreme Court, except as in this article otherwise provided, shall be six years.'
+      citation: 'Idaho Const. art. V, sec. 6'
+    term_limit_terms: null
+    schedule: 'id_court_appellate'
+    track_set: 'id_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH9/SECT34-905/'
+      quote: 'There shall be a single nonpartisan ballot for the election of justices of the supreme court, judges of the court of appeals, and district judges.'
+      citation: 'Idaho Code § 34-905'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-615/'
+        quote: '(a) Be at least thirty (30) years of age;'
+        citation: 'Idaho Code § 34-615(2)'
+      - kind: 'registered_voter'
+        value: 'an elector (registered voter) of Idaho'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-615/'
+        quote: '(b) Be a citizen of the United States and an elector of the state of Idaho;'
+        citation: 'Idaho Code § 34-615(2)'
+      - kind: 'residency'
+        value: 'legal resident of Idaho for at least two continuous years immediately before the election or appointment'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-615/'
+        quote: '(c) Have been a legal resident of the state of Idaho for at least two (2) continuous years immediately preceding such election or appointment'
+        citation: 'Idaho Code § 34-615(2)'
+      - kind: 'other'
+        value: 'in good standing as an active or judicial member of the Idaho state bar for at least two continuous years'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-615/'
+        quote: '(d) Have been in good standing as an active or judicial member of the Idaho state bar for at least two (2) continuous years immediately preceding such election or appointment'
+        citation: 'Idaho Code § 34-615(2)'
+      - kind: 'other'
+        value: 'licensed to practise law or holding a judicial office for at least ten continuous years'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-615/'
+        quote: '(e) Have held a license to practice law or held a judicial office in one (1) or more jurisdictions for at least ten (10) continuous years immediately preceding such election or appointment'
+        citation: 'Idaho Code § 34-615(2)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://isc.idaho.gov/about-the-courts/sc-justices'
+    elected_in_part:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-615/'
+      quote: 'At the primary election, 1972, and every alternate year thereafter'
+      citation: 'Idaho Code § 34-615(1)'
+  - key: 'court-of-appeals-judge'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Judge of the Idaho Court of Appeals'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH24/SECT1-2404/'
+        quote: '(1) The court of appeals shall consist of four (4) judges, and shall sit in panels of not less than three (3) judges each.'
+        citation: 'Idaho Code § 1-2404(1)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH24/SECT1-2404/'
+      quote: 'Thereafter, the term of office of a judge of the court of appeals shall be six (6) years.'
+      citation: 'Idaho Code § 1-2404(4)(a)'
+    term_limit_terms: null
+    schedule: 'id_court_appellate'
+    track_set: 'id_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH9/SECT34-905/'
+      quote: 'There shall be a single nonpartisan ballot for the election of justices of the supreme court, judges of the court of appeals, and district judges.'
+      citation: 'Idaho Code § 34-905'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH24/SECT1-2404/'
+        quote: '(a) Be at least thirty (30) years of age;'
+        citation: 'Idaho Code § 1-2404(2)'
+      - kind: 'registered_voter'
+        value: 'an elector (registered voter) of Idaho'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH24/SECT1-2404/'
+        quote: '(b) Be a citizen of the United States and an elector of the state of Idaho;'
+        citation: 'Idaho Code § 1-2404(2)'
+      - kind: 'residency'
+        value: 'legal resident of Idaho for at least two continuous years immediately before the election or appointment'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH24/SECT1-2404/'
+        quote: '(c) Have been a legal resident of the state of Idaho for at least two (2) continuous years immediately preceding such election or appointment'
+        citation: 'Idaho Code § 1-2404(2)'
+      - kind: 'other'
+        value: 'in good standing as an active or judicial member of the Idaho state bar for at least two continuous years'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH24/SECT1-2404/'
+        quote: '(d) Have been in good standing as an active or judicial member of the Idaho state bar for at least two (2) continuous years immediately preceding such election or appointment'
+        citation: 'Idaho Code § 1-2404(2)'
+      - kind: 'other'
+        value: 'licensed to practise law or holding a judicial office for at least ten continuous years'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH24/SECT1-2404/'
+        quote: '(e) Have held a license to practice law or held a judicial office in one (1) or more jurisdictions for at least ten (10) continuous years immediately preceding such election or appointment'
+        citation: 'Idaho Code § 1-2404(2)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://isc.idaho.gov/about-the-courts/ica-judges'
+    elected_in_part:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH24/SECT1-2404/'
+      quote: '(f) Subsequent terms of office of a judge who has been appointed to the court of appeals shall be subject to a statewide nonpartisan election to be held in the primary election next preceding the expiration of an appointed term in the same method and manner as a justice of the supreme court.'
+      citation: 'Idaho Code § 1-2404(4)(f)'
+  - key: 'district-judge-1'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Idaho District Judge, First Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 8
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH8/SECT1-802/'
+        quote: '(2) The first judicial district shall have eight (8) district judges.'
+        citation: 'Idaho Code § 1-802(2)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect11/'
+      quote: 'The state shall be divided into five judicial districts, for each of which a judge shall be chosen by the qualified electors thereof, whose term of office shall be four years.'
+      citation: 'Idaho Const. art. V, sec. 11'
+    term_limit_terms: null
+    schedule: 'id_court_district'
+    track_set: 'id_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH9/SECT34-905/'
+      quote: 'There shall be a single nonpartisan ballot for the election of justices of the supreme court, judges of the court of appeals, and district judges.'
+      citation: 'Idaho Code § 34-905'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(a) Be at least thirty (30) years of age;'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'registered_voter'
+        value: 'an elector (registered voter) of the judicial district'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(b) Be a citizen of the United States and an elector in the judicial district in which elected;'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'residency'
+        value: 'legal resident of Idaho for at least two continuous years immediately before the election'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(c) Have been a legal resident of the state of Idaho for at least two (2) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'other'
+        value: 'in good standing as an active or judicial member of the Idaho state bar for at least two continuous years'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(d) Have been in good standing as an active or judicial member of the Idaho state bar for at least two (2) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'other'
+        value: 'licensed to practise law or holding a judicial office for at least ten continuous years'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(e) Have held a license to practice law or held a judicial office in one (1) or more jurisdictions for at least ten (10) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+    job_restrictions: []
+    district: { county_union: 'court-district-1' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-judge-2'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Idaho District Judge, Second Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH8/SECT1-803/'
+        quote: '(2) The second judicial district shall have four (4) district judges.'
+        citation: 'Idaho Code § 1-803(2)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect11/'
+      quote: 'The state shall be divided into five judicial districts, for each of which a judge shall be chosen by the qualified electors thereof, whose term of office shall be four years.'
+      citation: 'Idaho Const. art. V, sec. 11'
+    term_limit_terms: null
+    schedule: 'id_court_district'
+    track_set: 'id_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH9/SECT34-905/'
+      quote: 'There shall be a single nonpartisan ballot for the election of justices of the supreme court, judges of the court of appeals, and district judges.'
+      citation: 'Idaho Code § 34-905'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(a) Be at least thirty (30) years of age;'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'registered_voter'
+        value: 'an elector (registered voter) of the judicial district'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(b) Be a citizen of the United States and an elector in the judicial district in which elected;'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'residency'
+        value: 'legal resident of Idaho for at least two continuous years immediately before the election'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(c) Have been a legal resident of the state of Idaho for at least two (2) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'other'
+        value: 'in good standing as an active or judicial member of the Idaho state bar for at least two continuous years'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(d) Have been in good standing as an active or judicial member of the Idaho state bar for at least two (2) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'other'
+        value: 'licensed to practise law or holding a judicial office for at least ten continuous years'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(e) Have held a license to practice law or held a judicial office in one (1) or more jurisdictions for at least ten (10) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+    job_restrictions: []
+    district: { county_union: 'court-district-2' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-judge-3'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Idaho District Judge, Third Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 8
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH8/SECT1-804/'
+        quote: '(2) The third judicial district shall have eight (8) district judges.'
+        citation: 'Idaho Code § 1-804(2)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect11/'
+      quote: 'The state shall be divided into five judicial districts, for each of which a judge shall be chosen by the qualified electors thereof, whose term of office shall be four years.'
+      citation: 'Idaho Const. art. V, sec. 11'
+    term_limit_terms: null
+    schedule: 'id_court_district'
+    track_set: 'id_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH9/SECT34-905/'
+      quote: 'There shall be a single nonpartisan ballot for the election of justices of the supreme court, judges of the court of appeals, and district judges.'
+      citation: 'Idaho Code § 34-905'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(a) Be at least thirty (30) years of age;'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'registered_voter'
+        value: 'an elector (registered voter) of the judicial district'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(b) Be a citizen of the United States and an elector in the judicial district in which elected;'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'residency'
+        value: 'legal resident of Idaho for at least two continuous years immediately before the election'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(c) Have been a legal resident of the state of Idaho for at least two (2) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'other'
+        value: 'in good standing as an active or judicial member of the Idaho state bar for at least two continuous years'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(d) Have been in good standing as an active or judicial member of the Idaho state bar for at least two (2) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'other'
+        value: 'licensed to practise law or holding a judicial office for at least ten continuous years'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(e) Have held a license to practice law or held a judicial office in one (1) or more jurisdictions for at least ten (10) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+    job_restrictions: []
+    district: { county_union: 'court-district-3' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-judge-4'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Idaho District Judge, Fourth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 13
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH8/SECT1-805/'
+        quote: '(2) The fourth judicial district shall have thirteen (13) district judges.'
+        citation: 'Idaho Code § 1-805(2)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect11/'
+      quote: 'The state shall be divided into five judicial districts, for each of which a judge shall be chosen by the qualified electors thereof, whose term of office shall be four years.'
+      citation: 'Idaho Const. art. V, sec. 11'
+    term_limit_terms: null
+    schedule: 'id_court_district'
+    track_set: 'id_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH9/SECT34-905/'
+      quote: 'There shall be a single nonpartisan ballot for the election of justices of the supreme court, judges of the court of appeals, and district judges.'
+      citation: 'Idaho Code § 34-905'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(a) Be at least thirty (30) years of age;'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'registered_voter'
+        value: 'an elector (registered voter) of the judicial district'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(b) Be a citizen of the United States and an elector in the judicial district in which elected;'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'residency'
+        value: 'legal resident of Idaho for at least two continuous years immediately before the election'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(c) Have been a legal resident of the state of Idaho for at least two (2) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'other'
+        value: 'in good standing as an active or judicial member of the Idaho state bar for at least two continuous years'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(d) Have been in good standing as an active or judicial member of the Idaho state bar for at least two (2) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'other'
+        value: 'licensed to practise law or holding a judicial office for at least ten continuous years'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(e) Have held a license to practice law or held a judicial office in one (1) or more jurisdictions for at least ten (10) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+    job_restrictions: []
+    district: { county_union: 'court-district-4' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-judge-5'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Idaho District Judge, Fifth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH8/SECT1-806/'
+        quote: '(2) The fifth judicial district shall have seven (7) district judges.'
+        citation: 'Idaho Code § 1-806(2)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect11/'
+      quote: 'The state shall be divided into five judicial districts, for each of which a judge shall be chosen by the qualified electors thereof, whose term of office shall be four years.'
+      citation: 'Idaho Const. art. V, sec. 11'
+    term_limit_terms: null
+    schedule: 'id_court_district'
+    track_set: 'id_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH9/SECT34-905/'
+      quote: 'There shall be a single nonpartisan ballot for the election of justices of the supreme court, judges of the court of appeals, and district judges.'
+      citation: 'Idaho Code § 34-905'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(a) Be at least thirty (30) years of age;'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'registered_voter'
+        value: 'an elector (registered voter) of the judicial district'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(b) Be a citizen of the United States and an elector in the judicial district in which elected;'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'residency'
+        value: 'legal resident of Idaho for at least two continuous years immediately before the election'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(c) Have been a legal resident of the state of Idaho for at least two (2) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'other'
+        value: 'in good standing as an active or judicial member of the Idaho state bar for at least two continuous years'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(d) Have been in good standing as an active or judicial member of the Idaho state bar for at least two (2) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'other'
+        value: 'licensed to practise law or holding a judicial office for at least ten continuous years'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(e) Have held a license to practice law or held a judicial office in one (1) or more jurisdictions for at least ten (10) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+    job_restrictions: []
+    district: { county_union: 'court-district-5' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-judge-6'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Idaho District Judge, Sixth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH8/SECT1-807/'
+        quote: '(2) The sixth judicial district shall have four (4) district judges.'
+        citation: 'Idaho Code § 1-807(2)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect11/'
+      quote: 'The state shall be divided into five judicial districts, for each of which a judge shall be chosen by the qualified electors thereof, whose term of office shall be four years.'
+      citation: 'Idaho Const. art. V, sec. 11'
+    term_limit_terms: null
+    schedule: 'id_court_district'
+    track_set: 'id_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH9/SECT34-905/'
+      quote: 'There shall be a single nonpartisan ballot for the election of justices of the supreme court, judges of the court of appeals, and district judges.'
+      citation: 'Idaho Code § 34-905'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(a) Be at least thirty (30) years of age;'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'registered_voter'
+        value: 'an elector (registered voter) of the judicial district'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(b) Be a citizen of the United States and an elector in the judicial district in which elected;'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'residency'
+        value: 'legal resident of Idaho for at least two continuous years immediately before the election'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(c) Have been a legal resident of the state of Idaho for at least two (2) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'other'
+        value: 'in good standing as an active or judicial member of the Idaho state bar for at least two continuous years'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(d) Have been in good standing as an active or judicial member of the Idaho state bar for at least two (2) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'other'
+        value: 'licensed to practise law or holding a judicial office for at least ten continuous years'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(e) Have held a license to practice law or held a judicial office in one (1) or more jurisdictions for at least ten (10) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+    job_restrictions: []
+    district: { county_union: 'court-district-6' }
+    wikidata_position: null
+    roster_url: null
+  - key: 'district-judge-7'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Idaho District Judge, Seventh Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH8/SECT1-808/'
+        quote: '(2) The seventh judicial district shall have seven (7) district judges.'
+        citation: 'Idaho Code § 1-808(2)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtV/Sect11/'
+      quote: 'The state shall be divided into five judicial districts, for each of which a judge shall be chosen by the qualified electors thereof, whose term of office shall be four years.'
+      citation: 'Idaho Const. art. V, sec. 11'
+    term_limit_terms: null
+    schedule: 'id_court_district'
+    track_set: 'id_court_judicial'
+    partisan:
+      value: false
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH9/SECT34-905/'
+      quote: 'There shall be a single nonpartisan ballot for the election of justices of the supreme court, judges of the court of appeals, and district judges.'
+      citation: 'Idaho Code § 34-905'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(a) Be at least thirty (30) years of age;'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'registered_voter'
+        value: 'an elector (registered voter) of the judicial district'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(b) Be a citizen of the United States and an elector in the judicial district in which elected;'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'residency'
+        value: 'legal resident of Idaho for at least two continuous years immediately before the election'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(c) Have been a legal resident of the state of Idaho for at least two (2) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'other'
+        value: 'in good standing as an active or judicial member of the Idaho state bar for at least two continuous years'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(d) Have been in good standing as an active or judicial member of the Idaho state bar for at least two (2) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+      - kind: 'other'
+        value: 'licensed to practise law or holding a judicial office for at least ten continuous years'
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-616/'
+        quote: '(e) Have held a license to practice law or held a judicial office in one (1) or more jurisdictions for at least ten (10) continuous years immediately preceding such election'
+        citation: 'Idaho Code § 34-616(2)'
+    job_restrictions: []
+    district: { county_union: 'court-district-7' }
+    wikidata_position: null
+    roster_url: null
+county_sets:
+  - id: 'court-district-1'
+    name: 'First Judicial District'
+    counties: ['16021', '16017', '16055', '16079', '16009']
+    source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH8/SECT1-802/'
+    quote: '(1) The first judicial district shall consist of the counties of Boundary, Bonner, Kootenai, Shoshone, and Benewah.'
+    citation: 'Idaho Code § 1-802(1)'
+  - id: 'court-district-2'
+    name: 'Second Judicial District'
+    counties: ['16057', '16035', '16069', '16061', '16049']
+    source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH8/SECT1-803/'
+    quote: '(1) The second judicial district shall consist of the counties of Latah, Clearwater, Nez Perce, Lewis and Idaho.'
+    citation: 'Idaho Code § 1-803(1)'
+  - id: 'court-district-3'
+    name: 'Third Judicial District'
+    counties: ['16003', '16087', '16075', '16045', '16027', '16073']
+    source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH8/SECT1-804/'
+    quote: '(1) The third judicial district shall consist of the counties of Adams, Washington, Payette, Gem, Canyon and Owyhee.'
+    citation: 'Idaho Code § 1-804(1)'
+  - id: 'court-district-4'
+    name: 'Fourth Judicial District'
+    counties: ['16085', '16015', '16001', '16039']
+    source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH8/SECT1-805/'
+    quote: '(1) The fourth judicial district shall consist of the counties of Valley, Boise, Ada and Elmore.'
+    citation: 'Idaho Code § 1-805(1)'
+  - id: 'court-district-5'
+    name: 'Fifth Judicial District'
+    counties: ['16013', '16025', '16047', '16063', '16053', '16067', '16031', '16083']
+    source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH8/SECT1-806/'
+    quote: '(1) The fifth judicial district shall consist of the counties of Blaine, Camas, Gooding, Lincoln, Jerome, Minidoka, Cassia and Twin Falls.'
+    citation: 'Idaho Code § 1-806(1)'
+  - id: 'court-district-6'
+    name: 'Sixth Judicial District'
+    counties: ['16077', '16005', '16029', '16007', '16041', '16071']
+    source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH8/SECT1-807/'
+    quote: '(1) The sixth judicial district shall consist of the counties of Power, Bannock, Caribou, Bear Lake, Franklin and Oneida.'
+    citation: 'Idaho Code § 1-807(1)'
+  - id: 'court-district-7'
+    name: 'Seventh Judicial District'
+    counties:
+      ['16059', '16037', '16023', '16033', '16043', '16051', '16065', '16081', '16019', '16011']
+    source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH8/SECT1-808/'
+    quote: '(1) The seventh judicial district shall consist of the counties of Lemhi, Custer, Butte, Clark, Fremont, Jefferson, Madison, Teton, Bonneville and Bingham.'
+    citation: 'Idaho Code § 1-808(1)'
+government_types:
+  - key: 'county'
+    offices:
+      - key: 'magistrate-judge'
+        office_type: 'trial-judge'
+        applies_to: null
+        title: '{jurisdiction} Magistrate Judge'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2207/'
+          quote: '(1) The term of office of a magistrate shall be four (4) years.'
+          citation: 'Idaho Code § 1-2207(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2207/'
+          quote: 'The term of office of a magistrate shall begin on the second Monday of January of the odd-numbered year next succeeding his election.'
+          citation: 'Idaho Code § 1-2207(1)'
+        retention:
+          threshold_pct:
+            value: 50
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2220/'
+            quote: 'If a majority of those voting on the question vote for retaining him in office'
+            citation: 'Idaho Code § 1-2220'
+          comparison: 'more_than'
+        schedule: 'id_court_magistrate'
+        track_set: 'id_court_magistrate'
+        partisan:
+          value: false
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title1/T1CH22/SECT1-2220/'
+          quote: 'on a nonpartisan judicial ballot, without party designation'
+          citation: 'Idaho Code § 1-2220'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true

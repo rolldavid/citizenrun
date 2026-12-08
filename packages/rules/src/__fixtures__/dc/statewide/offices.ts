@@ -1,6 +1,6 @@
 // The statewide family's offices the District of Columbia fixtures run the part on, as
 // data/templates/dc/statewide.yaml writes them (the shadow delegation as its held entries write it):
-// each on its June primary and November general, with the primary, general and write-in tracks.
+// each on its June primary and November general, with the primary and general tracks.
 // Not a fixture file; the fixtures import it.
 import type { RulesFixture } from '../../../types.ts';
 

@@ -1,4 +1,4 @@
-import type { MoneyFileName } from '@citizenrun/shared/kinds';
+import type { MoneyFileNameR7 } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db } from '../client.ts';
@@ -83,7 +83,7 @@ export async function resolvePersonKeys(
 }
 
 /** The staged rows of one file of this bundle, as `alias(line, source_key, data)`. */
-export function staged(bundleId: string, file: MoneyFileName): SQL {
+export function staged(bundleId: string, file: MoneyFileNameR7): SQL {
   return sql`(select s.line, s.source_key, s.data from staging.money_records_rows s
               where s.bundle_id = ${bundleId}::uuid and s.file = ${file} and s.part = '')`;
 }
@@ -170,7 +170,7 @@ export async function firstFailures(
   db: Db,
   query: SQL,
 ): Promise<{ failures: GateFailure[]; total: number }> {
-  const rows = await db.execute<{ file: MoneyFileName; line: number; total: number }>(
+  const rows = await db.execute<{ file: MoneyFileNameR7; line: number; total: number }>(
     sql`select f.file, f.line, count(*) over ()::int as total
         from (select distinct q.file, q.line from (${query}) q) f
         order by f.file, f.line
@@ -215,6 +215,13 @@ export async function checkReferences(
     select 'money_receipts', x.line from ${staged(b, 'money_receipts')} x where not ${entityStaged('entity_key')}
     union all
     select 'money_comparisons', x.line from ${staged(b, 'money_comparisons')} x where not ${entityStaged('entity_key')}
+    union all
+    select 'entity_topic_links', x.line from ${staged(b, 'entity_topic_links')} x
+      where not ${entityStaged('entity_key')}
+         or not exists (select 1 from issues i where i.id = x.data ->> 'issue_id')
+    union all
+    select 'issue_money_lists', x.line from ${staged(b, 'issue_money_lists')} x
+      where not exists (select 1 from issues i where i.id = x.data ->> 'issue_id')
     union all
     select 'label_changes', x.line from ${staged(b, 'label_changes')} x
       where (x.data ->> 'entity_key' is not null and not ${entityStaged('entity_key')})

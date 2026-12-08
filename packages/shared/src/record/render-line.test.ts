@@ -178,6 +178,29 @@ describe('renderLine', () => {
     expect(window(2024, 2026)).toBe('In 2023-24 to 2025-26.');
   });
 
+  it('record plurals', () => {
+    expect(render('record.one_or_two', { count: 1 })).toBe('Counted votes: 1. It is listed below.');
+    expect(render('record.one_or_two', { count: 2 })).toBe(
+      'Counted votes: 2. They are listed below.',
+    );
+  });
+
+  it('a topic line window', () => {
+    const pointer = (fromCycle: number, toCycle: number): string | null =>
+      render('money.pointer', {
+        name: 'Fixture Person',
+        fromCycle,
+        toCycle,
+        names: 'NORPAC, AIPAC PAC',
+      });
+    expect(pointer(2026, 2026)).toBe(
+      "Committees on this topic's list that gave to Fixture Person's campaign, or passed on individuals' earmarked contributions to it, in 2025-26: NORPAC, AIPAC PAC. Amounts and filings are in Funding.",
+    );
+    expect(pointer(2024, 2026)).toBe(
+      "Committees on this topic's list that gave to Fixture Person's campaign, or passed on individuals' earmarked contributions to it, in 2023-24 to 2025-26: NORPAC, AIPAC PAC. Amounts and filings are in Funding.",
+    );
+  });
+
   it('percent', () => {
     expect(
       render('money.funded', {
@@ -213,8 +236,8 @@ describe('renderLine', () => {
     const unknown = renderLine(wireLine('money.not_a_template', {}), t);
     expect(unknown).toBeNull();
     expect(String(unknown)).not.toContain('money.not_a_template');
-    // A milestone 15 id this build's catalog does not hold yet.
-    expect(render('record.too_few', {})).toBeNull();
+    // An id a newer server may send that this build's catalog does not hold.
+    expect(renderLine(wireLine('record.prior_office', {}), t)).toBeNull();
     expect(renderLine(wireLine('ui.section.title', {}), t)).toBeNull();
   });
 

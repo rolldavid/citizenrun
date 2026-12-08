@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { BUNDLE_SCHEMA_REVISION, BUNDLE_SCHEMA_VERSION, LOADER_SCHEMA_REVISION } from '@citizenrun/shared';
-import { KindManifestSchema, MONEY_FILES_R6 } from '@citizenrun/shared/kinds';
-import type { KindManifest, MoneyFileName } from '@citizenrun/shared/kinds';
+import { BUNDLE_SCHEMA_VERSION, ISSUE_IDS, LOADER_SCHEMA_REVISION } from '@citizenrun/shared';
+import { KindManifestSchema, MONEY_FILES_R7 } from '@citizenrun/shared/kinds';
+import type { KindManifest, MoneyFileName, MoneyFileNameR7 } from '@citizenrun/shared/kinds';
 import {
   comparisonKey,
   entityLinkKey,
@@ -12,20 +12,23 @@ import {
   filerKey,
   financeLinkKey,
   groupKey,
+  issueMoneyListKey,
   labelChangeKey,
   moneyFilingKey,
   moneyRowKey,
   moneyScopeKey,
   personCycleKey,
+  topicLinkKey,
 } from '@citizenrun/shared/funding';
+import { MONEY_TOPICS_REVISION } from '../../load-money-stage.ts';
 import { putTestObject } from '../../../testing/index.ts';
 
-// The fixture money bundles of TEST-money-bundle-gates: a revision 6 bundle that passes every gate
-// and one change per gate a revision 6 bundle can fail. Every committee is FIXTURE-named with a
+// The fixture money bundles of TEST-money-bundle-gates: a revision 6 bundle that passes every gate,
+// the topic files a topic-revision bundle adds, and one change per gate a bundle can fail. Every committee is FIXTURE-named with a
 // C999999nn (giver) or C999998nn (recipient) id, the one candidate is H9ZZ00001, and the people,
 // office and election are the live rows the test inserted. No real person, committee or filing.
 
-export type MoneyFixtureRows = { [F in MoneyFileName]?: Record<string, unknown>[] };
+export type MoneyFixtureRows = { [F in MoneyFileNameR7]?: Record<string, unknown>[] };
 /** Live keys the test inserted. */
 export type MoneyFixtureWorld = {
   personA: string;
@@ -46,6 +49,8 @@ export type MoneyFixtureOptions = {
   createdAt?: string;
 };
 
+/** The money kind's first revision, the fixture's default: no topic file (D-958). */
+export const MONEY_FIRST_REVISION = 6;
 export const FIXTURE_MONEY_VERSION = '20260601T110000Z-money';
 export const FIXTURE_MONEY_CREATED_AT = '2026-06-01T11:00:00.000Z';
 export const FIXTURE_CHECKED_AT = '2026-06-01T10:00:00.000Z';
@@ -56,6 +61,8 @@ export const FIXTURE_CANDIDATE = 'H9ZZ00001';
 export const FIXTURE_GROUP = groupKey('fixture-group');
 export const FIXTURE_ORG = 'org:fixture-org';
 const GIT_SHA = 'f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1';
+/** The date a fixture issue's money block was approved and its links reviewed. */
+export const FIXTURE_TOPICS_ON = '2026-11-01';
 
 const fec = (committeeId: string): string => `fec:${committeeId}`;
 
@@ -509,6 +516,94 @@ export function baseMoneyRows(w: MoneyFixtureWorld): { [F in MoneyFileName]: Rec
   };
 }
 
+/** A listed `name` link of an entity on an issue, by the term FIXTURE; `overrides` replaces any field. */
+export function topicLink(
+  entityKey: string,
+  issueId: string,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    source_key: topicLinkKey({ entityKey, issueId }),
+    entity_key: entityKey,
+    issue_id: issueId,
+    basis: 'name',
+    term: 'FIXTURE',
+    quote: null,
+    quote_url: null,
+    quote_read_on: null,
+    saved_copy_sha256: null,
+    connected_org_name: null,
+    connected_org_source: null,
+    status: 'listed',
+    method: 'term_scan',
+    reviewed_on: FIXTURE_TOPICS_ON,
+    ...overrides,
+  };
+}
+
+/** An issue's approved money list with an empty queue; `overrides` replaces any field. */
+export function issueMoneyList(
+  issueId: string,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    source_key: issueMoneyListKey(issueId),
+    issue_id: issueId,
+    subject: `Fixture subject ${issueId}`,
+    scan_terms: ['FIXTURE'],
+    exclusions: [],
+    queued_count: 0,
+    listed_count: 0,
+    rejected_count: 0,
+    equal_treatment: null,
+    approved_on: FIXTURE_TOPICS_ON,
+    rubric_version: '2026.1',
+    checked_at: FIXTURE_CHECKED_AT,
+    ...overrides,
+  };
+}
+
+/** The two topic files: one list per issue id, and one listed `name` link of the giver on the first issue. */
+export function topicMoneyRows(
+  w: MoneyFixtureWorld & { issueIds: readonly string[] },
+): Pick<MoneyFixtureRows, 'entity_topic_links' | 'issue_money_lists'> {
+  const [first] = w.issueIds;
+  return {
+    issue_money_lists: w.issueIds.map((issueId) => issueMoneyList(issueId)),
+    entity_topic_links: first === undefined ? [] : [topicLink(fec(FIXTURE_GIVER), first)],
+  };
+}
+
+/** The fixture checks with the pipeline's passed money_gate_10, the identity clause a listed `name` link needs. */
+export function topicChecks(): KindManifest['checks'] {
+  return [
+    { name: 'fec_reader_selftest', passed: true, detail: 'fixture' },
+    { name: 'money_gate_10', passed: true, detail: 'fixture' },
+    { name: 'personal_data', passed: true, detail: 'fixture' },
+  ];
+}
+
+/** The base rows with both topic files. */
+export type TopicRows = Rows & {
+  entity_topic_links: Record<string, unknown>[];
+  issue_money_lists: Record<string, unknown>[];
+};
+
+/** The base rows and the topic files of every issue, `change` applied, at the topic revision with the identity check carried. */
+export function topicBundle(
+  w: MoneyFixtureWorld,
+  change: (rows: TopicRows) => void = () => undefined,
+): { rows: MoneyFixtureRows; options: MoneyFixtureOptions } {
+  const topics = topicMoneyRows({ ...w, issueIds: ISSUE_IDS });
+  const rows: TopicRows = {
+    ...structuredClone(baseMoneyRows(w)),
+    entity_topic_links: topics.entity_topic_links ?? [],
+    issue_money_lists: topics.issue_money_lists ?? [],
+  };
+  change(rows);
+  return { rows, options: { schemaRevision: MONEY_TOPICS_REVISION, checks: topicChecks() } };
+}
+
 function ndjsonGz(rows: readonly Record<string, unknown>[]): Uint8Array {
   return new Uint8Array(
     gzipSync(Buffer.from(rows.map((row) => `${JSON.stringify(row)}\n`).join(''), 'utf8')),
@@ -522,7 +617,7 @@ export function buildMoneyFixture(rows: MoneyFixtureRows, opts: MoneyFixtureOpti
   const version = opts.version ?? FIXTURE_MONEY_VERSION;
   const files = new Map<string, Uint8Array>();
   const entries: KindManifest['files'] = [];
-  for (const name of MONEY_FILES_R6) {
+  for (const name of MONEY_FILES_R7) {
     const fileRows = rows[name];
     if (fileRows === undefined) {
       continue;
@@ -544,7 +639,7 @@ export function buildMoneyFixture(rows: MoneyFixtureRows, opts: MoneyFixtureOpti
     kind: opts.kind ?? 'money',
     version,
     schema_version: BUNDLE_SCHEMA_VERSION,
-    schema_revision: opts.schemaRevision ?? BUNDLE_SCHEMA_REVISION,
+    schema_revision: opts.schemaRevision ?? MONEY_FIRST_REVISION,
     created_at: opts.createdAt ?? FIXTURE_MONEY_CREATED_AT,
     git_sha: GIT_SHA,
     scopes: ['federal'],
@@ -570,7 +665,7 @@ export function buildMoneyFixture(rows: MoneyFixtureRows, opts: MoneyFixtureOpti
 }
 
 /** The bundle with one byte of `file` flipped; the manifest keeps the old SHA-256. */
-export function corruptFile(fx: MoneyFixture, file: MoneyFileName): MoneyFixture {
+export function corruptFile(fx: MoneyFixture, file: MoneyFileNameR7): MoneyFixture {
   const path = `${file}.ndjson.gz`;
   const bytes = fx.files.get(path);
   if (bytes === undefined) {
@@ -626,7 +721,7 @@ export type MoneyGateCase = {
   readonly build: (w: MoneyFixtureWorld) => {
     rows: MoneyFixtureRows;
     options?: MoneyFixtureOptions;
-    corrupt?: MoneyFileName;
+    corrupt?: MoneyFileNameR7;
   };
 };
 
@@ -669,7 +764,7 @@ export function closedCycleRows(w: MoneyFixtureWorld, extra: number): Rows {
   });
 }
 
-/** One case per gate a revision 6 bundle can fail (TEST-money-bundle-gates). */
+/** One case per gate a bundle can fail (TEST-money-bundle-gates); money_gate_10 at the topic revision. */
 export const MONEY_GATE_CASES: readonly MoneyGateCase[] = [
   {
     gate: 'schema_compatible',
@@ -814,6 +909,12 @@ export const MONEY_GATE_CASES: readonly MoneyGateCase[] = [
         }));
       }),
     }),
+  },
+  {
+    gate: 'money_gate_10',
+    outcome: 'rejected',
+    // A listed `name` link with no pipeline money_gate_10 check in the manifest.
+    build: (w) => ({ rows: topicBundle(w).rows, options: { schemaRevision: MONEY_TOPICS_REVISION } }),
   },
   {
     gate: 'money_gate_11',

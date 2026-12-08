@@ -1,0 +1,789 @@
+schema_version: 1
+state: 'ID'
+special_districts:
+  - key: 'fire-protection-district'
+    enabling_statute:
+      value: 'Idaho Code Title 31, chapter 14 (fire protection districts)'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH14/SECT31-1410/'
+      quote: 'Every odd-numbered year thereafter, an election shall be held for the election of fire protection district commissioners as described in this section.'
+      citation: 'Idaho Code § 31-1410(1)'
+    elected:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH14/SECT31-1410/'
+      quote: 'three (3) fire protection district commissioners shall be elected.'
+      citation: 'Idaho Code § 31-1410(1)'
+    classifier:
+      function_names: ['24 - LOCAL FIRE PROTECTION']
+      name_patterns: ['\bfire\b']
+    offices:
+      - key: 'fire-protection-district-commissioners'
+        office_type: 'fire-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH14/SECT31-1410/'
+            quote: 'three (3) fire protection district commissioners shall be elected.'
+            citation: 'Idaho Code § 31-1410(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH14/SECT31-1410/'
+          quote: 'three (3) fire protection district commissioners shall be elected.'
+          citation: 'Idaho Code § 31-1410(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH14/SECT31-1410/'
+          quote: 'At the first election following organization of a fire protection district, the commissioner from fire protection subdistrict one shall be elected to a term of two (2) years and the commissioners from subdistricts two and three shall be elected to a term of four (4) years; thereafter, the term of office of all commissioners shall be four (4) years.'
+          citation: 'Idaho Code § 31-1410(3)'
+        term_limit_terms: null
+        schedule: 'id_district_november_odd'
+        track_set: 'id_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector residing in the district for one year and in the subdistrict the commissioner represents for 90 consecutive days'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH14/SECT31-1409/'
+            quote: 'Every fire protection district commissioner, whether appointed or elected, shall be an elector residing within the fire protection district for at least one (1) year immediately preceding appointment or election and shall be an elector residing in the subdistrict that the commissioner represents for a period of at least ninety (90) consecutive days before appointment or election.'
+            citation: 'Idaho Code § 31-1409(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH14/SECT31-1410/'
+          quote: 'At the first election following organization of a fire protection district, the commissioner from fire protection subdistrict one shall be elected to a term of two (2) years and the commissioners from subdistricts two and three shall be elected to a term of four (4) years; thereafter, the term of office of all commissioners shall be four (4) years.'
+          citation: 'Idaho Code § 31-1410(3)'
+  - key: 'water-sewer-district'
+    enabling_statute:
+      value: 'Idaho Code Title 42, chapter 32 (water and/or sewer districts)'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH32/SECT42-3211/'
+      quote: '(1) On the third Tuesday in May, in the first odd-numbered year after the organization of any district, and on the third Tuesday in May every second year thereafter an election shall be held, which shall be known as the biennial election of the district.'
+      citation: 'Idaho Code § 42-3211(1)'
+    elected:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH32/SECT42-3211/'
+      quote: '(3) At the first biennial election in any district hereafter organized, and each sixth year thereafter, there shall be elected by the qualified electors of the district, one (1) member of the board to serve for a term of six (6) years; at the second biennial election and each sixth year thereafter, there shall be elected two (2) members of the board to serve for terms of six (6) years, and at the third biennial election, and each sixth year thereafter, there shall be elected two (2) members of the board to serve for terms of six (6) years.'
+      citation: 'Idaho Code § 42-3211(3)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+        - '80 - SEWERAGE'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+      name_patterns:
+        - '^(?!.*(ground ?water|irrigation|master|watershed|\bdt\b)).*\b(water|sewer)\b.*\bdistrict\b'
+    offices:
+      - key: 'water-sewer-district-directors'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH32/SECT42-3207/'
+            quote: 'for five (5) qualified electors, who shall constitute the board of directors of the district, if organized, one (1) director to act until the first biennial election, two (2) until the second, and two (2) until the third biennial election.'
+            citation: 'Idaho Code § 42-3207'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH32/SECT42-3207/'
+          quote: 'for five (5) qualified electors, who shall constitute the board of directors of the district, if organized, one (1) director to act until the first biennial election, two (2) until the second, and two (2) until the third biennial election.'
+          citation: 'Idaho Code § 42-3207'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH32/SECT42-3211/'
+          quote: '(3) At the first biennial election in any district hereafter organized, and each sixth year thereafter, there shall be elected by the qualified electors of the district, one (1) member of the board to serve for a term of six (6) years; at the second biennial election and each sixth year thereafter, there shall be elected two (2) members of the board to serve for terms of six (6) years, and at the third biennial election, and each sixth year thereafter, there shall be elected two (2) members of the board to serve for terms of six (6) years.'
+          citation: 'Idaho Code § 42-3211(3)'
+        term_limit_terms: null
+        schedule: 'id_district_may_odd'
+        track_set: 'id_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH32/SECT42-3211/'
+          quote: '(3) At the first biennial election in any district hereafter organized, and each sixth year thereafter, there shall be elected by the qualified electors of the district, one (1) member of the board to serve for a term of six (6) years; at the second biennial election and each sixth year thereafter, there shall be elected two (2) members of the board to serve for terms of six (6) years, and at the third biennial election, and each sixth year thereafter, there shall be elected two (2) members of the board to serve for terms of six (6) years.'
+          citation: 'Idaho Code § 42-3211(3)'
+  - key: 'ground-water-district'
+    enabling_statute:
+      value: 'Idaho Code Title 42, chapter 52 (ground water districts)'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH52/SECT42-5210/'
+      quote: '(4) Each ground water user shall have one (1) vote for each cubic foot per second, or proportion thereof (rounded to the nearest tenth of a cubic foot per second), for which such ground water user holds a ground water right whose point of diversion is within the proposed district boundaries.'
+      citation: 'Idaho Code § 42-5210(4)'
+    elected:
+      value: false
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH52/SECT42-5210/'
+      quote: '(4) Each ground water user shall have one (1) vote for each cubic foot per second, or proportion thereof (rounded to the nearest tenth of a cubic foot per second), for which such ground water user holds a ground water right whose point of diversion is within the proposed district boundaries.'
+      citation: 'Idaho Code § 42-5210(4)'
+    classifier:
+      function_names:
+        ['91 - WATER SUPPLY UTILITY', '59 - OTHER NATURAL RESOURCES', '64 - IRRIGATION']
+      name_patterns: ['\bground ?water district\b']
+    offices: []
+  - key: 'irrigation-district'
+    enabling_statute:
+      value: 'Idaho Code Title 43 (irrigation districts)'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title43/T43CH1/SECT43-111/'
+      quote: '(2) After approval by a majority of the electors voting upon the issue in a district election conducted using the elector criteria of subsection (1) of this section, in subsequent district elections, a person having the qualifications described in subsection (1) of this section shall have the right to cast one (1) vote for each acre of land on the district assessment book and a proportionate vote for each fraction of an acre of land on the district assessment book owned by him within the district.'
+      citation: 'Idaho Code § 43-111(2)'
+    elected:
+      value: false
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title43/T43CH1/SECT43-111/'
+      quote: '(2) After approval by a majority of the electors voting upon the issue in a district election conducted using the elector criteria of subsection (1) of this section, in subsequent district elections, a person having the qualifications described in subsection (1) of this section shall have the right to cast one (1) vote for each acre of land on the district assessment book and a proportionate vote for each fraction of an acre of land on the district assessment book owned by him within the district.'
+      citation: 'Idaho Code § 43-111(2)'
+    classifier:
+      function_names:
+        - '64 - IRRIGATION'
+        - '91 - WATER SUPPLY UTILITY'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+      name_patterns: ['\birrigation district\b']
+    offices: []
+  - key: 'water-district-watermaster'
+    enabling_statute:
+      value: 'Idaho Code Title 42, chapter 6 (water districts)'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH6/SECT42-605/'
+      quote: '(3) At the meeting of the water users of a district, there shall be elected a watermaster for such water district, who may be authorized to employ such other regular assistants as the water users shall deem necessary, and who, upon appointment by the director, shall be responsible for distribution of water within said water district.'
+      citation: 'Idaho Code § 42-605(3)'
+    elected:
+      value: false
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH6/SECT42-605/'
+      quote: 'shall be entitled to a number of votes equal to the average annual dollar amount and any fraction thereof assessed for that person’s qualifying water right for the previous five (5) years'
+      citation: 'Idaho Code § 42-605(4)'
+    classifier:
+      function_names: ['64 - IRRIGATION', '91 - WATER SUPPLY UTILITY']
+      name_patterns: ['water ?master', '\b\d+-?[a-z]\b']
+    offices: []
+  - key: 'drainage-district'
+    enabling_statute:
+      value: 'Idaho Code Title 42, chapter 29 (drainage districts)'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH29/SECT42-2910/'
+      quote: 'Annually thereafter the judge of the district court of the county in which said district is located shall appoint one (1) drainage commissioner whose term of office shall be for three (3) years.'
+      citation: 'Idaho Code § 42-2910'
+    elected:
+      value: false
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH29/SECT42-2910/'
+      quote: 'Annually thereafter the judge of the district court of the county in which said district is located shall appoint one (1) drainage commissioner whose term of office shall be for three (3) years.'
+      citation: 'Idaho Code § 42-2910'
+    classifier:
+      function_names: ['51 - DRAINAGE', '99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['\bdrainage district\b']
+    offices: []
+  - key: 'flood-control-district'
+    enabling_statute:
+      value: 'Idaho Code Title 42, chapter 31 (flood control districts)'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH31/SECT42-3111/'
+      quote: 'the board shall appoint or reappoint the commissioner or commissioners to succeed those whose terms of office are expiring and shall notify the director of such appointments.'
+      citation: 'Idaho Code § 42-3111(1)'
+    elected:
+      value: false
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title42/T42CH31/SECT42-3111/'
+      quote: 'the board shall appoint or reappoint the commissioner or commissioners to succeed those whose terms of office are expiring and shall notify the director of such appointments.'
+      citation: 'Idaho Code § 42-3111(1)'
+    classifier:
+      function_names: ['63 - FLOOD CONTROL']
+      name_patterns: ['\bflood control district\b']
+    offices: []
+  - key: 'hospital-district'
+    enabling_statute:
+      value: 'Idaho Code Title 39, chapter 13 (hospital districts)'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title39/T39CH13/SECT39-1330/'
+      quote: 'On the third Tuesday of May in the next odd-numbered calendar year after the organization of any district, and on the third Tuesday of May every second year thereafter, an election shall be held which shall be known as the biennial election of the district.'
+      citation: 'Idaho Code § 39-1330'
+    elected:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title39/T39CH13/SECT39-1330/'
+      quote: 'At the first biennial election in any district hereafter organized and each sixth year thereafter there shall be elected by the qualified electors of the district three (3) members of the board to serve for a term of six (6) years; at the second biennial election and each sixth year thereafter there shall be elected two (2) members of the board to serve for a term of six (6) years; at the third biennial election and each sixth year thereafter there shall be elected two (2) members of the board to serve for terms of six (6) years.'
+      citation: 'Idaho Code § 39-1330'
+    classifier:
+      function_names: ['40 - HOSPITALS', '32 - HEALTH', '77 - PUBLIC WELFARE INSTITUTIONS']
+      name_patterns: ['\bhospital district\b']
+    offices:
+      - key: 'hospital-district-trustees'
+        office_type: 'hospital-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title39/T39CH13/SECT39-1326/'
+            quote: 'shall consist of seven (7) residents of the district who shall be elected or appointed as herein provided.'
+            citation: 'Idaho Code § 39-1326'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title39/T39CH13/SECT39-1330/'
+          quote: 'At the first biennial election in any district hereafter organized and each sixth year thereafter there shall be elected by the qualified electors of the district three (3) members of the board to serve for a term of six (6) years; at the second biennial election and each sixth year thereafter there shall be elected two (2) members of the board to serve for a term of six (6) years; at the third biennial election and each sixth year thereafter there shall be elected two (2) members of the board to serve for terms of six (6) years.'
+          citation: 'Idaho Code § 39-1330'
+        term_limit_terms: null
+        schedule: 'id_district_may_odd'
+        track_set: 'id_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a resident of the hospital district and a qualified elector of the state'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title39/T39CH13/SECT39-1326/'
+            quote: 'No person shall be qualified to serve as a trustee of a district organized under the provisions of this chapter unless he or she is a resident of the hospital district and a qualified elector of the state of Idaho.'
+            citation: 'Idaho Code § 39-1326'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title39/T39CH13/SECT39-1330/'
+          quote: 'At the first biennial election in any district hereafter organized and each sixth year thereafter there shall be elected by the qualified electors of the district three (3) members of the board to serve for a term of six (6) years; at the second biennial election and each sixth year thereafter there shall be elected two (2) members of the board to serve for a term of six (6) years; at the third biennial election and each sixth year thereafter there shall be elected two (2) members of the board to serve for terms of six (6) years.'
+          citation: 'Idaho Code § 39-1330'
+  - key: 'soil-water-conservation-district'
+    enabling_statute:
+      value: 'Idaho Code Title 22, chapter 27 (soil and water conservation districts)'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title22/T22CH27/SECT22-2721/'
+      quote: 'Such election shall be held on the first Tuesday succeeding the first Monday of November in each odd-numbered year.'
+      citation: 'Idaho Code § 22-2721(3)'
+    elected:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title22/T22CH27/SECT22-2721/'
+      quote: 'Such election shall be held on the first Tuesday succeeding the first Monday of November in each odd-numbered year.'
+      citation: 'Idaho Code § 22-2721(3)'
+    classifier:
+      function_names: ['88 - SOIL AND WATER CONSERVATION', '59 - OTHER NATURAL RESOURCES']
+      name_patterns: ['\b(soil|conservation)\b']
+    offices:
+      - key: 'soil-water-conservation-district-supervisors'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title22/T22CH27/SECT22-2721/'
+            quote: 'The governing body of the district shall consist of five (5) supervisors, elected or appointed as provided in this chapter.'
+            citation: 'Idaho Code § 22-2721(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title22/T22CH27/SECT22-2721/'
+          quote: 'The governing body of the district shall consist of five (5) supervisors, elected or appointed as provided in this chapter.'
+          citation: 'Idaho Code § 22-2721(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title22/T22CH27/SECT22-2721/'
+          quote: 'The term of office of each supervisor shall be four (4) years commencing on the first day of January next following election, except that the two (2) supervisors who are first appointed shall be designated to serve for terms of two (2) years.'
+          citation: 'Idaho Code § 22-2721(5)'
+        term_limit_terms: null
+        schedule: 'id_district_november_odd'
+        track_set: 'id_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a landowner or farmer of the district, registered to vote in Idaho'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title22/T22CH27/SECT22-2721/'
+            quote: 'All supervisors shall be landowners or farmers of the district where they are elected or appointed and shall be registered to vote in the state of Idaho.'
+            citation: 'Idaho Code § 22-2721(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title22/T22CH27/SECT22-2721/'
+          quote: 'regular district elections for two (2) supervisors in each district.'
+          citation: 'Idaho Code § 22-2721(1)'
+  - key: 'cemetery-maintenance-district'
+    enabling_statute:
+      value: 'Idaho Code Title 27, chapter 1 (cemetery maintenance districts)'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title27/T27CH1/SECT27-111/'
+      quote: 'On the first Tuesday following the first Monday in November and every odd-numbered year thereafter, three (3) cemetery maintenance district commissioners shall be elected by the electors of each cemetery district as defined in section 27-104 , Idaho Code.'
+      citation: 'Idaho Code § 27-111(1)'
+    elected:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title27/T27CH1/SECT27-111/'
+      quote: 'On the first Tuesday following the first Monday in November and every odd-numbered year thereafter, three (3) cemetery maintenance district commissioners shall be elected by the electors of each cemetery district as defined in section 27-104 , Idaho Code.'
+      citation: 'Idaho Code § 27-111(1)'
+    classifier:
+      function_names: ['02 - CEMETERIES']
+      name_patterns: ['\bcem(e|a)?t(e|a)?ry\b']
+    offices:
+      - key: 'cemetery-maintenance-district-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title27/T27CH1/SECT27-111/'
+            quote: 'On the first Tuesday following the first Monday in November and every odd-numbered year thereafter, three (3) cemetery maintenance district commissioners shall be elected by the electors of each cemetery district as defined in section 27-104 , Idaho Code.'
+            citation: 'Idaho Code § 27-111(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title27/T27CH1/SECT27-111/'
+          quote: 'On the first Tuesday following the first Monday in November and every odd-numbered year thereafter, three (3) cemetery maintenance district commissioners shall be elected by the electors of each cemetery district as defined in section 27-104 , Idaho Code.'
+          citation: 'Idaho Code § 27-111(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title27/T27CH1/SECT27-111/'
+          quote: 'At the first election following the formation of a cemetery maintenance district, commissioners from cemetery maintenance subdistricts one (1) and two (2) shall be elected for terms of four (4) years, and the commissioner from cemetery maintenance subdistrict three (3) shall be elected for a term of two (2) years; thereafter the term of office of all commissioners shall be four (4) years.'
+          citation: 'Idaho Code § 27-111(2)'
+        term_limit_terms: null
+        schedule: 'id_district_november_odd'
+        track_set: 'id_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the subdistrict the commissioner represents'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title27/T27CH1/SECT27-111/'
+            quote: 'A commissioner shall be an elector of the subdistrict which he represents at the time of his declaration of candidacy and during his term of office.'
+            citation: 'Idaho Code § 27-111(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title27/T27CH1/SECT27-111/'
+          quote: 'At the first election following the formation of a cemetery maintenance district, commissioners from cemetery maintenance subdistricts one (1) and two (2) shall be elected for terms of four (4) years, and the commissioner from cemetery maintenance subdistrict three (3) shall be elected for a term of two (2) years; thereafter the term of office of all commissioners shall be four (4) years.'
+          citation: 'Idaho Code § 27-111(2)'
+  - key: 'countywide-highway-district'
+    enabling_statute:
+      value: 'Idaho Code Title 40, chapter 14 (single countywide highway districts)'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1404/'
+      quote: 'A qualified voter of the countywide highway district shall be eligible to vote for each of the countywide highway district commissioners, and the election shall be conducted as provided by Idaho statutes relating to holding elections at the county level.'
+      citation: 'Idaho Code § 40-1404'
+    elected:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1404/'
+      quote: 'A qualified voter of the countywide highway district shall be eligible to vote for each of the countywide highway district commissioners, and the election shall be conducted as provided by Idaho statutes relating to holding elections at the county level.'
+      citation: 'Idaho Code § 40-1404'
+    classifier:
+      function_names: ['44 - HIGHWAYS']
+      name_patterns: ['\bcounty highway district\b']
+    offices:
+      - key: 'ada-county-highway-district-commissioners'
+        office_type: 'special-district-other'
+        applies_to:
+          name_pattern: '^ada county highway district$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1404A/'
+            quote: 'into five (5) subdistricts, which shall be as nearly equal in population as practicable.'
+            citation: 'Idaho Code § 40-1404A(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1404A/'
+          quote: 'into five (5) subdistricts, which shall be as nearly equal in population as practicable.'
+          citation: 'Idaho Code § 40-1404A(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1404A/'
+          quote: 'Thereafter, all commissioners shall be elected for four (4) year terms.'
+          citation: 'Idaho Code § 40-1404A(1)'
+        term_limit_terms: null
+        schedule: 'id_district_ada_highway'
+        track_set: 'id_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a resident of the subdistrict the commissioner represents'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1404A/'
+            quote: 'A highway district commissioner shall be a resident of the subdistrict that he represents.'
+            citation: 'Idaho Code § 40-1404A(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1404A/'
+          quote: '(2) A qualified voter of the countywide highway district shall be eligible to vote for each of the countywide highway district commissioner offices, and the election shall be conducted as provided by Idaho statutes relating to holding general elections at the county level.'
+          citation: 'Idaho Code § 40-1404A(2)'
+      - key: 'countywide-highway-district-commissioners'
+        office_type: 'special-district-other'
+        applies_to:
+          name_pattern: '^(?!ada ).*county highway district$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1404/'
+            quote: 'one (1) highway commissioner shall represent each subdistrict and be a resident of the subdistrict.'
+            citation: 'Idaho Code § 40-1404'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1404/'
+          quote: 'one (1) highway commissioner shall represent each subdistrict and be a resident of the subdistrict.'
+          citation: 'Idaho Code § 40-1404'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1404/'
+          quote: 'The originally appointed commissioners shall serve until the next general election when two (2) members shall be elected for two (2) years and one (1) member shall be elected for a term of four (4) years, the commissioner from subdistrict number one being elected for a term of four (4) years.'
+          citation: 'Idaho Code § 40-1404'
+        term_limit_terms: null
+        schedule: 'id_district_general_even'
+        track_set: 'id_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a resident of the subdistrict the commissioner represents'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1404/'
+            quote: 'one (1) highway commissioner shall represent each subdistrict and be a resident of the subdistrict.'
+            citation: 'Idaho Code § 40-1404'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH14/SECT40-1404/'
+          quote: 'The originally appointed commissioners shall serve until the next general election when two (2) members shall be elected for two (2) years and one (1) member shall be elected for a term of four (4) years, the commissioner from subdistrict number one being elected for a term of four (4) years.'
+          citation: 'Idaho Code § 40-1404'
+  - key: 'highway-district'
+    enabling_statute:
+      value: 'Idaho Code Title 40, chapter 13 (highway districts)'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH13/SECT40-1305/'
+      quote: 'On the third Tuesday of May of the next odd-numbered year following the appointment of the first highway district commissioners, commissioners from subdistricts one and two shall be elected for a term of two (2) years and the commissioner from subdistrict three shall be elected for a term of four (4) years.'
+      citation: 'Idaho Code § 40-1305(1)'
+    elected:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH13/SECT40-1305/'
+      quote: 'On the third Tuesday of May of the next odd-numbered year following the appointment of the first highway district commissioners, commissioners from subdistricts one and two shall be elected for a term of two (2) years and the commissioner from subdistrict three shall be elected for a term of four (4) years.'
+      citation: 'Idaho Code § 40-1305(1)'
+    classifier:
+      function_names: ['44 - HIGHWAYS']
+      name_patterns: ['^(?!.*county highway district).*\bhighway district\b']
+    offices:
+      - key: 'highway-district-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH13/SECT40-1303/'
+            quote: 'three (3) highway commissioners in each district.'
+            citation: 'Idaho Code § 40-1303'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH13/SECT40-1305/'
+          quote: 'Thereafter the term of office of all commissioners shall be four (4) years.'
+          citation: 'Idaho Code § 40-1305(1)'
+        term_limit_terms: null
+        schedule: 'id_district_may_odd'
+        track_set: 'id_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH13/SECT40-1305C/'
+            quote: '(a) Has attained the age of twenty-one (21) years at the time of his election;'
+            citation: 'Idaho Code § 40-1305C(2)(a)'
+          - kind: 'residency'
+            value: 'a resident of the subdistrict for which the nominee seeks office'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH13/SECT40-1305C/'
+            quote: '(c) Is a resident of the highway district commissioner’s subdistrict for which he seeks office.'
+            citation: 'Idaho Code § 40-1305C(2)(c)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH13/SECT40-1305/'
+          quote: 'On the third Tuesday of May of the next odd-numbered year following the appointment of the first highway district commissioners, commissioners from subdistricts one and two shall be elected for a term of two (2) years and the commissioner from subdistrict three shall be elected for a term of four (4) years.'
+          citation: 'Idaho Code § 40-1305(1)'
+  - key: 'library-district'
+    enabling_statute:
+      value: 'Idaho Code Title 33, chapter 27 (library districts)'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH27/SECT33-2715/'
+      quote: 'Each library district shall be governed by a board of trustees of five (5) members elected or appointed as provided by law, who at the time of their selection and during their terms of office shall be qualified electors of the district and if trustee zones have been established under section 33-2718 , Idaho Code, shall be a resident of the trustee zone.'
+      citation: 'Idaho Code § 33-2715(1)'
+    elected:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH27/SECT33-2715/'
+      quote: 'Trustees shall be elected at each trustee election, held on the uniform election date in May.'
+      citation: 'Idaho Code § 33-2715(1)'
+    classifier:
+      function_names: ['52 - LIBRARIES']
+      name_patterns: ['\blibrar(y|ies)\b']
+    offices:
+      - key: 'library-district-trustees'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH27/SECT33-2715/'
+            quote: 'Each library district shall be governed by a board of trustees of five (5) members elected or appointed as provided by law, who at the time of their selection and during their terms of office shall be qualified electors of the district and if trustee zones have been established under section 33-2718 , Idaho Code, shall be a resident of the trustee zone.'
+            citation: 'Idaho Code § 33-2715(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH27/SECT33-2715/'
+          quote: 'Each library district shall be governed by a board of trustees of five (5) members elected or appointed as provided by law, who at the time of their selection and during their terms of office shall be qualified electors of the district and if trustee zones have been established under section 33-2718 , Idaho Code, shall be a resident of the trustee zone.'
+          citation: 'Idaho Code § 33-2715(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH27/SECT33-2715/'
+          quote: 'The regular term of a trustee shall be for four (4) years, or until his successor has been elected and qualified.'
+          citation: 'Idaho Code § 33-2715(1)'
+        term_limit_terms: null
+        schedule: 'id_district_may_odd'
+        track_set: 'id_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH27/SECT33-2715/'
+          quote: 'Members of the board shall serve without salary but shall receive their actual and necessary expenses while engaged in business of the district.'
+          citation: 'Idaho Code § 33-2715(4)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the district'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH27/SECT33-2715/'
+            quote: 'Each library district shall be governed by a board of trustees of five (5) members elected or appointed as provided by law, who at the time of their selection and during their terms of office shall be qualified electors of the district and if trustee zones have been established under section 33-2718 , Idaho Code, shall be a resident of the trustee zone.'
+            citation: 'Idaho Code § 33-2715(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH27/SECT33-2715/'
+          quote: 'The initial election of three (3) trustees shall be for terms of two (2) years, and subsequent regular terms shall be for four (4) years.'
+          citation: 'Idaho Code § 33-2715(2)'
+  - key: 'recreation-district'
+    enabling_statute:
+      value: 'Idaho Code Title 31, chapter 43 (recreation districts)'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH43/SECT31-4306/'
+      quote: '(1) An election of directors shall be held in each district on the Tuesday succeeding the first Monday of November of each odd-numbered year.'
+      citation: 'Idaho Code § 31-4306(1)'
+    elected:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH43/SECT31-4306/'
+      quote: '(1) An election of directors shall be held in each district on the Tuesday succeeding the first Monday of November of each odd-numbered year.'
+      citation: 'Idaho Code § 31-4306(1)'
+    classifier:
+      function_names: ['61 - PARKS AND RECREATION']
+      name_patterns: ['\brecreation(al)? district\b']
+    offices:
+      - key: 'recreation-district-directors'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH43/SECT31-4305/'
+            quote: 'Each district shall be governed by a board of three (3) directors who shall manage and conduct the business and affairs of such district and all powers granted to such district by this chapter shall be exercised by such board or its duly authorized officers and agents.'
+            citation: 'Idaho Code § 31-4305'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH43/SECT31-4305/'
+          quote: 'Each district shall be governed by a board of three (3) directors who shall manage and conduct the business and affairs of such district and all powers granted to such district by this chapter shall be exercised by such board or its duly authorized officers and agents.'
+          citation: 'Idaho Code § 31-4305'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH43/SECT31-4305/'
+          quote: 'a director shall be elected for a term of four (4) years which shall begin on the first day of January of the year following such election and shall continue until a successor is elected and has qualified.'
+          citation: 'Idaho Code § 31-4305'
+        term_limit_terms: null
+        schedule: 'id_district_november_odd'
+        track_set: 'id_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH43/SECT31-4305/'
+          quote: 'The directors shall receive no compensation for their services as a director but shall be entitled to reimbursement for the amount of their actual and necessary expenses incurred in the performance of their official duties.'
+          citation: 'Idaho Code § 31-4305'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector and resident of the district'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH43/SECT31-4305/'
+            quote: 'Every director appointed or elected shall be a qualified elector and a resident of such district.'
+            citation: 'Idaho Code § 31-4305'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH43/SECT31-4306/'
+          quote: '(1) An election of directors shall be held in each district on the Tuesday succeeding the first Monday of November of each odd-numbered year.'
+          citation: 'Idaho Code § 31-4306(1)'
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'Idaho Code Title 50, chapter 19 (housing authorities)'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH19/SECT50-1910/'
+      quote: 'the mayor shall appoint, with the approval of the city council, five (5) or seven (7) persons as commissioners of the authority created for said city.'
+      citation: 'Idaho Code § 50-1910'
+    elected:
+      value: false
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH19/SECT50-1910/'
+      quote: 'the mayor shall appoint, with the approval of the city council, five (5) or seven (7) persons as commissioners of the authority created for said city.'
+      citation: 'Idaho Code § 50-1910'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns: ['\bhousing authority\b']
+    offices: []
+  - key: 'auditorium-district'
+    enabling_statute:
+      value: 'Idaho Code Title 67, chapter 49 (auditorium districts)'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH49/SECT67-4911/'
+      quote: '(1) On an election date as provided for in section 34-106 (1), Idaho Code, in May of the first odd-numbered year after the organization of any district, and every second year thereafter, an election shall be held, which shall be known as the biennial election of the district.'
+      citation: 'Idaho Code § 67-4911(1)'
+    elected:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH49/SECT67-4911/'
+      quote: '(2) At the first biennial election in any district hereafter organized, and each sixth year thereafter, there shall be elected by the qualified electors of the district, one (1) member of the board to serve for a term of six (6) years; at the second biennial election and each sixth year thereafter, there shall be elected two (2) members of the board to serve for terms of six (6) years, and at the third biennial election, and each sixth year thereafter, there shall be elected two (2) members of the board to serve for terms of six (6) years.'
+      citation: 'Idaho Code § 67-4911(2)'
+    classifier:
+      function_names: ['61 - PARKS AND RECREATION']
+      name_patterns: ['\bauditorium district\b']
+    offices:
+      - key: 'auditorium-district-directors'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH49/SECT67-4907/'
+            quote: 'for five (5) qualified electors, who shall constitute the board of directors of the district, if organized, one (1) director to act until the first biennial election, two (2) until the second, and two (2) until the third biennial election.'
+            citation: 'Idaho Code § 67-4907'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH49/SECT67-4907/'
+          quote: 'for five (5) qualified electors, who shall constitute the board of directors of the district, if organized, one (1) director to act until the first biennial election, two (2) until the second, and two (2) until the third biennial election.'
+          citation: 'Idaho Code § 67-4907'
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH49/SECT67-4911/'
+          quote: '(2) At the first biennial election in any district hereafter organized, and each sixth year thereafter, there shall be elected by the qualified electors of the district, one (1) member of the board to serve for a term of six (6) years; at the second biennial election and each sixth year thereafter, there shall be elected two (2) members of the board to serve for terms of six (6) years, and at the third biennial election, and each sixth year thereafter, there shall be elected two (2) members of the board to serve for terms of six (6) years.'
+          citation: 'Idaho Code § 67-4911(2)'
+        term_limit_terms: null
+        schedule: 'id_district_may_odd'
+        track_set: 'id_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH49/SECT67-4911/'
+          quote: '(2) At the first biennial election in any district hereafter organized, and each sixth year thereafter, there shall be elected by the qualified electors of the district, one (1) member of the board to serve for a term of six (6) years; at the second biennial election and each sixth year thereafter, there shall be elected two (2) members of the board to serve for terms of six (6) years, and at the third biennial election, and each sixth year thereafter, there shall be elected two (2) members of the board to serve for terms of six (6) years.'
+          citation: 'Idaho Code § 67-4911(2)'
+  - key: 'regional-public-transportation-authority'
+    enabling_statute:
+      value: 'Idaho Code Title 40, chapter 21 (regional public transportation authorities)'
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH21/SECT40-2106/'
+      quote: '(1) Each authority shall have a governing board appointed by and serving at the pleasure of the governing bodies of counties, incorporated cities and highway districts located wholly or partially within the authority.'
+      citation: 'Idaho Code § 40-2106(1)'
+    elected:
+      value: false
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title40/T40CH21/SECT40-2106/'
+      quote: '(1) Each authority shall have a governing board appointed by and serving at the pleasure of the governing bodies of counties, incorporated cities and highway districts located wholly or partially within the authority.'
+      citation: 'Idaho Code § 40-2106(1)'
+    classifier:
+      function_names: ['94 - PUBLIC MASS TRANSIT UTILITY']
+      name_patterns: ['\btransit\b']
+    offices: []

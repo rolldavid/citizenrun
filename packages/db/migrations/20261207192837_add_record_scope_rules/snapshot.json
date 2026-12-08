@@ -1,0 +1,233 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "35ecf12d-1fe6-4eab-a0f6-e99138cb236d",
+  "prevIds": [
+    "887be016-0b09-4020-b122-f8d253f62ed4"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "record_scope_rules"
+      ],
+      "writes": [
+        "s|tbl|public.record_scope_rules",
+        "n|tbl|public.record_scope_rules",
+        "e|tbl|public.record_scope_rules",
+        "n|rel|public.record_scope_rules",
+        "n|type|public.record_scope_rules",
+        "n|rel|public.record_scope_rules_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "record_scope_rules"
+      ],
+      "writes": [
+        "s|fk|public.record_scope_rules.record_scope_rules_updated_by_fkey",
+        "n|fk|public.record_scope_rules.record_scope_rules_updated_by_fkey",
+        "e|fk|public.record_scope_rules.record_scope_rules_updated_by_fkey",
+        "n|con|public.record_scope_rules.record_scope_rules_updated_by_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.record_scope_rules",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.record_scope_rules.updated_by",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "record_scope_rules",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_scope_rules",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_scope_rules",
+        "name": "lists",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'on'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_scope_rules",
+        "name": "directions",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'off'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_scope_rules",
+        "name": "updated_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_scope_rules",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_scope_rules",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_scope_rules",
+        "name": "record_scope_rules_updated_by_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "updated_by"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_scope_rules",
+        "name": "record_scope_rules_pkey",
+        "columns": [
+          "scope"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_scope_rules",
+        "name": "record_scope_rules_scope_check",
+        "value": "scope ~ '^(US|[A-Z]{2})$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_scope_rules",
+        "name": "record_scope_rules_lists_check",
+        "value": "lists in ('on', 'off')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_scope_rules",
+        "name": "record_scope_rules_directions_check",
+        "value": "directions in ('on', 'off')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_scope_rules",
+        "name": "record_scope_rules_order_check",
+        "value": "directions = 'off' or lists = 'on'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

@@ -124,6 +124,23 @@ export const funding = {
     link_form7: "{{organization}}'s Form 7 on the FEC's site.",
     link_form9: "{{organization}}'s Form 9 on the FEC's site.",
     link_committee: '{{committee}} on fec.gov.',
+    pointer:
+      "Committees on this topic's list that gave to {{name}}'s campaign, or passed on individuals' earmarked contributions to it, in {{window}}: {{names}}. Amounts and filings are in Funding.",
+    pointer_none_one:
+      "No committee on this topic's list gave {{floorCents, money}} or more to {{name}}'s campaign, or passed on {{floorCents, money}} or more in earmarked contributions to it, in {{window}}. Read from 1 committee's reports through {{through, date}}. See the list.",
+    pointer_none_other:
+      "No committee on this topic's list gave {{floorCents, money}} or more to {{name}}'s campaign, or passed on {{floorCents, money}} or more in earmarked contributions to it, in {{window}}. Read from {{count, number}} committees' reports through {{through, date}}. See the list.",
+    pointer_none_unchecked_one:
+      "No committee on this topic's list gave {{floorCents, money}} or more to {{name}}'s campaign, or passed on {{floorCents, money}} or more in earmarked contributions to it, in {{window}}. Read from {{count, number}} committee's reports through {{through, date}}. {{unchecked, number}} could not be checked. See the list.",
+    pointer_none_unchecked_other:
+      "No committee on this topic's list gave {{floorCents, money}} or more to {{name}}'s campaign, or passed on {{floorCents, money}} or more in earmarked contributions to it, in {{window}}. Read from {{count, number}} committees' reports through {{through, date}}. {{unchecked, number}} could not be checked. See the list.",
+    basis_name: "On this topic's list because its name includes '{{term}}'.",
+    basis_own_statement:
+      "On this topic's list because its own description says: '{{quote}}' ({{site}}, read {{readOn, date}}).",
+    basis_connected_org:
+      "On this topic's list because its FEC registration names {{organization}} as its connected organization, whose own description says: '{{quote}}' ({{site}}, read {{readOn, date}}).",
+    limits_topic:
+      'This line names committees that gave or passed on money. Committees often give to people who already share their views. It does not show why anyone voted as they did.',
   },
   fecKind: {
     O: 'a super PAC',

@@ -108,17 +108,20 @@ async function accountOf(
   };
 }
 
+/** The export's sections read from the feature's tables, which J-account.export reads and passes in. */
+export type FeatureSections = Pick<ExportFile, 'recordReportsFiled' | 'repliesWritten'>;
+
 /**
  * Reads the user's exported rows and returns them parsed with ExportFileSchema. The user's record
- * reports are read by J-account.export, the one file of this folder that reads the feature's
- * tables (CTL-109), and passed in.
+ * reports and replies are read by J-account.export, the one file of this folder that reads the
+ * feature's tables (CTL-109), and passed in.
  */
 export async function buildExportFile(
   db: Db,
   media: Bucket,
   userId: string,
   now: Date,
-  recordReportsFiled: ExportFile['recordReportsFiled'],
+  feature: FeatureSections,
 ): Promise<ExportFile> {
   const account = await accountOf(db, media, userId, now);
 
@@ -257,7 +260,8 @@ export async function buildExportFile(
       status: report.status,
       createdAt: report.createdAt.toISOString(),
     })),
-    recordReportsFiled,
+    recordReportsFiled: feature.recordReportsFiled,
+    repliesWritten: feature.repliesWritten,
   };
   // A parse failure is a defect: thrown, retried and then dead-lettered.
   return ExportFileSchema.parse(file);

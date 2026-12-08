@@ -52,6 +52,9 @@ export const JOB_NAMES = [
   'data-ops.ingest',
   'data-ops.save-copy',
   'data-ops.digest',
+  // m15
+  'records.poll',
+  'records.load',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -102,6 +105,8 @@ export const JOB_POLICIES = {
   'data-ops.ingest': 'stately',
   'data-ops.save-copy': 'standard',
   'data-ops.digest': 'stately',
+  'records.poll': 'singleton',
+  'records.load': 'singleton',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -437,6 +442,8 @@ export const JOB_PAYLOADS = {
   // An owner upload that E-ADM-67 completed, by its id.
   'data-ops.save-copy': z.object({ uploadId: Id }).strict(),
   'data-ops.digest': Empty,
+  'records.poll': Empty,
+  'records.load': z.object({ bundleId: Id, mode: z.enum(['new', 'approved', 'reload']) }).strict(),
 } as const satisfies Record<JobName, z.ZodType>;
 
 export type JobPayload<N extends JobName> = z.infer<(typeof JOB_PAYLOADS)[N]>;

@@ -1,0 +1,1326 @@
+schema_version: 1
+state: 'MO'
+county_pay: 'mixed'
+calendar_pages:
+  - url: 'https://www.phelpscounty.org/2026-election-calendar'
+    scope: 'county'
+    notes: 'Phelps County: 2026 election calendar, with the candidate filing dates of the county offices'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=51.020'
+      quote: 'the voters of the county at large in each county in this state shall elect a clerk of the county commission'
+      citation: 'RSMo 51.020'
+    offices:
+      - key: 'presiding-commissioner'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?!(?:Clay|Jackson|Jefferson|St\. Charles|St\. Louis) County$).+ County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Presiding Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=49.020'
+            quote: 'and at the general election in the year 1882, and every four years thereafter, the presiding commissioner of the county shall be elected by the voters of the county at large, who shall hold his office for the term of four years and until his successor is duly elected and qualified.'
+            citation: 'RSMo 49.020'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=49.010'
+          quote: 'The county court shall be known as the "county commission" and shall be composed of three members, to be styled "commissioners" of the county, and each county shall be districted by the commissions thereof into two districts, of contiguous territory, as nearly equal in population as practicable, without dividing municipal townships.'
+          citation: 'RSMo 49.010'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=49.020'
+          quote: 'and at the general election in the year 1882, and every four years thereafter, the presiding commissioner of the county shall be elected by the voters of the county at large, who shall hold his office for the term of four years and until his successor is duly elected and qualified.'
+          citation: 'RSMo 49.020'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=49.020'
+            quote: 'Each commissioner shall be a resident of the county'
+            citation: 'RSMo 49.020'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-commissioner'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?!(?:Clay|Jackson|Jefferson|St\. Charles|St\. Louis) County$).+ County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=49.010'
+            quote: 'The county court shall be known as the "county commission" and shall be composed of three members, to be styled "commissioners" of the county, and each county shall be districted by the commissions thereof into two districts, of contiguous territory, as nearly equal in population as practicable, without dividing municipal townships.'
+            citation: 'RSMo 49.010'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 3
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=49.010'
+          quote: 'The county court shall be known as the "county commission" and shall be composed of three members, to be styled "commissioners" of the county, and each county shall be districted by the commissions thereof into two districts, of contiguous territory, as nearly equal in population as practicable, without dividing municipal townships.'
+          citation: 'RSMo 49.010'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=49.020'
+          quote: 'At the general election in the year 1996, and every four years thereafter, the voters of each of the districts shall elect a county commissioner, who shall hold his office for a term of four years and until his successor is duly elected and qualified;'
+          citation: 'RSMo 49.020'
+        term_limit_terms: null
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=49.020'
+            quote: 'each commissioner elected from a district shall be a resident of the district from which such commissioner was elected.'
+            citation: 'RSMo 49.020'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-clerk'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^(?!(?:Clay|Jackson|Jefferson|St\. Charles|St\. Louis) County$).+ County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk of the County Commission'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=51.020'
+            quote: 'At the general election in the year 1946, and every four years thereafter, the voters of the county at large in each county in this state shall elect a clerk of the county commission, who shall be commissioned by the governor and who shall hold his office for a term of four years and until his successor is duly elected or appointed and qualified.'
+            citation: 'RSMo 51.020'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=51.020'
+          quote: 'At the general election in the year 1946, and every four years thereafter, the voters of the county at large in each county in this state shall elect a clerk of the county commission, who shall be commissioned by the governor and who shall hold his office for a term of four years and until his successor is duly elected or appointed and qualified.'
+          citation: 'RSMo 51.020'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'collector-1'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?:Adair|Andrew|Atchison|Audrain|Barry|Benton|Bollinger|Boone|Buchanan|Butler|Callaway|Camden|Cape Girardeau|Carter|Cass|Cedar|Christian|Clark|Clinton|Cole|Cooper|Crawford|Dade|Dallas|Dent) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Collector of Revenue'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+            quote: 'At the general election in 1906, and every four years thereafter, a collector, to be styled the collector of the revenue, shall be elected in each of the counties of this state, except counties under township organization, who shall hold his or her office for four years and until his successor is duly elected and qualified.'
+            citation: 'RSMo 52.010.1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+          quote: 'At the general election in 1906, and every four years thereafter, a collector, to be styled the collector of the revenue, shall be elected in each of the counties of this state, except counties under township organization, who shall hold his or her office for four years and until his successor is duly elected and qualified.'
+          citation: 'RSMo 52.010.1'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+            quote: 'a candidate for the office of collector shall be at least twenty-one years of age'
+            citation: 'RSMo 52.010.2'
+          - kind: 'residency'
+            value: 'resident of the state and the county for one year before filing'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+            quote: 'a resident of the state and the county in which he or she is a candidate for at least one year prior to the date of filing for such office.'
+            citation: 'RSMo 52.010.2'
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+            quote: 'The candidate shall be a registered voter and current in the payment of all state income taxes and personal and real property taxes.'
+            citation: 'RSMo 52.010.2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'collector-2'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?:Douglas|Franklin|Gasconade|Greene|Hickory|Holt|Howard|Howell|Iron|Jasper|Johnson|Knox|Laclede|Lafayette|Lawrence|Lewis|Lincoln|Macon|Madison|Maries|Marion|McDonald|Miller|Mississippi) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Collector of Revenue'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+            quote: 'At the general election in 1906, and every four years thereafter, a collector, to be styled the collector of the revenue, shall be elected in each of the counties of this state, except counties under township organization, who shall hold his or her office for four years and until his successor is duly elected and qualified.'
+            citation: 'RSMo 52.010.1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+          quote: 'At the general election in 1906, and every four years thereafter, a collector, to be styled the collector of the revenue, shall be elected in each of the counties of this state, except counties under township organization, who shall hold his or her office for four years and until his successor is duly elected and qualified.'
+          citation: 'RSMo 52.010.1'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+            quote: 'a candidate for the office of collector shall be at least twenty-one years of age'
+            citation: 'RSMo 52.010.2'
+          - kind: 'residency'
+            value: 'resident of the state and the county for one year before filing'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+            quote: 'a resident of the state and the county in which he or she is a candidate for at least one year prior to the date of filing for such office.'
+            citation: 'RSMo 52.010.2'
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+            quote: 'The candidate shall be a registered voter and current in the payment of all state income taxes and personal and real property taxes.'
+            citation: 'RSMo 52.010.2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'collector-3'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?:Moniteau|Monroe|Montgomery|Morgan|New Madrid|Newton|Oregon|Osage|Ozark|Pemiscot|Perry|Pettis|Phelps|Pike|Platte|Polk|Pulaski|Ralls|Randolph|Ray|Reynolds|Ripley|Saline|Schuyler|Scotland) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Collector of Revenue'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+            quote: 'At the general election in 1906, and every four years thereafter, a collector, to be styled the collector of the revenue, shall be elected in each of the counties of this state, except counties under township organization, who shall hold his or her office for four years and until his successor is duly elected and qualified.'
+            citation: 'RSMo 52.010.1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+          quote: 'At the general election in 1906, and every four years thereafter, a collector, to be styled the collector of the revenue, shall be elected in each of the counties of this state, except counties under township organization, who shall hold his or her office for four years and until his successor is duly elected and qualified.'
+          citation: 'RSMo 52.010.1'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+            quote: 'a candidate for the office of collector shall be at least twenty-one years of age'
+            citation: 'RSMo 52.010.2'
+          - kind: 'residency'
+            value: 'resident of the state and the county for one year before filing'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+            quote: 'a resident of the state and the county in which he or she is a candidate for at least one year prior to the date of filing for such office.'
+            citation: 'RSMo 52.010.2'
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+            quote: 'The candidate shall be a registered voter and current in the payment of all state income taxes and personal and real property taxes.'
+            citation: 'RSMo 52.010.2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'collector-4'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?:Scott|Shannon|Shelby|St\. Clair|St\. Francois|Ste\. Genevieve|Stone|Taney|Warren|Washington|Wayne|Webster|Worth|Wright) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Collector of Revenue'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+            quote: 'At the general election in 1906, and every four years thereafter, a collector, to be styled the collector of the revenue, shall be elected in each of the counties of this state, except counties under township organization, who shall hold his or her office for four years and until his successor is duly elected and qualified.'
+            citation: 'RSMo 52.010.1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+          quote: 'At the general election in 1906, and every four years thereafter, a collector, to be styled the collector of the revenue, shall be elected in each of the counties of this state, except counties under township organization, who shall hold his or her office for four years and until his successor is duly elected and qualified.'
+          citation: 'RSMo 52.010.1'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+            quote: 'a candidate for the office of collector shall be at least twenty-one years of age'
+            citation: 'RSMo 52.010.2'
+          - kind: 'residency'
+            value: 'resident of the state and the county for one year before filing'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+            quote: 'a resident of the state and the county in which he or she is a candidate for at least one year prior to the date of filing for such office.'
+            citation: 'RSMo 52.010.2'
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=52.010'
+            quote: 'The candidate shall be a registered voter and current in the payment of all state income taxes and personal and real property taxes.'
+            citation: 'RSMo 52.010.2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'collector-treasurer'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?:Barton|Bates|Caldwell|Carroll|Chariton|Daviess|DeKalb|Dunklin|Gentry|Grundy|Harrison|Henry|Linn|Livingston|Mercer|Nodaway|Putnam|Stoddard|Sullivan|Texas|Vernon) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Collector-Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.010'
+            quote: 'except that in those counties having adopted the township alternative form of county government the qualified electors shall elect a county collector-treasurer at the November election in 1956, and every four years thereafter.'
+            citation: 'RSMo 54.010.3'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.010'
+          quote: 'except that in those counties having adopted the township alternative form of county government the qualified electors shall elect a county collector-treasurer at the November election in 1956, and every four years thereafter.'
+          citation: 'RSMo 54.010.3'
+        term_limit_terms: null
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'treasurer-first-second-class'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?:Boone|Buchanan|Callaway|Camden|Cape Girardeau|Cass|Christian|Cole|Franklin|Greene|Jasper|Lincoln|Newton|Platte|St\. Francois|Taney) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.010'
+            quote: 'In counties of classes one and two the qualified electors shall elect a county treasurer at the general election in 1956 and every four years thereafter.'
+            citation: 'RSMo 54.010.2'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.010'
+          quote: 'In counties of classes one and two the qualified electors shall elect a county treasurer at the general election in 1956 and every four years thereafter.'
+          citation: 'RSMo 54.010.2'
+        term_limit_terms: null
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'treasurer-third-fourth-class-1'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?:Adair|Andrew|Atchison|Audrain|Barry|Benton|Bollinger|Butler|Carter|Cedar|Clark|Clinton|Cooper|Crawford|Dade|Dallas|Dent|Douglas|Gasconade|Hickory|Holt|Howard|Howell|Iron|Johnson|Knox) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.010'
+            quote: 'In counties of the third and fourth classifications the qualified electors shall elect a county treasurer at the general election in the year 1954, and every four years thereafter,'
+            citation: 'RSMo 54.010.3'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.010'
+          quote: 'In counties of the third and fourth classifications the qualified electors shall elect a county treasurer at the general election in the year 1954, and every four years thereafter,'
+          citation: 'RSMo 54.010.3'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'treasurer-third-fourth-class-2'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?:Laclede|Lafayette|Lawrence|Lewis|Macon|Madison|Maries|Marion|McDonald|Miller|Mississippi|Moniteau|Monroe|Montgomery|Morgan|New Madrid|Oregon|Osage|Ozark|Pemiscot|Perry|Pettis|Phelps|Pike) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.010'
+            quote: 'In counties of the third and fourth classifications the qualified electors shall elect a county treasurer at the general election in the year 1954, and every four years thereafter,'
+            citation: 'RSMo 54.010.3'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.010'
+          quote: 'In counties of the third and fourth classifications the qualified electors shall elect a county treasurer at the general election in the year 1954, and every four years thereafter,'
+          citation: 'RSMo 54.010.3'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'treasurer-third-fourth-class-3'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?:Polk|Pulaski|Ralls|Randolph|Ray|Reynolds|Ripley|Saline|Schuyler|Scotland|Scott|Shannon|Shelby|St\. Clair|Ste\. Genevieve|Stone|Warren|Washington|Wayne|Webster|Worth|Wright) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.010'
+            quote: 'In counties of the third and fourth classifications the qualified electors shall elect a county treasurer at the general election in the year 1954, and every four years thereafter,'
+            citation: 'RSMo 54.010.3'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=54.010'
+          quote: 'In counties of the third and fourth classifications the qualified electors shall elect a county treasurer at the general election in the year 1954, and every four years thereafter,'
+          citation: 'RSMo 54.010.3'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'assessor'
+        office_type: 'county-assessor'
+        applies_to:
+          name_pattern: '^(?!(?:Clay|Jackson|Jefferson|St\. Charles|St\. Louis) County$).+ County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=53.010'
+            quote: 'At the general election in the year 1948 and every four years thereafter the qualified voters in each county in this state shall elect a county assessor.'
+            citation: 'RSMo 53.010.1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=53.010'
+          quote: 'and shall hold office for a term of four years, and until their successors are elected and qualified, unless sooner removed from office;'
+          citation: 'RSMo 53.010.1'
+        term_limit_terms: null
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=53.010'
+            quote: 'The assessor shall be a resident of the county from which such person was elected.'
+            citation: 'RSMo 53.010.1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'prosecuting-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^(?!(?:Clay|Jackson|Jefferson|St\. Charles|St\. Louis) County$).+ County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Prosecuting Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.010'
+            quote: 'At the general election to be held in this state in the year A.D. 1982, and every four years thereafter, there shall be elected in each county of this state a prosecuting attorney,'
+            citation: 'RSMo 56.010'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.010'
+          quote: 'and shall hold his office for four years, and until his successor is elected, commissioned and qualified.'
+          citation: 'RSMo 56.010'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'licensed to practice law in Missouri'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.010'
+            quote: 'who shall be a person learned in the law, duly licensed to practice as an attorney at law in this state, and enrolled as such,'
+            citation: 'RSMo 56.010'
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.010'
+            quote: 'at least twenty-one years of age,'
+            citation: 'RSMo 56.010'
+          - kind: 'residency'
+            value: 'resident of the county for twelve months before the general election'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.010'
+            quote: 'who has been a bona fide resident of the county in which he seeks election for twelve months next preceding the date of the general election at which he is a candidate for such office'
+            citation: 'RSMo 56.010'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^(?!(?:Clay|Jackson|Jefferson|St\. Charles|St\. Louis) County$).+ County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.010'
+            quote: 'At the general election to be held in 1948, and at each general election held every four years thereafter, the voters in every county in this state shall elect some suitable person sheriff.'
+            citation: 'RSMo 57.010.1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.010'
+          quote: 'At the general election to be held in 1948, and at each general election held every four years thereafter, the voters in every county in this state shall elect some suitable person sheriff.'
+          citation: 'RSMo 57.010.1'
+        term_limit_terms: null
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'not convicted of a felony'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.010'
+            quote: 'No person shall be eligible for the office of sheriff who has been convicted of a felony.'
+            citation: 'RSMo 57.010.1'
+          - kind: 'residency'
+            value: 'resided in the county for more than one year before filing'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.010'
+            quote: 'shall have resided in said county for more than one whole year next before filing for said office'
+            citation: 'RSMo 57.010.1'
+          - kind: 'other'
+            value: 'a valid peace officer license at filing'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.010'
+            quote: 'Any person filing for the office of sheriff shall have a valid peace officer license at the time of filing for office.'
+            citation: 'RSMo 57.010.2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'circuit-clerk'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!(?:Clay|Jackson|Jefferson|Platte|St\. Charles|St\. Louis) County$).+ County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Circuit Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=483.015'
+            quote: 'At the general election in the year 1982, and every four years thereafter, except as herein provided and except as otherwise provided by law, circuit clerks shall be elected by the qualified voters of each county,'
+            citation: 'RSMo 483.015.1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=483.015'
+          quote: 'and shall hold their offices for the term of four years, and until their successors shall be duly elected and qualified, unless sooner removed from office.'
+          citation: 'RSMo 483.015.1'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'recorder-of-deeds'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!(?:Carroll|Chariton|Clay|Clinton|Gasconade|Gentry|Grundy|Harrison|Holt|Howard|Jackson|Jefferson|Maries|Mercer|Moniteau|Ozark|Pulaski|Ralls|Shannon|St\. Charles|St\. Louis) County$).+ County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Recorder of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=59.020'
+            quote: 'In all counties of the first and second classes, and in counties of the third class where the offices of clerk of the circuit court and recorder of deeds are separate, the qualified electors thereof, in the November election in the year 1946 and every four years thereafter, shall elect some suitable person as recorder who shall hold office for four years and until his successor is elected, commissioned, and qualified.'
+            citation: 'RSMo 59.020'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=59.020'
+          quote: 'In all counties of the first and second classes, and in counties of the third class where the offices of clerk of the circuit court and recorder of deeds are separate, the qualified electors thereof, in the November election in the year 1946 and every four years thereafter, shall elect some suitable person as recorder who shall hold office for four years and until his successor is elected, commissioned, and qualified.'
+          citation: 'RSMo 59.020'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=59.021'
+            quote: 'shall be at least twenty-one years of age, a registered voter, and a resident of the state of Missouri as well as the county in which he or she is a candidate for at least one year prior to the date of the general election.'
+            citation: 'RSMo 59.021'
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=59.021'
+            quote: 'shall be at least twenty-one years of age, a registered voter, and a resident of the state of Missouri as well as the county in which he or she is a candidate for at least one year prior to the date of the general election.'
+            citation: 'RSMo 59.021'
+          - kind: 'residency'
+            value: 'resident of the state and the county for one year before the general election'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=59.021'
+            quote: 'shall be at least twenty-one years of age, a registered voter, and a resident of the state of Missouri as well as the county in which he or she is a candidate for at least one year prior to the date of the general election.'
+            citation: 'RSMo 59.021'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'public-administrator'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Public Administrator'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=473.730'
+            quote: "Every county in this state, except the City of St. Louis, shall elect a public administrator at the general election in the year 1880, and every four years thereafter, who shall be ex officio public guardian and conservator in and for the public administrator's county."
+            citation: 'RSMo 473.730.1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=473.730'
+          quote: "Every county in this state, except the City of St. Louis, shall elect a public administrator at the general election in the year 1880, and every four years thereafter, who shall be ex officio public guardian and conservator in and for the public administrator's county."
+          citation: 'RSMo 473.730.1'
+        term_limit_terms: null
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=473.730'
+            quote: 'A candidate for public administrator shall be at least twenty-one years of age and a resident of the state of Missouri and the county in which he or she is a candidate for at least one year prior to the date of the general election for such office.'
+            citation: 'RSMo 473.730.1'
+          - kind: 'residency'
+            value: 'resident of the state and the county for one year before the general election'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=473.730'
+            quote: 'A candidate for public administrator shall be at least twenty-one years of age and a resident of the state of Missouri and the county in which he or she is a candidate for at least one year prior to the date of the general election for such office.'
+            citation: 'RSMo 473.730.1'
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=473.730'
+            quote: 'The candidate shall also be a registered voter and shall be current in the payment of all personal and business taxes.'
+            citation: 'RSMo 473.730.1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coroner'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!(?:Boone|Buchanan|Callaway|Camden|Cape Girardeau|Cass|Christian|Clay|Cole|Franklin|Greene|Jackson|Jasper|Jefferson|Platte|St\. Charles|St\. Francois|St\. Louis|Taney) County$).+ County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=58.020'
+            quote: 'At the general election in the year 1948, and every four years thereafter, the qualified electors of the county at large in each county in this state in which a coroner is to be elected shall elect a coroner who shall be commissioned by the governor, and who shall hold his office for a term of four years and until his successor is duly elected or appointed and qualified.'
+            citation: 'RSMo 58.020'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=58.020'
+          quote: 'At the general election in the year 1948, and every four years thereafter, the qualified electors of the county at large in each county in this state in which a coroner is to be elected shall elect a coroner who shall be commissioned by the governor, and who shall hold his office for a term of four years and until his successor is duly elected or appointed and qualified.'
+          citation: 'RSMo 58.020'
+        term_limit_terms: null
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coroner-first-class'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?:Cape Girardeau|Christian|Cole|Jasper|St\. Francois|Taney) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=58.020'
+            quote: 'At the general election in the year 1948, and every four years thereafter, the qualified electors of the county at large in each county in this state in which a coroner is to be elected shall elect a coroner who shall be commissioned by the governor, and who shall hold his office for a term of four years and until his successor is duly elected or appointed and qualified.'
+            citation: 'RSMo 58.020'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=58.020'
+          quote: 'At the general election in the year 1948, and every four years thereafter, the qualified electors of the county at large in each county in this state in which a coroner is to be elected shall elect a coroner who shall be commissioned by the governor, and who shall hold his office for a term of four years and until his successor is duly elected or appointed and qualified.'
+          citation: 'RSMo 58.020'
+        term_limit_terms: null
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'surveyor'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!(?:Boone|Buchanan|Camden|Cape Girardeau|Cass|Christian|Clay|Cole|Franklin|Greene|Jackson|Jasper|Jefferson|Platte|St\. Charles|St\. Francois|St\. Louis|Taney) County$).+ County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Surveyor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=60.010'
+            quote: 'At the regular general election in the year 1948, and every four years thereafter, the voters of each county of this state in counties of the second, third, and fourth classification shall elect a registered land surveyor as county surveyor, who shall hold office for four years and until a successor is duly elected, commissioned and qualified.'
+            citation: 'RSMo 60.010.1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=60.010'
+          quote: 'At the regular general election in the year 1948, and every four years thereafter, the voters of each county of this state in counties of the second, third, and fourth classification shall elect a registered land surveyor as county surveyor, who shall hold office for four years and until a successor is duly elected, commissioned and qualified.'
+          citation: 'RSMo 60.010.1'
+        term_limit_terms: null
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a registered land surveyor'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=60.010'
+            quote: 'No person shall be elected or appointed surveyor unless such person is a citizen of the United States, over the age of twenty-one years, a registered land surveyor, and shall have resided within the state one whole year.'
+            citation: 'RSMo 60.010.2'
+          - kind: 'min_age'
+            value: 'over 21'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=60.010'
+            quote: 'No person shall be elected or appointed surveyor unless such person is a citizen of the United States, over the age of twenty-one years, a registered land surveyor, and shall have resided within the state one whole year.'
+            citation: 'RSMo 60.010.2'
+          - kind: 'residency'
+            value: 'resided in the county six months before the election'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=60.010'
+            quote: 'An elected surveyor shall have resided within the county for which the person is elected six months immediately prior to election'
+            citation: 'RSMo 60.010.2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'auditor'
+        office_type: 'county-clerk'
+        applies_to:
+          name_pattern: '^(?:Boone|Buchanan|Callaway|Camden|Cape Girardeau|Cass|Christian|Cole|Franklin|Greene|Jasper|Johnson|Lafayette|Lincoln|Newton|Pettis|Platte|Saline|St\. Francois|Taney) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=55.050'
+            quote: 'At the general election in the year 1946, and every four years thereafter, a county auditor shall be elected in each county of the first class not having a charter form of government and in each county of the second class.'
+            citation: 'RSMo 55.050'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=55.050'
+          quote: 'He shall hold his office for the term of four years and until his successor is duly elected and qualified, unless he is sooner removed from office.'
+          citation: 'RSMo 55.050'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Jackson County's charter offices (its Constitutional Home Rule Charter, the owner's saved copy,
+      # "Revised 6/19"): the County Executive and the nine members of the County Legislature, elected
+      # at the midterm general elections ("At the election held in 2010, the County Executive and
+      # members of the County Legislature were elected for terms of four years expiring December 31,
+      # 2014."), and the Prosecuting Attorney and the Sheriff, at the presidential ones (1972 and
+      # every four years). The general-law entries leave the county out. The charter states the
+      # County Executive, County Legislature, Prosecutor and Sheriff are the county's only elected
+      # offices; its assessor, collector and the rest are the executive's departments.
+      - key: 'jackson-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Jackson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} County Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+            quote: 'The County Executive shall be elected for a term of four years, and shall take office on January 1 following his or her election.'
+            citation: 'Jackson County Constitutional Home Rule Charter, art. III, § 1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'The County Executive shall be elected for a term of four years, and shall take office on January 1 following his or her election.'
+          citation: 'Jackson County Constitutional Home Rule Charter, art. III, § 1'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified voter of the county, domiciled in it for three years before taking office'
+            source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+            quote: 'The County Executive shall be a qualified voter of the county and shall have been domiciled in the county for at least three years before assuming office.'
+            citation: 'Jackson County Constitutional Home Rule Charter, art. III, § 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jackson-county-legislator-district'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Jackson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Legislator, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 6
+            source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+            quote: 'The County Legislature shall consist of nine members to be nominated and elected from six districts and three districts at large. One member shall reside in and be nominated and elected by the qualified voters in each district; and one member shall reside in each district at large and be nominated and elected by the qualified voters of the county at large.'
+            citation: 'Jackson County Constitutional Home Rule Charter, art. II, § 2'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'The County Legislature shall consist of nine members to be nominated and elected from six districts and three districts at large. One member shall reside in and be nominated and elected by the qualified voters in each district; and one member shall reside in each district at large and be nominated and elected by the qualified voters of the county at large.'
+          citation: 'Jackson County Constitutional Home Rule Charter, art. II, § 2'
+
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'The members of the County Legislature shall be elected for terms of four years commencing on January 1, following their election,'
+          citation: 'Jackson County Constitutional Home Rule Charter, art. II, § 6'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified voter in the county for three years before the election, and a resident of the district for one year before the nomination'
+            source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+            quote: 'Each member of the County Legislature shall be a qualified voter in Jackson County for at least three years preceding his or her election, and a resident in his or her district for at least one year preceding his or her nomination.'
+            citation: 'Jackson County Constitutional Home Rule Charter, art. II, § 5'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jackson-county-legislator-at-large'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Jackson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Legislator, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+            quote: 'The County Legislature shall consist of nine members to be nominated and elected from six districts and three districts at large. One member shall reside in and be nominated and elected by the qualified voters in each district; and one member shall reside in each district at large and be nominated and elected by the qualified voters of the county at large.'
+            citation: 'Jackson County Constitutional Home Rule Charter, art. II, § 2'
+          label_pattern: 'At-Large District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'The County Legislature shall consist of nine members to be nominated and elected from six districts and three districts at large. One member shall reside in and be nominated and elected by the qualified voters in each district; and one member shall reside in each district at large and be nominated and elected by the qualified voters of the county at large.'
+          citation: 'Jackson County Constitutional Home Rule Charter, art. II, § 2'
+
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'The members of the County Legislature shall be elected for terms of four years commencing on January 1, following their election,'
+          citation: 'Jackson County Constitutional Home Rule Charter, art. II, § 6'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified voter in the county for three years before the election, and a resident of the district for one year before the nomination'
+            source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+            quote: 'Each member of the County Legislature shall be a qualified voter in Jackson County for at least three years preceding his or her election, and a resident in his or her district for at least one year preceding his or her nomination.'
+            citation: 'Jackson County Constitutional Home Rule Charter, art. II, § 5'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jackson-county-prosecuting-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Jackson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Prosecuting Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+            quote: 'The Prosecuting Attorney shall be elected at the general election in 1972, and every four years thereafter.'
+            citation: 'Jackson County Constitutional Home Rule Charter, art. V, § 1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'The Prosecuting Attorney shall be elected at the general election in 1972, and every four years thereafter.'
+          citation: 'Jackson County Constitutional Home Rule Charter, art. V, § 1'
+        term_limit_terms:
+          value: 3
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'No Prosecuting Attorney may serve more than three consecutive full terms commencing on or after January 1, 2021.'
+          citation: 'Jackson County Constitutional Home Rule Charter, art. V, § 1'
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jackson-county-sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^Jackson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+            quote: 'The Sheriff shall be elected for a term of four years at the general election in 1972, and every four years thereafter.'
+            citation: 'Jackson County Constitutional Home Rule Charter, art. VII, § 1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'The Sheriff shall be elected for a term of four years at the general election in 1972, and every four years thereafter.'
+          citation: 'Jackson County Constitutional Home Rule Charter, art. VII, § 1'
+        term_limit_terms:
+          value: 3
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'No Sheriff may serve more than three consecutive full terms commencing on or after January 1, 2021.'
+          citation: 'Jackson County Constitutional Home Rule Charter, art. VII, § 1'
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'not convicted of a felony'
+            source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+            quote: 'No person shall be eligible for the Office of Sheriff who has been convicted of a felony.'
+            citation: 'Jackson County Constitutional Home Rule Charter, art. VII, § 1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

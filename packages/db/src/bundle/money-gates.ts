@@ -1,11 +1,11 @@
 import { looksPersonal } from '@citizenrun/shared';
-import type { KindManifest, MoneyFileName } from '@citizenrun/shared/kinds';
+import type { KindManifest, MoneyFileNameR7 } from '@citizenrun/shared/kinds';
 import { ROW_FLOOR_CENTS, medianCents } from '@citizenrun/shared/funding';
 import { FEC_HOSTS, hostAllowed } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db } from '../client.ts';
-import { MONEY_FAILURES_KEPT, failureDetail } from './load-money-stage.ts';
+import { MONEY_FAILURES_KEPT, MONEY_TOPICS_REVISION, failureDetail } from './load-money-stage.ts';
 import type { GateFailure } from './load-money-stage.ts';
 import { RECEIPT_LINK_MATCH, firstFailures, personArrays, staged } from './load-money-resolve.ts';
 
@@ -103,12 +103,12 @@ async function sqlGate(c: MoneyGateContext, name: string, query: SQL): Promise<M
 /** `('a', 'b')` as a text[] parameter for `= any(...)`. */
 const list = (values: readonly string[]): SQL => sql`${sql.param([...values])}::text[]`;
 
-const rows = (c: MoneyGateContext, file: MoneyFileName): SQL => staged(c.bundleId, file);
+const rows = (c: MoneyGateContext, file: MoneyFileNameR7): SQL => staged(c.bundleId, file);
 
 /** The staged lines of a file, one page after `after`, in line order. */
 async function pageOf<T extends Record<string, unknown>>(
   c: MoneyGateContext,
-  file: MoneyFileName,
+  file: MoneyFileNameR7,
   columns: SQL,
   after: number,
 ): Promise<(T & { line: number })[]> {
@@ -330,21 +330,82 @@ export async function moneyGate09(c: MoneyGateContext): Promise<MoneyGateResult>
   return sqlGate(c, 'money_gate_09', query);
 }
 
-/** money_gate_10 at revision 6: a revision 6 bundle carries no topic links, so there is nothing to check. */
-export function moneyGate10(): Promise<MoneyGateResult> {
-  return Promise.resolve({
-    name: 'money_gate_10',
-    passed: true,
-    detail: 'no entity_topic_links file at revision 6',
-    failures: [],
-  });
+/** The detail of a passed money_gate_10 whose bundle lists no topic links, by the manifest's revision. */
+function noTopicLinksDetail(c: MoneyGateContext): string {
+  return c.manifest.schema_revision >= MONEY_TOPICS_REVISION
+    ? 'no entity_topic_links file'
+    : 'no entity_topic_links file at revision 6';
 }
 
-/** money_gate_11 at revision 6: no issue has a topic list, so no scope may have its topic lines live. */
+/** The detail of money_gate_10 when a listed `name` link's identity check is not in the manifest. */
+export const IDENTITY_NOT_CARRIED = 'identity check not carried';
+
+/** The committee types and designations never listed on a topic: party (X, Y, Z), candidate (H, S, P), leadership PAC (D). */
+const NEVER_LISTED_TYPES = ['X', 'Y', 'Z', 'H', 'S', 'P'];
+
+/**
+ * money_gate_10 (rule P): a listed topic link has its basis and review date, a quoted basis its
+ * quote, URL, date read and saved copy, a connected organisation's statement its Form 1 name and
+ * source, and its committee is no party, candidate or leadership committee and no platform. The
+ * identity clause is the pipeline's: a listed `name` link needs the manifest's own
+ * passed `money_gate_10` check; no identity term is decided here.
+ */
+export async function moneyGate10(c: MoneyGateContext): Promise<MoneyGateResult> {
+  if (!c.manifest.files.some((file) => file.name === 'entity_topic_links')) {
+    return { name: 'money_gate_10', passed: true, detail: noTopicLinksDetail(c), failures: [] };
+  }
+  const field = (column: string): SQL => sql`l.data ->> ${column}`;
+  const query = sql`
+    select 'entity_topic_links' as file, l.line from ${rows(c, 'entity_topic_links')} l
+    left join ${rows(c, 'donor_entities')} e on e.source_key = l.data ->> 'entity_key'
+    where l.data ->> 'status' = 'listed'
+      and (${field('basis')} is null or ${field('reviewed_on')} is null
+           or (${field('basis')} in ('own_statement', 'connected_org_statement')
+               and (${field('quote')} is null or ${field('quote_url')} is null
+                    or ${field('quote_read_on')} is null or ${field('saved_copy_sha256')} is null))
+           or (${field('basis')} = 'connected_org_statement'
+               and (${field('connected_org_name')} is null or ${field('connected_org_source')} is null))
+           or e.data ->> 'fec_committee_type' = any(${list(NEVER_LISTED_TYPES)})
+           or e.data ->> 'fec_designation' = 'D'
+           or coalesce((e.data ->> 'is_platform')::boolean, false))`;
+  const found = result('money_gate_10', await firstFailures(c.db, query));
+  const [named] = await c.db.execute<{ n: number }>(
+    sql`select count(*)::int as n from ${rows(c, 'entity_topic_links')} l
+        where l.data ->> 'status' = 'listed' and l.data ->> 'basis' = 'name'`,
+    'objects',
+  );
+  const carried = c.manifest.checks.some((check) => check.name === 'money_gate_10' && check.passed);
+  if ((named?.n ?? 0) === 0 || carried) {
+    return found;
+  }
+  const detail =
+    found.detail === null ? IDENTITY_NOT_CARRIED : `${IDENTITY_NOT_CARRIED}; ${found.detail}`;
+  return { name: 'money_gate_10', passed: false, detail, failures: found.failures };
+}
+
+/**
+ * money_gate_11 (every topic or none, INV-78): a scope with its topic lines live needs every issue
+ * of `issues` to have an approved list with an empty queue, and a state scope needs its topics
+ * matched and the federal scope live (the staged row, else the live one). A bundle with no
+ * issue_money_lists file has no list, so a live scope fails.
+ */
 export async function moneyGate11(c: MoneyGateContext): Promise<MoneyGateResult> {
+  // index: issues pkey, money_scopes_source_key_key
   const query = sql`
     select 'money_scopes' as file, s.line from ${rows(c, 'money_scopes')} s
-    where (s.data ->> 'topic_lines_live')::boolean`;
+    where (s.data ->> 'topic_lines_live')::boolean
+      and (exists (select 1 from ${rows(c, 'issue_money_lists')} l
+                   where (l.data ->> 'queued_count')::int > 0 or l.data ->> 'approved_on' is null)
+           or (select count(distinct l.data ->> 'issue_id') from ${rows(c, 'issue_money_lists')} l
+               where exists (select 1 from issues i where i.id = l.data ->> 'issue_id'))
+              < (select count(*) from issues)
+           or (s.data ->> 'scope' <> 'federal'
+               and (s.data ->> 'topics_matched_on' is null
+                    or not coalesce(
+                      (select (f.data ->> 'topic_lines_live')::boolean from ${rows(c, 'money_scopes')} f
+                       where f.data ->> 'scope' = 'federal'),
+                      (select m.topic_lines_live from money_scopes m where m.source_key = 'federal'),
+                      false))))`;
   return sqlGate(c, 'money_gate_11', query);
 }
 
@@ -496,7 +557,7 @@ export async function personalDataGate(c: MoneyGateContext): Promise<MoneyGateRe
   let after: { file: string; line: number } = { file: '', line: 0 };
   for (;;) {
     // index: money_records_rows pkey
-    const page = await c.db.execute<{ file: MoneyFileName; line: number; data: unknown }>(
+    const page = await c.db.execute<{ file: MoneyFileNameR7; line: number; data: unknown }>(
       sql`select s.file, s.line, s.data from staging.money_records_rows s
           where s.bundle_id = ${c.bundleId}::uuid and s.part = ''
             and (s.file, s.line) > (${after.file}, ${after.line})

@@ -279,6 +279,176 @@ const FEATURE_INDEXES: readonly string[] = [
 const FEATURE_CONSTRAINT_COUNT = 168;
 const FEATURE_INDEX_COUNT = 42;
 
+// The record and topic tables, and every index and constraint name their DDL writes after
+// `create [unique] index` or `constraint`, counted so a missed name fails. The deferrable
+// foreign key `person_quotes_replaced_by_fkey` is checked on its own.
+const RECORD_TABLES: readonly string[] = [
+  'record_bodies',
+  'issue_families',
+  'measures',
+  'measure_versions',
+  'measure_labels',
+  'measure_sponsors',
+  'roll_calls',
+  'member_votes',
+  'position_claims',
+  'entity_topic_links',
+  'issue_money_lists',
+  'person_quotes',
+  'person_replies',
+  'record_scope_rules',
+  'record_body_members',
+  'position_claim_evidence',
+];
+const RECORD_INDEXES: readonly string[] = [
+  'record_bodies_scope',
+  'measures_body',
+  'measure_labels_measure',
+  'measure_labels_version',
+  'measure_labels_family',
+  'measure_sponsors_person',
+  'roll_calls_measure',
+  'roll_calls_body',
+  'member_votes_person',
+  'position_claims_person',
+  'entity_topic_links_issue',
+  'person_quotes_one_current',
+  'person_quotes_person',
+  'person_quotes_roll_call',
+  'person_replies_author',
+  'record_body_members_person',
+  'position_claim_evidence_roll_call',
+  'position_claim_evidence_label',
+  'position_claim_evidence_money',
+  'position_claim_evidence_quote',
+];
+const RECORD_CONSTRAINTS: readonly string[] = [
+  'record_bodies_source_key_key',
+  'record_bodies_official_hosts_check',
+  'record_bodies_source_key_check',
+  'record_bodies_tier_check',
+  'record_bodies_scope_check',
+  'record_bodies_state_check',
+  'record_bodies_office_type_ids_check',
+  'record_bodies_coverage_check',
+  'record_bodies_stage_check',
+  'record_bodies_audit_status_check',
+  'record_bodies_stage_coverage_check',
+  'record_bodies_directed_check',
+  'record_bodies_local_check',
+  'record_bodies_dates_check',
+  'record_bodies_minutes_url_check',
+  'record_bodies_source_url_check',
+  'record_bodies_legistar_client_check',
+  'issue_families_source_key_key',
+  'issue_families_source_key_check',
+  'issue_families_country_check',
+  'issue_families_version_check',
+  'issue_families_sort_key',
+  'measures_source_key_key',
+  'measures_slug_key',
+  'measures_source_key_check',
+  'measures_slug_check',
+  'measures_scope_check',
+  'measures_measure_type_check',
+  'measures_source_url_check',
+  'measure_versions_source_key_key',
+  'measure_versions_measure_code_key',
+  'measure_versions_version_code_check',
+  'measure_versions_text_basis_check',
+  'measure_versions_text_check',
+  'measure_versions_text_sha256_check',
+  'measure_versions_source_url_check',
+  'measure_labels_source_key_key',
+  'measure_labels_version_issue_family_key',
+  'measure_labels_country_check',
+  'measure_labels_yes_means_check',
+  'measure_labels_clean_check',
+  'measure_labels_quote_source_check',
+  'measure_labels_method_check',
+  'measure_labels_status_check',
+  'measure_labels_method_shape_check',
+  'measure_labels_mixed_check',
+  'measure_labels_audited_check',
+  'measure_labels_rubric_version_check',
+  'measure_sponsors_role_check',
+  'roll_calls_source_key_key',
+  'roll_calls_source_key_check',
+  'roll_calls_kind_check',
+  'roll_calls_yes_relation_check',
+  'roll_calls_kind_relation_check',
+  'roll_calls_fast_track_check',
+  'roll_calls_contest_check',
+  'roll_calls_counts_check',
+  'roll_calls_contest_rule_check',
+  'roll_calls_not_counted_reason_check',
+  'roll_calls_reason_rule_check',
+  'roll_calls_source_url_check',
+  'member_votes_option_check',
+  'position_claims_source_key_key',
+  'position_claims_person_body_family_kind_key',
+  'position_claims_kind_check',
+  'position_claims_counts_check',
+  'position_claims_m_check',
+  'position_claims_k_check',
+  'position_claims_evidence_floor_check',
+  'position_claims_category_check',
+  'position_claims_category_rule_check',
+  'position_claims_sponsorship_check',
+  'position_claims_window_check',
+  'position_claims_rule_version_check',
+  'position_claims_rubric_version_check',
+  'entity_topic_links_source_key_key',
+  'entity_topic_links_entity_issue_key',
+  'entity_topic_links_basis_check',
+  'entity_topic_links_status_check',
+  'entity_topic_links_method_check',
+  'entity_topic_links_listed_check',
+  'entity_topic_links_basis_shape_check',
+  'entity_topic_links_connected_org_source_check',
+  'entity_topic_links_quote_url_check',
+  'entity_topic_links_saved_copy_sha256_check',
+  'issue_money_lists_source_key_key',
+  'issue_money_lists_issue_key',
+  'issue_money_lists_key_check',
+  'issue_money_lists_counts_check',
+  'issue_money_lists_scan_terms_check',
+  'issue_money_lists_rubric_version_check',
+  'person_quotes_source_key_key',
+  'person_quotes_source_kind_check',
+  'person_quotes_replaced_check',
+  'person_quotes_source_url_check',
+  'person_replies_person_issue_key',
+  'record_scope_rules_scope_check',
+  'record_scope_rules_lists_check',
+  'record_scope_rules_directions_check',
+  'record_scope_rules_order_check',
+  'record_body_members_source_key_key',
+  'record_body_members_body_person_key',
+  'record_body_members_days_check',
+  'record_body_members_current_check',
+  'record_body_members_counts_check',
+  'record_body_members_complete_check',
+  'position_claim_evidence_member_vote_fkey',
+  'position_claim_evidence_type_check',
+  'position_claim_evidence_shape_check',
+  'position_claim_evidence_vote_check',
+  'position_claim_evidence_yes_means_check',
+  'position_claim_evidence_counted_check',
+  'position_claim_evidence_absence_check',
+];
+const RECORD_CONSTRAINT_COUNT = 113;
+const RECORD_INDEX_COUNT = 20;
+
+// The 57 scopes of the record scope rules: Congress and the 56 state-level codes.
+const RECORD_SCOPES: readonly string[] = [
+  'US',
+  ...['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA'],
+  ...['KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ'],
+  ...['NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'OR', 'PA', 'RI', 'SC', 'SD', 'TN', 'TX', 'UT', 'VT'],
+  ...['VA', 'WA', 'WV', 'WI', 'WY', 'DC', 'PR', 'GU', 'VI', 'AS', 'MP'],
+];
+
 // TEST-migrations: every named object the migrations build. A migration that adds a table adds
 // its objects here.
 const EXPECTED_OBJECTS = {
@@ -1143,6 +1313,66 @@ describe('the migrations', () => {
       await namesOf(sql`select distinct conname as name from pg_constraint
         where contype in ('c', 'u') and conname in ${FEATURE_CONSTRAINTS}`),
     ).toEqual([...FEATURE_CONSTRAINTS].sort());
+    expect(RECORD_TABLES).toHaveLength(16);
+    expect(RECORD_INDEXES).toHaveLength(RECORD_INDEX_COUNT);
+    expect(RECORD_CONSTRAINTS).toHaveLength(RECORD_CONSTRAINT_COUNT);
+    expect(new Set(RECORD_INDEXES).size).toBe(RECORD_INDEX_COUNT);
+    expect(new Set(RECORD_CONSTRAINTS).size).toBe(RECORD_CONSTRAINT_COUNT);
+    expect(
+      await namesOf(sql`select c.relname as name from pg_class c
+        join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'public' and c.relkind = 'r' and c.relname in ${RECORD_TABLES}`),
+    ).toEqual([...RECORD_TABLES].sort());
+    expect(
+      await namesOf(sql`select c.relname as name from pg_class c
+        join pg_namespace n on n.oid = c.relnamespace
+        where n.nspname = 'public' and c.relkind in ('i', 'I')
+          and c.relname in ${RECORD_INDEXES}`),
+    ).toEqual([...RECORD_INDEXES].sort());
+    expect(
+      await namesOf(sql`select distinct conname as name from pg_constraint
+        where contype in ('c', 'u', 'f') and conname in ${RECORD_CONSTRAINTS}`),
+    ).toEqual([...RECORD_CONSTRAINTS].sort());
+    const recordUniques = await rows<{ name: string; indexdef: string }>(
+      sql`select indexname as name, indexdef from pg_indexes
+          where schemaname = 'public'
+            and indexname in ('measure_labels_version_issue_family_key', 'person_quotes_one_current')
+          order by indexname`,
+    );
+    expect(recordUniques.map((index) => [index.name, index.indexdef])).toEqual([
+      [
+        'measure_labels_version_issue_family_key',
+        'CREATE UNIQUE INDEX measure_labels_version_issue_family_key ON public.measure_labels USING btree (measure_version_id, issue_id, family_id) NULLS NOT DISTINCT',
+      ],
+      [
+        'person_quotes_one_current',
+        'CREATE UNIQUE INDEX person_quotes_one_current ON public.person_quotes USING btree (person_id, issue_id) WHERE ((replaced_by IS NULL) AND (roll_call_id IS NULL))',
+      ],
+    ]);
+    const recordKeys = await rows<{ name: string; rule: string }>(
+      sql`select conname as name, confdeltype::text as rule from pg_constraint
+          where contype = 'f' and conname in (
+            'measure_sponsors_measure_id_fkey', 'member_votes_roll_call_id_fkey',
+            'position_claim_evidence_claim_id_fkey', 'person_replies_author_id_fkey',
+            'record_scope_rules_updated_by_fkey', 'position_claim_evidence_member_vote_fkey')`,
+    );
+    expect(Object.fromEntries(recordKeys.map((key) => [key.name, key.rule]))).toEqual({
+      measure_sponsors_measure_id_fkey: 'c',
+      member_votes_roll_call_id_fkey: 'c',
+      position_claim_evidence_claim_id_fkey: 'c',
+      person_replies_author_id_fkey: 'c',
+      record_scope_rules_updated_by_fkey: 'n',
+      position_claim_evidence_member_vote_fkey: 'a',
+    });
+    // The two columns that keep no foreign key, because their tables came later.
+    const [unlinkedRecord] = await rows<{ n: number }>(
+      sql`select count(*)::int as n from pg_constraint c
+          join pg_attribute a on a.attrelid = c.conrelid and a.attnum = any(c.conkey)
+          where c.contype = 'f'
+            and ((c.conrelid = 'public.label_changes'::regclass and a.attname = 'measure_id')
+              or (c.conrelid = 'public.record_notices'::regclass and a.attname = 'body_id'))`,
+    );
+    expect(unlinkedRecord?.n).toBe(0);
     // The partial unique indexes and the one key whose nulls are not distinct.
     const disputeUniques = await rows<{ name: string; indexdef: string }>(
       sql`select indexname as name, indexdef from pg_indexes
@@ -1670,7 +1900,7 @@ describe('the migrations', () => {
     const flags = await rows<{ key: string; enabled: boolean }>(
       sql`select key, enabled from app_flags order by key`,
     );
-    expect(flags).toHaveLength(11);
+    expect(flags).toHaveLength(13);
     expect(Object.fromEntries(flags.map((flag) => [flag.key, flag.enabled]))).toEqual({
       signups_open: true,
       posting_open: true,
@@ -1683,10 +1913,34 @@ describe('the migrations', () => {
       safety_registrations_done: false,
       outside_media_seen: false,
       funding_on: false,
+      records_on: false,
+      topic_lines_on: false,
     });
-    expect(flags.some((flag) => flag.key === 'records_on' || flag.key === 'topic_lines_on')).toBe(
-      false,
+  });
+
+  it('record scope rules hold 57 scopes', async () => {
+    const found = await rows<{
+      scope: string;
+      lists: string;
+      directions: string;
+      updated_by: string | null;
+    }>(sql`select scope, lists, directions, updated_by from record_scope_rules order by scope`);
+    expect(found).toHaveLength(57);
+    expect(RECORD_SCOPES).toHaveLength(57);
+    expect(found.map((row) => row.scope)).toEqual([...RECORD_SCOPES].sort());
+    for (const row of found) {
+      expect(row).toMatchObject({ lists: 'on', directions: 'off', updated_by: null });
+    }
+    expect(found.find((row) => row.scope === 'LA')?.lists).toBe('on');
+  });
+
+  it('quotes replace in one transaction', async () => {
+    const [constraint] = await rows<{ deferrable: boolean; deferred: boolean; target: string }>(
+      sql`select condeferrable as deferrable, condeferred as deferred, confrelid::regclass::text as target
+          from pg_constraint
+          where conname = 'person_quotes_replaced_by_fkey' and contype = 'f'`,
     );
+    expect(constraint).toEqual({ deferrable: true, deferred: true, target: 'person_quotes' });
   });
 
   it('widened checks accept the new kinds', async () => {
@@ -2089,9 +2343,11 @@ describe('the social and moderation tables', () => {
     expect(Object.fromEntries(launch.map((flag) => [flag.key, flag.enabled]))).toEqual(
       LAUNCH_FLAGS,
     );
-    // The one other row is the funding switch MIG-M14-04 inserts off.
+    // The other rows are the feature's switches, which the funding and record migrations insert off.
     expect(flags.filter((flag) => !(flag.key in LAUNCH_FLAGS))).toEqual([
       { key: 'funding_on', enabled: false, message: null, updated_by: null },
+      { key: 'records_on', enabled: false, message: null, updated_by: null },
+      { key: 'topic_lines_on', enabled: false, message: null, updated_by: null },
     ]);
     expect(flags.every((flag) => flag.message === null && flag.updated_by === null)).toBe(true);
   });

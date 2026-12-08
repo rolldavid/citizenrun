@@ -432,6 +432,16 @@ export const ExportFileSchema = z
         decidedAt: InstantSchema.nullable(),
       }),
     ),
+    // Every reply the user wrote on a person's record, by the person's slug and the issue.
+    repliesWritten: z.array(
+      z.strictObject({
+        personSlug: z.string(),
+        issueId: z.string(),
+        body: z.string(),
+        createdAt: InstantSchema,
+        updatedAt: InstantSchema,
+      }),
+    ),
   })
   .meta({ id: 'ExportFile' });
 

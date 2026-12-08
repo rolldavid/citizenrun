@@ -1,0 +1,683 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { civicId, newId } from '@citizenrun/shared';
+import type { CivicTable } from '@citizenrun/shared';
+import { KindBundleStatsSchema } from '@citizenrun/shared/kinds';
+import { memberVoteKey } from '@citizenrun/shared/record';
+import { sql } from 'drizzle-orm';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { Db } from '../client.ts';
+import type { Enqueue } from '../queue/enqueue.ts';
+import {
+  fixtureEnqueue,
+  getTestDb,
+  insertCandidacyFiling,
+  insertPerson,
+} from '../testing/index.ts';
+import {
+  FIXTURE_HOUSE,
+  baseClaimKey,
+  baseRecordsRows,
+  claimRow,
+  familyOf,
+  labelKeyOf,
+  measureKeyOf,
+  memberRow,
+  memberVoteRow,
+  quoteRow,
+  removeRecordsRows,
+  replaceRecordsRow,
+  rollCallKeyOf,
+  versionKeyOf,
+  withRecordsChange,
+  withoutRollCall,
+} from './__fixtures__/records/build.ts';
+import type { RecordsFixtureOptions, RecordsFixtureRows } from './__fixtures__/records/build.ts';
+import {
+  firstFailedGate,
+  insertRecordsWorld,
+  loadRecordsFixture,
+  snapshotRecords,
+  stagedCount,
+} from './__fixtures__/records/world.ts';
+import type { InsertedRecordsWorld } from './__fixtures__/records/world.ts';
+import type { RecordsLoadResult } from './load-records.ts';
+
+// PIPE-records-loader: loadRecordsBundle on fixture bundles from disk.
+
+/** The tables a records bundle loads by civic id. */
+const CIVIC_TABLES = [
+  'record_bodies',
+  'issue_families',
+  'measures',
+  'measure_versions',
+  'measure_labels',
+  'roll_calls',
+  'record_body_members',
+  'position_claims',
+  'person_quotes',
+  'label_changes',
+] as const satisfies readonly CivicTable[];
+
+const UNPARTED = [
+  'record_bodies/',
+  'issue_families/',
+  'person_quotes/',
+  'label_changes/',
+  'override_resolutions/',
+  'record_report_resolutions/',
+];
+
+let db: Db;
+let dir: string;
+let world: InsertedRecordsWorld;
+let enqueue: Enqueue;
+
+beforeEach(async () => {
+  db = getTestDb();
+  dir = await mkdtemp(join(tmpdir(), 'load-records-'));
+  world = await insertRecordsWorld(db);
+  enqueue = await fixtureEnqueue();
+});
+
+afterEach(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+let minute = 0;
+function nextVersion(): string {
+  minute += 1;
+  return `20260601T12${String(minute % 60).padStart(2, '0')}${String(Math.floor(minute / 60) % 60).padStart(2, '0')}Z-records`;
+}
+
+async function load(
+  rows: RecordsFixtureRows,
+  options: { approved?: boolean; fixture?: RecordsFixtureOptions } = {},
+) {
+  return loadRecordsFixture(
+    db,
+    dir,
+    { rows, options: { version: nextVersion(), ...options.fixture } },
+    { enqueue, approved: options.approved ?? false },
+  );
+}
+
+async function loaded(
+  rows: RecordsFixtureRows,
+  options: { approved?: boolean; fixture?: RecordsFixtureOptions } = {},
+): Promise<RecordsLoadResult> {
+  const { bundleId, result } = await load(rows, options);
+  expect(firstFailedGate(result)).toBeNull();
+  expect(result.status).toBe('loaded');
+  expect(await stagedCount(db, bundleId)).toBe(0);
+  return result;
+}
+
+async function one<T>(query: ReturnType<typeof sql>): Promise<T> {
+  const [row] = await db.execute<T & Record<string, unknown>>(query, 'objects');
+  if (row === undefined) {
+    throw new Error('No row.');
+  }
+  return row;
+}
+
+async function countRows(table: string): Promise<number> {
+  return (await one<{ n: number }>(sql`select count(*)::int as n from ${sql.identifier(table)}`)).n;
+}
+
+const familyA = (): string => familyOf(world.issueId);
+const voteKey = (n: number, person: string): string =>
+  memberVoteKey({ rollCallKey: rollCallKeyOf(n), personKey: person });
+
+describe('loadRecordsBundle', () => {
+  it('loads every table', async () => {
+    const rows = baseRecordsRows(world);
+    const { bundleId, result } = await load(rows);
+    expect(result.status).toBe('loaded');
+    for (const table of [...CIVIC_TABLES, 'measure_sponsors', 'member_votes'] as const) {
+      expect(await countRows(table), table).toBe(rows[table].length);
+      expect(result.stats.counts[table]?.rows, table).toBe(rows[table].length);
+      expect(result.stats.counts[table]?.inserted, table).toBe(rows[table].length);
+    }
+    for (const table of CIVIC_TABLES) {
+      const ids = await db.execute<{ id: string; source_key: string }>(
+        sql`select id, source_key from ${sql.identifier(table)}`,
+        'objects',
+      );
+      for (const row of ids) {
+        expect(row.id, table).toBe(civicId(table, row.source_key));
+      }
+    }
+    const evidence = await db.execute<{ claim: string; ordinals: number[]; people: number }>(
+      sql`select c.source_key as claim, array_agg(e.ordinal order by e.ordinal) as ordinals,
+                 count(distinct e.person_id)::int as people
+          from position_claim_evidence e join position_claims c on c.id = e.claim_id
+          group by c.source_key order by 1`,
+      'objects',
+    );
+    expect(evidence).toHaveLength(2);
+    for (const claim of evidence) {
+      expect(claim.ordinals).toEqual([1, 2, 3, 4, 5]);
+      expect(claim.people).toBe(1);
+    }
+    expect(await countRows('position_claim_evidence')).toBe(10);
+    expect(result.stats.counts.position_claim_evidence?.inserted).toBe(10);
+    const row = await one<{ status: string; stats: unknown; loaded_at: Date | null }>(
+      sql`select status, stats, loaded_at from data_bundles where id = ${bundleId}::uuid`,
+    );
+    expect(row.status).toBe('loaded');
+    expect(row.loaded_at).not.toBeNull();
+    const stats = KindBundleStatsSchema.parse(row.stats);
+    expect(Object.keys(stats.files ?? {})).toHaveLength(18);
+    expect(
+      Object.keys(stats.files ?? {})
+        .filter((key) => key.endsWith('/'))
+        .sort(),
+    ).toEqual([...UNPARTED].sort());
+    expect(stats.parts_loaded).toHaveLength(18);
+    expect(stats.pending_filings).toBe(0);
+    expect(stats.race_downgrades).toBeNull();
+    expect(stats.holds_orphaned).toBe(0);
+    expect(await stagedCount(db, bundleId)).toBe(0);
+  });
+
+  it('the same content twice changes nothing and skips every part', async () => {
+    await loaded(baseRecordsRows(world));
+    const before = await snapshotRecords(db);
+    const second = await loaded(baseRecordsRows(world));
+    expect([...(second.stats.parts_loaded ?? [])].sort()).toEqual([...UNPARTED].sort());
+    for (const [table, count] of Object.entries(second.stats.counts)) {
+      expect(count.inserted, table).toBe(0);
+      expect(count.updated, table).toBe(0);
+      expect(count.retired, table).toBe(0);
+    }
+    expect(Object.keys(second.stats.files ?? {})).toHaveLength(18);
+    expect(await snapshotRecords(db)).toEqual(before);
+  });
+
+  it('a changed body part reloads only that body', async () => {
+    await loaded(baseRecordsRows(world));
+    const result = await loaded(
+      withRecordsChange(world, (rows) => {
+        replaceRecordsRow(rows, 'member_votes', voteKey(1, world.personB), (row) => ({
+          ...row,
+          option: 'present',
+        }));
+      }),
+    );
+    expect([...(result.stats.parts_loaded ?? [])].sort()).toEqual(
+      [...UNPARTED, `member_votes/${FIXTURE_HOUSE}`].sort(),
+    );
+    expect(result.stats.counts.member_votes).toEqual({
+      rows: 10,
+      inserted: 0,
+      updated: 1,
+      retired: 0,
+    });
+    const vote = await one<{ option: string }>(
+      sql`select mv.option from member_votes mv join roll_calls r on r.id = mv.roll_call_id
+          where r.source_key = ${rollCallKeyOf(1)} and mv.person_id = ${world.personBId}::uuid`,
+    );
+    expect(vote.option).toBe('present');
+  });
+
+  it('missing rows are deleted, bodies, families and measures retired', async () => {
+    await loaded(baseRecordsRows(world));
+    const fewer = await loaded(
+      withRecordsChange(world, (rows) => {
+        withoutRollCall(world, rows, 5);
+        rows.record_bodies = rows.record_bodies.filter(
+          (entry) => entry.row.source_key !== 'zz-senate',
+        );
+        removeRecordsRows(rows, 'issue_families', (key) => key === familyOf(world.issueId, 'b'));
+      }),
+      { approved: true, fixture: { bodies: [FIXTURE_HOUSE] } },
+    );
+    expect(fewer.stats.counts.roll_calls?.retired).toBe(1);
+    expect(fewer.stats.counts.member_votes?.retired).toBe(2);
+    expect(await countRows('roll_calls')).toBe(4);
+    expect(await countRows('member_votes')).toBe(8);
+    expect(await countRows('position_claim_evidence')).toBe(8);
+    const retired = await db.execute<{ source_key: string }>(
+      sql`select source_key from record_bodies where retired_at is not null
+          union all select source_key from issue_families where retired_at is not null`,
+      'objects',
+    );
+    expect(retired.map((row) => row.source_key).sort()).toEqual(
+      ['zz-senate', familyOf(world.issueId, 'b')].sort(),
+    );
+
+    const noSix = withRecordsChange(world, (rows) => {
+      for (const file of ['measures', 'measure_versions', 'measure_labels'] as const) {
+        removeRecordsRows(
+          rows,
+          file,
+          (key) =>
+            key === measureKeyOf(6) ||
+            key === versionKeyOf(6) ||
+            key === labelKeyOf(6, world.issueId, familyA()),
+        );
+      }
+    });
+    await loaded(noSix);
+    const six = await one<{ retired_at: Date | null }>(
+      sql`select retired_at from measures where source_key = ${measureKeyOf(6)}`,
+    );
+    expect(six.retired_at).not.toBeNull();
+    expect(await countRows('measure_versions')).toBe(5);
+    expect(await countRows('measure_labels')).toBe(5);
+    const back = await loaded(baseRecordsRows(world));
+    expect(back.stats.counts.measures?.updated).toBe(1);
+    const again = await one<{ retired_at: Date | null }>(
+      sql`select retired_at from measures where source_key = ${measureKeyOf(6)}`,
+    );
+    expect(again.retired_at).toBeNull();
+    const senate = await one<{ retired_at: Date | null }>(
+      sql`select retired_at from record_bodies where source_key = 'zz-senate'`,
+    );
+    expect(senate.retired_at).toBeNull();
+  });
+
+  it('a label change refused by an unloaded claim rejects with references', async () => {
+    await loaded(baseRecordsRows(world));
+    const before = await snapshotRecords(db);
+    const { bundleId, result } = await load(
+      withRecordsChange(world, (rows) => {
+        removeRecordsRows(
+          rows,
+          'measure_labels',
+          (key) => key === labelKeyOf(1, world.issueId, familyA()),
+        );
+      }),
+    );
+    expect(result.status).toBe('rejected');
+    expect(firstFailedGate(result)).toBe('references');
+    expect(result.stats.gates.find((gate) => gate.name === 'references')?.detail).toContain(
+      'refused by',
+    );
+    expect(await snapshotRecords(db)).toEqual(before);
+    expect(await stagedCount(db, bundleId)).toBe(0);
+  });
+
+  it('pending filing keys are skipped and counted', async () => {
+    const filingKey = 'ZZ|fixture-src|2026-11-03|fixture office|Fixture Person';
+    const personKey = `filing:${filingKey}`;
+    const rows = withRecordsChange(world, (r) => {
+      r.record_body_members.push({ part: FIXTURE_HOUSE, row: memberRow(FIXTURE_HOUSE, personKey) });
+      for (let n = 1; n <= 5; n += 1) {
+        r.member_votes.push({ part: FIXTURE_HOUSE, row: memberVoteRow(n, personKey, 'yes') });
+      }
+    });
+    const first = await loaded(rows);
+    expect(first.stats.pending_filings).toBe(6);
+    expect(await countRows('record_body_members')).toBe(2);
+    expect(await countRows('member_votes')).toBe(10);
+    expect(Object.keys(first.stats.files ?? {})).not.toContain(`member_votes/${FIXTURE_HOUSE}`);
+
+    const filing = await insertCandidacyFiling(db, { filingKey });
+    const candidacy = await one<{ person_id: string }>(
+      sql`select person_id from candidacies where id = ${filing.candidacyId}::uuid`,
+    );
+    const second = await loaded(rows);
+    expect(second.stats.pending_filings).toBe(0);
+    expect(await countRows('record_body_members')).toBe(3);
+    expect(await countRows('member_votes')).toBe(15);
+    const member = await one<{ person_id: string }>(
+      sql`select person_id from record_body_members where source_key like ${`${FIXTURE_HOUSE}|filing:%`}`,
+    );
+    expect(member.person_id).toBe(candidacy.person_id);
+  });
+
+  it('a merged person resolves to the survivor', async () => {
+    const survivor = await insertPerson(db);
+    await db.execute(
+      sql`update people set merged_into = ${survivor.id}::uuid where id = ${world.personAId}::uuid`,
+    );
+    await loaded(baseRecordsRows(world));
+    const people = await db.execute<{ person_id: string }>(
+      sql`select person_id from position_claims where source_key = ${baseClaimKey(world, world.personA)}
+          union all select person_id from measure_sponsors
+          union all select person_id from person_quotes
+          union all select person_id from record_body_members where source_key = ${`${FIXTURE_HOUSE}|${world.personA}`}`,
+      'objects',
+    );
+    expect(people).toHaveLength(4);
+    expect(new Set(people.map((row) => row.person_id))).toEqual(new Set([survivor.id]));
+    const votes = await one<{ n: number }>(
+      sql`select count(*)::int as n from member_votes where person_id = ${survivor.id}::uuid`,
+    );
+    expect(votes.n).toBe(5);
+  });
+
+  it('a sponsorship claim loads', async () => {
+    const result = await loaded(
+      withRecordsChange(world, (rows) => {
+        rows.position_claims.push({
+          part: FIXTURE_HOUSE,
+          row: claimRow(rows, {
+            personKey: world.personA,
+            bodyKey: FIXTURE_HOUSE,
+            issueId: world.issueId,
+            familyId: familyA(),
+            kind: 'sponsorship',
+            evidence: [
+              {
+                type: 'measure',
+                key: measureKeyOf(1),
+                label: labelKeyOf(1, world.issueId, familyA()),
+                yes_means: 'advances',
+                counted: true,
+              },
+            ],
+            windowFrom: '2025-02-01',
+          }),
+        });
+      }),
+    );
+    expect(result.stats.counts.position_claims?.inserted).toBe(3);
+    const row = await one<{ person_id: string | null; measure_id: string; vote: string | null }>(
+      sql`select e.person_id, e.measure_id, e.vote from position_claim_evidence e
+          join position_claims c on c.id = e.claim_id where c.kind = 'sponsorship'`,
+    );
+    expect(row).toEqual({
+      person_id: null,
+      measure_id: civicId('measures', measureKeyOf(1)),
+      vote: null,
+    });
+  });
+
+  it('quotes are replaced in one load', async () => {
+    await loaded(baseRecordsRows(world));
+    const older = baseRecordsRows(world).person_quotes[0]?.row;
+    if (older === undefined) {
+      throw new Error('no base quote');
+    }
+    const newer = quoteRow(world.personA, world.issueId, 'Newer fixture words of person A.', {
+      page_date: '2026-03-01',
+    });
+    await loaded(
+      withRecordsChange(world, (rows) => {
+        rows.person_quotes = [
+          { part: '', row: { ...older, replaced_by_key: newer.source_key } },
+          { part: '', row: newer },
+        ];
+      }),
+    );
+    const quotes = await db.execute<{ source_key: string; replaced_by: string | null }>(
+      sql`select source_key, replaced_by from person_quotes order by source_key`,
+      'objects',
+    );
+    expect(quotes).toHaveLength(2);
+    expect(
+      quotes.filter((quote) => quote.replaced_by === null).map((quote) => quote.source_key),
+    ).toEqual([newer.source_key]);
+    expect(quotes.find((quote) => quote.source_key === older.source_key)?.replaced_by).toBe(
+      civicId('person_quotes', String(newer.source_key)),
+    );
+
+    const result = await loaded(
+      withRecordsChange(world, (rows) => {
+        rows.person_quotes = [{ part: '', row: newer }];
+      }),
+    );
+    expect(result.stats.counts.person_quotes?.retired).toBe(1);
+    const left = await db.execute<{ source_key: string }>(
+      sql`select source_key from person_quotes`,
+      'objects',
+    );
+    expect(left.map((quote) => quote.source_key)).toEqual([newer.source_key]);
+  });
+
+  describe('resolutions', () => {
+    const rcOne = (): string => civicId('roll_calls', rollCallKeyOf(1));
+    const measureOne = (): string => civicId('measures', measureKeyOf(1));
+
+    async function insertOverride(targetKey: string): Promise<string> {
+      const id = newId();
+      await db.execute(
+        sql`insert into record_overrides (id, target_type, target_id, person_id, measure_id, target_key, action, value)
+            values (${id}::uuid, 'member_vote', ${rcOne()}::uuid, ${world.personAId}::uuid, ${measureOne()}::uuid,
+                    ${targetKey}, 'withdraw', '{"target_type":"member_vote","action":"withdraw"}'::jsonb)`,
+      );
+      return id;
+    }
+
+    async function insertReport(targetType: 'member_vote' | 'measure_label', withRequest: boolean) {
+      const requestId = withRequest ? newId() : null;
+      if (requestId !== null) {
+        await db.execute(
+          sql`insert into removal_requests (id, kind, requester_name, requester_contact, target_type, due_at)
+              values (${requestId}::uuid, 'record', 'Fixture Requester', 'requester@example.test',
+                      'record_report', '2026-06-08T00:00:00Z')`,
+        );
+      }
+      const memberVote = targetType === 'member_vote';
+      const targetKey = memberVote ? voteKey(1, world.personA) : measureKeyOf(1);
+      const reportId = newId();
+      await db.execute(
+        sql`insert into record_reports (id, channel, removal_request_id, target_type, target_id, person_id, measure_id,
+                                        target_key, source_url, source_host, reason, status, due_at, election_window)
+            values (${reportId}::uuid, ${requestId === null ? 'app' : 'support_form'}, ${requestId}::uuid,
+                    ${targetType}, ${memberVote ? rcOne() : measureOne()}::uuid,
+                    ${memberVote ? world.personAId : null}::uuid, ${measureOne()}::uuid, ${targetKey},
+                    'https://fixture.example.test/roll-calls/1', 'fixture.example.test', 'wrong_value',
+                    'open', '2026-06-08T00:00:00Z', false)`,
+      );
+      if (requestId !== null) {
+        await db.execute(
+          sql`update removal_requests set target_id = ${reportId}::uuid where id = ${requestId}::uuid`,
+        );
+      }
+      const holdId = newId();
+      await db.execute(
+        sql`insert into record_holds (id, report_id, target_type, target_id, person_id, measure_id, target_key, placed_by)
+            values (${holdId}::uuid, ${reportId}::uuid, ${targetType}, ${memberVote ? rcOne() : measureOne()}::uuid,
+                    ${memberVote ? world.personAId : null}::uuid, ${measureOne()}::uuid, ${targetKey}, 'report')`,
+      );
+      return { reportId, requestId, holdId, targetKey };
+    }
+
+    function reportResolution(reportId: string, targetKey: string): Record<string, unknown> {
+      return {
+        source_key: reportId,
+        report_id: reportId,
+        target_key: targetKey,
+        source_check: 'source_differs',
+        official_value: { option: 'no' },
+        result: 'fixed',
+        checked_at: '2026-06-01T09:00:00.000Z',
+      };
+    }
+
+    it('a repository resolution retires a record override and enqueues the export', async () => {
+      await loaded(baseRecordsRows(world));
+      const targetKey = voteKey(1, world.personA);
+      const id = await insertOverride(targetKey);
+      const { bundleId, result } = await load(
+        withRecordsChange(world, (rows) => {
+          rows.override_resolutions = [
+            {
+              part: '',
+              row: {
+                source_key: id,
+                override_id: id,
+                target_type: 'member_vote',
+                target_key: targetKey,
+                source: 'repository',
+              },
+            },
+          ];
+        }),
+      );
+      expect(result.status).toBe('loaded');
+      expect(result.stats.overrides_retired).toBe(1);
+      const override = await one<{
+        status: string;
+        retire_reason: string;
+        retired_by_bundle_id: string;
+      }>(
+        sql`select status, retire_reason, retired_by_bundle_id from record_overrides where id = ${id}::uuid`,
+      );
+      expect(override).toEqual({
+        status: 'retired',
+        retire_reason: 'carried_by_bundle',
+        retired_by_bundle_id: bundleId,
+      });
+      const jobs = await db.execute<{ name: string }>(sql`select name from pgboss.job`, 'objects');
+      expect(jobs.map((job) => job.name)).toEqual(['record-overrides.export']);
+    });
+
+    it('a fixed resolution on a member vote upholds the report, releases its hold and decides its request', async () => {
+      await loaded(baseRecordsRows(world));
+      const { reportId, requestId, holdId, targetKey } = await insertReport('member_vote', true);
+      const result = await loaded(
+        withRecordsChange(world, (rows) => {
+          rows.record_report_resolutions = [
+            { part: '', row: reportResolution(reportId, targetKey) },
+          ];
+        }),
+      );
+      expect(result.stats.report_resolutions).toBe(1);
+      expect(result.ignored.reportResolutions).toBe(0);
+      const report = await one<{
+        status: string;
+        decided_by: string | null;
+        source_check: string;
+        source_official_value: unknown;
+        resolution: string;
+      }>(
+        sql`select status, decided_by, source_check, source_official_value, resolution
+            from record_reports where id = ${reportId}::uuid`,
+      );
+      expect(report).toEqual({
+        status: 'upheld',
+        decided_by: null,
+        source_check: 'source_differs',
+        source_official_value: { option: 'no' },
+        resolution: 'fixed',
+      });
+      const hold = await one<{ status: string; release_reason: string }>(
+        sql`select status, release_reason from record_holds where id = ${holdId}::uuid`,
+      );
+      expect(hold).toEqual({ status: 'released', release_reason: 'fixed' });
+      const request = await one<{ status: string }>(
+        sql`select status from removal_requests where id = ${requestId}::uuid`,
+      );
+      expect(request.status).toBe('upheld');
+      const jobs = await db.execute<{ name: string; data: unknown }>(
+        sql`select name, data from pgboss.job`,
+        'objects',
+      );
+      expect(jobs).toEqual([
+        { name: 'notify.email', data: { template: 'removal_outcome', requestId } },
+      ]);
+    });
+
+    it('a fixed resolution on a measure label is ignored and counted', async () => {
+      await loaded(baseRecordsRows(world));
+      const { reportId, targetKey } = await insertReport('measure_label', false);
+      const result = await loaded(
+        withRecordsChange(world, (rows) => {
+          rows.record_report_resolutions = [
+            { part: '', row: { ...reportResolution(reportId, targetKey), official_value: null } },
+          ];
+        }),
+      );
+      expect(result.stats.report_resolutions).toBe(0);
+      expect(result.ignored.reportResolutions).toBe(1);
+      const report = await one<{ status: string; source_check: string | null }>(
+        sql`select status, source_check from record_reports where id = ${reportId}::uuid`,
+      );
+      expect(report).toEqual({ status: 'open', source_check: null });
+      const jobs = await one<{ n: number }>(sql`select count(*)::int as n from pgboss.job`);
+      expect(jobs.n).toBe(0);
+    });
+  });
+
+  it('orphaned holds are counted and kept', async () => {
+    await loaded(baseRecordsRows(world));
+    const holdId = newId();
+    await db.execute(
+      sql`insert into record_holds (id, target_type, target_id, person_id, measure_id, target_key, placed_by)
+          values (${holdId}::uuid, 'member_vote', ${civicId('roll_calls', rollCallKeyOf(5))}::uuid,
+                  ${world.personAId}::uuid, ${civicId('measures', measureKeyOf(5))}::uuid,
+                  ${voteKey(5, world.personA)}, 'admin')`,
+    );
+    const result = await loaded(
+      withRecordsChange(world, (rows) => {
+        withoutRollCall(world, rows, 5);
+      }),
+      { approved: true },
+    );
+    expect(result.stats.holds_orphaned).toBe(1);
+    const hold = await one<{ status: string }>(
+      sql`select status from record_holds where id = ${holdId}::uuid`,
+    );
+    expect(hold.status).toBe('active');
+  });
+
+  it('a failed assertion rolls everything back', async () => {
+    await loaded(baseRecordsRows(world));
+    const before = await snapshotRecords(db);
+    const { bundleId, result } = await load(
+      withRecordsChange(world, (rows) => {
+        replaceRecordsRow(
+          rows,
+          'measure_labels',
+          labelKeyOf(1, world.issueId, familyA()),
+          (row) => ({
+            ...row,
+            status: 'tagged',
+            audited_on: null,
+          }),
+        );
+      }),
+    );
+    expect(result.status).toBe('rejected');
+    expect(firstFailedGate(result)).toBe('records_gate_04');
+    expect(result.stats.gates.find((gate) => gate.name === 'records_gate_04')?.detail).toBe(
+      '2 rows',
+    );
+    expect(await snapshotRecords(db)).toEqual(before);
+    expect(await stagedCount(db, bundleId)).toBe(0);
+  });
+
+  it('nothing is enqueued', async () => {
+    await loaded(baseRecordsRows(world));
+    const jobs = await one<{ n: number }>(sql`select count(*)::int as n from pgboss.job`);
+    expect(jobs.n).toBe(0);
+  });
+
+  it("staging is the kind's own", async () => {
+    const otherRecords = newId();
+    const money = newId();
+    const full = newId();
+    await db.execute(
+      sql`insert into staging.money_records_rows (bundle_id, kind, file, part, line, id, source_key, data)
+          values (${otherRecords}::uuid, 'records', 'record_bodies', '', 1, null, 'zz-house', '{}'::jsonb),
+                 (${money}::uuid, 'money', 'money_scopes', '', 1, null, 'federal', '{}'::jsonb)`,
+    );
+    await db.execute(
+      sql`insert into staging.bundle_rows (bundle_id, file, line, id, source_key, data)
+          values (${full}::uuid, 'offices', 1, null, 'fixture-office', '{}'::jsonb)`,
+    );
+    await loaded(baseRecordsRows(world));
+    expect(await stagedCount(db, otherRecords)).toBe(0);
+    expect(await stagedCount(db, money)).toBe(1);
+    const kept = await one<{ n: number }>(
+      sql`select count(*)::int as n from staging.bundle_rows where bundle_id = ${full}::uuid`,
+    );
+    expect(kept.n).toBe(1);
+    await db.execute(sql`delete from staging.bundle_rows where bundle_id = ${full}::uuid`);
+    await db.execute(sql`delete from staging.money_records_rows where bundle_id = ${money}::uuid`);
+  });
+
+  it('a sample version loads through every gate', async () => {
+    const result = await loaded(baseRecordsRows(world), {
+      fixture: { version: 'sample-20261116T120000Z-records' },
+    });
+    expect(result.stats.gates.every((gate) => gate.passed)).toBe(true);
+    expect(result.stats.gates).toHaveLength(15);
+  });
+});

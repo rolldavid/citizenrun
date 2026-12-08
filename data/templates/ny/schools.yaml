@@ -1,0 +1,487 @@
+# New York: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/ny/).
+schema_version: 1
+state: 'NY'
+government_types:
+  # Level 02 units are the central high school districts, whose boards the component boards appoint.
+  # Listed before the general type, which a unit of any level would otherwise match first. The
+  # listing's unit type code is read for general purpose units only, so school districts are told
+  # apart by level and, inside a type, by name.
+  - key: 'central-high-school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '02 - SECONDARY ONLY'
+    elected:
+      value: false
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN1901/'
+      quote: 'The board of education of each union free school district in each such central high school district shall appoint the number of persons so designated by the commissioner to represent such district as members of the board of education of such central high school district.'
+      citation: 'N.Y. Educ. Law § 1901(1)'
+    offices: []
+  # Community colleges (level 04): trustees are appointed.
+  - key: 'community-college'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: false
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN6306/'
+      quote: 'Each community college, except in the city of New York, shall be administered by a board of trustees of ten members, nine of whom shall be appointed for terms of seven years in annual rotation, and one member elected as herein provided'
+      citation: 'N.Y. Educ. Law § 6306(1)'
+    offices: []
+  # Every other level: union free, central, common and city school districts. Board sizes are set
+  # district by district (§§ 1602, 1702, 1804, 2502), so a unit with no sourced count gets the
+  # placeholder entry of its kind (08 section 5.6 rule 2).
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN1702/'
+      quote: 'Thereafter there shall be elected in such districts, at the annual meeting, trustees to take the places of those whose terms of office expire.'
+      citation: 'N.Y. Educ. Law § 1702(1)'
+    offices:
+      - key: 'albany-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Albany City School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2502/'
+            quote: 'In the city of Albany, such board shall consist of seven members'
+            citation: 'N.Y. Educ. Law § 2502(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2502/'
+          quote: 'In the city of Albany, such board shall consist of seven members'
+          citation: 'N.Y. Educ. Law § 2502(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2502/'
+          quote: 'except the full term of office of a member of the board of education in the city of Albany shall be four years'
+          citation: 'N.Y. Educ. Law § 2502(3)'
+        term_limit_terms: null
+        schedule: 'ny_school_annual'
+        track_set: 'ny_school_city_petition'
+        partisan:
+          value: false
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2608/'
+          quote: 'Candidates for members of the board of education in a city school district shall be nominated by petition directed to the board of education and signed by at least one hundred persons qualified to vote at school elections in such district.'
+          citation: 'N.Y. Educ. Law § 2608(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city school district for at least one year before the election'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2502/'
+            quote: 'No person shall be eligible to the office of member of the board of education who is not a qualified voter of the city school district and who has not been a resident of such district for a period of at least one year immediately preceding the date of his or her election'
+            citation: 'N.Y. Educ. Law § 2502(7)'
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the city school district'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2502/'
+            quote: 'No person shall be eligible to the office of member of the board of education who is not a qualified voter of the city school district and who has not been a resident of such district for a period of at least one year immediately preceding the date of his or her election'
+            citation: 'N.Y. Educ. Law § 2502(7)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no employee of the board of education, and no city office other than police officer or firefighter'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2502/'
+            quote: 'provided, however, that no person shall hold at the same time the office of member of the board of education and any city office other than as a police officer and firefighter'
+            citation: 'N.Y. Educ. Law § 2502(7)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2502/'
+          quote: 'one or more of the vacancies filled after this change to four year terms shall be for terms of two or three years only in order that, as nearly as possible, an equal number of members shall be elected to the board each year'
+          citation: 'N.Y. Educ. Law § 2502(3)'
+      - key: 'rensselaer-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Rensselaer City School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2502/'
+            quote: 'and in the city of Rensselaer, such board shall consist of five members'
+            citation: 'N.Y. Educ. Law § 2502(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2502/'
+          quote: 'and in the city of Rensselaer, such board shall consist of five members'
+          citation: 'N.Y. Educ. Law § 2502(2)'
+        stagger: []
+        # § 2502(3): three or five years, as the district determines; which one Rensselaer chose
+        # is in no source read.
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ny_school_annual'
+        track_set: 'ny_school_rensselaer'
+        partisan:
+          value: false
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2502/'
+          quote: 'each such candidate shall be required to file a petition containing signatures of at least one hundred registered voters of such district which petition shall not contain any political party or independent body, name or emblem'
+          citation: 'N.Y. Educ. Law § 2502(9-a)(c)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the school district for at least thirty days before the election'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2502/'
+            quote: 'No person shall be eligible for the office of member of such board of education who is not a qualified voter of such school district and who has not been a resident of such district for a period of at least thirty days immediately preceding the date of his election'
+            citation: 'N.Y. Educ. Law § 2502(9-a)(d)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other elective office at the same time'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2502/'
+            quote: 'no person shall hold at the same time the office of member of the board of education and any other elective office nor shall he be a candidate for any other elective office at the same time he is a candidate for the office of member of such board of education'
+            citation: 'N.Y. Educ. Law § 2502(9-a)(d)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2502/'
+          quote: 'b. The members of the board of education shall be elected at large throughout the district by the qualified voters at an annual school election taking place at the time specified under the provisions of article fifty-three of this chapter.'
+          citation: 'N.Y. Educ. Law § 2502(9-a)(b)'
+      # Union free and central school districts: from three to nine trustees (§ 2101(2)), five,
+      # seven or nine in a central district (§ 1804(1)); the count is each district's.
+      - key: 'board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '(Union Free School District|Central School)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ny_school_annual'
+        track_set: 'ny_school_board_petition'
+        partisan:
+          value: false
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2018/'
+          quote: 'In all union free school districts candidates for the office of member of the board of education shall be nominated by petition.'
+          citation: 'N.Y. Educ. Law § 2018(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      # Small city school districts: five, seven or nine members (§ 2502(2)); Mount Vernon's
+      # district is listed without "City" in its name.
+      - key: 'city-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!Yonkers City School District$)(.*City School District|Mount Vernon School District)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ny_school_annual'
+        track_set: 'ny_school_city_petition'
+        partisan:
+          value: false
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2608/'
+          quote: 'Candidates for members of the board of education in a city school district shall be nominated by petition directed to the board of education and signed by at least one hundred persons qualified to vote at school elections in such district.'
+          citation: 'N.Y. Educ. Law § 2608(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      # Common school districts: a sole trustee or three trustees, as the district resolves (§ 1602).
+      - key: 'common-school-trustees'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: 'Common School Dist'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ny_school_annual'
+        track_set: 'ny_school_common'
+        partisan:
+          value: false
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2018/'
+          quote: 'In all common school districts, candidates for the office of member of the board of trustees shall be nominated by petition.'
+          citation: 'N.Y. Educ. Law § 2018(c)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      # The city school districts of the cities of 125,000 or more (Article 52). New York City's
+      # and Yonkers's boards are appointed (§§ 2590-b, 2553(3)) and have no entry.
+      - key: 'buffalo-board-at-large'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Buffalo City School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education At-Large Member'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
+            quote: 'one member from each of such six city school subdistricts within such city by the qualified voters therein and three members of such board of education shall be chosen by the qualified voters at large within such city'
+            citation: 'N.Y. Educ. Law § 2553(10)(c)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2552/'
+          quote: 'a. City school district of the city of Buffalo: nine members.'
+          citation: 'N.Y. Educ. Law § 2552(a)'
+        stagger: []
+        term_years:
+          value: 5
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
+          quote: 'the term of office of each such member of the board elected at large shall be for five years'
+          citation: 'N.Y. Educ. Law § 2553(10)(n)'
+        term_limit_terms: null
+        schedule: 'ny_school_large_city'
+        track_set: 'ny_school_large_city'
+        partisan:
+          value: false
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
+          quote: 'No petition shall contain any political party or independent body name or label.'
+          citation: 'N.Y. Educ. Law § 2553(10)(d)(2)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city school district for at least three years before the election'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
+            quote: 'in the case of a member to be elected at large is not a qualified voter of such city school district and who has not been a resident of such district for a period of at least three years immediately preceding the date of his election'
+            citation: 'N.Y. Educ. Law § 2553(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other elective office at the same time'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
+            quote: 'No person shall hold at the same time the office of member of the board of education of the city of Buffalo and any other elective office'
+            citation: 'N.Y. Educ. Law § 2553(10)(e)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'buffalo-board-subdistrict'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Buffalo City School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 6
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
+            quote: 'one member from each of such six city school subdistricts within such city by the qualified voters therein and three members of such board of education shall be chosen by the qualified voters at large within such city'
+            citation: 'N.Y. Educ. Law § 2553(10)(c)'
+          # The Common Council's local law names the subdistricts; the numbers are labels only.
+          label_pattern: 'Subdistrict {n}'
+        body_size:
+          value: 9
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2552/'
+          quote: 'a. City school district of the city of Buffalo: nine members.'
+          citation: 'N.Y. Educ. Law § 2552(a)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
+          quote: 'The term of office of each member of such board from a city school subdistrict shall be three years'
+          citation: 'N.Y. Educ. Law § 2553(10)(n)'
+        term_limit_terms: null
+        schedule: 'ny_school_large_city'
+        track_set: 'ny_school_large_city'
+        partisan:
+          value: false
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
+          quote: 'No petition shall contain any political party or independent body name or label.'
+          citation: 'N.Y. Educ. Law § 2553(10)(d)(2)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the city school district for three years and of the subdistrict for one year before the election'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
+            quote: 'in the case of a member elected from a city school subdistrict is not a qualified voter of such city school subdistrict and has not been a resident of the city school district for three years and a resident of the city school subdistrict which he represents or seeks to represent for a period of one year immediately preceding the date of his election'
+            citation: 'N.Y. Educ. Law § 2553(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other elective office at the same time'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
+            quote: 'No person shall hold at the same time the office of member of the board of education of the city of Buffalo and any other elective office'
+            citation: 'N.Y. Educ. Law § 2553(10)(e)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'rochester-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Rochester City School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2552/'
+            quote: 'b. City school district of the city of Rochester: seven members.'
+            citation: 'N.Y. Educ. Law § 2552(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2552/'
+          quote: 'b. City school district of the city of Rochester: seven members.'
+          citation: 'N.Y. Educ. Law § 2552(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
+          quote: 'The term of office of each member of such board shall be four years, commencing on the first day of January following his election.'
+          citation: 'N.Y. Educ. Law § 2553(9)(e)'
+        term_limit_terms: null
+        schedule: 'ny_school_large_city'
+        track_set: 'ny_school_large_city'
+        partisan:
+          value: true
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
+          quote: 'Such elections for such officers shall be governed by the provisions of the election law in the same manner as candidates for office generally to be elected by the voters of the city of Rochester; provided, however, that each such candidate shall be required to file petitions containing at least one thousand signatures.'
+          citation: 'N.Y. Educ. Law § 2553(9)(c)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the city school district'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
+            quote: 'No person shall be eligible for the office of members of such board of education who is not a qualified voter under section 5-102 of the election law of such city school district.'
+            citation: 'N.Y. Educ. Law § 2553(9)(d)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'no other elective office at the same time'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
+            quote: 'No person shall hold at the same time the office of member of the board of education and any other elective office nor shall he be a candidate for any other elective office at the same time he is a candidate for the office of member of such board of education.'
+            citation: 'N.Y. Educ. Law § 2553(9)(d)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'syracuse-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Syracuse City School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2552/'
+            quote: 'c. City school district of the city of Syracuse: seven members.'
+            citation: 'N.Y. Educ. Law § 2552(c)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2552/'
+          quote: 'c. City school district of the city of Syracuse: seven members.'
+          citation: 'N.Y. Educ. Law § 2552(c)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
+          quote: 'b. Syracuse: Four Years;'
+          citation: 'N.Y. Educ. Law § 2553(4)(b)'
+        term_limit_terms: null
+        schedule: 'ny_school_large_city'
+        track_set: 'ny_school_large_city'
+        # No section read says whether Syracuse's candidates run on party lines.
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'a qualified voter of the city school district for at least ninety days before the election'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN2553/'
+            quote: 'who in the case of the city school district of the city of Syracuse has not been a qualified voter under section 5-102 of the election law of such city school district for at least ninety days immediately preceding the date of his election or appointment'
+            citation: 'N.Y. Educ. Law § 2553(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+calendar_pages:
+  - url: 'https://www.wynantskillufsd.org/district/budget-taxes/'
+    scope: 'school_district'
+    notes: 'Wynantskill Union Free School District budget page: the legal notice of the annual meeting and election, with the nominating petition deadline.'
+  - url: 'https://www.saratogaschools.org/board-of-education-petition-information/'
+    scope: 'school_district'
+    notes: 'Saratoga Springs City School District: the board of education nominating petition deadline of the annual election.'

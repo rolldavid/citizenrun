@@ -275,6 +275,13 @@ export function applyMoneyOverrides(
       case 'funding_none':
         bump(counts, 'funding_none_under_review');
         break;
+      case 'topic_line':
+      case 'entity_topic_link':
+      case 'measure_label':
+      case 'member_vote':
+      case 'person_quote':
+        // Not applied by this writer: the rows are written as built and the API applies it.
+        break;
     }
   }
   return { rows, changed, counts };

@@ -1,0 +1,230 @@
+schema_version: 1
+state: 'MD'
+special_districts:
+  - key: 'public-drainage-association'
+    enabling_statute:
+      value: 'Md. Code, Local Government, Title 26 (public drainage associations)'
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=26-301&enactments=false'
+      quote: 'A drainage association created under this title is a political subdivision of the State and a body politic and corporate.'
+      citation: "Md. Code, Local Gov't § 26-301(b)"
+    elected:
+      value: false
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=26-302&enactments=false'
+      quote: 'Each landowner is entitled to vote in the election of the board of managers until the board of viewers report is approved by the county commissioners or county council.'
+      citation: "Md. Code, Local Gov't § 26-302(c)(1)"
+    classifier:
+      function_names:
+        - '51 - DRAINAGE'
+        - '88 - SOIL AND WATER CONSERVATION'
+      name_patterns:
+        - 'drainage (assoc|associatio|association)$'
+        - 'tax ditch$'
+    offices: []
+  - key: 'public-watershed-association'
+    enabling_statute:
+      value: 'Md. Code, Local Government, Title 25 (public watershed associations)'
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=25-301&enactments=false'
+      quote: 'A watershed association created under this title is a political subdivision of the State and a body politic and corporate.'
+      citation: "Md. Code, Local Gov't § 25-301(b)"
+    elected:
+      value: false
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=glg&section=25-302&enactments=false'
+      quote: 'Each landowner is entitled to one vote in the election of the board of directors.'
+      citation: "Md. Code, Local Gov't § 25-302(c)"
+    classifier:
+      function_names:
+        - '51 - DRAINAGE'
+      name_patterns:
+        - 'public watershed association$'
+    offices: []
+  - key: 'soil-conservation-district'
+    enabling_statute:
+      value: 'Md. Code, Agriculture, Title 8, Subtitle 3 (soil conservation districts)'
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gag&section=8-301&enactments=false'
+      quote: 'The 23 soil conservation districts are established and continued with boundaries corresponding to county boundaries and include all land and water and incorporated areas, as follows:'
+      citation: 'Md. Code, Agric. § 8-301(a)'
+    elected:
+      value: false
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gag&section=8-302&enactments=false'
+      quote: 'The supervisors shall be appointed in the following manner, and consideration shall be given to representation from farming, forestry, wildlife, and urban interests where appropriate:'
+      citation: 'Md. Code, Agric. § 8-302(c)'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '51 - DRAINAGE'
+      name_patterns:
+        - 'soil conservation district$'
+    offices: []
+  - key: 'village-of-friendship-heights'
+    enabling_statute:
+      value: 'Montgomery County Code, Chapter 66 (Village of Friendship Heights)'
+      source_url: 'https://friendshipheightsmd.gov/wp-content/uploads/2026/04/montgomerycounty-md-1.pdf'
+      quote: 'For the purpose of this chapter, the villages of "Friendship Heights" and "The Hills" shall constitute a special tax area or district known as the Village of Friendship Heights'
+      citation: 'Montgomery County Code § 66-1'
+    elected:
+      value: true
+      source_url: 'https://friendshipheightsmd.gov/wp-content/uploads/2026/04/montgomerycounty-md-1.pdf'
+      quote: 'All registered and qualified voters of Montgomery County residing in the village are eligible to vote at the elections'
+      citation: 'Montgomery County Code § 66-4(d)'
+    classifier:
+      function_names:
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '^friendship heights and the hills special tax district$'
+    offices:
+      - key: 'friendship-heights-village-council'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: 'Friendship Heights Village Council'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://friendshipheightsmd.gov/wp-content/uploads/2026/04/montgomerycounty-md-1.pdf'
+            quote: 'On the second Monday in May in the year 1923, and on the same date in every second year thereafter, an election shall be held in the village for the election of seven (7) members'
+            citation: 'Montgomery County Code § 66-4(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://friendshipheightsmd.gov/wp-content/uploads/2026/04/montgomerycounty-md-1.pdf'
+          quote: 'On the second Monday in May in the year 1923, and on the same date in every second year thereafter, an election shall be held in the village for the election of seven (7) members'
+          citation: 'Montgomery County Code § 66-4(a)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://friendshipheightsmd.gov/wp-content/uploads/2026/04/montgomerycounty-md-1.pdf'
+          quote: 'to be and constitute the "Friendship Heights Village Council" for the next succeeding two (2) years'
+          citation: 'Montgomery County Code § 66-4(a)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'md_district_friendship_heights'
+        track_set: 'md_district_special_tax_area'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered and qualified voter of Montgomery County'
+            source_url: 'https://friendshipheightsmd.gov/wp-content/uploads/2026/04/montgomerycounty-md-1.pdf'
+            quote: 'each of whom shall be a registered and qualified voter of Montgomery County residing in the village'
+            citation: 'Montgomery County Code § 66-4(a)'
+          - kind: 'residency'
+            value: 'resident of the Village of Friendship Heights'
+            source_url: 'https://friendshipheightsmd.gov/wp-content/uploads/2026/04/montgomerycounty-md-1.pdf'
+            quote: 'each of whom shall be a registered and qualified voter of Montgomery County residing in the village'
+            citation: 'Montgomery County Code § 66-4(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'village-of-drummond'
+    enabling_statute:
+      value: 'Montgomery County Code, Chapter 65 (Village of Drummond)'
+      source_url: 'https://drummondmd.gov/wp-content/uploads/2024/10/montgomerycounty-md-1.pdf'
+      quote: 'For the purposes of this chapter, the Village of Drummond, Montgomery County, Maryland, as hereinafter described, shall constitute a special tax area or district'
+      citation: 'Montgomery County Code § 65-1'
+    elected:
+      value: true
+      source_url: 'https://drummondmd.gov/wp-content/uploads/2024/10/montgomerycounty-md-1.pdf'
+      quote: 'all residents of said Village of Drummond for six (6) months previous to said election, and over the age of twenty-one (21) years, shall be eligible to vote at such elections'
+      citation: 'Montgomery County Code § 65-5'
+    classifier:
+      function_names:
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '^drummond special tax area$'
+    offices:
+      - key: 'drummond-citizens-committee'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: "Drummond Citizens' Committee"
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://drummondmd.gov/wp-content/uploads/2024/10/montgomerycounty-md-1.pdf'
+            quote: 'On the first Monday in May in the year 1917 and on the same day in each year thereafter, an election shall be held in the said Village of Drummond for the election of three (3) committeemen'
+            citation: 'Montgomery County Code § 65-5'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://drummondmd.gov/wp-content/uploads/2024/10/montgomerycounty-md-1.pdf'
+          quote: 'On the first Monday in May in the year 1917 and on the same day in each year thereafter, an election shall be held in the said Village of Drummond for the election of three (3) committeemen'
+          citation: 'Montgomery County Code § 65-5'
+        stagger: []
+        term_years:
+          value: 1
+          source_url: 'https://drummondmd.gov/wp-content/uploads/2024/10/montgomerycounty-md-1.pdf'
+          quote: "the three (3) said committeemen to be and constitute the Drummond Citizens' Committee for the ensuing year"
+          citation: 'Montgomery County Code § 65-5'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'md_district_drummond'
+        track_set: 'md_district_special_tax_area'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: 'over 21'
+            source_url: 'https://drummondmd.gov/wp-content/uploads/2024/10/montgomerycounty-md-1.pdf'
+            quote: 'each of whom shall have been a resident of said Village of Drummond for six (6) months previous to said election, and over the age of twenty-one (21) years'
+            citation: 'Montgomery County Code § 65-5'
+          - kind: 'residency'
+            value: 'resident of the Village of Drummond for 6 months before the election'
+            source_url: 'https://drummondmd.gov/wp-content/uploads/2024/10/montgomerycounty-md-1.pdf'
+            quote: 'each of whom shall have been a resident of said Village of Drummond for six (6) months previous to said election, and over the age of twenty-one (21) years'
+            citation: 'Montgomery County Code § 65-5'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'Md. Code, Housing and Community Development, Division II, Title 12 (housing authorities)'
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghs&section=12-101&enactments=false'
+      quote: '“Authority” means a public corporation created as a housing authority under this Division II.'
+      citation: 'Md. Code, Hous. & Cmty. Dev. § 12-101(c)'
+    elected:
+      value: false
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghs&section=12-302&enactments=false'
+      quote: 'The chief elected official shall appoint the required number of commissioners of the authority.'
+      citation: 'Md. Code, Hous. & Cmty. Dev. § 12-302(a)'
+    classifier:
+      function_names:
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+      name_patterns:
+        - 'housing authority$'
+    offices: []
+  - key: 'northeast-maryland-waste-disposal-authority'
+    enabling_statute:
+      value: 'Md. Code, Natural Resources, Title 3, Subtitle 9 (Northeast Maryland Waste Disposal Authority)'
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gnr&section=3-903&enactments=false'
+      quote: 'There is hereby created a body politic and corporate to be known as the “Northeast Maryland Waste Disposal Authority” which is constituted a public instrumentality of the State of Maryland.'
+      citation: 'Md. Code, Nat. Res. § 3-903(a)(1)'
+    elected:
+      value: false
+      source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gnr&section=3-903&enactments=false'
+      quote: 'Each member from a participating county shall be appointed by the Governor from a list of at least three persons, which list has been submitted to the Governor by such participating county.'
+      citation: 'Md. Code, Nat. Res. § 3-903(b)'
+    classifier:
+      function_names:
+        - '81 - SOLID WASTE MANAGEMENT'
+      name_patterns:
+        - '^northeast maryland waste disposal authority$'
+    offices: []
+calendar_pages:
+  - url: 'https://friendshipheightsmd.gov/village-council/'
+    scope: 'special_district'
+    notes: 'The Village of Friendship Heights runs its own council election (Montgomery County Code § 66-4) and posts its date here.'
+  - url: 'https://drummondmd.gov/events/'
+    scope: 'special_district'
+    notes: 'The Village of Drummond runs its own committee election (Montgomery County Code § 65-5) and posts it on its events calendar.'

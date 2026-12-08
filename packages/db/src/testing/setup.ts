@@ -103,14 +103,56 @@ async function restoreAppFlags(db: Db): Promise<void> {
   await db.execute(sql`delete from app_flags where key <> all(${sql.param(keys)}::text[])`);
 }
 
+/** The migration's `record_scope_rules` rows, read once per file: every column as JSON, and the scopes. */
+type KeptScopeRules = { rows: string; scopes: readonly string[] };
+
+let keptScopeRules: KeptScopeRules | null = null;
+
+async function readKeptScopeRules(db: Db): Promise<KeptScopeRules> {
+  const kept = sql.identifier(KEPT_ROWS_SCHEMA);
+  const [found] = await db.execute<{ rows: string; scopes: string[] }>(
+    sql`select coalesce(jsonb_agg(k order by k.scope), '[]'::jsonb)::text as rows,
+               coalesce(array_agg(k.scope order by k.scope), '{}') as scopes
+        from ${kept}.record_scope_rules k`,
+    'objects',
+  );
+  if (found === undefined || found.scopes.length === 0) {
+    throw new Error('The clone holds no kept record_scope_rules rows.');
+  }
+  return { rows: found.rows, scopes: found.scopes };
+}
+
+// Puts every `record_scope_rules` row back to the migration's row, every column, and deletes any
+// row whose scope the migration did not insert (a truncate of `users` cascades into it through
+// `updated_by`), so tests and the seed that turn a scope leave nothing behind (TEST-harness-db).
+// No rule value is written here.
+async function restoreScopeRules(db: Db): Promise<void> {
+  keptScopeRules ??= await readKeptScopeRules(db);
+  const { rows, scopes } = keptScopeRules;
+  await db.execute(
+    sql`insert into record_scope_rules (scope, lists, directions, updated_by, updated_at, created_at)
+        select scope, lists, directions, updated_by, updated_at, created_at
+        from jsonb_populate_recordset(null::record_scope_rules, ${rows}::jsonb)
+        on conflict (scope) do update set
+          lists = excluded.lists,
+          directions = excluded.directions,
+          updated_by = excluded.updated_by,
+          updated_at = excluded.updated_at,
+          created_at = excluded.created_at`,
+  );
+  await db.execute(
+    sql`delete from record_scope_rules where scope <> all(${sql.param(scopes)}::text[])`,
+  );
+}
+
 /**
  * Empties this worker's database before a test: truncates, restarting its identity, every
  * application table of schema `public` not in KEEP_TABLES that holds a row or whose identity has
  * advanced (extension tables such as PostGIS's `spatial_ref_sys` are not application tables),
  * deletes every pg-boss job, restarts the factory sequence and the district ordinal of the
  * fixture geometry, clears the log capture, forgets the registered scan values and sources, and
- * restores `app_flags` to the migration's rows and `state_rules` to the migration's rows plus the
- * fixture state `ZZ`.
+ * restores `app_flags` to the migration's rows, `state_rules` to the migration's rows plus the
+ * fixture state `ZZ`, and `record_scope_rules` to the migration's rows.
  */
 export async function resetDb(): Promise<void> {
   const db = getTestDb();
@@ -175,6 +217,7 @@ export async function resetDb(): Promise<void> {
   clearScanRegistrations();
   await restoreAppFlags(db);
   await restoreStateRules(db);
+  await restoreScopeRules(db);
 }
 
 beforeAll(async () => {

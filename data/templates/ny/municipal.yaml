@@ -1,0 +1,1895 @@
+# New York: cities, villages and towns (the municipal fragment, D-950). New York City's, Buffalo's,
+# Rochester's, Syracuse's, Albany's and Yonkers's own offices sit on the city type by name, from
+# their charters (Albany's council, whose ward count its charter does not state, stays on the
+# placeholder); a village takes the Village Law's officers; every other city takes the placeholder
+# mayor and council, its charter unread; a town takes its supervisor, clerk and superintendent of
+# highways, and the placeholder council (its size turns on the town's class).
+schema_version: 1
+state: NY
+calendar_pages:
+  - url: https://citizenparticipation.westchestergov.com/election-dates/overview
+    scope: city
+    notes: "The Westchester County Board of Elections' election dates: the village election calendar and the political calendar."
+  - url: https://citizenparticipation.westchestergov.com/election-dates/overview
+    scope: township
+    notes: "The Westchester County Board of Elections' election dates: the political calendar's petition dates for town offices."
+government_types:
+  - key: city
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.nysenate.gov/legislation/laws/CNS/A9S1
+      quote: Every local government, except a county wholly included within a city, shall have a legislative body elective by the people thereof.
+      citation: N.Y. Const. art. IX, § 1(a)
+    offices:
+      - key: nyc-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^New York city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+            quote: The mayor shall be elected at the general election in the year 1965 and every fourth year thereafter.
+            citation: New York City Charter § 4
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: The mayor shall hold office for a term of 4 years commencing on the first day of January after each such election.
+          citation: New York City Charter § 4
+        term_limit_terms:
+          value: 2
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: no person shall be eligible to be elected to or serve in the office of mayor, public advocate, comptroller, borough president or council member if that person had previously held such office for two or more consecutive full terms, unless one full term or more has elapsed since that person last held such office.
+          citation: New York City Charter § 1138(a)
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: The mayor shall hold office for a term of 4 years commencing on the first day of January after each such election.
+          citation: New York City Charter § 4
+        schedule: ny_muni_nyc
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay:
+          kind: salary
+          amount_cents: 30580000
+          period: year
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: 'The salary of the mayor shall be $305,800 a year.'
+          citation: New York City Charter § 4
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: nyc-public-advocate
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^New York city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Public Advocate'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+            quote: The public advocate shall be elected by the electors of the city at the same time and for the same term as in this charter prescribed for the mayor.
+            citation: New York City Charter § 24(a)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: The public advocate shall be elected by the electors of the city at the same time and for the same term as in this charter prescribed for the mayor.
+          citation: New York City Charter §§ 4, 24(a)
+        term_limit_terms:
+          value: 2
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: no person shall be eligible to be elected to or serve in the office of mayor, public advocate, comptroller, borough president or council member if that person had previously held such office for two or more consecutive full terms, unless one full term or more has elapsed since that person last held such office.
+          citation: New York City Charter § 1138(a)
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: The mayor shall hold office for a term of 4 years commencing on the first day of January after each such election.
+          citation: New York City Charter §§ 4, 24(a)
+        schedule: ny_muni_nyc
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay:
+          kind: salary
+          amount_cents: 21840000
+          period: year
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: 'The salary of the public advocate shall be $218,400 a year.'
+          citation: New York City Charter § 26(a)
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: nyc-comptroller
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^New York city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Comptroller'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+            quote: The comptroller shall be elected by the electors of the city at the same time and for the same terms as in this charter prescribed for the mayor.
+            citation: New York City Charter § 91
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: The comptroller shall be elected by the electors of the city at the same time and for the same terms as in this charter prescribed for the mayor.
+          citation: New York City Charter §§ 4, 91
+        term_limit_terms:
+          value: 2
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: no person shall be eligible to be elected to or serve in the office of mayor, public advocate, comptroller, borough president or council member if that person had previously held such office for two or more consecutive full terms, unless one full term or more has elapsed since that person last held such office.
+          citation: New York City Charter § 1138(a)
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: The mayor shall hold office for a term of 4 years commencing on the first day of January after each such election.
+          citation: New York City Charter §§ 4, 91
+        schedule: ny_muni_nyc
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay:
+          kind: salary
+          amount_cents: 24710000
+          period: year
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: 'The salary of the comptroller shall be $247,100 a year.'
+          citation: New York City Charter § 91
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: nyc-council
+        office_type: city-council
+        applies_to:
+          name_pattern: ^New York city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 51
+            source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+            quote: The council shall consist of the public advocate and of fifty-one other members termed council members.
+            citation: New York City Charter § 22(a)
+          label_pattern: District {n}
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: the term of office of each council member shall commence on the first day of January after the elections and shall continue for four years thereafter
+          citation: New York City Charter § 25(a)
+        term_limit_terms:
+          value: 2
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: no person shall be eligible to be elected to or serve in the office of mayor, public advocate, comptroller, borough president or council member if that person had previously held such office for two or more consecutive full terms, unless one full term or more has elapsed since that person last held such office.
+          citation: New York City Charter § 1138(a)
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: the term of office of each council member shall commence on the first day of January after the elections and shall continue for four years thereafter
+          citation: New York City Charter § 25(a)
+        schedule: ny_muni_nyc
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay:
+          kind: salary
+          amount_cents: 17550000
+          period: year
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: 'The salary of each council member shall be $175,500 a year, except that the salary of the speaker shall be $194,400 a year.'
+          citation: New York City Charter § 26(b)
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: village-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ' village$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.nysenate.gov/legislation/laws/VIL/3-301
+            quote: The mayor, trustees and village justices shall be elective officers.
+            citation: N.Y. Village Law § 3-301(3)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.nysenate.gov/legislation/laws/VIL/3-302
+          quote: Except as is otherwise provided herein or in this chapter, the term of office of mayor, each trustee, treasurer and clerk shall be two official years
+          citation: N.Y. Village Law § 3-302(3)
+        term_limit_terms: null
+        schedule: ny_muni_village
+        track_set: ny_muni_village
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/15-108
+          quote: Party nominations of candidates for village offices in any county shall be made at a party caucus
+          citation: N.Y. Election Law § 15-108(2)(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: village-trustees
+        office_type: city-council
+        applies_to:
+          name_pattern: ' village$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Trustee'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.nysenate.gov/legislation/laws/VIL/3-301
+            quote: four trustees, except that the board of trustees of a village may change the number of trustees
+            citation: N.Y. Village Law § 3-301(1)(b)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: https://www.nysenate.gov/legislation/laws/VIL/3-301
+          quote: four trustees, except that the board of trustees of a village may change the number of trustees
+          citation: N.Y. Village Law § 3-301(1)(b)
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.nysenate.gov/legislation/laws/VIL/3-302
+          quote: Except as is otherwise provided herein or in this chapter, the term of office of mayor, each trustee, treasurer and clerk shall be two official years
+          citation: N.Y. Village Law § 3-302(3)
+        term_limit_terms: null
+        schedule: ny_muni_village
+        track_set: ny_muni_village
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/15-108
+          quote: Party nominations of candidates for village offices in any county shall be made at a party caucus
+          citation: N.Y. Election Law § 15-108(2)(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: buffalo-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Buffalo city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ecode360.com/13551107
+            quote: 'At the general election in the year 2001 and each fourth year thereafter a mayor shall be elected by the electors of the city for a term of four years.'
+            citation: 'Buffalo City Charter § 4-6'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/13551107
+          quote: 'At the general election in the year 2001 and each fourth year thereafter a mayor shall be elected by the electors of the city for a term of four years.'
+          citation: 'Buffalo City Charter § 4-6'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: buffalo-comptroller
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Buffalo city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Comptroller'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ecode360.com/13551216
+            quote: 'At the general election held in the year 2003 and every fourth year thereafter a comptroller shall be elected by the electors of the entire city for a term of four years.'
+            citation: 'Buffalo City Charter § 7-2'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/13551216
+          quote: 'At the general election held in the year 2003 and every fourth year thereafter a comptroller shall be elected by the electors of the entire city for a term of four years.'
+          citation: 'Buffalo City Charter § 7-2'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: buffalo-council-south
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Buffalo city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Common Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/13551020
+            quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+            citation: 'Buffalo City Charter § 3-5'
+          label_pattern: 'South District'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/13551020
+          quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+          citation: 'Buffalo City Charter § 3-5'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: buffalo-council-niagara
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Buffalo city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Common Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/13551020
+            quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+            citation: 'Buffalo City Charter § 3-5'
+          label_pattern: 'Niagara District'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/13551020
+          quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+          citation: 'Buffalo City Charter § 3-5'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: buffalo-council-north
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Buffalo city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Common Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/13551020
+            quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+            citation: 'Buffalo City Charter § 3-5'
+          label_pattern: 'North District'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/13551020
+          quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+          citation: 'Buffalo City Charter § 3-5'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: buffalo-council-delaware
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Buffalo city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Common Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/13551020
+            quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+            citation: 'Buffalo City Charter § 3-5'
+          label_pattern: 'Delaware District'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/13551020
+          quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+          citation: 'Buffalo City Charter § 3-5'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: buffalo-council-university
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Buffalo city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Common Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/13551020
+            quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+            citation: 'Buffalo City Charter § 3-5'
+          label_pattern: 'University District'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/13551020
+          quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+          citation: 'Buffalo City Charter § 3-5'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: buffalo-council-ellicott
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Buffalo city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Common Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/13551020
+            quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+            citation: 'Buffalo City Charter § 3-5'
+          label_pattern: 'Ellicott District'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/13551020
+          quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+          citation: 'Buffalo City Charter § 3-5'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: buffalo-council-masten
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Buffalo city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Common Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/13551020
+            quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+            citation: 'Buffalo City Charter § 3-5'
+          label_pattern: 'Masten District'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/13551020
+          quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+          citation: 'Buffalo City Charter § 3-5'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: buffalo-council-lovejoy
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Buffalo city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Common Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/13551020
+            quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+            citation: 'Buffalo City Charter § 3-5'
+          label_pattern: 'Lovejoy District'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/13551020
+          quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+          citation: 'Buffalo City Charter § 3-5'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: buffalo-council-fillmore
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Buffalo city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Common Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/13551020
+            quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+            citation: 'Buffalo City Charter § 3-5'
+          label_pattern: 'Fillmore District'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/13551020
+          quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
+          citation: 'Buffalo City Charter § 3-5'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: rochester-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Rochester city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ecode360.com/28971266
+            quote: 'The Mayor shall be elected at the general election held in 1985 and every fourth year thereafter.'
+            citation: 'Rochester City Charter § 3-1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/28971266
+          quote: 'The term of office of the Mayor shall be four years.'
+          citation: 'Rochester City Charter § 3-1'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: rochester-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Rochester city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Councilmember at Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://ecode360.com/28971407
+            quote: 'The electors of the City shall elect five Councilmembers at Large, and the electors of each City district shall elect one District Councilmember.'
+            citation: 'Rochester City Charter § 5-2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://ecode360.com/28971407
+          quote: 'The electors of the City shall elect five Councilmembers at Large, and the electors of each City district shall elect one District Councilmember.'
+          citation: 'Rochester City Charter § 5-2'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/28971407
+          quote: 'The term of office of all Councilmembers elected as herein provided shall be four years.'
+          citation: 'Rochester City Charter § 5-2'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: rochester-council-northeast
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Rochester city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Councilmember, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/28971407
+            quote: 'The electors of the City shall elect five Councilmembers at Large, and the electors of each City district shall elect one District Councilmember.'
+            citation: 'Rochester City Charter § 5-2'
+          label_pattern: 'Northeast District'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/28971407
+          quote: 'The term of office of all Councilmembers elected as herein provided shall be four years.'
+          citation: 'Rochester City Charter § 5-2'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: rochester-council-east
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Rochester city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Councilmember, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/28971407
+            quote: 'The electors of the City shall elect five Councilmembers at Large, and the electors of each City district shall elect one District Councilmember.'
+            citation: 'Rochester City Charter § 5-2'
+          label_pattern: 'East District'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/28971407
+          quote: 'The term of office of all Councilmembers elected as herein provided shall be four years.'
+          citation: 'Rochester City Charter § 5-2'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: rochester-council-south
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Rochester city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Councilmember, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/28971407
+            quote: 'The electors of the City shall elect five Councilmembers at Large, and the electors of each City district shall elect one District Councilmember.'
+            citation: 'Rochester City Charter § 5-2'
+          label_pattern: 'South District'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/28971407
+          quote: 'The term of office of all Councilmembers elected as herein provided shall be four years.'
+          citation: 'Rochester City Charter § 5-2'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: rochester-council-northwest
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Rochester city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Councilmember, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/28971407
+            quote: 'The electors of the City shall elect five Councilmembers at Large, and the electors of each City district shall elect one District Councilmember.'
+            citation: 'Rochester City Charter § 5-2'
+          label_pattern: 'Northwest District'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/28971407
+          quote: 'The term of office of all Councilmembers elected as herein provided shall be four years.'
+          citation: 'Rochester City Charter § 5-2'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: syracuse-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Syracuse city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf
+            quote: 'At the city election in the year 1961 and each fourth year thereafter, a mayor shall be elected by the electors of the city for a term of four (4) years'
+            citation: 'Syracuse City Charter § 5-201'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf
+          quote: 'At the city election in the year 1961 and each fourth year thereafter, a mayor shall be elected by the electors of the city for a term of four (4) years'
+          citation: 'Syracuse City Charter § 5-201'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: syracuse-auditor
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Syracuse city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf
+            quote: 'The city auditor shall be elected by the qualified electors of the city at the general election to be held on the first Tuesday following the first Monday in November in 1963 and each four (4) years thereafter.'
+            citation: 'Syracuse City Charter § 5-504(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf
+          quote: 'The city auditor shall be elected by the qualified electors of the city at the general election to be held on the first Tuesday following the first Monday in November in 1963 and each four (4) years thereafter.'
+          citation: 'Syracuse City Charter § 5-504(1)'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: syracuse-council-president
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Syracuse city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} President of the Common Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf
+            quote: 'The council shall consist of a president and nine (9) members of whom the president and four (4) members shall be elected from the city at large and five (5) from districts.'
+            citation: 'Syracuse City Charter § 3-101(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf
+          quote: 'The term or the president of the council shall be four (4) years beginning on the first day of January next following the date of his election.'
+          citation: 'Syracuse City Charter § 3-101(2)(a)'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: syracuse-councilors-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Syracuse city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Councilor-at-Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf
+            quote: 'The council shall consist of a president and nine (9) members of whom the president and four (4) members shall be elected from the city at large and five (5) from districts.'
+            citation: 'Syracuse City Charter § 3-101(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 4
+          source_url: https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf
+          quote: 'The council shall consist of a president and nine (9) members of whom the president and four (4) members shall be elected from the city at large and five (5) from districts.'
+          citation: 'Syracuse City Charter § 3-101(1)'
+        stagger:
+          - group: A
+            seats: 2
+            every: 4
+            first: 1993
+          - group: B
+            seats: 2
+            every: 4
+            first: 1995
+        term_years:
+          value: 4
+          source_url: https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf
+          quote: 'The term of at-large members of the council shall be four (4) years beginning on the first day of January next following the date of their election.'
+          citation: 'Syracuse City Charter § 3-101(2)(b)'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: syracuse-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Syracuse city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Councilor, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf
+            quote: 'There shall be five (5) council districts from which the district councilors shall be elected.'
+            citation: 'Syracuse City Charter § 3-104(1)'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf
+          quote: 'The term of district councilors shall be two (2) years beginning on the first day of January next following the date of their election.'
+          citation: 'Syracuse City Charter § 3-101(2)(c)'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: albany-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Albany city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ecode360.com/13986660
+            quote: 'there shall be elected by the qualified voters of the City: a Mayor, Comptroller, Treasurer, and President of the Common Council.'
+            citation: 'Albany City Charter § 201'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/13986660
+          quote: 'The term of office of the Mayor, Comptroller, Treasurer, President of the Common Council and each "Council member" shall be four years commencing on the first day of January next succeeding his or her election.'
+          citation: 'Albany City Charter § 201'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: albany-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Albany city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ecode360.com/13986660
+            quote: 'there shall be elected by the qualified voters of the City: a Mayor, Comptroller, Treasurer, and President of the Common Council.'
+            citation: 'Albany City Charter § 201'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/13986660
+          quote: 'The term of office of the Mayor, Comptroller, Treasurer, President of the Common Council and each "Council member" shall be four years commencing on the first day of January next succeeding his or her election.'
+          citation: 'Albany City Charter § 201'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: albany-chief-city-auditor
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Albany city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Chief City Auditor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ecode360.com/13986711
+            quote: 'The Chief City Auditor shall be elected by the qualified electors of the City as set forth in Article 2 of the Charter.'
+            citation: 'Albany City Charter § 602(b)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/13986660
+          quote: 'The term of office of the Chief City Auditor shall be four years commencing on the first day of January next succeeding his or her election.'
+          citation: 'Albany City Charter § 201'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: yonkers-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Yonkers city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ecode360.com/15120364
+            quote: 'The elective officers of the City shall be a Mayor, elected city wide, City Council President, elected city wide, and six Councilmembers, one elected from each City Council District.'
+            citation: 'Yonkers City Charter § C2-1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/15120364
+          quote: 'The term of the Mayor shall be four years;'
+          citation: 'Yonkers City Charter § C2-2(B)'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: yonkers-council-president
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Yonkers city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council President'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://ecode360.com/15120364
+            quote: 'The elective officers of the City shall be a Mayor, elected city wide, City Council President, elected city wide, and six Councilmembers, one elected from each City Council District.'
+            citation: 'Yonkers City Charter § C2-1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/15120364
+          quote: 'the term of the office of city council president shall be four (4) years.'
+          citation: 'Yonkers City Charter § C2-2(B)'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: yonkers-council-district-1
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Yonkers city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/15120364
+            quote: 'The elective officers of the City shall be a Mayor, elected city wide, City Council President, elected city wide, and six Councilmembers, one elected from each City Council District.'
+            citation: 'Yonkers City Charter § C2-1'
+          label_pattern: 'District 1'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/15120364
+          quote: 'the term of office of councilmember shall be four (4) years;'
+          citation: 'Yonkers City Charter § C2-2(B)'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: yonkers-council-district-2
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Yonkers city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/15120364
+            quote: 'The elective officers of the City shall be a Mayor, elected city wide, City Council President, elected city wide, and six Councilmembers, one elected from each City Council District.'
+            citation: 'Yonkers City Charter § C2-1'
+          label_pattern: 'District 2'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/15120364
+          quote: 'the term of office of councilmember shall be four (4) years;'
+          citation: 'Yonkers City Charter § C2-2(B)'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: yonkers-council-district-3
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Yonkers city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/15120364
+            quote: 'The elective officers of the City shall be a Mayor, elected city wide, City Council President, elected city wide, and six Councilmembers, one elected from each City Council District.'
+            citation: 'Yonkers City Charter § C2-1'
+          label_pattern: 'District 3'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/15120364
+          quote: 'the term of office of councilmember shall be four (4) years;'
+          citation: 'Yonkers City Charter § C2-2(B)'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: yonkers-council-district-4
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Yonkers city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/15120364
+            quote: 'The elective officers of the City shall be a Mayor, elected city wide, City Council President, elected city wide, and six Councilmembers, one elected from each City Council District.'
+            citation: 'Yonkers City Charter § C2-1'
+          label_pattern: 'District 4'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/15120364
+          quote: 'the term of office of councilmember shall be four (4) years;'
+          citation: 'Yonkers City Charter § C2-2(B)'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: yonkers-council-district-5
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Yonkers city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/15120364
+            quote: 'The elective officers of the City shall be a Mayor, elected city wide, City Council President, elected city wide, and six Councilmembers, one elected from each City Council District.'
+            citation: 'Yonkers City Charter § C2-1'
+          label_pattern: 'District 5'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/15120364
+          quote: 'the term of office of councilmember shall be four (4) years;'
+          citation: 'Yonkers City Charter § C2-2(B)'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: yonkers-council-district-6
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Yonkers city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://ecode360.com/15120364
+            quote: 'The elective officers of the City shall be a Mayor, elected city wide, City Council President, elected city wide, and six Councilmembers, one elected from each City Council District.'
+            citation: 'Yonkers City Charter § C2-1'
+          label_pattern: 'District 6'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://ecode360.com/15120364
+          quote: 'the term of office of councilmember shall be four (4) years;'
+          citation: 'Yonkers City Charter § C2-2(B)'
+        term_limit_terms: null
+        schedule: ny_muni_charter
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
+          citation: 'N.Y. Election Law § 6-110'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-mayor
+        office_type: mayor
+        applies_to: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ny_muni_city
+        track_set: ny_muni_city
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: city-council
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ny_muni_city
+        track_set: ny_muni_city
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: township
+    kind: township
+    unit_type_codes:
+      - 3
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.nysenate.gov/legislation/laws/CNS/A9S1
+      quote: Every local government, except a county wholly included within a city, shall have a legislative body elective by the people thereof.
+      citation: N.Y. Const. art. IX, § 1(a)
+    offices:
+      - key: town-supervisor
+        office_type: township-board
+        applies_to: null
+        title: '{jurisdiction} Supervisor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.nysenate.gov/legislation/laws/TWN/60
+            quote: In every town the supervisor and the town council members shall constitute the town board
+            citation: N.Y. Town Law § 60(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.nysenate.gov/legislation/laws/TWN/24
+          quote: All elective officers other than town council members, town justices, receivers of taxes and assessors shall hold their respective offices for two years.
+          citation: N.Y. Town Law § 24
+        term_limit_terms: null
+        schedule: ny_muni_town
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-clerk
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.nysenate.gov/legislation/laws/TWN/20
+            quote: The supervisor, justices of the peace, town council members, town clerk, town superintendent of highways, assessors and collector in every such town shall be elected.
+            citation: N.Y. Town Law § 20(1)(a), (b)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.nysenate.gov/legislation/laws/TWN/24
+          quote: All elective officers other than town council members, town justices, receivers of taxes and assessors shall hold their respective offices for two years.
+          citation: N.Y. Town Law § 24
+        term_limit_terms: null
+        schedule: ny_muni_town
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-highway-superintendent
+        office_type: township-officer
+        applies_to: null
+        title: '{jurisdiction} Superintendent of Highways'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.nysenate.gov/legislation/laws/TWN/20
+            quote: The supervisor, justices of the peace, town council members, town clerk, town superintendent of highways, assessors and collector in every such town shall be elected.
+            citation: N.Y. Town Law § 20(1)(a), (b)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.nysenate.gov/legislation/laws/TWN/24
+          quote: All elective officers other than town council members, town justices, receivers of taxes and assessors shall hold their respective offices for two years.
+          citation: N.Y. Town Law § 24
+        term_limit_terms: null
+        schedule: ny_muni_town
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-council
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ny_muni_town
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true

@@ -1,0 +1,488 @@
+// New York's municipal family (D-950): the fragment `data/templates/ny/municipal.yaml` checked
+// alone, its ids against the family's rules part, which of its entries each kind of unit takes by
+// its listing name (PIPE-expand step 2), and the fragment expanded over four saved units with the
+// family's part on the federal holiday list. Every expected value below is written by hand from the
+// fragment, the saved units and its cited sections, never computed by the code under test. Only
+// this family's offices are asserted.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { NY_CHARTER_CYCLES, nyMunicipalPart } from '@citizenrun/rules/states/ny/municipal';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import type { FragmentTemplate } from '../../templates/testing.ts';
+import { patternMatches } from '../expand/match.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ny', 'municipal.yaml');
+const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ny', 'municipal');
+const TODAY = '2026-12-07';
+const NOW = new Date('2026-12-07T12:00:00.000Z');
+const NEW_YORK_CITY = 'census:194805';
+const ITHACA = 'census:208858';
+const DRYDEN_VILLAGE = 'census:170665';
+const DRYDEN_TOWN = 'census:131444';
+const FAMILY_TYPES = new Set([
+  'mayor',
+  'city-council',
+  'township-board',
+  'city-officer',
+  'township-officer',
+]);
+
+let fragment: FragmentTemplate;
+let run: PilotRun;
+let dir: string;
+
+/**
+ * The part on the federal holiday list, with the ids of the sections fragmentTemplateForTest takes
+ * from the fixture template answered with no contest and no track: no assertion reads them.
+ */
+function rulesFor(template: FragmentTemplate['template']): StateRules {
+  const offices: { schedule: string; track_set: string }[] = [
+    ...template.statewide,
+    ...template.legislature,
+    ...Object.values(template.federal),
+    ...template.special_districts.flatMap((block) => block.offices),
+    ...template.party_committee.offices,
+    ...template.government_types.flatMap((t) => t.offices),
+  ];
+  const stubs: StateRulesPart = {
+    family: 'stubbed-sections',
+    schedules: [...new Set(offices.map((o) => o.schedule))].filter(
+      (id) => !nyMunicipalPart.schedules.includes(id),
+    ),
+    trackSets: [...new Set(offices.map((o) => o.track_set))].filter(
+      (id) => !nyMunicipalPart.trackSets.includes(id),
+    ),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+  return composeStateRules({
+    state: 'NY',
+    holidays: (year) => ({ state: 'NY', year, holidays: federalHolidays(year) }),
+    parts: [nyMunicipalPart, stubs],
+  });
+}
+
+beforeAll(async () => {
+  fragment = await fragmentTemplateForTest(FRAGMENT);
+  dir = await mkdtemp(join(tmpdir(), 'ny-municipal-'));
+  const templatePath = join(dir, 'ny.yaml');
+  await writeFile(templatePath, fragment.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules: rulesFor(fragment.template),
+    units: await loadPilotUnits(UNITS),
+    today: TODAY,
+    now: NOW,
+  });
+}, 120_000);
+
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+/** The family's offices of a saved unit, by title: title, type, seats, district, placeholder. */
+function familyOffices(key: string) {
+  return officesOf(run, key)
+    .filter((o) => FAMILY_TYPES.has(o.office_type_id))
+    .map((o) => [o.title, o.office_type_id, o.seats, o.district_key, o.placeholder] as const)
+    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+function officeTitled(key: string, title: string) {
+  const found = officesOf(run, key).find((o) => o.title === title);
+  if (found === undefined) {
+    throw new Error(`no ${title}`);
+  }
+  return found;
+}
+
+const dates = (slug: string): readonly string[] =>
+  electionsOf(run, slug).map(
+    (e) => `${e.election_date} ${e.kind}${e.party === null ? '' : ` ${e.party}`}`,
+  );
+
+function typeOf(key: 'city' | 'township') {
+  const found = fragment.template.government_types.find((t) => t.key === key);
+  if (found === undefined) {
+    throw new Error(`no government type ${key}`);
+  }
+  return found;
+}
+
+function holds(entry: OfficeEntry, name: string): boolean {
+  const pattern = entry.applies_to?.name_pattern ?? null;
+  return pattern === null || patternMatches(pattern, name);
+}
+
+/**
+ * The entries a unit of the type takes by its name: every ordinary entry whose `applies_to` holds,
+ * and a `placeholder: true` entry only where no other entry of its office type does (PIPE-expand
+ * step 2). Population bounds are not used by this fragment.
+ */
+function entriesFor(key: 'city' | 'township', name: string): string[] {
+  const offices = typeOf(key).offices;
+  const ordinary = offices.filter((e) => e.placeholder !== true && holds(e, name));
+  const types = new Set(ordinary.map((e) => e.office_type));
+  const placeholders = offices.filter(
+    (e) => e.placeholder === true && holds(e, name) && !types.has(e.office_type),
+  );
+  return [...ordinary, ...placeholders].map((e) => e.key).sort();
+}
+
+/** Each party's primary and the general election of a year. */
+function partisanYear(primary: string, general: string): string[] {
+  return [
+    `${primary} primary conservative`,
+    `${primary} primary democratic`,
+    `${primary} primary republican`,
+    `${primary} primary working_families`,
+    `${general} general`,
+  ];
+}
+
+describe('New York municipal family', () => {
+  it('the fragment checks alone', async () => {
+    const { officeTypeIds } = await loadReferenceIds(repoRoot());
+    const result = checkFragment(
+      await readFile(FRAGMENT, 'utf8'),
+      'municipal',
+      { officeTypeIds },
+      { state: 'NY' },
+    );
+    expect(result.ok ? [] : result.errors).toEqual([]);
+  });
+
+  it("each of the part's ids is named by an entry of the fragment, and each entry's id is the part's", () => {
+    const entries = fragment.template.government_types.flatMap((t) => t.offices);
+    const named = new Set(entries.flatMap((o) => [o.schedule, o.track_set]));
+    for (const id of [...nyMunicipalPart.schedules, ...nyMunicipalPart.trackSets]) {
+      expect(named.has(id), id).toBe(true);
+    }
+    const exported = new Set([...nyMunicipalPart.schedules, ...nyMunicipalPart.trackSets]);
+    for (const id of named) {
+      expect(exported.has(id), id).toBe(true);
+    }
+  });
+
+  it('New York City takes its Charter offices', () => {
+    // Charter §§ 4, 22, 24, 91: the mayor, the public advocate, the comptroller and 51 council
+    // members by district.
+    expect(entriesFor('city', 'New York city')).toEqual([
+      'nyc-comptroller',
+      'nyc-council',
+      'nyc-mayor',
+      'nyc-public-advocate',
+    ]);
+  });
+
+  it("New York City's offices carry the Charter's term limit, term start and salaries", () => {
+    // § 1138(a): two consecutive full terms; §§ 4, 25(a): terms begin on January 1 after the
+    // election; salaries §§ 4, 26(a), 91, 26(b).
+    const nyc = typeOf('city').offices.filter((e) => e.key.startsWith('nyc-'));
+    expect(
+      nyc.map((e) => [
+        e.key,
+        e.term_limit_terms?.value ?? null,
+        e.term_start?.value ?? null,
+        e.pay !== null && 'amount_cents' in e.pay ? e.pay.amount_cents : null,
+      ]),
+    ).toEqual(
+      [
+        ['nyc-mayor', 30580000],
+        ['nyc-public-advocate', 21840000],
+        ['nyc-comptroller', 24710000],
+        ['nyc-council', 17550000],
+      ].map(([key, cents]) => [
+        key,
+        2,
+        { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+        cents,
+      ]),
+    );
+  });
+
+  it('a village takes its mayor and four trustees', () => {
+    // Village Law § 3-301: a mayor and four trustees, elective.
+    expect(entriesFor('city', 'Dryden village')).toEqual(['village-mayor', 'village-trustees']);
+    const trustees = typeOf('city').offices.find((e) => e.key === 'village-trustees');
+    expect([trustees?.seats.count?.value, trustees?.term_years?.value]).toEqual([4, 2]);
+  });
+
+  it('a city whose charter was not read takes the placeholder mayor and council', () => {
+    for (const name of ['Ithaca city', 'Utica city', 'Schenectady city', 'New Rochelle city']) {
+      expect(entriesFor('city', name), name).toEqual(['city-council', 'city-mayor']);
+    }
+  });
+
+  it('Buffalo takes its mayor, comptroller and nine district council members', () => {
+    // Charter §§ 3-2, 3-5, 4-6, 7-2 and the districts of § 1-4; the council president is chosen
+    // by the council from its members (§ 3-2), not elected.
+    expect(entriesFor('city', 'Buffalo city')).toEqual([
+      'buffalo-comptroller',
+      'buffalo-council-delaware',
+      'buffalo-council-ellicott',
+      'buffalo-council-fillmore',
+      'buffalo-council-lovejoy',
+      'buffalo-council-masten',
+      'buffalo-council-niagara',
+      'buffalo-council-north',
+      'buffalo-council-south',
+      'buffalo-council-university',
+      'buffalo-mayor',
+    ]);
+  });
+
+  it('Rochester takes its mayor, five councilmembers at large and four district members', () => {
+    // Charter §§ 2-1, 3-1, 5-2, 5-3.
+    expect(entriesFor('city', 'Rochester city')).toEqual([
+      'rochester-council-at-large',
+      'rochester-council-east',
+      'rochester-council-northeast',
+      'rochester-council-northwest',
+      'rochester-council-south',
+      'rochester-mayor',
+    ]);
+    const atLarge = typeOf('city').offices.find((e) => e.key === 'rochester-council-at-large');
+    expect([atLarge?.seats.count?.value, atLarge?.term_years?.value]).toEqual([5, 4]);
+  });
+
+  it('Syracuse takes its mayor, auditor, council president and councilors', () => {
+    // Charter §§ 3-101, 3-103, 3-104, 5-201, 5-504: four councilors at large in two groups of
+    // two, five district councilors with two-year terms.
+    expect(entriesFor('city', 'Syracuse city')).toEqual([
+      'syracuse-auditor',
+      'syracuse-council',
+      'syracuse-council-president',
+      'syracuse-councilors-at-large',
+      'syracuse-mayor',
+    ]);
+    const offices = typeOf('city').offices;
+    const atLarge = offices.find((e) => e.key === 'syracuse-councilors-at-large');
+    expect([atLarge?.seats.count?.value, atLarge?.body_size?.value, atLarge?.stagger]).toEqual([
+      4,
+      4,
+      [
+        { group: 'A', seats: 2, every: 4, first: 1993 },
+        { group: 'B', seats: 2, every: 4, first: 1995 },
+      ],
+    ]);
+    const districts = offices.find((e) => e.key === 'syracuse-council');
+    expect([
+      districts?.seats.district_count?.value,
+      districts?.seats.label_pattern,
+      districts?.term_years?.value,
+    ]).toEqual([5, 'District {n}', 2]);
+  });
+
+  it("Albany takes its mayor, treasurer and chief city auditor, and its council's placeholder", () => {
+    // Charter § 201; the council's wards are "not more than 15" (§ 402), a count the charter does
+    // not state, so the council (its president and ward members) stays on the placeholder entry.
+    expect(entriesFor('city', 'Albany city')).toEqual([
+      'albany-chief-city-auditor',
+      'albany-mayor',
+      'albany-treasurer',
+      'city-council',
+    ]);
+  });
+
+  it('Yonkers takes its mayor, council president and six district council members', () => {
+    // Charter § C2-1.
+    expect(entriesFor('city', 'Yonkers city')).toEqual([
+      'yonkers-council-district-1',
+      'yonkers-council-district-2',
+      'yonkers-council-district-3',
+      'yonkers-council-district-4',
+      'yonkers-council-district-5',
+      'yonkers-council-district-6',
+      'yonkers-council-president',
+      'yonkers-mayor',
+    ]);
+  });
+
+  it("every charter city entry has the part's years, and the part names no other entry", () => {
+    const charter = typeOf('city')
+      .offices.filter((e) => e.schedule === 'ny_muni_charter')
+      .map((e) => e.key)
+      .sort();
+    expect(charter).toEqual(Object.keys(NY_CHARTER_CYCLES).sort());
+    expect(charter).toHaveLength(33);
+    for (const e of typeOf('city').offices.filter((o) => o.schedule === 'ny_muni_charter')) {
+      expect([e.track_set, e.partisan?.value, e.placeholder], e.key).toEqual([
+        'ny_muni_partisan',
+        true,
+        undefined,
+      ]);
+    }
+  });
+
+  it('a town takes its supervisor, clerk, superintendent of highways and the placeholder council', () => {
+    // Town Law §§ 20, 24, 60: elective, two-year terms; the council's size turns on the town's
+    // class, which no list read gives, so it is the placeholder entry.
+    expect(entriesFor('township', 'Dryden town')).toEqual([
+      'town-clerk',
+      'town-council',
+      'town-highway-superintendent',
+      'town-supervisor',
+    ]);
+  });
+
+  it('every placeholder entry is shaped as validator rule 3 requires and shares no fixed type', () => {
+    const placeholders = fragment.template.government_types.flatMap((t) =>
+      t.offices.filter((e) => e.placeholder === true).map((e) => [t.key, e] as const),
+    );
+    expect(placeholders.map(([t, e]) => `${t}:${e.key}:${e.office_type}`)).toEqual([
+      'city:city-mayor:mayor',
+      'city:city-council:city-council',
+      'township:town-council:city-council',
+    ]);
+    for (const [, e] of placeholders) {
+      expect([
+        e.applies_to,
+        e.seats.arrangement,
+        e.seats.count,
+        e.seats.district_count,
+        e.seats.label_pattern,
+        e.body_size,
+        e.stagger,
+      ]).toEqual([null, 'at_large', null, null, null, null, []]);
+    }
+    // No fixed town entry is city-council, so every town gets the council placeholder.
+    expect(
+      typeOf('township')
+        .offices.filter((e) => e.placeholder !== true)
+        .map((e) => e.office_type),
+    ).toEqual(['township-board', 'township-officer', 'township-officer']);
+  });
+
+  it('each saved unit expands to its offices', () => {
+    const nyc = 'tiger:place:3651000';
+    const offices = familyOffices(NEW_YORK_CITY);
+    expect(offices.filter((o) => !o[0].includes(', District '))).toEqual([
+      ['New York city Comptroller', 'city-officer', 1, nyc, false],
+      ['New York city Mayor', 'mayor', 1, nyc, false],
+      ['New York city Public Advocate', 'city-officer', 1, nyc, false],
+    ]);
+    const council = offices.filter((o) => o[0].includes(', District '));
+    expect(council).toHaveLength(51);
+    expect(council.every((o) => o[1] === 'city-council' && o[2] === 1 && !o[4])).toBe(true);
+    expect(new Set(council.map((o) => o[3])).size).toBe(51);
+    expect(council.map((o) => o[3])).toContain(`parent_fallback:${NEW_YORK_CITY}:district-51`);
+
+    const village = 'tiger:place:3620951';
+    expect(familyOffices(DRYDEN_VILLAGE)).toEqual([
+      ['Dryden village Mayor', 'mayor', 1, village, false],
+      ['Dryden village Trustee', 'city-council', 4, village, false],
+    ]);
+    const town = 'tiger:cousub:3610920962';
+    expect(familyOffices(DRYDEN_TOWN)).toEqual([
+      ['Dryden town Clerk', 'township-officer', 1, town, false],
+      ['Dryden town Council', 'city-council', 1, town, true],
+      ['Dryden town Superintendent of Highways', 'township-officer', 1, town, false],
+      ['Dryden town Supervisor', 'township-board', 1, town, false],
+    ]);
+  });
+
+  it('a body each unit sets gets its placeholder office', () => {
+    // Ithaca matches no fixed entry of the city type: one mayor and one council office from the
+    // placeholder entries, placeholder true, one seat, every act-on field null, on its own place,
+    // and no step 3 placeholder beside them. New York City, with its own entries, gets neither.
+    const ithaca = 'tiger:place:3638077';
+    expect(familyOffices(ITHACA)).toEqual([
+      ['Ithaca city Council', 'city-council', 1, ithaca, true],
+      ['Ithaca city Mayor', 'mayor', 1, ithaca, true],
+    ]);
+    expect(officesOf(run, ITHACA).map((o) => o.title)).toEqual(
+      expect.not.arrayContaining(['Ithaca city']),
+    );
+    for (const o of officesOf(run, ITHACA)) {
+      expect([o.term_years, o.seats_up_next, o.pay_annual_cents], o.title).toEqual([
+        null,
+        null,
+        null,
+      ]);
+    }
+    expect(familyOffices(NEW_YORK_CITY).filter((o) => o[4])).toEqual([]);
+    // The town council's placeholder stands beside the town's fixed officers.
+    const council = officeTitled(DRYDEN_TOWN, 'Dryden town Council');
+    expect([council.placeholder, council.term_years, council.seats_up_next]).toEqual([
+      true,
+      null,
+      null,
+    ]);
+  });
+
+  it('elections follow the schedules', () => {
+    // The window runs from November 2025 to December 2029. A two-year town office: the transition
+    // election of 2025 (L. 2023, ch. 741, § 5), then the even years under Town Law § 80 (2026 and
+    // 2028), each with the four parties' primaries on the fourth Tuesday of June.
+    const twoYear = [
+      '2025-11-04 general',
+      ...partisanYear('2026-06-23', '2026-11-03'),
+      ...partisanYear('2028-06-27', '2028-11-07'),
+    ];
+    expect(dates(officeTitled(DRYDEN_TOWN, 'Dryden town Supervisor').slug)).toEqual(twoYear);
+    expect(dates(officeTitled(DRYDEN_TOWN, 'Dryden town Clerk').slug)).toEqual(twoYear);
+    // The placeholder council takes § 80's even years only: its members' terms are not known.
+    expect(dates(officeTitled(DRYDEN_TOWN, 'Dryden town Council').slug)).toEqual([
+      ...partisanYear('2026-06-23', '2026-11-03'),
+      ...partisanYear('2028-06-27', '2028-11-07'),
+    ]);
+    // New York City: 1965 and every fourth year for the mayor; 1977 and every fourth for the
+    // council.
+    const nycYears = ['2025-11-04 general', ...partisanYear('2029-06-26', '2029-11-06')];
+    expect(dates(officeTitled(NEW_YORK_CITY, 'New York city Mayor').slug)).toEqual(nycYears);
+    expect(
+      dates(officeTitled(NEW_YORK_CITY, 'New York city Council Member, District 7').slug),
+    ).toEqual(nycYears);
+    // A village's mayor and trustees have two-year terms and an election every March with no
+    // cited year of their own: no election is guessed (D-923).
+    for (const title of ['Dryden village Mayor', 'Dryden village Trustee']) {
+      expect(electionsOf(run, officeTitled(DRYDEN_VILLAGE, title).slug), title).toEqual([]);
+    }
+    // A city whose charter was not read: its charter sets the years.
+    expect(electionsOf(run, officeTitled(ITHACA, 'Ithaca city Mayor').slug)).toEqual([]);
+  });
+
+  it("the 2028 supervisor's tracks follow the petition windows", () => {
+    // 2028: the thirteenth Monday before June 27 is April 3 and the twelfth Thursday April 6, with
+    // signing from February 29; the opportunity to ballot petition is due on the eleventh Thursday
+    // (April 13); independent petitions run from May 23 to May 30 before November 7, signed from April 18.
+    const elections = electionsOf(run, officeTitled(DRYDEN_TOWN, 'Dryden town Supervisor').slug);
+    const primary = elections.find(
+      (e) => e.election_date === '2028-06-27' && e.party === 'democratic',
+    );
+    expect(
+      tracksOf(run, primary?.source_key ?? '').map((t) => [
+        t.track,
+        t.petition_opens,
+        t.opens_on,
+        t.closes_on,
+      ]),
+    ).toEqual([
+      ['party_primary', '2028-02-29', '2028-04-03', '2028-04-06'],
+      ['write_in', '2028-03-21', null, '2028-04-13'],
+    ]);
+    const general = elections.find((e) => e.election_date === '2028-11-07');
+    expect(
+      tracksOf(run, general?.source_key ?? '').map((t) => [
+        t.track,
+        t.petition_opens,
+        t.opens_on,
+        t.closes_on,
+      ]),
+    ).toEqual([['independent', '2028-04-18', '2028-05-23', '2028-05-30']]);
+  });
+});

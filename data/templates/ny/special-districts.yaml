@@ -1,0 +1,714 @@
+schema_version: 1
+state: 'NY'
+special_districts:
+  - key: 'fire-island-fire-district'
+    enabling_statute:
+      value: 'Town Law Article 11: fire districts, their commissioners and their annual election (Town Law §§ 174 to 176)'
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+      quote: 'A fire district is a political subdivision of the state and a district corporation within the meaning of section three of the general corporation law.'
+      citation: 'N.Y. Town Law § 174(7)'
+    elected:
+      value: true
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+      quote: 'At the first annual election of fire district officers, five district commissioners shall be elected and a treasurer.'
+      citation: 'N.Y. Town Law § 174(2)'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns:
+        - '^(ocean bay park|lonelyville|davis park|cherry grove|fair harbor|fire island pines) fire district$'
+    offices:
+      - key: 'fire-island-fire-district-commissioners'
+        office_type: 'fire-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Fire Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'At the first annual election of fire district officers, five district commissioners shall be elected and a treasurer.'
+            citation: 'N.Y. Town Law § 174(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'shall appoint five fire district commissioners and a treasurer for such district'
+          citation: 'N.Y. Town Law § 174(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 5
+            first: 2022
+          - group: 'B'
+            seats: 1
+            every: 5
+            first: 2023
+          - group: 'C'
+            seats: 1
+            every: 5
+            first: 2024
+          - group: 'D'
+            seats: 1
+            every: 5
+            first: 2025
+          - group: 'E'
+            seats: 1
+            every: 5
+            first: 2026
+        term_years:
+          value: 5
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'At each subsequent election of fire district officers a commissioner shall be elected for the full term of five years.'
+          citation: 'N.Y. Town Law § 174(2)'
+        term_limit_terms: null
+        schedule: 'ny_district_fire_july'
+        track_set: 'ny_district_fire_other_day'
+        partisan: null
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'The fire district commissioners shall receive no compensation for their services, but a commissioner acting as secretary of the fire district may be compensated.'
+          citation: 'N.Y. Town Law § 174(3)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the fire district at election and throughout the term'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN175/'
+            quote: 'Every fire district commissioner, treasurer and secretary must at the time of his election or appointment and throughout his term of office be a resident of such fire district.'
+            citation: 'N.Y. Town Law § 175(3)'
+          - kind: 'other'
+            value: 'not convicted of arson in any degree'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'A person who has been convicted of arson in any degree shall not be eligible for nomination, election or appointment to the office of fire district commissioner or fire district officer.'
+            citation: 'N.Y. Town Law § 174(5)'
+          - kind: 'other'
+            value: "not at the same time chief or assistant chief of the district's fire department"
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'A person shall not hold the office of fire district commissioner and the office of chief or assistant chief of the fire department of the fire district at the same time.'
+            citation: 'N.Y. Town Law § 174(4)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'fire-island-fire-district-treasurer'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'At the first annual election of fire district officers, five district commissioners shall be elected and a treasurer.'
+            citation: 'N.Y. Town Law § 174(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'At the first annual election of fire district officers, five district commissioners shall be elected and a treasurer.'
+          citation: 'N.Y. Town Law § 174(2)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'The fire district treasurer shall be elected for a term of three years.'
+          citation: 'N.Y. Town Law § 174(2)'
+        term_limit_terms: null
+        schedule: 'ny_district_fire_july'
+        track_set: 'ny_district_fire_other_day'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the fire district at election and throughout the term'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN175/'
+            quote: 'Every fire district commissioner, treasurer and secretary must at the time of his election or appointment and throughout his term of office be a resident of such fire district.'
+            citation: 'N.Y. Town Law § 175(3)'
+          - kind: 'other'
+            value: 'not convicted of arson in any degree'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'A person who has been convicted of arson in any degree shall not be eligible for nomination, election or appointment to the office of fire district commissioner or fire district officer.'
+            citation: 'N.Y. Town Law § 174(5)'
+          - kind: 'other'
+            value: 'not at the same time a commissioner of the fire district'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'A person shall not hold the offices of fire district commissioner and fire district treasurer at the same time.'
+            citation: 'N.Y. Town Law § 174(4)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'salisbury-fire-district'
+    enabling_statute:
+      value: 'Town Law Article 11: fire districts, their commissioners and their annual election (Town Law §§ 174 to 176)'
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+      quote: 'A fire district is a political subdivision of the state and a district corporation within the meaning of section three of the general corporation law.'
+      citation: 'N.Y. Town Law § 174(7)'
+    elected:
+      value: true
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+      quote: 'At the first annual election of fire district officers, five district commissioners shall be elected and a treasurer.'
+      citation: 'N.Y. Town Law § 174(2)'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns:
+        - '^salisbury fire district( (no\.? ?)?\d+)?$'
+    offices:
+      - key: 'salisbury-fire-district-commissioners'
+        office_type: 'fire-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Fire Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'At the first annual election of fire district officers, five district commissioners shall be elected and a treasurer.'
+            citation: 'N.Y. Town Law § 174(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'shall appoint five fire district commissioners and a treasurer for such district'
+          citation: 'N.Y. Town Law § 174(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 5
+            first: 2022
+          - group: 'B'
+            seats: 1
+            every: 5
+            first: 2023
+          - group: 'C'
+            seats: 1
+            every: 5
+            first: 2024
+          - group: 'D'
+            seats: 1
+            every: 5
+            first: 2025
+          - group: 'E'
+            seats: 1
+            every: 5
+            first: 2026
+        term_years:
+          value: 5
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'At each subsequent election of fire district officers a commissioner shall be elected for the full term of five years.'
+          citation: 'N.Y. Town Law § 174(2)'
+        term_limit_terms: null
+        schedule: 'ny_district_fire_november'
+        track_set: 'ny_district_fire_other_day'
+        partisan: null
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'The fire district commissioners shall receive no compensation for their services, but a commissioner acting as secretary of the fire district may be compensated.'
+          citation: 'N.Y. Town Law § 174(3)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the fire district at election and throughout the term'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN175/'
+            quote: 'Every fire district commissioner, treasurer and secretary must at the time of his election or appointment and throughout his term of office be a resident of such fire district.'
+            citation: 'N.Y. Town Law § 175(3)'
+          - kind: 'other'
+            value: 'not convicted of arson in any degree'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'A person who has been convicted of arson in any degree shall not be eligible for nomination, election or appointment to the office of fire district commissioner or fire district officer.'
+            citation: 'N.Y. Town Law § 174(5)'
+          - kind: 'other'
+            value: "not at the same time chief or assistant chief of the district's fire department"
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'A person shall not hold the office of fire district commissioner and the office of chief or assistant chief of the fire department of the fire district at the same time.'
+            citation: 'N.Y. Town Law § 174(4)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'salisbury-fire-district-treasurer'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'At the first annual election of fire district officers, five district commissioners shall be elected and a treasurer.'
+            citation: 'N.Y. Town Law § 174(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'At the first annual election of fire district officers, five district commissioners shall be elected and a treasurer.'
+          citation: 'N.Y. Town Law § 174(2)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'The fire district treasurer shall be elected for a term of three years.'
+          citation: 'N.Y. Town Law § 174(2)'
+        term_limit_terms: null
+        schedule: 'ny_district_fire_november'
+        track_set: 'ny_district_fire_other_day'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the fire district at election and throughout the term'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN175/'
+            quote: 'Every fire district commissioner, treasurer and secretary must at the time of his election or appointment and throughout his term of office be a resident of such fire district.'
+            citation: 'N.Y. Town Law § 175(3)'
+          - kind: 'other'
+            value: 'not convicted of arson in any degree'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'A person who has been convicted of arson in any degree shall not be eligible for nomination, election or appointment to the office of fire district commissioner or fire district officer.'
+            citation: 'N.Y. Town Law § 174(5)'
+          - kind: 'other'
+            value: 'not at the same time a commissioner of the fire district'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'A person shall not hold the offices of fire district commissioner and fire district treasurer at the same time.'
+            citation: 'N.Y. Town Law § 174(4)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'belfast-fire-district'
+    enabling_statute:
+      value: 'Town Law Article 11: fire districts, their commissioners and their annual election (Town Law §§ 174 to 176)'
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+      quote: 'A fire district is a political subdivision of the state and a district corporation within the meaning of section three of the general corporation law.'
+      citation: 'N.Y. Town Law § 174(7)'
+    elected:
+      value: true
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+      quote: 'At the first annual election of fire district officers, five district commissioners shall be elected and a treasurer.'
+      citation: 'N.Y. Town Law § 174(2)'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns:
+        - '^belfast fire district$'
+    offices:
+      - key: 'belfast-fire-district-commissioners'
+        office_type: 'fire-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Fire Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'At the first annual election of fire district officers, five district commissioners shall be elected and a treasurer.'
+            citation: 'N.Y. Town Law § 174(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'shall appoint five fire district commissioners and a treasurer for such district'
+          citation: 'N.Y. Town Law § 174(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 5
+            first: 2022
+          - group: 'B'
+            seats: 1
+            every: 5
+            first: 2023
+          - group: 'C'
+            seats: 1
+            every: 5
+            first: 2024
+          - group: 'D'
+            seats: 1
+            every: 5
+            first: 2025
+          - group: 'E'
+            seats: 1
+            every: 5
+            first: 2026
+        term_years:
+          value: 5
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'At each subsequent election of fire district officers a commissioner shall be elected for the full term of five years.'
+          citation: 'N.Y. Town Law § 174(2)'
+        term_limit_terms: null
+        schedule: 'ny_district_fire_belfast'
+        track_set: 'ny_district_fire_other_day'
+        partisan: null
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'The fire district commissioners shall receive no compensation for their services, but a commissioner acting as secretary of the fire district may be compensated.'
+          citation: 'N.Y. Town Law § 174(3)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the fire district at election and throughout the term'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN175/'
+            quote: 'Every fire district commissioner, treasurer and secretary must at the time of his election or appointment and throughout his term of office be a resident of such fire district.'
+            citation: 'N.Y. Town Law § 175(3)'
+          - kind: 'other'
+            value: 'not convicted of arson in any degree'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'A person who has been convicted of arson in any degree shall not be eligible for nomination, election or appointment to the office of fire district commissioner or fire district officer.'
+            citation: 'N.Y. Town Law § 174(5)'
+          - kind: 'other'
+            value: "not at the same time chief or assistant chief of the district's fire department"
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'A person shall not hold the office of fire district commissioner and the office of chief or assistant chief of the fire department of the fire district at the same time.'
+            citation: 'N.Y. Town Law § 174(4)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'belfast-fire-district-treasurer'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'At the first annual election of fire district officers, five district commissioners shall be elected and a treasurer.'
+            citation: 'N.Y. Town Law § 174(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'At the first annual election of fire district officers, five district commissioners shall be elected and a treasurer.'
+          citation: 'N.Y. Town Law § 174(2)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'The fire district treasurer shall be elected for a term of three years.'
+          citation: 'N.Y. Town Law § 174(2)'
+        term_limit_terms: null
+        schedule: 'ny_district_fire_belfast'
+        track_set: 'ny_district_fire_other_day'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the fire district at election and throughout the term'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN175/'
+            quote: 'Every fire district commissioner, treasurer and secretary must at the time of his election or appointment and throughout his term of office be a resident of such fire district.'
+            citation: 'N.Y. Town Law § 175(3)'
+          - kind: 'other'
+            value: 'not convicted of arson in any degree'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'A person who has been convicted of arson in any degree shall not be eligible for nomination, election or appointment to the office of fire district commissioner or fire district officer.'
+            citation: 'N.Y. Town Law § 174(5)'
+          - kind: 'other'
+            value: 'not at the same time a commissioner of the fire district'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'A person shall not hold the offices of fire district commissioner and fire district treasurer at the same time.'
+            citation: 'N.Y. Town Law § 174(4)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'fire-district'
+    enabling_statute:
+      value: 'Town Law Article 11: fire districts, their commissioners and their annual election (Town Law §§ 174 to 176)'
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+      quote: 'A fire district is a political subdivision of the state and a district corporation within the meaning of section three of the general corporation law.'
+      citation: 'N.Y. Town Law § 174(7)'
+    elected:
+      value: true
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+      quote: 'At the first annual election of fire district officers, five district commissioners shall be elected and a treasurer.'
+      citation: 'N.Y. Town Law § 174(2)'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+        - '96 - FIRE PROTECTION AND WATER SUPPLY'
+      name_patterns:
+        - '^(?!.*\bprotection\b).*\bfire\b.*\bdist'
+    offices:
+      - key: 'fire-district-commissioners'
+        office_type: 'fire-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Fire Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'At the first annual election of fire district officers, five district commissioners shall be elected and a treasurer.'
+            citation: 'N.Y. Town Law § 174(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'shall appoint five fire district commissioners and a treasurer for such district'
+          citation: 'N.Y. Town Law § 174(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 5
+            first: 2022
+          - group: 'B'
+            seats: 1
+            every: 5
+            first: 2023
+          - group: 'C'
+            seats: 1
+            every: 5
+            first: 2024
+          - group: 'D'
+            seats: 1
+            every: 5
+            first: 2025
+          - group: 'E'
+            seats: 1
+            every: 5
+            first: 2026
+        term_years:
+          value: 5
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'At each subsequent election of fire district officers a commissioner shall be elected for the full term of five years.'
+          citation: 'N.Y. Town Law § 174(2)'
+        term_limit_terms: null
+        schedule: 'ny_district_fire'
+        track_set: 'ny_district_fire'
+        partisan: null
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'The fire district commissioners shall receive no compensation for their services, but a commissioner acting as secretary of the fire district may be compensated.'
+          citation: 'N.Y. Town Law § 174(3)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the fire district at election and throughout the term'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN175/'
+            quote: 'Every fire district commissioner, treasurer and secretary must at the time of his election or appointment and throughout his term of office be a resident of such fire district.'
+            citation: 'N.Y. Town Law § 175(3)'
+          - kind: 'other'
+            value: 'not convicted of arson in any degree'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'A person who has been convicted of arson in any degree shall not be eligible for nomination, election or appointment to the office of fire district commissioner or fire district officer.'
+            citation: 'N.Y. Town Law § 174(5)'
+          - kind: 'other'
+            value: "not at the same time chief or assistant chief of the district's fire department"
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'A person shall not hold the office of fire district commissioner and the office of chief or assistant chief of the fire department of the fire district at the same time.'
+            citation: 'N.Y. Town Law § 174(4)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'fire-district-treasurer'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'At the first annual election of fire district officers, five district commissioners shall be elected and a treasurer.'
+            citation: 'N.Y. Town Law § 174(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'At the first annual election of fire district officers, five district commissioners shall be elected and a treasurer.'
+          citation: 'N.Y. Town Law § 174(2)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+          quote: 'The fire district treasurer shall be elected for a term of three years.'
+          citation: 'N.Y. Town Law § 174(2)'
+        term_limit_terms: null
+        schedule: 'ny_district_fire'
+        track_set: 'ny_district_fire'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the fire district at election and throughout the term'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN175/'
+            quote: 'Every fire district commissioner, treasurer and secretary must at the time of his election or appointment and throughout his term of office be a resident of such fire district.'
+            citation: 'N.Y. Town Law § 175(3)'
+          - kind: 'other'
+            value: 'not convicted of arson in any degree'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'A person who has been convicted of arson in any degree shall not be eligible for nomination, election or appointment to the office of fire district commissioner or fire district officer.'
+            citation: 'N.Y. Town Law § 174(5)'
+          - kind: 'other'
+            value: 'not at the same time a commissioner of the fire district'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN174/'
+            quote: 'A person shall not hold the offices of fire district commissioner and fire district treasurer at the same time.'
+            citation: 'N.Y. Town Law § 174(4)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'fire-protection-district'
+    enabling_statute:
+      value: 'Town Law § 184: fire protection districts, served under contracts the town board makes'
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN184/'
+      quote: 'Whenever the town board shall have established or extended a fire protection district pursuant to the provisions of this article, the town board shall provide for the furnishing of fire protection within the district'
+      citation: 'N.Y. Town Law § 184(1)'
+    elected:
+      value: false
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN184/'
+      quote: 'the town board shall provide for the furnishing of fire protection within the district and for that purpose may (a) contract with any city, village, fire district or incorporated fire company'
+      citation: 'N.Y. Town Law § 184(1)'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns:
+        - '\bfire protection district\b'
+    offices: []
+  - key: 'water-authority-great-neck-north'
+    enabling_statute:
+      value: 'Public Authorities Law § 1197-d (water authority of Great Neck north)'
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/PBA1197-D/'
+      quote: 'A corporation known as "water authority of Great Neck north" is hereby created for the purposes and charged with the duties and having the powers provided in this title.'
+      citation: 'N.Y. Public Authorities Law § 1197-d(1)'
+    elected:
+      value: false
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/PBA1197-D/'
+      quote: 'The chief executive officers of the villages of Great Neck, Great Neck Estates, Great Neck Plaza, Kensington, Kings Point, Saddle Rock, Thomaston and the town of North Hempstead shall each appoint one member.'
+      citation: 'N.Y. Public Authorities Law § 1197-d(1)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - '^water authority of great neck north$'
+    offices: []
+  - key: 'soil-water-conservation-district'
+    enabling_statute:
+      value: 'Soil and Water Conservation Districts Law (county soil and water conservation districts)'
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/SWC6/'
+      quote: 'When a county has been declared a soil and water conservation district a board of directors consisting of five members shall be appointed by the county board.'
+      citation: 'N.Y. Soil and Water Conservation Districts Law § 6(1)(a)'
+    elected:
+      value: false
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/SWC6/'
+      quote: 'When a county has been declared a soil and water conservation district a board of directors consisting of five members shall be appointed by the county board.'
+      citation: 'N.Y. Soil and Water Conservation Districts Law § 6(1)(a)'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+      name_patterns: []
+    offices: []
+  - key: 'consolidated-health-district'
+    enabling_statute:
+      value: 'Public Health Law Article 3, Title 6 (consolidated health districts)'
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/PBH390/'
+      quote: 'may combine into one health district, hereinafter referred to as a consolidated health district, any two or more of such towns, villages or cities'
+      citation: 'N.Y. Public Health Law § 390'
+    elected:
+      value: false
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/PBH391/'
+      quote: 'In every consolidated health district there shall be a board of health which shall consist of the supervisor of each town, the president of the board of trustees of each village, and the mayor and the supervisors of each city included in each district'
+      citation: 'N.Y. Public Health Law § 391(1)'
+    classifier:
+      function_names:
+        - '32 - HEALTH'
+      name_patterns:
+        - '\bhealth dist'
+    offices: []
+  - key: 'cooperative-library-system'
+    enabling_statute:
+      value: 'Education Law § 255(2) (cooperative library systems)'
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN255/'
+      quote: 'the commissioner may call a joint meeting of the trustees of such libraries for the purpose of determining whether a cooperative library system shall be established and electing a board of trustees of such cooperative library system.'
+      citation: 'N.Y. Education Law § 255(2)'
+    elected:
+      value: false
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN255/'
+      quote: 'Thereafter, the successors of such trustees shall be elected annually by a meeting of the trustees of the participating libraries in the cooperative library system.'
+      citation: 'N.Y. Education Law § 255(2)(f)'
+    classifier:
+      function_names:
+        - '52 - LIBRARIES'
+      name_patterns:
+        - '^(?!.*\bpublic library system\b).*\blibrary system$'
+    offices: []
+  - key: 'library-resources-council'
+    enabling_statute:
+      value: 'Education Law § 255(3) (reference and research library resources systems)'
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN255/'
+      quote: 'Trustees of a reference and research library resources system shall have those powers set forth in section two hundred twenty-six of this article with respect to trustees of corporations chartered by the regents'
+      citation: 'N.Y. Education Law § 255(3)'
+    elected:
+      value: false
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN255/'
+      quote: 'Thereafter, the successors of such trustees shall be elected annually by a meeting of the designated representatives of the member institutions participating in the reference and research library resources system.'
+      citation: 'N.Y. Education Law § 255(3)(b)'
+    classifier:
+      function_names:
+        - '52 - LIBRARIES'
+      name_patterns:
+        - '\blibrary (resources council|council|network)$'
+    offices: []
+  - key: 'county-public-library-system'
+    enabling_statute:
+      value: 'Education Law § 255(1) (a public library a county establishes)'
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN255/'
+      quote: 'or by vote of its board of supervisors or other governing elective body any county'
+      citation: 'N.Y. Education Law § 255(1)'
+    elected:
+      value: false
+      source_url: 'https://legislation.nysenate.gov/pdf/laws/EDN260/'
+      quote: 'in counties they shall be appointed by the county board of supervisors or other governing elective body'
+      citation: 'N.Y. Education Law § 260(2)'
+    classifier:
+      function_names:
+        - '52 - LIBRARIES'
+      name_patterns:
+        - '^buffalo and erie county public library system$'
+    offices: []

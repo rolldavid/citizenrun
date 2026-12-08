@@ -196,6 +196,41 @@ describe('the database harness', () => {
     expect(enabled).toBe(false);
   });
 
+  it('resetDb restores the record switches and scope rules', async () => {
+    const db = getTestDb();
+    const admin = await insertUser(db);
+    await db.execute(
+      sql`update app_flags set enabled = true where key in ('records_on', 'topic_lines_on')`,
+    );
+    await db.execute(
+      sql`update record_scope_rules set directions = 'on', updated_by = ${admin.id}
+          where scope = 'US'`,
+    );
+    const { turned } = await one<{ turned: number }>(
+      sql`select count(*)::int as turned from app_flags
+          where key in ('records_on', 'topic_lines_on') and enabled`,
+    );
+    expect(turned).toBe(2);
+    await resetDb();
+    const flags = await getTestDb().execute<{ key: string; enabled: boolean }>(
+      sql`select key, enabled from app_flags where key in ('records_on', 'topic_lines_on')
+          order by key`,
+      'objects',
+    );
+    expect(flags).toEqual([
+      { key: 'records_on', enabled: false },
+      { key: 'topic_lines_on', enabled: false },
+    ]);
+    const us = await one<{ directions: string; lists: string; updated_by: string | null }>(
+      sql`select directions, lists, updated_by from record_scope_rules where scope = 'US'`,
+    );
+    expect(us).toEqual({ directions: 'off', lists: 'on', updated_by: null });
+    const { rules } = await one<{ rules: number }>(
+      sql`select count(*)::int as rules from record_scope_rules`,
+    );
+    expect(rules).toBe(57);
+  });
+
   it('resetDb restores every app flag to the migration rows', async () => {
     const flagsAsText = async (schema = 'public'): Promise<string[]> => {
       const rows = await getTestDb().execute<{ row: string }>(
@@ -206,7 +241,7 @@ describe('the database harness', () => {
       return rows.map((found) => found.row);
     };
     const before = await flagsAsText();
-    expect(before).toHaveLength(11);
+    expect(before).toHaveLength(13);
     const db = getTestDb();
     const admin = await insertUser(db);
     await db.execute(

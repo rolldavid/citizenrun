@@ -1,0 +1,26 @@
+{
+  "state": "MD",
+  "counties": [
+    "24031",
+    "24045",
+    "24047",
+    "24510"
+  ],
+  "captured_at": "2026-12-07T20:00:23.730Z",
+  "stage1_finished_at": "2026-12-06T18:18:41.935Z",
+  "stage2_finished_at": "2026-12-04T11:38:25.329Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 13,
+    "districts": 17,
+    "district_fallbacks": 12,
+    "geometry": 17,
+    "listing": 12,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept only 12 special districts of the counties 24031, 24045, 24047, 24510 (one or two per block of the fragment and three no block classifies) and the state jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { ERROR_CODES } from '@citizenrun/shared';
-import { FUNDING_TEMPLATE_IDS } from '@citizenrun/shared/record';
+import { FUNDING_TEMPLATE_IDS, RECORD_TEMPLATE_IDS } from '@citizenrun/shared/record';
 import {
   catalogsFrom,
   checkCatalogs,
@@ -583,9 +583,13 @@ describe('the record wording (TEST-record-wording)', () => {
     },
   );
 
-  it('the three basis lines are absent in milestone 14', { timeout: 30_000 }, async () => {
+  it('the three basis lines are present', { timeout: 30_000 }, async () => {
     const keys = [...((await realCatalogs()).get('funding')?.keys() ?? [])];
-    expect(keys.filter((key) => key.startsWith('money.basis_'))).toEqual([]);
+    expect(keys.filter((key) => key.startsWith('money.basis_')).sort()).toEqual([
+      'money.basis_connected_org',
+      'money.basis_name',
+      'money.basis_own_statement',
+    ]);
   });
 
   it('money.limits and money.no_registration pass with "spent"', { timeout: 30_000 }, async () => {
@@ -658,31 +662,27 @@ describe('the record wording (TEST-record-wording)', () => {
     ]);
   });
 
-  it('every milestone 14 template id has a key', { timeout: 30_000 }, async () => {
+  it('every template id has a key', { timeout: 30_000 }, async () => {
     const catalogs = await realCatalogs();
-    const funding = catalogs.get('funding');
-    for (const id of FUNDING_TEMPLATE_IDS) {
-      const found =
-        funding?.has(id) === true ||
-        (funding?.has(`${id}_one`) === true && funding.has(`${id}_other`));
-      expect(found, id).toBe(true);
-    }
-    const record = catalogs.get('record');
-    for (const id of ['record.label_changed', 'record.correction_in_force']) {
-      expect(record?.has(id), id).toBe(true);
+    const ids: [string, readonly string[]][] = [
+      ['funding', FUNDING_TEMPLATE_IDS],
+      ['record', RECORD_TEMPLATE_IDS],
+    ];
+    for (const [namespace, list] of ids) {
+      const catalog = catalogs.get(namespace);
+      for (const id of list) {
+        const bare = catalog?.has(id) === true;
+        const pair = catalog?.has(`${id}_one`) === true && catalog.has(`${id}_other`);
+        const either = catalog?.has(`${id}_one`) === true || catalog?.has(`${id}_other`) === true;
+        // A bare key or an _one/_other pair, never both and never half a pair.
+        expect(bare ? !either : pair, `${namespace}:${id}`).toBe(true);
+      }
     }
   });
 
-  it('no milestone 15 or 16 key exists', { timeout: 30_000 }, async () => {
+  it('no later key exists', { timeout: 30_000 }, async () => {
     const catalogs = await realCatalogs();
     const later = [
-      'money.pointer',
-      'money.pointer_none',
-      'money.pointer_none_unchecked',
-      'money.limits_topic',
-      'money.basis_name',
-      'money.basis_own_statement',
-      'money.basis_connected_org',
       'money.bundled',
       'money.bundled_people',
       'money.bundled_people_small',
@@ -705,16 +705,27 @@ describe('the record wording (TEST-record-wording)', () => {
       funding.filter(
         (key) =>
           key === 'ui.topicRows' ||
+          key.startsWith('ui.topicLine.') ||
           key.startsWith('ui.scope.') ||
           key.startsWith('ui.state.') ||
           key.startsWith('ui.basis.'),
       ),
     ).toEqual([]);
     const record = [...(catalogs.get('record')?.keys() ?? [])];
-    expect(record.filter((key) => key.startsWith('record.'))).toEqual([
-      'record.label_changed',
-      'record.correction_in_force',
-    ]);
+    for (const id of [
+      'record.prior_office',
+      'record.documents_only',
+      'record.no_recorded_votes',
+      'record.approved_unanimous',
+    ]) {
+      expect(
+        record.filter((key) => key === id || key === `${id}_one` || key === `${id}_other`),
+        id,
+      ).toEqual([]);
+    }
+    expect(
+      record.filter((key) => key.startsWith('ui.scope.') || key.startsWith('ui.state.')),
+    ).toEqual([]);
   });
 });
 

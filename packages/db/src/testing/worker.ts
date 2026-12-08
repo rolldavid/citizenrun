@@ -116,7 +116,7 @@ export async function prepareWorkerDatabase(name: string, templateName: string):
 /** The schema of the clone that holds the migration's reference rows, outside `public`. */
 export const KEPT_ROWS_SCHEMA = 'os_harness';
 
-// Copies the migration's `state_rules` and `app_flags` rows once, before any test of the clone runs, so every later
+// Copies the migration's `state_rules`, `app_flags` and `record_scope_rules` rows once, before any test of the clone runs, so every later
 // file in this slot restores the migration's values even when an earlier file left them changed
 // (TEST-harness-db). A copy that exists is kept as it is. resetDb() never truncates outside schema
 // `public`.
@@ -129,6 +129,9 @@ async function keepReferenceRows(databaseUrl: string): Promise<void> {
     );
     await clone.query(
       `create table if not exists ${KEPT_ROWS_SCHEMA}.app_flags as table public.app_flags`,
+    );
+    await clone.query(
+      `create table if not exists ${KEPT_ROWS_SCHEMA}.record_scope_rules as table public.record_scope_rules`,
     );
   } finally {
     await clone.end().catch(() => undefined);

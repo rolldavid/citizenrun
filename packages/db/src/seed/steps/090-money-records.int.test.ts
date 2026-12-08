@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createLogger } from '@citizenrun/shared';
-import { sql } from 'drizzle-orm';
+import { Table, getTableName, is, sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   baseMoneyRows,
@@ -15,21 +15,46 @@ import {
   MONEY_LOAD_NOW,
   insertMoneyWorld,
 } from '../../bundle/__fixtures__/money/world.ts';
+import {
+  baseRecordsRows,
+  buildRecordsFixture,
+  corruptFile as corruptRecordsFile,
+  writeRecordsFixture,
+} from '../../bundle/__fixtures__/records/build.ts';
+import { insertRecordsWorld } from '../../bundle/__fixtures__/records/world.ts';
+import type { InsertedMoneyWorld } from '../../bundle/__fixtures__/money/world.ts';
 import type { Db } from '../../client.ts';
+import * as recordsSchema from '../../schema/records.ts';
 import type { Enqueue } from '../../queue/enqueue.ts';
 import {
   captureLogs,
   fixtureEnqueue,
   getTestBucket,
   getTestDb,
+  insertOfficeholder,
   insertUser,
 } from '../../testing/index.ts';
+import { runSeed } from '../index.ts';
 import { SEED_USER_IDS, seedId } from '../ids.ts';
-import { MONEY_SAMPLE_MANIFEST, seedMoneyRecords, step } from './090-money-records.ts';
+import { step as sanity } from './000-sanity.ts';
+import { step as users } from './010-users.ts';
+import {
+  MONEY_SAMPLE_MANIFEST,
+  RECORDS_SAMPLE_MANIFEST,
+  seedMoneyRecords,
+  step,
+} from './090-money-records.ts';
 
-// TEST-seed-sample-bundle: seed step 090-money-records.
+// TEST-seed-sample-bundle, TEST-seed-runner: seed step 090-money-records.
 
 const SAMPLE_VERSION = 'sample-20261116T120000Z-money';
+const RECORDS_VERSION = 'sample-20261116T120000Z-records';
+/** Every table of schema/records.ts but record_scope_rules, which its migration fills. */
+const RECORD_TABLES = (Object.values(recordsSchema) as unknown[]) // the module's exports, tables and others
+  .filter((value): value is Table => is(value, Table))
+  .map((table) => getTableName(table))
+  .filter((name) => name !== 'record_scope_rules')
+  .sort();
 // A Monday: five business days later is the next Monday at the same time of day.
 const ANCHOR = MONEY_LOAD_NOW;
 const LATER = new Date(ANCHOR.getTime() + 3_600_000);
@@ -56,12 +81,37 @@ async function count(table: string, where = sql``): Promise<number> {
   return row?.n ?? -1;
 }
 
-async function fundingOn(): Promise<boolean | null> {
+async function flagOn(key: string): Promise<boolean | null> {
   const [row] = await db.execute<{ enabled: boolean }>(
-    sql`select enabled from app_flags where key = 'funding_on'`,
+    sql`select enabled from app_flags where key = ${key}`,
     'objects',
   );
   return row?.enabled ?? null;
+}
+
+async function fundingOn(): Promise<boolean | null> {
+  return flagOn('funding_on');
+}
+
+/** The paths of a run with neither folder, or with the folders given. */
+function paths(folders: { money?: string; records?: string } = {}) {
+  return {
+    moneyManifestPath: folders.money ?? join(dir, 'missing', 'manifest.json'),
+    recordsManifestPath: folders.records ?? join(dir, 'missing-records', 'manifest.json'),
+    enqueue,
+  };
+}
+
+/** The record tables that hold a row, with their counts. */
+async function recordRows(): Promise<Record<string, number>> {
+  const found: Record<string, number> = {};
+  for (const table of RECORD_TABLES) {
+    const n = await count(table);
+    if (n !== 0) {
+      found[table] = n;
+    }
+  }
+  return found;
 }
 
 /** Every money table's row count, the bundle rows and the dispute rows included. */
@@ -79,13 +129,31 @@ async function insertSeedUsers(): Promise<void> {
   await insertUser(db, { id: SEED_USER_IDS.admin });
 }
 
-/** Writes the base rows of the fixture world as the sample folder and returns its manifest path. */
-async function writeSample(): Promise<string> {
+/** Writes the base rows of the fixture world as the sample folder; returns the world and the manifest path. */
+async function writeSampleWorld(): Promise<{ world: InsertedMoneyWorld; path: string }> {
   await insertSeedUsers();
   const world = await insertMoneyWorld(db);
-  return writeMoneyFixture(
+  const path = await writeMoneyFixture(
     buildMoneyFixture(baseMoneyRows(world), { version: SAMPLE_VERSION }),
     dir,
+  );
+  return { world, path };
+}
+
+/** Writes the base rows of the fixture world as the sample folder and returns its manifest path. */
+async function writeSample(): Promise<string> {
+  return (await writeSampleWorld()).path;
+}
+
+/** The seeded report's person, due instant and election window. */
+async function seededClock(): Promise<
+  { person_id: string | null; due_at: string; election_window: boolean }[]
+> {
+  return db.execute<{ person_id: string | null; due_at: string; election_window: boolean }>(
+    sql`select person_id, to_char(due_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as due_at,
+               election_window
+        from record_reports`,
+    'objects',
   );
 }
 
@@ -108,13 +176,11 @@ async function firstTwoReceipts(): Promise<Receipt[]> {
 }
 
 describe('seed step 090-money-records', () => {
-  it('does nothing without the folder', async () => {
+  it('loads nothing without the folders', async () => {
+    await insertSeedUsers();
     const before = await moneyCounts();
-    const result = await seedMoneyRecords(db, ANCHOR, {
-      moneyManifestPath: join(dir, 'missing', 'manifest.json'),
-      enqueue,
-    });
-    expect(result).toEqual({ loaded: false });
+    const result = await seedMoneyRecords(db, ANCHOR, paths());
+    expect(result).toEqual({ loaded: false, recordsLoaded: false });
     expect(await moneyCounts()).toEqual(before);
     for (const [table, rows] of Object.entries(await moneyCounts())) {
       expect(rows, table).toBe(0);
@@ -124,6 +190,8 @@ describe('seed step 090-money-records', () => {
 
   it('the step logs its skip while no sample folder is committed', async () => {
     expect(existsSync(MONEY_SAMPLE_MANIFEST)).toBe(false);
+    expect(existsSync(RECORDS_SAMPLE_MANIFEST)).toBe(false);
+    await insertSeedUsers();
     const media = await getTestBucket('media');
     await db.transaction(async (tx) => {
       await step.run(tx, {
@@ -143,8 +211,8 @@ describe('seed step 090-money-records', () => {
 
   it('loads a folder and switches Funding on', async () => {
     const path = await writeSample();
-    const result = await seedMoneyRecords(db, ANCHOR, { moneyManifestPath: path, enqueue });
-    expect(result).toEqual({ loaded: true });
+    const result = await seedMoneyRecords(db, ANCHOR, paths({ money: path }));
+    expect(result).toEqual({ loaded: true, recordsLoaded: false });
 
     const [bundle] = await db.execute<{ kind: string; status: string }>(
       sql`select kind, status from data_bundles where version = ${SAMPLE_VERSION}`,
@@ -239,9 +307,9 @@ describe('seed step 090-money-records', () => {
 
   it('runs twice and keeps one copy', async () => {
     const path = await writeSample();
-    await seedMoneyRecords(db, ANCHOR, { moneyManifestPath: path, enqueue });
+    await seedMoneyRecords(db, ANCHOR, paths({ money: path }));
     const first = await moneyCounts();
-    await seedMoneyRecords(db, LATER, { moneyManifestPath: path, enqueue });
+    await seedMoneyRecords(db, LATER, paths({ money: path }));
     expect(await moneyCounts()).toEqual(first);
     expect(await count('record_reports')).toBe(1);
     expect(await count('record_holds')).toBe(1);
@@ -252,5 +320,159 @@ describe('seed step 090-money-records', () => {
     );
     expect(report?.id).toBe(seedId('record_report', 1, LATER));
     expect(await fundingOn()).toBe(true);
+  });
+  it('the record switches are on for the seeded stack', async () => {
+    const media = await getTestBucket('media');
+    await runSeed(db, {
+      appEnv: 'local',
+      allowStaging: false,
+      now: ANCHOR,
+      media,
+      enqueue,
+      log: createLogger({ service: 'api', level: 'error', sink: () => undefined }),
+      steps: [sanity, users, step],
+    });
+    expect(await flagOn('records_on')).toBe(true);
+    expect(await flagOn('topic_lines_on')).toBe(true);
+    const rules = await db.execute<{
+      scope: string;
+      lists: string;
+      directions: string;
+      updated_by: string | null;
+    }>(
+      sql`select scope, lists, directions, updated_by from record_scope_rules order by scope`,
+      'objects',
+    );
+    expect(rules).toHaveLength(57);
+    expect(rules.filter((rule) => rule.lists !== 'on')).toEqual([]);
+    const on = rules.filter((rule) => rule.directions === 'on');
+    expect(on.map((rule) => rule.scope)).toEqual(['NC', 'US', 'WA']);
+    expect(on.map((rule) => rule.updated_by)).toEqual([
+      SEED_USER_IDS.admin,
+      SEED_USER_IDS.admin,
+      SEED_USER_IDS.admin,
+    ]);
+    expect(rules.filter((rule) => rule.directions === 'off')).toHaveLength(54);
+  });
+
+  it('no records folder loads no record row', async () => {
+    expect(existsSync(RECORDS_SAMPLE_MANIFEST)).toBe(false);
+    await insertSeedUsers();
+    // The money folder at the money kind's first revision still loads under this loader.
+    const world = await insertMoneyWorld(db);
+    const money = await writeMoneyFixture(
+      buildMoneyFixture(baseMoneyRows(world), { version: SAMPLE_VERSION }),
+      dir,
+    );
+    const result = await seedMoneyRecords(db, ANCHOR, {
+      ...paths({ money }),
+      recordsManifestPath: RECORDS_SAMPLE_MANIFEST,
+    });
+    expect(result).toEqual({ loaded: true, recordsLoaded: false });
+    expect(RECORD_TABLES).toHaveLength(13);
+    expect(await recordRows()).toEqual({});
+    expect(await count('record_scope_rules')).toBe(57);
+    expect(await count('data_bundles', sql`where kind = 'records'`)).toBe(0);
+    const [bundle] = await db.execute<{ status: string }>(
+      sql`select status from data_bundles where version = ${SAMPLE_VERSION}`,
+      'objects',
+    );
+    expect(bundle?.status).toBe('loaded');
+  });
+
+  it('a records folder loads through every gate', async () => {
+    await insertSeedUsers();
+    const world = await insertRecordsWorld(db);
+    const path = await writeRecordsFixture(
+      buildRecordsFixture(baseRecordsRows(world), { version: RECORDS_VERSION }),
+      dir,
+    );
+    const first = await seedMoneyRecords(db, ANCHOR, paths({ records: path }));
+    expect(first).toEqual({ loaded: false, recordsLoaded: true });
+    const bundles = await db.execute<{ kind: string; status: string; loaded_at: string }>(
+      sql`select kind, status, loaded_at::text from data_bundles where version = ${RECORDS_VERSION}`,
+      'objects',
+    );
+    expect(bundles.map(({ kind, status }) => ({ kind, status }))).toEqual([
+      { kind: 'records', status: 'loaded' },
+    ]);
+    expect(await count('position_claims')).toBe(2);
+    expect(await count('position_claim_evidence')).toBe(10);
+    const loaded = await recordRows();
+
+    const again = await seedMoneyRecords(db, LATER, paths({ records: path }));
+    expect(again).toEqual({ loaded: false, recordsLoaded: false });
+    expect(await recordRows()).toEqual(loaded);
+    const after = await db.execute<{ status: string; loaded_at: string }>(
+      sql`select status, loaded_at::text from data_bundles where kind = 'records'`,
+      'objects',
+    );
+    expect(after).toEqual([{ status: 'loaded', loaded_at: bundles[0]?.loaded_at }]);
+  });
+
+  it('a failing records folder fails the seed', async () => {
+    await insertSeedUsers();
+    const world = await insertRecordsWorld(db);
+    const fx = buildRecordsFixture(baseRecordsRows(world), { version: RECORDS_VERSION });
+    const path = await writeRecordsFixture(corruptRecordsFile(fx, 'record_bodies', ''), dir);
+    await expect(seedMoneyRecords(db, ANCHOR, paths({ records: path }))).rejects.toThrow(
+      'checksums',
+    );
+    expect(await recordRows()).toEqual({});
+  });
+
+  // L-record-clock (12c 4.9) for the seeded report: weekdays and times of day are New York's.
+  describe("the report's dispute clock", () => {
+    it('a report whose person holds no office and runs for none is due in five business days', async () => {
+      const { world, path } = await writeSampleWorld();
+      // A Thursday, 33 days before the office's election, which is not A's.
+      const anchor = new Date('2026-10-01T16:00:00.000Z');
+      await seedMoneyRecords(db, anchor, paths({ money: path }));
+      expect(await seededClock()).toEqual([
+        {
+          person_id: world.personAId,
+          due_at: '2026-10-08T16:00:00.000Z',
+          election_window: false,
+        },
+      ]);
+    });
+
+    it("an election of the person's office within 60 days makes the report due in two business days", async () => {
+      const { world, path } = await writeSampleWorld();
+      await insertOfficeholder(db, {
+        personId: world.personAId,
+        officeId: world.officeId,
+        until: null,
+      });
+      const anchor = new Date('2026-10-01T16:00:00.000Z');
+      await seedMoneyRecords(db, anchor, paths({ money: path }));
+      expect(await seededClock()).toEqual([
+        {
+          person_id: world.personAId,
+          // The next Monday, same New York time.
+          due_at: '2026-10-05T16:00:00.000Z',
+          election_window: true,
+        },
+      ]);
+    });
+
+    it('an election more than 60 days away leaves five business days', async () => {
+      const { world, path } = await writeSampleWorld();
+      await insertOfficeholder(db, {
+        personId: world.personAId,
+        officeId: world.officeId,
+        until: null,
+      });
+      // A Monday, 155 days before the election.
+      const anchor = new Date('2026-06-01T12:00:00.000Z');
+      await seedMoneyRecords(db, anchor, paths({ money: path }));
+      expect(await seededClock()).toEqual([
+        {
+          person_id: world.personAId,
+          due_at: '2026-06-08T12:00:00.000Z',
+          election_window: false,
+        },
+      ]);
+    });
   });
 });

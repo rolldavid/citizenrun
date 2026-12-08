@@ -472,6 +472,71 @@ describe('checkFragment', () => {
     ).toEqual({ ok: true });
   });
 
+  it('allows the counties fragment statewide county offices only on its own county sets', async () => {
+    const reference = await loadReferenceIds(repoRoot());
+    const county = await zzFragment('counties.yaml');
+    const courts = await zzFragment('courts.yaml');
+    const start = courts.indexOf('statewide:\n');
+    const second = courts.indexOf('  - key: associate-judge-east');
+    const sets = courts.indexOf('county_sets:\n');
+    expect([start > 0, second > start, sets > second]).toEqual([true, true, true]);
+    const first = 'office_type: trial-judge\n    applies_to: null\n    title: Trial Judge,';
+    const entry = courts.slice(start, second).replace('key: trial-judge-east', 'key: sheriff-east');
+    const withEntry = (type: string, rest: string): string =>
+      `${county}${entry.replace(first, first.replace('trial-judge', type))}${rest}`;
+    const ownSets = courts.slice(sets);
+    // A sheriff, a register and a district attorney on the fragment's own county set: allowed.
+    for (const type of ['sheriff', 'county-row-other', 'district-attorney']) {
+      expect(checkFragment(withEntry(type, ownSets), 'counties', reference), type).toEqual({
+        ok: true,
+      });
+    }
+    // Another county type as a statewide entry: refused.
+    expect(checkFragment(withEntry('county-commission', ownSets), 'counties', reference)).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: 'counties.yaml: statewide.0.office_type',
+          message:
+            'a statewide entry of the counties fragment has one of the types sheriff, district-attorney, county-row-other',
+        },
+      ],
+    });
+    // Another family's type: refused as before.
+    expect(checkFragment(withEntry('trial-judge', ownSets), 'counties', reference)).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: 'counties.yaml: statewide.0.office_type',
+          message: 'office type trial-judge belongs to the courts family, not the counties family',
+        },
+      ],
+    });
+    // No county union: refused.
+    const district = 'district: { county_union: east }';
+    expect(entry).toContain(district);
+    const stateWide = withEntry('sheriff', ownSets).replace(district, 'district: null');
+    expect(checkFragment(stateWide, 'counties', reference)).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: 'counties.yaml: statewide.0.district',
+          message: 'a statewide entry of the counties fragment stands on a county union',
+        },
+      ],
+    });
+    // A county set the fragment does not write: refused.
+    expect(checkFragment(withEntry('sheriff', ''), 'counties', reference)).toEqual({
+      ok: false,
+      errors: [
+        {
+          path: 'counties.yaml: statewide.0.district.county_union',
+          message: 'a statewide entry of the counties fragment stands on a county set it writes',
+        },
+      ],
+    });
+  });
+
   it('allows a local pension board in a government type of any family', async () => {
     const reference = await loadReferenceIds(repoRoot());
     const text = await zzFragment('counties.yaml');

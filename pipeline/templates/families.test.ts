@@ -70,19 +70,30 @@ describe('template families', () => {
 
   it('the courts give district attorneys and public defenders on county unions only', async () => {
     const ids = await officeTypeIds();
-    expect(COUNTY_UNION_OFFICE_TYPES).toEqual({
-      courts: ['district-attorney', 'county-row-other'],
-    });
-    for (const [family, types] of Object.entries(COUNTY_UNION_OFFICE_TYPES)) {
-      for (const id of types) {
-        expect(ids, id).toContain(id);
-        // Each stays in its own family: the county-union table never moves a type.
-        expect(familyOfOfficeType(id), id).toBe('counties');
-        expect(FAMILY_OFFICE_TYPES[family as keyof typeof FAMILY_OFFICE_TYPES], id).not.toContain(
-          id,
-        );
-      }
+    expect(COUNTY_UNION_OFFICE_TYPES.courts).toEqual(['district-attorney', 'county-row-other']);
+    for (const id of COUNTY_UNION_OFFICE_TYPES.courts ?? []) {
+      expect(ids, id).toContain(id);
+      // Each stays in its own family: the county-union table never moves a type.
+      expect(familyOfOfficeType(id), id).toBe('counties');
+      expect(FAMILY_OFFICE_TYPES.courts, id).not.toContain(id);
     }
+  });
+
+  it('the counties give their own county offices on county unions', async () => {
+    const ids = await officeTypeIds();
+    // Massachusetts' sheriffs, registers, clerks of courts and district attorneys (D-997 item 1).
+    expect(COUNTY_UNION_OFFICE_TYPES.counties).toEqual([
+      'sheriff',
+      'district-attorney',
+      'county-row-other',
+    ]);
+    for (const id of COUNTY_UNION_OFFICE_TYPES.counties ?? []) {
+      expect(ids, id).toContain(id);
+      expect(familyOfOfficeType(id), id).toBe('counties');
+    }
+    expect(FRAGMENT_KEYS.counties).toContain('statewide');
+    // Only the two families have the table; the families stay disjoint.
+    expect(Object.keys(COUNTY_UNION_OFFICE_TYPES).sort()).toEqual(['counties', 'courts']);
   });
 
   it("the District of Columbia's statewide family gives its Mayor", async () => {

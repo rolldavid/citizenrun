@@ -1,0 +1,11 @@
+# Massachusetts: courts and judicial retention (a fragment of the folder data/templates/ma/, D-950).
+# The voters elect no judge in Massachusetts: all judicial officers are nominated and appointed by the
+# governor with the advice and consent of the council (Mass. Const. Pt. 2, c. 2, § 1, art. 9); they
+# hold office during good behavior and are retired at seventy (Mass. Const. amend. art. 98), so no
+# judge stands for retention at an election; and justices of the peace are commissioned for seven
+# years and renewed or replaced by appointment (Mass. Const. Pt. 2, c. 3, art. 3). So this fragment
+# carries no court office, county set or calendar page. The clerks of the courts and the registers of
+# probate, elected by the people of the counties (Mass. Const. amend. art. 19), are county offices of
+# the counties family, not court offices of this one.
+schema_version: 1
+state: 'MA'

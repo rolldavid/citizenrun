@@ -22,10 +22,14 @@ import { officeFundingPointer } from './record-pointers.ts';
 type RecordContext = Parameters<typeof officeFundingPointer>[1];
 
 const ON: RecordContext = {
-  switches: { fundingOn: true },
+  switches: { fundingOn: true, recordsOn: false, topicLinesOn: false },
+  scopeRules: new Map(),
   moneyScopes: new Map([['federal', { loadedCycles: [2024, 2026], topicLinesLive: false }]]),
 };
-const OFF: RecordContext = { ...ON, switches: { fundingOn: false } };
+const OFF: RecordContext = {
+  ...ON,
+  switches: { fundingOn: false, recordsOn: false, topicLinesOn: false },
+};
 
 let testApp: TestApp;
 

@@ -1,0 +1,24 @@
+{
+  "state": "NY",
+  "counties": [
+    "36001"
+  ],
+  "captured_at": "2026-12-07T23:18:35.627Z",
+  "stage1_finished_at": "2026-12-06T18:19:19.298Z",
+  "stage2_finished_at": "2026-12-04T11:38:57.340Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 1,
+    "districts": 1,
+    "district_fallbacks": 0,
+    "geometry": 1,
+    "listing": 0,
+    "known_refs": 241
+  },
+  "transformations": [
+    "Kept the rows of the counties 36001 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state.",
+    "Cut from the state's capture to the state jurisdiction, the state district and its geometry, and every stage 2 office ref; no unit of the county is kept."
+  ]
+}

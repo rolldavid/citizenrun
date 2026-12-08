@@ -1,0 +1,1297 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "d698f21f-3e59-4abf-8f0a-8642ac66457e",
+  "prevIds": [
+    "35ecf12d-1fe6-4eab-a0f6-e99138cb236d"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "position_claim_evidence"
+      ],
+      "writes": [
+        "s|tbl|public.position_claim_evidence",
+        "n|tbl|public.position_claim_evidence",
+        "e|tbl|public.position_claim_evidence",
+        "n|rel|public.position_claim_evidence",
+        "n|type|public.position_claim_evidence",
+        "n|rel|public.position_claim_evidence_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "record_body_members"
+      ],
+      "writes": [
+        "s|tbl|public.record_body_members",
+        "n|tbl|public.record_body_members",
+        "e|tbl|public.record_body_members",
+        "n|rel|public.record_body_members",
+        "n|type|public.record_body_members",
+        "n|rel|public.record_body_members_pkey",
+        "n|rel|public.record_body_members_source_key_key",
+        "n|rel|public.record_body_members_body_person_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "position_claim_evidence",
+        "position_claim_evidence_roll_call"
+      ],
+      "writes": [
+        "s|idx|public.position_claim_evidence_roll_call",
+        "n|idx|public.position_claim_evidence_roll_call",
+        "e|idx|public.position_claim_evidence_roll_call",
+        "n|rel|public.position_claim_evidence_roll_call"
+      ],
+      "reads": [
+        "n|tbl|public.position_claim_evidence",
+        "n|sch|public",
+        "n|col|public.position_claim_evidence.roll_call_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "position_claim_evidence",
+        "position_claim_evidence_label"
+      ],
+      "writes": [
+        "s|idx|public.position_claim_evidence_label",
+        "n|idx|public.position_claim_evidence_label",
+        "e|idx|public.position_claim_evidence_label",
+        "n|rel|public.position_claim_evidence_label"
+      ],
+      "reads": [
+        "n|tbl|public.position_claim_evidence",
+        "n|sch|public",
+        "n|col|public.position_claim_evidence.measure_label_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "position_claim_evidence",
+        "position_claim_evidence_money"
+      ],
+      "writes": [
+        "s|idx|public.position_claim_evidence_money",
+        "n|idx|public.position_claim_evidence_money",
+        "e|idx|public.position_claim_evidence_money",
+        "n|rel|public.position_claim_evidence_money"
+      ],
+      "reads": [
+        "n|tbl|public.position_claim_evidence",
+        "n|sch|public",
+        "n|col|public.position_claim_evidence.money_receipt_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "position_claim_evidence",
+        "position_claim_evidence_quote"
+      ],
+      "writes": [
+        "s|idx|public.position_claim_evidence_quote",
+        "n|idx|public.position_claim_evidence_quote",
+        "e|idx|public.position_claim_evidence_quote",
+        "n|rel|public.position_claim_evidence_quote"
+      ],
+      "reads": [
+        "n|tbl|public.position_claim_evidence",
+        "n|sch|public",
+        "n|col|public.position_claim_evidence.person_quote_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "record_body_members",
+        "record_body_members_person"
+      ],
+      "writes": [
+        "s|idx|public.record_body_members_person",
+        "n|idx|public.record_body_members_person",
+        "e|idx|public.record_body_members_person",
+        "n|rel|public.record_body_members_person"
+      ],
+      "reads": [
+        "n|tbl|public.record_body_members",
+        "n|sch|public",
+        "n|col|public.record_body_members.person_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "position_claim_evidence"
+      ],
+      "writes": [
+        "s|fk|public.position_claim_evidence.position_claim_evidence_claim_id_fkey",
+        "n|fk|public.position_claim_evidence.position_claim_evidence_claim_id_fkey",
+        "e|fk|public.position_claim_evidence.position_claim_evidence_claim_id_fkey",
+        "n|con|public.position_claim_evidence.position_claim_evidence_claim_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.position_claim_evidence",
+        "n|sch|public",
+        "n|tbl|public.position_claims",
+        "n|sch|public",
+        "n|col|public.position_claim_evidence.claim_id",
+        "n|col|public.position_claims.id",
+        "e|uniqueness|public.position_claims.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "position_claim_evidence"
+      ],
+      "writes": [
+        "s|fk|public.position_claim_evidence.position_claim_evidence_roll_call_id_fkey",
+        "n|fk|public.position_claim_evidence.position_claim_evidence_roll_call_id_fkey",
+        "e|fk|public.position_claim_evidence.position_claim_evidence_roll_call_id_fkey",
+        "n|con|public.position_claim_evidence.position_claim_evidence_roll_call_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.position_claim_evidence",
+        "n|sch|public",
+        "n|tbl|public.roll_calls",
+        "n|sch|public",
+        "n|col|public.position_claim_evidence.roll_call_id",
+        "n|col|public.roll_calls.id",
+        "e|uniqueness|public.roll_calls.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "position_claim_evidence"
+      ],
+      "writes": [
+        "s|fk|public.position_claim_evidence.position_claim_evidence_measure_id_fkey",
+        "n|fk|public.position_claim_evidence.position_claim_evidence_measure_id_fkey",
+        "e|fk|public.position_claim_evidence.position_claim_evidence_measure_id_fkey",
+        "n|con|public.position_claim_evidence.position_claim_evidence_measure_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.position_claim_evidence",
+        "n|sch|public",
+        "n|tbl|public.measures",
+        "n|sch|public",
+        "n|col|public.position_claim_evidence.measure_id",
+        "n|col|public.measures.id",
+        "e|uniqueness|public.measures.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "position_claim_evidence"
+      ],
+      "writes": [
+        "s|fk|public.position_claim_evidence.position_claim_evidence_measure_label_id_fkey",
+        "n|fk|public.position_claim_evidence.position_claim_evidence_measure_label_id_fkey",
+        "e|fk|public.position_claim_evidence.position_claim_evidence_measure_label_id_fkey",
+        "n|con|public.position_claim_evidence.position_claim_evidence_measure_label_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.position_claim_evidence",
+        "n|sch|public",
+        "n|tbl|public.measure_labels",
+        "n|sch|public",
+        "n|col|public.position_claim_evidence.measure_label_id",
+        "n|col|public.measure_labels.id",
+        "e|uniqueness|public.measure_labels.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "position_claim_evidence"
+      ],
+      "writes": [
+        "s|fk|public.position_claim_evidence.position_claim_evidence_money_receipt_id_fkey",
+        "n|fk|public.position_claim_evidence.position_claim_evidence_money_receipt_id_fkey",
+        "e|fk|public.position_claim_evidence.position_claim_evidence_money_receipt_id_fkey",
+        "n|con|public.position_claim_evidence.position_claim_evidence_money_receipt_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.position_claim_evidence",
+        "n|sch|public",
+        "n|tbl|public.money_receipts",
+        "n|sch|public",
+        "n|col|public.position_claim_evidence.money_receipt_id",
+        "n|col|public.money_receipts.id",
+        "e|uniqueness|public.money_receipts.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "position_claim_evidence"
+      ],
+      "writes": [
+        "s|fk|public.position_claim_evidence.position_claim_evidence_person_quote_id_fkey",
+        "n|fk|public.position_claim_evidence.position_claim_evidence_person_quote_id_fkey",
+        "e|fk|public.position_claim_evidence.position_claim_evidence_person_quote_id_fkey",
+        "n|con|public.position_claim_evidence.position_claim_evidence_person_quote_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.position_claim_evidence",
+        "n|sch|public",
+        "n|tbl|public.person_quotes",
+        "n|sch|public",
+        "n|col|public.position_claim_evidence.person_quote_id",
+        "n|col|public.person_quotes.id",
+        "e|uniqueness|public.person_quotes.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "position_claim_evidence"
+      ],
+      "writes": [
+        "s|fk|public.position_claim_evidence.position_claim_evidence_member_vote_fkey",
+        "n|fk|public.position_claim_evidence.position_claim_evidence_member_vote_fkey",
+        "e|fk|public.position_claim_evidence.position_claim_evidence_member_vote_fkey",
+        "n|con|public.position_claim_evidence.position_claim_evidence_member_vote_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.position_claim_evidence",
+        "n|sch|public",
+        "n|tbl|public.member_votes",
+        "n|sch|public",
+        "n|col|public.position_claim_evidence.roll_call_id",
+        "n|col|public.position_claim_evidence.person_id",
+        "n|col|public.member_votes.roll_call_id",
+        "n|col|public.member_votes.person_id",
+        "e|uniqueness|public.member_votes.person_id.roll_call_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "record_body_members"
+      ],
+      "writes": [
+        "s|fk|public.record_body_members.record_body_members_body_id_fkey",
+        "n|fk|public.record_body_members.record_body_members_body_id_fkey",
+        "e|fk|public.record_body_members.record_body_members_body_id_fkey",
+        "n|con|public.record_body_members.record_body_members_body_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.record_body_members",
+        "n|sch|public",
+        "n|tbl|public.record_bodies",
+        "n|sch|public",
+        "n|col|public.record_body_members.body_id",
+        "n|col|public.record_bodies.id",
+        "e|uniqueness|public.record_bodies.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "record_body_members"
+      ],
+      "writes": [
+        "s|fk|public.record_body_members.record_body_members_person_id_fkey",
+        "n|fk|public.record_body_members.record_body_members_person_id_fkey",
+        "e|fk|public.record_body_members.record_body_members_person_id_fkey",
+        "n|con|public.record_body_members.record_body_members_person_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.record_body_members",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.record_body_members.person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "record_body_members"
+      ],
+      "writes": [
+        "s|fk|public.record_body_members.record_body_members_office_id_fkey",
+        "n|fk|public.record_body_members.record_body_members_office_id_fkey",
+        "e|fk|public.record_body_members.record_body_members_office_id_fkey",
+        "n|con|public.record_body_members.record_body_members_office_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.record_body_members",
+        "n|sch|public",
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.record_body_members.office_id",
+        "n|col|public.offices.id",
+        "e|uniqueness|public.offices.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "position_claim_evidence",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "record_body_members",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "claim_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "ordinal",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "roll_call_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "measure_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "measure_label_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "money_receipt_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "person_quote_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "vote",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "yes_means",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "counted",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "body_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "office_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "first_day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "last_day",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "is_current",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "roll_calls_in_service",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "roll_calls_linked",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "complete",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "votes_cast",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "position_claim_evidence_roll_call",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "roll_call_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "roll_call_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "position_claim_evidence_label",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "measure_label_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "measure_label_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "position_claim_evidence_money",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "money_receipt_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "money_receipt_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "position_claim_evidence_quote",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "person_quote_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "person_quote_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "record_body_members_person",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "person_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "position_claim_evidence_claim_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "claim_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "position_claims",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "position_claim_evidence_roll_call_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "roll_call_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "roll_calls",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "position_claim_evidence_measure_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "measure_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "measures",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "position_claim_evidence_measure_label_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "measure_label_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "measure_labels",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "position_claim_evidence_money_receipt_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "money_receipt_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "money_receipts",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "position_claim_evidence_person_quote_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "person_quote_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "person_quotes",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "position_claim_evidence_member_vote_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "roll_call_id",
+          "person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "member_votes",
+        "columnsTo": [
+          "roll_call_id",
+          "person_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "record_body_members_body_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "body_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "record_bodies",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "record_body_members_person_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "record_body_members_office_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "office_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "offices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "position_claim_evidence_pkey",
+        "columns": [
+          "claim_id",
+          "ordinal"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "record_body_members_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "record_body_members_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "record_body_members_body_person_key",
+        "nameExplicit": true,
+        "columns": [
+          "body_id",
+          "person_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "position_claim_evidence_type_check",
+        "value": "type in ('roll_call', 'measure', 'money', 'quote')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "position_claim_evidence_shape_check",
+        "value": "(type = 'roll_call' and roll_call_id is not null and person_id is not null and measure_label_id is not null\n      and vote is not null and measure_id is null and money_receipt_id is null and person_quote_id is null)\n    or (type = 'measure' and measure_id is not null and measure_label_id is not null and roll_call_id is null\n      and person_id is null and vote is null and money_receipt_id is null and person_quote_id is null)\n    or (type = 'money' and money_receipt_id is not null and roll_call_id is null and person_id is null\n      and measure_id is null and measure_label_id is null and person_quote_id is null and vote is null\n      and yes_means is null and not counted)\n    or (type = 'quote' and person_quote_id is not null and roll_call_id is null and person_id is null\n      and measure_id is null and measure_label_id is null and money_receipt_id is null and vote is null\n      and yes_means is null and not counted)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "position_claim_evidence_vote_check",
+        "value": "vote in (\n    'yes', 'no', 'present', 'abstain', 'absent', 'excused', 'not_voting')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "position_claim_evidence_yes_means_check",
+        "value": "yes_means in ('advances', 'reverses')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "position_claim_evidence_counted_check",
+        "value": "not counted\n    or (yes_means is not null and (type = 'measure' or vote in ('yes', 'no')))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claim_evidence",
+        "name": "position_claim_evidence_absence_check",
+        "value": "counted or type <> 'roll_call' or vote in ('present', 'abstain', 'absent', 'excused', 'not_voting')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "record_body_members_days_check",
+        "value": "last_day is null or first_day <= last_day",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "record_body_members_current_check",
+        "value": "is_current = (last_day is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "record_body_members_counts_check",
+        "value": "roll_calls_linked between 0 and roll_calls_in_service and votes_cast between 0 and roll_calls_linked",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_body_members",
+        "name": "record_body_members_complete_check",
+        "value": "complete = (roll_calls_linked * 20 >= roll_calls_in_service * 19)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

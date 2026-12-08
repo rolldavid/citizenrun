@@ -73,9 +73,14 @@ export async function prepareReport(
     sourceUrl: safe.url,
     allowedHosts: target.allowedHosts,
     activeHoldId: hold?.id ?? null,
+    // A money target names no measure, so the measure guard never applies to it.
+    measureKey: null,
+    measureInEvidence: false,
+    rejectedSources: [],
   });
   if (decision.kind === 'refuse') {
-    return { ok: false, code: decision.code };
+    // With no measure, the only refusal is source_not_official.
+    return { ok: false, code: 'source_not_official' };
   }
   const elections = await upcomingElectionsForPeople(tx, target.clockPersonIds, now);
   const { dueAt, electionWindow } = disputeDue(now, elections);

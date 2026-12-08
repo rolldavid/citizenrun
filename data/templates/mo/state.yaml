@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'MO'
+name: 'Missouri'
+rules_module: 'mo'
+notes: null

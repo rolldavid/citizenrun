@@ -1,0 +1,1901 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "9caf41cd-6085-4418-bd8f-a74b03b9c05b",
+  "prevIds": [
+    "3ddcfcd7-0312-4134-8dc1-df167e643df8"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_votes"
+      ],
+      "writes": [
+        "s|tbl|public.member_votes",
+        "n|tbl|public.member_votes",
+        "e|tbl|public.member_votes",
+        "n|rel|public.member_votes",
+        "n|type|public.member_votes",
+        "n|rel|public.member_votes_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "position_claims"
+      ],
+      "writes": [
+        "s|tbl|public.position_claims",
+        "n|tbl|public.position_claims",
+        "e|tbl|public.position_claims",
+        "n|rel|public.position_claims",
+        "n|type|public.position_claims",
+        "n|rel|public.position_claims_pkey",
+        "n|rel|public.position_claims_source_key_key",
+        "n|rel|public.position_claims_person_body_family_kind_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "roll_calls"
+      ],
+      "writes": [
+        "s|tbl|public.roll_calls",
+        "n|tbl|public.roll_calls",
+        "e|tbl|public.roll_calls",
+        "n|rel|public.roll_calls",
+        "n|type|public.roll_calls",
+        "n|rel|public.roll_calls_pkey",
+        "n|rel|public.roll_calls_source_key_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "member_votes",
+        "member_votes_person"
+      ],
+      "writes": [
+        "s|idx|public.member_votes_person",
+        "n|idx|public.member_votes_person",
+        "e|idx|public.member_votes_person",
+        "n|rel|public.member_votes_person"
+      ],
+      "reads": [
+        "n|tbl|public.member_votes",
+        "n|sch|public",
+        "n|col|public.member_votes.person_id",
+        "n|col|public.member_votes.roll_call_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "position_claims",
+        "position_claims_person"
+      ],
+      "writes": [
+        "s|idx|public.position_claims_person",
+        "n|idx|public.position_claims_person",
+        "e|idx|public.position_claims_person",
+        "n|rel|public.position_claims_person"
+      ],
+      "reads": [
+        "n|tbl|public.position_claims",
+        "n|sch|public",
+        "n|col|public.position_claims.person_id",
+        "n|col|public.position_claims.body_id",
+        "n|col|public.position_claims.issue_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "roll_calls",
+        "roll_calls_measure"
+      ],
+      "writes": [
+        "s|idx|public.roll_calls_measure",
+        "n|idx|public.roll_calls_measure",
+        "e|idx|public.roll_calls_measure",
+        "n|rel|public.roll_calls_measure"
+      ],
+      "reads": [
+        "n|tbl|public.roll_calls",
+        "n|sch|public",
+        "n|col|public.roll_calls.measure_id",
+        "n|col|public.roll_calls.vote_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "roll_calls",
+        "roll_calls_body"
+      ],
+      "writes": [
+        "s|idx|public.roll_calls_body",
+        "n|idx|public.roll_calls_body",
+        "e|idx|public.roll_calls_body",
+        "n|rel|public.roll_calls_body"
+      ],
+      "reads": [
+        "n|tbl|public.roll_calls",
+        "n|sch|public",
+        "n|col|public.roll_calls.body_id",
+        "n|col|public.roll_calls.vote_date",
+        "n|col|public.roll_calls.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_votes"
+      ],
+      "writes": [
+        "s|fk|public.member_votes.member_votes_roll_call_id_fkey",
+        "n|fk|public.member_votes.member_votes_roll_call_id_fkey",
+        "e|fk|public.member_votes.member_votes_roll_call_id_fkey",
+        "n|con|public.member_votes.member_votes_roll_call_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.member_votes",
+        "n|sch|public",
+        "n|tbl|public.roll_calls",
+        "n|sch|public",
+        "n|col|public.member_votes.roll_call_id",
+        "n|col|public.roll_calls.id",
+        "e|uniqueness|public.roll_calls.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_votes"
+      ],
+      "writes": [
+        "s|fk|public.member_votes.member_votes_person_id_fkey",
+        "n|fk|public.member_votes.member_votes_person_id_fkey",
+        "e|fk|public.member_votes.member_votes_person_id_fkey",
+        "n|con|public.member_votes.member_votes_person_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.member_votes",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.member_votes.person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "position_claims"
+      ],
+      "writes": [
+        "s|fk|public.position_claims.position_claims_person_id_fkey",
+        "n|fk|public.position_claims.position_claims_person_id_fkey",
+        "e|fk|public.position_claims.position_claims_person_id_fkey",
+        "n|con|public.position_claims.position_claims_person_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.position_claims",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.position_claims.person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "position_claims"
+      ],
+      "writes": [
+        "s|fk|public.position_claims.position_claims_body_id_fkey",
+        "n|fk|public.position_claims.position_claims_body_id_fkey",
+        "e|fk|public.position_claims.position_claims_body_id_fkey",
+        "n|con|public.position_claims.position_claims_body_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.position_claims",
+        "n|sch|public",
+        "n|tbl|public.record_bodies",
+        "n|sch|public",
+        "n|col|public.position_claims.body_id",
+        "n|col|public.record_bodies.id",
+        "e|uniqueness|public.record_bodies.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "position_claims"
+      ],
+      "writes": [
+        "s|fk|public.position_claims.position_claims_office_id_fkey",
+        "n|fk|public.position_claims.position_claims_office_id_fkey",
+        "e|fk|public.position_claims.position_claims_office_id_fkey",
+        "n|con|public.position_claims.position_claims_office_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.position_claims",
+        "n|sch|public",
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.position_claims.office_id",
+        "n|col|public.offices.id",
+        "e|uniqueness|public.offices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "position_claims"
+      ],
+      "writes": [
+        "s|fk|public.position_claims.position_claims_issue_id_fkey",
+        "n|fk|public.position_claims.position_claims_issue_id_fkey",
+        "e|fk|public.position_claims.position_claims_issue_id_fkey",
+        "n|con|public.position_claims.position_claims_issue_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.position_claims",
+        "n|sch|public",
+        "n|tbl|public.issues",
+        "n|sch|public",
+        "n|col|public.position_claims.issue_id",
+        "n|col|public.issues.id",
+        "e|uniqueness|public.issues.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "position_claims"
+      ],
+      "writes": [
+        "s|fk|public.position_claims.position_claims_family_id_fkey",
+        "n|fk|public.position_claims.position_claims_family_id_fkey",
+        "e|fk|public.position_claims.position_claims_family_id_fkey",
+        "n|con|public.position_claims.position_claims_family_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.position_claims",
+        "n|sch|public",
+        "n|tbl|public.issue_families",
+        "n|sch|public",
+        "n|col|public.position_claims.family_id",
+        "n|col|public.issue_families.id",
+        "e|uniqueness|public.issue_families.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "roll_calls"
+      ],
+      "writes": [
+        "s|fk|public.roll_calls.roll_calls_body_id_fkey",
+        "n|fk|public.roll_calls.roll_calls_body_id_fkey",
+        "e|fk|public.roll_calls.roll_calls_body_id_fkey",
+        "n|con|public.roll_calls.roll_calls_body_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.roll_calls",
+        "n|sch|public",
+        "n|tbl|public.record_bodies",
+        "n|sch|public",
+        "n|col|public.roll_calls.body_id",
+        "n|col|public.record_bodies.id",
+        "e|uniqueness|public.record_bodies.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "roll_calls"
+      ],
+      "writes": [
+        "s|fk|public.roll_calls.roll_calls_measure_id_fkey",
+        "n|fk|public.roll_calls.roll_calls_measure_id_fkey",
+        "e|fk|public.roll_calls.roll_calls_measure_id_fkey",
+        "n|con|public.roll_calls.roll_calls_measure_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.roll_calls",
+        "n|sch|public",
+        "n|tbl|public.measures",
+        "n|sch|public",
+        "n|col|public.roll_calls.measure_id",
+        "n|col|public.measures.id",
+        "e|uniqueness|public.measures.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "roll_calls"
+      ],
+      "writes": [
+        "s|fk|public.roll_calls.roll_calls_measure_version_id_fkey",
+        "n|fk|public.roll_calls.roll_calls_measure_version_id_fkey",
+        "e|fk|public.roll_calls.roll_calls_measure_version_id_fkey",
+        "n|con|public.roll_calls.roll_calls_measure_version_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.roll_calls",
+        "n|sch|public",
+        "n|tbl|public.measure_versions",
+        "n|sch|public",
+        "n|col|public.roll_calls.measure_version_id",
+        "n|col|public.measure_versions.id",
+        "e|uniqueness|public.measure_versions.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "member_votes",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "position_claims",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "roll_calls",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_votes",
+        "name": "roll_call_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_votes",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_votes",
+        "name": "option",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_votes",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "body_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "office_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "issue_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "family_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "advances_for",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "advances_of",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "reverses_for",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "reverses_of",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "advances_passed",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "reverses_passed",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "k_side",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "m_counted",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "not_voting",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "fast_track",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "category",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "window_from",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "window_to",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "rule_version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "rubric_version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "body_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "measure_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "measure_version_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "vote_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "session",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_number",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "motion_text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "yes_relation",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "fast_track_statute",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "contest",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "yes_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "no_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "present_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "not_voting_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "party_tallies",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "result",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "passed",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "not_counted_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "source_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_votes",
+        "name": "member_votes_person",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "person_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "roll_call_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_person",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "person_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "body_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "issue_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_measure",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "measure_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "vote_date",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_body",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "body_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "vote_date",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": true,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": true,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_votes",
+        "name": "member_votes_roll_call_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "roll_call_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "roll_calls",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_votes",
+        "name": "member_votes_person_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_person_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_body_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "body_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "record_bodies",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_office_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "office_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "offices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_issue_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "issue_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "issues",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_family_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "family_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "issue_families",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_body_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "body_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "record_bodies",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_measure_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "measure_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "measures",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_measure_version_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "measure_version_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "measure_versions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_votes",
+        "name": "member_votes_pkey",
+        "columns": [
+          "roll_call_id",
+          "person_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_person_body_family_kind_key",
+        "nameExplicit": true,
+        "columns": [
+          "person_id",
+          "body_id",
+          "family_id",
+          "kind"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_votes",
+        "name": "member_votes_option_check",
+        "value": "option in (\n    'yes', 'no', 'present', 'abstain', 'absent', 'excused', 'not_voting')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_kind_check",
+        "value": "kind in ('votes', 'prior_office_votes', 'sponsorship')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_counts_check",
+        "value": "advances_for between 0 and advances_of and reverses_for between 0 and reverses_of\n    and advances_passed between 0 and advances_of and reverses_passed between 0 and reverses_of\n    and not_voting >= 0 and fast_track between 0 and m_counted",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_m_check",
+        "value": "m_counted = advances_of + reverses_of",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_k_check",
+        "value": "k_side = advances_for + (reverses_of - reverses_for)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_evidence_floor_check",
+        "value": "m_counted + not_voting > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_category_check",
+        "value": "category in ('mostly_for', 'mostly_against')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_category_rule_check",
+        "value": "category is null\n    or (m_counted >= 5 and kind in ('votes', 'prior_office_votes')\n        and ((category = 'mostly_for' and k_side * 2 > m_counted)\n          or (category = 'mostly_against' and k_side * 2 < m_counted)))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_sponsorship_check",
+        "value": "kind <> 'sponsorship'\n    or (category is null and not_voting = 0 and fast_track = 0\n        and advances_for = advances_of and reverses_for = reverses_of)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_window_check",
+        "value": "window_from <= window_to",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_rule_version_check",
+        "value": "rule_version ~ '^r[0-9]+$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "position_claims",
+        "name": "position_claims_rubric_version_check",
+        "value": "rubric_version ~ '^[0-9]{4}\\.[0-9]+$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_source_key_check",
+        "value": "source_key ~ '^((house|senate):[0-9]{1,3}:[0-9]:[0-9]+|openstates:ocd-vote/[0-9a-f-]{36}|legistar:[a-z0-9]+(-[a-z0-9]+)*:[0-9]+)$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_kind_check",
+        "value": "kind in (\n    'passage', 'fast_track', 'killing', 'special_rule', 'procedure', 'amendment', 'nomination', 'committee', 'unknown')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_yes_relation_check",
+        "value": "yes_relation in ('for_measure', 'stopped_measure', 'none')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_kind_relation_check",
+        "value": "(kind in ('passage', 'fast_track') and yes_relation = 'for_measure')\n    or (kind = 'killing' and yes_relation = 'stopped_measure')\n    or (kind not in ('passage', 'fast_track', 'killing') and yes_relation = 'none')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_fast_track_check",
+        "value": "(kind = 'fast_track') = (fast_track_statute is not null)\n    and (fast_track_statute is null or fast_track_statute in ('aeca_36b', 'war_powers', 'nea', 'cra'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_contest_check",
+        "value": "contest in ('contested', 'lopsided', 'unanimous')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_counts_check",
+        "value": "yes_count >= 0 and no_count >= 0 and coalesce(present_count, 0) >= 0 and coalesce(not_voting_count, 0) >= 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_contest_rule_check",
+        "value": "(contest = 'unanimous') = (least(yes_count, no_count) = 0)\n    and (contest <> 'contested' or least(yes_count, no_count) * 10 >= yes_count + no_count)\n    and (contest <> 'lopsided' or least(yes_count, no_count) * 10 < yes_count + no_count)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_not_counted_reason_check",
+        "value": "not_counted_reason in (\n    'motion_kind', 'not_deciding', 'two_deciding_kinds', 'not_contested', 'text_changed', 'no_version')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_reason_rule_check",
+        "value": "(kind in ('passage', 'fast_track') or not_counted_reason is not distinct from 'motion_kind')\n    and (kind not in ('passage', 'fast_track') or contest = 'contested'\n         or (not_counted_reason is not null\n             and not_counted_reason in ('not_deciding', 'two_deciding_kinds', 'not_contested', 'text_changed',\n                                        'no_version')))\n    and (kind not in ('passage', 'fast_track') or measure_version_id is not null or not_counted_reason is not null)\n    and (not_counted_reason is distinct from 'no_version' or measure_version_id is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "roll_calls",
+        "name": "roll_calls_source_url_check",
+        "value": "source_url like 'https://%'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
