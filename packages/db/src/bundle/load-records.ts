@@ -31,7 +31,7 @@ import type { KindBundleReader } from './reader.ts';
 // staging. Steps 7 to 10 run in one transaction with no bucket call inside it. The core never
 // takes the civic lock (J-records.load does) and never logs.
 
-export type RecordsLoadOptions = Omit<LoadOptions, 'media'>; // 12a 7.8: media is unused
+export type RecordsLoadOptions = Omit<LoadOptions, 'media'>; // media is unused
 export type RecordsLoadResult = {
   readonly status: 'loaded' | 'rejected' | 'held';
   readonly stats: KindBundleStats;
@@ -43,7 +43,7 @@ type GateEntry = KindBundleStats['gates'][number];
 
 const NO_IGNORED = { overrideResolutions: 0, reportResolutions: 0 } as const;
 
-/** A statement of 12a 5.1 returned rows: the transaction rolls back and the bundle is rejected with `gate`. */
+/** A statement of the receipts rule returned rows: the transaction rolls back and the bundle is rejected with `gate`. */
 class RecordsAssertionError extends Error {
   override readonly name = 'RecordsAssertionError';
   readonly gate: string;

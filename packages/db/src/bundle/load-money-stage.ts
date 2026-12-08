@@ -275,7 +275,7 @@ export function moneyRowKeyMatches(file: MoneyFileNameR7, row: Row): boolean {
   }
 }
 
-/** The kind check: an override resolution of a money bundle names a money target type, and a label change of it is never a measure label (12a 7.7). */
+/** The kind check: an override resolution of a money bundle names a money target type, and a label change of it is never a measure label. */
 function kindMatches(file: MoneyFileNameR7, row: Row): boolean {
   if (file === 'override_resolutions') {
     return MONEY_TARGET_TYPES.includes(str(row.target_type));

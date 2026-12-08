@@ -347,7 +347,7 @@ const NEVER_LISTED_TYPES = ['X', 'Y', 'Z', 'H', 'S', 'P'];
  * money_gate_10 (rule P): a listed topic link has its basis and review date, a quoted basis its
  * quote, URL, date read and saved copy, a connected organisation's statement its Form 1 name and
  * source, and its committee is no party, candidate or leadership committee and no platform. The
- * identity clause is the pipeline's (12a 7.9): a listed `name` link needs the manifest's own
+ * identity clause is the pipeline's: a listed `name` link needs the manifest's own
  * passed `money_gate_10` check; no identity term is decided here.
  */
 export async function moneyGate10(c: MoneyGateContext): Promise<MoneyGateResult> {

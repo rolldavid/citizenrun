@@ -17,7 +17,7 @@ import {
 } from '../testing/index.ts';
 import { runRecordsAssertions } from './records-asserts.ts';
 
-// 12a 5.3 row 19: the five statements of the receipts rule on factory rows of one consistent
+// The five statements of the receipts rule on factory rows of one consistent
 // claim, each broken in a transaction the test rolls back.
 
 let db: Db;

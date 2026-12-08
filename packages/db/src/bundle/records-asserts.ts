@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
 
-// Step 8 of PIPE-records-loader: the five statements of the receipts rule (12a 5.1), run on the
+// Step 8 of PIPE-records-loader: the five statements of the receipts rule, run on the
 // live tables inside the load transaction after the upserts, for the bodies the load touched.
 // Each must return no row; the first that does names the gate the bundle is rejected with.
 

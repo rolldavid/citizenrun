@@ -6,7 +6,7 @@ import type { Enqueue } from '../queue/enqueue.ts';
 import { RECORD_TARGET_TYPES } from './load-records-stage.ts';
 
 // Steps 9 and 10 of PIPE-records-loader, inside the load transaction after the assertions: the
-// dispute resolutions the bundle carries for record targets (milestone 14's statements, 12a 7.7;
+// dispute resolutions the bundle carries for record targets (the money loader's statements;
 // D-586 item 1), then the count of active record holds whose target a load removed, found by key
 // (F11), which stay active for the admin.
 

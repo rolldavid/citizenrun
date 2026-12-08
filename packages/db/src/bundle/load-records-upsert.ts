@@ -475,7 +475,7 @@ async function insertClaims(
 }
 
 /**
- * Step 7: every staged file into its table, in 12a 7.8's order, with the retirements and the
+ * Step 7: every staged file into its table, in the loader's file order, with the retirements and the
  * deletions after the inserts that replace them. A delete a foreign key refuses throws, and the
  * caller rolls the transaction back.
  */

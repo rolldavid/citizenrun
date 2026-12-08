@@ -8,7 +8,7 @@ import { RECORDS_FAILURES_KEPT, fileKey } from './load-records-stage.ts';
 import type { RecordsGateFailure } from './load-records-stage.ts';
 import type { PersonResolution } from './load-money-resolve.ts';
 
-// Step 4 of PIPE-records-loader (F9): person keys resolved by milestone 14's resolvePersonKeys,
+// Step 4 of PIPE-records-loader (F9): person keys resolved by the money loader's resolvePersonKeys,
 // rows resting only on a pending `filing:` key skipped and counted, and every other key a staged
 // row names checked by an anti-join against the staged rows of this bundle or the live rows of the
 // parts this load leaves alone. Evidence keys are records_gate_01's, not checked here.
