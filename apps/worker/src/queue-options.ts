@@ -707,4 +707,21 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 5, // J-records.load
     },
   },
+  'record-notices.send': {
+    queue: {
+      policy: JOB_POLICIES['record-notices.send'], // J-record-notices.send
+      retryLimit: 2, // D-238
+      retryDelay: 300, // J-record-notices.send
+      retryBackoff: true, // D-238
+      retryDelayMax: 3600, // J-record-notices.send
+      expireInSeconds: 3600, // J-record-notices.send
+      heartbeatSeconds: 60, // J-record-notices.send
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-record-notices.send
+      pollingIntervalSeconds: 10, // J-record-notices.send
+    },
+  },
 };

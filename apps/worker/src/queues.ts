@@ -36,6 +36,7 @@ import { opsDeadJob } from './jobs/ops/dead.ts';
 import { opsHeartbeatJob } from './jobs/ops/heartbeat.ts';
 import { moneyLoad } from './jobs/records/money-load.ts';
 import { moneyPoll } from './jobs/records/money-poll.ts';
+import { recordNoticesSend } from './jobs/records/record-notices-send.ts';
 import { recordOverridesExport } from './jobs/records/record-overrides-export.ts';
 import { recordReportsExport } from './jobs/records/record-reports-export.ts';
 import { recordReportsSla } from './jobs/records/record-reports-sla.ts';
@@ -101,6 +102,7 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   dataOpsDigest,
   recordsPoll,
   recordsLoad,
+  recordNoticesSend,
 ];
 
 /** Every schedule, crons in UTC; nothing else calls pg-boss `schedule`. */

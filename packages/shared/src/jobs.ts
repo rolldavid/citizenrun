@@ -55,6 +55,7 @@ export const JOB_NAMES = [
   // m15
   'records.poll',
   'records.load',
+  'record-notices.send',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -107,6 +108,7 @@ export const JOB_POLICIES = {
   'data-ops.digest': 'stately',
   'records.poll': 'singleton',
   'records.load': 'singleton',
+  'record-notices.send': 'singleton',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -436,6 +438,18 @@ export const JOB_PAYLOADS = {
   'data-ops.digest': Empty,
   'records.poll': Empty,
   'records.load': z.object({ bundleId: Id, mode: z.enum(['new', 'approved', 'reload']) }).strict(),
+  // A notice run E-RADM-12 started: the private list's run id, and the body of a go-live run.
+  'record-notices.send': z
+    .object({
+      runId: Id,
+      kind: z.enum(['body_go_live', 'committee_listed']),
+      listRunId: z.string().regex(/^\d{8}T\d{6}Z$/),
+      bodyKey: z
+        .string()
+        .regex(/^[a-z0-9:_-]{1,80}$/)
+        .nullable(), // body_go_live only
+    })
+    .strict(),
 } as const satisfies Record<JobName, z.ZodType>;
 
 export type JobPayload<N extends JobName> = z.infer<(typeof JOB_PAYLOADS)[N]>;

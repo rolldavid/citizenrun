@@ -1,17 +1,25 @@
-import { gunzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import {
   MONEY_LOAD_NOW,
+  RECORDS_LOAD_NOW,
   baseMoneyRows,
+  baseRecordsRows,
   buildMoneyFixture,
+  buildRecordsFixture,
   getTestBucket,
   getTestDb,
   getTestObject,
   insertMoneyWorld,
+  insertPerson,
+  insertRecordBody,
+  insertRecordBodyMember,
   insertRecordOverride,
   insertRecordReport,
+  insertRecordsWorld,
   insertUser,
   listTestKeys,
   putMoneyFixture,
+  putRecordsFixture,
   putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
@@ -20,17 +28,24 @@ import type { JobName, JobPayload } from '@citizenrun/shared';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { deleteKeys, getObjectBytes, listKeys } from '../../lib/bucket-ops.ts';
+import { PrivatePrefixError, guardDataBucket } from '../../lib/storage.ts';
 import type { Bucket } from '../../lib/storage.ts';
 import { runJob } from '../../testing/job.ts';
 import type { JobDefinition } from '../types.ts';
 import { moneyLoad } from './money-load.ts';
 import { MONEY_POINTER_KEY, moneyPoll } from './money-poll.ts';
+import { noticeListKey, recordNoticesSend } from './record-notices-send.ts';
 import { RECORD_OVERRIDES_KEY, recordOverridesExport } from './record-overrides-export.ts';
 import { RECORD_REPORTS_PREFIX, recordReportsExport } from './record-reports-export.ts';
+import { recordReportsSla } from './record-reports-sla.ts';
+import { recordsLoad } from './records-load.ts';
+import { RECORDS_POINTER_KEY, recordsPoll } from './records-poll.ts';
 
-// TEST-money-privacy, the worker file (INV-86): the money and dispute jobs read, list and write
-// nothing under the private prefixes of the data bucket, and the dispute exports carry no user id,
-// note or requester detail. J-record-reports.sla joins this file when it is built.
+// TEST-money-privacy, the worker file (INV-86): the money, records and dispute jobs read, list and
+// write nothing under the private prefixes of the data bucket, J-record-notices.send reads only
+// notices-private/, and the dispute exports carry no user id, note or requester detail. Every job
+// here sees the bucket through the guard of lib/storage.ts, so a refused touch also fails its run.
 
 const NOW = '2027-03-02T15:00:00.000Z';
 /** The private prefixes of the data bucket; only the pipeline and the job named for each touch them. */
@@ -195,5 +210,138 @@ describe('the money jobs and the private prefixes', () => {
         expect(text, key).not.toContain(`"${name}`);
       }
     }
+  });
+});
+
+describe('the records jobs and the private prefixes', () => {
+  it('records.poll, records.load and record-reports.sla read and list nothing private', async () => {
+    const world = await insertRecordsWorld(getTestDb());
+    const fixture = buildRecordsFixture(baseRecordsRows(world), {
+      version: '20260601T110001Z-records',
+    });
+    await putRecordsFixture(fixture);
+    await putTestObject(
+      'data',
+      RECORDS_POINTER_KEY,
+      new TextEncoder().encode(
+        JSON.stringify({
+          kind: 'records',
+          version: fixture.version,
+          manifest: `bundles/${fixture.version}/manifest.json`,
+          published_at: '2026-06-01T11:00:01.000Z',
+        }),
+      ),
+      'application/json',
+    );
+    await insertRecordReport(getTestDb());
+    const { bucket, accesses } = await recordingDataBucket();
+    await runRecorded(recordsPoll, {}, bucket, RECORDS_LOAD_NOW);
+    expect(accesses.map((access) => access.key)).toContain(RECORDS_POINTER_KEY);
+    const [loading] = await getTestDb().execute<{ id: string }>(
+      sql`select id from data_bundles where kind = 'records' and status = 'loading'`,
+      'objects',
+    );
+    expect(loading).toBeDefined();
+    await runRecorded(
+      recordsLoad,
+      { bundleId: loading?.id ?? '', mode: 'new' },
+      bucket,
+      RECORDS_LOAD_NOW,
+    );
+    const [loaded] = await getTestDb().execute<{ status: string }>(
+      sql`select status from data_bundles where id = ${loading?.id ?? ''}::uuid`,
+      'objects',
+    );
+    expect(loaded?.status).toBe('loaded');
+    await runRecorded(recordReportsSla, {}, bucket);
+    expect(accesses.length).toBeGreaterThan(1);
+    expect(touchedPrivate(accesses)).toEqual([]);
+  });
+
+  it('record-notices.send reads only notices-private/', async () => {
+    const db = getTestDb();
+    const body = await insertRecordBody(db);
+    const person = await insertPerson(db);
+    await insertRecordBodyMember(db, {
+      body: { id: body.id, sourceKey: body.sourceKey },
+      person: { id: person.id, sourceKey: person.sourceKey },
+    });
+    const listRunId = '20270302T140000Z';
+    const line = {
+      line: 1,
+      addressee: 'member',
+      person_key: person.sourceKey,
+      entity_key: null,
+      issue_id: null,
+      delivery: 'web_form',
+      email: null,
+      web_form_url: `https://member.example.test/contact/${marker()}`,
+      postal_address: null,
+    };
+    await putTestObject(
+      'data',
+      noticeListKey('body_go_live', listRunId),
+      gzipSync(`${JSON.stringify(line)}\n`),
+      'application/gzip',
+    );
+    const { bucket, accesses } = await recordingDataBucket();
+    await runRecorded(
+      recordNoticesSend,
+      { runId: newId(), kind: 'body_go_live', listRunId, bodyKey: body.sourceKey },
+      bucket,
+    );
+    const touched = touchedPrivate(accesses);
+    expect(touched.length).toBeGreaterThan(0);
+    for (const access of touched) {
+      expect(access.key.startsWith('notices-private/'), access.command).toBe(true);
+      expect(['GetObjectCommand', 'HeadObjectCommand']).toContain(access.command);
+    }
+    const [row] = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from record_notices`,
+      'objects',
+    );
+    expect(row?.n).toBe(1);
+  });
+
+  it('only J-record-notices.send reads notices-private', async () => {
+    const key = noticeListKey('body_go_live', '20270302T140000Z');
+    await putTestObject('data', key, gzipSync('\n'), 'application/gzip');
+    const data = await getTestBucket('data');
+    for (const job of ['bundle.load', 'records.load', 'money.load', 'cleanup.retention'] as const) {
+      await expect(
+        getObjectBytes(guardDataBucket(data, job), key, 1000),
+        job,
+      ).rejects.toBeInstanceOf(PrivatePrefixError);
+    }
+    expect(
+      (await getObjectBytes(guardDataBucket(data, 'record-notices.send'), key, 1000)).byteLength,
+    ).toBeGreaterThan(0);
+    // The job that reads the list may neither list nor delete there.
+    await expect(
+      deleteKeys(guardDataBucket(data, 'record-notices.send'), [key]),
+    ).rejects.toBeInstanceOf(PrivatePrefixError);
+    expect(await getTestObject('data', key)).not.toBeNull();
+  });
+
+  it('cleanup.retention may list and delete under notices-private and throws on a read', async () => {
+    const key = noticeListKey('committee_listed', '20270302T140000Z');
+    await putTestObject('data', key, gzipSync('\n'), 'application/gzip');
+    const retention = guardDataBucket(await getTestBucket('data'), 'cleanup.retention');
+    await expect(getObjectBytes(retention, key, 1000)).rejects.toBeInstanceOf(PrivatePrefixError);
+    const listed: string[] = [];
+    for await (const item of listKeys(retention, 'notices-private/')) {
+      listed.push(item.key);
+    }
+    // The other private prefixes stay out of its listing of the whole bucket.
+    const everything: string[] = [];
+    for await (const item of listKeys(retention, '')) {
+      everything.push(item.key);
+    }
+    expect(listed).toEqual([key, 'notices-private/fixture.txt'].sort());
+    expect(everything).toContain(key);
+    expect(everything.filter((each) => each.startsWith('funding-private/'))).toEqual([]);
+    expect(everything.filter((each) => each.startsWith('raw/fec-filings/'))).toEqual([]);
+    expect(await deleteKeys(retention, [key])).toBe(1);
+    expect(await getTestObject('data', key)).toBeNull();
   });
 });
