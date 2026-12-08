@@ -11,10 +11,19 @@ export type RouteClassRow = {
 
 /** The class table as data, in its order; `:name` is one segment and a final `*` one or more. */
 export const ROUTE_CLASSES: readonly RouteClassRow[] = [
-  // The record pages (E-RWEB-01 to E-RWEB-04), indexed and listed in the sitemap (D-949).
+  // The record pages (E-RWEB-01 to E-RWEB-07), indexed and listed in the sitemap (D-949); matched
+  // before `public`'s `/c/:slug`.
   {
     routeClass: 'record_page',
-    patterns: ['/c/:slug/funding', '/committees/:fecId', '/how-we-count', '/corrections'],
+    patterns: [
+      '/c/:slug/funding',
+      '/c/:slug/record',
+      '/c/:slug/record/:issueId',
+      '/committees/:fecId',
+      '/measures/:slug',
+      '/how-we-count',
+      '/corrections',
+    ],
   },
   { routeClass: 'public', patterns: ['/', '/office/:slug', '/c/:slug', '/u/:handle', '/p/:id'] },
   { routeClass: 'auth', patterns: ['/welcome', '/sign-in'] },

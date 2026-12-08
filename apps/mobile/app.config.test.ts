@@ -97,6 +97,7 @@ const LINK_PATH_PREFIXES = [
   '/settings',
   '/activity',
   '/committees/',
+  '/measures/',
   '/how-we-count',
   '/corrections',
 ];
@@ -238,16 +239,47 @@ describe('buildConfig', () => {
     }
   });
 
-  it('the committee, method and corrections pages open in the app', () => {
+  it('the committee, measure, method and corrections pages open in the app', () => {
     const data = build('staging', { brand: fixtureBrand }).android?.intentFilters?.[0]?.data;
     const prefixes = (Array.isArray(data) ? data : []).map((entry) => entry.pathPrefix);
     expect(prefixes.slice(prefixes.indexOf('/activity'))).toEqual([
       '/activity',
       '/committees/',
+      '/measures/',
       '/how-we-count',
       '/corrections',
       undefined, // the root path entry
     ]);
+  });
+
+  it('the Android filters list /measures/ for the production variant', () => {
+    const withHost: BrandJson = {
+      ...fixtureBrand,
+      variants: {
+        ...fixtureBrand.variants,
+        production: { ...fixtureBrand.variants.production, host: 'app.example.test' },
+      },
+    };
+    const data = build('production', { brand: withHost }).android?.intentFilters?.[0]?.data;
+    const entries = Array.isArray(data) ? data : [];
+    expect(entries).toContainEqual({
+      scheme: 'https',
+      host: 'app.example.test',
+      pathPrefix: '/measures/',
+    });
+    // The person's record routes ride on `/c/`, already listed.
+    expect(entries.map((entry) => entry.pathPrefix)).toContain('/c/');
+  });
+
+  it('development has no filter, /measures/ included', () => {
+    const withHost: BrandJson = {
+      ...fixtureBrand,
+      variants: {
+        ...fixtureBrand.variants,
+        development: { ...fixtureBrand.variants.development, host: 'dev.example.test' },
+      },
+    };
+    expect(build('development', { brand: withHost }).android).not.toHaveProperty('intentFilters');
   });
 
   it('owner values switch fields on', () => {

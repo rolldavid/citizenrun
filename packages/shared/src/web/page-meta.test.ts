@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { TFunction } from '../i18n/format/t-function.ts';
 import { createI18n } from '../i18n/index.ts';
 import { PublicPageMetaSchema } from '../schemas/web.ts';
-import { committeePageMeta, methodPageMeta, recordPageMeta } from './page-meta.ts';
+import {
+  committeePageMeta,
+  measurePageMeta,
+  methodPageMeta,
+  personRecordLine,
+  recordPageMeta,
+  topicRecordLine,
+} from './page-meta.ts';
 
 const ORIGIN = 'https://example.org';
 const t = createI18n({ lng: 'en', appName: 'Fixture App' }).getFixedT('en') as unknown as TFunction;
@@ -64,5 +71,97 @@ describe('the record page heads', () => {
   it('a name is taken as text, never as markup or a key', () => {
     const meta = recordPageMeta({ name: '<b>{{appName}}</b>', path: '/c/x/funding' }, t, ORIGIN);
     expect(meta.title).toBe('<b>{{appName}}</b>: Record | Fixture App');
+  });
+
+  it('recordPageMeta on a record page: the record line as the description', () => {
+    const one = recordPageMeta(
+      {
+        name: 'Fixture Person',
+        path: '/c/fixture-person/record',
+        line: personRecordLine({ count: 1 }, t),
+      },
+      t,
+      ORIGIN,
+    );
+    expect(one.title).toBe('Fixture Person: Record | Fixture App');
+    expect(one.description).toBe('1 recorded vote.');
+    expect(one.canonicalUrl).toBe('https://example.org/c/fixture-person/record');
+    expect(personRecordLine({ count: 1200 }, t)).toBe('1200 recorded votes.');
+    const topic = recordPageMeta(
+      {
+        name: 'Fixture Person',
+        path: '/c/fixture-person/record/housing',
+        line: topicRecordLine({ count: 7, topic: 'Fixture housing topic' }, t),
+      },
+      t,
+      ORIGIN,
+    );
+    expect(topic.description).toBe('7 recorded votes on Fixture housing topic.');
+    expect(topicRecordLine({ count: 1, topic: 'Fixture topic' }, t)).toBe(
+      '1 recorded vote on Fixture topic.',
+    );
+    const plain = recordPageMeta(
+      { name: 'Fixture Person', path: '/c/fixture-person/record', line: null },
+      t,
+      ORIGIN,
+    );
+    expect(plain.description).toBe('Record');
+    for (const meta of [one, topic, plain]) {
+      expect(meta.robots).toBe('index');
+      expect(meta.image).toBeNull();
+      expect(PublicPageMetaSchema.parse(meta)).toEqual(meta);
+    }
+  });
+
+  it('measurePageMeta: the identifier, the measure line or the plain word, indexed, no image', () => {
+    const meta = measurePageMeta(
+      {
+        identifier: 'H.R. 6500',
+        path: '/measures/hr-6500-119',
+        title: 'Fixture Housing Act',
+        votedOn: '2025-03-10',
+      },
+      t,
+      ORIGIN,
+    );
+    expect(meta).toEqual({
+      title: 'H.R. 6500: Measure | Fixture App',
+      description: 'H.R. 6500: Fixture Housing Act. Voted March 10, 2025.',
+      canonicalUrl: 'https://example.org/measures/hr-6500-119',
+      robots: 'index',
+      ogType: 'website',
+      image: null,
+      twitterCard: 'summary',
+      appleItunesApp: null,
+      locale: 'en_US',
+    });
+    expect(PublicPageMetaSchema.parse(meta)).toEqual(meta);
+    // No vote date or no title: the plain word.
+    const plain = measurePageMeta(
+      { identifier: 'H.R. 6500', path: '/measures/hr-6500-119', title: 'Fixture', votedOn: null },
+      t,
+      ORIGIN,
+    );
+    expect(plain.description).toBe('Measure');
+    expect(
+      measurePageMeta({ identifier: 'S. 1', path: '/measures/s-1' }, t, ORIGIN).description,
+    ).toBe('Measure');
+    expect(plain.robots).not.toBe('noindex');
+    expect(plain.image).toBeNull();
+  });
+
+  it('an identifier and a title are taken as text', () => {
+    const meta = measurePageMeta(
+      {
+        identifier: '<i>{{appName}}</i>',
+        path: '/measures/x',
+        title: '{{name}}',
+        votedOn: '2025-01-02',
+      },
+      t,
+      ORIGIN,
+    );
+    expect(meta.title).toBe('<i>{{appName}}</i>: Measure | Fixture App');
+    expect(meta.description).toBe('<i>{{appName}}</i>: {{name}}. Voted January 2, 2025.');
   });
 });
