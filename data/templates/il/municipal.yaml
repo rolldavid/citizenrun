@@ -2269,7 +2269,8 @@ government_types:
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K70-10.htm
             quote: '(a) The township board shall from time to time, when requested by the supervisor, designate one or more banks or savings and loan associations in which the funds and moneys of the township in the custody of the supervisor shall be kept.'
             citation: '60 ILCS 1/70-10(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2321,7 +2322,8 @@ government_types:
           quote: (a) On the first Tuesday in December preceding the date of the regular township election, a caucus shall be held by the voters of each established political party in a township to nominate its candidates for the various offices to be filled at the election.
           citation: 60 ILCS 1/45-10(a)
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2393,7 +2395,8 @@ government_types:
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K70-10.htm
             quote: '(a) The township board shall from time to time, when requested by the supervisor, designate one or more banks or savings and loan associations in which the funds and moneys of the township in the custody of the supervisor shall be kept.'
             citation: '60 ILCS 1/70-10(a)'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -2458,7 +2461,8 @@ government_types:
             source_url: https://ilga.gov/Documents/legislation/ilcs/documents/060500050K6-506.htm
             quote: 'extend as taxes the amount certified by the county board, township board of trustees or highway board of trustees, as the case may be, which the highway commissioner has determined as necessary to be raised by taxation for the proper construction, maintenance and repair of the roads of the district'
             citation: '605 ILCS 5/6-506'
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

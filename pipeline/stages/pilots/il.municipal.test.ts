@@ -144,10 +144,11 @@ describe('Illinois municipal family', () => {
       'city-clerk': ['applies_to', 'eligibility', 'pay'],
       'city-treasurer': ['applies_to', 'eligibility', 'pay'],
       'city-council': [],
-      'township-supervisor': ['eligibility'],
-      // The statute pass: the clerk is a township officer (O-K).
-      'township-clerk': ['eligibility', 'office_type'],
-      'township-trustees': ['seats', 'term_years', 'eligibility', 'placeholder'],
+      // The statute pass: the clerk is a township officer (O-K); the township board sets each
+      // township officer's pay (60 ILCS 1/65-20(a)).
+      'township-supervisor': ['eligibility', 'pay'],
+      'township-clerk': ['eligibility', 'office_type', 'pay'],
+      'township-trustees': ['seats', 'term_years', 'eligibility', 'placeholder', 'pay'],
     };
     // The statute pass adds each entry's powers and term start (D-942), compared by the statute
     // pass cases below.
@@ -521,6 +522,16 @@ describe('Illinois statute pass, municipal', () => {
       ['DeKalb township Clerk', 1, false, 'tiger:cousub:1703719174'],
       ['DeKalb township Highway Commissioner', 1, false, 'tiger:cousub:1703719174'],
     ]);
+    // 60 ILCS 1/65-20(a) and 605 ILCS 5/6-207(a): the township board sets each officer's pay, so
+    // no amount and no range is stored.
+    for (const key of [
+      'township-supervisor',
+      'township-clerk',
+      'township-trustees',
+      'highway-commissioner',
+    ]) {
+      expect([entry(key).pay, entry(key).pay_range], key).toEqual([{ local: true }, null]);
+    }
     // 605 ILCS 5/6-116: the highway commissioner's 2029 election stays on its cycle.
     const highway = office(DEKALB_TOWNSHIP, 'DeKalb township Highway Commissioner');
     expect(electionsOf(merged, highway.slug).map((e) => [e.election_date, e.kind])).toEqual([
