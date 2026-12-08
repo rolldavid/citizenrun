@@ -270,14 +270,23 @@ describe('Missouri, the merged template', () => {
       ].sort(byFirst),
     );
 
-    // Municipal: the City of St. Louis's charter offices and its board of aldermen's placeholder.
+    // Municipal: the City of St. Louis's charter offices and its fourteen wards' alderpersons, each
+    // on its ward (no ward geometry in the base, so a district under the city).
     const stLouis = 'tiger:place:2965000';
-    expect(rows(capture('municipal'), ST_LOUIS)).toEqual([
-      ['St. Louis Comptroller', 'city-officer', 1, false, stLouis],
-      ['St. Louis Mayor', 'mayor', 1, false, stLouis],
-      ['St. Louis President of the Board of Aldermen', 'city-officer', 1, false, stLouis],
-      ['St. Louis city Council or Board of Aldermen', 'city-council', 1, true, stLouis],
-    ]);
+    expect(rows(capture('municipal'), ST_LOUIS)).toEqual(
+      [
+        ['St. Louis Comptroller', 'city-officer', 1, false, stLouis] as Row,
+        ['St. Louis Mayor', 'mayor', 1, false, stLouis] as Row,
+        ['St. Louis President of the Board of Aldermen', 'city-officer', 1, false, stLouis] as Row,
+        ...Array.from({ length: 14 }, (_, i): Row => [
+          `St. Louis Alderperson, Ward ${String(i + 1)}`,
+          'city-council',
+          1,
+          false,
+          `parent_fallback:${ST_LOUIS}:ward-${String(i + 1)}`,
+        ]),
+      ].sort(byFirst),
+    );
     // A village's five trustees (RSMo 80.040).
     expect(rows(capture('municipal'), PLATO)).toEqual([
       ['Plato village Board of Trustees', 'city-council', 5, false, 'tiger:place:2958088'],

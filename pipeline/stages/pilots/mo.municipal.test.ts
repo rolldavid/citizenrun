@@ -95,6 +95,10 @@ afterAll(async () => {
 
 type Row = [title: string, type: string, seats: number, placeholder: boolean];
 
+/** The City of St. Louis's fourteen wards. */
+const WARDS = Array.from({ length: 14 }, (_, i) => i + 1);
+const wardTitle = (n: number) => `St. Louis Alderperson, Ward ${String(n)}`;
+
 function rows(jurisdictionKey: string): Row[] {
   return officesOf(run, jurisdictionKey)
     .map((o): Row => [o.title, o.office_type_id, o.seats, o.placeholder])
@@ -167,6 +171,7 @@ describe('Missouri municipal family', () => {
           'st-louis-mayor',
           'st-louis-comptroller',
           'st-louis-board-president',
+          ...WARDS.map((n) => `st-louis-alderperson-ward-${String(n)}`),
           'village-board-of-trustees-1',
           'village-board-of-trustees-2',
           'village-board-of-trustees-3',
@@ -191,13 +196,39 @@ describe('Missouri municipal family', () => {
 
   it('the City of St. Louis takes its city offices', () => {
     // The mayor, comptroller and president of the board of aldermen (charter, art. II, §§ 2 and 3),
-    // and the board of aldermen's placeholder: no mayor or officers placeholder beside them.
-    expect(rows(ST_LOUIS)).toEqual([
-      ['St. Louis Comptroller', 'city-officer', 1, false],
-      ['St. Louis Mayor', 'mayor', 1, false],
-      ['St. Louis President of the Board of Aldermen', 'city-officer', 1, false],
-      ['St. Louis city Council or Board of Aldermen', 'city-council', 1, true],
-    ]);
+    // and an alderperson for each of the fourteen wards (the Board of Aldermen's page): no
+    // placeholder beside them.
+    expect(rows(ST_LOUIS)).toEqual(
+      [
+        ['St. Louis Comptroller', 'city-officer', 1, false] as Row,
+        ['St. Louis Mayor', 'mayor', 1, false] as Row,
+        ['St. Louis President of the Board of Aldermen', 'city-officer', 1, false] as Row,
+        ...WARDS.map((n): Row => [wardTitle(n), 'city-council', 1, false]),
+      ].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)),
+    );
+    // The odd-numbered wards are elected with the mayor, the even-numbered with the president
+    // (the Board of Election Commissioners' election years).
+    for (const n of WARDS) {
+      expect(dates(ST_LOUIS, wardTitle(n)), wardTitle(n)).toEqual(
+        dates(
+          ST_LOUIS,
+          n % 2 === 1 ? 'St. Louis Mayor' : 'St. Louis President of the Board of Aldermen',
+        ),
+      );
+      expect(office(ST_LOUIS, wardTitle(n)).term_years).toBe(4);
+    }
+    // The March 2, 2027 primary's filing window, as the Board's page shows it.
+    const primary = electionsOf(run, office(ST_LOUIS, wardTitle(2)).slug).find(
+      (e) => e.kind === 'primary',
+    );
+    expect(
+      tracksOf(run, primary?.source_key ?? '').map((t) => [
+        t.track,
+        t.opens_on,
+        t.closes_on,
+        t.closes_time,
+      ]),
+    ).toEqual([['nonpartisan', '2026-11-23', '2027-01-04', '17:00']]);
     // The mayor and comptroller were elected in 2025 after the March primary; next in 2029.
     expect(dates(ST_LOUIS, 'St. Louis Mayor')).toEqual([
       ['2025-03-04', 'primary', null],

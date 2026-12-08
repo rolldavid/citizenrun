@@ -87,6 +87,8 @@ const CLERK = office({ ...MUNICIPAL_OFFICES.townshipClerk });
 const BOARD = office({ ...MUNICIPAL_OFFICES.townshipBoard });
 const STL_PRESIDENT = office({ ...MUNICIPAL_OFFICES.stLouisBoardPresident });
 const STL_MAYOR = office({ ...MUNICIPAL_OFFICES.stLouisMayor });
+const STL_WARD_1 = office({ ...MUNICIPAL_OFFICES.stLouisAlderpersonWard1 });
+const STL_WARD_2 = office({ ...MUNICIPAL_OFFICES.stLouisAlderpersonWard2 });
 
 function contestsOf(target: OfficeRef, year: number) {
   return rules.contests({ office: target, year }).map((c) => [c.date, c.kind, c.party]);
@@ -266,10 +268,64 @@ describe('Missouri municipal family', () => {
       ['2027-04-06', 'general', null],
     ]);
     expect(contestsOf(STL_PRESIDENT, 2029)).toEqual([]);
-    // No filing rule is written for these offices.
-    expect(tracksOf(STL_PRESIDENT, { date: '2027-03-02', kind: 'primary', party: null })).toEqual(
-      [],
+  });
+
+  it("the City of St. Louis's alderpersons follow their ward's years", () => {
+    // The Board of Election Commissioners: odd-numbered wards with the mayor (2025, 2029, 2033),
+    // even-numbered wards with the president of the board (2027, 2031, 2035).
+    expect(contestsOf(STL_WARD_1, 2025)).toEqual(contestsOf(STL_MAYOR, 2025));
+    expect(contestsOf(STL_WARD_1, 2027)).toEqual([]);
+    expect(contestsOf(STL_WARD_1, 2029).map((c) => c[0])).toEqual(['2029-03-06', '2029-04-03']);
+    expect(contestsOf(STL_WARD_2, 2027)).toEqual(contestsOf(STL_PRESIDENT, 2027));
+    expect(contestsOf(STL_WARD_2, 2029)).toEqual([]);
+    const general = (o: OfficeRef, year: number) =>
+      rules.contests({ office: o, year }).find((c) => c.kind === 'general');
+    expect(general(STL_WARD_1, 2029)?.dateCitation.quote).toMatch(/odd-numbered wards/);
+    expect(general(STL_WARD_2, 2027)?.dateCitation.quote).toMatch(/even-numbered wards/);
+    expect(general(STL_PRESIDENT, 2027)?.dateCitation.citation).toBe(
+      'St. Louis City Charter, art. II, §§ 1 and 3',
     );
+  });
+
+  it("the City of St. Louis's filing window is the Board's, undeclared", async () => {
+    await eachZone(() => {
+      // The Board's dates page: "8:00am, 100 Days before the primary election" to "5:00pm, 60 days
+      // before the primary election"; its box for the March 2, 2027 primary shows "Filing begins :
+      // 11/23/26" and "Filing ends : 01/04/27": November 22, 2026 is a Sunday and January 1, 2027
+      // New Year's Day, so both move to the next business day. The withdrawal, "by 5:00pm 50 days
+      // prior", is Monday, January 11, 2027.
+      const primary2027: ContestRef = { date: '2027-03-02', kind: 'primary', party: null };
+      const [president] = tracksOf(STL_PRESIDENT, primary2027);
+      expect(president?.track).toBe('nonpartisan');
+      expect(president?.opensOn?.value).toBe('2026-11-23');
+      expect(president?.closesOn.value).toBe('2027-01-04');
+      expect(president?.closesTime?.value).toBe('17:00');
+      expect(president?.withdrawalDeadline?.value).toBe('2027-01-11');
+      expect(president?.fee?.value).toEqual({ kind: 'fixed', cents: 25_000 });
+      expect(president?.whereToFile?.value).toBe('the Board of Election Commissioners');
+      expect(president?.signatures).toBeNull();
+      const [ward] = tracksOf(STL_WARD_2, primary2027);
+      expect(ward?.fee?.value).toEqual({ kind: 'fixed', cents: 10_000 });
+      expect(ward?.closesOn.value).toBe('2027-01-04');
+      // 2029 (computed): the primary is March 6; the hundredth day before is Sunday, November 26,
+      // 2028, and the sixtieth Friday, January 5, 2029.
+      const [mayor2029] = tracksOf(STL_MAYOR, { date: '2029-03-06', kind: 'primary', party: null });
+      expect([mayor2029?.opensOn?.value, mayor2029?.closesOn.value]).toEqual([
+        '2028-11-27',
+        '2029-01-05',
+      ]);
+      // The general election takes no papers, and a primary before the pages were read none.
+      expect(tracksOf(STL_PRESIDENT, { date: '2027-04-06', kind: 'general', party: null })).toEqual(
+        [],
+      );
+      expect(tracksOf(STL_MAYOR, { date: '2025-03-04', kind: 'primary', party: null })).toEqual([]);
+      // Undeclared (D-997 item 6): no declaration names the track set, and no fixture case
+      // exercises it.
+      expect(declaredRules.some((rule) => rule.trackSet === MO_MUNI_STL)).toBe(false);
+      expect(
+        MO_MUNICIPAL_FIXTURES.some((f) => f.cases.some((c) => c.office.trackSet === MO_MUNI_STL)),
+      ).toBe(false);
+    });
   });
 
   it('a contest before the texts read takes no papers', () => {
