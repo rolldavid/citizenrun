@@ -40,6 +40,7 @@ import {
   loadTraining,
   loadSearchSynonyms,
   loadUnitOverrides,
+  isReadSource,
   loadWaveDates,
   sourceHostRules,
   validateDataFiles,
@@ -567,6 +568,18 @@ describe('sourceHostRules', () => {
       'www.electionreturns.pa.gov',
       'www.ohiosos.gov',
     ]);
+  });
+
+  it('reads the Tennessee code mirror, a public domain release, and names its release', async () => {
+    const entry = (await loadSources()).find((source) => source.id === 'tn-cic-code');
+    expect(entry).toMatchObject({
+      kind: 'crawl_host',
+      url: 'https://unicourt.github.io/cic-code-tn/',
+      licence_spdx: 'CC0-1.0',
+    });
+    expect(entry !== undefined && isReadSource(entry)).toBe(true);
+    expect(entry?.notes).toContain('release is 76 of 2021-05-21');
+    expect(sourceHostRules(entry === undefined ? [] : [entry]).forbiddenHosts).toEqual([]);
   });
 
   it('takes the host of the url when an entry gives no hosts', () => {
