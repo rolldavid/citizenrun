@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { neRules } from '@citizenrun/rules/states/ne';
 import { neMunicipalPart } from '@citizenrun/rules/states/ne/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -225,5 +226,186 @@ describe('Nebraska municipal family', () => {
     for (const office of officesOf(run, LINCOLN)) {
       expect(datesOf(office.slug), office.title).toEqual([]);
     }
+  });
+});
+
+// The statute pass (D-942): the merged template, the folder data/templates/ne/, expanded with the
+// registered module over the same saved units. Each power below is written by hand from the
+// section the fragment cites; the quote of each row is the fragment entry's own.
+const MERGED = join(repoRoot(), 'data', 'templates', 'ne');
+const law = (section: string): string =>
+  `https://nebraskalegislature.gov/laws/statutes.php?statute=${section}`;
+
+type PowerRow = readonly [power: string, relevance: number, sourceUrl: string];
+
+describe('Nebraska statute pass, municipal', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: neRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string) {
+    const found = merged.template.template.government_types
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return office;
+  }
+
+  function powersOf(slug: string) {
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  const byPower = (a: PowerRow, b: PowerRow): number => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+
+  /**
+   * The office's rows as [power, relevance, source] in power order, and each row's quote equal to
+   * its entry's.
+   */
+  function expectPowers(
+    jurisdictionKey: string,
+    title: string,
+    entryKey: string,
+    expected: readonly PowerRow[],
+  ): void {
+    const rowsOf = powersOf(mergedOffice(jurisdictionKey, title).slug);
+    expect(
+      rowsOf.map((p): PowerRow => [p.power_id, p.relevance, p.source_url ?? '']).sort(byPower),
+      title,
+    ).toEqual([...expected].sort(byPower));
+    const quotes = new Map(entry(entryKey).powers.map((p) => [p.power, p.quote]));
+    for (const row of rowsOf) {
+      expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+      expect(row.quote, `${title} ${row.power_id}`).toBe(quotes.get(row.power_id));
+    }
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Omaha's mayor shares by the veto each measure of the council (14-216).
+    expectPowers(OMAHA, 'Omaha city Mayor', 'omaha-mayor', [
+      ['zoning-land-use', 2, law('14-216')],
+      ['property-tax-levy', 2, law('14-216')],
+      ['public-employee-bargaining', 2, law('14-216')],
+    ]);
+    expect(powersOf(mergedOffice(OMAHA, 'Omaha city Mayor').slug)[0]?.quote).toBe(
+      'The vote of five members of the city council shall be required to override any veto by the mayor.',
+    );
+    // Each of Omaha's seven council offices carries the council's powers.
+    for (let n = 1; n <= 7; n += 1) {
+      expectPowers(OMAHA, `Omaha city City Council, District ${String(n)}`, 'omaha-city-council', [
+        ['zoning-land-use', 3, law('14-402')],
+        ['building-energy-codes', 3, law('18-132')],
+        ['utility-rates', 3, law('14-106')],
+        ['tax-abatements', 2, law('18-2116')],
+        ['public-health-programs', 2, law('14-103')],
+        ['local-transport-funding', 2, law('14-385')],
+        ['property-tax-levy', 2, law('14-102')],
+        ['public-employee-bargaining', 3, law('14-215')],
+      ]);
+    }
+    // Lincoln's levy is set in the judgment of the mayor and council (15-202).
+    expectPowers(LINCOLN, 'Lincoln city Mayor', 'lincoln-mayor', [
+      ['property-tax-levy', 2, law('15-202')],
+    ]);
+    // A first-class mayor: the veto (16-313), the board of health (16-238), the pay ordinance (16-310).
+    expectPowers(BEATRICE, 'Beatrice city Mayor', 'first-class-mayor', [
+      ['zoning-land-use', 2, law('16-313')],
+      ['public-health-programs', 2, law('16-238')],
+      ['property-tax-levy', 2, law('16-313')],
+      ['public-employee-bargaining', 2, law('16-310')],
+    ]);
+    // A second-class mayor: the veto (17-111), the police (17-107), the board of health (17-121),
+    // the pay ordinance (17-108).
+    for (const [key, title] of [
+      [WYMORE, 'Wymore city Mayor'],
+      [BLUE_SPRINGS, 'Blue Springs city Mayor'],
+    ] as const) {
+      expectPowers(key, title, 'second-class-mayor', [
+        ['zoning-land-use', 2, law('17-111')],
+        ['police-jail-budget', 2, law('17-107')],
+        ['public-health-programs', 2, law('17-121')],
+        ['property-tax-levy', 2, law('17-111')],
+        ['public-employee-bargaining', 2, law('17-108')],
+      ]);
+    }
+    // The township board lets the township's road contracts (39-1523); its type has no default.
+    expectPowers(ADAMS_TOWNSHIP, 'Adams township Township Board', 'township-board', [
+      ['local-transport-funding', 2, law('39-1523')],
+    ]);
+  });
+
+  it("a placeholder body keeps its entry's powers out of the expansion", () => {
+    // The councils and boards each city or village sizes itself are placeholders (PIPE-expand
+    // step 2): their entries cite the statute's powers, and their offices carry none.
+    for (const [key, title, entryKey] of [
+      [BEATRICE, 'Beatrice city City Council', 'first-class-city-council'],
+      [WYMORE, 'Wymore city City Council', 'second-class-city-council'],
+      [CORTLAND, 'Cortland village Board of Trustees', 'village-board-of-trustees'],
+      [LINCOLN, 'Lincoln city City Council', 'lincoln-city-council'],
+    ] as const) {
+      expect(entry(entryKey).powers.length, entryKey).toBeGreaterThan(0);
+      expect(powersOf(mergedOffice(key, title).slug), title).toEqual([]);
+    }
+    expect(
+      entry('village-board-of-trustees').powers.map((p) => [p.power, p.relevance, p.citation]),
+    ).toEqual([
+      ['zoning-land-use', 3, 'Neb. Rev. Stat. 19-901(1)'],
+      ['building-energy-codes', 3, 'Neb. Rev. Stat. 18-132(1)'],
+      ['water-supply-rates', 3, 'Neb. Rev. Stat. 17-542'],
+      ['tax-abatements', 2, 'Neb. Rev. Stat. 18-2116(1)'],
+      ['local-transport-funding', 2, 'Neb. Rev. Stat. 17-508'],
+      ['property-tax-levy', 2, 'Neb. Rev. Stat. 17-506'],
+      ['public-employee-bargaining', 3, 'Neb. Rev. Stat. 17-209'],
+    ]);
+  });
+
+  it('terms that begin at a council meeting or weeks after the election carry no term start', () => {
+    // Omaha's terms "commence on the fourth Monday after such election" (14-201(1)); first-class
+    // terms on "the first regular meeting of the city council in December" (16-302.01); the
+    // second-class mayor and council and the village board likewise (17-107(1), 17-104, 17-202).
+    // A term start is a month with a day or an nth weekday, so none of these is written; Lincoln's
+    // is its charter's, and no section read fixes the township board's.
+    for (const key of [
+      'omaha-mayor',
+      'omaha-city-council',
+      'lincoln-mayor',
+      'lincoln-city-council',
+      'first-class-mayor',
+      'first-class-city-council',
+      'second-class-mayor',
+      'second-class-city-council',
+      'village-board-of-trustees',
+      'township-board',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('no township officer is elected apart from the township board', () => {
+    // 32-530: the three elected officers choose among themselves the clerk, the treasurer and the
+    // chairperson, so the township elects its board and no separate officer.
+    expect(
+      officesOf(merged, ADAMS_TOWNSHIP).map((o) => [o.title, o.office_type_id, o.seats]),
+    ).toEqual([['Adams township Township Board', 'township-board', 3]]);
+    const township = merged.template.template.government_types.find((t) => t.kind === 'township');
+    expect(township?.offices.map((o) => o.office_type)).toEqual(['township-board']);
   });
 });
