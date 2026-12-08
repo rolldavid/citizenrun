@@ -8,14 +8,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ohRules } from '@citizenrun/rules/states/oh';
 import { ohBaseRules } from '@citizenrun/rules/states/oh/base';
 import { ohCourtsPart } from '@citizenrun/rules/states/oh/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
-import type { OfficeEntry } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -278,8 +281,8 @@ describe('Ohio courts family', () => {
     // Every id the fragment names is the base module's or the part's, and the part's is named.
     const entries = templateOfficeEntries(fragment.template).map(({ entry }) => entry);
     const courts = entries.filter((e) => FAMILY_OFFICE_TYPES.courts.includes(e.office_type));
-    // The fragment's 14 statewide entries and 69 county entries; the rest is the stubbed township.
-    expect(courts).toHaveLength(83);
+    // The fragment's 14 statewide entries and 70 county entries; the rest is the stubbed township.
+    expect(courts).toHaveLength(84);
     for (const entry of courts) {
       expect(MODULE.schedules).toContain(entry.schedule);
       expect(MODULE.trackSets).toContain(entry.track_set);
@@ -318,7 +321,8 @@ describe('Ohio courts family', () => {
     expect(appeals.map((e) => e.seats.count?.value)).toEqual([6, 5, 4, 4, 6, 5, 4, 12, 5, 8, 5, 5]);
     // R.C. 2301.02: 311 judges in all, each county's in one office or, where R.C. 2301.03 elects
     // judges to a division, one office for each division; Champaign's probate judge is a judge of its
-    // domestic relations-juvenile-probate division (R.C. 2301.03(DD)), so 312 seats.
+    // domestic relations-juvenile-probate division (R.C. 2301.03(DD)), so 312 seats; with the six
+    // judges of Cuyahoga's juvenile court division (R.C. 2153.02), elected apart from them, 318.
     const commonPleas = countyEntries().filter((e) => e.key.startsWith('common-pleas-'));
     let judges = 0;
     for (const name of COUNTIES) {
@@ -327,7 +331,7 @@ describe('Ohio courts family', () => {
       expect(new Set(entries.map((e) => e.title)).size, name).toBe(entries.length);
       judges += entries.reduce((sum, e) => sum + (e.seats.count?.value ?? 0), 0);
     }
-    expect(judges).toBe(312);
+    expect(judges).toBe(318);
     // R.C. 2101.02 and 2301.02: a probate judge in every county but the six whose common pleas judge
     // does the probate work and Champaign (R.C. 2301.03(DD)); Cuyahoga has two (R.C. 2101.021).
     const noProbate = ['Champaign', 'Harrison', 'Henry', 'Morgan', 'Morrow', 'Noble', 'Wyandot'];
@@ -493,6 +497,15 @@ describe('Ohio courts family', () => {
         'tiger:county:39035',
       ],
       [
+        'Cuyahoga County Court of Common Pleas, Juvenile Court Division Judge',
+        'trial-judge',
+        6,
+        null,
+        6,
+        false,
+        'tiger:county:39035',
+      ],
+      [
         'Cuyahoga County Court of Common Pleas, Probate Division Judge',
         'trial-judge',
         2,
@@ -586,6 +599,287 @@ describe('Ohio courts family', () => {
         '2026-02-23',
         "the board of elections of the most populous county of the court's district",
       ],
+    ]);
+  });
+});
+
+// The statute pass on the merged template (data/templates/oh/, every family's fragment), expanded with
+// the registered module over the same saved units. Expected values are written by hand from the
+// courts fragment and the Revised Code sections it cites (D-942: O-D for the term starts). Ohio puts
+// no judge to a retention vote and elects no trial court over a group of counties, so neither case
+// is written here.
+describe('Ohio statute pass, court', () => {
+  const MERGED = join(repoRoot(), 'data', 'templates', 'oh');
+  const RC = 'https://codes.ohio.gov/ohio-revised-code/section-';
+  const COURT_TYPES: ReadonlySet<string> = new Set(FAMILY_OFFICE_TYPES.courts);
+  const BAIL_COMMON_PLEAS = {
+    power_id: 'bail-and-sentencing',
+    relevance: 3,
+    quote:
+      'The court of common pleas has original jurisdiction of all crimes and offenses, except in cases of minor offenses the exclusive jurisdiction of which is vested in courts inferior to the court of common pleas.',
+    source_url: `${RC}2931.03`,
+  };
+  const BAIL_MUNICIPAL = {
+    power_id: 'bail-and-sentencing',
+    relevance: 3,
+    quote:
+      'The municipal court has jurisdiction to hear misdemeanor cases committed within its territory',
+    source_url: `${RC}1901.20`,
+  };
+  const BAIL_JUVENILE = {
+    power_id: 'bail-and-sentencing',
+    relevance: 2,
+    quote:
+      'the juvenile court has original jurisdiction under the Revised Code: (1) To hear and determine all cases of misdemeanors charging adults with any act or omission with respect to any child',
+    source_url: `${RC}2151.23`,
+  };
+  const BAIL_APPEALS = {
+    power_id: 'bail-and-sentencing',
+    relevance: 2,
+    quote:
+      'The appellate court may increase, reduce, or otherwise modify a sentence that is appealed under this section or may vacate the sentence and remand the matter to the sentencing court for resentencing.',
+    source_url: `${RC}2953.08`,
+  };
+  const BAIL_SUPREME = {
+    power_id: 'bail-and-sentencing',
+    relevance: 2,
+    quote:
+      'the supreme court shall review upon appeal the sentence of death at the same time that they review the other issues in the case.',
+    source_url: `${RC}2929.05`,
+  };
+  const HOUSING = {
+    power_id: 'housing-court',
+    relevance: 2,
+    quote:
+      "any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them",
+    source_url: `${RC}1923.01`,
+  };
+
+  let merged: StateTemplate;
+  let statute: PilotRun;
+
+  beforeAll(async () => {
+    merged = StateTemplateSchema.parse(
+      parseYaml(await readTemplateFile(MERGED), 'data/templates/oh'),
+    );
+    statute = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: ohRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function courtsOf(jurisdictionKey: string) {
+    return officesOf(statute, jurisdictionKey)
+      .filter((o) => COURT_TYPES.has(o.office_type_id))
+      .toSorted((a, b) => a.title.localeCompare(b.title));
+  }
+
+  function courtSlug(jurisdictionKey: string, title: string): string {
+    return only(courtsOf(jurisdictionKey).filter((o) => o.title === title)).slug;
+  }
+
+  function powersOf(slug: string) {
+    return statute.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => ({
+        power_id: p.power_id,
+        relevance: p.relevance,
+        quote: p.quote,
+        source_url: p.source_url,
+      }));
+  }
+
+  function mergedEntry(key: string): OfficeEntry {
+    return only(
+      [...merged.statewide, ...merged.government_types.flatMap((t) => t.offices)].filter(
+        (e) => e.key === key,
+      ),
+    );
+  }
+
+  it('courts of one county are county offices', () => {
+    const view = (key: string) =>
+      courtsOf(key).map((o) => [o.title, o.seats, o.term_years, o.partisan, o.district_key]);
+    expect(view(FRANKLIN)).toEqual([
+      [
+        'Franklin County Court of Common Pleas, Domestic Relations Division Judge',
+        7,
+        6,
+        false,
+        'tiger:county:39049',
+      ],
+      [
+        'Franklin County Court of Common Pleas, General Division Judge',
+        17,
+        6,
+        false,
+        'tiger:county:39049',
+      ],
+      [
+        'Franklin County Court of Common Pleas, Probate Division Judge',
+        1,
+        6,
+        false,
+        'tiger:county:39049',
+      ],
+      ['Franklin County Municipal Court Judge', 15, 6, false, 'tiger:county:39049'],
+    ]);
+    // R.C. 2153.02: Cuyahoga's juvenile court division has six judges of its own.
+    expect(view(CUYAHOGA)).toEqual([
+      [
+        'Cuyahoga County Court of Common Pleas, Domestic Relations Division Judge',
+        5,
+        6,
+        false,
+        'tiger:county:39035',
+      ],
+      [
+        'Cuyahoga County Court of Common Pleas, General Division Judge',
+        34,
+        6,
+        false,
+        'tiger:county:39035',
+      ],
+      [
+        'Cuyahoga County Court of Common Pleas, Juvenile Court Division Judge',
+        6,
+        6,
+        false,
+        'tiger:county:39035',
+      ],
+      [
+        'Cuyahoga County Court of Common Pleas, Probate Division Judge',
+        2,
+        6,
+        false,
+        'tiger:county:39035',
+      ],
+    ]);
+    // R.C. 2301.02: Harrison's one common pleas judge also serves as its probate judge.
+    expect(view(HARRISON)).toEqual([
+      ['Harrison County Court of Common Pleas Judge', 1, 6, false, 'tiger:county:39067'],
+    ]);
+  });
+
+  it('statute powers carry their quotes', () => {
+    for (const [unit, title, want] of [
+      [
+        FRANKLIN,
+        'Franklin County Court of Common Pleas, General Division Judge',
+        [BAIL_COMMON_PLEAS, HOUSING],
+      ],
+      [MERCER, 'Mercer County Court of Common Pleas Judge', [BAIL_COMMON_PLEAS, HOUSING]],
+      [HARRISON, 'Harrison County Court of Common Pleas Judge', [BAIL_COMMON_PLEAS, HOUSING]],
+      [FRANKLIN, 'Franklin County Municipal Court Judge', [BAIL_MUNICIPAL, HOUSING]],
+      [MERCER, 'Celina Municipal Court Judge', [BAIL_MUNICIPAL, HOUSING]],
+      [
+        CUYAHOGA,
+        'Cuyahoga County Court of Common Pleas, Juvenile Court Division Judge',
+        [BAIL_JUVENILE],
+      ],
+      ['state:OH', 'Judge of the Tenth District Court of Appeals', [BAIL_APPEALS]],
+      ['state:OH', 'Chief Justice of the Supreme Court of Ohio', [BAIL_SUPREME]],
+      ['state:OH', 'Justice of the Supreme Court of Ohio', [BAIL_SUPREME]],
+    ] as const) {
+      expect(powersOf(courtSlug(unit, title)), title).toEqual(want);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // No power id names a domestic relations or probate division's work, so these entries keep the
+    // trial-judge defaults of data/relevance-defaults.yaml, unquoted.
+    const defaults = [
+      { power_id: 'bail-and-sentencing', relevance: 3, quote: null, source_url: null },
+      { power_id: 'housing-court', relevance: 2, quote: null, source_url: null },
+    ];
+    for (const [unit, title] of [
+      [FRANKLIN, 'Franklin County Court of Common Pleas, Domestic Relations Division Judge'],
+      [FRANKLIN, 'Franklin County Court of Common Pleas, Probate Division Judge'],
+      [CUYAHOGA, 'Cuyahoga County Court of Common Pleas, Probate Division Judge'],
+    ] as const) {
+      expect(powersOf(courtSlug(unit, title)), title).toEqual(defaults);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // R.C. 2503.02, 2101.02, 1901.07(A) and 2301.03(CC)(1) and (Z)(1), each the year after the
+    // election.
+    for (const [key, value, electedIn, begins] of [
+      ['chief-justice-of-the-supreme-court', { month: 1, day: 1 }, 2028, '2029-01-01'],
+      ['probate-judge', { month: 2, day: 9 }, 2026, '2027-02-09'],
+      ['municipal-court-judge-celina', { month: 1, day: 1 }, 2029, '2030-01-01'],
+      ['county-municipal-court-judge-a', { month: 1, day: 1 }, 2029, '2030-01-01'],
+      ['common-pleas-family-court-judge-logan', { month: 1, day: 2 }, 2028, '2029-01-02'],
+      [
+        'common-pleas-domestic-relations-juvenile-probate-judge-marion',
+        { month: 2, day: 9 },
+        2028,
+        '2029-02-09',
+      ],
+    ] as const) {
+      const start = mergedEntry(key).term_start;
+      expect(start?.value, key).toEqual({ ...value, nth_weekday: null, year_offset: 1 });
+      expect(start === null ? null : termStartDate(start.value, electedIn), key).toBe(begins);
+    }
+    expect(mergedEntry('chief-justice-of-the-supreme-court').term_start?.quote).toBe(
+      'shall hold office for six years commencing on the first day of January next after his election.',
+    );
+    // Where the seats of one entry begin on different days (R.C. 2503.03's two justices, the
+    // additional appellate judges of R.C. 2501.011 to 2501.013, the judgeships of R.C. 2301.02 and
+    // 2153.03, a municipal court electing two judges in one year), the entry has no term start.
+    for (const key of [
+      'justice-of-the-supreme-court',
+      'tenth-district-court-of-appeals-judge',
+      'common-pleas-judge-franklin',
+      'common-pleas-judge-1a',
+      'common-pleas-juvenile-court-judge-cuyahoga',
+      'probate-judge-cuyahoga',
+      'municipal-court-judge-franklin',
+      'municipal-court-judge-delaware',
+    ]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('judges carry the qualifications the Revised Code states', () => {
+    const kinds = (key: string) => mergedEntry(key).eligibility.map((e) => [e.kind, e.citation]);
+    expect(kinds('chief-justice-of-the-supreme-court')).toEqual([
+      ['other', 'Ohio Const. art. IV, sec. 6(C)'],
+      ['other', 'R.C. 2503.01'],
+      ['other', 'R.C. 2503.01'],
+    ]);
+    expect(kinds('tenth-district-court-of-appeals-judge')).toEqual([
+      ['other', 'Ohio Const. art. IV, sec. 6(C)'],
+      ['other', 'R.C. 2501.02(A)'],
+      ['other', 'R.C. 2501.02(A)'],
+    ]);
+    expect(kinds('common-pleas-judge-franklin')).toEqual([
+      ['other', 'Ohio Const. art. IV, sec. 6(C)'],
+      ['residency', 'R.C. 2301.01(A)'],
+      ['other', 'R.C. 2301.01(A)'],
+      ['other', 'R.C. 2301.01(A)'],
+    ]);
+    expect(kinds('probate-judge')).toEqual([
+      ['other', 'Ohio Const. art. IV, sec. 6(C)'],
+      ['residency', 'R.C. 2301.01(A), applied by R.C. 2101.02'],
+      ['other', 'R.C. 2301.01(A), applied by R.C. 2101.02'],
+      ['other', 'R.C. 2301.01(A), applied by R.C. 2101.02'],
+    ]);
+    expect(kinds('municipal-court-judge-celina')).toEqual([
+      ['other', 'Ohio Const. art. IV, sec. 6(C)'],
+      ['registered_voter', 'R.C. 1901.06(A)'],
+      ['residency', 'R.C. 1901.06(A)'],
+      ['other', 'R.C. 1901.06(A)'],
+      ['other', 'R.C. 1901.06(A)'],
+    ]);
+    expect(kinds('common-pleas-juvenile-court-judge-cuyahoga')).toEqual([
+      ['other', 'Ohio Const. art. IV, sec. 6(C)'],
+      ['registered_voter', 'R.C. 2153.02'],
+      ['residency', 'R.C. 2153.02'],
+      ['other', 'R.C. 2153.02'],
     ]);
   });
 });
