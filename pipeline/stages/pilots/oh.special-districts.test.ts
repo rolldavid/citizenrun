@@ -8,6 +8,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
+import { ohRules } from '@citizenrun/rules/states/oh';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { ohBaseRules } from '@citizenrun/rules/states/oh/base';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -40,6 +41,7 @@ const FIXTURES = join(
   'oh',
   'special-districts',
 );
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'oh');
 const TODAY = '2026-12-01';
 const NOW = new Date('2026-12-01T12:00:00.000Z');
 
@@ -114,6 +116,27 @@ function officesNamed(name: string) {
   return officesOf(capture.run, key);
 }
 
+/** A block with the fields the statute pass adds to its offices removed (D-942). */
+function withoutPassFields(block: { key: string } | undefined): unknown {
+  if (block === undefined) {
+    return undefined;
+  }
+  const { offices, ...rest } = block as { key: string; offices?: Record<string, unknown>[] };
+  if (offices === undefined) {
+    return rest;
+  }
+  return {
+    ...rest,
+    offices: offices.map((office) => {
+      const kept = { ...office };
+      delete kept['powers'];
+      delete kept['pay'];
+      delete kept['term_start'];
+      return kept;
+    }),
+  };
+}
+
 /** Type, title, seats, placeholder and district key of each office of the unit. */
 function board(name: string) {
   return officesNamed(name).map((o) => [
@@ -147,11 +170,13 @@ describe('OH special-districts fragment', () => {
     // The moved blocks keep their order at the head of the fragment, so every unit they classified
     // is classified as before, and each equals the single file's block value for value.
     expect(fragment.special_districts.slice(0, MOVED.length).map((b) => b.key)).toEqual([...MOVED]);
+    // The statute pass adds `powers`, `pay` and `term_start` to the moved offices (D-942); they are
+    // stripped from both sides, so every other field is still compared.
     for (const block of single.special_districts) {
       expect(
-        fragment.special_districts.find((b) => b.key === block.key),
+        withoutPassFields(fragment.special_districts.find((b) => b.key === block.key)),
         block.key,
-      ).toEqual(block);
+      ).toEqual(withoutPassFields(block));
     }
   });
 
@@ -247,5 +272,118 @@ describe('OH special-districts fragment', () => {
     }
     // Two supervisor boards and five placeholders.
     expect(offices).toEqual(7);
+  });
+});
+
+describe('Ohio statute pass, special-district', () => {
+  // The merged template (every fragment of data/templates/oh/) with the state's own module, over the
+  // `first` capture. The supervisors' board is the only elected special-district office in Ohio.
+  const SWCD_POWER_URL = 'https://codes.ohio.gov/ohio-revised-code/section-940.06';
+  let merged: PilotRun;
+  let units: PilotUnits;
+
+  beforeAll(async () => {
+    units = await loadPilotUnits(join(FIXTURES, 'first'));
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: ohRules,
+      units,
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The one office of a saved unit in the merged run. */
+  function supervisors(name: string) {
+    const unit = units.jurisdictions.find((j) => j.name === name);
+    if (unit === undefined) {
+      throw new Error(`no saved unit named ${name}`);
+    }
+    const offices = officesOf(merged, unit.source_key);
+    expect(
+      offices.map((o) => o.office_type_id),
+      name,
+    ).toEqual(['soil-water-conservation-board']);
+    const [office] = offices;
+    if (office === undefined) {
+      throw new Error(`no office for ${name}`);
+    }
+    return office;
+  }
+
+  // One unit of each block that elects supervisors: '88 - SOIL AND WATER CONSERVATION' (Lucas) and
+  // '59 - OTHER NATURAL RESOURCES' (Lorain).
+  const UNITS = [
+    'Lucas Soil and Water Conservation District',
+    'Lorain Soil and Water Conservation District',
+  ] as const;
+
+  it('statute powers carry their quotes', () => {
+    // R.C. 940.06: the board directs the district's conservation plans and works. The entry's list
+    // replaces the type's default, which is the same power, now quoted.
+    for (const name of UNITS) {
+      const office = supervisors(name);
+      const rows = merged.expand.officePowers.filter((p) => p.office_key === office.slug);
+      expect(
+        rows.map((p) => [p.power_id, p.relevance, p.source_url]),
+        name,
+      ).toEqual([['soil-water-conservation', 3, SWCD_POWER_URL]]);
+      const quote = rows[0]?.quote ?? '';
+      // The row's quote is the template entry's own, unchanged.
+      type Entries = {
+        special_districts: { offices: { key: string; powers: { quote: string }[] }[] }[];
+      };
+      const entries = (merged.template.template as unknown as Entries).special_districts.flatMap(
+        (b) => b.offices,
+      );
+      expect(
+        entries.filter((e) => e.powers.length > 0).map((e) => e.powers[0]?.quote),
+        name,
+      ).toEqual([quote, quote]);
+      expect(
+        quote.startsWith(
+          'The board of supervisors of a soil and water conservation district have the following powers in addition to its other powers:',
+        ),
+        name,
+      ).toBe(true);
+      expect(
+        quote.endsWith(
+          '(B) To develop plans for the conservation of soil resources, for the control and prevention of soil erosion, and for works of improvement for flood prevention and the conservation, development, utilization, and disposal of water within the district, and to publish those plans and information;',
+        ),
+        name,
+      ).toBe(true);
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // R.C. 940.05(B): a supervisor receives no compensation for the supervisor's services. No
+    // section of Chapter 940 states a maximum, so the maximum columns stay empty.
+    for (const name of UNITS) {
+      const office = supervisors(name);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        name,
+      ).toEqual(['none', 0, 'year', null, null]);
+    }
+  });
+
+  it('no term start is written where the law states none', () => {
+    // R.C. 940.04 gives the three-year term and no day it begins, so no supervisor entry has one.
+    for (const name of UNITS) {
+      expect(supervisors(name).term_years, name).toBe(3);
+    }
+    type Entries = { special_districts: { offices: { term_start: unknown }[] }[] };
+    const template = merged.template.template as unknown as Entries;
+    for (const block of template.special_districts) {
+      for (const entry of block.offices) {
+        expect(entry.term_start).toBeNull();
+      }
+    }
   });
 });
