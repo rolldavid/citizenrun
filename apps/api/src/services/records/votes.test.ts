@@ -1,0 +1,154 @@
+import type { LabelledVoteRow } from '@citizenrun/db/records';
+import { describe, expect, it } from 'vitest';
+import { chooseRows, rowGroup } from './votes.ts';
+
+// The row chooser of E-REC-02 step 2: which label of an issue a roll call's row shows.
+
+const ISSUE = 'housing';
+
+function labelled(overrides: Partial<LabelledVoteRow> = {}): LabelledVoteRow {
+  return {
+    option: 'yes',
+    rollCallId: 'rc-1',
+    rollCallKey: 'house:200:1:1',
+    bodyId: 'body-1',
+    voteDate: '2025-03-10',
+    motionText: 'On passage',
+    kind: 'passage',
+    yesRelation: 'for_measure',
+    fastTrackStatute: null,
+    contest: 'contested',
+    yesCount: 60,
+    noCount: 40,
+    presentCount: null,
+    notVotingCount: null,
+    partyTallies: null,
+    result: 'Passed',
+    passed: true,
+    notCountedReason: null,
+    rollCallUrl: 'https://clerk.house.gov/votes/1',
+    votedVersionId: 'v-voted',
+    measureId: 'm-1',
+    measureKey: 'congress:200:hr:1',
+    measureSlug: 'fixture-measure-1',
+    identifier: 'H.R. 1',
+    title: 'Fixture measure 1',
+    measureUrl: 'https://www.congress.gov/bill/1',
+    labelId: 'label-1',
+    labelVersionId: 'v-voted',
+    issueId: ISSUE,
+    familyId: 'family-a',
+    familyKey: 'housing.family-a',
+    familySort: 1,
+    yesMeans: 'advances',
+    clean: 'clean',
+    binding: true,
+    quote: 'Fixture quote',
+    quoteSource: 'text',
+    method: 'two_pass',
+    status: 'audited',
+    textBasis: 'whole',
+    labelVersionDate: '2025-01-01',
+    labelVersionCode: 'ih',
+    ...overrides,
+  };
+}
+
+function only(rows: Map<string, Array<LabelledVoteRow & { labelOnVotedVersion: boolean }>>) {
+  const shown = rows.get(ISSUE) ?? [];
+  expect(shown).toHaveLength(1);
+  const [row] = shown;
+  if (row === undefined) {
+    throw new Error('no row');
+  }
+  return row;
+}
+
+describe('chooseRows', () => {
+  it("the voted version's label wins", () => {
+    const row = only(
+      chooseRows([
+        labelled({
+          labelId: 'label-newer',
+          labelVersionId: 'v-newer',
+          labelVersionDate: '2025-06-01',
+          labelVersionCode: 'eh',
+          familySort: 0,
+        }),
+        labelled({ labelId: 'label-voted', labelVersionId: 'v-voted' }),
+      ]),
+    );
+    expect(row.labelId).toBe('label-voted');
+    expect(row.labelOnVotedVersion).toBe(true);
+  });
+
+  it('the lowest family sort wins on one version', () => {
+    const row = only(
+      chooseRows([
+        labelled({ labelId: 'label-none', familyId: null, familyKey: null, familySort: null }),
+        labelled({ labelId: 'label-b', familyId: 'family-b', familySort: 5 }),
+        labelled({ labelId: 'label-a', familyId: 'family-a', familySort: 2 }),
+      ]),
+    );
+    expect(row.labelId).toBe('label-a');
+    expect(row.labelOnVotedVersion).toBe(true);
+  });
+
+  it('a vote with no version takes the newest labelled version without an effect', () => {
+    const row = only(
+      chooseRows([
+        labelled({
+          votedVersionId: null,
+          labelId: 'label-undated',
+          labelVersionId: 'v-undated',
+          labelVersionDate: null,
+          labelVersionCode: 'zz',
+        }),
+        labelled({
+          votedVersionId: null,
+          labelId: 'label-old',
+          labelVersionId: 'v-old',
+          labelVersionDate: '2025-01-01',
+          labelVersionCode: 'ih',
+        }),
+        labelled({
+          votedVersionId: null,
+          labelId: 'label-new',
+          labelVersionId: 'v-new',
+          labelVersionDate: '2025-05-01',
+          labelVersionCode: 'eh',
+        }),
+      ]),
+    );
+    expect(row.labelId).toBe('label-new');
+    expect(row.labelOnVotedVersion).toBe(false);
+  });
+
+  it('a mixed label puts the row in the larger group', () => {
+    const row = only(chooseRows([labelled({ clean: 'mixed' })]));
+    expect(rowGroup(row)).toBe('larger');
+    expect(rowGroup(only(chooseRows([labelled()])))).toBe('votes');
+  });
+
+  it('keeps one row per roll call and issue, newest first, then by roll-call key', () => {
+    const rows = chooseRows([
+      labelled({ rollCallId: 'rc-b', rollCallKey: 'house:200:1:3', voteDate: '2025-03-10' }),
+      labelled({ rollCallId: 'rc-a', rollCallKey: 'house:200:1:2', voteDate: '2025-03-10' }),
+      labelled({ rollCallId: 'rc-c', rollCallKey: 'house:200:1:4', voteDate: '2025-04-01' }),
+      labelled({
+        rollCallId: 'rc-c',
+        rollCallKey: 'house:200:1:4',
+        voteDate: '2025-04-01',
+        labelId: 'label-2',
+        familySort: 9,
+      }),
+      labelled({ rollCallId: 'rc-d', issueId: 'taxes', labelId: 'label-taxes' }),
+    ]);
+    expect((rows.get(ISSUE) ?? []).map((row) => row.rollCallKey)).toEqual([
+      'house:200:1:4',
+      'house:200:1:2',
+      'house:200:1:3',
+    ]);
+    expect(rows.get('taxes')).toHaveLength(1);
+  });
+});
