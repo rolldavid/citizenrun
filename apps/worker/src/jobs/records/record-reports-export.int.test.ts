@@ -4,6 +4,9 @@ import {
   captureLogs,
   getTestDb,
   getTestObject,
+  FIXTURE_RECORD_ISSUE_ID,
+  insertMeasure,
+  insertPerson,
   insertRecordReport,
   insertUser,
   listTestKeys,
@@ -259,5 +262,41 @@ describe('J-record-reports.export', () => {
     expect(result.outcome).toBe('completed');
     expect(await listTestKeys('data', RECORD_REPORTS_PREFIX)).toEqual([]);
     expect(exportLines().at(-1)).toMatchObject({ count: 0 });
+  });
+
+  it('a claim report naming a measure carries its measure key', async () => {
+    const db = getTestDb();
+    const measure = await insertMeasure(db);
+    const person = await insertPerson(db);
+    const report = await insertRecordReport(db, {
+      targetType: 'claim',
+      targetId: newId(),
+      personId: person.id,
+      measureId: measure.id,
+      targetKey: `${person.sourceKey}|${FIXTURE_RECORD_ISSUE_ID}`,
+      reason: 'wrong_placement',
+    });
+    const result = await runJob(recordReportsExport, {}, { clock: new FakeClock(NOW) });
+    expect(result.outcome).toBe('completed');
+    const [row] = lines(await objectAt(recordReportsExportKey(new Date(NOW), result.ctx.job.id)));
+    expect(row).toMatchObject({
+      report_id: report.id,
+      target_type: 'claim',
+      measure_key: measure.sourceKey,
+    });
+    expect(RecordReportExportRowSchema.safeParse(row).success).toBe(true);
+  });
+
+  it("a money report's measure key is null", async () => {
+    const db = getTestDb();
+    // A measure exists, but the money report names none.
+    await insertMeasure(db);
+    const report = await insertRecordReport(db);
+    expect(report.measureId).toBeNull();
+    const result = await runJob(recordReportsExport, {}, { clock: new FakeClock(NOW) });
+    expect(result.outcome).toBe('completed');
+    const rows = lines(await objectAt(recordReportsExportKey(new Date(NOW), result.ctx.job.id)));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ report_id: report.id, measure_key: null });
   });
 });

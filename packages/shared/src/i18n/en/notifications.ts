@@ -11,6 +11,14 @@ export const notifications = {
     footerAddress: '{{appName}}, {{postalAddress}}',
     footerUnsubscribe: 'Unsubscribe from these emails',
     footerSettings: 'Manage notifications in Settings',
+    recordGoLive: {
+      subject: 'Votes of the {{body}} now appear on {{appName}}',
+      body: 'Recorded floor votes of members of the {{body}} now appear on {{appName}}, each with a link to the official record. How votes are selected and counted is published at {{methodUrl}}. Any vote, tag or count can be disputed, with a link to the official record, at {{disputeUrl}}, or by writing to {{supportEmail}}. Every member of the {{body}} and its clerk receive this same notice.',
+    },
+    committeeListed: {
+      subject: '{{committee}} is on a topic list on {{appName}}',
+      body: '{{committee}} is on the list for the topic "{{topicName}}" on {{appName}}. {{basisSentence}} A committee reaches a list only by its own name, its own published words, or the published words of the organization its FEC registration names. The basis can be disputed at {{disputeUrl}}, or by writing to {{supportEmail}}. Every listed committee receives this same notice.',
+    },
   },
   publicDeclaration: {
     single: "{{actor}} says they're running for {{office}}. Not verified.",
@@ -161,6 +169,8 @@ export const notifications = {
         '{{value}} geocoding requests were made yesterday (UTC), at or over the threshold of {{threshold}} requests a day.',
       bodyTileBuilds:
         '{{value}} map tiles were built yesterday (UTC), over the threshold of {{threshold}} tiles a day.',
+      bodyLabels:
+        'The labels spend settled this month (UTC) is {{value}}, at or over 80% of the monthly cap of {{threshold}}.',
     },
     pushCredentials: {
       subject: '[{{appName}} {{env}}] Push credentials rejected',
