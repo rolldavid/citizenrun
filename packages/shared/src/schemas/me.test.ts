@@ -115,6 +115,15 @@ const NEW_USER_ME = {
   notificationSettings: DEFAULT_SETTINGS,
   unreadNotifications: 0,
   calendarFeedEnabled: false,
+  tagPolicy: 'everyone',
+  bioHeld: false,
+  flags: {
+    signupsOpen: { enabled: true, message: null },
+    postingOpen: { enabled: true, message: null },
+    uploadsOpen: { enabled: true, message: null },
+    webVideoOpen: { enabled: true, message: null },
+    dmsOpen: { enabled: true, message: null },
+  },
 };
 
 function picks(count: number, starred = 0) {
@@ -154,7 +163,42 @@ describe('Me', () => {
       'notificationSettings',
       'unreadNotifications',
       'calendarFeedEnabled',
+      'tagPolicy',
+      'bioHeld',
+      'flags',
     ]);
+  });
+
+  it('Me carries tagPolicy, bioHeld and flags', () => {
+    const social = {
+      ...NEW_USER_ME,
+      tagPolicy: 'none',
+      bioHeld: true,
+      flags: {
+        ...NEW_USER_ME.flags,
+        uploadsOpen: { enabled: false, message: 'Fixture pause message.' },
+      },
+    };
+    expect(MeSchema.parse(social)).toEqual(social);
+    for (const key of ['tagPolicy', 'bioHeld', 'flags']) {
+      const without = Object.fromEntries(
+        Object.entries(NEW_USER_ME).filter(([entry]) => entry !== key),
+      );
+      expect(MeSchema.safeParse(without).success, key).toBe(false);
+    }
+    expect(MeSchema.safeParse({ ...NEW_USER_ME, tagPolicy: 'friends' }).success).toBe(false);
+    expect(MeSchema.safeParse({ ...NEW_USER_ME, bioHeld: null }).success).toBe(false);
+    // The screening and logging switches are not keys of the flags.
+    expect(
+      MeSchema.parse({
+        ...NEW_USER_ME,
+        flags: { ...NEW_USER_ME.flags, aiScreeningOn: { enabled: true, message: null } },
+      }).flags,
+    ).toEqual(NEW_USER_ME.flags);
+    const flagsWithoutDms = Object.fromEntries(
+      Object.entries(NEW_USER_ME.flags).filter(([entry]) => entry !== 'dmsOpen'),
+    );
+    expect(MeSchema.safeParse({ ...NEW_USER_ME, flags: flagsWithoutDms }).success).toBe(false);
   });
 
   it('the age record is a store signal, none, or an earlier self-declared record', () => {
@@ -460,6 +504,16 @@ describe('UpdateMeBody', () => {
     expect(UpdateMeBodySchema.safeParse({ avatarUploadKey: 'k'.repeat(201) }).success).toBe(false);
   });
 
+  it('tagPolicy parses and an unknown policy is refused', () => {
+    for (const tagPolicy of ['everyone', 'following', 'none']) {
+      expect(UpdateMeBodySchema.parse({ tagPolicy })).toEqual({ tagPolicy });
+    }
+    expect(fieldIssues(UpdateMeBodySchema.safeParse({ tagPolicy: 'friends' }))).toEqual([
+      { path: 'tagPolicy', code: 'invalid_value', params: undefined },
+    ]);
+    expect(UpdateMeBodySchema.safeParse({ tagPolicy: null }).success).toBe(false);
+  });
+
   it('only the English locale is accepted', () => {
     expect(UpdateMeBodySchema.safeParse({ locale: 'en' }).success).toBe(true);
     expect(UpdateMeBodySchema.safeParse({ locale: 'fr' }).success).toBe(false);
@@ -676,9 +730,6 @@ describe('social pieces of Me and ExportFile', () => {
   });
 
   it('the social pieces stand alone', () => {
-    for (const key of ['tagPolicy', 'bioHeld', 'flags']) {
-      expect(Object.keys(MeSchema.shape), key).not.toContain(key);
-    }
     expect(Object.keys(ExportFileSchema.shape)).not.toContain('posts');
     const fields = {
       tagPolicy: 'following',

@@ -22,7 +22,7 @@ import {
   sha256Hex,
 } from '@citizenrun/shared/crypto';
 import { and, eq, gt, isNull, lte, ne, sql } from 'drizzle-orm';
-import { enqueueOf, flagsOf } from '../../deps.ts';
+import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import { parseAdminEmails } from '../../middleware/gates.ts';
@@ -356,7 +356,7 @@ export async function verifyEmailSignIn(
   }
   const adminEmails = parseAdminEmails(env.ADMIN_EMAILS);
   // Read before the transaction: the creation checks inside it never wait on a second client.
-  const flags = await readStateRulesAhead(flagsOf(deps), input.signup);
+  const flags = await readStateRulesAhead(deps, input.signup);
 
   const outcome = await deps.db.transaction(async (tx): Promise<Outcome> => {
     // index: email_codes_pending_token_hash_key
@@ -412,7 +412,7 @@ export async function verifyEmailSignIn(
       isPrivateEmail: null,
     };
     for (let attempt = 1; attempt <= MAX_RESOLUTIONS; attempt += 1) {
-      const resolution = await resolveIdentity(tx, identity);
+      const resolution = await resolveIdentity(tx, identity, deps.keyRing);
       if (resolution.kind === 'refused') {
         await deleteChallenge(tx, row.id);
         return { refuse: resolution.code };

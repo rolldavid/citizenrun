@@ -20,7 +20,20 @@ describe('CreateUploadBody', () => {
     }
   });
 
-  it('a video for an avatar fails with not_allowed at kind', () => {
+  it('a post video ticket parses', () => {
+    const video = { kind: 'video', purpose: 'post', contentType: 'video/mp4', size: 200_000_000 };
+    expect(CreateUploadBodySchema.parse(video)).toEqual(video);
+    for (const contentType of ['video/quicktime', 'video/webm']) {
+      expect(CreateUploadBodySchema.safeParse({ ...video, contentType }).success).toBe(true);
+    }
+    const photo = { ...AVATAR, purpose: 'post' };
+    expect(CreateUploadBodySchema.parse(photo)).toEqual(photo);
+    expect(
+      fieldIssues(CreateUploadBodySchema.safeParse({ ...video, contentType: 'image/png' })),
+    ).toEqual([{ path: 'contentType', code: 'custom', params: { code: 'invalid_value' } }]);
+  });
+
+  it('an avatar video is refused with fields.kind not_allowed', () => {
     const result = CreateUploadBodySchema.safeParse({
       ...AVATAR,
       kind: 'video',
@@ -55,10 +68,12 @@ describe('CreateUploadBody', () => {
     ).toEqual([{ path: 'contentType', code: 'custom', params: { code: 'invalid_value' } }]);
   });
 
-  it('purpose post fails', () => {
-    expect(fieldIssues(CreateUploadBodySchema.safeParse({ ...AVATAR, purpose: 'post' }))).toEqual([
-      { path: 'purpose', code: 'invalid_value', params: undefined },
-    ]);
+  it('a purpose of a later release fails', () => {
+    for (const purpose of ['message', 'person_photo']) {
+      expect(fieldIssues(CreateUploadBodySchema.safeParse({ ...AVATAR, purpose }))).toEqual([
+        { path: 'purpose', code: 'invalid_value', params: undefined },
+      ]);
+    }
   });
 
   it('size 0 fails', () => {

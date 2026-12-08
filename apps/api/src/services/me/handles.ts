@@ -13,6 +13,7 @@ import type { KeyRing } from '@citizenrun/shared/crypto';
 import { and, eq, gt, inArray, ne, sql } from 'drizzle-orm';
 import type { Platform } from '../../middleware/session.ts';
 import { isUniqueViolation } from '../auth/resolve-identity.ts';
+import { matchKeywordLists } from '../moderation/text-gate.ts';
 import { advanceOnboarding } from './onboarding.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -64,8 +65,9 @@ async function isHeld(db: Db | Tx, ring: KeyRing, handle: string, now: Date): Pr
 }
 
 /**
- * E-ME-07's availability order (L-handle-service): invalid, reserved word, the caller's own handle,
- * a held hash, taken by another user, otherwise available. The typed value is never logged.
+ * E-ME-07's availability order (L-handle-service): invalid, reserved word, a keyword-list term
+ * (read as reserved, R-128), the caller's own handle, a held hash, taken by another user, otherwise
+ * available. Every refusal reads alike to the client (CTL-42). The typed value is never logged.
  */
 export async function checkHandleAvailability(
   db: Db | Tx,
@@ -81,6 +83,9 @@ export async function checkHandleAvailability(
     };
   }
   const { handle } = validated;
+  if (matchKeywordLists(handle) !== null) {
+    return { handle, available: false, reason: 'reserved' };
+  }
   const [own] = await db
     .select({ handle: users.handle })
     .from(users)
@@ -105,6 +110,7 @@ export async function checkHandleAvailability(
 
 /**
  * E-ME-08 (L-handle-service): sets or changes the handle and advances onboarding from `handle`.
+ * A handle holding a keyword-list term is refused with `text_not_allowed` (R-128).
  * The first set leaves `handle_changed_at` null; a change needs 30 days since the last one and holds
  * the old handle for 90 days as a keyed hash. A lost race on `users_handle_key` answers
  * `handle_taken`; the database error's text is never logged or answered.
@@ -144,6 +150,10 @@ export async function setHandle(
       }
       if (await isHeld(tx, ring, handle, input.now)) {
         throw new ApiError('handle_reserved');
+      }
+      // R-128: after the equality short cut, so a current handle set again is never refused here.
+      if (matchKeywordLists(handle) !== null) {
+        throw new ApiError('text_not_allowed', { fields: { handle: 'not_allowed' } });
       }
       if (old !== null && !canChangeHandle(current.handleChangedAt, input.now)) {
         throw new ApiError('handle_change_too_soon');

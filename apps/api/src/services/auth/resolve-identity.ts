@@ -1,6 +1,8 @@
-import { authIdentities, users } from '@citizenrun/db';
+import { authIdentities, bannedIdentities, users } from '@citizenrun/db';
 import type { Db, Enqueue, Tx } from '@citizenrun/db';
-import { and, eq, isNull, notExists, sql } from 'drizzle-orm';
+import { keyedHashCandidates } from '@citizenrun/shared/crypto';
+import type { KeyRing } from '@citizenrun/shared/crypto';
+import { and, eq, inArray, isNull, notExists, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 
 /** One sign-in's identity, as the provider asserted it (L-account-link). */
@@ -17,7 +19,7 @@ export type IdentityInput = {
 export type Resolution =
   | { kind: 'existing'; userId: string; attachedNow: boolean } // rows 2 and 5
   | { kind: 'new' } // rows 6 and 7
-  | { kind: 'refused'; code: 'account_deleting' }; // rows 1 and 4
+  | { kind: 'refused'; code: 'account_deleting' | 'account_banned' }; // rows 1, 3 and 4
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -48,8 +50,39 @@ function linksByEmail(input: IdentityInput): input is IdentityInput & { email: s
   );
 }
 
-/** Decides the row of L-account-link's table; reads only. */
-export async function resolveIdentity(db: Db | Tx, input: IdentityInput): Promise<Resolution> {
+/**
+ * Input B of L-account-link (R-134): the subject, or the address when V holds, matches a
+ * `banned_identities` row under any key of the ring, so a ban made before a rotation still matches.
+ * No hash, subject or email is logged.
+ */
+async function isBanned(db: Db | Tx, input: IdentityInput, ring: KeyRing): Promise<boolean> {
+  const hashes = keyedHashCandidates(ring, {
+    kind: 'subject',
+    provider: input.provider,
+    subject: input.subject,
+  });
+  if (input.emailVerifiedAuthoritative && input.email !== null) {
+    hashes.push(...keyedHashCandidates(ring, { kind: 'email', email: input.email }));
+  }
+  // index: banned_identities primary key
+  const [banned] = await db
+    .select({ one: sql<number>`1` })
+    .from(bannedIdentities)
+    .where(inArray(bannedIdentities.identityHash, hashes))
+    .limit(1);
+  return banned !== undefined;
+}
+
+/**
+ * Decides the row of L-account-link's table; reads only. Row 3 (a banned identity) is tested only
+ * when no identity row exists, so an existing identity, a suspended one included, still signs in
+ * (L-suspension).
+ */
+export async function resolveIdentity(
+  db: Db | Tx,
+  input: IdentityInput,
+  ring: KeyRing,
+): Promise<Resolution> {
   // index: auth_identities_pkey
   const [identity] = await db
     .select({ userId: authIdentities.userId, status: users.status })
@@ -62,6 +95,9 @@ export async function resolveIdentity(db: Db | Tx, input: IdentityInput): Promis
     return identity.status === 'deleting'
       ? { kind: 'refused', code: 'account_deleting' }
       : { kind: 'existing', userId: identity.userId, attachedNow: false };
+  }
+  if (await isBanned(db, input, ring)) {
+    return { kind: 'refused', code: 'account_banned' };
   }
   if (linksByEmail(input)) {
     // index: users_email_key

@@ -1,12 +1,18 @@
 import { insertRateCounter, insertUser } from '@citizenrun/db/testing';
 import { BRAND, ERROR_CODES, ErrorEnvelopeSchema, HandleCheckSchema } from '@citizenrun/shared';
 import type { ErrorCode, HandleCheck } from '@citizenrun/shared';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { insertReservedHandle } from '../../testing/factories.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
+
+// The fixture keyword lists stand in for the real ones (L-text-gate).
+vi.mock('../../services/moderation/keyword-lists/index.ts', async () => {
+  const fixtures = await import('../../services/moderation/__fixtures__/keyword-lists.fixtures.ts');
+  return { KEYWORD_LISTS: fixtures.FIXTURE_KEYWORD_LISTS };
+});
 
 // E-ME-07: TEST-api-ME and TEST-handle-rules `live check` for GET /v1/handles/check.
 const PATH = '/v1/handles/check';
@@ -138,6 +144,28 @@ describe('GET /v1/handles/check', () => {
       handle: 'fixture_theirs',
       available: false,
       reason: 'taken',
+    });
+  });
+
+  it('a keyword handle reads reserved', async () => {
+    // A term of either list, alone or as whole words of the handle (R-128).
+    const cases: [string, string][] = [
+      ['zzslurword', 'zzslurword'],
+      ['@My_ZZSlurWord', 'my_zzslurword'],
+      ['zz.threat.phrase', 'zz.threat.phrase'],
+    ];
+    for (const [typed, handle] of cases) {
+      expect(await expectCheck(typed), typed).toEqual({
+        handle,
+        available: false,
+        reason: 'reserved',
+      });
+    }
+    // Part of a longer word is not a match.
+    expect(await expectCheck('zzslurwordy')).toEqual({
+      handle: 'zzslurwordy',
+      available: true,
+      reason: null,
     });
   });
 
