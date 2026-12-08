@@ -110,6 +110,49 @@ export function joinUnits(
 }
 
 /**
+ * The FIPS codes of the New England states, where every city and town is a county subdivision
+ * (MCD) of TIGER: Connecticut, Maine, Massachusetts, New Hampshire, Rhode Island and Vermont.
+ */
+export const COUSUB_MUNICIPALITY_STATES: ReadonlySet<string> = new Set([
+  '09',
+  '23',
+  '25',
+  '33',
+  '44',
+  '50',
+]);
+
+/**
+ * The county subdivision of each city that is one (D-997 item 1). A city joins PLACE; in a New
+ * England state its COUSUB feature, `FIPS_STATE + FIPS_COUNTY + FIPS_PLACE` as a township's, is
+ * drawn as well so a county set of named towns can name a city. A feature a joined unit already
+ * owns is left to it, and when two cities name one feature the smaller PID6 has it. By codes only:
+ * a city whose place code is not its county subdivision code has none.
+ */
+export function cityCousubs(
+  units: readonly JoinUnit[],
+  tiger: TigerGeoids,
+  result: Pick<JoinResult, 'owners'>,
+): ReadonlyMap<string, FeatureRef> {
+  const byGeoid = new Map<string, string>();
+  for (const unit of units) {
+    const { fips_state: st, fips_county: county, fips_place: place } = unit;
+    if (unit.kind !== 'city' || !COUSUB_MUNICIPALITY_STATES.has(st)) continue;
+    if (county === null || place === null) continue;
+    const geoid = `${st}${county}${place}`;
+    if (!tiger.cousub.has(geoid)) continue;
+    if (result.owners.has(featureId({ layer: 'cousub', geoid }))) continue;
+    const owner = byGeoid.get(geoid);
+    if (owner === undefined || unit.pid6 < owner) byGeoid.set(geoid, unit.pid6);
+  }
+  return new Map(
+    [...byGeoid]
+      .map(([geoid, pid6]): [string, FeatureRef] => [pid6, { layer: 'cousub', geoid }])
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+  );
+}
+
+/**
  * The PID6s whose override sets a place code (D-887) and which joined no feature with it: TIGER has
  * no such code for the unit, so the override is refused. Only the state's units are looked at.
  */
