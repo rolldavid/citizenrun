@@ -10,6 +10,7 @@ import type { PersonDetailHelp } from './personDetailHelp.ts';
 import type { PersonDetailOrigin } from './personDetailOrigin.ts';
 import type { PersonDetailPendingLinks } from './personDetailPendingLinks.ts';
 import type { PersonDetailPhotoSource } from './personDetailPhotoSource.ts';
+import type { PersonDetailRecord } from './personDetailRecord.ts';
 import type { PersonDetailSeatsItem } from './personDetailSeatsItem.ts';
 import type { PersonDetailTools } from './personDetailTools.ts';
 import type { PersonDetailViewer } from './personDetailViewer.ts';
@@ -48,6 +49,8 @@ export interface PersonDetail {
   fieldMeta: PersonDetailFieldMeta;
   seats: PersonDetailSeatsItem[];
   candidacies: CandidacyView[];
+  /** @nullable */
+  record: PersonDetailRecord;
   /** @nullable */
   funding: PersonDetailFunding;
   /** @nullable */

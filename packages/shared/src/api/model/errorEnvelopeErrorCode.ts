@@ -70,6 +70,7 @@ export const ErrorEnvelopeErrorCode = {
   declaration_ended: 'declaration_ended',
   ballot_line_invalid: 'ballot_line_invalid',
   source_not_official: 'source_not_official',
+  measure_recently_reviewed: 'measure_recently_reviewed',
   already_decided: 'already_decided',
   already_held: 'already_held',
   already_active: 'already_active',

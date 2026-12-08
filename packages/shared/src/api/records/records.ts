@@ -24,9 +24,20 @@ import type {
 import type {
   CorrectionsPage,
   ErrorEnvelope,
+  GetRecordCoverageParams,
   ListCorrectionsParams,
+  ListPersonQuotesParams,
+  ListPersonRecordVotesParams,
+  MeasureDetail,
+  PersonQuotePage,
+  PersonRecord,
+  PersonReply,
+  PutPersonReplyBody,
+  RecordCoverage,
   RecordReportCreated,
   RecordReportInput,
+  RecordVoteRowPage,
+  Rubric,
 } from '../model';
 
 import { apiFetch } from '../../http/mutator.ts';
@@ -375,6 +386,1466 @@ export function useListCorrections<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getGetMeasureUrl = (idOrSlug: string) => {
+  return `/v1/measures/${idOrSlug}`;
+};
+
+export const getMeasure = async (
+  idOrSlug: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<MeasureDetail> => {
+  return apiFetch<MeasureDetail>(getGetMeasureUrl(idOrSlug), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetMeasureQueryKey = (idOrSlug: string) => {
+  return [`/v1/measures/${idOrSlug}`] as const;
+};
+
+export const getGetMeasureQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMeasure>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  idOrSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeasure>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMeasureQueryKey(idOrSlug);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMeasure>>> = ({ signal }) =>
+    getMeasure(idOrSlug, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: idOrSlug !== null && idOrSlug !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getMeasure>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetMeasureQueryResult = NonNullable<Awaited<ReturnType<typeof getMeasure>>>;
+export type GetMeasureQueryError = ErrorType<ErrorEnvelope>;
+
+export function useGetMeasure<
+  TData = Awaited<ReturnType<typeof getMeasure>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  idOrSlug: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeasure>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMeasure>>,
+          TError,
+          Awaited<ReturnType<typeof getMeasure>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetMeasure<
+  TData = Awaited<ReturnType<typeof getMeasure>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  idOrSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeasure>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMeasure>>,
+          TError,
+          Awaited<ReturnType<typeof getMeasure>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetMeasure<
+  TData = Awaited<ReturnType<typeof getMeasure>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  idOrSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeasure>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetMeasure<
+  TData = Awaited<ReturnType<typeof getMeasure>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  idOrSlug: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeasure>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetMeasureQueryOptions(idOrSlug, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListPersonQuotesUrl = (id: string, params?: ListPersonQuotesParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/people/${id}/quotes?${stringifiedParams}`
+    : `/v1/people/${id}/quotes`;
+};
+
+export const listPersonQuotes = async (
+  id: string,
+  params?: ListPersonQuotesParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PersonQuotePage> => {
+  return apiFetch<PersonQuotePage>(getListPersonQuotesUrl(id, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListPersonQuotesInfiniteQueryKey = (
+  id: string,
+  params?: ListPersonQuotesParams,
+) => {
+  return ['infinite', `/v1/people/${id}/quotes`, ...(params ? [params] : [])] as const;
+};
+
+export const getListPersonQuotesQueryKey = (id: string, params?: ListPersonQuotesParams) => {
+  return [`/v1/people/${id}/quotes`, ...(params ? [params] : [])] as const;
+};
+
+export const getListPersonQuotesInfiniteQueryOptions = <
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonQuotes>>,
+    ListPersonQuotesParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonQuotesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonQuotes>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonQuotesParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListPersonQuotesInfiniteQueryKey(id, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listPersonQuotes>>,
+    QueryKey,
+    ListPersonQuotesParams['cursor']
+  > = ({ signal, pageParam }) =>
+    listPersonQuotes(
+      id,
+      { ...params, ...(pageParam != null ? { cursor: pageParam } : {}) },
+      { signal, ...requestOptions },
+    );
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseInfiniteQueryOptions<
+    Awaited<ReturnType<typeof listPersonQuotes>>,
+    TError,
+    TData,
+    QueryKey,
+    ListPersonQuotesParams['cursor']
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListPersonQuotesInfiniteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listPersonQuotes>>
+>;
+export type ListPersonQuotesInfiniteQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListPersonQuotesInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonQuotes>>,
+    ListPersonQuotesParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | ListPersonQuotesParams,
+  options: {
+    query: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonQuotes>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonQuotesParams['cursor']
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPersonQuotes>>,
+          TError,
+          Awaited<ReturnType<typeof listPersonQuotes>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonQuotesInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonQuotes>>,
+    ListPersonQuotesParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonQuotesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonQuotes>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonQuotesParams['cursor']
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPersonQuotes>>,
+          TError,
+          Awaited<ReturnType<typeof listPersonQuotes>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonQuotesInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonQuotes>>,
+    ListPersonQuotesParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonQuotesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonQuotes>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonQuotesParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonQuotesInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonQuotes>>,
+    ListPersonQuotesParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonQuotesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonQuotes>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonQuotesParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListPersonQuotesInfiniteQueryOptions(id, params, options);
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListPersonQuotesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPersonQuotes>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonQuotesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPersonQuotes>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListPersonQuotesQueryKey(id, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listPersonQuotes>>> = ({ signal }) =>
+    listPersonQuotes(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listPersonQuotes>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListPersonQuotesQueryResult = NonNullable<Awaited<ReturnType<typeof listPersonQuotes>>>;
+export type ListPersonQuotesQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListPersonQuotes<
+  TData = Awaited<ReturnType<typeof listPersonQuotes>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | ListPersonQuotesParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPersonQuotes>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPersonQuotes>>,
+          TError,
+          Awaited<ReturnType<typeof listPersonQuotes>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonQuotes<
+  TData = Awaited<ReturnType<typeof listPersonQuotes>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonQuotesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPersonQuotes>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPersonQuotes>>,
+          TError,
+          Awaited<ReturnType<typeof listPersonQuotes>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonQuotes<
+  TData = Awaited<ReturnType<typeof listPersonQuotes>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonQuotesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPersonQuotes>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonQuotes<
+  TData = Awaited<ReturnType<typeof listPersonQuotes>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonQuotesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listPersonQuotes>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListPersonQuotesQueryOptions(id, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetPersonRecordUrl = (id: string) => {
+  return `/v1/people/${id}/record`;
+};
+
+export const getPersonRecord = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PersonRecord> => {
+  return apiFetch<PersonRecord>(getGetPersonRecordUrl(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetPersonRecordQueryKey = (id: string) => {
+  return [`/v1/people/${id}/record`] as const;
+};
+
+export const getGetPersonRecordQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPersonRecord>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonRecord>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPersonRecordQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPersonRecord>>> = ({ signal }) =>
+    getPersonRecord(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getPersonRecord>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetPersonRecordQueryResult = NonNullable<Awaited<ReturnType<typeof getPersonRecord>>>;
+export type GetPersonRecordQueryError = ErrorType<ErrorEnvelope>;
+
+export function useGetPersonRecord<
+  TData = Awaited<ReturnType<typeof getPersonRecord>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonRecord>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPersonRecord>>,
+          TError,
+          Awaited<ReturnType<typeof getPersonRecord>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPersonRecord<
+  TData = Awaited<ReturnType<typeof getPersonRecord>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonRecord>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPersonRecord>>,
+          TError,
+          Awaited<ReturnType<typeof getPersonRecord>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPersonRecord<
+  TData = Awaited<ReturnType<typeof getPersonRecord>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonRecord>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPersonRecord<
+  TData = Awaited<ReturnType<typeof getPersonRecord>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonRecord>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetPersonRecordQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListPersonRecordVotesUrl = (
+  id: string,
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: ListPersonRecordVotesParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/people/${id}/record/${issueId}/votes?${stringifiedParams}`
+    : `/v1/people/${id}/record/${issueId}/votes`;
+};
+
+export const listPersonRecordVotes = async (
+  id: string,
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: ListPersonRecordVotesParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RecordVoteRowPage> => {
+  return apiFetch<RecordVoteRowPage>(getListPersonRecordVotesUrl(id, issueId, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListPersonRecordVotesInfiniteQueryKey = (
+  id: string,
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: ListPersonRecordVotesParams,
+) => {
+  return [
+    'infinite',
+    `/v1/people/${id}/record/${issueId}/votes`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListPersonRecordVotesQueryKey = (
+  id: string,
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: ListPersonRecordVotesParams,
+) => {
+  return [`/v1/people/${id}/record/${issueId}/votes`, ...(params ? [params] : [])] as const;
+};
+
+export const getListPersonRecordVotesInfiniteQueryOptions = <
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonRecordVotes>>,
+    ListPersonRecordVotesParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: ListPersonRecordVotesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonRecordVotes>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonRecordVotesParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListPersonRecordVotesInfiniteQueryKey(id, issueId, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listPersonRecordVotes>>,
+    QueryKey,
+    ListPersonRecordVotesParams['cursor']
+  > = ({ signal, pageParam }) =>
+    listPersonRecordVotes(
+      id,
+      issueId,
+      { ...params, ...(pageParam != null ? { cursor: pageParam } : {}) },
+      { signal, ...requestOptions },
+    );
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined && issueId !== null && issueId !== undefined,
+    ...queryOptions,
+  } as UseInfiniteQueryOptions<
+    Awaited<ReturnType<typeof listPersonRecordVotes>>,
+    TError,
+    TData,
+    QueryKey,
+    ListPersonRecordVotesParams['cursor']
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListPersonRecordVotesInfiniteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listPersonRecordVotes>>
+>;
+export type ListPersonRecordVotesInfiniteQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListPersonRecordVotesInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonRecordVotes>>,
+    ListPersonRecordVotesParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params: undefined | ListPersonRecordVotesParams,
+  options: {
+    query: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonRecordVotes>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonRecordVotesParams['cursor']
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPersonRecordVotes>>,
+          TError,
+          Awaited<ReturnType<typeof listPersonRecordVotes>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonRecordVotesInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonRecordVotes>>,
+    ListPersonRecordVotesParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: ListPersonRecordVotesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonRecordVotes>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonRecordVotesParams['cursor']
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPersonRecordVotes>>,
+          TError,
+          Awaited<ReturnType<typeof listPersonRecordVotes>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonRecordVotesInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonRecordVotes>>,
+    ListPersonRecordVotesParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: ListPersonRecordVotesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonRecordVotes>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonRecordVotesParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonRecordVotesInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonRecordVotes>>,
+    ListPersonRecordVotesParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: ListPersonRecordVotesParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonRecordVotes>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonRecordVotesParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListPersonRecordVotesInfiniteQueryOptions(id, issueId, params, options);
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListPersonRecordVotesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPersonRecordVotes>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: ListPersonRecordVotesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listPersonRecordVotes>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListPersonRecordVotesQueryKey(id, issueId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listPersonRecordVotes>>> = ({ signal }) =>
+    listPersonRecordVotes(id, issueId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined && issueId !== null && issueId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listPersonRecordVotes>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListPersonRecordVotesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listPersonRecordVotes>>
+>;
+export type ListPersonRecordVotesQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListPersonRecordVotes<
+  TData = Awaited<ReturnType<typeof listPersonRecordVotes>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params: undefined | ListPersonRecordVotesParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listPersonRecordVotes>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPersonRecordVotes>>,
+          TError,
+          Awaited<ReturnType<typeof listPersonRecordVotes>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonRecordVotes<
+  TData = Awaited<ReturnType<typeof listPersonRecordVotes>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: ListPersonRecordVotesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listPersonRecordVotes>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPersonRecordVotes>>,
+          TError,
+          Awaited<ReturnType<typeof listPersonRecordVotes>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonRecordVotes<
+  TData = Awaited<ReturnType<typeof listPersonRecordVotes>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: ListPersonRecordVotesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listPersonRecordVotes>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonRecordVotes<
+  TData = Awaited<ReturnType<typeof listPersonRecordVotes>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: ListPersonRecordVotesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listPersonRecordVotes>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListPersonRecordVotesQueryOptions(id, issueId, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getPutPersonReplyUrl = (
+  id: string,
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+) => {
+  return `/v1/people/${id}/replies/${issueId}`;
+};
+
+export const putPersonReply = async (
+  id: string,
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  putPersonReplyBody: PutPersonReplyBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PersonReply | null> => {
+  return apiFetch<PersonReply | null>(getPutPersonReplyUrl(id, issueId), {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(putPersonReplyBody),
+  });
+};
+
+export const getPutPersonReplyMutationKey = () => ['putPersonReply'] as const;
+
+export const getPutPersonReplyMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof putPersonReply>>,
+    TError,
+    PutPersonReplyMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof putPersonReply>>,
+  TError,
+  PutPersonReplyMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPutPersonReplyMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof putPersonReply>>,
+    PutPersonReplyMutationVariables
+  > = (props) => {
+    const { id, issueId, data } = props ?? {};
+
+    return putPersonReply(id, issueId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PutPersonReplyMutationResult = NonNullable<Awaited<ReturnType<typeof putPersonReply>>>;
+export type PutPersonReplyMutationBody = PutPersonReplyBody;
+export type PutPersonReplyMutationError = ErrorType<ErrorEnvelope>;
+export type PutPersonReplyMutationVariables = {
+  id: string;
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars';
+  data: PutPersonReplyBody;
+};
+
+export const usePutPersonReply = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof putPersonReply>>,
+      TError,
+      PutPersonReplyMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof putPersonReply>>,
+  TError,
+  PutPersonReplyMutationVariables,
+  TContext
+> => {
+  return useMutation(getPutPersonReplyMutationOptions(options), queryClient);
+};
+export const getDeletePersonReplyUrl = (
+  id: string,
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+) => {
+  return `/v1/people/${id}/replies/${issueId}`;
+};
+
+export const deletePersonReply = async (
+  id: string,
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getDeletePersonReplyUrl(id, issueId), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getDeletePersonReplyMutationKey = () => ['deletePersonReply'] as const;
+
+export const getDeletePersonReplyMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePersonReply>>,
+    TError,
+    DeletePersonReplyMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deletePersonReply>>,
+  TError,
+  DeletePersonReplyMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeletePersonReplyMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deletePersonReply>>,
+    DeletePersonReplyMutationVariables
+  > = (props) => {
+    const { id, issueId } = props ?? {};
+
+    return deletePersonReply(id, issueId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeletePersonReplyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deletePersonReply>>
+>;
+
+export type DeletePersonReplyMutationError = ErrorType<ErrorEnvelope>;
+export type DeletePersonReplyMutationVariables = {
+  id: string;
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars';
+};
+
+export const useDeletePersonReply = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deletePersonReply>>,
+      TError,
+      DeletePersonReplyMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deletePersonReply>>,
+  TError,
+  DeletePersonReplyMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeletePersonReplyMutationOptions(options), queryClient);
+};
 export const getCreateRecordReportUrl = () => {
   return `/v1/record-reports`;
 };
@@ -455,3 +1926,234 @@ export const useCreateRecordReport = <TError = ErrorType<ErrorEnvelope>, TContex
 > => {
   return useMutation(getCreateRecordReportMutationOptions(options), queryClient);
 };
+export const getGetRecordCoverageUrl = (params?: GetRecordCoverageParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/records/coverage?${stringifiedParams}`
+    : `/v1/records/coverage`;
+};
+
+export const getRecordCoverage = async (
+  params?: GetRecordCoverageParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RecordCoverage> => {
+  return apiFetch<RecordCoverage>(getGetRecordCoverageUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetRecordCoverageQueryKey = (params?: GetRecordCoverageParams) => {
+  return [`/v1/records/coverage`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetRecordCoverageQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRecordCoverage>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: GetRecordCoverageParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRecordCoverage>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetRecordCoverageQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRecordCoverage>>> = ({ signal }) =>
+    getRecordCoverage(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getRecordCoverage>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetRecordCoverageQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getRecordCoverage>>
+>;
+export type GetRecordCoverageQueryError = ErrorType<ErrorEnvelope>;
+
+export function useGetRecordCoverage<
+  TData = Awaited<ReturnType<typeof getRecordCoverage>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: undefined | GetRecordCoverageParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRecordCoverage>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRecordCoverage>>,
+          TError,
+          Awaited<ReturnType<typeof getRecordCoverage>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetRecordCoverage<
+  TData = Awaited<ReturnType<typeof getRecordCoverage>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: GetRecordCoverageParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRecordCoverage>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRecordCoverage>>,
+          TError,
+          Awaited<ReturnType<typeof getRecordCoverage>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetRecordCoverage<
+  TData = Awaited<ReturnType<typeof getRecordCoverage>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: GetRecordCoverageParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRecordCoverage>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetRecordCoverage<
+  TData = Awaited<ReturnType<typeof getRecordCoverage>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: GetRecordCoverageParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRecordCoverage>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetRecordCoverageQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetRubricUrl = () => {
+  return `/v1/rubric`;
+};
+
+export const getRubric = async (options?: Parameters<typeof apiFetch>[1]): Promise<Rubric> => {
+  return apiFetch<Rubric>(getGetRubricUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetRubricQueryKey = () => {
+  return [`/v1/rubric`] as const;
+};
+
+export const getGetRubricQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRubric>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRubric>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetRubricQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRubric>>> = ({ signal }) =>
+    getRubric({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getRubric>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetRubricQueryResult = NonNullable<Awaited<ReturnType<typeof getRubric>>>;
+export type GetRubricQueryError = ErrorType<ErrorEnvelope>;
+
+export function useGetRubric<
+  TData = Awaited<ReturnType<typeof getRubric>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRubric>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRubric>>,
+          TError,
+          Awaited<ReturnType<typeof getRubric>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetRubric<
+  TData = Awaited<ReturnType<typeof getRubric>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRubric>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRubric>>,
+          TError,
+          Awaited<ReturnType<typeof getRubric>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetRubric<
+  TData = Awaited<ReturnType<typeof getRubric>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRubric>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetRubric<
+  TData = Awaited<ReturnType<typeof getRubric>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRubric>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetRubricQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}

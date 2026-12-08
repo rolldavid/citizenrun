@@ -145,6 +145,7 @@ function holder(who: PersonSummary, since: string | null): Officeholder {
     cashAsOf: null,
     cashSourceUrl: null,
     fundingPointer: null,
+    recordPointer: null,
   };
 }
 
@@ -730,6 +731,7 @@ function candidacy(
     filedOn,
     sourceUrl: FILING_SOURCE,
     fundingPointer: null,
+    recordPointer: null,
   };
 }
 
