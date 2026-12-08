@@ -7,9 +7,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { neRules } from '@citizenrun/rules/states/ne';
 import { neSpecialDistrictsPart } from '@citizenrun/rules/states/ne/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -19,6 +22,7 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-11-16';
 const NOW = new Date('2026-11-16T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ne', 'special-districts.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ne');
 const FIXTURE = join(
   repoRoot(),
   'pipeline',
@@ -288,5 +292,180 @@ describe('Nebraska special districts', () => {
       expect(elections(key), key).toEqual([]);
     }
     expect(run.expand.elections.length).toBe(0);
+  });
+});
+
+describe('Nebraska statute pass, special-district', () => {
+  // The merged template with the registered module, over the family's saved units (D-942, A1).
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: neRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = merged.template.template.special_districts
+      .flatMap((block) => block.offices)
+      .find((office) => office.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function firstOffice(jurisdictionKey: string) {
+    const [office] = officesOf(merged, jurisdictionKey);
+    if (office === undefined) {
+      throw new Error(`no office for ${jurisdictionKey}`);
+    }
+    return office;
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Each district board's entry names the powers its enabling act grants, with the granting
+    // sentence; the expansion writes exactly those rows in place of the national defaults.
+    const cases: [string, string, [string, number, string][]][] = [
+      [
+        GOTHENBURG_FIRE,
+        'fire-protection-directors',
+        [
+          ['property-tax-levy', 2, 'Neb. Rev. Stat. 35-508(13)(a)'],
+          ['public-employee-bargaining', 3, 'Neb. Rev. Stat. 35-508(11)'],
+        ],
+      ],
+      [
+        OMAHA_MUD,
+        'metropolitan-utilities-directors',
+        [
+          ['water-supply-rates', 3, 'Neb. Rev. Stat. 14-2114'],
+          ['public-power-governance', 3, 'Neb. Rev. Stat. 14-2114'],
+          ['property-tax-levy', 2, 'Neb. Rev. Stat. 14-2143'],
+        ],
+      ],
+      [
+        GOTHENBURG_HOSPITAL,
+        'hospital-district-directors',
+        [
+          ['public-hospital-governance', 3, 'Neb. Rev. Stat. 23-3549'],
+          ['property-tax-levy', 2, 'Neb. Rev. Stat. 23-3552(1)'],
+          ['public-employee-bargaining', 3, 'Neb. Rev. Stat. 23-3547(8)'],
+        ],
+      ],
+      [
+        HALL_COUNTY_AIRPORT,
+        'county-airport-authority-members',
+        [
+          ['property-tax-levy', 2, 'Neb. Rev. Stat. 3-613(12)'],
+          ['public-employee-bargaining', 3, 'Neb. Rev. Stat. 3-613(7)'],
+        ],
+      ],
+      [
+        LINCOLN_AIRPORT,
+        'city-airport-authority-members',
+        [
+          ['property-tax-levy', 2, 'Neb. Rev. Stat. 3-504(12)'],
+          ['public-employee-bargaining', 3, 'Neb. Rev. Stat. 3-504(7)'],
+        ],
+      ],
+      [
+        HIDDEN_VALLEY_ROAD,
+        'road-improvement-trustees',
+        [
+          ['local-transport-funding', 3, 'Neb. Rev. Stat. 39-1610'],
+          ['property-tax-levy', 2, 'Neb. Rev. Stat. 39-1621(1)'],
+        ],
+      ],
+    ];
+    for (const [unit, key, expected] of cases) {
+      const powers = entry(key).powers;
+      expect(
+        powers.map((p) => [p.power, p.relevance, p.citation]),
+        key,
+      ).toEqual(expected);
+      // The expansion keeps its rows in power-id order.
+      const office = firstOffice(unit);
+      const rows = merged.expand.officePowers.filter((p) => p.office_key === office.slug);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]),
+        key,
+      ).toEqual(
+        powers
+          .map((p) => [p.power, p.relevance, p.quote, p.source_url])
+          .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+      );
+    }
+    // 32-540's seven subdivisions each carry the board's powers.
+    for (const office of officesOf(merged, OMAHA_MUD)) {
+      expect(
+        merged.expand.officePowers
+          .filter((p) => p.office_key === office.slug)
+          .map((p) => p.power_id),
+        office.title,
+      ).toEqual(['property-tax-levy', 'public-power-governance', 'water-supply-rates']);
+    }
+    // A district no block classifies keeps its placeholder, with no powers.
+    for (const unit of [PAPIO_MISSOURI_NRD, OMAHA_PUBLIC_POWER]) {
+      const office = firstOffice(unit);
+      expect(office.placeholder, unit).toBe(true);
+      expect(merged.expand.officePowers.filter((p) => p.office_key === office.slug)).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // 32-550: hospital directors' terms begin the first Tuesday in June after the primary;
+    // 39-1606(2): road trustees' the first Monday in October after the September election.
+    expect(entry('hospital-district-directors').term_start?.value).toEqual({
+      month: 6,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'tue' },
+      year_offset: 0,
+    });
+    expect(entry('road-improvement-trustees').term_start?.value).toEqual({
+      month: 10,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 0,
+    });
+    const hospital = entry('hospital-district-directors').term_start;
+    const road = entry('road-improvement-trustees').term_start;
+    expect(hospital === null ? null : termStartDate(hospital.value, 2026)).toBe('2026-06-02');
+    expect(road === null ? null : termStartDate(road.value, 2027)).toBe('2027-10-04');
+    // No cited start: the fire board's annual meeting, and airport members who take office as the
+    // city's or the county's officers do. The utilities district's start, the first Tuesday after
+    // the first Monday in January (32-540(3)), has no term-start form yet.
+    for (const key of [
+      'fire-protection-directors',
+      'metropolitan-utilities-directors',
+      'county-airport-authority-members',
+      'city-airport-authority-members',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    type PayRow = [string | null, number | null, string | null, number | null];
+    function pay(unit: string): PayRow {
+      const o = firstOffice(unit);
+      return [o.pay_kind, o.pay_amount_cents, o.pay_period, o.pay_annual_cents];
+    }
+    // 14-2104(2)(a): $1,120 a month for each director other than the chairperson.
+    expect(pay(OMAHA_MUD)).toEqual(['salary', 112000, 'month', 1344000]);
+    // 23-3535, 3-611 and 3-502(5): unpaid boards.
+    expect(pay(GOTHENBURG_HOSPITAL)).toEqual(['none', 0, 'year', 0]);
+    expect(pay(HALL_COUNTY_AIRPORT)).toEqual(['none', 0, 'year', 0]);
+    expect(pay(LINCOLN_AIRPORT)).toEqual(['none', 0, 'year', 0]);
+    // 39-1606(3): five dollars a meeting.
+    expect(pay(HIDDEN_VALLEY_ROAD)).toEqual(['per_meeting', 500, 'meeting', null]);
+    // 35-506(3) gives fire directors only a ceiling ("up to fifty dollars for each meeting"), so
+    // the template writes no pay; the maximum belongs to the state's statute pay file (O-C).
+    expect(entry('fire-protection-directors').pay).toBeNull();
+    expect(pay(GOTHENBURG_FIRE)).toEqual([null, null, null, null]);
   });
 });
