@@ -106,7 +106,7 @@ describe('the saved pages', () => {
       pages.set(meta.url, plainText(await readFile(join(FIXTURES, file), 'utf8')));
     }
     const entries = await loadTimezones();
-    expect(entries.length).toBe(23);
+    expect(entries.length).toBe(24);
     for (const entry of entries) {
       const page = pages.get(entry.source_url);
       expect(page, `${entry.state}: no saved page for its source_url`).toBeDefined();
