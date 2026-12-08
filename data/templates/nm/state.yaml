@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'NM'
+name: 'New Mexico'
+rules_module: 'nm'
+notes: null
