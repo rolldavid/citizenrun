@@ -155,6 +155,8 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'data-ops.ingest': {},
   'data-ops.save-copy': { uploadId: SAMPLE_ID },
   'data-ops.digest': {},
+  'records.poll': {},
+  'records.load': { bundleId: SAMPLE_ID, mode: 'new' },
 };
 
 const LONG = 'a'.repeat(65);
@@ -514,6 +516,36 @@ describe('the job list', () => {
     ]);
   });
 
+  it('records.load takes a bundle id and a mode', () => {
+    expect(JOB_POLICIES['records.load']).toBe('singleton');
+    for (const mode of ['new', 'approved', 'reload'] as const) {
+      const payload: JobPayload<'records.load'> = { bundleId: SAMPLE_ID, mode };
+      expect(JOB_PAYLOADS['records.load'].parse(payload), mode).toEqual(payload);
+    }
+    for (const sample of [
+      { bundleId: SAMPLE_ID },
+      { mode: 'new' },
+      { bundleId: SAMPLE_ID, mode: 'revert' },
+      { bundleId: 'not-a-uuid', mode: 'new' },
+      { bundleId: SAMPLE_ID, mode: 'new', version: '20261116T070000Z-records' },
+    ]) {
+      expect(JOB_PAYLOADS['records.load'].safeParse(sample).success, JSON.stringify(sample)).toBe(
+        false,
+      );
+    }
+    expect(walkSchema('records.load', JOB_PAYLOADS['records.load']).violations).toEqual([]);
+  });
+
+  it('records.poll refuses a payload with a key', () => {
+    expect(JOB_POLICIES['records.poll']).toBe('singleton');
+    expect(JOB_PAYLOADS['records.poll'].safeParse({}).success).toBe(true);
+    expect(JOB_PAYLOADS['records.poll'].safeParse({ x: 1 }).success).toBe(false);
+    // The two names arrive with their handlers, after the milestone 14 and data operations names;
+    // the go-live notice job arrives with its own handler.
+    expect(JOB_NAMES.slice(-2)).toEqual(['records.poll', 'records.load']);
+    expect(JOB_NAMES as readonly string[]).not.toContain('record-notices.send');
+  });
+
   it('the names the media jobs send before their handlers take ids only', () => {
     // In the job list's order: the moderation names, then legal.hold, before the dispute clock's
     // reports.sla.
@@ -534,6 +566,8 @@ describe('the job list', () => {
       'data-ops.ingest',
       'data-ops.save-copy',
       'data-ops.digest',
+      'records.poll',
+      'records.load',
     ]);
     expect(JOB_POLICIES['moderate.photo']).toBe('standard');
     expect(JOB_POLICIES['legal.hold']).toBe('standard');
@@ -568,11 +602,12 @@ describe('the job list', () => {
   });
 
   it('the data operations jobs, their payloads and policies', () => {
-    expect(JOB_NAMES.slice(JOB_NAMES.indexOf('record-reports.sla') + 1)).toEqual([
-      'data-ops.ingest',
-      'data-ops.save-copy',
-      'data-ops.digest',
-    ]);
+    expect(
+      JOB_NAMES.slice(
+        JOB_NAMES.indexOf('record-reports.sla') + 1,
+        JOB_NAMES.indexOf('data-ops.digest') + 1,
+      ),
+    ).toEqual(['data-ops.ingest', 'data-ops.save-copy', 'data-ops.digest']);
     expect(JOB_POLICIES['data-ops.ingest']).toBe('stately');
     expect(JOB_POLICIES['data-ops.save-copy']).toBe('standard');
     expect(JOB_POLICIES['data-ops.digest']).toBe('stately');
