@@ -251,7 +251,8 @@ function ownerOfKind(kind: string): TemplateFamily | null {
  * in the family owning its kind, and every office type in the fragment's family (or, for a
  * `statewide` entry on a county union, in the family's `COUNTY_UNION_OFFICE_TYPES`; for the
  * statewide fragment's own `statewide` entries, in its state's
- * `STATEWIDE_ENTRY_OFFICE_TYPES_BY_STATE`). With
+ * `STATEWIDE_ENTRY_OFFICE_TYPES_BY_STATE`); the counties fragment's `statewide` entries stand only
+ * on its own county sets, with its `COUNTY_UNION_OFFICE_TYPES`. With
  * `officeTypeIds`, a type `data/office-types.yaml` lacks is an unknown office type.
  */
 function familyErrors(
@@ -300,9 +301,51 @@ function familyErrors(
             ? `office type ${type} is in no family`
             : `office type ${type} belongs to the ${family} family, not the ${id} family`,
       });
+      continue;
+    }
+    if (id === 'counties' && path.startsWith('statewide.')) {
+      errors.push(...countiesStatewideErrors(fragment, path, entry));
     }
   }
   return errors;
+}
+
+/**
+ * A `statewide` entry of the counties fragment (D-997 item 1): one of the family's
+ * `COUNTY_UNION_OFFICE_TYPES`, on a county union of a county set the fragment itself writes.
+ */
+function countiesStatewideErrors(
+  fragment: ParsedFragment,
+  path: string,
+  entry: OfficeEntry,
+): TemplateError[] {
+  const types = COUNTY_UNION_OFFICE_TYPES.counties ?? [];
+  if (!types.includes(entry.office_type)) {
+    return [
+      {
+        path: at(fragment.file, `${path}.office_type`),
+        message: `a statewide entry of the counties fragment has one of the types ${types.join(', ')}`,
+      },
+    ];
+  }
+  if (entry.district === null) {
+    return [
+      {
+        path: at(fragment.file, `${path}.district`),
+        message: 'a statewide entry of the counties fragment stands on a county union',
+      },
+    ];
+  }
+  const union = entry.district.county_union;
+  if (!(fragment.data.county_sets ?? []).some((set) => set.id === union)) {
+    return [
+      {
+        path: at(fragment.file, `${path}.district.county_union`),
+        message: 'a statewide entry of the counties fragment stands on a county set it writes',
+      },
+    ];
+  }
+  return [];
 }
 
 /**
