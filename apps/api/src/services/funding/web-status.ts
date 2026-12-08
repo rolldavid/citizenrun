@@ -1,6 +1,6 @@
 import { fundingShown } from '@citizenrun/shared/record';
 import type { Deps } from '../../deps.ts';
-import { resolveRecordContext } from '../records/context.ts';
+import { resolveRecordContext, topicListsPublished } from '../records/context.ts';
 import { committeeWithPage } from './committee.ts';
 
 // What the web shells read of Funding (E-RWEB-01 to E-RWEB-04).
@@ -16,9 +16,10 @@ export async function committeePageName(
   now: Date,
   fecId: string,
 ): Promise<string | null> {
-  if (!(await fundingVisible(deps, now))) {
+  const ctx = await resolveRecordContext(deps, now);
+  if (!fundingShown(ctx, 'federal')) {
     return null;
   }
-  const entity = await committeeWithPage(deps.db, fecId);
+  const entity = await committeeWithPage(deps.db, fecId, topicListsPublished(ctx));
   return entity === null ? null : (entity.displayName ?? entity.nameAsFiled);
 }

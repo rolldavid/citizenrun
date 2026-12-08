@@ -1,5 +1,6 @@
 import {
   insertEntityLink,
+  insertEntityTopicLink,
   insertMoneyFiler,
   insertRecordHold,
   insertRecordOverride,
@@ -18,6 +19,16 @@ import {
   okBody,
   viewerAuth,
 } from '../../services/funding/testing/routes.ts';
+import {
+  holdPlacement,
+  insertTopicFixture,
+  LIST_ISSUE,
+  LIST_TOPIC_NAME,
+  publishTopicLists,
+  SHORT_ISSUE,
+  SHORT_TOPIC_NAME,
+  withdrawPlacement,
+} from '../../services/funding/testing/topics.ts';
 import {
   insertDirect,
   insertGiver,
@@ -414,5 +425,85 @@ describe('GET /v1/committees/:fecId', () => {
       [2026, false],
       [2024, true],
     ]);
+  });
+});
+
+describe('GET /v1/committees/:fecId topics', () => {
+  it('a committee listed on a topic has a page while the lists are published and none before', async () => {
+    const f = await insertTopicFixture(testApp.deps.db, w);
+    await turnFundingOn(testApp);
+    await expectEnvelope(await get('C99000710'), 'not_found');
+    await publishTopicLists(testApp);
+    const listed = await committeeOf('C99000710');
+    expect(listed).toMatchObject({ key: 'fec:C99000710', name: 'FIXTURE ISRAEL PAC' });
+    expect(listed.topics.map((t) => t.issueId)).toEqual([LIST_ISSUE]);
+    // A queued, a rejected or a withdrawn placement gives no page.
+    for (const fecId of ['C99000711', 'C99000712', 'C99000713']) {
+      await expectEnvelope(await get(fecId), 'not_found');
+    }
+    await withdrawPlacement(testApp.deps.db, f.links.listedNoPage);
+    await expectEnvelope(await get('C99000710'), 'not_found');
+  });
+
+  it('its topics carry the basis lines', async () => {
+    const f = await insertTopicFixture(testApp.deps.db, w);
+    const second = await insertEntityTopicLink(testApp.deps.db, {
+      entity: w.committees.udp,
+      issueId: SHORT_ISSUE,
+      basis: 'name',
+      term: 'FIXTURE',
+      reviewedOn: '2026-10-05',
+    });
+    await publishTopicLists(testApp);
+    const udp = await committeeOf('C99000003');
+    expect(udp.topics).toEqual([
+      {
+        issueId: SHORT_ISSUE,
+        topicName: SHORT_TOPIC_NAME,
+        basis: 'name',
+        line: { template: 'money.basis_name', values: { term: 'FIXTURE' } },
+        underReview: false,
+        itemUrl: `/committees/C99000003?topic=${SHORT_ISSUE}`,
+        reportTarget: { targetType: 'entity_topic_link', targetKey: second.sourceKey },
+      },
+      {
+        issueId: LIST_ISSUE,
+        topicName: LIST_TOPIC_NAME,
+        basis: 'connected_org_statement',
+        line: {
+          template: 'money.basis_connected_org',
+          values: {
+            organization: 'AIPAC',
+            quote: 'the fixture organization works for the fixture subject',
+            site: 'aipac.example.test',
+            readOn: '2026-10-01',
+          },
+        },
+        underReview: false,
+        itemUrl: `/committees/C99000003?topic=${LIST_ISSUE}`,
+        reportTarget: { targetType: 'entity_topic_link', targetKey: f.links.udp.sourceKey },
+      },
+    ]);
+    // A held placement shows under review with its basis; a withdrawn one is left out.
+    await holdPlacement(testApp.deps.db, f.links.udp);
+    expect((await committeeOf('C99000003')).topics.map((t) => [t.issueId, t.underReview])).toEqual([
+      [SHORT_ISSUE, false],
+      [LIST_ISSUE, true],
+    ]);
+    await withdrawPlacement(testApp.deps.db, second);
+    expect((await committeeOf('C99000003')).topics.map((t) => t.issueId)).toEqual([LIST_ISSUE]);
+  });
+
+  it('topics are empty while not published', async () => {
+    await insertTopicFixture(testApp.deps.db, w);
+    await turnFundingOn(testApp);
+    expect((await committeeOf('C99000003')).topics).toEqual([]);
+    await publishTopicLists(testApp);
+    expect((await committeeOf('C99000003')).topics).toHaveLength(1);
+    await testApp.deps.db.execute(
+      sql`update money_scopes set topic_lines_live = false where scope = 'federal'`,
+    );
+    await turnFundingOn(testApp);
+    expect((await committeeOf('C99000003')).topics).toEqual([]);
   });
 });

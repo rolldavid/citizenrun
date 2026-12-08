@@ -6,6 +6,7 @@ import type { ApiEnv as RouterEnv, RouteContext } from '../../router.ts';
 import { getCommitteeHandler, getCommitteeRoute } from './get-committee.ts';
 import { getMoneyMethodHandler, getMoneyMethodRoute } from './get-money-method.ts';
 import { getPersonMoneyHandler, getPersonMoneyRoute } from './get-person-money.ts';
+import { getTopicMoneyListHandler, getTopicMoneyListRoute } from './get-topic-money-list.ts';
 import { listPersonMoneyRowsHandler, listPersonMoneyRowsRoute } from './list-person-money-rows.ts';
 
 /** The paths of the funding routes, as the router matches them. */
@@ -14,6 +15,7 @@ const FUNDING_PATHS = [
   '/people/:id/money/rows',
   '/committees/:fecId',
   '/money/method',
+  '/money/topics/:issueId',
 ] as const;
 
 /**
@@ -42,4 +44,5 @@ export function registerFundingRoutes(
   registerRoute(router, listPersonMoneyRowsRoute, listPersonMoneyRowsHandler(deps), ctx);
   registerRoute(router, getCommitteeRoute, getCommitteeHandler(deps), ctx);
   registerRoute(router, getMoneyMethodRoute, getMoneyMethodHandler(deps), ctx);
+  registerRoute(router, getTopicMoneyListRoute, getTopicMoneyListHandler(deps), ctx);
 }
