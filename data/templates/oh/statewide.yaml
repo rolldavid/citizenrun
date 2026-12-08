@@ -366,7 +366,7 @@ statewide:
       - power: 'pension-investment'
         relevance: 1
         source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.04'
-        quote: 'One member, known as the treasurer of state''s investment designee, who shall be appointed by the treasurer of state for a term of four years and have the following qualifications:'
+        quote: "One member, known as the treasurer of state's investment designee, who shall be appointed by the treasurer of state for a term of four years and have the following qualifications:"
         citation: 'R.C. 145.04(A)(1)'
     pay: null
     pay_range: null
@@ -610,7 +610,7 @@ statewide:
         nth_weekday: null
         year_offset: 0
       source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3307.06'
-      quote: 'The retired teacher member shall begin the member''s term of office on the first day of September following the member''s election.'
+      quote: "The retired teacher member shall begin the member's term of office on the first day of September following the member's election."
       citation: 'R.C. 3307.06(B)'
     schedule: 'oh_pension_board'
     track_set: 'oh_pension_board'
