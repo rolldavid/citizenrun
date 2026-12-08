@@ -1,0 +1,952 @@
+schema_version: 1
+state: 'GA'
+calendar_pages:
+  - url: 'https://fayettecountyga.gov/departments/elections/index.php'
+    scope: 'state'
+    notes: 'Fayette County elections office: posts the Secretary of State’s comprehensive state elections calendar of the cycle'
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Georgia'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'There shall be a Governor who shall hold office for a term of four years and until a successor shall be chosen and qualified.'
+        citation: 'Ga. Const. art. V, § I, ¶ I'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: 'There shall be a Governor who shall hold office for a term of four years and until a successor shall be chosen and qualified.'
+      citation: 'Ga. Const. art. V, § I, ¶ I'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: 'There shall be a Governor who shall hold office for a term of four years and until a successor shall be chosen and qualified.'
+      citation: 'Ga. Const. art. V, § I, ¶ I'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: 'Persons holding the office of Governor may succeed themselves for one four-year term of office.'
+      citation: 'Ga. Const. art. V, § I, ¶ I'
+    schedule: 'ga_gubernatorial'
+    track_set: 'ga_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: '(a) A political party shall nominate its candidates for public office in a primary.'
+      citation: 'O.C.G.A. § 21-2-151(a)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 17500000
+      period: 'year'
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+      quote: '(1) Governor .................................................. $175,000.00'
+      citation: 'O.C.G.A. § 45-7-4(a) (the statutory salary, which the General Appropriations Act may raise under § 45-7-4(b))'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'No person shall be eligible for election to the office of Governor or Lieutenant Governor unless such person shall have been a citizen of the United States 15 years and a legal resident of the state six years immediately preceding the election and shall have attained the age of 30 years by the date of assuming office.'
+        citation: 'Ga. Const. art. V, § I, ¶ IV'
+      - kind: 'residency'
+        value: 'a citizen of the United States for 15 years and a legal resident of Georgia for the six years before the election'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'No person shall be eligible for election to the office of Governor or Lieutenant Governor unless such person shall have been a citizen of the United States 15 years and a legal resident of the state six years immediately preceding the election and shall have attained the age of 30 years by the date of assuming office.'
+        citation: 'Ga. Const. art. V, § I, ¶ IV'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected state, county or municipal official who qualifies for this office vacates the office held when the new term begins more than 30 days before the old one ends'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The office of any state, county, or municipal elected official shall be declared vacant upon such elected official qualifying, in a general primary or general election, or special primary or special election, for another state, county, or municipal elective office or qualifying for the House of Representatives or the Senate of the United States'
+        citation: 'Ga. Const. art. II, § II, ¶ V'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Georgia'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'There shall be a Lieutenant Governor, who shall be elected at the same time, for the same term, and in the same manner as the Governor.'
+        citation: 'Ga. Const. art. V, § I, ¶ III'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: 'There shall be a Lieutenant Governor, who shall be elected at the same time, for the same term, and in the same manner as the Governor.'
+      citation: 'Ga. Const. art. V, § I, ¶ III'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: 'There shall be a Lieutenant Governor, who shall be elected at the same time, for the same term, and in the same manner as the Governor.'
+      citation: 'Ga. Const. art. V, § I, ¶ III'
+    term_limit_terms: null
+    schedule: 'ga_gubernatorial'
+    track_set: 'ga_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: '(a) A political party shall nominate its candidates for public office in a primary.'
+      citation: 'O.C.G.A. § 21-2-151(a)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 5492000
+      period: 'year'
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+      quote: '(2) Lieutenant Governor ...................................... 54,920.00'
+      citation: 'O.C.G.A. § 45-7-4(a) (the statutory salary, which the General Appropriations Act may raise under § 45-7-4(b))'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'No person shall be eligible for election to the office of Governor or Lieutenant Governor unless such person shall have been a citizen of the United States 15 years and a legal resident of the state six years immediately preceding the election and shall have attained the age of 30 years by the date of assuming office.'
+        citation: 'Ga. Const. art. V, § I, ¶ IV'
+      - kind: 'residency'
+        value: 'a citizen of the United States for 15 years and a legal resident of Georgia for the six years before the election'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'No person shall be eligible for election to the office of Governor or Lieutenant Governor unless such person shall have been a citizen of the United States 15 years and a legal resident of the state six years immediately preceding the election and shall have attained the age of 30 years by the date of assuming office.'
+        citation: 'Ga. Const. art. V, § I, ¶ IV'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected state, county or municipal official who qualifies for this office vacates the office held when the new term begins more than 30 days before the old one ends'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The office of any state, county, or municipal elected official shall be declared vacant upon such elected official qualifying, in a general primary or general election, or special primary or special election, for another state, county, or municipal elective office or qualifying for the House of Representatives or the Senate of the United States'
+        citation: 'Ga. Const. art. II, § II, ¶ V'
+    district: null
+    wikidata_position: 'Q846307'
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Secretary of State of Georgia'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
+        citation: 'Ga. Const. art. V, § III, ¶ I'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
+      citation: 'Ga. Const. art. V, § III, ¶ I'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
+      citation: 'Ga. Const. art. V, § III, ¶ I'
+    term_limit_terms: null
+    schedule: 'ga_gubernatorial'
+    track_set: 'ga_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: '(a) A political party shall nominate its candidates for public office in a primary.'
+      citation: 'O.C.G.A. § 21-2-151(a)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 10270800
+      period: 'year'
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+      quote: '(14) Secretary of State ....................................... 102,708.00'
+      citation: 'O.C.G.A. § 45-7-4(a) (the statutory salary, which the General Appropriations Act may raise under § 45-7-4(b))'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'unless such person shall have been a citizen of the United States for ten years and a legal resident of the state for four years immediately preceding election or appointment and shall have attained the age of 25 years by the date of assuming office.'
+        citation: 'Ga. Const. art. V, § III, ¶ II(a)'
+      - kind: 'residency'
+        value: 'a citizen of the United States for ten years and a legal resident of Georgia for the four years before the election'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'unless such person shall have been a citizen of the United States for ten years and a legal resident of the state for four years immediately preceding election or appointment and shall have attained the age of 25 years by the date of assuming office.'
+        citation: 'Ga. Const. art. V, § III, ¶ II(a)'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected state, county or municipal official who qualifies for this office vacates the office held when the new term begins more than 30 days before the old one ends'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The office of any state, county, or municipal elected official shall be declared vacant upon such elected official qualifying, in a general primary or general election, or special primary or special election, for another state, county, or municipal elective office or qualifying for the House of Representatives or the Senate of the United States'
+        citation: 'Ga. Const. art. II, § II, ¶ V'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Georgia'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
+        citation: 'Ga. Const. art. V, § III, ¶ I'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
+      citation: 'Ga. Const. art. V, § III, ¶ I'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
+      citation: 'Ga. Const. art. V, § III, ¶ I'
+    term_limit_terms: null
+    schedule: 'ga_gubernatorial'
+    track_set: 'ga_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: '(a) A political party shall nominate its candidates for public office in a primary.'
+      citation: 'O.C.G.A. § 21-2-151(a)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 11463300
+      period: 'year'
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+      quote: '(5) Attorney General .......................................... 1 14,633.00'
+      citation: 'O.C.G.A. § 45-7-4(a) (the statutory salary, which the General Appropriations Act may raise under § 45-7-4(b))'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'unless such person shall have been a citizen of the United States for ten years and a legal resident of the state for four years immediately preceding election or appointment and shall have attained the age of 25 years by the date of assuming office.'
+        citation: 'Ga. Const. art. V, § III, ¶ II(a)'
+      - kind: 'residency'
+        value: 'a citizen of the United States for ten years and a legal resident of Georgia for the four years before the election'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'unless such person shall have been a citizen of the United States for ten years and a legal resident of the state for four years immediately preceding election or appointment and shall have attained the age of 25 years by the date of assuming office.'
+        citation: 'Ga. Const. art. V, § III, ¶ II(a)'
+      - kind: 'other'
+        value: 'an active-status member of the State Bar of Georgia for seven years'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: '(b) No person shall be Attorney General unless such person shall have been an active-status member of the State Bar of Georgia for seven years.'
+        citation: 'Ga. Const. art. V, § III, ¶ II(b)'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected state, county or municipal official who qualifies for this office vacates the office held when the new term begins more than 30 days before the old one ends'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The office of any state, county, or municipal elected official shall be declared vacant upon such elected official qualifying, in a general primary or general election, or special primary or special election, for another state, county, or municipal elective office or qualifying for the House of Representatives or the Senate of the United States'
+        citation: 'Ga. Const. art. II, § II, ¶ V'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'commissioner-of-agriculture'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Commissioner of Agriculture of Georgia'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
+        citation: 'Ga. Const. art. V, § III, ¶ I'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
+      citation: 'Ga. Const. art. V, § III, ¶ I'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
+      citation: 'Ga. Const. art. V, § III, ¶ I'
+    term_limit_terms: null
+    schedule: 'ga_gubernatorial'
+    track_set: 'ga_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: '(a) A political party shall nominate its candidates for public office in a primary.'
+      citation: 'O.C.G.A. § 21-2-151(a)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 10042900
+      period: 'year'
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+      quote: '(4) Commissioner of Agriculture ........................... 100,429.00'
+      citation: 'O.C.G.A. § 45-7-4(a) (the statutory salary, which the General Appropriations Act may raise under § 45-7-4(b))'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'unless such person shall have been a citizen of the United States for ten years and a legal resident of the state for four years immediately preceding election or appointment and shall have attained the age of 25 years by the date of assuming office.'
+        citation: 'Ga. Const. art. V, § III, ¶ II(a)'
+      - kind: 'residency'
+        value: 'a citizen of the United States for ten years and a legal resident of Georgia for the four years before the election'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'unless such person shall have been a citizen of the United States for ten years and a legal resident of the state for four years immediately preceding election or appointment and shall have attained the age of 25 years by the date of assuming office.'
+        citation: 'Ga. Const. art. V, § III, ¶ II(a)'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected state, county or municipal official who qualifies for this office vacates the office held when the new term begins more than 30 days before the old one ends'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The office of any state, county, or municipal elected official shall be declared vacant upon such elected official qualifying, in a general primary or general election, or special primary or special election, for another state, county, or municipal elective office or qualifying for the House of Representatives or the Senate of the United States'
+        citation: 'Ga. Const. art. II, § II, ¶ V'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://agr.georgia.gov/Commissioner-Tyler-Harper'
+  - key: 'commissioner-of-insurance'
+    office_type: 'insurance-commissioner'
+    applies_to: null
+    title: 'Commissioner of Insurance of Georgia'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
+        citation: 'Ga. Const. art. V, § III, ¶ I'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
+      citation: 'Ga. Const. art. V, § III, ¶ I'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
+      citation: 'Ga. Const. art. V, § III, ¶ I'
+    term_limit_terms: null
+    schedule: 'ga_gubernatorial'
+    track_set: 'ga_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: '(a) A political party shall nominate its candidates for public office in a primary.'
+      citation: 'O.C.G.A. § 21-2-151(a)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 10039600
+      period: 'year'
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+      quote: '(7) Commissioner of Insurance ............................ 100,396.00'
+      citation: 'O.C.G.A. § 45-7-4(a) (the statutory salary, which the General Appropriations Act may raise under § 45-7-4(b))'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'unless such person shall have been a citizen of the United States for ten years and a legal resident of the state for four years immediately preceding election or appointment and shall have attained the age of 25 years by the date of assuming office.'
+        citation: 'Ga. Const. art. V, § III, ¶ II(a)'
+      - kind: 'residency'
+        value: 'a citizen of the United States for ten years and a legal resident of Georgia for the four years before the election'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'unless such person shall have been a citizen of the United States for ten years and a legal resident of the state for four years immediately preceding election or appointment and shall have attained the age of 25 years by the date of assuming office.'
+        citation: 'Ga. Const. art. V, § III, ¶ II(a)'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected state, county or municipal official who qualifies for this office vacates the office held when the new term begins more than 30 days before the old one ends'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The office of any state, county, or municipal elected official shall be declared vacant upon such elected official qualifying, in a general primary or general election, or special primary or special election, for another state, county, or municipal elective office or qualifying for the House of Representatives or the Senate of the United States'
+        citation: 'Ga. Const. art. II, § II, ¶ V'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://oci.georgia.gov/about-us/john-f-king'
+  - key: 'commissioner-of-labor'
+    office_type: 'labor-commissioner'
+    applies_to: null
+    title: 'Commissioner of Labor of Georgia'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
+        citation: 'Ga. Const. art. V, § III, ¶ I'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
+      citation: 'Ga. Const. art. V, § III, ¶ I'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: 'The Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, and Commissioner of Labor shall be elected in the manner prescribed for the election of members of the General Assembly and the electors shall be the same. Such executive officers shall be elected at the same time and hold their offices for the same term as the Governor.'
+      citation: 'Ga. Const. art. V, § III, ¶ I'
+    term_limit_terms: null
+    schedule: 'ga_gubernatorial'
+    track_set: 'ga_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: '(a) A political party shall nominate its candidates for public office in a primary.'
+      citation: 'O.C.G.A. § 21-2-151(a)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 10041800
+      period: 'year'
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+      quote: '(9) Commissioner of Labor .................................. 100,418.00'
+      citation: 'O.C.G.A. § 45-7-4(a) (the statutory salary, which the General Appropriations Act may raise under § 45-7-4(b))'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'unless such person shall have been a citizen of the United States for ten years and a legal resident of the state for four years immediately preceding election or appointment and shall have attained the age of 25 years by the date of assuming office.'
+        citation: 'Ga. Const. art. V, § III, ¶ II(a)'
+      - kind: 'residency'
+        value: 'a citizen of the United States for ten years and a legal resident of Georgia for the four years before the election'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'unless such person shall have been a citizen of the United States for ten years and a legal resident of the state for four years immediately preceding election or appointment and shall have attained the age of 25 years by the date of assuming office.'
+        citation: 'Ga. Const. art. V, § III, ¶ II(a)'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected state, county or municipal official who qualifies for this office vacates the office held when the new term begins more than 30 days before the old one ends'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The office of any state, county, or municipal elected official shall be declared vacant upon such elected official qualifying, in a general primary or general election, or special primary or special election, for another state, county, or municipal elective office or qualifying for the House of Representatives or the Senate of the United States'
+        citation: 'Ga. Const. art. II, § II, ¶ V'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://dol.georgia.gov/biography-labor-commissioner'
+  - key: 'public-service-commission-district-1'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, District 1'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: 'Members elected to the commission shall be required to be residents of one of five Public Service Commission Districts as hereafter provided, but each member of the commission shall be elected state wide by the qualified voters of this state who are entitled to vote for members of the General Assembly.'
+        citation: 'O.C.G.A. § 46-2-1(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: '(a) There shall be a Public Service Commission for the regulation of utilities which shall consist of five members who shall be elected by the people.'
+      citation: 'Ga. Const. art. IV, § I, ¶ I(a)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+      quote: 'the Commissioners shall be elected at the general election next preceding the expiration of the terms of office of the respective incumbents, and their terms of office shall be six years and shall expire on December 31.'
+      citation: 'O.C.G.A. § 46-2-1(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+      quote: 'shall take office on the first day of January immediately following that election, and shall serve for terms of office of six years.'
+      citation: 'O.C.G.A. § 46-2-1(d)(2)'
+    schedule: 'ga_psc'
+    track_set: 'ga_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: '(a) A political party shall nominate its candidates for public office in a primary.'
+      citation: 'O.C.G.A. § 21-2-151(a)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 9665500
+      period: 'year'
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+      quote: '(11) Each member of the Public Service Commission .. 96,655.00'
+      citation: 'O.C.G.A. § 45-7-4(a) (the statutory salary, which the General Appropriations Act may raise under § 45-7-4(b))'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(a) Any person who is at least 30 years of age, is qualified to vote as an elector,'
+        citation: 'O.C.G.A. § 46-2-2(a)'
+      - kind: 'residency'
+        value: 'a resident of Public Service Commission District 1 for the 12 months before the election, and through the term'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(b) In order to be elected as a member of the commission from a Public Service Commission District, a person shall have resided in that district for at least 12 months prior to election thereto.'
+        citation: 'O.C.G.A. § 46-2-1(b)'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected state, county or municipal official who qualifies for this office vacates the office held when the new term begins more than 30 days before the old one ends'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The office of any state, county, or municipal elected official shall be declared vacant upon such elected official qualifying, in a general primary or general election, or special primary or special election, for another state, county, or municipal elective office or qualifying for the House of Representatives or the Senate of the United States'
+        citation: 'Ga. Const. art. II, § II, ¶ V'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://psc.ga.gov/about-the-psc/commissioners/'
+  - key: 'public-service-commission-district-2'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, District 2'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: 'Members elected to the commission shall be required to be residents of one of five Public Service Commission Districts as hereafter provided, but each member of the commission shall be elected state wide by the qualified voters of this state who are entitled to vote for members of the General Assembly.'
+        citation: 'O.C.G.A. § 46-2-1(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: '(a) There shall be a Public Service Commission for the regulation of utilities which shall consist of five members who shall be elected by the people.'
+      citation: 'Ga. Const. art. IV, § I, ¶ I(a)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+      quote: 'the Commissioners shall be elected at the general election next preceding the expiration of the terms of office of the respective incumbents, and their terms of office shall be six years and shall expire on December 31.'
+      citation: 'O.C.G.A. § 46-2-1(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+      quote: 'shall take office on the first day of January immediately following that election, and shall serve for terms of office of six years.'
+      citation: 'O.C.G.A. § 46-2-1(d)(2)'
+    schedule: 'ga_psc'
+    track_set: 'ga_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: '(a) A political party shall nominate its candidates for public office in a primary.'
+      citation: 'O.C.G.A. § 21-2-151(a)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 9665500
+      period: 'year'
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+      quote: '(11) Each member of the Public Service Commission .. 96,655.00'
+      citation: 'O.C.G.A. § 45-7-4(a) (the statutory salary, which the General Appropriations Act may raise under § 45-7-4(b))'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(a) Any person who is at least 30 years of age, is qualified to vote as an elector,'
+        citation: 'O.C.G.A. § 46-2-2(a)'
+      - kind: 'residency'
+        value: 'a resident of Public Service Commission District 2 for the 12 months before the election, and through the term'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(b) In order to be elected as a member of the commission from a Public Service Commission District, a person shall have resided in that district for at least 12 months prior to election thereto.'
+        citation: 'O.C.G.A. § 46-2-1(b)'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected state, county or municipal official who qualifies for this office vacates the office held when the new term begins more than 30 days before the old one ends'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The office of any state, county, or municipal elected official shall be declared vacant upon such elected official qualifying, in a general primary or general election, or special primary or special election, for another state, county, or municipal elective office or qualifying for the House of Representatives or the Senate of the United States'
+        citation: 'Ga. Const. art. II, § II, ¶ V'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://psc.ga.gov/about-the-psc/commissioners/'
+  - key: 'public-service-commission-district-3'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, District 3'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: 'Members elected to the commission shall be required to be residents of one of five Public Service Commission Districts as hereafter provided, but each member of the commission shall be elected state wide by the qualified voters of this state who are entitled to vote for members of the General Assembly.'
+        citation: 'O.C.G.A. § 46-2-1(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: '(a) There shall be a Public Service Commission for the regulation of utilities which shall consist of five members who shall be elected by the people.'
+      citation: 'Ga. Const. art. IV, § I, ¶ I(a)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+      quote: 'the Commissioners shall be elected at the general election next preceding the expiration of the terms of office of the respective incumbents, and their terms of office shall be six years and shall expire on December 31.'
+      citation: 'O.C.G.A. § 46-2-1(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+      quote: 'shall take office on the first day of January immediately following that election, and shall serve for terms of office of six years.'
+      citation: 'O.C.G.A. § 46-2-1(d)(2)'
+    schedule: 'ga_psc'
+    track_set: 'ga_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: '(a) A political party shall nominate its candidates for public office in a primary.'
+      citation: 'O.C.G.A. § 21-2-151(a)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 9665500
+      period: 'year'
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+      quote: '(11) Each member of the Public Service Commission .. 96,655.00'
+      citation: 'O.C.G.A. § 45-7-4(a) (the statutory salary, which the General Appropriations Act may raise under § 45-7-4(b))'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(a) Any person who is at least 30 years of age, is qualified to vote as an elector,'
+        citation: 'O.C.G.A. § 46-2-2(a)'
+      - kind: 'residency'
+        value: 'a resident of Public Service Commission District 3 for the 12 months before the election, and through the term'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(b) In order to be elected as a member of the commission from a Public Service Commission District, a person shall have resided in that district for at least 12 months prior to election thereto.'
+        citation: 'O.C.G.A. § 46-2-1(b)'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected state, county or municipal official who qualifies for this office vacates the office held when the new term begins more than 30 days before the old one ends'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The office of any state, county, or municipal elected official shall be declared vacant upon such elected official qualifying, in a general primary or general election, or special primary or special election, for another state, county, or municipal elective office or qualifying for the House of Representatives or the Senate of the United States'
+        citation: 'Ga. Const. art. II, § II, ¶ V'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://psc.ga.gov/about-the-psc/commissioners/'
+  - key: 'public-service-commission-district-4'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, District 4'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: 'Members elected to the commission shall be required to be residents of one of five Public Service Commission Districts as hereafter provided, but each member of the commission shall be elected state wide by the qualified voters of this state who are entitled to vote for members of the General Assembly.'
+        citation: 'O.C.G.A. § 46-2-1(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: '(a) There shall be a Public Service Commission for the regulation of utilities which shall consist of five members who shall be elected by the people.'
+      citation: 'Ga. Const. art. IV, § I, ¶ I(a)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+      quote: 'the Commissioners shall be elected at the general election next preceding the expiration of the terms of office of the respective incumbents, and their terms of office shall be six years and shall expire on December 31.'
+      citation: 'O.C.G.A. § 46-2-1(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+      quote: 'shall take office on the first day of January immediately following that election, and shall serve for terms of office of six years.'
+      citation: 'O.C.G.A. § 46-2-1(d)(2)'
+    schedule: 'ga_psc'
+    track_set: 'ga_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: '(a) A political party shall nominate its candidates for public office in a primary.'
+      citation: 'O.C.G.A. § 21-2-151(a)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 9665500
+      period: 'year'
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+      quote: '(11) Each member of the Public Service Commission .. 96,655.00'
+      citation: 'O.C.G.A. § 45-7-4(a) (the statutory salary, which the General Appropriations Act may raise under § 45-7-4(b))'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(a) Any person who is at least 30 years of age, is qualified to vote as an elector,'
+        citation: 'O.C.G.A. § 46-2-2(a)'
+      - kind: 'residency'
+        value: 'a resident of Public Service Commission District 4 for the 12 months before the election, and through the term'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(b) In order to be elected as a member of the commission from a Public Service Commission District, a person shall have resided in that district for at least 12 months prior to election thereto.'
+        citation: 'O.C.G.A. § 46-2-1(b)'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected state, county or municipal official who qualifies for this office vacates the office held when the new term begins more than 30 days before the old one ends'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The office of any state, county, or municipal elected official shall be declared vacant upon such elected official qualifying, in a general primary or general election, or special primary or special election, for another state, county, or municipal elective office or qualifying for the House of Representatives or the Senate of the United States'
+        citation: 'Ga. Const. art. II, § II, ¶ V'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://psc.ga.gov/about-the-psc/commissioners/'
+  - key: 'public-service-commission-district-5'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, District 5'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: 'Members elected to the commission shall be required to be residents of one of five Public Service Commission Districts as hereafter provided, but each member of the commission shall be elected state wide by the qualified voters of this state who are entitled to vote for members of the General Assembly.'
+        citation: 'O.C.G.A. § 46-2-1(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: '(a) There shall be a Public Service Commission for the regulation of utilities which shall consist of five members who shall be elected by the people.'
+      citation: 'Ga. Const. art. IV, § I, ¶ I(a)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+      quote: 'the Commissioners shall be elected at the general election next preceding the expiration of the terms of office of the respective incumbents, and their terms of office shall be six years and shall expire on December 31.'
+      citation: 'O.C.G.A. § 46-2-1(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+      quote: 'shall take office on the first day of January immediately following that election, and shall serve for terms of office of six years.'
+      citation: 'O.C.G.A. § 46-2-1(d)(2)'
+    schedule: 'ga_psc'
+    track_set: 'ga_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: '(a) A political party shall nominate its candidates for public office in a primary.'
+      citation: 'O.C.G.A. § 21-2-151(a)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 9665500
+      period: 'year'
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+      quote: '(11) Each member of the Public Service Commission .. 96,655.00'
+      citation: 'O.C.G.A. § 45-7-4(a) (the statutory salary, which the General Appropriations Act may raise under § 45-7-4(b))'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(a) Any person who is at least 30 years of age, is qualified to vote as an elector,'
+        citation: 'O.C.G.A. § 46-2-2(a)'
+      - kind: 'residency'
+        value: 'a resident of Public Service Commission District 5 for the 12 months before the election, and through the term'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(b) In order to be elected as a member of the commission from a Public Service Commission District, a person shall have resided in that district for at least 12 months prior to election thereto.'
+        citation: 'O.C.G.A. § 46-2-1(b)'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected state, county or municipal official who qualifies for this office vacates the office held when the new term begins more than 30 days before the old one ends'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The office of any state, county, or municipal elected official shall be declared vacant upon such elected official qualifying, in a general primary or general election, or special primary or special election, for another state, county, or municipal elective office or qualifying for the House of Representatives or the Senate of the United States'
+        citation: 'Ga. Const. art. II, § II, ¶ V'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://psc.ga.gov/about-the-psc/commissioners/'
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: '(a) The members of the General Assembly shall be elected by the qualified electors of their respective districts for a term of two years and shall serve until the time fixed for the convening of the next General Assembly.'
+      citation: 'Ga. Const. art. III, § II, ¶ V(a)'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: '(a) A political party shall nominate its candidates for public office in a primary.'
+      citation: 'O.C.G.A. § 21-2-151(a)'
+    pay:
+      kind: 'salary'
+      amount_cents: 1620000
+      period: 'year'
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+      quote: '(22) Each member of the General Assembly .............. 16,200.00'
+      citation: 'O.C.G.A. § 45-7-4(a) (the statutory salary, which the General Appropriations Act may raise under § 45-7-4(b))'
+    schedule: 'ga_biennial'
+    track_set: 'ga_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: '(a) At the time of their election, the members of the Senate shall be citizens of the United States, shall be at least 25 years of age, shall have been citizens of this state for at least two years, and shall have been legal residents of the territory embraced within the district from which elected for at least one year.'
+        citation: 'Ga. Const. art. III, § II, ¶ III(a)'
+      - kind: 'residency'
+        value: 'a citizen of the United States, a citizen of Georgia for two years and a legal resident of the district for one year at the election'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: '(a) At the time of their election, the members of the Senate shall be citizens of the United States, shall be at least 25 years of age, shall have been citizens of this state for at least two years, and shall have been legal residents of the territory embraced within the district from which elected for at least one year.'
+        citation: 'Ga. Const. art. III, § II, ¶ III(a)'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected state, county or municipal official who qualifies for this office vacates the office held when the new term begins more than 30 days before the old one ends'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The office of any state, county, or municipal elected official shall be declared vacant upon such elected official qualifying, in a general primary or general election, or special primary or special election, for another state, county, or municipal elective office or qualifying for the House of Representatives or the Senate of the United States'
+        citation: 'Ga. Const. art. II, § II, ¶ V'
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: '(a) The members of the General Assembly shall be elected by the qualified electors of their respective districts for a term of two years and shall serve until the time fixed for the convening of the next General Assembly.'
+      citation: 'Ga. Const. art. III, § II, ¶ V(a)'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: '(a) A political party shall nominate its candidates for public office in a primary.'
+      citation: 'O.C.G.A. § 21-2-151(a)'
+    pay:
+      kind: 'salary'
+      amount_cents: 1620000
+      period: 'year'
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+      quote: '(22) Each member of the General Assembly .............. 16,200.00'
+      citation: 'O.C.G.A. § 45-7-4(a) (the statutory salary, which the General Appropriations Act may raise under § 45-7-4(b))'
+    schedule: 'ga_biennial'
+    track_set: 'ga_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: '(b) At the time of their election, the members of the House of Representatives shall be citizens of the United States, shall be at least 21 years of age, shall have been citizens of this state for at least two years, and shall have been legal residents of the territory embraced within the district from which elected for at least one year.'
+        citation: 'Ga. Const. art. III, § II, ¶ III(b)'
+      - kind: 'residency'
+        value: 'a citizen of the United States, a citizen of Georgia for two years and a legal resident of the district for one year at the election'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: '(b) At the time of their election, the members of the House of Representatives shall be citizens of the United States, shall be at least 21 years of age, shall have been citizens of this state for at least two years, and shall have been legal residents of the territory embraced within the district from which elected for at least one year.'
+        citation: 'Ga. Const. art. III, § II, ¶ III(b)'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'an elected state, county or municipal official who qualifies for this office vacates the office held when the new term begins more than 30 days before the old one ends'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The office of any state, county, or municipal elected official shall be declared vacant upon such elected official qualifying, in a general primary or general election, or special primary or special election, for another state, county, or municipal elective office or qualifying for the House of Representatives or the Senate of the United States'
+        citation: 'Ga. Const. art. II, § II, ¶ V'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: '(a) A political party shall nominate its candidates for public office in a primary.'
+      citation: 'O.C.G.A. § 21-2-151(a)'
+    schedule: 'ga_biennial'
+    track_set: 'ga_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: '(a) A political party shall nominate its candidates for public office in a primary.'
+      citation: 'O.C.G.A. § 21-2-151(a)'
+    schedule: 'ga_biennial'
+    track_set: 'ga_partisan'
+eligibility_common:
+  - kind: 'registered_voter'
+    value: 'a registered voter; not convicted of a felony involving moral turpitude unless civil rights are restored and ten years have passed since the sentence'
+    source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+    quote: 'No person who is not a registered voter; who has been convicted of a felony involving moral turpitude, unless that person’s civil rights have been restored and at least ten years have elapsed from the date of the completion of the sentence without a subsequent conviction of another felony involving moral turpitude;'
+    citation: 'Ga. Const. art. II, § II, ¶ III'
