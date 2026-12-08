@@ -408,18 +408,25 @@ describe('New York municipal family', () => {
   });
 
   it('signatures are the stated number', () => {
+    // Charter § 1057-b(a) caps New York City's petitions, designating and independent alike, and
+    // § 1057-b(b)(1) sets aside the city numbers of Election Law §§ 6-136(2) and 6-142(2).
     const primary: ContestRef = { date: '2025-06-24', kind: 'primary', party: 'democratic' };
     const general: ContestRef = { date: '2025-11-04', kind: 'general', party: null };
     const mayor = trackOf(NYC_MAYOR, primary, 'party_primary').signatures;
-    expect(mayor?.value).toEqual({ kind: 'fixed', count: 7500 });
+    expect(mayor?.value).toEqual({ kind: 'fixed', count: 3750 });
+    expect(mayor?.citation.citation).toBe('New York City Charter § 1057-b(a)(1)');
+    expect(trackOf(NYC_MAYOR, general, 'independent').signatures?.value).toEqual({
+      kind: 'fixed',
+      count: 3750,
+    });
     const council = trackOf(NYC_COUNCIL, primary, 'party_primary').signatures;
-    expect(council?.value).toEqual({ kind: 'fixed', count: 900 });
+    expect(council?.value).toEqual({ kind: 'fixed', count: 450 });
     expect(council?.citation.quote).toBe(
-      '(c-1) For any office to be filled in the city of New York by all the voters of any city council district, nine hundred signatures;',
+      '(3) for the office of member of the city council, four hundred fifty signatures.',
     );
     expect(trackOf(NYC_COUNCIL, general, 'independent').signatures?.value).toEqual({
       kind: 'fixed',
-      count: 2700,
+      count: 450,
     });
     // A town office's count is five per centum of enrolment capped by the larger subdivision's.
     expect(trackOf(SUPERVISOR, primary, 'party_primary').signatures).toBeNull();

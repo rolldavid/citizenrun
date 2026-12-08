@@ -39,9 +39,7 @@ import type {
 const LAWS = 'https://www.nysenate.gov/legislation/laws';
 const ELN_1_106 = `${LAWS}/ELN/1-106`;
 const ELN_6_134 = `${LAWS}/ELN/6-134`;
-const ELN_6_136 = `${LAWS}/ELN/6-136`;
 const ELN_6_138 = `${LAWS}/ELN/6-138`;
-const ELN_6_142 = `${LAWS}/ELN/6-142`;
 const ELN_6_158 = `${LAWS}/ELN/6-158`;
 const ELN_6_164 = `${LAWS}/ELN/6-164`;
 const ELN_8_100 = `${LAWS}/ELN/8-100`;
@@ -56,9 +54,11 @@ const ECODE = 'https://ecode360.com';
 /** The Charter of the City of Syracuse--1960, as amended, on the City's site. */
 const SYRACUSE_CHARTER =
   'https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf';
-/** The New York City Charter, as amended through December 18, 2009, on the City's site. */
-const NYC_CHARTER =
-  'https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf';
+/**
+ * The New York City Charter as American Legal Publishing publishes it for the City (current through
+ * Local Law 2026/171); read from the owner's saved copy, since the host refuses the pipeline.
+ */
+const NYC_CHARTER = 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1';
 
 /**
  * Every sentence cited here stands for the contests the fixtures reproduce, which start with the
@@ -150,7 +150,7 @@ const TOWN_TRANSITION = cite(
 const NYC_MAYOR_YEARS = cite(
   'New York City Charter § 4',
   NYC_CHARTER,
-  'The mayor shall be elected at the general election in the year nineteen hundred sixty-five and every fourth year thereafter.',
+  'The mayor shall be elected at the general election in the year 1965 and every fourth year thereafter.',
 );
 const NYC_COUNCIL_YEARS = cite(
   'New York City Charter § 25(a)',
@@ -516,25 +516,16 @@ const LAST_DAY_ROLL = cite(
   'If the last day for filing shall fall on a Saturday, Sunday or legal holiday, the next business day shall become the last day for filing.',
 );
 
-const DESIGNATING_NYC_CITYWIDE = cite(
-  'N.Y. Election Law § 6-136(2)(a)',
-  ELN_6_136,
-  'For any office to be filled by all voters of the city of New York, seven thousand five hundred signatures;',
+/** Charter § 1057-b(a): the most signatures any petition for a city office may require. */
+const NYC_CITYWIDE_SIGNERS = cite(
+  'New York City Charter § 1057-b(a)(1)',
+  NYC_CHARTER,
+  '(1) for the offices of mayor, comptroller, or public advocate, three thousand seven hundred fifty signatures;',
 );
-const DESIGNATING_NYC_COUNCIL = cite(
-  'N.Y. Election Law § 6-136(2)(c-1)',
-  ELN_6_136,
-  '(c-1) For any office to be filled in the city of New York by all the voters of any city council district, nine hundred signatures;',
-);
-const INDEPENDENT_NYC_CITYWIDE = cite(
-  'N.Y. Election Law § 6-142(2)(b)',
-  ELN_6_142,
-  '(b) for any office to be filled by all the voters of the city of New York, seven thousand five hundred;',
-);
-const INDEPENDENT_NYC_COUNCIL = cite(
-  'N.Y. Election Law § 6-142(2)(d-1)',
-  ELN_6_142,
-  '(d-1) for any office to be filled in the city of New York by all the voters of any city council district, two thousand seven hundred;',
+const NYC_COUNCIL_SIGNERS = cite(
+  'New York City Charter § 1057-b(a)(3)',
+  NYC_CHARTER,
+  '(3) for the office of member of the city council, four hundred fifty signatures.',
 );
 
 const DAYS_PER_WEEK = 7;
@@ -582,22 +573,23 @@ type Signers = {
 };
 
 /**
- * The stated numbers of §§ 6-136(2) and 6-142(2) for New York City's offices ("need not exceed":
- * the lesser of five per centum of the party's enrolled voters and the number, written as the
- * number). A town office's petition needs five per centum capped by the number for the larger
- * political subdivision (§ 6-136(2)(j)), which turns on enrolment: null.
+ * New York City's offices: the limits of Charter § 1057-b(a), which displaces the city's numbers in
+ * Election Law §§ 6-136(2)(a), (c-1) and 6-142(2)(b), (d-1) (§ 1057-b(b)(1)) for designating and
+ * independent petitions alike ("in no event ... exceed": the lesser of the Election Law's own count
+ * and the limit, written as the limit). A town office's petition needs five per centum capped by
+ * the number for the larger political subdivision (§ 6-136(2)(j)), which turns on enrolment: null.
  */
 function signersOf(templateKey: string): Signers {
   if (NYC_CITYWIDE.has(templateKey)) {
     return {
-      designating: computed({ kind: 'fixed', count: 7500 }, DESIGNATING_NYC_CITYWIDE),
-      independent: computed({ kind: 'fixed', count: 7500 }, INDEPENDENT_NYC_CITYWIDE),
+      designating: computed({ kind: 'fixed', count: 3750 }, NYC_CITYWIDE_SIGNERS),
+      independent: computed({ kind: 'fixed', count: 3750 }, NYC_CITYWIDE_SIGNERS),
     };
   }
   if (templateKey === 'nyc-council') {
     return {
-      designating: computed({ kind: 'fixed', count: 900 }, DESIGNATING_NYC_COUNCIL),
-      independent: computed({ kind: 'fixed', count: 2700 }, INDEPENDENT_NYC_COUNCIL),
+      designating: computed({ kind: 'fixed', count: 450 }, NYC_COUNCIL_SIGNERS),
+      independent: computed({ kind: 'fixed', count: 450 }, NYC_COUNCIL_SIGNERS),
     };
   }
   return { designating: null, independent: null };

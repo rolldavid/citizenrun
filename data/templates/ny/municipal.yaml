@@ -36,8 +36,8 @@ government_types:
           arrangement: at_large
           count:
             value: 1
-            source_url: https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf
-            quote: The mayor shall be elected at the general election in the year nineteen hundred sixty-five and every fourth year thereafter.
+            source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+            quote: The mayor shall be elected at the general election in the year 1965 and every fourth year thereafter.
             citation: New York City Charter § 4
           district_count: null
           label_pattern: null
@@ -45,10 +45,23 @@ government_types:
         stagger: []
         term_years:
           value: 4
-          source_url: https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf
-          quote: The mayor shall hold office for a term of four years commencing on the first day of January after each such election.
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: The mayor shall hold office for a term of 4 years commencing on the first day of January after each such election.
           citation: New York City Charter § 4
-        term_limit_terms: null
+        term_limit_terms:
+          value: 2
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: no person shall be eligible to be elected to or serve in the office of mayor, public advocate, comptroller, borough president or council member if that person had previously held such office for two or more consecutive full terms, unless one full term or more has elapsed since that person last held such office.
+          citation: New York City Charter § 1138(a)
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: The mayor shall hold office for a term of 4 years commencing on the first day of January after each such election.
+          citation: New York City Charter § 4
         schedule: ny_muni_nyc
         track_set: ny_muni_partisan
         partisan:
@@ -57,7 +70,13 @@ government_types:
           quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
           citation: N.Y. Election Law § 6-110
         powers: []
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 30580000
+          period: year
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: 'The salary of the mayor shall be $305,800 a year.'
+          citation: New York City Charter § 4
         pay_range: null
         benefits: null
         eligibility: []
@@ -76,7 +95,7 @@ government_types:
           arrangement: at_large
           count:
             value: 1
-            source_url: https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf
+            source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
             quote: The public advocate shall be elected by the electors of the city at the same time and for the same term as in this charter prescribed for the mayor.
             citation: New York City Charter § 24(a)
           district_count: null
@@ -85,10 +104,23 @@ government_types:
         stagger: []
         term_years:
           value: 4
-          source_url: https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
           quote: The public advocate shall be elected by the electors of the city at the same time and for the same term as in this charter prescribed for the mayor.
           citation: New York City Charter §§ 4, 24(a)
-        term_limit_terms: null
+        term_limit_terms:
+          value: 2
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: no person shall be eligible to be elected to or serve in the office of mayor, public advocate, comptroller, borough president or council member if that person had previously held such office for two or more consecutive full terms, unless one full term or more has elapsed since that person last held such office.
+          citation: New York City Charter § 1138(a)
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: The mayor shall hold office for a term of 4 years commencing on the first day of January after each such election.
+          citation: New York City Charter §§ 4, 24(a)
         schedule: ny_muni_nyc
         track_set: ny_muni_partisan
         partisan:
@@ -97,7 +129,13 @@ government_types:
           quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
           citation: N.Y. Election Law § 6-110
         powers: []
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 21840000
+          period: year
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: 'The salary of the public advocate shall be $218,400 a year.'
+          citation: New York City Charter § 26(a)
         pay_range: null
         benefits: null
         eligibility: []
@@ -116,7 +154,7 @@ government_types:
           arrangement: at_large
           count:
             value: 1
-            source_url: https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf
+            source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
             quote: The comptroller shall be elected by the electors of the city at the same time and for the same terms as in this charter prescribed for the mayor.
             citation: New York City Charter § 91
           district_count: null
@@ -125,10 +163,23 @@ government_types:
         stagger: []
         term_years:
           value: 4
-          source_url: https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
           quote: The comptroller shall be elected by the electors of the city at the same time and for the same terms as in this charter prescribed for the mayor.
           citation: New York City Charter §§ 4, 91
-        term_limit_terms: null
+        term_limit_terms:
+          value: 2
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: no person shall be eligible to be elected to or serve in the office of mayor, public advocate, comptroller, borough president or council member if that person had previously held such office for two or more consecutive full terms, unless one full term or more has elapsed since that person last held such office.
+          citation: New York City Charter § 1138(a)
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: The mayor shall hold office for a term of 4 years commencing on the first day of January after each such election.
+          citation: New York City Charter §§ 4, 91
         schedule: ny_muni_nyc
         track_set: ny_muni_partisan
         partisan:
@@ -137,7 +188,13 @@ government_types:
           quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
           citation: N.Y. Election Law § 6-110
         powers: []
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 24710000
+          period: year
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: 'The salary of the comptroller shall be $247,100 a year.'
+          citation: New York City Charter § 91
         pay_range: null
         benefits: null
         eligibility: []
@@ -157,7 +214,7 @@ government_types:
           count: null
           district_count:
             value: 51
-            source_url: https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf
+            source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
             quote: The council shall consist of the public advocate and of fifty-one other members termed council members.
             citation: New York City Charter § 22(a)
           label_pattern: District {n}
@@ -165,10 +222,23 @@ government_types:
         stagger: []
         term_years:
           value: 4
-          source_url: https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
           quote: the term of office of each council member shall commence on the first day of January after the elections and shall continue for four years thereafter
           citation: New York City Charter § 25(a)
-        term_limit_terms: null
+        term_limit_terms:
+          value: 2
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: no person shall be eligible to be elected to or serve in the office of mayor, public advocate, comptroller, borough president or council member if that person had previously held such office for two or more consecutive full terms, unless one full term or more has elapsed since that person last held such office.
+          citation: New York City Charter § 1138(a)
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: the term of office of each council member shall commence on the first day of January after the elections and shall continue for four years thereafter
+          citation: New York City Charter § 25(a)
         schedule: ny_muni_nyc
         track_set: ny_muni_partisan
         partisan:
@@ -177,7 +247,13 @@ government_types:
           quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
           citation: N.Y. Election Law § 6-110
         powers: []
-        pay: null
+        pay:
+          kind: salary
+          amount_cents: 17550000
+          period: year
+          source_url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+          quote: 'The salary of each council member shall be $175,500 a year, except that the salary of the speaker shall be $194,400 a year.'
+          citation: New York City Charter § 26(b)
         pay_range: null
         benefits: null
         eligibility: []

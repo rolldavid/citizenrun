@@ -188,6 +188,32 @@ describe('New York municipal family', () => {
     ]);
   });
 
+  it("New York City's offices carry the Charter's term limit, term start and salaries", () => {
+    // § 1138(a): two consecutive full terms; §§ 4, 25(a): terms begin on January 1 after the
+    // election; salaries §§ 4, 26(a), 91, 26(b).
+    const nyc = typeOf('city').offices.filter((e) => e.key.startsWith('nyc-'));
+    expect(
+      nyc.map((e) => [
+        e.key,
+        e.term_limit_terms?.value ?? null,
+        e.term_start?.value ?? null,
+        e.pay !== null && 'amount_cents' in e.pay ? e.pay.amount_cents : null,
+      ]),
+    ).toEqual(
+      [
+        ['nyc-mayor', 30580000],
+        ['nyc-public-advocate', 21840000],
+        ['nyc-comptroller', 24710000],
+        ['nyc-council', 17550000],
+      ].map(([key, cents]) => [
+        key,
+        2,
+        { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+        cents,
+      ]),
+    );
+  });
+
   it('a village takes its mayor and four trustees', () => {
     // Village Law § 3-301: a mayor and four trustees, elective.
     expect(entriesFor('city', 'Dryden village')).toEqual(['village-mayor', 'village-trustees']);
