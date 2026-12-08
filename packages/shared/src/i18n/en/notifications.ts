@@ -12,6 +12,37 @@ export const notifications = {
     footerUnsubscribe: 'Unsubscribe from these emails',
     footerSettings: 'Manage notifications in Settings',
   },
+  like: {
+    single: '{{actor}} liked your post.',
+    grouped_one: '{{actor}} and {{count}} other person liked your post.',
+    grouped_other: '{{actor}} and {{count}} other people liked your post.',
+    pushMany_one: '{{actor}} and {{count}} other person liked your posts.',
+    pushMany_other: '{{actor}} and {{count}} other people liked your posts.',
+  },
+  comment: {
+    single: '{{actor}} commented on your post.',
+    grouped_one: '{{actor}} and {{count}} other person commented on your post.',
+    grouped_other: '{{actor}} and {{count}} other people commented on your post.',
+    pushMany_one: '{{actor}} and {{count}} other person commented on your posts.',
+    pushMany_other: '{{actor}} and {{count}} other people commented on your posts.',
+  },
+  reply: {
+    single: '{{actor}} replied to your comment.',
+    grouped_one: '{{actor}} and {{count}} other person replied to your comment.',
+    grouped_other: '{{actor}} and {{count}} other people replied to your comment.',
+    pushMany_one: '{{actor}} and {{count}} other person replied to your comments.',
+    pushMany_other: '{{actor}} and {{count}} other people replied to your comments.',
+  },
+  follow: {
+    single: '{{actor}} followed you.',
+    grouped_one: '{{actor}} and {{count}} other person followed you.',
+    grouped_other: '{{actor}} and {{count}} other people followed you.',
+  },
+  tag: {
+    single: '{{actor}} tagged you in a post.',
+    grouped_one: '{{actor}} and {{count}} other person tagged you in posts.',
+    grouped_other: '{{actor}} and {{count}} other people tagged you in posts.',
+  },
   publicDeclaration: {
     single: "{{actor}} says they're running for {{office}}. Not verified.",
     grouped_one:
@@ -41,8 +72,30 @@ export const notifications = {
     body: 'The filing details for {{office}} changed. Check your run plan.',
     generic: "Filing details changed for an office you're running for. Check your run plan.",
   },
+  reportOutcome: {
+    actioned: 'Thanks for your report. We took action on the content or the account.',
+    dismissed: 'Thanks for your report. We reviewed it and found no break of the content policy.',
+  },
   accountNotice: {
+    suspendedContentPolicy:
+      'Your account is suspended for breaking the content policy. To appeal, email {{supportEmail}}.',
+    suspendedSpam: 'Your account is suspended for spam. To appeal, email {{supportEmail}}.',
+    suspendedImpersonation:
+      'Your account is suspended for impersonation. To appeal, email {{supportEmail}}.',
+    suspendedCopyright:
+      'Your account is suspended after repeated copyright notices. To appeal, email {{supportEmail}}.',
+    suspendedUnder18:
+      'Your account is suspended because {{appName}} is for adults only. To appeal, email {{supportEmail}}.',
+    suspendedLegal: 'Your account is suspended. To appeal, email {{supportEmail}}.',
+    suspendedOther: 'Your account is suspended. To appeal, email {{supportEmail}}.',
+    restored: 'Your account has been restored.',
+    removedPost: 'We removed your post because it broke the content policy.',
+    removedComment: 'We removed your comment because it broke the content policy.',
+    removedDeclaration: 'We hid your public declaration from the office page.',
+    postFailed: "Your post couldn't be processed. Try posting it again.",
     exportReady: 'Your data export is ready. Download it from Settings within 24 hours.',
+    profileReset:
+      'We removed part of your profile because it broke the content policy. Check your profile.',
   },
   adminAlert: {
     childSafetyReport: 'A child-safety report needs review now.',
@@ -110,8 +163,18 @@ export const notifications = {
     cta: 'See what changed',
     why: "You get this email because you're running for this office.",
   },
+  emailAccountNotice: {
+    subjectSuspended: 'Your {{appName}} account is suspended',
+    subjectRestored: 'Your {{appName}} account has been restored',
+  },
   emailAdminAlert: {
     cta: 'Open the admin queue',
+  },
+  emailRemovalOutcome: {
+    subject: 'Your removal request {{number}}',
+    upheld: 'We reviewed your request {{number}} and removed the content.',
+    rejected:
+      'We reviewed your request {{number}} and did not remove the content. To ask again, reply to this email.',
   },
   opsAlert: {
     jobFailed: {

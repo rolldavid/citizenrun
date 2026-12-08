@@ -1,0 +1,11 @@
+Your CitizenRun account has been restored
+
+Your account has been restored.
+
+CitizenRun, Fixture Address, Fixture City, ZZ 00000
+
+Unsubscribe from these emails
+https://app.example.test/unsubscribe?token=fixture.token
+
+Manage notifications in Settings
+https://app.example.test/settings/notifications

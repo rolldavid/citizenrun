@@ -106,11 +106,43 @@ export const AdminAlertTargetSchema = z
   .strict();
 export type AdminAlertTarget = z.infer<typeof AdminAlertTargetSchema>;
 
+/** A like's or a tag's post (03c section 4.4). */
+export const PostTargetSchema = z.object({ type: z.literal('post'), id: Id }).strict();
+export type PostTarget = z.infer<typeof PostTargetSchema>;
+
+/** A top-level comment and its post. */
+export const CommentTargetSchema = z
+  .object({ type: z.literal('comment'), id: Id, post_id: Id })
+  .strict();
+export type CommentTarget = z.infer<typeof CommentTargetSchema>;
+
+/** A reply, its post and the comment it answers. */
+export const ReplyTargetSchema = z
+  .object({ type: z.literal('comment'), id: Id, post_id: Id, parent_id: Id })
+  .strict();
+export type ReplyTarget = z.infer<typeof ReplyTargetSchema>;
+
+/** The followed user, who is the recipient. */
+export const FollowTargetSchema = z.object({ type: z.literal('user'), id: Id }).strict();
+export type FollowTarget = z.infer<typeof FollowTargetSchema>;
+
+/** A decided report and its outcome. */
+export const ReportOutcomeTargetSchema = z
+  .object({ type: z.literal('report'), id: Id, outcome: z.enum(['actioned', 'dismissed']) })
+  .strict();
+export type ReportOutcomeTarget = z.infer<typeof ReportOutcomeTargetSchema>;
+
 /** The notification types whose rows these builders write. */
 export type StoredNotificationType =
+  | 'like'
+  | 'comment'
+  | 'reply'
+  | 'follow'
+  | 'tag'
   | 'public_declaration'
   | 'deadline_reminder'
   | 'deadline_changed'
+  | 'report_outcome'
   | 'account_notice'
   | 'admin_alert';
 
@@ -119,10 +151,158 @@ export type NotificationRowInput = {
   type: StoredNotificationType;
   actorId: string | null;
   target: Record<string, unknown>;
-  groupKey: null;
+  groupKey: string | null;
   dedupeKey: string;
   pinned: boolean;
 };
+
+/**
+ * The one schema each stored type's `target` is read with: the worker writes through the builders
+ * below, and the API's hydration and the push loader parse through this map (D-432).
+ */
+export const TARGET_SCHEMAS = {
+  like: PostTargetSchema,
+  comment: CommentTargetSchema,
+  reply: ReplyTargetSchema,
+  follow: FollowTargetSchema,
+  tag: PostTargetSchema,
+  public_declaration: PublicDeclarationTargetSchema,
+  deadline_reminder: DeadlineReminderTargetSchema,
+  deadline_changed: DeadlineChangedTargetSchema,
+  report_outcome: ReportOutcomeTargetSchema,
+  account_notice: AccountNoticeTargetSchema,
+  admin_alert: AdminAlertTargetSchema,
+} as const satisfies Record<StoredNotificationType, z.ZodType>;
+
+/** The target schema of one stored notification type. */
+export function targetSchemaFor<T extends StoredNotificationType>(
+  type: T,
+): (typeof TARGET_SCHEMAS)[T] {
+  return TARGET_SCHEMAS[type];
+}
+
+// The UTC date a social dedupe key ends with: one row per actor, type and target a day (R-138).
+function dated(utcDate: string): string {
+  return IsoDate.parse(utcDate);
+}
+
+/** The row a like gives the post's author; the liker is the actor. Throws on a bad value. */
+export function likeRow(input: {
+  postId: string;
+  actorId: string;
+  utcDate: string;
+}): NotificationRowInput {
+  const target = PostTargetSchema.parse({ type: 'post', id: input.postId });
+  const actorId = Id.parse(input.actorId);
+  return {
+    type: 'like',
+    actorId,
+    target,
+    groupKey: `like:${target.id}`,
+    dedupeKey: `like:${target.id}:${actorId}:${dated(input.utcDate)}`,
+    pinned: false,
+  };
+}
+
+/** The row a top-level comment gives the post's author; the commenter is the actor. */
+export function commentRow(input: {
+  commentId: string;
+  postId: string;
+  actorId: string;
+  utcDate: string;
+}): NotificationRowInput {
+  const target = CommentTargetSchema.parse({
+    type: 'comment',
+    id: input.commentId,
+    post_id: input.postId,
+  });
+  const actorId = Id.parse(input.actorId);
+  return {
+    type: 'comment',
+    actorId,
+    target,
+    groupKey: `comment:${target.post_id}`,
+    dedupeKey: `comment:${target.post_id}:${actorId}:${dated(input.utcDate)}`,
+    pinned: false,
+  };
+}
+
+/** The row a reply gives the parent comment's author (PC3C-45); the replier is the actor. */
+export function replyRow(input: {
+  replyId: string;
+  postId: string;
+  parentId: string;
+  actorId: string;
+  utcDate: string;
+}): NotificationRowInput {
+  const target = ReplyTargetSchema.parse({
+    type: 'comment',
+    id: input.replyId,
+    post_id: input.postId,
+    parent_id: input.parentId,
+  });
+  const actorId = Id.parse(input.actorId);
+  return {
+    type: 'reply',
+    actorId,
+    target,
+    groupKey: `reply:${target.parent_id}`,
+    dedupeKey: `reply:${target.parent_id}:${actorId}:${dated(input.utcDate)}`,
+    pinned: false,
+  };
+}
+
+/** The row a follow gives the followed user; the follower is the actor. */
+export function followRow(input: {
+  recipientId: string;
+  actorId: string;
+  utcDate: string;
+}): NotificationRowInput {
+  const target = FollowTargetSchema.parse({ type: 'user', id: input.recipientId });
+  const actorId = Id.parse(input.actorId);
+  return {
+    type: 'follow',
+    actorId,
+    target,
+    groupKey: `follow:${target.id}`,
+    dedupeKey: `follow:${target.id}:${actorId}:${dated(input.utcDate)}`,
+    pinned: false,
+  };
+}
+
+/** The row a live post gives each user it tags; the author is the actor, once per post. */
+export function tagRow(input: { postId: string; authorId: string }): NotificationRowInput {
+  const target = PostTargetSchema.parse({ type: 'post', id: input.postId });
+  return {
+    type: 'tag',
+    actorId: Id.parse(input.authorId),
+    target,
+    // Every tag of a day is one group (PC3C-06).
+    groupKey: 'tag',
+    dedupeKey: `tag:${target.id}`,
+    pinned: false,
+  };
+}
+
+/** The row that tells a reporter how their report was decided. */
+export function reportOutcomeRow(input: {
+  reportId: string;
+  outcome: 'actioned' | 'dismissed';
+}): NotificationRowInput {
+  const target = ReportOutcomeTargetSchema.parse({
+    type: 'report',
+    id: input.reportId,
+    outcome: input.outcome,
+  });
+  return {
+    type: 'report_outcome',
+    actorId: null,
+    target,
+    groupKey: null,
+    dedupeKey: `report_outcome:${target.id}`,
+    pinned: false,
+  };
+}
 
 // The account notices that can recur on one subject carry the UTC date in their dedupe key (D-432).
 const DATED_NOTICES: ReadonlySet<AccountNoticeKind> = new Set([
@@ -262,7 +442,8 @@ const DATED_ADMIN_ALERTS: ReadonlySet<AdminAlertKind> = new Set([
 /**
  * The row of an alert to one admin: the subject's queue target and no actor. `removal_due` takes
  * its window (`12h` or `2h`), which the caller reads from the request's due time; the kinds
- * repeated daily append `utcDate`, the caller's UTC `YYYY-MM-DD`. Throws on a bad value.
+ * repeated daily append `utcDate`, the caller's UTC `YYYY-MM-DD`. Throws on a bad value, and
+ * RangeError for a `removal_due` alert without a window or another kind with one.
  */
 export function adminAlertRow(input: {
   kind: AdminAlertKind;
@@ -281,9 +462,11 @@ export function adminAlertRow(input: {
   let dedupeKey = base;
   if (target.alert === 'removal_due') {
     if (input.window === null) {
-      throw new Error('A removal_due alert needs its window');
+      throw new RangeError('A removal_due alert needs its window');
     }
     dedupeKey = `${base}:${input.window}`;
+  } else if (input.window !== null) {
+    throw new RangeError('Only a removal_due alert has a window');
   } else if (DATED_ADMIN_ALERTS.has(target.alert)) {
     dedupeKey = `${base}:${IsoDate.parse(input.utcDate)}`;
   }

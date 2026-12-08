@@ -1,10 +1,12 @@
+import { visibleTo } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { uuidFloor } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 
 // L-notification-groups: a group is the rows of one user that share
-// coalesce(group_key, 'id:' || id) and one UTC day of their id's time. Days come from the id, never
+// coalesce(group_key, 'id:' || id) and one UTC day of their id's time. A row whose actor is not
+// active, or is blocked either way, is left out of the group (R-139). Days come from the id, never
 // from created_at: the id carries the application's clock, created_at the database's.
 
 export const NOTIFICATIONS_WINDOW_DAYS = 7; // L-notification-groups
@@ -82,7 +84,7 @@ async function windowGroups(
           and n.id >= ${at(0)} and n.id < ${at(7)}
           and not (n.pinned and n.read_at is null)
           and n.type <> 'admin_alert'
-          and (n.actor_id is null or au.status = 'active')
+          and (n.actor_id is null or (au.status = 'active' and ${visibleTo(viewerId, sql`n.actor_id`)}))
         group by 1, 2
         ${cursorHead === null ? sql`` : sql`having ${head} < ${cursorHead}::uuid`}
         order by "headId" desc

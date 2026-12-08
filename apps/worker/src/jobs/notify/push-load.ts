@@ -1,14 +1,14 @@
-import {
-  AccountNoticeTargetSchema,
-  DeadlineChangedTargetSchema,
-  DeadlineReminderTargetSchema,
-  PublicDeclarationTargetSchema,
-} from '@citizenrun/db';
+import { targetSchemaFor } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
-import { usesGenericAlert } from '@citizenrun/shared';
-import type { Logger } from '@citizenrun/shared';
+import { BRAND, SuspendedReasonSchema, usesGenericAlert } from '@citizenrun/shared';
+import type { Logger, SuspendedReason } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
-import type { PushOfficeFacts, PushRow } from '../../lib/push-text/render.ts';
+import type {
+  NoticeSubjectType,
+  PushOfficeFacts,
+  PushRow,
+  PushedNotice,
+} from '../../lib/push-text/render.ts';
 
 /** One stored notification row as J-notify.push reads it. */
 export type StoredNotification = {
@@ -16,10 +16,22 @@ export type StoredNotification = {
   type: string;
   actorId: string | null;
   target: unknown;
+  groupKey: string | null;
 };
+
+type SocialType = 'like' | 'comment' | 'reply' | 'tag';
 
 // What a row needs from current rows before it can be rendered, once its target parsed.
 type Parsed =
+  | {
+      type: SocialType;
+      id: string;
+      actorId: string;
+      postId: string;
+      groupKey: string;
+    }
+  | { type: 'follow'; id: string; actorId: string; groupKey: string }
+  | { type: 'report_outcome'; id: string; reportId: string; outcome: 'actioned' | 'dismissed' }
   | { type: 'public_declaration'; id: string; officeId: string; actorId: string }
   | {
       type: 'deadline_reminder';
@@ -29,22 +41,84 @@ type Parsed =
       closesOn: string;
     }
   | { type: 'deadline_changed'; id: string; officeId: string }
-  | { type: 'account_notice'; id: string; notice: 'export_ready' };
+  | {
+      type: 'account_notice';
+      id: string;
+      notice: PushedNotice;
+      subjectType: NoticeSubjectType;
+    };
 
 type OpenDeclaration = { isPublic: boolean; nameInAlerts: boolean };
 
-// The row's target read with its type's schema; null when it fails, or when the row cannot be
-// pushed in this milestone (an actor missing, a notice other than the export).
+// The notices pushed so far; the two links notices need their person and arrive with milestone 8.
+const PUSHED_NOTICES: ReadonlySet<string> = new Set<PushedNotice>([
+  'export_ready',
+  'suspended',
+  'restored',
+  'content_removed',
+  'post_failed',
+  'profile_reset',
+]);
+
+function isPushedNotice(notice: string): notice is PushedNotice {
+  return PUSHED_NOTICES.has(notice);
+}
+
+// The row's target read with its type's one schema (D-432); null when it fails, or when the row
+// cannot be pushed in this milestone (an actor or a group missing, a links notice).
 function parseRow(row: StoredNotification): Parsed | null {
   switch (row.type) {
+    case 'like':
+    case 'tag': {
+      const target = targetSchemaFor(row.type).safeParse(row.target);
+      return target.success && row.actorId !== null && row.groupKey !== null
+        ? {
+            type: row.type,
+            id: row.id,
+            actorId: row.actorId,
+            postId: target.data.id,
+            groupKey: row.groupKey,
+          }
+        : null;
+    }
+    case 'comment':
+    case 'reply': {
+      const target = targetSchemaFor(row.type).safeParse(row.target);
+      return target.success && row.actorId !== null && row.groupKey !== null
+        ? {
+            type: row.type,
+            id: row.id,
+            actorId: row.actorId,
+            postId: target.data.post_id,
+            groupKey: row.groupKey,
+          }
+        : null;
+    }
+    case 'follow': {
+      const target = targetSchemaFor('follow').safeParse(row.target);
+      return target.success && row.actorId !== null && row.groupKey !== null
+        ? { type: 'follow', id: row.id, actorId: row.actorId, groupKey: row.groupKey }
+        : null;
+    }
+    case 'report_outcome': {
+      const target = targetSchemaFor('report_outcome').safeParse(row.target);
+      return target.success
+        ? {
+            type: 'report_outcome',
+            id: row.id,
+            reportId: target.data.id,
+            outcome: target.data.outcome,
+          }
+        : null;
+    }
     case 'public_declaration': {
-      const target = PublicDeclarationTargetSchema.safeParse(row.target);
+      const target = targetSchemaFor('public_declaration').safeParse(row.target);
       return target.success && row.actorId !== null
         ? { type: row.type, id: row.id, officeId: target.data.office_id, actorId: row.actorId }
         : null;
     }
     case 'deadline_reminder': {
-      const target = DeadlineReminderTargetSchema.safeParse(row.target);
+      const target = targetSchemaFor('deadline_reminder').safeParse(row.target);
       return target.success
         ? {
             type: row.type,
@@ -56,15 +130,20 @@ function parseRow(row: StoredNotification): Parsed | null {
         : null;
     }
     case 'deadline_changed': {
-      const target = DeadlineChangedTargetSchema.safeParse(row.target);
+      const target = targetSchemaFor('deadline_changed').safeParse(row.target);
       return target.success
         ? { type: row.type, id: row.id, officeId: target.data.office_id }
         : null;
     }
     case 'account_notice': {
-      const target = AccountNoticeTargetSchema.safeParse(row.target);
-      return target.success && target.data.notice === 'export_ready'
-        ? { type: row.type, id: row.id, notice: target.data.notice }
+      const target = targetSchemaFor('account_notice').safeParse(row.target);
+      return target.success && isPushedNotice(target.data.notice)
+        ? {
+            type: 'account_notice',
+            id: row.id,
+            notice: target.data.notice,
+            subjectType: target.data.subject_type,
+          }
         : null;
     }
     default:
@@ -105,6 +184,21 @@ async function loadHandles(db: Db, actorIds: readonly string[]): Promise<Map<str
   return handles;
 }
 
+// The brand's support address, read from the brand module; null until the owner gives it.
+function supportAddress(): string | null {
+  return BRAND.contacts.supportEmail;
+}
+
+// The recipient's suspension reason, read at send time; index users_pkey.
+async function loadSuspendedReason(db: Db, recipientId: string): Promise<SuspendedReason | null> {
+  const [row] = await db.execute<{ suspended_reason: string | null }>(
+    sql`select suspended_reason from users where id = ${recipientId}::uuid`,
+    'objects',
+  );
+  const reason = SuspendedReasonSchema.safeParse(row?.suspended_reason);
+  return reason.success ? reason.data : null;
+}
+
 // The recipient's open declarations on the offices; index declarations_one_open.
 async function loadOpenDeclarations(
   db: Db,
@@ -130,9 +224,11 @@ async function loadOpenDeclarations(
 }
 
 /**
- * The render input for rows of one recipient, newest first: three queries for the whole set.
- * Rows whose target fails its schema, whose office is gone or whose actor has no handle are left
- * out; a target that fails logs `notify.push.target_invalid` with the row's id.
+ * The render input for rows of one recipient, newest first: at most four queries for the whole
+ * set, whatever its size and types. Rows whose target fails its schema, whose office is gone or
+ * whose actor has no handle are left out; a target that fails logs `notify.push.target_invalid`
+ * with the row's id. A suspension notice while the support address is not known is left out with
+ * `notify.push.skipped` `no_support_email`: its sentence names that address (04 section 4.7).
  */
 export async function loadPushRows(
   db: Db,
@@ -150,22 +246,51 @@ export async function loadPushRows(
     }
   }
   const officeIds = [
-    ...new Set(parsed.flatMap((row) => (row.type === 'account_notice' ? [] : [row.officeId]))),
+    ...new Set(parsed.flatMap((row) => ('officeId' in row ? [row.officeId] : []))),
   ];
-  const actorIds = [
-    ...new Set(parsed.flatMap((row) => (row.type === 'public_declaration' ? [row.actorId] : []))),
-  ];
-  const [offices, handles, declared] = await Promise.all([
+  const actorIds = [...new Set(parsed.flatMap((row) => ('actorId' in row ? [row.actorId] : [])))];
+  const suspension = parsed.some(
+    (row) => row.type === 'account_notice' && row.notice === 'suspended',
+  );
+  const [offices, handles, declared, suspendedReason] = await Promise.all([
     loadOffices(db, officeIds),
     loadHandles(db, actorIds),
     loadOpenDeclarations(db, recipientId, officeIds),
+    suspension ? loadSuspendedReason(db, recipientId) : Promise.resolve(null),
   ]);
 
+  const supportEmail = supportAddress();
   const out: PushRow[] = [];
   for (const row of parsed) {
-    if (row.type === 'account_notice') {
-      out.push(row);
-      continue;
+    switch (row.type) {
+      case 'like':
+      case 'comment':
+      case 'reply':
+      case 'tag':
+      case 'follow': {
+        const actorHandle = handles.get(row.actorId);
+        if (actorHandle !== undefined) {
+          out.push({ ...row, actorHandle });
+        }
+        continue;
+      }
+      case 'report_outcome':
+        out.push(row);
+        continue;
+      case 'account_notice':
+        if (row.notice === 'suspended' && supportEmail === null) {
+          log.info('notify.push.skipped', { reason: 'no_support_email' });
+          continue;
+        }
+        out.push({
+          ...row,
+          suspendedReason: row.notice === 'suspended' ? suspendedReason : null,
+        });
+        continue;
+      case 'public_declaration':
+      case 'deadline_reminder':
+      case 'deadline_changed':
+        break;
     }
     const office = offices.get(row.officeId);
     if (office === undefined) {

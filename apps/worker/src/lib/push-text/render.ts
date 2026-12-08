@@ -1,4 +1,5 @@
 import { assertNever, daysUntil, notificationDeepLink } from '@citizenrun/shared';
+import type { SuspendedReason } from '@citizenrun/shared';
 import type { NotificationsT } from '../email/render.ts';
 import type { PushMessage } from '../push.ts';
 import { PUSH_DELIVERY } from './delivery.ts';
@@ -9,12 +10,31 @@ export type PushData = { url: string; nid: string | null; t: string };
 /** The facts of an office a push may name, read from current rows when sending. */
 export type PushOfficeFacts = { id: string; slug: string; title: string; timezone: string | null };
 
+/** The account notices pushed so far; the two links notices arrive with milestone 8. */
+export type PushedNotice =
+  'export_ready' | 'suspended' | 'restored' | 'content_removed' | 'post_failed' | 'profile_reset';
+
+/** The subject an account notice names (03c section 4.4). */
+export type NoticeSubjectType = 'user' | 'post' | 'comment' | 'declaration' | 'export' | 'person';
+
 /**
  * One notification row as J-notify.push hands it to the renderer. `generic` is true when the
  * recipient's open declaration on the office is private with `name_in_alerts` off;
- * `declared` is true when the recipient has an open declaration on the office.
+ * `declared` is true when the recipient has an open declaration on the office. A social row
+ * carries its actor's current handle and its `group_key`; an admin alert has no member, because it
+ * is never pushed (D-801).
  */
 export type PushRow =
+  | {
+      type: 'like' | 'comment' | 'reply' | 'tag';
+      id: string;
+      actorId: string;
+      actorHandle: string;
+      postId: string;
+      groupKey: string;
+    }
+  | { type: 'follow'; id: string; actorId: string; actorHandle: string; groupKey: string }
+  | { type: 'report_outcome'; id: string; reportId: string; outcome: 'actioned' | 'dismissed' }
   | {
       type: 'public_declaration';
       id: string;
@@ -33,12 +53,26 @@ export type PushRow =
       generic: boolean;
     }
   | { type: 'deadline_changed'; id: string; office: PushOfficeFacts; generic: boolean }
-  | { type: 'account_notice'; id: string; notice: 'export_ready' };
+  | {
+      type: 'account_notice';
+      id: string;
+      notice: PushedNotice;
+      subjectType: NoticeSubjectType;
+      /** `users.suspended_reason` read at send time, for a suspension; null otherwise. */
+      suspendedReason: SuspendedReason | null;
+    };
 
 /** A push ready to send, but for the token it goes to. */
 export type RenderedPush = Omit<PushMessage, 'to'>;
 
-type RenderContext = { t: NotificationsT; now: Date };
+/**
+ * What rendering reads besides the rows: the text, the clock and the brand's support address,
+ * which a suspension's sentence names (null while it is not known; such a row is never rendered).
+ */
+type RenderContext = { t: NotificationsT; now: Date; supportEmail?: string | null };
+
+type SocialRow = Extract<PushRow, { type: 'like' | 'comment' | 'reply' | 'tag' | 'follow' }>;
+type ReportOutcomeRow = Extract<PushRow, { type: 'report_outcome' }>;
 
 type PublicDeclarationRow = Extract<PushRow, { type: 'public_declaration' }>;
 type DeadlineReminderRow = Extract<PushRow, { type: 'deadline_reminder' }>;
@@ -185,10 +219,184 @@ function deadlineChangedText(row: DeadlineChangedRow, t: NotificationsT): PushTe
   };
 }
 
-function accountNoticeText(row: AccountNoticeRow, t: NotificationsT): PushText {
+// The type's one-row sentence: an explicit key per type, so the catalog check sees every key read.
+function socialSingle(type: SocialRow['type'], actor: string, t: NotificationsT): string {
+  switch (type) {
+    case 'like':
+      return t('notifications:like.single', { actor, ...PLAIN_TEXT });
+    case 'comment':
+      return t('notifications:comment.single', { actor, ...PLAIN_TEXT });
+    case 'reply':
+      return t('notifications:reply.single', { actor, ...PLAIN_TEXT });
+    case 'follow':
+      return t('notifications:follow.single', { actor, ...PLAIN_TEXT });
+    case 'tag':
+      return t('notifications:tag.single', { actor, ...PLAIN_TEXT });
+    default:
+      return assertNever(type);
+  }
+}
+
+// Several rows of one push group; `count` the distinct actors besides the newest row's.
+function socialGrouped(
+  type: SocialRow['type'],
+  actor: string,
+  count: number,
+  t: NotificationsT,
+): string {
+  const values = { actor, count, ...PLAIN_TEXT };
+  switch (type) {
+    case 'like':
+      return t('notifications:like.grouped', values);
+    case 'comment':
+      return t('notifications:comment.grouped', values);
+    case 'reply':
+      return t('notifications:reply.grouped', values);
+    case 'follow':
+      return t('notifications:follow.grouped', values);
+    case 'tag':
+      return t('notifications:tag.grouped', values);
+    default:
+      return assertNever(type);
+  }
+}
+
+// Rows of several push groups. `follow` and `tag` have one group a day, so they have no such key
+// and stay grouped.
+function socialMany(
+  type: SocialRow['type'],
+  actor: string,
+  count: number,
+  t: NotificationsT,
+): string {
+  const values = { actor, count, ...PLAIN_TEXT };
+  switch (type) {
+    case 'like':
+      return t('notifications:like.pushMany', values);
+    case 'comment':
+      return t('notifications:comment.pushMany', values);
+    case 'reply':
+      return t('notifications:reply.pushMany', values);
+    case 'follow':
+    case 'tag':
+      return socialGrouped(type, actor, count, t);
+    default:
+      return assertNever(type);
+  }
+}
+
+function socialUrl(row: SocialRow): string {
+  return row.type === 'follow'
+    ? notificationDeepLink({ type: 'follow', actorHandle: row.actorHandle })
+    : notificationDeepLink({ type: row.type, postId: row.postId });
+}
+
+// One row → the single key; rows of one group_key → grouped; rows of several → pushMany (4.5).
+// The link is the newest row's: its post, or the newest follower's profile.
+function socialText(rows: readonly SocialRow[], t: NotificationsT): PushText {
+  const newest = rows[0];
+  if (newest === undefined) {
+    throw new RangeError('A push needs at least one row.');
+  }
+  const actor = `@${newest.actorHandle}`;
+  const others = new Set(rows.map((row) => row.actorId)).size - 1;
+  const groups = new Set(rows.map((row) => row.groupKey)).size;
+  const url = socialUrl(newest);
+  if (others === 0) {
+    return { title: null, body: socialSingle(newest.type, actor, t), url };
+  }
+  const body =
+    groups > 1
+      ? socialMany(newest.type, actor, others, t)
+      : socialGrouped(newest.type, actor, others, t);
+  return { title: null, body, url };
+}
+
+function reportOutcomeText(row: ReportOutcomeRow, t: NotificationsT): PushText {
   return {
     title: null,
-    body: t('notifications:accountNotice.exportReady', PLAIN_TEXT),
+    body:
+      row.outcome === 'actioned'
+        ? t('notifications:reportOutcome.actioned', PLAIN_TEXT)
+        : t('notifications:reportOutcome.dismissed', PLAIN_TEXT),
+    url: notificationDeepLink({ type: 'report_outcome' }),
+  };
+}
+
+// A suspension's sentence by its reason, with the address to appeal to; null reads as `other`.
+function suspendedText(
+  reason: SuspendedReason | null,
+  supportEmail: string,
+  t: NotificationsT,
+): string {
+  const values = { supportEmail, ...PLAIN_TEXT };
+  const named = reason ?? 'other';
+  switch (named) {
+    case 'content_policy':
+      return t('notifications:accountNotice.suspendedContentPolicy', values);
+    case 'spam':
+      return t('notifications:accountNotice.suspendedSpam', values);
+    case 'impersonation':
+      return t('notifications:accountNotice.suspendedImpersonation', values);
+    case 'copyright':
+      return t('notifications:accountNotice.suspendedCopyright', values);
+    case 'under_18':
+      return t('notifications:accountNotice.suspendedUnder18', values);
+    case 'legal':
+      return t('notifications:accountNotice.suspendedLegal', values);
+    case 'other':
+      return t('notifications:accountNotice.suspendedOther', values);
+    default:
+      return assertNever(named);
+  }
+}
+
+function removedText(subjectType: NoticeSubjectType, t: NotificationsT): string {
+  switch (subjectType) {
+    case 'post':
+      return t('notifications:accountNotice.removedPost', PLAIN_TEXT);
+    case 'comment':
+      return t('notifications:accountNotice.removedComment', PLAIN_TEXT);
+    case 'declaration':
+      return t('notifications:accountNotice.removedDeclaration', PLAIN_TEXT);
+    case 'user':
+    case 'export':
+    case 'person':
+      throw new RangeError('A removal names a post, a comment or a declaration.');
+    default:
+      return assertNever(subjectType);
+  }
+}
+
+function accountNoticeBody(row: AccountNoticeRow, ctx: RenderContext): string {
+  const { t } = ctx;
+  switch (row.notice) {
+    case 'export_ready':
+      return t('notifications:accountNotice.exportReady', PLAIN_TEXT);
+    case 'suspended': {
+      const supportEmail = ctx.supportEmail ?? null;
+      if (supportEmail === null) {
+        throw new RangeError('A suspension names the support address.');
+      }
+      return suspendedText(row.suspendedReason, supportEmail, t);
+    }
+    case 'restored':
+      return t('notifications:accountNotice.restored', PLAIN_TEXT);
+    case 'content_removed':
+      return removedText(row.subjectType, t);
+    case 'post_failed':
+      return t('notifications:accountNotice.postFailed', PLAIN_TEXT);
+    case 'profile_reset':
+      return t('notifications:accountNotice.profileReset', PLAIN_TEXT);
+    default:
+      return assertNever(row.notice);
+  }
+}
+
+function accountNoticeText(row: AccountNoticeRow, ctx: RenderContext): PushText {
+  return {
+    title: null,
+    body: accountNoticeBody(row, ctx),
     url: notificationDeepLink({ type: 'account_notice', notice: row.notice, personSlug: null }),
   };
 }
@@ -215,8 +423,8 @@ function finish(
 
 /**
  * The push for the rows one J-notify.push job carries, newest first. Throws RangeError for an
- * empty list, for rows of two types, for two rows of a type that is never batched, or for a
- * reminder whose day count is negative.
+ * empty list, for rows of two types, for two rows of a type that is never batched, for a
+ * reminder whose day count is negative, or for a suspension while the support address is null.
  */
 export function renderPush(rows: readonly PushRow[], ctx: RenderContext): RenderedPush {
   const newest = rows[0];
@@ -224,6 +432,21 @@ export function renderPush(rows: readonly PushRow[], ctx: RenderContext): Render
     throw new RangeError('A push needs at least one row.');
   }
   switch (newest.type) {
+    case 'like':
+    case 'comment':
+    case 'reply':
+    case 'follow':
+    case 'tag':
+      return finish(
+        socialText(sameType(rows, newest.type), ctx.t),
+        newest.type,
+        newest.id,
+        `n:${newest.type}`,
+      );
+    case 'report_outcome': {
+      const row = onlyRow(sameType(rows, 'report_outcome'));
+      return finish(reportOutcomeText(row, ctx.t), row.type, row.id, `n:report:${row.reportId}`);
+    }
     case 'public_declaration':
       return finish(
         publicDeclarationText(sameType(rows, 'public_declaration'), ctx.t),
@@ -251,7 +474,7 @@ export function renderPush(rows: readonly PushRow[], ctx: RenderContext): Render
     }
     case 'account_notice': {
       const row = onlyRow(sameType(rows, 'account_notice'));
-      return finish(accountNoticeText(row, ctx.t), row.type, row.id, `n:account:${row.notice}`);
+      return finish(accountNoticeText(row, ctx), row.type, row.id, `n:account:${row.notice}`);
     }
     default:
       return assertNever(newest);

@@ -1,5 +1,7 @@
+import { visibleTo } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import {
+  BRAND,
   assertNever,
   createI18n,
   daysUntil,
@@ -33,10 +35,16 @@ type NotifyPushPayload = JobPayload<'notify.push'>;
 type NotificationPush = Extract<NotifyPushPayload, { kind: 'notification' }>;
 type GroupPush = Extract<NotifyPushPayload, { kind: 'group' }>;
 
-/** The notification types this milestone pushes. */
+/** The notification types pushed so far; an admin alert never is (D-801). */
 type PushType = PushRow['type'];
 
 const PUSH_TYPES: ReadonlySet<string> = new Set<PushType>([
+  'like',
+  'comment',
+  'reply',
+  'follow',
+  'tag',
+  'report_outcome',
   'public_declaration',
   'deadline_reminder',
   'deadline_changed',
@@ -156,7 +164,11 @@ async function recordTicket(
 async function deliver(ctx: JobContext, delivery: Delivery, now: Date): Promise<void> {
   const { type } = delivery;
   const t = translatorFor(delivery.locale);
-  const rendered = renderPush(delivery.rows, { t, now });
+  const rendered = renderPush(delivery.rows, {
+    t,
+    now,
+    supportEmail: BRAND.contacts.supportEmail,
+  });
   const messages: PushMessage[] = delivery.tokens.map((token) => ({
     to: token.token,
     ...rendered,
@@ -219,6 +231,16 @@ export async function raiseCredentialsAlert(ctx: JobContext, tx: Tx): Promise<vo
   );
 }
 
+// Step 1's block test (R-139): no block either way between the recipient and the actor.
+async function visible(ctx: JobContext, recipientId: string, actorId: string): Promise<boolean> {
+  // index: blocks_pkey
+  const rows = await ctx.db.execute<{ one: number }>(
+    sql`select 1 as one where ${visibleTo(recipientId, sql`${actorId}::uuid`)}`,
+    'objects',
+  );
+  return rows.length > 0;
+}
+
 // Step 5's check: a reminder whose deadline passed in its office's zone is not pushed.
 function deadlinePassed(rows: readonly PushRow[], now: Date): boolean {
   return rows.some(
@@ -238,13 +260,19 @@ async function pushNotification(
     type: string;
     actor_id: string | null;
     target: unknown;
+    group_key: string | null;
     pushed_at: unknown;
   }>(
-    sql`select id, user_id, type, actor_id, target, pushed_at
+    sql`select id, user_id, type, actor_id, target, group_key, pushed_at
         from notifications where id = ${payload.notificationId}::uuid`,
     'objects',
   );
   if (row === undefined) {
+    return;
+  }
+  // An admin alert is delivered by email only (D-801).
+  if (row.type === 'admin_alert') {
+    ctx.log.info('notify.push.skipped', { reason: 'admin_alert' });
     return;
   }
   // Already pushed: a re-sent job for quiet devices carries its sessions and still sends.
@@ -260,9 +288,13 @@ async function pushNotification(
     if (actor?.status !== 'active') {
       return;
     }
+    // A block either way since the row was written: nothing is pushed and the row stays unpushed.
+    if (!(await visible(ctx, recipient.id, row.actor_id))) {
+      return;
+    }
   }
   const { type } = row;
-  // No other type is pushed in this milestone; an admin alert never is (D-801).
+  // No other type is pushed yet.
   if (!isPushType(type)) {
     return;
   }
@@ -299,6 +331,7 @@ async function pushNotification(
     type,
     actorId: row.actor_id,
     target: row.target,
+    groupKey: row.group_key,
   };
   const rows = await loadPushRows(ctx.db, recipient.id, [stored], ctx.log);
   if (rows.length === 0) {
@@ -335,12 +368,14 @@ async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promis
     type: string;
     actor_id: string | null;
     target: unknown;
+    group_key: string | null;
   }>(
-    sql`select n.id, n.type, n.actor_id, n.target
+    sql`select n.id, n.type, n.actor_id, n.target, n.group_key
         from notifications n left join users au on au.id = n.actor_id
         where n.user_id = ${recipient.id}::uuid and n.id >= ${floor}::uuid and n.type = ${payload.type}
           and n.pushed_at is null and n.read_at is null
-          and (n.actor_id is null or au.status = 'active')
+          and (n.actor_id is null
+               or (au.status = 'active' and ${visibleTo(recipient.id, sql`n.actor_id`)}))
         order by n.id desc
         limit ${PUSH_GROUP_MAX_ROWS}`,
     'objects',
@@ -372,7 +407,13 @@ async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promis
   const rows = await loadPushRows(
     ctx.db,
     recipient.id,
-    found.map((row) => ({ id: row.id, type: row.type, actorId: row.actor_id, target: row.target })),
+    found.map((row) => ({
+      id: row.id,
+      type: row.type,
+      actorId: row.actor_id,
+      target: row.target,
+      groupKey: row.group_key,
+    })),
     ctx.log,
   );
   const newest = rows[0];
