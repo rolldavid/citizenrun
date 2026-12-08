@@ -637,7 +637,7 @@ export async function runState(
     }
   }
   ctx.log.info('districts.undefined_skipped', { state, count: undefinedSkipped });
-  // The county subdivision of each New England city, a member a county set of named towns may name
+  // The county subdivision of each Massachusetts city, a member a county set of named towns may name
   // (D-997 item 1). It is the state's district, not the city's: the city's own district stays its
   // PLACE feature.
   const cityCousubRefs = cityCousubs(

@@ -317,7 +317,7 @@ describe('the four joins match on each pilot state fixture', () => {
       unit('990002', 'city', '25', '015', '19370'), // Easthampton
       unit('990003', 'township', '25', '003', '35285'), // Lenox
       unit('990004', 'city', '25', '003', '35285'), // a city naming the town's code
-      unit('990005', 'city', '34', '001', '02080'), // outside New England
+      unit('990005', 'city', '34', '001', '02080'), // a state with no city county subdivisions
       unit('990007', 'city', '25', '025', '07000'), // Boston
       unit('990006', 'city', '25', '025', '07000'), // a second unit naming Boston's code
     ];

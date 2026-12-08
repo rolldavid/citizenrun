@@ -110,17 +110,10 @@ export function joinUnits(
 }
 
 /**
- * The FIPS codes of the New England states, where every city and town is a county subdivision
- * (MCD) of TIGER: Connecticut, Maine, Massachusetts, New Hampshire, Rhode Island and Vermont.
+ * The FIPS codes of the states whose county sets name cities by their county subdivision (MCD) of
+ * TIGER: Massachusetts. Other New England states join here when one of their templates needs it.
  */
-export const COUSUB_MUNICIPALITY_STATES: ReadonlySet<string> = new Set([
-  '09',
-  '23',
-  '25',
-  '33',
-  '44',
-  '50',
-]);
+export const COUSUB_MUNICIPALITY_STATES: ReadonlySet<string> = new Set(['25']);
 
 /**
  * The county subdivision of each city that is one (D-997 item 1). A city joins PLACE; in a New
