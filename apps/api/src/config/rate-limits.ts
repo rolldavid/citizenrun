@@ -120,6 +120,22 @@ export const RATE_LIMIT_POLICIES = {
   'record.report': [
     { subject: 'user', action: 'record_report', limit: 5, window: '1m', store: 'db' },
   ],
+  // E-USR-01, E-USR-02, E-POST-02, E-CMT-01, E-CMT-04
+  'social.publicRead': [
+    { subject: 'user', action: 'pub_read', limit: 300, window: '1m', store: 'db' },
+    { subject: 'ip', action: 'pub_read', limit: 120, window: '1m', store: 'memory' },
+  ],
+  'social.list': [{ subject: 'user', action: 'list', limit: 60, window: '1m', store: 'db' }], // E-USR-03, E-USR-04, E-USR-09
+  'follow.write': [{ subject: 'user', action: 'follow', limit: 60, window: '1m', store: 'db' }], // E-USR-05, E-USR-06
+  'block.write': [{ subject: 'user', action: 'block', limit: 30, window: '1m', store: 'db' }], // E-USR-07, E-USR-08
+  'post.create': [{ subject: 'user', action: 'post', limit: 10, window: '1m', store: 'db' }], // E-POST-01, E-POST-07, E-POST-09
+  'post.delete': [{ subject: 'user', action: 'post_del', limit: 30, window: '1m', store: 'db' }], // E-POST-03, E-POST-06, E-POST-08
+  'like.write': [{ subject: 'user', action: 'like', limit: 120, window: '1m', store: 'db' }], // E-POST-04, E-POST-05
+  'comment.create': [{ subject: 'user', action: 'comment', limit: 20, window: '1m', store: 'db' }], // E-CMT-02
+  'comment.delete': [
+    { subject: 'user', action: 'comment_del', limit: 30, window: '1m', store: 'db' },
+  ], // E-CMT-03
+  'report.create': [{ subject: 'user', action: 'report', limit: 10, window: '1m', store: 'db' }], // E-SAFE-01
   // D-854: a /v1 request that no route's metadata matches
   'v1.unmatched': [
     { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },

@@ -50,6 +50,23 @@ describe('PUBLIC_ROUTES', () => {
     }
   });
 
+  it('the milestone 5 public reads are listed', () => {
+    const reads = [
+      'GET /v1/comments/:id/replies',
+      'GET /v1/offices/:id/posts',
+      'GET /v1/people/:id/posts',
+      'GET /v1/posts/:id',
+      'GET /v1/posts/:id/comments',
+      'GET /v1/users/:handle',
+      'GET /v1/users/:handle/posts',
+    ];
+    const listed: readonly string[] = PUBLIC_ROUTES;
+    for (const read of reads) {
+      expect(listed).toContain(read);
+    }
+    expect([...PUBLIC_ROUTES]).toEqual([...PUBLIC_ROUTES].sort());
+  });
+
   it('the development mailbox is not listed', () => {
     expect(PUBLIC_ROUTES).not.toContain('POST /v1/dev/mailbox');
   });
