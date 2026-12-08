@@ -10,12 +10,18 @@ import {
 } from '@citizenrun/db/testing';
 import { CandidacyViewPageSchema, ERROR_CODES, ErrorEnvelopeSchema } from '@citizenrun/shared';
 import type { CandidacyStatus, CandidacyViewPage, ErrorCode } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   insertCoveredCycle,
   insertFederalScope,
   turnFundingOn,
 } from '../../services/funding/testing/worked-examples.ts';
+import { resetRecordContextCache } from '../../services/records/context.ts';
+import {
+  insertRecordFixture,
+  turnRecordSwitches,
+} from '../../services/records/testing/record-fixture.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -349,6 +355,8 @@ describe('GET /v1/offices/:id/candidates', () => {
     for (let index = 0; index < 20; index += 1) {
       await candidacy(manyElection.id, `Fixture Many ${String(index)}`);
     }
+    // The first request reads the record context, which the next ones take from its cache.
+    await pageOf(one.id, { auth });
     expect((await pageOf(one.id, { auth })).items).toHaveLength(1);
     const forOne = testApp.statementCount();
     expect((await pageOf(many.id, { auth })).items).toHaveLength(20);
@@ -412,5 +420,39 @@ describe('GET /v1/offices/:id/candidates funding pointer', () => {
     expect(page.items).toHaveLength(20);
     expect(page.items.every((item) => item.fundingPointer?.cycle === 2026)).toBe(true);
     expect(testApp.statementCount()).toBe(forOne);
+  });
+});
+
+describe('GET /v1/offices/:id/candidates record pointer', () => {
+  it('every listed person carries recordPointer beside fundingPointer', async () => {
+    resetRecordContextCache();
+    const f = await insertRecordFixture(testApp.deps.db);
+    // A sitting member of the directed body runs again, beside the fixture's own candidate.
+    const [election] = await testApp.deps.db.execute<{ id: string }>(
+      sql`select id from elections where office_id = ${f.officeId}::uuid`,
+      'objects',
+    );
+    await insertCandidacy(testApp.deps.db, {
+      electionId: election?.id ?? '',
+      personId: f.member.id,
+    });
+    const pointers = async () =>
+      new Map(
+        (await pageOf(f.officeId)).items.map((item) => [
+          item.person.id,
+          [item.recordPointer, item.fundingPointer],
+        ]),
+      );
+    expect([...(await pointers()).values()]).toEqual([
+      [null, null],
+      [null, null],
+    ]);
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, {
+      records: true,
+      directions: ['US'],
+    });
+    const on = await pointers();
+    expect(on.get(f.member.id)).toEqual([{ countedVotes: 6, issuesCounted: null }, null]);
+    expect(on.get(f.candidate.id)).toEqual([null, null]);
   });
 });

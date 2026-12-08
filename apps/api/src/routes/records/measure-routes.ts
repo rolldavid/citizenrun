@@ -3,12 +3,22 @@ import type { Handler } from 'hono';
 import type { Deps } from '../../deps.ts';
 import { createRouter, registerRoute } from '../../router.ts';
 import type { ApiEnv, ApiRoute, RouteContext } from '../../router.ts';
+import { getMeasureHandler, getMeasureRoute } from './get-measure.ts';
+import { getRecordCoverageHandler, getRecordCoverageRoute } from './get-record-coverage.ts';
+import { getRubricHandler, getRubricRoute } from './get-rubric.ts';
 
 /** A route of this sub-router and the factory of its handler. */
 type RecordRouteEntry = { route: ApiRoute; handler: (deps: Deps) => Handler<ApiEnv> };
 
 /** The routes of this sub-router, in registration order. */
-const ROUTES: readonly RecordRouteEntry[] = [];
+const ROUTES: readonly RecordRouteEntry[] = [
+  { route: getMeasureRoute, handler: getMeasureHandler },
+  { route: getRubricRoute, handler: getRubricHandler },
+  {
+    route: getRecordCoverageRoute,
+    handler: getRecordCoverageHandler,
+  },
+];
 
 /**
  * The record sub-router of the measure page, the rubric and the coverage (E-REC-03, E-REC-04,

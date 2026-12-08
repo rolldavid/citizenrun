@@ -62,8 +62,11 @@ export type OfficeDetailRow = {
 /** One current officeholder as read, before its party is put in this office's context. */
 export type OfficeholderInput = Omit<
   OfficeDetail['officeholders'][number],
-  'partyLabel' | 'fundingPointer'
+  'partyLabel' | 'recordPointer' | 'fundingPointer'
 >;
+
+/** The one record line of a listed person (officeRecordPointers), or null. */
+export type RecordPointer = OfficeDetail['candidates'][number]['recordPointer'];
 
 /**
  * A person's own PartyLabel in an office's context (L-party-label, D-944): an office whose
@@ -113,6 +116,8 @@ export type OfficeDetailInput = {
   holderParties: ReadonlyArray<string | null>;
   candidates: CandidacyView[];
   candidatesCount: number;
+  /** Each listed person's record pointer by person id (officeRecordPointers); a person absent from it gets null. */
+  recordPointers: ReadonlyMap<string, RecordPointer>;
   /** The one Funding pointer of every person listed (officeFundingPointer). */
   fundingPointer: OfficeDetail['candidates'][number]['fundingPointer'];
   /** The first page of public declared runners (E-OFF-10's rule and order). */
@@ -340,11 +345,13 @@ export function buildOfficeDetail(
         { partisan: summary.partisan, partisanMeta: fieldMeta.partisan ?? null },
         input.now,
       ),
+      recordPointer: input.recordPointers.get(holder.person.id) ?? null,
       fundingPointer: input.fundingPointer,
     })),
     boardControl: boardControlOf(summary, input.holderParties),
     candidates: input.candidates.map((candidacy) => ({
       ...candidacy,
+      recordPointer: input.recordPointers.get(candidacy.person.id) ?? null,
       fundingPointer: input.fundingPointer,
     })),
     candidatesCount: input.candidatesCount,
