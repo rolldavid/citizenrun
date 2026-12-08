@@ -6,6 +6,7 @@ import { sql } from 'drizzle-orm';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
+import { matchKeywordLists } from '../moderation/text-gate.ts';
 import { resolvePerson } from '../people/resolve-person.ts';
 import { resolveRecordContext } from './context.ts';
 import { resolveRecordSection } from './section-gate.ts';
@@ -48,7 +49,7 @@ async function candidateToolsOn(deps: Deps, toolsState: string | null): Promise<
 
 /**
  * E-REC-09: the claimed owner writes or replaces the reply on one topic, behind the Record
- * section and the tools state's `candidate_tools`. `text` is the
+ * section and the tools state's `candidate_tools`, through the keyword filter. `text` is the
  * validated, trimmed body.
  */
 export async function putPersonReply(
@@ -69,8 +70,10 @@ export async function putPersonReply(
   if (!replyShown(ctx, section.scope.scope, toolsOn)) {
     return { ok: false, status: 403, code: 'candidate_tools_off' };
   }
-  // L-text-gate (CTL-57, PC12C-41) belongs here, before anything is stored; E-REC-09 is not
-  // registered until it is.
+  // L-text-gate: a keyword hit refuses, and nothing is stored; no held state, no AI call (PC12C-41).
+  if (matchKeywordLists(input.text) !== null) {
+    return { ok: false, status: 422, code: 'text_not_allowed' };
+  }
   // T-person_replies; one row per person and issue.
   // index: person_replies_person_issue_key
   const [row] = await tx.execute<ReplyDbRow>(

@@ -4,12 +4,14 @@ import type { Deps } from '../../deps.ts';
 import { createRouter, registerRoute } from '../../router.ts';
 import type { ApiEnv, ApiRoute, RouteContext } from '../../router.ts';
 import { deletePersonReplyHandler, deletePersonReplyRoute } from './delete-person-reply.ts';
+import { putPersonReplyHandler, putPersonReplyRoute } from './put-person-reply.ts';
 
 /** A route of this sub-router and the factory of its handler. */
 type RecordRouteEntry = { route: ApiRoute; handler: (deps: Deps) => Handler<ApiEnv> };
 
 /** The routes of this sub-router, in registration order. */
 const ROUTES: readonly RecordRouteEntry[] = [
+  { route: putPersonReplyRoute, handler: putPersonReplyHandler },
   { route: deletePersonReplyRoute, handler: deletePersonReplyHandler },
 ];
 
