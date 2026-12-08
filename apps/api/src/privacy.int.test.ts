@@ -11,10 +11,11 @@ import {
   insertJurisdiction,
   insertMoneySurfaceFixture,
   insertOffice,
+  insertRecordSurfaceFixture,
   insertUser,
   registerScanValue,
 } from '@citizenrun/db/testing';
-import type { MoneySurfaceFixture } from '@citizenrun/db/testing';
+import type { MoneySurfaceFixture, RecordSurfaceFixture } from '@citizenrun/db/testing';
 import { addDays } from '@citizenrun/rules';
 import {
   AppleCallbackFormSchema,
@@ -26,9 +27,11 @@ import {
   DeclarationDetailSchema,
   ERROR_CODES,
   FieldReportInputSchema,
+  ISSUE_IDS,
   LEGAL_VERSIONS,
   ListOfficesQuerySchema,
   LogoutBodySchema,
+  PutPersonReplyBodySchema,
   QueryOfficesBodySchema,
   ReceiveResendWebhookBodySchema,
   RecordReportInputSchema,
@@ -51,12 +54,16 @@ import {
 } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { randomToken, signToken } from '@citizenrun/shared/crypto';
+import { itemUrl as recordItemUrl } from '@citizenrun/shared/record';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { OPENAPI_FILE } from './scripts/gen-openapi.ts';
 import { calendarTokenHash } from './services/calendar/calendar-token.ts';
 import { resetRecordContextCache } from './services/records/context.ts';
-import { createSupportMoneyRequest } from './services/records/support-report.ts';
+import {
+  createSupportItemRequest,
+  createSupportMoneyRequest,
+} from './services/records/support-report.ts';
 import { createTestApp } from './testing/app.ts';
 import type { TestApp } from './testing/app.ts';
 import { signIn } from './testing/auth.ts';
@@ -525,6 +532,66 @@ async function moneyReportApp(): Promise<{
   nextUnmarked += 1;
   const user = await insertUser(testApp.deps.db, { email, createdAt, onboardedAt: createdAt });
   return { testApp, fixture, userId: user.id, auth: await signIn(testApp.deps.db, user, 'bearer') };
+}
+
+// The record fixture of the current test, over the money fixture: one case may make several apps
+// over one database.
+let recordFixture: RecordSurfaceFixture | null = null;
+
+async function recordFixtureOnce(testApp: TestApp): Promise<RecordSurfaceFixture> {
+  await moneyFixtureOnce(testApp);
+  if (recordFixture !== null) {
+    const [present] = await getTestDb().execute<{ id: string }>(
+      sql`select id from people where id = ${recordFixture.holderId}::uuid`,
+      'objects',
+    );
+    if (present !== undefined) {
+      return recordFixture;
+    }
+  }
+  recordFixture = await insertRecordSurfaceFixture(testApp.deps.db);
+  return recordFixture;
+}
+
+/** The path of E-REC-09 and E-REC-10 for a person and an issue. */
+function replyPath(personId: string, issueId: string): string {
+  return `/v1/people/${personId}/replies/${issueId}`;
+}
+
+/**
+ * A test app holding the record surface fixture with records on, whose officeholder is claimed
+ * by `owner` (a finished user whose email holds no marker), and a second such user who is not
+ * the owner.
+ */
+async function replyApp(): Promise<{
+  testApp: TestApp;
+  record: RecordSurfaceFixture;
+  owner: { userId: string; auth: TestAuth };
+  other: { userId: string; auth: TestAuth };
+}> {
+  const testApp = await createTestApp();
+  const record = await recordFixtureOnce(testApp);
+  resetRecordContextCache();
+  testApp.deps.clock.advance(30_000);
+  const owner = await unmarkedUserWithId(testApp);
+  const other = await unmarkedUserWithId(testApp);
+  await testApp.deps.db.execute(
+    sql`update people set claimed_by = ${owner.userId}::uuid where id = ${record.holderId}::uuid`,
+  );
+  return { testApp, record, owner, other };
+}
+
+function markedReply(): string {
+  return `Fixture reply ${marker()}`;
+}
+
+/** The text of every stored reply. */
+async function storedReplies(): Promise<string> {
+  const rows = await getTestDb().execute<{ text: string }>(
+    sql`select coalesce(string_agg(body, ' '), '') as text from person_replies`,
+    'objects',
+  );
+  return rows[0]?.text ?? '';
 }
 
 /** The tables and columns that hold the marker, other than the fixture's own report note. */
@@ -1466,7 +1533,7 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
   },
   createRecordReport: {
     path: '/v1/record-reports',
-    fields: ['note', 'sourceUrl'],
+    fields: ['note', 'sourceUrl', 'measureKey'],
     validBody: () => ({
       targetType: 'money_row',
       targetKey: 'fec:2026:C99997001:C99997003:direct',
@@ -1525,6 +1592,44 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
       );
       expect(rows).toEqual([]);
       expect(testApp.fakes.outbound.calls).toEqual([]);
+      return { testApp, response, secrets: [] };
+    },
+  },
+  putPersonReply: {
+    path: replyPath('00000000-0000-7000-8000-00000000ffff', ISSUE_IDS[0]),
+    transport: { method: 'put' },
+    fields: ['text'],
+    validBody: () => ({ text: 'Fixture reply.' }),
+    isValid: (body) => PutPersonReplyBodySchema.safeParse(body).success,
+    signedIn: true,
+    successStatus: 200,
+    // The marked reply reaches person_replies, its one store; it is never logged.
+    success: async () => {
+      const { testApp, record, owner } = await replyApp();
+      const response = await sendSignedIn(
+        testApp,
+        replyPath(record.holderId, record.issueId),
+        { text: markedReply() },
+        { method: 'put' },
+        owner.auth,
+      );
+      expect(response.status).toBe(200);
+      expect(await storedReplies()).toContain(markedReply());
+      return { testApp, response, secrets: [] };
+    },
+    // A user who is not the claimed owner: refused inside, and nothing stored.
+    failInside: async () => {
+      const { testApp, record, other } = await replyApp();
+      const before = await storedReplies();
+      const response = await sendSignedIn(
+        testApp,
+        replyPath(record.holderId, record.issueId),
+        { text: `Another ${markedReply()}` },
+        { method: 'put' },
+        other.auth,
+      );
+      await expectEnvelope(response, 'forbidden');
+      expect(await storedReplies()).toBe(before);
       return { testApp, response, secrets: [] };
     },
   },
@@ -1744,6 +1849,14 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   getCommittee: 'Codes, keys and cursors only.',
   getMoneyMethod: 'Codes, keys and cursors only.',
   listCorrections: 'Codes, keys and cursors only.',
+  getPersonRecord: 'Codes, keys and cursors only.',
+  listPersonRecordVotes: 'Codes, keys and cursors only.',
+  getMeasure: 'Codes, keys and cursors only.',
+  getRubric: 'Codes, keys and cursors only.',
+  getRecordCoverage: 'Codes, keys and cursors only.',
+  listPersonQuotes: 'Codes, keys and cursors only.',
+  getTopicMoneyList: 'Codes, keys and cursors only.',
+  deletePersonReply: 'Codes, keys and cursors only.',
 };
 
 function setAt(body: Record<string, unknown>, path: string, value: unknown): void {
@@ -2164,6 +2277,70 @@ describe('the API privacy suite', () => {
           description: `The amount is wrong ${value}`,
           itemUrl,
           sourceUrl: markedFecSource(),
+        },
+        now,
+      ),
+    );
+    expect(result.ok).toBe(true);
+    // The requester's details are stored in the request and the report only.
+    const columns = (await markedColumns()).filter((column) => !before.includes(column));
+    expect(columns.length).toBeGreaterThan(0);
+    for (const column of columns) {
+      expect(
+        column.startsWith('removal_requests.') || column.startsWith('record_reports.'),
+        column,
+      ).toBe(true);
+    }
+    expect(testApp.fakes.outbound.calls).toEqual([]);
+    testApp.deps.logger.info('privacy.fixture_line', {});
+    await expectNothingLeaked(testApp, []);
+  });
+
+  it('reply text is not logged', async () => {
+    const { testApp, record, owner } = await replyApp();
+    const before = await markedColumns();
+    const response = await sendSignedIn(
+      testApp,
+      replyPath(record.holderId, record.issueId),
+      { text: markedReply() },
+      { method: 'put' },
+      owner.auth,
+    );
+    expect(response.status).toBe(200);
+    // The reply's own row is the one new place the marker is stored.
+    const added = (await markedColumns()).filter((column) => !before.includes(column));
+    expect(added).toEqual(['person_replies.body']);
+    expect(testApp.fakes.outbound.calls).toEqual([]);
+    await expectNothingLeaked(testApp, []);
+  });
+
+  it('support record request details are not logged', async () => {
+    const { testApp, record } = await replyApp();
+    const value = marker();
+    const [measure] = await getTestDb().execute<{ source_key: string }>(
+      sql`select source_key from measures where slug = ${record.measureSlug}`,
+      'objects',
+    );
+    const itemUrl = `${testApp.deps.env.PUBLIC_URL}${recordItemUrl({
+      targetType: 'measure_label',
+      targetKey: measure?.source_key ?? '',
+      personSlug: null,
+      committeeFecId: null,
+      measureSlug: record.measureSlug,
+    })}`;
+    const now = testApp.deps.clock.now();
+    const before = await markedColumns();
+    const result = await testApp.deps.db.transaction((tx) =>
+      createSupportItemRequest(
+        tx,
+        testApp.deps,
+        {
+          kind: 'record',
+          fullName: `Fixture ${value}`,
+          contact: `${value.toLowerCase()}@example.test`,
+          description: `The label is wrong ${value}`,
+          itemUrl,
+          sourceUrl: `https://fixture.example.test/votes/?fixture=${value}`,
         },
         now,
       ),

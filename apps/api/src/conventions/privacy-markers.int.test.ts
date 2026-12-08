@@ -16,6 +16,7 @@ import {
   insertDistrict,
   insertMoneySurfaceFixture,
   insertNotification,
+  insertRecordSurfaceFixture,
   insertOffice,
   insertOfficeholder,
   insertPerson,
@@ -25,7 +26,7 @@ import {
   setUserDistricts,
   setUserIssues,
 } from '@citizenrun/db/testing';
-import type { MoneySurfaceFixture } from '@citizenrun/db/testing';
+import type { MoneySurfaceFixture, RecordSurfaceFixture } from '@citizenrun/db/testing';
 import { randomToken } from '@citizenrun/shared/crypto';
 import { marker } from '@citizenrun/shared/testing';
 import { asc, eq, sql } from 'drizzle-orm';
@@ -59,8 +60,10 @@ type CallParameters = {
 function explicitParameters(
   target: Target,
   money: MoneySurfaceFixture,
+  record: RecordSurfaceFixture,
 ): Readonly<Record<string, readonly CallParameters[]>> {
   const moneyPersonId = money.personIds[0] ?? '';
+  const holder = { id: record.holderId };
   return {
     checkHandle: [{ query: { handle: 'fixture_b' } }],
     // The office A saved and runs for privately, and the office A runs for publicly.
@@ -104,6 +107,17 @@ function explicitParameters(
     ],
     getCommittee: [{ path: { fecId: money.fecId }, query: {} }],
     listCorrections: [{ query: {} }],
+    // The record fixture's officeholder, issue, measure and topic (records and topic lines on).
+    getPersonRecord: [{ path: holder, query: {} }],
+    listPersonRecordVotes: [{ path: { ...holder, issueId: record.issueId }, query: {} }],
+    getMeasure: [{ path: { idOrSlug: record.measureSlug }, query: {} }],
+    getRubric: [{ query: {} }],
+    getRecordCoverage: [{ query: {} }, { query: { scope: 'US' } }],
+    listPersonQuotes: [
+      { path: holder, query: {} },
+      { path: holder, query: { issueId: record.issueId } },
+    ],
+    getTopicMoneyList: [{ path: { issueId: record.issueId }, query: {} }],
   };
 }
 
@@ -148,6 +162,16 @@ const MONEY_OPERATIONS: readonly string[] = [
   'getCommittee',
   'getMoneyMethod',
   'listCorrections',
+];
+// The record reads, each called on the record fixture (records and topic lines on).
+const RECORD_OPERATIONS: readonly string[] = [
+  'getPersonRecord',
+  'listPersonRecordVotes',
+  'getMeasure',
+  'getRubric',
+  'getRecordCoverage',
+  'listPersonQuotes',
+  'getTopicMoneyList',
 ];
 // The operations that read one declaration by its id.
 const DECLARATION_OPERATIONS: readonly string[] = [
@@ -470,9 +494,11 @@ describe('the private columns', () => {
 
     // The money fixture, with Funding on: its open report's note holds the marker.
     const money = await insertMoneySurfaceFixture(testApp.deps.db);
+    // The record fixture, with records and topic lines on.
+    const record = await insertRecordSurfaceFixture(testApp.deps.db);
     resetRecordContextCache();
     testApp.deps.clock.advance(30_000);
-    const explicit = explicitParameters(target, money);
+    const explicit = explicitParameters(target, money, record);
     const operations = getOperations();
     const unfillable = operations
       .filter((operation) => operation.hasParameters)
@@ -534,6 +560,10 @@ describe('the private columns', () => {
             // Funding is on: each money read answers, logged out and signed in.
             expect(response.status, label).toBe(200);
           }
+          if (RECORD_OPERATIONS.includes(operation.operationId)) {
+            // Records and topic lines are on: each record read answers, logged out and signed in.
+            expect(response.status, label).toBe(200);
+          }
           // A public listing shows who runs: A's user id is public there by A's choice.
           const shown = parameters.reads === 'publicRunner' ? target.userId.toLowerCase() : null;
           for (const text of forbidden) {
@@ -565,6 +595,7 @@ describe('the private columns', () => {
       'listMyBookmarks',
       'listNotifications',
       ...MONEY_OPERATIONS,
+      ...RECORD_OPERATIONS,
     ]) {
       expect(called).toContain(operationId);
     }
