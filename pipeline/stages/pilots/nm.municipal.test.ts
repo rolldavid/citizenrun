@@ -322,9 +322,12 @@ describe('New Mexico municipal family', () => {
       .map((o): Row => [o.title, o.office_type_id, o.seats, o.placeholder])
       .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
     expect(lasCruces).toEqual([
-      ...[1, 2, 3, 4, 5, 6].map(
-        (n): Row => [`Las Cruces city Council, District ${String(n)}`, 'city-council', 1, false],
-      ),
+      ...[1, 2, 3, 4, 5, 6].map((n): Row => [
+        `Las Cruces city Council, District ${String(n)}`,
+        'city-council',
+        1,
+        false,
+      ]),
       ['Las Cruces city Mayor', 'mayor', 1, false],
     ]);
     const district = officesOf(lasCrucesRun, LAS_CRUCES).find(
