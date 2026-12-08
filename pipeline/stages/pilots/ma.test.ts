@@ -43,7 +43,7 @@ const BEDFORD_HOUSING = 'census:149569';
 const HYANNIS_FIRE = 'census:185847';
 const WOBURN_GOLF = 'census:204642'; // no block classifies it
 
-/** The entries the unit record holds (08 section 5.6 rule 5; contract gap 12). */
+/** Entries kept out of the template until a shape places them (08 section 5.6 rule 5). */
 const HELD_KEYS = [
   'berkshire-register-of-deeds-northern',
   'berkshire-register-of-deeds-southern',
@@ -193,7 +193,7 @@ describe('Massachusetts, the merged template', () => {
     expect(template.party_committee.offices.map((o) => o.key)).toEqual([
       'ward-town-committee-member',
     ]);
-    // The held entries are in the unit record, not in the template.
+    // The held entries are not in the template.
     const keys = [
       ...template.statewide.map((e) => e.key),
       ...template.government_types.flatMap((g) => g.offices.map((o) => o.key)),
