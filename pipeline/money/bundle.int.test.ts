@@ -249,7 +249,7 @@ describe('runMoneyBundle', () => {
       JSON.parse(Buffer.from((await inner.getBytes(manifestKey)) ?? []).toString('utf8')),
     );
     expect(manifest.schema_revision).toBe(BUNDLE_SCHEMA_REVISION);
-    expect(BUNDLE_SCHEMA_REVISION).toBe(13);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(14);
     const pointer = KindPointerSchema.parse(
       JSON.parse(
         Buffer.from((await inner.getBytes('bundles/index/money.json')) ?? []).toString('utf8'),
