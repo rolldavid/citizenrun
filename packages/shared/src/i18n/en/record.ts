@@ -108,6 +108,13 @@ export const record = {
   publicPage: {
     title: '{{name}}: Record | {{appName}}',
     description: 'Record',
+    measureTitle: '{{identifier}}: Measure | {{appName}}',
+    measureDescription: 'Measure',
+    personRecord_one: '{{count}} recorded vote.',
+    personRecord_other: '{{count}} recorded votes.',
+    topicRecord_one: '{{count}} recorded vote on {{topic}}.',
+    topicRecord_other: '{{count}} recorded votes on {{topic}}.',
+    measureLine: '{{identifier}}: {{title}}. Voted {{date}}.',
   },
   ui: {
     report: {
