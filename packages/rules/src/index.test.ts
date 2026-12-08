@@ -65,6 +65,13 @@ import { mnPartyPart } from './states/mn/party.ts';
 import { mnSchoolsPart } from './states/mn/schools.ts';
 import { mnSpecialDistrictsPart } from './states/mn/special-districts.ts';
 import { mnStatewidePart } from './states/mn/statewide.ts';
+import { moCountiesPart } from './states/mo/counties.ts';
+import { moCourtsPart } from './states/mo/courts.ts';
+import { moMunicipalPart } from './states/mo/municipal.ts';
+import { moPartyPart } from './states/mo/party.ts';
+import { moSchoolsPart } from './states/mo/schools.ts';
+import { moSpecialDistrictsPart } from './states/mo/special-districts.ts';
+import { moStatewidePart } from './states/mo/statewide.ts';
 import { msCountiesPart } from './states/ms/counties.ts';
 import { msCourtsPart } from './states/ms/courts.ts';
 import { msMunicipalPart } from './states/ms/municipal.ts';
@@ -139,7 +146,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(26);
+      expect(STATE_MODULES.size).toBe(27);
     });
   });
 
@@ -166,6 +173,7 @@ describe('@citizenrun/rules', () => {
         'MD',
         'ME',
         'MN',
+        'MO',
         'MS',
         'MT',
         'NC',
@@ -211,6 +219,36 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ne_legislature');
       expect(rules?.trackSets).toContain('ne_county_partisan');
+    });
+  });
+
+  it('rulesFor returns MO', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('MO');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('MO');
+      expect(STATE_MODULES.get('MO')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...moStatewidePart.schedules,
+        ...moCountiesPart.schedules,
+        ...moMunicipalPart.schedules,
+        ...moSchoolsPart.schedules,
+        ...moSpecialDistrictsPart.schedules,
+        ...moCourtsPart.schedules,
+        ...moPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...moStatewidePart.trackSets,
+        ...moCountiesPart.trackSets,
+        ...moMunicipalPart.trackSets,
+        ...moSchoolsPart.trackSets,
+        ...moSpecialDistrictsPart.trackSets,
+        ...moCourtsPart.trackSets,
+        ...moPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('mo_primary');
+      expect(rules?.trackSets).toContain('mo_partisan');
     });
   });
 
