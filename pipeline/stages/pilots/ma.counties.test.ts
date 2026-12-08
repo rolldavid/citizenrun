@@ -36,8 +36,9 @@ const BARNSTABLE_COUNTY = 'census:166435';
 const DUKES_COUNTY = 'census:212030';
 const CAPTURED = [BRISTOL_COUNTY, NORFOLK_COUNTY, BARNSTABLE_COUNTY, DUKES_COUNTY];
 
-/** Barnstable County's towns with a county subdivision in the base load (the charter, s. 2-1). */
+/** Barnstable County's towns, each a county subdivision of the base load (the charter, s. 2-1). */
 const DELEGATE_TOWNS = [
+  'Barnstable',
   'Bourne',
   'Brewster',
   'Chatham',
@@ -55,25 +56,13 @@ const DELEGATE_TOWNS = [
 ];
 
 /**
- * The keys of the county offices held in the family record (the counties fragment may not carry a
- * `statewide` entry, and a named-town set cannot hold a city): none may reach an office.
+ * The keys of the county offices still held in the family record (Berkshire's northern and southern
+ * registry districts, whose towns are not derived): none may reach an office.
  */
-const HELD_KEYS = [
-  'barnstable-sheriff',
-  'bristol-sheriff',
-  'dukes-sheriff',
-  'norfolk-sheriff',
-  'middlesex-sheriff',
-  'barnstable-register-of-probate',
-  'norfolk-clerk-of-courts',
-  'district-attorney-cape-and-islands',
-  'district-attorney-norfolk',
-  'bristol-register-of-deeds-northern',
-  'bristol-register-of-deeds-southern',
-  'bristol-register-of-deeds-fall-river',
-  'middlesex-register-of-deeds-southern',
-  'barnstable-assembly-delegate-barnstable',
-];
+const HELD_KEYS = ['berkshire-register-of-deeds-northern', 'berkshire-register-of-deeds-southern'];
+
+/** The state's jurisdiction, which holds the counties fragment's statewide entries. */
+const STATE = 'state:MA';
 
 const federal = (year: number) => ({ state: 'MA', year, holidays: federalHolidays(year) });
 
@@ -197,8 +186,8 @@ describe('Massachusetts counties fragment', () => {
     const whole = await fragmentTemplateForTest(FRAGMENT);
     const county = whole.template.government_types.filter((t) => t.kind === 'county');
     const offices = county.flatMap((t) => t.offices);
-    // 4 commissions, 3 treasurers, 4 registers of deeds and 14 assembly delegates.
-    expect(offices).toHaveLength(26);
+    // 4 commissions, 3 treasurers, 4 registers of deeds and 15 assembly delegates.
+    expect(offices).toHaveLength(27);
     expect([...new Set(offices.map((o) => o.schedule))]).toEqual([MA_COUNTY_STATE]);
     expect([...new Set(offices.map((o) => o.track_set))].sort()).toEqual([
       MA_COUNTY_ASSEMBLY,
@@ -207,11 +196,34 @@ describe('Massachusetts counties fragment', () => {
     // The sheriffs' salaries are fixed (c. 37, s. 17) and the other offices' are not (D-317).
     expect(whole.template.county_pay).toBe('mixed');
     expect(maCountiesPart.countyPay).toBeDefined();
-    expect(whole.template.county_sets.map((set) => set.id)).toEqual(
-      DELEGATE_TOWNS.map((town) => `ma-barnstable-delegate-${town.toLowerCase()}`),
+    const delegateSets = DELEGATE_TOWNS.map((town) =>
+      `ma-barnstable-delegate-${town}`.toLowerCase(),
     );
-    for (const set of whole.template.county_sets) {
+    const setIds = whole.template.county_sets.map((set) => set.id);
+    expect([...setIds].filter((id) => id.startsWith('ma-barnstable-delegate-')).sort()).toEqual(
+      [...delegateSets].sort(),
+    );
+    for (const set of whole.template.county_sets.filter((s) => delegateSets.includes(s.id))) {
       expect(set.counties, set.id).toEqual([expect.stringMatching(/^25001\d{5}$/)]);
+    }
+    // The county offices of the counties with no government and the districts of towns:
+    // 14 sheriffs, 14 registers of probate, 16 clerks, 15 registers of deeds and 11 district
+    // attorneys, each on a county set of the fragment, with the county schedule and party tracks.
+    const statewide = whole.template.statewide.filter((o) => o.schedule === MA_COUNTY_STATE);
+    expect(statewide).toHaveLength(70);
+    const types = new Map<string, number>();
+    for (const o of statewide) {
+      types.set(o.office_type, (types.get(o.office_type) ?? 0) + 1);
+      expect(o.track_set, o.key).toBe(MA_COUNTY_PARTY);
+      expect(setIds, o.key).toContain(o.district?.county_union);
+    }
+    expect(Object.fromEntries(types)).toEqual({
+      sheriff: 14,
+      'county-row-other': 45,
+      'district-attorney': 11,
+    });
+    for (const key of HELD_KEYS) {
+      expect(statewide.map((o) => o.key)).not.toContain(key);
     }
   });
 
@@ -296,13 +308,37 @@ describe('Massachusetts counties fragment', () => {
     );
   });
 
+  it('a sheriff sits on its county set', () => {
+    // The state's office on the county union of one county (c. 54, s. 159), as each captured
+    // county's sheriff; Barnstable's sheriff is elected in 2028 (1926 and every sixth year).
+    const sheriffs = run.expand.offices
+      .filter((o) => o.office_type_id === 'sheriff')
+      .map((o) => [o.title, o.jurisdiction_key, o.district_key, o.seats])
+      .sort(byTitle);
+    expect(sheriffs).toEqual(
+      ['Barnstable', 'Bristol', 'Dukes', 'Norfolk'].map((county) => [
+        `${county} County Sheriff`,
+        STATE,
+        `county_union:MA:ma-county-${county.toLowerCase()}`,
+        1,
+      ]),
+    );
+    const district = run.expand.districts.find(
+      (d) => d.source_key === 'county_union:MA:ma-county-norfolk',
+    );
+    expect(district?.geometry_quality).toBe('exact');
+    expect(electionDates(STATE, 'Barnstable County Sheriff')).toEqual(ELECTED_2028);
+    // The Cape and Islands district attorney stands on the three counties' union (c. 12, s. 13).
+    expect(officeByTitle(STATE, 'District Attorney, Cape and Islands District').district_key).toBe(
+      'county_union:MA:ma-da-cape-and-islands',
+    );
+  });
+
   it('held county offices are absent', () => {
     const keys = new Set(run.expand.officeRefs.map((r) => r.template_key));
     for (const key of HELD_KEYS) {
       expect(keys.has(key), key).toBe(false);
     }
-    expect(run.expand.offices.filter((o) => o.office_type_id === 'sheriff')).toEqual([]);
-    expect(run.expand.offices.filter((o) => o.office_type_id === 'district-attorney')).toEqual([]);
   });
 
   it('elections follow the schedules', () => {
