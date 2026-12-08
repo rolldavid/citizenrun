@@ -21,10 +21,14 @@ import { committeeCorrectionItems, correctionItems } from './correction-items.ts
 import type { CorrectionSource, LabelChangeSource } from './correction-items.ts';
 
 const ON: RecordContext = {
-  switches: { fundingOn: true },
+  switches: { fundingOn: true, recordsOn: false, topicLinesOn: false },
+  scopeRules: new Map(),
   moneyScopes: new Map([['federal', { loadedCycles: [2026], topicLinesLive: false }]]),
 };
-const OFF: RecordContext = { ...ON, switches: { fundingOn: false } };
+const OFF: RecordContext = {
+  ...ON,
+  switches: { fundingOn: false, recordsOn: false, topicLinesOn: false },
+};
 
 let testApp: TestApp;
 let db: Db;

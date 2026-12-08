@@ -20,10 +20,14 @@ import { resolveItemUrl, resolveMoneyTarget } from './targets.ts';
 
 const ORIGIN = 'https://app.example.test';
 const ON: RecordContext = {
-  switches: { fundingOn: true },
+  switches: { fundingOn: true, recordsOn: false, topicLinesOn: false },
+  scopeRules: new Map(),
   moneyScopes: new Map([['federal', { loadedCycles: [2024, 2026], topicLinesLive: false }]]),
 };
-const OFF: RecordContext = { ...ON, switches: { fundingOn: false } };
+const OFF: RecordContext = {
+  ...ON,
+  switches: { fundingOn: false, recordsOn: false, topicLinesOn: false },
+};
 const SHA = 'a'.repeat(64);
 /** A committee with a page: rule M's independent spending in 2026. */
 const MAJOR = {

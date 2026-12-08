@@ -1,6 +1,7 @@
 // L-money-none: the only two places a Funding "none" may print, and when (INV-81).
 import type { MoneyCoverage } from '../schemas/funding.ts';
 
+// The topic "none": L-money-topic-line
 /** "No committee money" may print: a covered period whose campaign summary shows zero or below. */
 export function noCommitteeMoneySafe(p: {
   coverage: MoneyCoverage;

@@ -313,3 +313,98 @@ describe('scanDisplayName', () => {
     expect(scanDisplayName('Money from {{committee}}', 'MONEY')).toEqual([]);
   });
 });
+
+describe('the record and topic-line templates', () => {
+  // The English of the templates, copied as fixture strings; the real catalogs are scanned by the
+  // catalog check's own case.
+  const found = (
+    namespace: 'record' | 'funding',
+    key: string,
+    text: string,
+  ): Array<[string, string]> =>
+    scanCatalog(namespace, 'en', [[key, text]]).map((f) => [f.rule, f.match]);
+
+  it('the office pointer gives no finding: the possessive is allowed', () => {
+    expect(
+      found(
+        'record',
+        'record.office_pointer_other',
+        'Voting record: {{count}} votes counted on {{issues}} of your issues. See record.',
+      ),
+    ).toEqual([]);
+  });
+
+  it("the composition line gives no finding: 'opposed' is not on the list", () => {
+    expect(
+      found(
+        'record',
+        'record.composition_other',
+        'Of the {{count}} measures counted in the {{body}} since {{sinceYear}}, {{a}} were backed by most Republicans and opposed by most Democrats, {{b}} the reverse, and {{c}} had majorities of both.',
+      ),
+    ).toEqual([]);
+  });
+
+  it('the direction lines give none: Voted for and Voted against are past tense', () => {
+    expect(
+      found(
+        'record',
+        'record.direction_line_other',
+        'Voted for {{x}} of {{count}} contested measures that would {{phrase}}. ({{firstYear}} to {{lastYear}}, {{body}})',
+      ),
+    ).toEqual([]);
+    expect(
+      found(
+        'record',
+        'record.all_against_other',
+        'Voted against all {{count}} contested measures that would {{phrase}}. ({{firstYear}} to {{lastYear}}, {{body}})',
+      ),
+    ).toEqual([]);
+  });
+
+  it('the model tag gives none', () => {
+    expect(
+      found(
+        'record',
+        'record.tagged_by_model',
+        "Tagged by an AI model from the measure's own text. Check the source.",
+      ),
+    ).toEqual([]);
+  });
+
+  it('the topic none line gives none', () => {
+    expect(
+      found(
+        'funding',
+        'money.pointer_none_other',
+        "No committee on this topic's list gave {{floorCents, money}} or more to {{name}}'s campaign, or passed on {{floorCents, money}} or more in earmarked contributions to it, in {{window}}. Read from {{count, number}} committees' reports through {{through, date}}. See the list.",
+      ),
+    ).toEqual([]);
+  });
+
+  it('a basis line with because gives none (the causal exception)', () => {
+    expect(
+      found(
+        'funding',
+        'money.basis_own_statement',
+        "On this topic's list because its own description says: '{{quote}}' ({{site}}, read {{readOn, date}}).",
+      ),
+    ).toEqual([]);
+    expect(found('funding', 'money.pointer', 'Listed because {{name}} took it.')).toEqual([
+      ['causal', 'because'],
+    ]);
+  });
+
+  it('a record value that supports or opposes is found, and an imperative one twice', () => {
+    expect(found('record', 'record.fixture', 'Supports the measure.')).toEqual([
+      ['supports_opposes', 'Supports'],
+    ]);
+    expect(found('record', 'record.fixture', 'Support the measure.')).toEqual([
+      ['supports_opposes', 'Support'],
+      ['imperative', 'Support'],
+    ]);
+  });
+
+  it('a forecast is found', () => {
+    expect(found('record', 'record.fixture', 'A likely yes.')).toEqual([['likely', 'likely']]);
+  });
+});

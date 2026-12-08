@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { itemUrl, parseItemUrl } from './item-url.ts';
+import { measureSlug, personQuoteKey } from './keys.ts';
 
 const ORIGIN = 'https://app.example.test';
 const ROW_KEY = 'fec:2026:C99999801:C99999901:direct';
 const LINK_KEY = 'filing:a|b|H9ZZ00001|2026';
 const FACT_KEY = 'fec:C99999901|connected_org|fec:C99999902|';
 const NONE_KEY = 'bioguide:X000001|federal|2026|no_committee_money';
+const NO_RECORD_PARTS = {
+  issueId: null,
+  measureSlug: null,
+  rollCallKey: null,
+  familyId: null,
+  bodyKey: null,
+};
 
 describe('itemUrl and parseItemUrl', () => {
   it('each money target round-trips', () => {
@@ -24,6 +32,7 @@ describe('itemUrl and parseItemUrl', () => {
       personSlug: 'fixture-person-1',
       committeeFecId: null,
       none: null,
+      ...NO_RECORD_PARTS,
     });
 
     const linkPath = itemUrl({
@@ -39,6 +48,7 @@ describe('itemUrl and parseItemUrl', () => {
       personSlug: 'fixture-person-1',
       committeeFecId: null,
       none: null,
+      ...NO_RECORD_PARTS,
     });
 
     const nonePath = itemUrl({
@@ -54,6 +64,7 @@ describe('itemUrl and parseItemUrl', () => {
       personSlug: 'fixture-person-1',
       committeeFecId: null,
       none: { line: 'no_committee_money', cycle: 2026 },
+      ...NO_RECORD_PARTS,
     });
 
     const factPath = itemUrl({
@@ -71,6 +82,7 @@ describe('itemUrl and parseItemUrl', () => {
       personSlug: null,
       committeeFecId: 'C99999901',
       none: null,
+      ...NO_RECORD_PARTS,
     });
 
     const platformPath = itemUrl({
@@ -86,6 +98,7 @@ describe('itemUrl and parseItemUrl', () => {
       personSlug: null,
       committeeFecId: 'C99999901',
       none: null,
+      ...NO_RECORD_PARTS,
     });
   });
 
@@ -177,5 +190,226 @@ describe('itemUrl and parseItemUrl', () => {
     );
     expect(parsed?.targetKey).toBeNull();
     expect(parsed?.none).toEqual({ line: 'ie_none', cycle: 2026 });
+  });
+});
+
+describe('the record targets', () => {
+  const PERSON_KEY = 'bioguide:X000001';
+  const ISSUE = 'defund-israel';
+  const FAMILY = 'defund-israel.weapons-aid';
+  const ROLL_CALL = 'house:119:1:123';
+  const VOTE_KEY = `${ROLL_CALL}|${PERSON_KEY}`;
+  const CLAIM_KEY = `${PERSON_KEY}|us-house|${FAMILY}|votes`;
+  const QUOTE_KEY = personQuoteKey({
+    personKey: PERSON_KEY,
+    issueId: ISSUE,
+    quote: 'Fixture quote.',
+  });
+  const QUOTE_HASH = QUOTE_KEY.slice(QUOTE_KEY.lastIndexOf('|') + 1);
+  const SLUG = measureSlug('US', '119', 'HR 1234', 'congress:119:hr:1234');
+  const PERSON = { personSlug: 'fixture-person-1', committeeFecId: null, measureSlug: null };
+  const PARSED_PERSON = {
+    ...NO_RECORD_PARTS,
+    personSlug: 'fixture-person-1',
+    committeeFecId: null,
+    issueId: ISSUE,
+    none: null,
+  };
+
+  it('each new row round-trips', () => {
+    const votePath = itemUrl({
+      ...PERSON,
+      targetType: 'member_vote',
+      targetKey: VOTE_KEY,
+      issueId: ISSUE,
+    });
+    expect(votePath).toBe('/c/fixture-person-1/record/defund-israel?vote=house%3A119%3A1%3A123');
+    expect(parseItemUrl(ORIGIN + votePath, ORIGIN)).toEqual({
+      ...PARSED_PERSON,
+      targetType: 'member_vote',
+      targetKey: null,
+      rollCallKey: ROLL_CALL,
+    });
+
+    const labelPath = itemUrl({
+      targetType: 'measure_label',
+      targetKey: 'congress:119:hr:1234',
+      personSlug: null,
+      committeeFecId: null,
+      issueId: null,
+      measureSlug: SLUG,
+    });
+    expect(labelPath).toBe(`/measures/${SLUG}?label=1`);
+    expect(parseItemUrl(ORIGIN + labelPath, ORIGIN)).toEqual({
+      ...NO_RECORD_PARTS,
+      targetType: 'measure_label',
+      targetKey: null,
+      personSlug: null,
+      committeeFecId: null,
+      measureSlug: SLUG,
+      none: null,
+    });
+
+    const claimPath = itemUrl({
+      ...PERSON,
+      targetType: 'claim',
+      targetKey: CLAIM_KEY,
+      issueId: ISSUE,
+    });
+    expect(claimPath).toBe(
+      '/c/fixture-person-1/record/defund-israel?family=defund-israel.weapons-aid&body=us-house',
+    );
+    expect(parseItemUrl(ORIGIN + claimPath, ORIGIN)).toEqual({
+      ...PARSED_PERSON,
+      targetType: 'claim',
+      targetKey: null,
+      familyId: FAMILY,
+      bodyKey: 'us-house',
+    });
+
+    const quotePath = itemUrl({
+      ...PERSON,
+      targetType: 'person_quote',
+      targetKey: QUOTE_KEY,
+      issueId: ISSUE,
+    });
+    expect(quotePath).toBe(
+      `/c/fixture-person-1/record/defund-israel?quote=bioguide%3AX000001%7Cdefund-israel%7C${QUOTE_HASH}`,
+    );
+    expect(parseItemUrl(ORIGIN + quotePath, ORIGIN)).toEqual({
+      ...PARSED_PERSON,
+      targetType: 'person_quote',
+      targetKey: QUOTE_KEY,
+    });
+
+    const linePath = itemUrl({
+      ...PERSON,
+      targetType: 'topic_line',
+      targetKey: `${PERSON_KEY}|${ISSUE}`,
+      issueId: ISSUE,
+    });
+    expect(linePath).toBe('/c/fixture-person-1/record/defund-israel?topicLine=1');
+    expect(parseItemUrl(ORIGIN + linePath, ORIGIN)).toEqual({
+      ...PARSED_PERSON,
+      targetType: 'topic_line',
+      targetKey: null,
+    });
+
+    const topicPath = itemUrl({
+      targetType: 'entity_topic_link',
+      targetKey: `fec:C99999901|${ISSUE}`,
+      personSlug: null,
+      committeeFecId: 'C99999901',
+      issueId: ISSUE,
+      measureSlug: null,
+    });
+    expect(topicPath).toBe('/committees/C99999901?topic=defund-israel');
+    expect(parseItemUrl(ORIGIN + topicPath, ORIGIN)).toEqual({
+      ...NO_RECORD_PARTS,
+      targetType: 'entity_topic_link',
+      targetKey: 'fec:C99999901|defund-israel',
+      personSlug: null,
+      committeeFecId: 'C99999901',
+      issueId: ISSUE,
+      none: null,
+    });
+  });
+
+  it('a person key holding a bar keeps its roll call', () => {
+    const path = itemUrl({
+      ...PERSON,
+      targetType: 'member_vote',
+      targetKey: `${ROLL_CALL}|filing:a|b`,
+      issueId: ISSUE,
+    });
+    expect(parseItemUrl(ORIGIN + path, ORIGIN)?.rollCallKey).toBe(ROLL_CALL);
+  });
+
+  it('a foreign origin is null', () => {
+    const path = '/c/fixture-person-1/record/defund-israel?topicLine=1';
+    expect(parseItemUrl(`https://elsewhere.example.test${path}`, ORIGIN)).toBeNull();
+    expect(
+      parseItemUrl(`https://elsewhere.example.test/measures/${SLUG}?label=1`, ORIGIN),
+    ).toBeNull();
+    expect(parseItemUrl(ORIGIN + path, ORIGIN)).not.toBeNull();
+  });
+
+  it('a vote that is not a roll call key, a family that is not a family key and a quote that is not a quote key are null', () => {
+    const base = `${ORIGIN}/c/fixture-person-1/record/defund-israel`;
+    expect(parseItemUrl(`${base}?vote=house%3A119%3Ax`, ORIGIN)).toBeNull();
+    expect(parseItemUrl(`${base}?vote=${encodeURIComponent(VOTE_KEY)}`, ORIGIN)).toBeNull();
+    expect(parseItemUrl(`${base}?family=weapons-aid&body=us-house`, ORIGIN)).toBeNull();
+    expect(parseItemUrl(`${base}?family=climate.fixture&body=us-house`, ORIGIN)).toBeNull();
+    expect(parseItemUrl(`${base}?family=${FAMILY}&body=house`, ORIGIN)).toBeNull();
+    expect(parseItemUrl(`${base}?family=${FAMILY}`, ORIGIN)).toBeNull();
+    expect(parseItemUrl(`${base}?quote=not-a-quote`, ORIGIN)).toBeNull();
+    expect(
+      parseItemUrl(
+        `${base}?quote=${encodeURIComponent(`${PERSON_KEY}|climate|${QUOTE_HASH}`)}`,
+        ORIGIN,
+      ),
+    ).toBeNull();
+    expect(parseItemUrl(`${base}?topicLine=2`, ORIGIN)).toBeNull();
+    expect(parseItemUrl(`${base}?topicLine=1&vote=${ROLL_CALL}`, ORIGIN)).toBeNull();
+  });
+
+  it('an issue, a slug or a topic that is not one is null', () => {
+    expect(
+      parseItemUrl(`${ORIGIN}/c/fixture-person-1/record/not-an-issue?topicLine=1`, ORIGIN),
+    ).toBeNull();
+    expect(parseItemUrl(`${ORIGIN}/c/Fixture/record/defund-israel?topicLine=1`, ORIGIN)).toBeNull();
+    expect(parseItemUrl(`${ORIGIN}/measures/Not_A_Slug?label=1`, ORIGIN)).toBeNull();
+    expect(parseItemUrl(`${ORIGIN}/measures/${'a'.repeat(121)}?label=1`, ORIGIN)).toBeNull();
+    expect(parseItemUrl(`${ORIGIN}/measures/${SLUG}?label=0`, ORIGIN)).toBeNull();
+    expect(parseItemUrl(`${ORIGIN}/committees/C99999901?topic=not-an-issue`, ORIGIN)).toBeNull();
+  });
+
+  it('a needed null slug, issue id, measure slug or committee id throws RangeError', () => {
+    expect(() =>
+      itemUrl({
+        ...PERSON,
+        personSlug: null,
+        targetType: 'member_vote',
+        targetKey: VOTE_KEY,
+        issueId: ISSUE,
+      }),
+    ).toThrow(RangeError);
+    expect(() =>
+      itemUrl({
+        ...PERSON,
+        targetType: 'topic_line',
+        targetKey: `${PERSON_KEY}|${ISSUE}`,
+        issueId: null,
+      }),
+    ).toThrow(RangeError);
+    expect(() =>
+      itemUrl({ ...PERSON, targetType: 'claim', targetKey: CLAIM_KEY, issueId: 'not-an-issue' }),
+    ).toThrow(RangeError);
+    expect(() =>
+      itemUrl({
+        ...PERSON,
+        targetType: 'measure_label',
+        targetKey: 'congress:119:hr:1234',
+        issueId: null,
+      }),
+    ).toThrow(RangeError);
+    expect(() =>
+      itemUrl({
+        targetType: 'entity_topic_link',
+        targetKey: `fec:C99999901|${ISSUE}`,
+        personSlug: null,
+        committeeFecId: null,
+        issueId: ISSUE,
+        measureSlug: null,
+      }),
+    ).toThrow(RangeError);
+    expect(() =>
+      itemUrl({
+        ...PERSON,
+        targetType: 'member_vote',
+        targetKey: 'not-a-vote-key',
+        issueId: ISSUE,
+      }),
+    ).toThrow(RangeError);
   });
 });
