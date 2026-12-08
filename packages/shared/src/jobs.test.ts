@@ -540,8 +540,8 @@ describe('the job list', () => {
     expect(JOB_POLICIES['records.poll']).toBe('singleton');
     expect(JOB_PAYLOADS['records.poll'].safeParse({}).success).toBe(true);
     expect(JOB_PAYLOADS['records.poll'].safeParse({ x: 1 }).success).toBe(false);
-    // The two names arrive with their handlers, after the milestone 14 and data operations names;
-    // the go-live notice job arrives with its own handler.
+    // The two names arrive with their handlers, after the money, record report and data operations
+    // names; the go-live notice job arrives with its own handler.
     expect(JOB_NAMES.slice(-2)).toEqual(['records.poll', 'records.load']);
     expect(JOB_NAMES as readonly string[]).not.toContain('record-notices.send');
   });
