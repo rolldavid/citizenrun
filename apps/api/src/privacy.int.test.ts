@@ -1428,8 +1428,10 @@ const SENSITIVE_INPUTS: Readonly<Record<string, SensitiveInput>> = {
         auth,
       );
       expect(response.status).toBe(200);
-      const body = await response.json<{ searchId: string | null; items: unknown[] }>();
-      expect(body).toMatchObject({ searchId: null, items: [] });
+      const body = await response.json<{ searchId: string | null; items: { kind: string }[] }>();
+      // Accounts the earlier inputs named with the marker may match it; no civic item does.
+      expect(body.searchId).toBeNull();
+      expect(body.items.filter((item) => item.kind !== 'user')).toEqual([]);
       expect(await searchLogText()).toBe(before);
       return { testApp, response, secrets: [] };
     },
