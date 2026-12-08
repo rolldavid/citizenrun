@@ -90,6 +90,8 @@ export type FetcherDeps = {
   zoneForState: (state: string) => string | null;
   electionDatesForState: (state: string) => readonly string[];
   stateDir: string;
+  /** Requests to one host in one UTC day; 0 means no cap, absent means DAILY_CAP (D-996). */
+  hostDailyCap?: number | undefined;
 };
 
 export type ChallengeEntry = {
@@ -283,7 +285,11 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     const keyed = keyedApiFor(host, deps.hostRules);
     return keyed === null ? MIN_GAP_MS : keyedApiGapMs(keyed.limitPerHour, MIN_GAP_MS);
   };
-  const limiter = new HostLimiter(clock, new HostLock(deps.stateDir, clock), gapFor);
+  const limiter = new HostLimiter(
+    clock,
+    new HostLock(deps.stateDir, clock, deps.hostDailyCap),
+    gapFor,
+  );
   // The keys that are set; a request whose URL holds one is refused before it is sent (D-981).
   const keyValues = Object.values(deps.apiKeys).filter(
     (value): value is string => typeof value === 'string' && value !== '',

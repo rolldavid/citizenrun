@@ -569,6 +569,30 @@ describe('expandState', () => {
     expect(ref).toMatchObject({ schedule: null, track_set: null, template_key: null });
   });
 
+  it('a special district whose seats are statewide entries gets no office and no placeholder', async () => {
+    // The library district's block names the governor's statewide entry as its seats (D-993 item 4).
+    const out = await expandState(
+      await input({
+        templateEdit: (t) => {
+          const fire = t.special_districts[0];
+          if (fire === undefined) {
+            throw new Error('the ZZ template has a fire district block');
+          }
+          t.special_districts.push({
+            ...structuredClone(fire),
+            key: 'library-district',
+            classifier: { function_names: ['61 - Library'], name_patterns: [] },
+            offices: [],
+            statewide_seats: ['governor'],
+          });
+        },
+      }),
+    );
+    expect(out.offices.filter((o) => o.jurisdiction_key === 'census:990004')).toEqual([]);
+    expect(out.counts['placeholder']).toBe(0);
+    expect(out.offices.some((o) => o.title === 'Governor')).toBe(true);
+  });
+
   it('a type marked elected false creates nothing', async () => {
     const out = await expandState(await input());
     const keys = new Set(out.offices.map((o) => o.jurisdiction_key));
@@ -856,6 +880,63 @@ describe('expandState', () => {
         inactive.offices.filter((o) => o.jurisdiction_key === `party:ZZ:99001:${party}`),
       ).toHaveLength(1);
     }
+  });
+
+  it("a party block's placeholder entry keeps its flag, its party and its elections", async () => {
+    const out = await expandState(
+      await input({
+        templateEdit: (t) => {
+          const member = t.party_committee.offices[0];
+          if (member === undefined) {
+            throw new Error('the ZZ party block has an entry');
+          }
+          t.party_committee.offices.push({
+            ...structuredClone(member),
+            key: 'county-committee-member',
+            office_type: 'party-committee',
+            title: '{jurisdiction} County Committee Member',
+            seats: {
+              arrangement: 'at_large',
+              count: null,
+              district_count: null,
+              label_pattern: null,
+            },
+            body_size: null,
+            stagger: [],
+            placeholder: true,
+          });
+        },
+      }),
+    );
+    const members = out.offices.filter((o) => o.office_type_id === 'party-committee');
+    expect(members.map((o) => [o.jurisdiction_key, o.title, o.placeholder, o.seats])).toEqual(
+      PARTY_COUNTIES.flatMap(([geoid, county]) =>
+        PARTIES.map(([party, label]) => [
+          `party:ZZ:${geoid}:${party}`,
+          `${county} ${label} Party County Committee Member`,
+          true,
+          1,
+        ]),
+      ),
+    );
+    for (const o of members) {
+      expect(o.party_selection).toBe('primary_ballot');
+      expect(o.field_meta['seats']).toBeUndefined();
+      expect(o.field_meta['party_selection']).toMatchObject({
+        rule_citation: 'ZZ Fixture Code 24',
+      });
+      const ref = out.officeRefs.find((r) => r.slug === o.slug);
+      expect(ref?.party).toBe(o.jurisdiction_key.split(':')[3]);
+      expect(ref?.party_selection).toBe('primary_ballot');
+      const elections = out.elections.filter((e) => e.office_key === o.slug);
+      expect(elections.map((e) => [e.kind, e.party])).toEqual([
+        ['primary', ref?.party],
+        ['primary', ref?.party],
+      ]);
+    }
+    expect(out.officePowers.filter((p) => members.some((o) => o.slug === p.office_key))).toEqual(
+      [],
+    );
   });
 
   it('caucus selection makes offices without elections', async () => {

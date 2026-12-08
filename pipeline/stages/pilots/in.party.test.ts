@@ -202,7 +202,7 @@ describe('Indiana party family', () => {
             null,
             'primary_ballot',
             `county_approx:${jurisdiction}`,
-            false,
+            true,
           ],
         ]);
       }

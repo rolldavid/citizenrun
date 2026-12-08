@@ -39,6 +39,7 @@ import {
   approxGeometryRow,
   fallbackRow,
   planApproxDistricts,
+  undrawnCounties,
 } from './base/districts.ts';
 import type { ApproxUnit } from './base/districts.ts';
 import { fallbackGeomHash } from './base/geometry.ts';
@@ -388,6 +389,63 @@ describe('stage 1: joins, populations, districts and zones', () => {
       outline_bbox: [0, 0, 10, 10],
       geom_hash: fallbackGeomHash(['tiger:county:99001']),
     });
+  });
+
+  it('a municipality or township whose TIGER feature is missing stands in through its county', () => {
+    // A borough the listing has (FIPS_PLACE given) but the year's PLACE and COUSUB layers lack, and
+    // a township likewise; a county unit with no join is never given a stand-in.
+    const unit = (pid6: string, kind: ApproxUnit['kind'], fips_county = '001'): ApproxUnit => ({
+      pid6,
+      tab: 'General Purpose',
+      fips_state: '99',
+      fips_county,
+      parent_pid6: null,
+      kind,
+      name: `Fixture unit ${pid6}`,
+    });
+    const { approx, unplaced } = planApproxDistricts({
+      units: [
+        unit('990060', 'city'),
+        unit('990070', 'township'),
+        unit('990080', 'city', '003'),
+        unit('990090', 'county', '005'),
+        unit('990100', 'city', '077'),
+      ],
+      exactByPid6: new Map([['990080', 'tiger:place:9900800']]),
+      countyGeoids: new Set(['99001', '99003', '99005']),
+    });
+    expect(
+      approx.map((d) => [d.key, d.jurisdictionKey, d.level, d.quality, d.via, d.name]),
+    ).toEqual([
+      [
+        'county_approx:census:990060',
+        'census:990060',
+        'local',
+        'county_approx',
+        'tiger:county:99001',
+        'Fixture unit 990060',
+      ],
+      [
+        'county_approx:census:990070',
+        'census:990070',
+        'local',
+        'county_approx',
+        'tiger:county:99001',
+        'Fixture unit 990070',
+      ],
+    ]);
+    expect(unplaced).toEqual(['990100']);
+  });
+
+  it('every county of the layer is drawn, also one no unit uses', () => {
+    // County 99005 has no government in the listing and no unit standing in through it.
+    expect(
+      undrawnCounties(
+        new Set(['99005', '99001', '99003']),
+        new Set(['tiger:county:99001', 'county_approx:census:990020', 'tiger:county:99003']),
+      ),
+    ).toEqual(['tiger:county:99005']);
+    expect(undrawnCounties(new Set(['99001']), new Set(['tiger:county:99001']))).toEqual([]);
   });
 
   it('time zones follow the register', () => {

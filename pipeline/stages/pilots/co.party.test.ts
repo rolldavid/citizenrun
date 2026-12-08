@@ -204,14 +204,17 @@ describe('Colorado party family', () => {
         `${name ?? ''} Precinct Committeeperson`,
       ]);
       // The county assembly delegates, whose number the party's rules set (1-3-103(9)(a)): the
-      // entry states no count. The party path of the expand stage makes a party block's
-      // `placeholder: true` entry as an ordinary office, so its placeholder flag and its one seat
-      // are not asserted here (as California's party test does).
+      // entry states no count, so its office is a placeholder of one seat (PIPE-expand step 2).
       const [delegate, committeeperson] = offices;
-      expect(
-        [delegate?.[1], delegate?.[3], delegate?.[4], delegate?.[6]],
-        `${key ?? ''} delegate`,
-      ).toEqual(['party-precinct-committee', null, 'caucus', `county_approx:${key ?? ''}`]);
+      expect(delegate, `${key ?? ''} delegate`).toEqual([
+        `${name ?? ''} Delegate to the County Assembly`,
+        'party-precinct-committee',
+        1,
+        null,
+        'caucus',
+        true,
+        `county_approx:${key ?? ''}`,
+      ]);
       // The two precinct committeepersons (1-3-102(2)(a)) for two-year terms (1-3-103(1)(a)).
       expect(committeeperson, `${key ?? ''} committeeperson`).toEqual([
         `${name ?? ''} Precinct Committeeperson`,

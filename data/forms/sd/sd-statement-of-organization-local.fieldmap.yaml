@@ -1,0 +1,15 @@
+form_id: sd-statement-of-organization-local
+sha256: 18a9496d7af34bd1b4e83387e0e7727a9e6dbe2a7934f8af47c7e47e79ad60c3
+flatten: true
+rows_per_sheet: null
+# The form has no signature field: the chair and the treasurer sign on paper.
+never_fill: []
+fields:
+  - {
+      pdf_name: Candidate Name and Office Sought,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'One line for the name and the office; the office is written after the name.',
+    }

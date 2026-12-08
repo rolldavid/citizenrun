@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "primary",
+      "repository": "OwenElliott/image-safety-classifier-l",
+      "revision": "a45ace3b3c9ab19aa8c777377c00c3c8a88fc92a",
+      "path": "onnx/image-safety-classifier-l.onnx",
+      "file": "image-safety-classifier-l.onnx",
+      "bytes": 111121598,
+      "sha256": "1430a5ec72b5f81165b19f352c7183765177b91723c4073df302231de3d91ff3",
+      "licence": "MIT",
+      "input": {
+        "name": "image",
+        "type": "float32",
+        "layout": "nchw",
+        "size": 224,
+        "batch": "dynamic",
+        "scale": 1,
+        "mean": [0, 0, 0],
+        "std": [1, 1, 1]
+      },
+      "output": {
+        "name": "probabilities",
+        "kind": "probabilities",
+        "labels": ["NSFL", "NSFW", "SFW"]
+      },
+      "facts": {
+        "labels": "config.json pretrained_cfg.label_names",
+        "preprocessing": "ONNX models are available with preprocessing baked in — normalization and softmax are part of the graph, so you just need to resize your image and pass pixel values in 0-255 range."
+      }
+    },
+    {
+      "id": "second",
+      "repository": "onnx-community/nsfw_image_detection-ONNX",
+      "revision": "1ceb3c7fe1e9f3f2507e6df577437f23a9149fd5",
+      "path": "onnx/model_int8.onnx",
+      "file": "nsfw-image-detection-int8.onnx",
+      "bytes": 87333629,
+      "sha256": "bdc941491cd09ae75c5f40b038a5cd64482fa4e2b5297747323c5cda31303920",
+      "licence": "Apache-2.0",
+      "input": {
+        "name": "pixel_values",
+        "type": "float32",
+        "layout": "nchw",
+        "size": 224,
+        "batch": "dynamic",
+        "scale": 0.00392156862745098,
+        "mean": [0.5, 0.5, 0.5],
+        "std": [0.5, 0.5, 0.5]
+      },
+      "output": { "name": "logits", "kind": "logits", "labels": ["normal", "nsfw"] },
+      "facts": { "labels": "config.json", "preprocessing": "preprocessor_config.json" }
+    }
+  ]
+}

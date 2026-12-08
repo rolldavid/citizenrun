@@ -1,12 +1,15 @@
+import { createScreeningClient } from '@citizenrun/ai';
 import { BRAND } from '@citizenrun/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { testWorkerEnv } from '../testing/env.ts';
 import { RESEND_BASE_URL } from './mailer.ts';
 import {
   OUTBOUND_HOSTS,
+  OUTBOUND_TIMEOUT_MS,
   OutboundHostNotAllowedError,
   allowedHosts,
   createOutboundFetch,
+  workerUserAgent,
 } from './outbound-fetch.ts';
 import { bucketHost } from './storage.ts';
 
@@ -21,7 +24,34 @@ const STORE_ENV = {
   BACKUPS_ENDPOINT: 'https://store.example.test',
   MEDIA_BUCKET: 'media-fixture',
   MEDIA_ENDPOINT: 'https://media-store.example.test',
+  LEGAL_BUCKET: 'legal-fixture',
+  LEGAL_ENDPOINT: 'https://legal-store.example.test',
 };
+
+/** The host the screening client sends its first request to, read from a fetch that refuses it. */
+async function screeningHost(): Promise<string> {
+  const urls: string[] = [];
+  const refuse: typeof fetch = (input) => {
+    urls.push(input instanceof Request ? input.url : String(input));
+    return Promise.reject(new TypeError('fixture: no network'));
+  };
+  const client = createScreeningClient({
+    apiKey: 'sk-ant-fixture-000000000000000000',
+    userAgent: workerUserAgent(),
+    fetch: refuse,
+    sleep: () => Promise.resolve(),
+  });
+  const result = await client.screenText(
+    { kind: 'comment', text: 'fixture', parentCaption: null },
+    { signal: new AbortController().signal },
+  );
+  expect(result.status).toBe('error');
+  const [first] = urls;
+  if (first === undefined) {
+    throw new Error('The screening client sent nothing.');
+  }
+  return new URL(first).host;
+}
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -43,8 +73,10 @@ describe('outboundFetch', () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
-  it('every SDK wrapper base URL host is in the list', () => {
+  it('every SDK wrapper base URL host is in the list', async () => {
     expect(new URL(RESEND_BASE_URL).host).toBe(OUTBOUND_HOSTS.resend);
+    expect(await screeningHost()).toBe(OUTBOUND_HOSTS.anthropic);
+    expect(allowedHosts(testWorkerEnv(STORE_ENV)).has('api.anthropic.com')).toBe(true);
     for (const forcePathStyle of [true, false]) {
       const env = testWorkerEnv({ ...STORE_ENV, S3_FORCE_PATH_STYLE: String(forcePathStyle) });
       const hosts = allowedHosts(env);
@@ -63,8 +95,21 @@ describe('outboundFetch', () => {
         endpoint: env.MEDIA_ENDPOINT,
         forcePathStyle: env.S3_FORCE_PATH_STYLE,
       });
+      const legalHost = bucketHost({
+        bucket: env.LEGAL_BUCKET,
+        endpoint: env.LEGAL_ENDPOINT,
+        forcePathStyle: env.S3_FORCE_PATH_STYLE,
+      });
       expect([...hosts].sort()).toEqual(
-        ['api.resend.com', 'appleid.apple.com', 'exp.host', host, mediaHost].sort(),
+        [
+          'api.resend.com',
+          'appleid.apple.com',
+          'exp.host',
+          'api.anthropic.com',
+          host,
+          mediaHost,
+          legalHost,
+        ].sort(),
       );
     }
   });
@@ -125,6 +170,38 @@ describe('outboundFetch', () => {
       await createOutboundFetch(env, spy)(host, '/media-fixture/avatars/x.webp');
       expect(spy).toHaveBeenCalledTimes(1);
     }
+  });
+
+  it('the legal bucket host is allowed', () => {
+    for (const forcePathStyle of [true, false]) {
+      const env = testWorkerEnv({ ...STORE_ENV, S3_FORCE_PATH_STYLE: String(forcePathStyle) });
+      expect(allowedHosts(env).has(new URL(env.LEGAL_ENDPOINT).host)).toBe(forcePathStyle);
+      expect(allowedHosts(env).has('legal-fixture.legal-store.example.test')).toBe(!forcePathStyle);
+    }
+    // The default test environment's endpoint, in path style.
+    const env = testWorkerEnv();
+    expect(allowedHosts(env).has(new URL(env.LEGAL_ENDPOINT).host)).toBe(true);
+  });
+
+  it('the screening timeout is ten seconds', async () => {
+    expect(OUTBOUND_TIMEOUT_MS.anthropic).toBe(10_000);
+    const timeouts: number[] = [];
+    const real = AbortSignal.timeout.bind(AbortSignal);
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+      timeouts.push(ms);
+      return real(ms);
+    });
+    const spy = spyFetch();
+    await createOutboundFetch(testWorkerEnv(STORE_ENV), spy)('api.anthropic.com', '/v1/messages');
+    expect(spy.mock.calls[0]?.[0]).toBe('https://api.anthropic.com/v1/messages');
+    expect(timeouts).toEqual([10_000]);
+  });
+
+  it('the user agent of the SDK wrappers is the one outbound requests send', async () => {
+    expect(workerUserAgent()).toBe('citizenrun-worker/0.0.0');
+    const spy = spyFetch();
+    await createOutboundFetch(testWorkerEnv(STORE_ENV), spy)('exp.host', '/--/api/v2/push/send');
+    expect(new Headers(spy.mock.calls[0]?.[1]?.headers).get('user-agent')).toBe(workerUserAgent());
   });
 
   it("a caller's aborted signal aborts the request", async () => {

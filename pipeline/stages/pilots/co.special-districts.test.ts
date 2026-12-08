@@ -359,22 +359,23 @@ describe('Colorado special districts', () => {
     expect(dates(HOUSING)).toEqual([[]]);
   });
 
-  it('no regular election year is known for a board elected in parts (D-923)', () => {
+  it('a board elected in parts is elected at each regular election, seats up unknown (D-993)', () => {
     // 1-13.5-111 (1) holds a regular election in May of each odd year, and 32-1-305.5 (2)(a) elects
     // two and three of the five directors at alternating ones, but no cited source says which part
-    // of a given district is up in which year. A five-seat board with four-year terms on a two-year
-    // schedule and no stagger group has no cited years, so it gets no election (D-923); its
-    // self-nomination and write-in days are the part's own cases.
-    for (const key of [FIRE, WATER_SANITATION, WATER, SANITATION, HEALTH, METRO, PARK, AMBULANCE]) {
-      expect(dates(key), key).toEqual([[]]);
+    // of a given district is up in which year. The boards are marked elected in part (D-993 item
+    // 1): each regular election in the window (the Tuesday after the first Monday in May: 4 May
+    // 2027, 8 May 2029) is the board's, and its seats up next read "not known yet".
+    const boards = [FIRE, WATER_SANITATION, WATER, SANITATION, HEALTH, METRO, PARK, AMBULANCE];
+    for (const key of boards) {
+      expect(dates(key), key).toEqual([['2027-05-04 general', '2029-05-08 general']]);
+      expect(
+        officesOf(run, key).map((o) => o.seats_up_next),
+        key,
+      ).toEqual([null]);
     }
-    // No office of a saved district has an election: the boards above, the fifteen transit
-    // directors and the placeholder, which has no schedule.
-    const saved = [FIRE, WATER_SANITATION, WATER, SANITATION, HEALTH, METRO, PARK, AMBULANCE];
-    const slugs = new Set(
-      [...saved, RTD, HOUSING].flatMap((key) => officesOf(run, key).map((o) => o.slug)),
-    );
-    expect(slugs.size).toBe(24);
+    // The fifteen transit directors and the placeholder, which has no schedule, have none.
+    const slugs = new Set([RTD, HOUSING].flatMap((key) => officesOf(run, key).map((o) => o.slug)));
+    expect(slugs.size).toBe(16);
     expect(run.expand.elections.filter((e) => slugs.has(e.office_key))).toEqual([]);
   });
 });

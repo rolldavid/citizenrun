@@ -4,7 +4,8 @@
 import { load } from 'cheerio';
 import { SafeUrlSchema } from '@citizenrun/shared';
 import type { PageIndexRow } from '../extract/stage6-files.ts';
-import { bucketKeys } from '../lib/bucket.ts';
+import { BucketKeyError, bucketKeys } from '../lib/bucket.ts';
+import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -52,6 +53,23 @@ function normaliseLink(href: string, base: string): string | null {
 }
 
 /**
+ * True when the fetch layer can name the host: it keys each host's robots record by the host name
+ * and refuses one its key rule does not admit (an underscore, an empty label), so such a link is
+ * never followed.
+ */
+function nameableHost(host: string): boolean {
+  try {
+    bucketKeys.robots(host);
+    return true;
+  } catch (error) {
+    if (error instanceof BucketKeyError) {
+      return false;
+    }
+    throw error;
+  }
+}
+
+/**
  * Every `a[href]` resolved against the page's URL, on the page's registrable domain, `http` written
  * as `https`, without its fragment; anchor text on one line, at most 300 characters; unique by URL,
  * the first anchor kept.
@@ -68,6 +86,9 @@ export function extractLinks(html: string, pageUrl: string): readonly Link[] {
     }
     const url = normaliseLink(href, pageUrl);
     if (url === null || seen.has(url) || registrableDomain(new URL(url).hostname) !== domain) {
+      return;
+    }
+    if (!nameableHost(new URL(url).hostname)) {
       return;
     }
     seen.add(url);
@@ -194,12 +215,26 @@ export async function fetchPage(
     previous?.raw_sha256 != null && (previous.etag !== null || previous.last_modified !== null)
       ? { etag: previous.etag, lastModified: previous.last_modified }
       : undefined;
-  const result = await ctx.fetcher.fetch({
-    url: req.url,
-    class: 'crawl',
-    state: req.state,
-    ...(conditional === undefined ? {} : { conditional }),
-  });
+  // A host the register forbids or links only (D-331) is refused like a blocked host: the walk
+  // stops there and the refusal is counted, never thrown out of the state's crawl.
+  let result: FetchResult;
+  try {
+    result = await ctx.fetcher.fetch({
+      url: req.url,
+      class: 'crawl',
+      state: req.state,
+      ...(conditional === undefined ? {} : { conditional }),
+    });
+  } catch (error) {
+    if (error instanceof ForbiddenHostError) {
+      result = { kind: 'disallowed', reason: 'blocked_host' };
+    } else if (error instanceof BucketKeyError) {
+      // A redirect to a host the fetch layer cannot name: the request is refused, not the crawl.
+      result = { kind: 'error', status: null, reason: 'redirect_refused' };
+    } else {
+      throw error;
+    }
+  }
   const base = { url: req.url, depth: req.depth, anchor: req.anchor, result };
   if (result.kind === 'ok') {
     const kind = kindOfType(result.contentType);

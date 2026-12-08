@@ -140,6 +140,11 @@ export const OfficeEntrySchema = z.strictObject({
   // PIPE-template-schema: the entry of a body each unit sets beside the type's other
   // entries (PIPE-expand step 2); absent: an ordinary entry
   placeholder: z.literal(true).optional(),
+  // D-993 item 1: the law elects part of the body at each regular election its schedule gives and
+  // states no split, so each of those elections is the body's, with its seats up null ("not known
+  // yet"); cited to the text that elects it in parts. Only on an at-large entry with no stagger
+  // group. Absent: D-923's term check applies.
+  elected_in_part: cited(z.literal(true)).optional(),
 });
 
 export const GovernmentTypeSchema = z.strictObject({
@@ -161,6 +166,14 @@ export const SpecialDistrictBlockSchema = z.strictObject({
     name_patterns: z.array(z.string().max(200)), // case-insensitive regular expressions; empty: function name alone
   }),
   offices: z.array(OfficeEntrySchema).max(20), // D-962
+  // D-993 item 4: the board's seats are the template's own `statewide` entries with these keys
+  // (an office elected statewide, as Hawaii's Office of Hawaiian Affairs trustees): a unit of the
+  // block gets no office and no placeholder beside them. Absent: the block's own offices.
+  statewide_seats: z
+    .array(z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/))
+    .min(1)
+    .max(20)
+    .optional(),
 });
 
 export const PartyCommitteeSchema = z.strictObject({

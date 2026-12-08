@@ -193,7 +193,7 @@ describe('Pennsylvania party family', () => {
           null,
           'primary_ballot',
           `county_approx:${key}`,
-          false,
+          true,
         ],
         [
           `${name} Member of State Committee`,
@@ -202,7 +202,7 @@ describe('Pennsylvania party family', () => {
           4,
           'primary_ballot',
           `county_approx:${key}`,
-          false,
+          true,
         ],
       ]);
     }

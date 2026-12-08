@@ -236,6 +236,34 @@ describe('the pilot harness', () => {
     expect(allMissing.template.template.county_sets).toEqual([]);
   });
 
+  it('a county set of county subdivisions is kept when the capture holds their rows', async () => {
+    const units = await zzUnits();
+    const county = units.geometry.find((g) => g.source_key === 'tiger:county:99001');
+    if (county === undefined) {
+      throw new Error('the ZZ capture has no county 99001');
+    }
+    // A township of county 99001 standing for a court's union (a ten-digit COUSUB member), its row
+    // the county's outline under the township's key.
+    const township = { ...county, source_key: 'tiger:cousub:9900100010' };
+    const withTownship: PilotUnits = {
+      ...units,
+      geometry: [...units.geometry, township],
+    };
+    const path = await templateCopy((text) =>
+      text.replace(EAST_COUNTIES, "counties: ['9900100010', '9900100020']"),
+    );
+    const run = await zzRun(path, withTownship);
+    expect(run.template.template.county_sets.map((set) => set.counties)).toEqual([['9900100010']]);
+    expect(run.expand.districts.some((d) => d.source_key === 'county_union:ZZ:east')).toBe(true);
+    expect(run.expand.officeRefs.some((r) => r.template_key === 'trial-judge-east')).toBe(true);
+    // Without the township's row the set and its court are left out, as for a county.
+    const without = await zzRun(path, units);
+    expect(without.template.template.county_sets).toEqual([]);
+    expect(without.expand.officeRefs.some((r) => r.template_key === 'trial-judge-east')).toBe(
+      false,
+    );
+  });
+
   it('an invalid template throws with paths only', async () => {
     const path = await templateCopy((text) =>
       text.replace('power: zoning-land-use', 'power: fixture-unknown-power'),

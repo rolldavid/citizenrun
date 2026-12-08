@@ -73,6 +73,13 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+        # The board is elected in parts at alternating regular elections, and no source states
+        # which directors are up when (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'In the case of a five-member board, two directors shall serve until they or their successors are elected and qualified at the next regular special district election occurring in any year following that in which the special district was organized, and three shall serve until they or their successors are elected and qualified at the second regular special district election after organization.'
+          citation: 'C.R.S. 32-1-305.5(2)(a)'
   - key: 'water-and-sanitation-district'
     enabling_statute:
       value: 'C.R.S. 32-1 (Special District Act): water and sanitation districts'
@@ -148,6 +155,13 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+        # The board is elected in parts at alternating regular elections, and no source states
+        # which directors are up when (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'In the case of a five-member board, two directors shall serve until they or their successors are elected and qualified at the next regular special district election occurring in any year following that in which the special district was organized, and three shall serve until they or their successors are elected and qualified at the second regular special district election after organization.'
+          citation: 'C.R.S. 32-1-305.5(2)(a)'
   - key: 'water-district'
     enabling_statute:
       value: 'C.R.S. 32-1 (Special District Act): water districts'
@@ -222,6 +236,13 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+        # The board is elected in parts at alternating regular elections, and no source states
+        # which directors are up when (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'In the case of a five-member board, two directors shall serve until they or their successors are elected and qualified at the next regular special district election occurring in any year following that in which the special district was organized, and three shall serve until they or their successors are elected and qualified at the second regular special district election after organization.'
+          citation: 'C.R.S. 32-1-305.5(2)(a)'
   - key: 'sanitation-district'
     enabling_statute:
       value: 'C.R.S. 32-1 (Special District Act): sanitation districts'
@@ -296,6 +317,13 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+        # The board is elected in parts at alternating regular elections, and no source states
+        # which directors are up when (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'In the case of a five-member board, two directors shall serve until they or their successors are elected and qualified at the next regular special district election occurring in any year following that in which the special district was organized, and three shall serve until they or their successors are elected and qualified at the second regular special district election after organization.'
+          citation: 'C.R.S. 32-1-305.5(2)(a)'
   - key: 'water-conservancy-district'
     enabling_statute:
       value: 'C.R.S. 37-45 (Water Conservancy Act): water conservancy districts'
@@ -395,6 +423,13 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+        # The board is elected in parts at alternating regular elections, and no source states
+        # which directors are up when (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'In the case of a five-member board, two directors shall serve until they or their successors are elected and qualified at the next regular special district election occurring in any year following that in which the special district was organized, and three shall serve until they or their successors are elected and qualified at the second regular special district election after organization.'
+          citation: 'C.R.S. 32-1-305.5(2)(a)'
   - key: 'conservation-district'
     enabling_statute:
       value: 'C.R.S. 35-70 (Soil Conservation Act): conservation districts'
@@ -498,6 +533,13 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+        # The board is elected in parts at alternating regular elections, and no source states
+        # which directors are up when (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'In the case of a five-member board, two directors shall serve until they or their successors are elected and qualified at the next regular special district election occurring in any year following that in which the special district was organized, and three shall serve until they or their successors are elected and qualified at the second regular special district election after organization.'
+          citation: 'C.R.S. 32-1-305.5(2)(a)'
   - key: 'park-and-recreation-district'
     enabling_statute:
       value: 'C.R.S. 32-1 (Special District Act): park and recreation districts'
@@ -572,6 +614,13 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+        # The board is elected in parts at alternating regular elections, and no source states
+        # which directors are up when (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'In the case of a five-member board, two directors shall serve until they or their successors are elected and qualified at the next regular special district election occurring in any year following that in which the special district was organized, and three shall serve until they or their successors are elected and qualified at the second regular special district election after organization.'
+          citation: 'C.R.S. 32-1-305.5(2)(a)'
   - key: 'cemetery-district'
     enabling_statute:
       value: 'C.R.S. 30-20 part 8: cemetery districts'
@@ -679,6 +728,13 @@ special_districts:
         district: null
         wikidata_position: null
         roster_url: null
+        # The board is elected in parts at alternating regular elections, and no source states
+        # which directors are up when (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'In the case of a five-member board, two directors shall serve until they or their successors are elected and qualified at the next regular special district election occurring in any year following that in which the special district was organized, and three shall serve until they or their successors are elected and qualified at the second regular special district election after organization.'
+          citation: 'C.R.S. 32-1-305.5(2)(a)'
   - key: 'power-authority'
     enabling_statute:
       value: 'C.R.S. 29-1-204: power authorities'

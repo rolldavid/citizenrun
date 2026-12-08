@@ -12,9 +12,17 @@ import { bundleLoad } from './jobs/bundle/load.ts';
 import { bundlePoll } from './jobs/bundle/poll.ts';
 import { bundleRevert } from './jobs/bundle/revert.ts';
 import { cleanupRetention } from './jobs/cleanup/retention.ts';
+import { dataOpsDigest } from './jobs/data-ops/digest.ts';
+import { dataOpsIngest } from './jobs/data-ops/ingest.ts';
+import { dataOpsSaveCopy } from './jobs/data-ops/save-copy.ts';
 import { uploadsCleanup } from './jobs/cleanup/uploads-cleanup.ts';
 import { dbSizeCheck } from './jobs/db/size-check.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
+import { mediaProcessVideo } from './jobs/media/process-video.ts';
+import { moderatePhoto } from './jobs/moderate/photo.ts';
+import { moderateRelease } from './jobs/moderate/release.ts';
+import { moderateSweep } from './jobs/moderate/sweep.ts';
+import { moderateText } from './jobs/moderate/text.ts';
 import { notifyDeadlines } from './jobs/notify/deadlines.ts';
 import { notifyEmail } from './jobs/notify/email.ts';
 import { notifyEvent } from './jobs/notify/event.ts';
@@ -75,12 +83,20 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   notifyPush,
   notifyPushReceipts,
   notifyDeadlines,
+  mediaProcessVideo,
+  moderateText,
+  moderateRelease,
+  moderatePhoto,
+  moderateSweep,
   reportsSla,
   moneyPoll,
   moneyLoad,
   recordReportsExport,
   recordOverridesExport,
   recordReportsSla,
+  dataOpsIngest,
+  dataOpsSaveCopy,
+  dataOpsDigest,
 ];
 
 /** Every schedule, crons in UTC; nothing else calls pg-boss `schedule`. */
@@ -195,6 +211,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     key: '',
     missed: 'once',
   },
+  // The backstop for screening and media jobs (PC04-39).
+  {
+    id: 'S-moderate.sweep',
+    queue: 'moderate.sweep',
+    cron: '*/5 * * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
+  },
   // The removal requests' 12-hour and 2-hour reminders and their daily overdue alert (D-353).
   // The key is also the singleton key, so a queued hourly run never refuses the digest.
   {
@@ -249,6 +274,24 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     data: {},
     key: '',
     missed: 'skip',
+  },
+  // Hourly, after the pipeline's ops job writes its snapshot (D-986); the next tick comes soon.
+  {
+    id: 'S-data-ops.ingest',
+    queue: 'data-ops.ingest',
+    cron: '35 * * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
+  },
+  // The weekly data digest, Monday morning Eastern (D-986).
+  {
+    id: 'S-data-ops.digest',
+    queue: 'data-ops.digest',
+    cron: '5 13 * * 1',
+    data: {},
+    key: '',
+    missed: 'once',
   },
 ];
 

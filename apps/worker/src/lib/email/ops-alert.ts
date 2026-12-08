@@ -36,7 +36,8 @@ type OpsAlertName =
   | 'bundleHeld'
   | 'pushCredentials'
   | 'costProjection'
-  | 'moderationDigest';
+  | 'moderationDigest'
+  | 'stuckItems';
 type CostLineBody =
   | 'bodyStorage'
   | 'bodyUploadGrowth'
@@ -46,9 +47,22 @@ type CostLineBody =
   | 'bodyGeocoding'
   | 'bodyGeocodingDay'
   | 'bodyTileBuilds';
+type DataDigestKey =
+  | 'subject'
+  | 'intro'
+  | 'failures'
+  | 'newBlockers'
+  | 'cleared'
+  | 'received'
+  | 'ownerItems'
+  | 'line'
+  | 'more'
+  | 'none'
+  | 'link';
 type OpsAlertKey =
   | `${OpsAlertSection}.${OpsAlertName}.${'subject' | 'body'}`
   | `${OpsAlertSection}.costProjection.${CostLineBody}`
+  | `${OpsAlertSection}.dataDigest.${DataDigestKey}`
   | 'notifications:email.footerOps'
   | 'common:notKnownYet';
 
@@ -111,6 +125,16 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.moderationDigest.subject', options),
         body: t('notifications:opsAlert.moderationDigest.body', options),
+      };
+    case 'stuck_items':
+      return {
+        subject: t('notifications:opsAlert.stuckItems.subject', options),
+        body: t('notifications:opsAlert.stuckItems.body', options),
+      };
+    case 'data_digest':
+      return {
+        subject: t('notifications:opsAlert.dataDigest.subject', options),
+        body: dataDigestBody(options.replace, t),
       };
     default:
       return assertNever(kind);
@@ -208,6 +232,110 @@ function costLineBody(replace: AlertReplace, t: Translate): string {
   }
 }
 
+/** The most lines one section of the data digest lists (J-data-ops.digest). */
+export const DATA_DIGEST_LINES = 5;
+
+/** The value-name prefix of each listed section's lines. */
+type DataDigestSection = 'failure' | 'newBlocker' | 'cleared' | 'owner';
+
+function countValue(replace: AlertReplace, name: string): number {
+  const value = replace[name];
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+}
+
+// `<prefix>1` to `<prefix>5`, the ones that are strings, in order.
+function sectionLines(replace: AlertReplace, prefix: DataDigestSection): string[] {
+  const lines: string[] = [];
+  for (let n = 1; n <= DATA_DIGEST_LINES; n += 1) {
+    const value = replace[`${prefix}${String(n)}`];
+    if (typeof value === 'string' && value !== '') {
+      lines.push(value);
+    }
+  }
+  return lines;
+}
+
+// A section: its heading, then its lines and how many it leaves out (none for a section of a
+// count only, whose `lines` is null), or "nothing new".
+function digestSection(
+  heading: string,
+  total: number,
+  lines: readonly string[] | null,
+  t: Translate,
+): string {
+  const listed = lines !== null;
+  if (total === 0) {
+    return [heading, t('notifications:opsAlert.dataDigest.none', {})].join('\n');
+  }
+  const out = [heading];
+  for (const line of lines ?? []) {
+    out.push(t('notifications:opsAlert.dataDigest.line', alertOptions({ line })));
+  }
+  const more = total - (lines?.length ?? 0);
+  if (listed && more > 0) {
+    out.push(t('notifications:opsAlert.dataDigest.more', alertOptions({ more: count(more) })));
+  }
+  return out.join('\n');
+}
+
+/**
+ * The data digest's body (J-data-ops.digest): the intro, then one section each for the failed and
+ * missed runs, the new blockers, the cleared ones, the files received and the owner's items, each
+ * with at most five lines and the count it leaves out, "nothing new" for an empty one, and the
+ * Data page's link. Sections are separated by a blank line and lines by a line break.
+ */
+export function dataDigestBody(replace: AlertReplace, t: Translate): string {
+  const total = (name: string): AlertOptions =>
+    alertOptions({ total: count(countValue(replace, name)) });
+  const owner = {
+    open: countValue(replace, 'ownerOpen'),
+    emailed: countValue(replace, 'ownerEmailed'),
+    received: countValue(replace, 'ownerReceived'),
+  };
+  const sections = [
+    t('notifications:opsAlert.dataDigest.intro', alertOptions(replace)),
+    digestSection(
+      t('notifications:opsAlert.dataDigest.failures', total('failures')),
+      countValue(replace, 'failures'),
+      sectionLines(replace, 'failure'),
+      t,
+    ),
+    digestSection(
+      t('notifications:opsAlert.dataDigest.newBlockers', total('newBlockers')),
+      countValue(replace, 'newBlockers'),
+      sectionLines(replace, 'newBlocker'),
+      t,
+    ),
+    digestSection(
+      t('notifications:opsAlert.dataDigest.cleared', total('cleared')),
+      countValue(replace, 'cleared'),
+      sectionLines(replace, 'cleared'),
+      t,
+    ),
+    digestSection(
+      t('notifications:opsAlert.dataDigest.received', total('received')),
+      countValue(replace, 'received'),
+      null,
+      t,
+    ),
+    digestSection(
+      t(
+        'notifications:opsAlert.dataDigest.ownerItems',
+        alertOptions({
+          open: count(owner.open),
+          emailed: count(owner.emailed),
+          received: count(owner.received),
+        }),
+      ),
+      owner.open + owner.emailed + owner.received,
+      sectionLines(replace, 'owner'),
+      t,
+    ),
+    t('notifications:opsAlert.dataDigest.link', alertOptions(replace)),
+  ];
+  return sections.join('\n\n');
+}
+
 function render(
   input: { kind: OpsAlertKind; values: OpsAlertValues; env: WorkerEnv['envLabel'] },
   t: Translate,
@@ -226,7 +354,13 @@ function render(
   return {
     subject,
     text: `${body}\n\n${footer}\n`,
-    html: renderLayout({ title: subject, heading: subject, paragraphs: [body], footer }),
+    // One paragraph per line: a body of one line is one paragraph.
+    html: renderLayout({
+      title: subject,
+      heading: subject,
+      paragraphs: body.split('\n').filter((line) => line !== ''),
+      footer,
+    }),
   };
 }
 

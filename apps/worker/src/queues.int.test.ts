@@ -55,6 +55,9 @@ function testLogger(): ReturnType<typeof createLogger> {
   return createLogger({ service: 'worker', level: 'debug', sink: captureLogs().sink });
 }
 
+// sent by the media jobs; J-legal.hold registers it
+const AWAITING_HANDLER: readonly JobName[] = ['legal.hold'];
+
 // A worker-shaped boss on this worker's database, stopped after the test. Supervision and the cron
 // pass stay off: every behaviour under test runs inside fetch, fail and complete.
 async function startBoss(options: { max?: number } = {}): Promise<PgBoss> {
@@ -220,12 +223,21 @@ describe('the queue registry', () => {
       'notify.push': ['standard', 30, 900, 300, null],
       'notify.push-receipts': ['standard', 300, 1800, 300, null],
       'notify.deadlines': ['stately', 300, 3600, 3600, 60],
+      'media.process.video': ['standard', 30, 300, 600, 60],
+      'moderate.text': ['standard', 2, 30, 120, null],
+      'moderate.release': ['standard', 2, 30, 60, null],
+      'moderate.photo': ['standard', 10, 300, 120, null],
+      'moderate.sweep': ['stately', 60, 600, 300, null],
+      'legal.hold': ['standard', 60, 1800, 1800, 60],
       'reports.sla': ['stately', 120, 1800, 300, null],
       'money.poll': ['singleton', 60, 900, 300, null],
       'money.load': ['singleton', 300, 3600, 14400, 60],
       'record-reports.export': ['stately', 300, 3600, 600, null],
       'record-overrides.export': ['stately', 60, 900, 300, null],
       'record-reports.sla': ['stately', 120, 1800, 300, null],
+      'data-ops.ingest': ['stately', 60, 900, 900, 60],
+      'data-ops.save-copy': ['standard', 60, 900, 3600, 60],
+      'data-ops.digest': ['stately', 300, 3600, 300, null],
     };
     const boss = await startBoss();
     // ops.dead last: the other queues name it as their dead letter.
@@ -609,8 +621,16 @@ describe('the queue registry', () => {
 
   it('every job name has a registry entry and every entry is a job name', () => {
     expect(QUEUE_REGISTRY.map((definition) => definition.name).sort()).toEqual(
-      [...JOB_NAMES].sort(),
+      JOB_NAMES.filter((name) => !AWAITING_HANDLER.includes(name)).sort(),
     );
+  });
+
+  it('a name awaiting its handler has none', () => {
+    const registered = new Set<string>(QUEUE_REGISTRY.map((definition) => definition.name));
+    for (const name of AWAITING_HANDLER) {
+      expect(JOB_NAMES, name).toContain(name);
+      expect(registered.has(name), name).toBe(false);
+    }
   });
 
   it('every schedule exists after boot with its cron, key and missed value', async () => {
@@ -655,12 +675,15 @@ describe('the queue registry', () => {
         ['S-score.issues.weekly', '30 12 * * 0', 'once'],
         ['S-score.offices.nightly', '10 11 * * *', 'once'],
         ['S-notify.deadlines', '5 16 * * *', 'once'],
+        ['S-moderate.sweep', '*/5 * * * *', 'skip'],
         ['S-reports.sla.hourly', '10 * * * *', 'skip'],
         ['S-reports.sla.digest', '2 14 * * *', 'once'],
         ['S-money.poll', '45 * * * *', 'skip'],
         ['S-record-reports.export', '40 5 * * *', 'once'],
         ['S-record-overrides.export', '45 5 * * *', 'once'],
         ['S-record-reports.sla', '15 * * * *', 'skip'],
+        ['S-data-ops.ingest', '35 * * * *', 'skip'],
+        ['S-data-ops.digest', '5 13 * * 1', 'once'],
       ]);
     } finally {
       for (const entry of SCHEDULE_REGISTRY) {
@@ -954,9 +977,12 @@ describe('the account job queues and schedules', () => {
         'backup.check',
         'bundle.poll',
         'cost.check',
+        'data-ops.digest',
+        'data-ops.ingest',
         'db.connections-check',
         'db.size-check',
         'field-reports.export',
+        'moderate.sweep',
         'money.poll',
         'notify.deadlines',
         'ops.heartbeat',
@@ -1603,6 +1629,190 @@ describe('the notification queues and schedule', () => {
   });
 });
 
+describe('the video queue', () => {
+  it('the video queue is created with its options', async () => {
+    const registry = QUEUE_REGISTRY.filter(
+      (definition) => definition.name === 'media.process.video',
+    );
+    expect(registry).toHaveLength(1);
+
+    const boss = await startBoss();
+    await boss.deleteQueue('media.process.video');
+    const workOptions = new Map<string, unknown>();
+    vi.spyOn(boss, 'work').mockImplementation((name: string, options: unknown) => {
+      workOptions.set(name, options);
+      return Promise.resolve(`fixture-worker-${name}`);
+    });
+    await registerQueues(boss, await runtimeFor(boss), registry);
+
+    const queue = await boss.getQueue('media.process.video');
+    // Written out, not read from QUEUE_OPTIONS, so a changed value fails here (D-238).
+    expect({
+      policy: queue?.policy,
+      retryLimit: queue?.retryLimit,
+      retryBackoff: queue?.retryBackoff,
+      retryDelay: queue?.retryDelay,
+      retryDelayMax: queue?.retryDelayMax,
+      expireInSeconds: queue?.expireInSeconds,
+      heartbeatSeconds: queue?.heartbeatSeconds ?? null,
+      deleteAfterSeconds: queue?.deleteAfterSeconds,
+      deadLetter: queue?.deadLetter,
+    }).toEqual({
+      policy: 'standard',
+      retryLimit: 2,
+      retryBackoff: true,
+      retryDelay: 30,
+      retryDelayMax: 300,
+      expireInSeconds: 600,
+      heartbeatSeconds: 60,
+      deleteAfterSeconds: 86400,
+      deadLetter: 'ops.dead',
+    });
+    expect(workOptions.get('media.process.video')).toEqual({
+      batchSize: 1,
+      includeMetadata: true,
+      localConcurrency: 1,
+      pollingIntervalSeconds: 1,
+    });
+    // Photos run on their own queue, two at a time, never behind a video.
+    expect(QUEUE_OPTIONS['media.process.image'].work.localConcurrency).toBe(2);
+  });
+});
+
+describe('the moderation queues and schedule', () => {
+  const MODERATION_QUEUES = [
+    'moderate.text',
+    'moderate.release',
+    'moderate.photo',
+    'moderate.sweep',
+  ] as const satisfies readonly JobName[];
+
+  it('the moderation queues are created with their options', async () => {
+    const registry = QUEUE_REGISTRY.filter((definition) =>
+      (MODERATION_QUEUES as readonly string[]).includes(definition.name),
+    );
+    // One registry entry each, in JOB_NAMES order.
+    expect(registry.map((definition) => definition.name)).toEqual([...MODERATION_QUEUES]);
+
+    const boss = await startBoss();
+    for (const name of MODERATION_QUEUES) {
+      await boss.deleteQueue(name);
+    }
+    const workOptions = new Map<string, unknown>();
+    vi.spyOn(boss, 'work').mockImplementation((name: string, options: unknown) => {
+      workOptions.set(name, options);
+      return Promise.resolve(`fixture-worker-${name}`);
+    });
+    await registerQueues(boss, await runtimeFor(boss), registry);
+
+    // Written out, not read from QUEUE_OPTIONS, so a changed value fails here.
+    const expected = {
+      'moderate.text': {
+        policy: 'standard',
+        concurrency: 4,
+        delay: 2,
+        max: 30,
+        expire: 120,
+        poll: 1,
+      },
+      'moderate.release': {
+        policy: 'standard',
+        concurrency: 2,
+        delay: 2,
+        max: 30,
+        expire: 60,
+        poll: 1,
+      },
+      'moderate.photo': {
+        policy: 'standard',
+        concurrency: 2,
+        delay: 10,
+        max: 300,
+        expire: 120,
+        poll: 1,
+      },
+      'moderate.sweep': {
+        policy: 'stately',
+        concurrency: 1,
+        delay: 60,
+        max: 600,
+        expire: 300,
+        poll: 10,
+      },
+    } as const;
+    for (const name of MODERATION_QUEUES) {
+      const queue = await boss.getQueue(name);
+      const row = expected[name];
+      expect({
+        name,
+        policy: queue?.policy,
+        retryLimit: queue?.retryLimit,
+        retryBackoff: queue?.retryBackoff,
+        retryDelay: queue?.retryDelay,
+        retryDelayMax: queue?.retryDelayMax,
+        expireInSeconds: queue?.expireInSeconds,
+        heartbeatSeconds: queue?.heartbeatSeconds ?? null,
+        deleteAfterSeconds: queue?.deleteAfterSeconds,
+        deadLetter: queue?.deadLetter,
+      }).toEqual({
+        name,
+        policy: row.policy,
+        retryLimit: 2,
+        retryBackoff: true,
+        retryDelay: row.delay,
+        retryDelayMax: row.max,
+        expireInSeconds: row.expire,
+        heartbeatSeconds: null,
+        deleteAfterSeconds: 86400,
+        deadLetter: 'ops.dead',
+      });
+      expect(workOptions.get(name)).toEqual({
+        batchSize: 1,
+        includeMetadata: true,
+        localConcurrency: row.concurrency,
+        pollingIntervalSeconds: row.poll,
+      });
+    }
+  });
+
+  it('the sweep runs every five minutes', async () => {
+    const boss = await startBoss();
+    try {
+      await registerSchedules(boss, testLogger());
+      const found = (await boss.getSchedules())
+        .filter((schedule) => (MODERATION_QUEUES as readonly string[]).includes(schedule.name))
+        .map((schedule) => ({
+          name: schedule.name,
+          cron: schedule.cron,
+          data: schedule.data,
+          key: schedule.key,
+          timezone: schedule.timezone,
+          missed: schedule.options?.missed,
+          singletonKey: schedule.options?.singletonKey,
+        }));
+      // The sweep is the one scheduled moderation queue; the others are sent by producers.
+      expect(found).toEqual([
+        {
+          name: 'moderate.sweep',
+          cron: '*/5 * * * *',
+          data: {},
+          key: '',
+          timezone: 'UTC',
+          missed: 'skip',
+          singletonKey: undefined,
+        },
+      ]);
+      expect(SCHEDULE_REGISTRY.find((entry) => entry.queue === 'moderate.sweep')?.id).toBe(
+        'S-moderate.sweep',
+      );
+    } finally {
+      for (const entry of SCHEDULE_REGISTRY) {
+        await boss.unschedule(entry.queue, entry.key);
+      }
+    }
+  });
+});
+
 describe('the money queues and schedule', () => {
   const MONEY_QUEUES = ['money.poll', 'money.load'] as const satisfies readonly JobName[];
 
@@ -1861,5 +2071,147 @@ describe('the record export queues and schedules', () => {
     expect(first).not.toBeNull();
     expect(second).toBeNull();
     expect(await peekQueue('record-overrides.export')).toHaveLength(1);
+  });
+});
+
+describe('the data operations queues and schedules', () => {
+  const DATA_OPS_QUEUES = [
+    'data-ops.ingest',
+    'data-ops.save-copy',
+    'data-ops.digest',
+  ] as const satisfies readonly JobName[];
+
+  it('the data operations queues are registered with their options', async () => {
+    const registry = QUEUE_REGISTRY.filter((definition) =>
+      (DATA_OPS_QUEUES as readonly string[]).includes(definition.name),
+    );
+    expect(registry.map((definition) => definition.name)).toEqual([...DATA_OPS_QUEUES]);
+
+    const boss = await startBoss();
+    for (const name of DATA_OPS_QUEUES) {
+      await boss.deleteQueue(name);
+    }
+    const workOptions = new Map<string, unknown>();
+    const record = (name: string, options: unknown): Promise<string> => {
+      workOptions.set(name, options);
+      return Promise.resolve(`fixture-worker-${name}`);
+    };
+    vi.spyOn(boss, 'work').mockImplementation(record);
+    await registerQueues(boss, await runtimeFor(boss), registry);
+
+    // Written out, not read from QUEUE_OPTIONS, so a changed value fails here.
+    const expected = {
+      'data-ops.ingest': {
+        policy: 'stately',
+        retryDelay: 60,
+        retryDelayMax: 900,
+        expireInSeconds: 900,
+        heartbeatSeconds: 60,
+        pollingIntervalSeconds: 10,
+      },
+      'data-ops.save-copy': {
+        policy: 'standard',
+        retryDelay: 60,
+        retryDelayMax: 900,
+        expireInSeconds: 3600,
+        heartbeatSeconds: 60,
+        pollingIntervalSeconds: 5,
+      },
+      'data-ops.digest': {
+        policy: 'stately',
+        retryDelay: 300,
+        retryDelayMax: 3600,
+        expireInSeconds: 300,
+        heartbeatSeconds: null,
+        pollingIntervalSeconds: 10,
+      },
+    } as const;
+    for (const name of DATA_OPS_QUEUES) {
+      const queue = await boss.getQueue(name);
+      const want = expected[name];
+      expect({
+        name,
+        policy: queue?.policy,
+        retryLimit: queue?.retryLimit,
+        retryBackoff: queue?.retryBackoff,
+        retryDelay: queue?.retryDelay,
+        retryDelayMax: queue?.retryDelayMax,
+        expireInSeconds: queue?.expireInSeconds,
+        heartbeatSeconds: queue?.heartbeatSeconds ?? null,
+        deleteAfterSeconds: queue?.deleteAfterSeconds,
+        deadLetter: queue?.deadLetter,
+      }).toEqual({
+        name,
+        policy: want.policy,
+        retryLimit: 2,
+        retryBackoff: true,
+        retryDelay: want.retryDelay,
+        retryDelayMax: want.retryDelayMax,
+        expireInSeconds: want.expireInSeconds,
+        heartbeatSeconds: want.heartbeatSeconds,
+        deleteAfterSeconds: 86400,
+        deadLetter: 'ops.dead',
+      });
+      expect(workOptions.get(name)).toEqual({
+        batchSize: 1,
+        includeMetadata: true,
+        localConcurrency: 1,
+        pollingIntervalSeconds: want.pollingIntervalSeconds,
+      });
+    }
+  });
+
+  it('the hourly ingest and the weekly digest are scheduled and the copy is not', async () => {
+    const boss = await startBoss();
+    try {
+      await registerSchedules(boss, testLogger());
+      const found = (await boss.getSchedules())
+        .filter((schedule) => (DATA_OPS_QUEUES as readonly string[]).includes(schedule.name))
+        .sort((left, right) => left.name.localeCompare(right.name))
+        .map((schedule) => ({
+          name: schedule.name,
+          cron: schedule.cron,
+          data: schedule.data,
+          key: schedule.key,
+          timezone: schedule.timezone,
+          missed: schedule.options?.missed,
+          singletonKey: schedule.options?.singletonKey,
+        }));
+      expect(found).toEqual([
+        {
+          name: 'data-ops.digest',
+          cron: '5 13 * * 1',
+          data: {},
+          key: '',
+          timezone: 'UTC',
+          missed: 'once',
+          singletonKey: undefined,
+        },
+        {
+          name: 'data-ops.ingest',
+          cron: '35 * * * *',
+          data: {},
+          key: '',
+          timezone: 'UTC',
+          missed: 'skip',
+          singletonKey: undefined,
+        },
+      ]);
+    } finally {
+      for (const entry of SCHEDULE_REGISTRY) {
+        await boss.unschedule(entry.queue, entry.key);
+      }
+    }
+  });
+
+  it('a second ingest send is dropped while one is queued', async () => {
+    const boss = await startBoss();
+    const send = createEnqueue(boss);
+    await createQueues(boss, ['data-ops.ingest'], testLogger());
+    const first = await send('data-ops.ingest', {}, { singletonKey: 'fixture-ingest' });
+    const second = await send('data-ops.ingest', {}, { singletonKey: 'fixture-ingest' });
+    expect(first).not.toBeNull();
+    expect(second).toBeNull();
+    expect(await peekQueue('data-ops.ingest')).toHaveLength(1);
   });
 });

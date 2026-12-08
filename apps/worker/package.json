@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "catalog:",
+    "@citizenrun/ai": "workspace:*",
     "@citizenrun/db": "workspace:*",
     "@citizenrun/rules": "workspace:*",
     "@citizenrun/shared": "workspace:*",
@@ -20,6 +21,7 @@
     "drizzle-orm": "catalog:",
     "expo-server-sdk": "~8.0.0",
     "jose": "catalog:",
+    "onnxruntime-node": "1.31.1",
     "pg": "catalog:",
     "pg-boss": "catalog:",
     "resend": "catalog:",

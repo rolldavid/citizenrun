@@ -1,0 +1,37 @@
+# Tennessee's official candidate forms (PIPE-forms, D-334): the Division of Elections' write-in
+# certificate and the Registry of Election Finance's appointment of a political treasurer. A
+# nominating petition is issued to each candidate by the county election commission or the
+# coordinator's office, and its qualifying papers go with it, so neither has an entry. Both hosts
+# answer automated requests with a 403, so every entry is link only until the owner seeds the file.
+- id: tn-write-in-certificate
+  kind: other
+  title: Certificate of Write-In Candidacy, State of Tennessee
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://sos-prod.tnsosgovfiles.com/s3fs-public/document/SS-3072%20-%20Write-In%20Certificate.pdf
+  field_map: null
+- id: tn-appointment-of-political-treasurer
+  kind: finance_registration
+  title: Appointment of Political Treasurer for State and Local Candidates and Single-Candidate Committees
+  office_types:
+    - governor
+    - state-senate
+    - state-house
+    - county-commission
+    - county-executive
+    - sheriff
+    - county-treasurer
+    - county-clerk
+    - county-assessor
+    - county-row-other
+    - mayor
+    - city-council
+    - city-officer
+    - school-board
+    - trial-judge
+    - district-attorney
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.tn.gov/content/dam/tn/tref/documents/Candidate%20AOPT%20rev%209.25.pdf
+  field_map: null

@@ -37,10 +37,9 @@ const SMD_TOTAL = 345;
 
 /**
  * The schedules the statewide part exports for entries held out of the template: the shadow
- * delegation (no Wikidata position item, 08 section 5.6 rule 4) and the Mayor (no fragment may
- * carry a `mayor` entry as a `statewide` entry).
+ * delegation (no Wikidata position item, 08 section 5.6 rule 4).
  */
-const HELD_SCHEDULES = ['dc_mayor', 'dc_shadow', 'dc_shadow_representative'];
+const HELD_SCHEDULES = ['dc_shadow', 'dc_shadow_representative'];
 
 const runs = new Map<Family, PilotRun>();
 const units = new Map<Family, PilotUnits>();
@@ -109,6 +108,7 @@ describe('District of Columbia, the merged template', () => {
     expect(template.statewide.map((e) => [e.key, e.office_type])).toEqual([
       ['council-chair', 'state-senate'],
       ['council-at-large', 'state-senate'],
+      ['dc-mayor', 'mayor'],
       ['attorney-general', 'attorney-general'],
       ['retirement-board-elected-trustees', 'pension-board'],
       ['state-board-of-education-at-large', 'state-education-board'],
@@ -130,7 +130,7 @@ describe('District of Columbia, the merged template', () => {
       'primary_ballot',
     ]);
     // Every id the template names is the module's; every id the module exports is named, but the
-    // three schedules of the held entries.
+    // two schedules of the held entries.
     const ids = (entries: readonly { schedule: string; track_set: string }[]) =>
       entries.flatMap((e) => [e.schedule, e.track_set]);
     const named = new Set([
@@ -164,6 +164,7 @@ describe('District of Columbia, the merged template', () => {
           6,
         ],
         ['State Board of Education, At-large Member', 'state-education-board', 1],
+        ['Mayor of the District of Columbia', 'mayor', 1],
       ].map((row) => [...row, STATE_DISTRICT]),
     );
     // Stage 2's refs: the Delegate and the eight wards.
@@ -254,19 +255,44 @@ describe('District of Columbia, the merged template', () => {
 
   it('every family run leaves no active unit of an elected type without an office', () => {
     // The District's whole stage 1 output: the state unit, the city, the public schools, the
-    // University and the transit authority. The city holds 345 + 8 offices, the state unit 5 and
+    // University and the transit authority. The city holds 345 + 8 offices, the state unit 6 and
     // the two party jurisdictions 1 each; the school units and the transit authority are of types
-    // and a block that are not elected, so they get no office and no placeholder.
+    // and a block that are not elected, so they get no office and no placeholder. The only
+    // placeholders are the party committees, whose seats each party's plan sets.
     const placeholders = FAMILIES.flatMap((name) =>
       family(name).expand.offices.filter((o) => o.placeholder),
     );
-    expect(placeholders).toEqual([]);
-    expect(officesOf(family('statewide'), STATE)).toHaveLength(5);
+    expect([
+      ...new Set(placeholders.map((o) => `${o.jurisdiction_key} ${o.office_type_id}`)),
+    ]).toEqual([
+      'party:DC:11001:democratic party-committee',
+      'party:DC:11001:republican party-committee',
+    ]);
+    expect(officesOf(family('statewide'), STATE)).toHaveLength(6);
     expect(officesOf(family('municipal'), CITY)).toHaveLength(SMD_TOTAL + 8);
     for (const name of FAMILIES) {
       for (const check of family(name).expand.checks) {
         expect(check.passed, `${name} ${check.name} ${check.detail}`).toBe(true);
       }
+    }
+  });
+
+  it('every family run passes the deadlines check', () => {
+    // Stage 5 drops a track that closes after its election and fails the blocking check (08
+    // PIPE-plausibility). The write-in declaration of § 1-1001.08(r) is due after the election, so
+    // the module gives no write-in track and no track is dropped.
+    for (const name of FAMILIES) {
+      const { deadlines } = family(name);
+      const plausible = deadlines.checks.find((c) => c.name === 'rules_plausible');
+      expect(plausible, name).toEqual({
+        name: 'rules_plausible',
+        passed: true,
+        detail: 'rule_implausible=0',
+      });
+      expect(
+        deadlines.tracks.filter((t) => t.track === 'write_in').map((t) => t.source_key),
+        name,
+      ).toEqual([]);
     }
   });
 });

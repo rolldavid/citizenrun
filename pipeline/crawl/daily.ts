@@ -22,6 +22,7 @@ import { FetchRequestError, ForbiddenHostError } from '../lib/fetch/fetcher.ts';
 import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import type { FetchClass, FetchResult } from '../lib/fetch/types.ts';
 import { NdjsonLineError, encodeNdjsonGz, readNdjsonGz } from '../lib/ndjson.ts';
+import { addRunCounts } from '../lib/run-record.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { readTemplateOutput } from '../templates/output.ts';
@@ -1477,6 +1478,14 @@ class ShardRun {
       states: this.stateReports(rows),
     };
     await writeCrawlReport(ctx, report);
+    const totals = reportTotals(report);
+    // PIPE-run-records: the shard's record counts what its report says.
+    addRunCounts({
+      pages_checked: totals.pages_checked,
+      pages_changed: totals.results.changed + totals.results.new,
+      events: totals.events,
+      sites_refused: Object.values(totals.refused_sites).reduce((sum, count) => sum + count, 0),
+    });
     ctx.log.info('crawl_daily.shard', {
       shard: this.key,
       pages: rows.length,

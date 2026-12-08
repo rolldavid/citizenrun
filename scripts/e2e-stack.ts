@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { createS3Client, ensureBucket } from '@citizenrun/shared/storage';
 import { z } from 'zod';
 import { mapEnvFor, startMapFixtureServer } from './e2e-map-server.ts';
+import { fetchModels } from './fetch-models.ts';
 import type { MapFixtureServer } from './e2e-map-server.ts';
 import {
   SCORE_QUEUES,
@@ -69,6 +70,8 @@ const LOCAL_APP_SECRET = '0'.repeat(64);
 
 /** The only variables of the calling shell a child receives; no owner value is among them. */
 const PASSED_THROUGH = ['PATH', 'HOME', 'TMPDIR', 'TZ', 'LANG', 'NODE_OPTIONS'] as const;
+/** The worker's media tool paths, taken from the shell only when set (a Mac's Homebrew binaries). */
+const WORKER_PASSED_THROUGH = ['FFMPEG_PATH', 'FFPROBE_PATH'] as const;
 
 /** Where the seeded stack writes the facts journeys read (TC-33); git-ignored. */
 const SEED_FACTS_FILE = 'apps/mobile/e2e/.stack/seed-facts.json';
@@ -120,6 +123,55 @@ export const SEED_FACTS: readonly { key: string; sql: string }[] = [
         and (f.ballot_line is null or (f.ballot_line = 'independent' and o.partisan = true))
       order by (f.state <> 'NC'), (f.ballot_line is not null), f.source_key, o.slug
       limit 1`,
+  },
+  {
+    // Every unclaimed, current, listed person with a covered federal money period, as
+    // `[{ id, slug }]` by slug; [] when none (TC-33).
+    key: 'fundingPeople',
+    sql: `
+      select coalesce(json_agg(json_build_object('id', p.id, 'slug', p.slug) order by p.slug),
+                      '[]'::json)
+      from people p
+      where p.claimed_by is null and p.retired_at is null and p.merged_into is null
+        and p.roster_only = false
+        and exists (select 1 from money_person_cycles m
+                    where m.person_id = p.id and m.scope = 'federal' and m.coverage = 'covered')`,
+  },
+  {
+    // The House or Senate office that lists the most people with a covered federal money period
+    // among its current officeholders and the people of its candidacies in elections today or
+    // later, ties by slug; null when none.
+    key: 'fundingOffice',
+    sql: `
+      with listed as (
+        select o.slug, oh.person_id from offices o
+          join officeholders oh on oh.office_id = o.id and oh.until is null
+          where o.office_type_id in ('us-house', 'us-senate')
+        union
+        select o.slug, c.person_id from offices o
+          join elections e on e.office_id = o.id and e.election_date >= current_date
+          join candidacies c on c.election_id = e.id
+          where o.office_type_id in ('us-house', 'us-senate')
+      )
+      select to_json(l.slug) from listed l
+      where exists (select 1 from money_person_cycles m
+                    where m.person_id = l.person_id and m.scope = 'federal'
+                      and m.coverage = 'covered')
+      group by l.slug order by count(distinct l.person_id) desc, l.slug limit 1`,
+  },
+  {
+    // The target keys of the money rows the seed holds or corrects (its own report's hold and its
+    // override), sorted bytewise; [] when none. A journey never picks one of these rows.
+    key: 'fundingExcludedKeys',
+    sql: `
+      select coalesce(json_agg(k.target_key order by k.target_key collate "C"), '[]'::json)
+      from (
+        select target_key from record_holds
+          where target_type = 'money_row' and status = 'active'
+        union all
+        select target_key from record_overrides
+          where target_type = 'money_row' and status = 'active'
+      ) k`,
   },
 ];
 
@@ -272,6 +324,29 @@ const BUILT_FILES = [
   'apps/worker/dist/main.js',
 ];
 
+const CLASSIFIER_FILES_MESSAGE =
+  'the classifier files could not be fetched; run node scripts/fetch-models.ts';
+
+/**
+ * Makes sure the classifier files of D-279 are in apps/worker/models/ before a worker starts: the
+ * worker checks their hashes at boot. Throws one message telling the developer what to run.
+ */
+export async function ensureClassifierFiles(
+  root: string,
+  deps?: { fetchModels?: typeof fetchModels },
+): Promise<void> {
+  const fetchImpl = deps?.fetchModels ?? fetchModels;
+  let missing: readonly string[];
+  try {
+    missing = (await fetchImpl({ dest: join(root, 'apps/worker/models') })).missing;
+  } catch {
+    throw new Error(CLASSIFIER_FILES_MESSAGE);
+  }
+  if (missing.length > 0) {
+    throw new Error(CLASSIFIER_FILES_MESSAGE);
+  }
+}
+
 /** A command-line mistake. */
 export class UsageError extends Error {
   override name = 'UsageError';
@@ -390,9 +465,12 @@ function bucketSet(prefix: string, bucket: string, endpoint: string): Record<str
 }
 
 /** The variables of `base` a child may see. */
-function passedThrough(base: Env): Record<string, string> {
+function passedThrough(
+  base: Env,
+  names: readonly string[] = PASSED_THROUGH,
+): Record<string, string> {
   const env: Record<string, string> = {};
-  for (const name of PASSED_THROUGH) {
+  for (const name of names) {
     const value = base[name];
     if (value !== undefined) {
       env[name] = value;
@@ -439,6 +517,7 @@ export function stackEnv(input: {
   }
   return {
     ...env,
+    ...passedThrough(base, WORKER_PASSED_THROUGH),
     // The admin stack's origin, with which the admin_alert email's link starts (D-801).
     ADMIN_URL: 'http://localhost:8070',
     ...bucketSet('DATA', buckets.data, endpoint),
@@ -830,6 +909,7 @@ export async function main(argv: readonly string[]): Promise<number> {
         `missing ${missing.join(', ')}; run pnpm stack:local, or pnpm build:web, pnpm build:api and pnpm build:worker, first`,
       );
     }
+    await ensureClassifierFiles(root);
     await prepareDatabase(root, args.mode, base);
     // The seed writes its placeholder images to the media bucket, so the buckets come first.
     await prepareBuckets(args.mode, base);

@@ -1,8 +1,11 @@
-import { generateKeyPairSync } from 'node:crypto';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import {
   dataExports,
+  dataOwnerUploads,
   deadlineChangedRow,
+  ingestSnapshot,
+  insertRunRecords,
   fieldReports,
   markAccountDeleting,
   notifications,
@@ -19,25 +22,31 @@ import {
   getTestObject,
   insertDataBundle,
   insertDataExport,
+  insertComment,
   insertDeclaration,
   insertElection,
   insertFieldReport,
   insertFilingTrack,
   insertFollow,
   insertJurisdiction,
+  insertModerationFlag,
   insertNotification,
   insertOffice,
+  insertPost,
+  insertPostMedia,
   insertPushToken,
   insertRecordOverride,
   insertRecordReport,
   insertUpload,
   insertUser,
   listTestKeys,
+  putTestObject,
   writeFixtureBundle,
   zzBundle,
   zzGeometry,
 } from '@citizenrun/db/testing';
 import { JOB_NAMES, newId } from '@citizenrun/shared';
+import { createS3Client, postMediaKeys } from '@citizenrun/shared/storage';
 import type * as Shared from '@citizenrun/shared';
 import type { JobName } from '@citizenrun/shared';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
@@ -52,9 +61,24 @@ import { bundlePoll } from './jobs/bundle/poll.ts';
 import { bundleRevert } from './jobs/bundle/revert.ts';
 import { cleanupRetention } from './jobs/cleanup/retention.ts';
 import { uploadsCleanup } from './jobs/cleanup/uploads-cleanup.ts';
+import {
+  fixtureBlocker,
+  fixtureRunRecord,
+  fixtureSchedule,
+  fixtureSnapshot,
+  jsonBytes,
+} from './jobs/data-ops/data-ops.fixtures.ts';
+import { dataOpsDigest } from './jobs/data-ops/digest.ts';
+import { OPS_LATEST_KEY, dataOpsIngest } from './jobs/data-ops/ingest.ts';
+import { dataOpsSaveCopy } from './jobs/data-ops/save-copy.ts';
 import { createDbSizeCheckJob } from './jobs/db/size-check.ts';
 import { avatarUpload, setAvatarColumns } from './lib/media/testing/avatar-upload.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
+import { mediaProcessVideo } from './jobs/media/process-video.ts';
+import { moderatePhoto } from './jobs/moderate/photo.ts';
+import { moderateRelease } from './jobs/moderate/release.ts';
+import { moderateSweep } from './jobs/moderate/sweep.ts';
+import { moderateText } from './jobs/moderate/text.ts';
 import { notifyDeadlines } from './jobs/notify/deadlines.ts';
 import { notifyEmail } from './jobs/notify/email.ts';
 import { notifyEvent } from './jobs/notify/event.ts';
@@ -85,6 +109,7 @@ import { insertEveryKind } from './testing/every-kind.ts';
 import type { EveryKind } from './testing/every-kind.ts';
 import { CaptureMailer } from './testing/fakes/mailer.ts';
 import { createFakeOutbound } from './testing/fakes/outbound.ts';
+import { FakeAi } from './testing/fakes/ai.ts';
 import { FakePush } from './testing/fakes/push.ts';
 import { peekQueue, runJob, runQueued } from './testing/job.ts';
 
@@ -113,7 +138,7 @@ beforeEach(() => {
 });
 
 type QueuePrivacy =
-  | { covered: true; run: () => Promise<void>; noPermanentPath?: string }
+  | { covered: true; run: () => Promise<void>; noPermanentPath?: string; noSuccessPath?: string }
   | { covered: false; reason: string };
 
 const EMPTY_PAYLOAD = 'reads no row and no object that carries user text; its payload is empty';
@@ -342,6 +367,23 @@ async function missingMediaBucket(): Promise<Bucket> {
   return { client: media.client, bucket: `${media.bucket}_gone` };
 }
 
+// The test media bucket behind an endpoint nothing listens on, so every call fails in transport.
+// A missing bucket name does not model an outage: the local store answers HeadObject on it with a
+// bare 404, which reads as a missing upload and refuses the post for good.
+async function unreachableMediaBucket(): Promise<Bucket> {
+  const media = await getTestBucket('media');
+  return {
+    client: createS3Client({
+      endpoint: 'http://127.0.0.1:1',
+      region: 'us-east-1',
+      accessKeyId: 'unreachable',
+      secretAccessKey: 'unreachable',
+      forcePathStyle: true,
+    }),
+    bucket: media.bucket,
+  };
+}
+
 // No log line names an object key, the user or anything the factory marked.
 function expectNoMediaValueLogged(
   user: { id: string; email: string | null },
@@ -354,9 +396,93 @@ function expectNoMediaValueLogged(
   expect(anyLineHolds('example.test')).toBe(false);
   expect(anyLineHolds('incoming/')).toBe(false);
   expect(anyLineHolds('avatars/')).toBe(false);
+  expect(anyLineHolds('posts/')).toBe(false);
   for (const key of keys) {
     expect(anyLineHolds(key)).toBe(false);
   }
+}
+
+/**
+ * A photo of a processing post by `author`, whose caption carries the marker: the post upload's
+ * original under its key and an unfinished medium holding the keys the route writes.
+ */
+async function postPhotoOf(
+  clock: FakeClock,
+  author: { id: string },
+  bytes: Uint8Array,
+): Promise<{ postId: string; uploadId: string; keys: string[]; mediaId: string }> {
+  const post = await insertPost(getTestDb(), {
+    authorId: author.id,
+    status: 'processing',
+    caption: `Fixture caption ${marker()}`,
+  });
+  const upload = await insertUpload(getTestDb(), {
+    userId: author.id,
+    purpose: 'post',
+    kind: 'photo',
+    declaredBytes: bytes.byteLength,
+    consumedAt: clock.now(),
+  });
+  await putTestObject('media', upload.key, bytes, 'image/jpeg');
+  const mediaId = newId();
+  const keys = postMediaKeys(post.id, mediaId, 'image');
+  await insertPostMedia(getTestDb(), {
+    id: mediaId,
+    postId: post.id,
+    uploadId: upload.id,
+    unfinished: true,
+    objectKey: keys.object,
+    thumbKey: keys.thumb,
+    posterKey: keys.poster,
+  });
+  return {
+    postId: post.id,
+    uploadId: upload.id,
+    mediaId,
+    keys: [upload.key, keys.object, keys.thumb],
+  };
+}
+
+// Post photos: the author's email and the post's caption carry the marker.
+async function postPhotoPaths(clock: FakeClock, user: { id: string }): Promise<string[]> {
+  // Success: the photo passes and the post goes live.
+  const passed = await postPhotoOf(clock, user, await solidJpeg(800, 600));
+  const done = await runJob(
+    mediaProcessImage,
+    { target: 'post_media', mediaId: passed.mediaId },
+    {
+      clock,
+    },
+  );
+  expect(done.outcome).toBe('completed');
+  expect(captureLogs().lines.some((line) => line.parsed.event === 'media.done')).toBe(true);
+
+  // Retry: the bucket is unreachable, so the job throws.
+  const waiting = await postPhotoOf(clock, user, await solidJpeg(800, 600));
+  const retried = await runJob(
+    mediaProcessImage,
+    { target: 'post_media', mediaId: waiting.mediaId },
+    { clock, media: await unreachableMediaBucket() },
+  );
+  expect(retried.outcome).toBe('failed');
+
+  // Permanent: a truncated JPEG is refused for good and the post fails.
+  const broken = await postPhotoOf(clock, user, truncated(await solidJpeg(800, 600)));
+  const refused = await runJob(
+    mediaProcessImage,
+    { target: 'post_media', mediaId: broken.mediaId },
+    { clock },
+  );
+  expect(refused.outcome).toBe('completed');
+  expect(
+    captureLogs().lines.some(
+      (line) =>
+        line.parsed.event === 'media.failed' &&
+        line.parsed.target === 'post_media' &&
+        line.parsed.reason === 'undecodable',
+    ),
+  ).toBe(true);
+  return [passed, waiting, broken].flatMap((photo) => [...photo.keys, photo.uploadId]);
 }
 
 async function mediaProcessImagePaths(): Promise<void> {
@@ -392,10 +518,270 @@ async function mediaProcessImagePaths(): Promise<void> {
     ),
   ).toBe(true);
 
-  expectNoMediaValueLogged(
-    user,
-    [passed, waiting, broken].flatMap((fixture) => [fixture.upload.key, fixture.keys.small]),
+  const postKeys = await postPhotoPaths(clock, user);
+
+  expectNoMediaValueLogged(user, [
+    ...[passed, waiting, broken].flatMap((fixture) => [fixture.upload.key, fixture.keys.small]),
+    ...postKeys,
+  ]);
+}
+
+/**
+ * A video of a processing post by `author`, whose caption carries the marker: the post upload's
+ * original under its key, declared video/mp4, and an unfinished medium holding the route's keys.
+ */
+async function postVideoOf(
+  clock: FakeClock,
+  author: { id: string },
+  bytes: Uint8Array,
+): Promise<{ uploadId: string; keys: string[]; mediaId: string }> {
+  const post = await insertPost(getTestDb(), {
+    authorId: author.id,
+    status: 'processing',
+    caption: `Fixture caption ${marker()}`,
+  });
+  const upload = await insertUpload(getTestDb(), {
+    userId: author.id,
+    purpose: 'post',
+    kind: 'video',
+    contentType: 'video/mp4',
+    declaredBytes: bytes.byteLength,
+    consumedAt: clock.now(),
+  });
+  await putTestObject('media', upload.key, bytes, 'video/mp4');
+  const mediaId = newId();
+  const keys = postMediaKeys(post.id, mediaId, 'video');
+  await insertPostMedia(getTestDb(), {
+    id: mediaId,
+    postId: post.id,
+    uploadId: upload.id,
+    kind: 'video',
+    unfinished: true,
+    objectKey: keys.object,
+    thumbKey: keys.thumb,
+    posterKey: keys.poster,
+  });
+  return {
+    uploadId: upload.id,
+    mediaId,
+    keys: [upload.key, keys.object, keys.thumb, ...(keys.poster === null ? [] : [keys.poster])],
+  };
+}
+
+// Post videos: the author's email and the post's caption carry the marker. The success path needs
+// the image's ffmpeg; process-video.media.test.ts covers it.
+async function mediaProcessVideoPaths(): Promise<void> {
+  const clock = new FakeClock();
+  const user = await insertUser(getTestDb());
+  expect(user.email).toContain(marker());
+  // Bytes with no video magic number: neither 'ftyp' at byte 4 nor the EBML header at byte 0.
+  const noise = new Uint8Array(randomBytes(4096));
+  noise[0] = 0;
+  noise[4] = 0;
+
+  // Retry: the bucket is unreachable, so the job throws.
+  const waiting = await postVideoOf(clock, user, noise);
+  const retried = await runJob(
+    mediaProcessVideo,
+    { target: 'post_media', mediaId: waiting.mediaId },
+    { clock, media: await unreachableMediaBucket() },
   );
+  expect(retried.outcome).toBe('failed');
+
+  // Permanent: random bytes declared video/mp4 are refused before any tool runs.
+  const refusedVideo = await postVideoOf(clock, user, noise);
+  const refused = await runJob(
+    mediaProcessVideo,
+    { target: 'post_media', mediaId: refusedVideo.mediaId },
+    { clock },
+  );
+  expect(refused.outcome).toBe('completed');
+  expect(
+    captureLogs().lines.some(
+      (line) =>
+        line.parsed.event === 'media.failed' &&
+        line.parsed.target === 'post_media' &&
+        line.parsed.reason === 'bad_type',
+    ),
+  ).toBe(true);
+
+  expectNoMediaValueLogged(user, [
+    ...[waiting, refusedVideo].flatMap((video) => [...video.keys, video.uploadId]),
+  ]);
+}
+
+// Text screening: captions, comments and bios carry the marker; the author's email carries it too.
+async function moderateTextPaths(): Promise<void> {
+  const clock = new FakeClock();
+  const day = 24 * 60 * 60 * 1000;
+  const author = await insertUser(getTestDb(), {
+    createdAt: new Date(clock.now().getTime() - day),
+    bio: `Fixture bio ${marker()}`,
+    bioHeld: true,
+  });
+  expect(author.email).toContain(marker());
+  const post = await insertPost(getTestDb(), {
+    authorId: author.id,
+    status: 'processing',
+    caption: `Fixture caption ${marker()}`,
+  });
+  const comment = await insertComment(getTestDb(), {
+    postId: post.id,
+    authorId: author.id,
+    status: 'pending',
+  });
+  expect(comment.body).toContain(marker());
+
+  // Success with a screening client: each kind is sent and allowed.
+  const ai = new FakeAi({ defaultOutcome: 'allow' });
+  for (const [kind, targetId] of [
+    ['caption', post.id],
+    ['comment', comment.id],
+    ['bio', author.id],
+  ] as const) {
+    const done = await runJob(
+      moderateText,
+      { kind, targetId, reason: 'new_account' },
+      { clock, ai },
+    );
+    expect(done.outcome, kind).toBe('completed');
+  }
+  expect(ai.screenRequests).toHaveLength(3);
+
+  // Success with no client: the fallback runs on a keyword comment.
+  const keyword = await insertComment(getTestDb(), {
+    postId: post.id,
+    authorId: author.id,
+    status: 'pending',
+  });
+  await insertModerationFlag(getTestDb(), {
+    targetType: 'comment',
+    targetId: keyword.id,
+    field: null,
+    source: 'keyword',
+  });
+  const fallback = await runJob(
+    moderateText,
+    { kind: 'comment', targetId: keyword.id, reason: 'keyword' },
+    { clock, ai: null },
+  );
+  expect(fallback.outcome).toBe('completed');
+
+  // Retry: the job is shut down during the call.
+  const aborted = await insertComment(getTestDb(), {
+    postId: post.id,
+    authorId: author.id,
+    status: 'pending',
+  });
+  const retried = await runJob(
+    moderateText,
+    { kind: 'comment', targetId: aborted.id, reason: 'new_account' },
+    { clock, ai: new FakeAi({ defaultOutcome: 'allow' }), signal: AbortSignal.abort() },
+  );
+  expect(retried.outcome).toBe('failed');
+
+  expect(anyLineHolds(author.id)).toBe(false);
+  await expectNoMarkerOutsideRows();
+}
+
+// The ten-second release of a new account's comment, whose body carries the marker.
+async function moderateReleasePaths(): Promise<void> {
+  const clock = new FakeClock();
+  const comment = await insertComment(getTestDb(), { status: 'pending' });
+  expect(comment.body).toContain(marker());
+  const done = await runJob(moderateRelease, { kind: 'comment', targetId: comment.id }, { clock });
+  expect(done.outcome).toBe('completed');
+  expect(captureLogs().lines.some((line) => line.parsed.event === 'moderate.released')).toBe(true);
+  await expectNoMarkerOutsideRows();
+}
+
+// The photo second look on a mid-band post photo whose post caption and author carry the marker.
+async function moderatePhotoPaths(): Promise<void> {
+  const clock = new FakeClock();
+  const author = await insertUser(getTestDb());
+  expect(author.email).toContain(marker());
+  const heldPhoto = async (label: 'nsfl' | 'nsfw', blurred: boolean): Promise<string> => {
+    const post = await insertPost(getTestDb(), {
+      authorId: author.id,
+      status: 'held',
+      caption: `Fixture caption ${marker()}`,
+    });
+    const media = await insertPostMedia(getTestDb(), {
+      postId: post.id,
+      withObject: true,
+      nsfwScore: label === 'nsfw' ? 0.9 : 0.05,
+      nsflScore: 0.5,
+    });
+    await insertModerationFlag(getTestDb(), {
+      targetType: 'post_media',
+      targetId: media.id,
+      field: null,
+      source: 'image',
+      label,
+      blurred,
+    });
+    return media.id;
+  };
+
+  // Success: the second look allows the photo.
+  const allowed = await heldPhoto('nsfl', false);
+  const done = await runJob(
+    moderatePhoto,
+    { target: 'post_media', mediaId: allowed },
+    { clock, ai: new FakeAi({ defaultOutcome: 'allow' }) },
+  );
+  expect(done.outcome).toBe('completed');
+
+  // Retry: the bucket is unreachable.
+  const waiting = await heldPhoto('nsfl', false);
+  const retried = await runJob(
+    moderatePhoto,
+    { target: 'post_media', mediaId: waiting },
+    { clock, ai: new FakeAi({ defaultOutcome: 'allow' }), media: await missingMediaBucket() },
+  );
+  expect(retried.outcome).toBe('failed');
+
+  // Permanent: an admin-only hold is refused by the guard.
+  const refused = await heldPhoto('nsfw', true);
+  const guarded = await runJob(
+    moderatePhoto,
+    { target: 'post_media', mediaId: refused },
+    { clock, ai: new FakeAi({ defaultOutcome: 'allow' }) },
+  );
+  expect(guarded.outcome).toBe('permanent');
+
+  expectNoMediaValueLogged(author, []);
+  await expectNoMarkerOutsideRows();
+}
+
+// The sweep over a pending comment, a processed post and a held bio, each carrying the marker.
+async function moderateSweepPaths(): Promise<void> {
+  const clock = new FakeClock();
+  const old = new Date(clock.now().getTime() - 5 * 60_000);
+  const author = await insertUser(getTestDb(), {
+    bio: `Fixture bio ${marker()}`,
+    bioHeld: true,
+  });
+  const post = await insertPost(getTestDb(), {
+    authorId: author.id,
+    status: 'processing',
+    caption: `Fixture caption ${marker()}`,
+    createdAt: old,
+  });
+  await insertComment(getTestDb(), {
+    postId: post.id,
+    authorId: author.id,
+    status: 'pending',
+    createdAt: old,
+  });
+  const done = await runJob(moderateSweep, {}, { clock });
+  expect(done.outcome).toBe('completed');
+  const [line] = captureLogs()
+    .lines.filter((entry) => entry.parsed.event === 'moderate.sweep.done')
+    .map((entry) => entry.parsed);
+  expect(line).toMatchObject({ comments: 1, posts: 1, failedPosts: 0, bios: 1 });
+  expect(anyLineHolds(author.id)).toBe(false);
+  await expectNoMarkerOutsideRows();
 }
 
 async function uploadsCleanupPaths(): Promise<void> {
@@ -421,7 +807,27 @@ async function uploadsCleanupPaths(): Promise<void> {
     true,
   );
 
-  expectNoMediaValueLogged(user, [old.upload.key, current.keys.small]);
+  // Success, scope `post`: a failed post's derivatives and original go.
+  const failed = await postPhotoOf(clock, user, await solidJpeg(80, 60));
+  await getTestDb().execute(
+    sql`update posts set status = 'failed' where id = ${failed.postId}::uuid`,
+  );
+  for (const key of failed.keys.slice(1)) {
+    await putTestObject('media', key, await solidJpeg(20, 20), 'image/jpeg');
+  }
+  const post = await runJob(
+    uploadsCleanup,
+    { scope: 'post', postId: failed.postId, uploadIds: [failed.uploadId] },
+    { clock },
+  );
+  expect(post.outcome).toBe('completed');
+  expect(
+    captureLogs().lines.some(
+      (line) => line.parsed.event === 'uploads.cleanup.done' && line.parsed.scope === 'post',
+    ),
+  ).toBe(true);
+
+  expectNoMediaValueLogged(user, [old.upload.key, current.keys.small, ...failed.keys]);
 }
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -855,6 +1261,161 @@ async function dbSizeCheckPaths(): Promise<void> {
   expect(await alertJobData()).not.toContain(marker());
 }
 
+// The data operations jobs: no log line holds a saved file's name, a key's name part, an email
+// address or a URL; their values are ids, counts, keys of invalid pipeline files and dates.
+function expectNoFileDetailLogged(names: readonly string[]): void {
+  expect(captureLogs().lines.length).toBeGreaterThan(0);
+  for (const name of [marker(), ...names]) {
+    expect(anyLineHolds(name), name).toBe(false);
+  }
+  expect(anyLineHolds('owner-saves/')).toBe(false);
+  expect(anyLineHolds('@')).toBe(false);
+  expect(anyLineHolds('http')).toBe(false);
+}
+
+// A run record whose free fields carry the marker, under the day of BUNDLE_NOW.
+async function putMarkedRunRecord(): Promise<void> {
+  const record = fixtureRunRecord(BUNDLE_NOW, {
+    scope: `fixture ${marker()}`,
+    error_class: `Fixture${marker()}`,
+  });
+  await putTestObject(
+    'data',
+    `reports/runs/${BUNDLE_TODAY}/${record.record_id}.json`,
+    jsonBytes(record),
+    'application/json',
+  );
+}
+
+async function dataOpsIngestPaths(): Promise<void> {
+  const clock = new FakeClock(BUNDLE_NOW);
+  await putTestObject(
+    'data',
+    OPS_LATEST_KEY,
+    jsonBytes(
+      fixtureSnapshot(BUNDLE_NOW, {
+        blockers: [
+          fixtureBlocker('owner_file:zz-roster', {
+            title: `Fixture ${marker()}`,
+            reason: `fixture ${marker()}`,
+          }),
+        ],
+      }),
+    ),
+    'application/json',
+  );
+  await putMarkedRunRecord();
+  // An invalid record whose bytes carry the marker is logged by its key only.
+  await putTestObject(
+    'data',
+    `reports/runs/${BUNDLE_TODAY}/${newId()}.json`,
+    new TextEncoder().encode(`{"scope":"${marker()}"`),
+    'application/json',
+  );
+  // Retry: the data bucket does not exist, so the snapshot read throws.
+  const retried = await runJob(
+    dataOpsIngest,
+    {},
+    { clock, storage: { data: await missingDataBucket() } },
+  );
+  expect(retried.outcome).toBe('failed');
+  // Success: the snapshot and the record are stored; nothing of them is logged.
+  expect((await runJob(dataOpsIngest, {}, { clock })).outcome).toBe('completed');
+  await expectNoMarkerOutsideRows();
+  expectNoFileDetailLogged([]);
+}
+
+async function insertMarkedUpload(): Promise<{ id: string; mediaKey: string; fileName: string }> {
+  const id = newId();
+  const mediaKey = `owner-saves/u-${id}.pdf`;
+  const fileName = `Fixture ${marker()} roster.pdf`;
+  await getTestDb().insert(dataOwnerUploads).values({
+    id,
+    folder: 'zz',
+    fileName,
+    contentType: 'application/pdf',
+    declaredBytes: 14,
+    mediaKey,
+    createdAt: BUNDLE_NOW,
+    completedAt: BUNDLE_NOW,
+  });
+  await putTestObject(
+    'media',
+    mediaKey,
+    new TextEncoder().encode('fixture object'),
+    'application/pdf',
+  );
+  return { id, mediaKey, fileName };
+}
+
+async function dataOpsSaveCopyPaths(): Promise<void> {
+  const clock = new FakeClock(BUNDLE_NOW);
+  const upload = await insertMarkedUpload();
+  // Retry: the data bucket does not exist, so the copy throws.
+  const retried = await runJob(
+    dataOpsSaveCopy,
+    { uploadId: upload.id },
+    { clock, storage: { data: await missingDataBucket() } },
+  );
+  expect(retried.outcome).toBe('failed');
+  // Success: copied beside its sidecar, which holds the name; no log line does.
+  expect((await runJob(dataOpsSaveCopy, { uploadId: upload.id }, { clock })).outcome).toBe(
+    'completed',
+  );
+  expect(await listTestKeys('data', 'owner-saves/zz/')).toHaveLength(2);
+  // A missing object completes with its reason.
+  const gone = await insertMarkedUpload();
+  await getTestDb().delete(dataOwnerUploads).where(eq(dataOwnerUploads.id, gone.id));
+  const unknown = await runJob(dataOpsSaveCopy, { uploadId: gone.id }, { clock });
+  expect(unknown.outcome).toBe('completed');
+  await expectNoMarkerOutsideRows();
+  expectNoFileDetailLogged([upload.fileName, `u-${upload.id}.pdf`, `u-${gone.id}.pdf`]);
+}
+
+async function dataOpsDigestPaths(): Promise<void> {
+  const clock = new FakeClock(BUNDLE_NOW);
+  // Free text sits where the digest never reads: a blocker's reason and host, a record's scope
+  // and error class, an upload's file name. Titles and states are the digest's own lines.
+  await getTestDb().transaction((tx) =>
+    ingestSnapshot(
+      tx,
+      fixtureSnapshot(BUNDLE_NOW, {
+        blockers: [
+          fixtureBlocker('owner_file:zz-roster', {
+            reason: `fixture ${marker()}`,
+            host: `${marker().toLowerCase()}.example.test`,
+          }),
+        ],
+        schedules: [fixtureSchedule()],
+      }),
+      BUNDLE_NOW,
+    ),
+  );
+  await insertRunRecords(getTestDb(), [
+    fixtureRunRecord(new Date(BUNDLE_NOW.getTime() - 3_600_000), {
+      outcome: 'failure',
+      exit_code: 1,
+      scope: `fixture ${marker()}`,
+      error_class: `Fixture${marker()}`,
+    }),
+  ]);
+  const upload = await insertMarkedUpload();
+  // Retry: the alert cannot be sent.
+  const retried = await runJob(dataOpsDigest, {}, { clock, enqueue: failingEnqueue });
+  expect(retried.outcome).toBe('failed');
+  // Success: one alert whose strings are lines, a date and the link only.
+  expect((await runJob(dataOpsDigest, {}, { clock })).outcome).toBe('completed');
+  const alerts = await peekQueue('ops.alert');
+  expect(alerts).toHaveLength(1);
+  const data = JSON.stringify(alerts[0]?.data);
+  expect(data).not.toContain(marker());
+  expect(data).not.toContain(marker().toLowerCase());
+  expect(data).not.toContain('@');
+  expect(data.match(/https?:/g)).toHaveLength(1);
+  await expectNoMarkerOutsideRows();
+  expectNoFileDetailLogged([upload.fileName]);
+}
+
 // A 14-day reminder: 2027-04-01 is 14 days after 2027-03-18 in New York.
 const DEADLINE_RUN_AT = '2027-03-18T16:05:00.000Z';
 const DEADLINE_CLOSES_ON = '2027-04-01';
@@ -1188,6 +1749,29 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     run: notifyDeadlinesPaths,
     noPermanentPath: 'a scheduled scan has no subject that can vanish',
   },
+  'media.process.video': {
+    covered: true,
+    run: mediaProcessVideoPaths,
+    noSuccessPath:
+      "the success path needs the image's ffmpeg and runs in process-video.media.test.ts, whose case `no marker reaches the logs` covers it",
+  },
+  'moderate.text': {
+    covered: true,
+    run: moderateTextPaths,
+    noPermanentPath: 'a gone or settled item is skipped; every other failure is retried',
+  },
+  'moderate.release': {
+    covered: true,
+    run: moderateReleasePaths,
+    noPermanentPath: 'a gone or settled item is left alone; a database error is retried',
+  },
+  'moderate.photo': { covered: true, run: moderatePhotoPaths },
+  'moderate.sweep': {
+    covered: true,
+    run: moderateSweepPaths,
+    noPermanentPath: 'a scheduled scan has no subject that can vanish',
+  },
+  'legal.hold': { covered: false, reason: 'no handler is registered yet' },
   'reports.sla': {
     covered: true,
     run: reportsSlaPaths,
@@ -1209,6 +1793,22 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     run: recordReportsSlaPaths,
     noPermanentPath: 'a scheduled scan has no subject that can vanish; a failed send is retried',
   },
+  'data-ops.ingest': {
+    covered: true,
+    run: dataOpsIngestPaths,
+    noPermanentPath: 'an invalid file is skipped and logged by its key; a store error is retried',
+  },
+  'data-ops.save-copy': {
+    covered: true,
+    run: dataOpsSaveCopyPaths,
+    noPermanentPath:
+      'an upload that cannot be copied is marked failed and the job completes; a store error is retried',
+  },
+  'data-ops.digest': {
+    covered: true,
+    run: dataOpsDigestPaths,
+    noPermanentPath: 'a scheduled scan has no subject that can vanish; a failed send is retried',
+  },
 };
 
 async function runCovered(name: JobName): Promise<void> {
@@ -1228,8 +1828,12 @@ describe('worker privacy', () => {
     for (const row of Object.values(QUEUE_PRIVACY)) {
       if (!row.covered) {
         expect(row.reason.trim().length).toBeGreaterThan(0);
-      } else if (row.noPermanentPath !== undefined) {
-        expect(row.noPermanentPath.trim().length).toBeGreaterThan(0);
+      } else {
+        for (const note of [row.noPermanentPath, row.noSuccessPath]) {
+          if (note !== undefined) {
+            expect(note.trim().length).toBeGreaterThan(0);
+          }
+        }
       }
     }
   });
@@ -1254,8 +1858,28 @@ describe('worker privacy', () => {
     await runCovered('account.export');
   });
 
-  it('avatar processing never logs the user or an object key', async () => {
+  it('photo processing never logs the user, a caption or an object key', async () => {
     await runCovered('media.process.image');
+  });
+
+  it('video processing never logs the user, a caption or an object key', async () => {
+    await runCovered('media.process.video');
+  });
+
+  it('text screening never logs a caption, a comment, a bio or the author', async () => {
+    await runCovered('moderate.text');
+  });
+
+  it('the screening release never logs the text', async () => {
+    await runCovered('moderate.release');
+  });
+
+  it('the photo second look never logs the uploader, a caption or an object key', async () => {
+    await runCovered('moderate.photo');
+  });
+
+  it('the moderation sweep never logs the text it settles', async () => {
+    await runCovered('moderate.sweep');
   });
 
   it('upload cleanup never logs the user or an object key', async () => {
@@ -1292,6 +1916,18 @@ describe('worker privacy', () => {
 
   it('record override exports carry no admin and no note', async () => {
     await runCovered('record-overrides.export');
+  });
+
+  it('no file names in logs: the data ingest', async () => {
+    await runCovered('data-ops.ingest');
+  });
+
+  it('no file names in logs: the copy of an owner upload', async () => {
+    await runCovered('data-ops.save-copy');
+  });
+
+  it('no file names in logs: the data digest', async () => {
+    await runCovered('data-ops.digest');
   });
 
   it('the moderation clock names requests by id and sends counts only', async () => {

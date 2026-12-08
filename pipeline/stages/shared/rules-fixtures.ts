@@ -6,7 +6,10 @@ import { join } from 'node:path';
 const FIXTURE_FILE = /\.fixtures\.ts$/;
 const RETRIEVED_ON = /retrievedOn:\s*'(\d{4}-\d{2}-\d{2})'/g;
 
-/** The number of `<st>/*.fixtures.ts` files and their newest `retrievedOn`; a missing folder has none. */
+/**
+ * The number of `*.fixtures.ts` files under `<st>/`, its family folders included (D-950), and their
+ * newest `retrievedOn`; a missing folder has none.
+ */
 export async function rulesFixtureInfo(
   root: string,
   state: string,
@@ -14,7 +17,7 @@ export async function rulesFixtureInfo(
   const dir = join(root, 'packages', 'rules', 'src', '__fixtures__', state.toLowerCase());
   let names: string[];
   try {
-    names = await readdir(dir);
+    names = await readdir(dir, { recursive: true });
   } catch (error) {
     if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
       return { files: 0, newestRetrievedOn: null };

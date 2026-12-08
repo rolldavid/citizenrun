@@ -29,6 +29,7 @@ import type {
   ReserveEntry,
 } from '@citizenrun/ai';
 import { newId } from '@citizenrun/shared';
+import type { Logger } from '@citizenrun/shared';
 import { storeText } from '../crawlers/text-store.ts';
 import { collectLabelItem } from '../records/label-collect.ts';
 import { enqueueLabels } from '../records/label-queue.ts';
@@ -40,6 +41,8 @@ import { OFFICE_REFS_FILE, OfficeRefRowSchema } from '../stages/shared/office-re
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import { listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
 import {
+  BatchResultLineSchema,
+  UsageSchema,
   listOpenMarkers,
   readManifest,
   writeBatchResults,
@@ -57,15 +60,8 @@ import {
   writeLedgerObject,
   writeMonthTotal,
 } from './ledger.ts';
-import {
-  QueueEntrySchema,
-  QueueUnionMismatch,
-  queueKey,
-  readQueue,
-  unionEntries,
-  writeQueue,
-} from './queue.ts';
-import type { QueueEntry, QueueRef } from './queue.ts';
+import { combineEntries, logUnionMismatches, queueKey, readQueue, writeQueue } from './queue.ts';
+import type { QueueEntry, QueueRef, QueueUnionMismatchSample } from './queue.ts';
 import { findingsExist, mergeIncoming } from './queue.ts';
 
 export type CollectDeps = {
@@ -154,10 +150,62 @@ function toResultLine(result: AiBatchResult): BatchResultLine {
   throw new Error('a batch result of no known kind');
 }
 
-async function batchResultsOf(ai: AiClient, batchId: string): Promise<BatchResultLine[]> {
+/** The stop reason a succeeded result past the stored line's bounds is recorded with. */
+export const RESULT_INVALID = 'result_invalid';
+
+/**
+ * The line stored for one result. A result past the line's bounds never stops the batch: a
+ * succeeded one keeps its usage, so it settles at its cost, and is recorded as another stop
+ * (findings `invalid`); any other becomes `errored`, settled at 0 and re-queued. A result whose
+ * custom id is not one of ours matches no item and is left out. Each is logged with the paths and
+ * issue codes that failed, never the text.
+ */
+function storedResultLine(
+  log: Logger,
+  batchId: string,
+  index: number,
+  result: AiBatchResult,
+): BatchResultLine | null {
+  const line = toResultLine(result);
+  const parsed = BatchResultLineSchema.safeParse(line);
+  if (parsed.success) {
+    return line;
+  }
+  const issues = parsed.error.issues.slice(0, 10).map((issue) => ({
+    at: issue.path.map(String).join('.'),
+    issue: issue.code,
+  }));
+  const usage = result.type === 'succeeded' ? UsageSchema.safeParse(result.outcome.usage) : null;
+  const replacement: BatchResultLine =
+    usage?.success === true
+      ? {
+          customId: result.customId,
+          type: 'succeeded',
+          outcome: { kind: 'other_stop', stopReason: RESULT_INVALID, usage: usage.data },
+        }
+      : { customId: result.customId, type: 'errored', errorType: RESULT_INVALID };
+  const kept = BatchResultLineSchema.safeParse(replacement).success;
+  log.warn('ai_collect.result_invalid', {
+    batchId,
+    index,
+    type: result.type,
+    recordedAs: kept ? (replacement.type === 'succeeded' ? 'other_stop' : 'errored') : 'dropped',
+    issues,
+  });
+  return kept ? replacement : null;
+}
+
+async function batchResultsOf(
+  ai: AiClient,
+  log: Logger,
+  batchId: string,
+): Promise<BatchResultLine[]> {
   const lines: BatchResultLine[] = [];
+  let index = 0;
   for await (const result of ai.batchResults(batchId)) {
-    lines.push(toResultLine(result));
+    const line = storedResultLine(log, batchId, index, result);
+    if (line !== null) lines.push(line);
+    index += 1;
   }
   return lines;
 }
@@ -461,7 +509,7 @@ async function adoptOrphans(
     const age = now - Date.parse(batch.createdAt);
     if (batch.status !== 'ended' || !(age <= ORPHAN_BATCH_MAX_DAYS * MS_PER_DAY)) continue;
     if ((await bucket.head(bucketKeys.aiBatchManifest(batch.batchId))) !== null) continue;
-    const lines = await batchResultsOf(ai, batch.batchId);
+    const lines = await batchResultsOf(ai, log, batch.batchId);
     const ids = new Set(lines.map((line) => line.customId));
     const match = [...pending].find(
       ([, manifest]) =>
@@ -566,7 +614,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
       continue;
     }
     // Collect step 2: the results are stored as received before any findings file is written.
-    const lines = orphans.results.get(batchId) ?? (await batchResultsOf(ai, batchId));
+    const lines = orphans.results.get(batchId) ?? (await batchResultsOf(ai, log, batchId));
     await writeBatchResults(bucket, batchId, lines);
     const byCustomId = new Map(lines.map((line) => [line.customId, line]));
     ended += 1;
@@ -721,6 +769,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
   // Collect step 6: the queue is written once with every re-queued and pass B entry.
   if (toQueue.length > 0) {
     const queue = new Map((await readQueue(bucket)).map((entry) => [queueKey(entry), entry]));
+    const mismatches: QueueUnionMismatchSample[] = [];
     for (const entry of toQueue) {
       const key = queueKey(entry);
       const existing = queue.get(key);
@@ -728,15 +777,14 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
         queue.set(key, entry);
         continue;
       }
-      try {
-        const union = unionEntries(existing, entry);
-        if (QueueEntrySchema.safeParse(union).success) {
-          queue.set(key, union);
-        }
-      } catch (error) {
-        if (!(error instanceof QueueUnionMismatch)) throw error;
+      const combined = combineEntries(existing, entry);
+      if (combined.kind === 'union') {
+        queue.set(key, combined.entry);
+      } else if (combined.kind === 'mismatch') {
+        mismatches.push(combined.sample);
       }
     }
+    logUnionMismatches(log, 'collect', mismatches);
     await writeQueue(bucket, [...queue.values()]);
   }
 

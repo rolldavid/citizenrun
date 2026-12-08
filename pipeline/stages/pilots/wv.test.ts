@@ -281,14 +281,18 @@ describe('West Virginia, the merged template', () => {
     ]);
     // A municipality's election day is its own (§§ 8-5-5, 3-1-31(a)): none.
     expect(datesOf(capture('municipal'), CHARLESTON, 'Charleston city Mayor')).toEqual([]);
-    // A board of education elected in turn with no cited split: no year is guessed (D-923).
+    // A board of education elected in turn with no cited split: elected at each regular primary
+    // (W. Va. Code 18-5-1b), its seats up not known (D-993 item 1).
     expect(
       datesOf(
         capture('schools'),
         KANAWHA_SCHOOLS,
         'Kanawha County School District Board of Education',
       ),
-    ).toEqual([]);
+    ).toEqual([
+      ['2026-05-12', 'general', null],
+      ['2028-05-09', 'general', null],
+    ]);
     // A county's supervisors: one at each primary day (groups 2024 and 2026, every four years).
     expect(
       datesOf(

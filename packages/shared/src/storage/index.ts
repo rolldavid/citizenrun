@@ -14,6 +14,8 @@ export {
   exportUserPrefix,
   incomingUploadKey,
   incomingUserPrefix,
+  postMediaKeys,
+  postPrefix,
   uploadIdOfAvatarKey,
 } from './object-keys.ts';
 

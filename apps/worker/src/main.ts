@@ -1,4 +1,11 @@
-import { createEnqueue, waitForDatabase, withEmailCounters } from '@citizenrun/db';
+import { performance } from 'node:perf_hooks';
+import { fileURLToPath } from 'node:url';
+import {
+  createEnqueue,
+  createFlagReader,
+  waitForDatabase,
+  withEmailCounters,
+} from '@citizenrun/db';
 import { EnvError, createLogger } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
@@ -8,8 +15,17 @@ import { loadEnv, logMissingOwnerInputs } from './env.ts';
 import type { WorkerEnv } from './env.ts';
 import { processStartedAt, writeHeartbeat } from './jobs/ops/heartbeat.ts';
 import { errorClassOf } from './jobs/types.ts';
+import { createWorkerAi } from './lib/ai.ts';
 import { createWorkerDb, createWorkerPool } from './lib/db.ts';
 import { createMailer } from './lib/mailer.ts';
+import {
+  ModelFilesError,
+  createOnnxClassifier,
+  readModelManifest,
+  verifyModelFiles,
+} from './lib/media/classifier.ts';
+import type { ImageClassifier } from './lib/media/classifier.ts';
+import { matchKnownMaterial } from './lib/media/known-material.ts';
 import { createOutboundFetch } from './lib/outbound-fetch.ts';
 import { createPushClient } from './lib/push.ts';
 import { installProcessErrorHandlers } from './lib/process-errors.ts';
@@ -31,6 +47,34 @@ function readEnv(): WorkerEnv {
   }
 }
 
+// The vendored classifier files: `apps/worker/models/` from both `src/main.ts` and `dist/main.js`.
+const MODELS_DIR = fileURLToPath(new URL('../models/', import.meta.url));
+
+/**
+ * Checks the model files against their pins and creates both sessions once, before any job can be
+ * fetched (D-279). A missing or changed file stops the boot, as an invalid environment does.
+ */
+async function loadClassifier(logger: Logger): Promise<ImageClassifier> {
+  const started = performance.now();
+  try {
+    const models = await readModelManifest(MODELS_DIR);
+    await verifyModelFiles(MODELS_DIR, models);
+    const classifier = await createOnnxClassifier(MODELS_DIR, models);
+    logger.info('classifier.ready', {
+      models: models.length,
+      ms: Math.round(performance.now() - started),
+    });
+    return classifier;
+  } catch (error) {
+    if (error instanceof ModelFilesError) {
+      // The file's name only, never a path.
+      logger.error('classifier.models_invalid', { file: error.file });
+      process.exit(1);
+    }
+    throw error;
+  }
+}
+
 async function start(env: WorkerEnv, logger: Logger): Promise<void> {
   const pool = createWorkerPool(env);
   // D-140: the database may be restarting; wait for it before anything else connects.
@@ -46,6 +90,10 @@ async function start(env: WorkerEnv, logger: Logger): Promise<void> {
   const abort = new AbortController();
   // Boot step 3: the image library's process settings, before any job can run (D-250).
   configureSharp();
+  const classifier = await loadClassifier(logger);
+  const ai = createWorkerAi(env, logger);
+  // The one flag reader of the process (D-556).
+  const flags = createFlagReader(db, clock);
 
   const boss = createBoss({ connectionString: env.DATABASE_URL, logger });
   await boss.start();
@@ -60,6 +108,10 @@ async function start(env: WorkerEnv, logger: Logger): Promise<void> {
     push,
     keys,
     outbound,
+    ai,
+    classifier,
+    knownMaterial: matchKnownMaterial,
+    flags,
     clock,
     abort,
   };

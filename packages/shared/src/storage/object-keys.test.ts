@@ -10,12 +10,16 @@ import {
   exportUserPrefix,
   incomingUploadKey,
   incomingUserPrefix,
+  postMediaKeys,
+  postPrefix,
   uploadIdOfAvatarKey,
 } from './object-keys.ts';
 
 const USER = '0195a7e0-0000-7000-8000-000000000001';
 const UPLOAD = '0195a7e0-0000-7000-8000-000000000002';
 const EXPORT = '0195a7e0-0000-7000-8000-000000000003';
+const POST = '0195a7e0-0000-7000-8000-000000000004';
+const MEDIA = '0195a7e0-0000-7000-8000-000000000005';
 
 describe('L-object-keys', () => {
   it("incoming keys use the type's extension", () => {
@@ -112,5 +116,35 @@ describe('L-object-keys', () => {
     const sha = '0f'.repeat(32);
     expect(civicFormKey(sha)).toBe(`civic/forms/${sha}.pdf`);
     expect(() => civicFormKey('ABC')).toThrow(RangeError);
+  });
+
+  it('post media keys', () => {
+    expect(postMediaKeys(POST, MEDIA, 'image')).toEqual({
+      object: `posts/${POST}/${MEDIA}/1080.jpg`,
+      thumb: `posts/${POST}/${MEDIA}/320.jpg`,
+      poster: null,
+    });
+    expect(postMediaKeys(POST, MEDIA, 'video')).toEqual({
+      object: `posts/${POST}/${MEDIA}/720.mp4`,
+      thumb: `posts/${POST}/${MEDIA}/320.jpg`,
+      poster: `posts/${POST}/${MEDIA}/poster.jpg`,
+    });
+  });
+
+  it('the post prefix', () => {
+    expect(postPrefix(POST)).toBe(`posts/${POST}/`);
+    const keys = postMediaKeys(POST, MEDIA, 'video');
+    for (const key of [keys.object, keys.thumb, keys.poster ?? '']) {
+      expect(key.startsWith(postPrefix(POST))).toBe(true);
+    }
+  });
+
+  it('refuses a malformed id', () => {
+    for (const bad of [POST.toUpperCase(), '../x', '', `${POST}/`, `${POST} `]) {
+      expect(() => postPrefix(bad)).toThrow(RangeError);
+      expect(() => postMediaKeys(bad, MEDIA, 'image')).toThrow(RangeError);
+      expect(() => postMediaKeys(POST, bad, 'image')).toThrow(RangeError);
+      expect(() => postMediaKeys(POST, bad, 'video')).toThrow(RangeError);
+    }
   });
 });

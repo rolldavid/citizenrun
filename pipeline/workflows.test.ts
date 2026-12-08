@@ -5,6 +5,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -522,6 +523,27 @@ describe('pipeline-bundle.yml', () => {
   });
 });
 
+describe('every pipeline workflow', () => {
+  it('runs every job with no daily cap per host (D-996)', () => {
+    const files = readdirSync(join(repoRoot(), '.github', 'workflows')).filter((file) =>
+      /^pipeline-.*\.yml$/.test(file),
+    );
+    expect(files.length).toBeGreaterThan(0);
+    const JobsOnly = z.looseObject({
+      jobs: z.record(
+        z.string(),
+        z.looseObject({ env: z.record(z.string(), z.string()).optional() }),
+      ),
+    });
+    for (const file of files) {
+      const flow = JobsOnly.parse(parse(text(file)));
+      for (const [id, entry] of Object.entries(flow.jobs)) {
+        expect(entry.env?.PIPELINE_HOST_DAILY_CAP, `${file} ${id}`).toBe('0');
+      }
+    }
+  });
+});
+
 describe('both pipeline workflows', () => {
   it('every job runs on ubuntu-24.04 in the staging Environment with the RAILWAY_STAGING_READY condition', () => {
     for (const [file, flow] of BOTH) {
@@ -656,6 +678,7 @@ const DATA_ENV = {
   DATA_ACCESS_KEY_ID: '${{ secrets.DATA_ACCESS_KEY_ID }}',
   DATA_SECRET_ACCESS_KEY: '${{ secrets.DATA_SECRET_ACCESS_KEY }}',
   PIPELINE_RUN_ID: '${{ github.run_id }}-${{ github.run_attempt }}',
+  PIPELINE_HOST_DAILY_CAP: '0',
 };
 const AI_ENV = {
   ...DATA_ENV,
@@ -1551,5 +1574,57 @@ describe('the schedules of data/sources.yaml', () => {
     expect(admits("github.event_name == 'workflow_dispatch' && inputs.command == 'x'", DAILY)).toBe(
       false,
     );
+  });
+});
+
+describe('pipeline-ops.yml', () => {
+  const OpsWorkflowSchema = z.looseObject({
+    name: z.string(),
+    on: z.looseObject({
+      schedule: z.array(z.strictObject({ cron: z.string() })),
+      workflow_dispatch: z.null(),
+    }),
+    permissions: z.unknown(),
+    concurrency: z.unknown(),
+    jobs: z.record(z.string(), JobSchema),
+  });
+
+  it('ops workflow', () => {
+    const body = text('pipeline-ops.yml');
+    const ops = OpsWorkflowSchema.parse(parse(body));
+    expect(ops.name).toBe('pipeline-ops');
+    expect(ops.on.schedule).toEqual([{ cron: '43 10 * * *' }]);
+    expect(Object.keys(ops.on)).toEqual(['schedule', 'workflow_dispatch']);
+    expect(ops.permissions).toEqual({ contents: 'read' });
+    expect(ops.concurrency).toEqual({ group: 'pipeline-ops', 'cancel-in-progress': false });
+    expect(Object.keys(ops.jobs)).toEqual(['ops']);
+    const entry = ops.jobs.ops;
+    expect(entry?.if).toBe("vars.RAILWAY_STAGING_READY == 'true'");
+    expect(entry?.environment).toBe('staging');
+    expect(entry?.['runs-on']).toBe('ubuntu-24.04');
+    expect(entry?.['timeout-minutes']).toBe(30);
+    expect(entry?.env).toEqual({
+      DATA_BUCKET: '${{ vars.DATA_BUCKET }}',
+      DATA_ENDPOINT: '${{ vars.DATA_ENDPOINT }}',
+      DATA_REGION: '${{ vars.DATA_REGION }}',
+      DATA_ACCESS_KEY_ID: '${{ secrets.DATA_ACCESS_KEY_ID }}',
+      DATA_SECRET_ACCESS_KEY: '${{ secrets.DATA_SECRET_ACCESS_KEY }}',
+      S3_FORCE_PATH_STYLE: 'false',
+      PIPELINE_RUN_ID: '${{ github.run_id }}-${{ github.run_attempt }}',
+      PIPELINE_HOST_DAILY_CAP: '0',
+    });
+    const steps = entry?.steps ?? [];
+    expect(steps.map((step) => step.uses ?? step.run)).toEqual([
+      'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+      './.github/actions/setup',
+      'pnpm run pipeline owner-saves load --from bucket',
+      'pnpm run pipeline ops-snapshot',
+    ]);
+    for (const line of body.split('\n').filter((row) => /uses: (?!\.\/)/.test(row))) {
+      expect(line).toMatch(/@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
+    }
+    expect(body).not.toContain('upload-artifact');
+    for (const step of steps) expect(step.uses ?? '').not.toMatch(/artifact/);
+    expect(body).not.toContain('pull_request_target');
   });
 });

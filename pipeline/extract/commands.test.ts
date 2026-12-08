@@ -11,8 +11,8 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { writeOpenMarker } from './batch-files.ts';
 import { aiCommands, requireAiBudget, requireLabelsBudget, skipWithoutKey } from './commands.ts';
 import { customIdFor } from './prompts.ts';
-import { writeQueue } from './queue.ts';
-import { FIXTURE_NOW, fixtureContext, storedEntry } from './queue.fixtures.ts';
+import { writeIncoming, writeQueue } from './queue.ts';
+import { FIXTURE_NOW, fixtureContext, fixtureEntry, storedEntry } from './queue.fixtures.ts';
 import { runSubmit } from './submit.ts';
 
 /** Records every method called on the bucket, reads and writes alike. */
@@ -180,6 +180,51 @@ describe('the AI commands', () => {
     ]);
     expect(calls).toEqual([]);
     expect(aiCalls).toEqual([]);
+  });
+
+  it('ai-submit and ai-collect without a key skip before a text found in two states is merged', async () => {
+    const inner = createMemoryBucket();
+    const shared = 'a'.repeat(64);
+    await writeIncoming(inner, 'YY', 'run-1', [fixtureEntry({ text_sha256: shared, state: 'YY' })]);
+    await writeIncoming(inner, 'ZZ', 'run-1', [fixtureEntry({ text_sha256: shared, state: 'ZZ' })]);
+    const before = inner.keys();
+    for (const name of ['ai-submit', 'ai-collect']) {
+      const { bucket, calls } = watchedBucket(inner);
+      const { log, lines } = captureLogger();
+      const ctx = withEnv(fixtureContext(bucket, { log }), { ANTHROPIC_API_KEY: null });
+      lines.length = 0;
+      const aiCalls: string[] = [];
+      expect(await command(name, refusingAi(aiCalls)).run(ctx, parseArgs([name]), null)).toBe(0);
+      expect(lines.map((line) => line.parsed)).toEqual([
+        expect.objectContaining({ event: 'ai.skipped', command: name, reason: 'no_key' }),
+      ]);
+      expect(calls).toEqual([]);
+      expect(aiCalls).toEqual([]);
+    }
+    expect(inner.keys()).toEqual(before);
+  });
+
+  it('ai-submit with a key merges past a text found in two states and submits the queued one', async () => {
+    const bucket = createMemoryBucket();
+    const yy = await storedEntry(bucket, 'Council members are paid $52,941 per year.', {
+      state: 'YY',
+    });
+    const zz = { ...yy, state: 'ZZ', jurisdiction_keys: ['census:000009'] };
+    await writeIncoming(bucket, 'YY', 'run-1', [yy]);
+    await writeIncoming(bucket, 'ZZ', 'run-1', [zz]);
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    ai.script(customIdFor(yy), { kind: 'findings', findings: [] });
+    const { log, lines } = captureLogger();
+    const exit = await command('ai-submit', ai).run(
+      fixtureContext(bucket, { log, runId: 'submit-1' }),
+      parseArgs(['ai-submit']),
+      null,
+    );
+    expect(exit).toBe(0);
+    expect(ai.batches.map((batch) => batch.customIds)).toEqual([[customIdFor(yy)]]);
+    expect(
+      lines.find((line) => line.parsed.event === 'ai_queue.union_mismatch')?.parsed,
+    ).toMatchObject({ step: 'merge', entries: 1, samples: [{ differs: ['state'] }] });
   });
 
   it('ai-collect --dry-run lists the open markers and calls the client never', async () => {

@@ -1,0 +1,101 @@
+# Utah's official candidate forms (PIPE-forms, D-334): the Lieutenant Governor's 2026 filing forms for the offices
+# whose candidates file with the Lieutenant Governor. A qualified political party candidate's petition sheets are
+# issued by the filing officer once the candidate declares an intent to gather signatures, and a personal campaign
+# committee is registered online, so neither has an entry; county and municipal offices file on the county or
+# municipal clerk's forms. A partisan declaration serves the line of whichever party the candidate names on it.
+- id: ut-partisan-us-house-declaration
+  kind: declaration
+  title: 2026 Declaration of Candidacy, U.S. House, Partisan
+  office_types: [us-house]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://vote.utah.gov/wp-content/uploads/2026/03/2026-Partisan-U.S.-House-Declaration-of-Candidacy.pdf
+  field_map: null
+- id: ut-partisan-legislative-declaration
+  kind: declaration
+  title: 2026 Declaration of Candidacy, Utah State Legislature, Partisan
+  office_types: [state-senate, state-house]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://vote.utah.gov/wp-content/uploads/2026/01/2026-Partisan-Legislative-Declaration-of-Candidacy.pdf
+  field_map: null
+- id: ut-partisan-usbe-declaration
+  kind: declaration
+  title: 2026 Declaration of Candidacy, Utah State Board of Education, Partisan
+  office_types: [state-education-board]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://vote.utah.gov/wp-content/uploads/2026/01/2026-Partisan-USBE-Declaration-of-Candidacy.pdf
+  field_map: null
+- id: ut-unaffiliated-us-house-declaration
+  kind: declaration
+  title: 2026 Declaration of Candidacy, U.S. House, Unaffiliated
+  office_types: [us-house]
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://vote.utah.gov/wp-content/uploads/2026/03/2026-Unaffiliated-U.S.-House-Declaration-of-Candidacy.pdf
+  field_map: null
+- id: ut-unaffiliated-legislative-declaration
+  kind: declaration
+  title: 2026 Declaration of Candidacy, Utah State Legislature, Unaffiliated
+  office_types: [state-senate, state-house]
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://vote.utah.gov/wp-content/uploads/2026/01/2026-Unaffiliated-Legislative-Declaration-of-Candidacy.pdf
+  field_map: null
+- id: ut-unaffiliated-usbe-declaration
+  kind: declaration
+  title: 2026 Declaration of Candidacy, Utah State Board of Education, Unaffiliated
+  office_types: [state-education-board]
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://vote.utah.gov/wp-content/uploads/2026/01/2026-Unaffiliated-USBE-Declaration-of-Candidacy.pdf
+  field_map: null
+- id: ut-unaffiliated-candidate-packet
+  kind: petition
+  title: Unaffiliated Candidate Packet
+  office_types: [us-house, state-senate, state-house, state-education-board]
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://vote.utah.gov/wp-content/uploads/2025/12/UNAFFILIATED-CANDIDATE-PACKET.pdf
+  field_map: null
+- id: ut-write-in-us-house-declaration
+  kind: declaration
+  title: 2026 Declaration of Candidacy, U.S. House, Write-In
+  office_types: [us-house]
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://vote.utah.gov/wp-content/uploads/2026/03/2026-Write-In-U.S.-House-Declaration-of-Candidacy.pdf
+  field_map: null
+- id: ut-write-in-legislative-declaration
+  kind: declaration
+  title: 2026 Declaration of Candidacy, Utah State Legislature, Write-In
+  office_types: [state-senate, state-house]
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://vote.utah.gov/wp-content/uploads/2026/01/2026-Write-In-Legislative-Declaration-of-Candidacy.pdf
+  field_map: null
+- id: ut-write-in-usbe-declaration
+  kind: declaration
+  title: 2026 Declaration of Candidacy, Utah State Board of Education, Write-In
+  office_types: [state-education-board]
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://vote.utah.gov/wp-content/uploads/2026/01/2026-Write-In-USBE-Declaration-of-Candidacy.pdf
+  field_map: null
+- id: ut-name-affidavit
+  kind: other
+  title: 2026 Name Affidavit
+  office_types: [us-house, state-senate, state-house, state-education-board]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://vote.utah.gov/wp-content/uploads/2025/12/2026-Name-Affidavit.pdf
+  field_map: null
+- id: ut-candidate-withdrawal
+  kind: other
+  title: 2026 Candidate Withdrawal Form
+  office_types: [us-house, state-senate, state-house, state-education-board]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://vote.utah.gov/wp-content/uploads/2025/12/2026-Candidate-Withdrawal-Form.pdf
+  field_map: null

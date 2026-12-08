@@ -134,12 +134,27 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'notify.push': { kind: 'notification', notificationId: SAMPLE_ID, sessionIds: null },
   'notify.push-receipts': { ticketRowIds: [SAMPLE_ID], attempt: 1 },
   'notify.deadlines': {},
+  'media.process.video': { target: 'post_media', mediaId: SAMPLE_ID },
+  'moderate.text': { kind: 'comment', targetId: SAMPLE_ID, reason: 'new_account' },
+  'moderate.release': { kind: 'bio', targetId: SAMPLE_ID },
+  'moderate.photo': { target: 'post_media', mediaId: SAMPLE_ID },
+  'moderate.sweep': {},
+  'legal.hold': {
+    holdId: SAMPLE_ID,
+    reason: 'ncmec_report',
+    targetType: 'post_media',
+    targetId: SAMPLE_ID,
+    adminId: null,
+  },
   'reports.sla': { scope: 'digest' },
   'money.poll': {},
   'money.load': { bundleId: SAMPLE_ID, mode: 'reload' },
   'record-reports.export': {},
   'record-overrides.export': {},
   'record-reports.sla': {},
+  'data-ops.ingest': {},
+  'data-ops.save-copy': { uploadId: SAMPLE_ID },
+  'data-ops.digest': {},
 };
 
 const LONG = 'a'.repeat(65);
@@ -229,7 +244,7 @@ describe('the job list', () => {
     const at = kinds.indexOf('push_credentials');
     expect(at).toBeGreaterThanOrEqual(0);
     expect(kinds[at + 1]).toBe('cost_projection');
-    expect(kinds.at(-1)).toBe('moderation_digest');
+    expect(kinds.slice(-3)).toEqual(['moderation_digest', 'stuck_items', 'data_digest']);
     expect(
       JOB_PAYLOADS['ops.alert'].safeParse({ kind: 'push_credentials', values: {} }).success,
     ).toBe(true);
@@ -277,28 +292,62 @@ describe('the job list', () => {
     expect(schema.safeParse({ exportId: SAMPLE_ID, userId: SAMPLE_ID }).success).toBe(false);
   });
 
-  it('a media.process.image payload names an avatar upload by its ids', () => {
+  it('a media.process.image payload names an avatar upload or a post medium by its ids', () => {
     const schema = JOB_PAYLOADS['media.process.image'];
     const avatar = { target: 'avatar', userId: SAMPLE_ID, uploadId: SAMPLE_ID };
     expect(schema.safeParse(avatar).success).toBe(true);
     expect(schema.safeParse({ ...avatar, uploadId: 'not-a-uuid' }).success).toBe(false);
     expect(schema.safeParse({ ...avatar, key: 'incoming/x.jpg' }).success).toBe(false);
-    // The other targets arrive with their paths in later milestones.
-    expect(schema.safeParse({ target: 'post_media', mediaId: SAMPLE_ID }).success).toBe(false);
+    const postMedia = { target: 'post_media', mediaId: SAMPLE_ID };
+    expect(schema.parse(postMedia)).toEqual(postMedia);
+    expect(schema.safeParse({ ...postMedia, mediaId: 'not-a-uuid' }).success).toBe(false);
+    expect(schema.safeParse({ ...postMedia, postId: SAMPLE_ID }).success).toBe(false);
+    expect(schema.safeParse({ target: 'post_media' }).success).toBe(false);
+    // Message photos and person photos arrive with their paths in later milestones.
     expect(schema.safeParse({ target: 'message', messageId: SAMPLE_ID }).success).toBe(false);
+    expect(
+      schema.safeParse({ target: 'person_photo', personId: SAMPLE_ID, uploadId: SAMPLE_ID })
+        .success,
+    ).toBe(false);
+    expect(walkSchema('media.process.image', schema).violations).toEqual([]);
   });
 
-  it('an uploads.cleanup payload names an avatar upload by its ids', () => {
+  it('an uploads.cleanup payload names a post, an avatar upload or an upload by its ids', () => {
     const schema = JOB_PAYLOADS['uploads.cleanup'];
     const avatar = { scope: 'avatar', userId: SAMPLE_ID, uploadId: SAMPLE_ID };
     expect(schema.safeParse(avatar).success).toBe(true);
     expect(schema.safeParse({ scope: 'avatar', userId: SAMPLE_ID }).success).toBe(false);
     expect(schema.safeParse({ ...avatar, prefix: 'avatars/' }).success).toBe(false);
-    // The other scopes arrive with their paths in later milestones.
-    expect(schema.safeParse({ scope: 'upload', uploadId: SAMPLE_ID }).success).toBe(false);
+    const post = { scope: 'post', postId: SAMPLE_ID, uploadIds: [SAMPLE_ID] };
+    expect(schema.parse(post)).toEqual(post);
+    expect(schema.parse({ ...post, uploadIds: [] })).toEqual({ ...post, uploadIds: [] });
+    expect(schema.safeParse({ scope: 'post', postId: SAMPLE_ID }).success).toBe(false);
+    expect(schema.safeParse({ ...post, uploadIds: ['not-a-uuid'] }).success).toBe(false);
+    expect(schema.safeParse({ ...post, prefix: 'posts/' }).success).toBe(false);
+    const upload = { scope: 'upload', uploadId: SAMPLE_ID };
+    expect(schema.parse(upload)).toEqual(upload);
+    expect(schema.safeParse({ ...upload, userId: SAMPLE_ID }).success).toBe(false);
+    expect(schema.safeParse({ scope: 'upload' }).success).toBe(false);
+    // Person photos arrive with their path in a later milestone.
     expect(
-      schema.safeParse({ scope: 'post', postId: SAMPLE_ID, uploadIds: [SAMPLE_ID] }).success,
+      schema.safeParse({ scope: 'person_photo', personId: SAMPLE_ID, uploadId: SAMPLE_ID }).success,
     ).toBe(false);
+    expect(walkSchema('uploads.cleanup', schema).violations).toEqual([]);
+  });
+
+  it('a post cleanup names at most ten uploads', () => {
+    const schema = JOB_PAYLOADS['uploads.cleanup'];
+    const ids = (count: number): string[] =>
+      Array.from(
+        { length: count },
+        (_, index) => `0195d2c4-7a10-7c3e-9a51-${index.toString(16).padStart(12, '0')}`,
+      );
+    expect(schema.safeParse({ scope: 'post', postId: SAMPLE_ID, uploadIds: ids(10) }).success).toBe(
+      true,
+    );
+    expect(schema.safeParse({ scope: 'post', postId: SAMPLE_ID, uploadIds: ids(11) }).success).toBe(
+      false,
+    );
   });
 
   it('a cleanup.retention payload names its scope only', () => {
@@ -455,12 +504,105 @@ describe('the job list', () => {
       expect(JOB_PAYLOADS[name].safeParse({ reportId: SAMPLE_ID }).success, name).toBe(false);
     }
     // The money load's names come first, then the two exports and the dispute clock.
-    expect(JOB_NAMES.slice(JOB_NAMES.indexOf('money.load'))).toEqual([
+    expect(
+      JOB_NAMES.slice(JOB_NAMES.indexOf('money.load'), JOB_NAMES.indexOf('money.load') + 4),
+    ).toEqual([
       'money.load',
       'record-reports.export',
       'record-overrides.export',
       'record-reports.sla',
     ]);
+  });
+
+  it('the names the media jobs send before their handlers take ids only', () => {
+    // In the job list's order: the moderation names, then legal.hold, before the dispute clock's
+    // reports.sla.
+    expect(JOB_NAMES.slice(JOB_NAMES.indexOf('notify.deadlines'))).toEqual([
+      'notify.deadlines',
+      'media.process.video',
+      'moderate.text',
+      'moderate.release',
+      'moderate.photo',
+      'moderate.sweep',
+      'legal.hold',
+      'reports.sla',
+      'money.poll',
+      'money.load',
+      'record-reports.export',
+      'record-overrides.export',
+      'record-reports.sla',
+      'data-ops.ingest',
+      'data-ops.save-copy',
+      'data-ops.digest',
+    ]);
+    expect(JOB_POLICIES['moderate.photo']).toBe('standard');
+    expect(JOB_POLICIES['legal.hold']).toBe('standard');
+    expect(JOB_PAYLOADS['moderate.photo']).toBe(ModeratePhotoPayloadSchema);
+    expect(JOB_PAYLOADS['legal.hold']).toBe(LegalHoldPayloadSchema);
+    const photos: JobPayload<'moderate.photo'>[] = [
+      { target: 'post_media', mediaId: SAMPLE_ID },
+      { target: 'avatar', userId: SAMPLE_ID, uploadId: SAMPLE_ID },
+      { target: 'person_photo', personId: SAMPLE_ID, uploadId: SAMPLE_ID },
+    ];
+    for (const photo of photos) {
+      expect(JOB_PAYLOADS['moderate.photo'].parse(photo), photo.target).toEqual(photo);
+    }
+    expect(
+      JOB_PAYLOADS['moderate.photo'].safeParse({ target: 'message', messageId: SAMPLE_ID }).success,
+    ).toBe(false);
+    const hold: JobPayload<'legal.hold'> = {
+      holdId: SAMPLE_ID,
+      reason: 'ncmec_report',
+      targetType: 'user',
+      targetId: SAMPLE_ID,
+      adminId: null,
+    };
+    expect(JOB_PAYLOADS['legal.hold'].parse(hold)).toEqual(hold);
+    expect(JOB_PAYLOADS['legal.hold'].safeParse({ ...hold, adminId: undefined }).success).toBe(
+      false,
+    );
+    expect(JOB_PAYLOADS['legal.hold'].safeParse({ ...hold, note: 'x' }).success).toBe(false);
+    for (const name of ['moderate.photo', 'legal.hold'] as const) {
+      expect(walkSchema(name, JOB_PAYLOADS[name]).violations, name).toEqual([]);
+    }
+  });
+
+  it('the data operations jobs, their payloads and policies', () => {
+    expect(JOB_NAMES.slice(JOB_NAMES.indexOf('record-reports.sla') + 1)).toEqual([
+      'data-ops.ingest',
+      'data-ops.save-copy',
+      'data-ops.digest',
+    ]);
+    expect(JOB_POLICIES['data-ops.ingest']).toBe('stately');
+    expect(JOB_POLICIES['data-ops.save-copy']).toBe('standard');
+    expect(JOB_POLICIES['data-ops.digest']).toBe('stately');
+    for (const name of ['data-ops.ingest', 'data-ops.digest'] as const) {
+      expect(JOB_PAYLOADS[name].safeParse({}).success, name).toBe(true);
+      expect(JOB_PAYLOADS[name].safeParse({ uploadId: SAMPLE_ID }).success, name).toBe(false);
+    }
+    const copy = JOB_PAYLOADS['data-ops.save-copy'];
+    expect(copy.safeParse({ uploadId: SAMPLE_ID }).success).toBe(true);
+    expect(copy.safeParse({}).success).toBe(false);
+    expect(copy.safeParse({ uploadId: 'owner-saves/zz/u-x.pdf' }).success).toBe(false);
+    expect(copy.safeParse({ uploadId: SAMPLE_ID, fileName: 'x.pdf' }).success).toBe(false);
+  });
+
+  it('the data digest alert takes flat short values', () => {
+    const schema = JOB_PAYLOADS['ops.alert'];
+    expect(OpsAlertKindSchema.options).toContain('data_digest');
+    const values = {
+      since: '2027-01-04',
+      failures: 2,
+      failure1: 'pipeline-crawl.yml · crawl: failure 2027-01-08',
+      owner1: 'ZZ · Fixture item',
+      ownerOpen: 7,
+      link: 'https://admin.example.test/admin/data',
+    };
+    expect(schema.safeParse({ kind: 'data_digest', values }).success).toBe(true);
+    expect(
+      schema.safeParse({ kind: 'data_digest', values: { ...values, owner1: 'x'.repeat(121) } })
+        .success,
+    ).toBe(false);
   });
 
   it('reports.sla takes its scope and nothing else', () => {
@@ -632,8 +774,51 @@ describe('the notification vocabularies', () => {
     expect(NotifyEventSchema.safeParse(notice).success).toBe(true);
     expect(NotifyEventSchema.safeParse({ ...notice, kind: 'links_decided' }).success).toBe(false);
     expect(
-      NotifyEventSchema.safeParse({ event: 'like', postId: SAMPLE_ID, actorId: SAMPLE_ID }).success,
+      NotifyEventSchema.safeParse({
+        event: 'help_offer',
+        userId: SAMPLE_ID,
+        candidateUserId: SAMPLE_ID,
+      }).success,
     ).toBe(false);
+    expect(
+      NotifyEventSchema.safeParse({ event: 'like', postId: SAMPLE_ID, actorId: SAMPLE_ID, x: 1 })
+        .success,
+    ).toBe(false);
+  });
+
+  it('the social events of this milestone parse with ids only', () => {
+    const events = [
+      { event: 'like', postId: SAMPLE_ID, actorId: SAMPLE_ID },
+      { event: 'comment_live', commentId: SAMPLE_ID },
+      { event: 'repost', repostId: SAMPLE_ID },
+      { event: 'follow', followerId: SAMPLE_ID, targetType: 'user', targetId: SAMPLE_ID },
+      { event: 'follow', followerId: SAMPLE_ID, targetType: 'person', targetId: SAMPLE_ID },
+      { event: 'post_live', postId: SAMPLE_ID },
+      { event: 'report_decided', reportId: SAMPLE_ID },
+    ];
+    for (const event of events) {
+      expect(NotifyEventSchema.parse(event), event.event).toEqual(event);
+    }
+    expect(
+      NotifyEventSchema.safeParse({
+        event: 'follow',
+        followerId: SAMPLE_ID,
+        targetType: 'office',
+        targetId: SAMPLE_ID,
+      }).success,
+    ).toBe(false);
+    expect(NotifyEventSchema.options.map((option) => option.shape.event.value)).toEqual([
+      'like',
+      'comment_live',
+      'repost',
+      'follow',
+      'post_live',
+      'public_declaration',
+      'deadline_changed',
+      'report_decided',
+      'account_notice',
+      'admin_alert',
+    ]);
   });
 
   it('a push names a notification or a group of one type, for up to ten sessions', () => {
@@ -745,18 +930,10 @@ describe('the moderation and compliance payloads', () => {
     ]);
   });
 
-  it('no new queue name is listed yet, and reports.sla keeps its row', () => {
-    for (const name of [
-      'media.process.video',
-      'moderate.text',
-      'moderate.release',
-      'moderate.photo',
-      'moderate.sweep',
-      'legal.hold',
-      'legal.destroy',
-      'ai.ledger-sync',
-      'replay.log',
-    ]) {
+  it('a name is listed only once its sender or handler is built, and reports.sla keeps its row', () => {
+    // moderate.photo and legal.hold arrive with the media jobs that send them, media.process.video
+    // and the other moderation names with their handlers.
+    for (const name of ['legal.destroy', 'ai.ledger-sync', 'replay.log']) {
       expect(JOB_NAMES as readonly string[], name).not.toContain(name);
     }
     // `reports.sla` was registered early with the dispute clock (D-976): its row and the standalone
@@ -772,6 +949,63 @@ describe('the moderation and compliance payloads', () => {
         JOB_PAYLOADS['reports.sla'].safeParse(sample).success,
       );
     }
+  });
+
+  it('the moderation names take their payloads, with their handlers', () => {
+    expect(JOB_PAYLOADS['moderate.text']).toBe(ModerateTextPayloadSchema);
+    expect(JOB_PAYLOADS['moderate.release']).toBe(ModerateReleasePayloadSchema);
+    expect(JOB_PAYLOADS['moderate.sweep']).toBe(ModerateSweepPayloadSchema);
+    expect(JOB_POLICIES['moderate.text']).toBe('standard');
+    expect(JOB_POLICIES['moderate.release']).toBe('standard');
+    expect(JOB_POLICIES['moderate.sweep']).toBe('stately');
+    const texts: JobPayload<'moderate.text'>[] = [
+      { kind: 'caption', targetId: SAMPLE_ID, reason: 'keyword' },
+      { kind: 'comment', targetId: SAMPLE_ID, reason: 'new_account' },
+      { kind: 'bio', targetId: SAMPLE_ID, reason: 'report' },
+    ];
+    for (const text of texts) {
+      expect(JOB_PAYLOADS['moderate.text'].parse(text), text.kind).toEqual(text);
+    }
+    expect(JOB_PAYLOADS['moderate.text'].safeParse({ ...texts[0], kind: 'message' }).success).toBe(
+      false,
+    );
+    expect(JOB_PAYLOADS['moderate.text'].safeParse({ ...texts[0], text: 'x' }).success).toBe(false);
+    const release: JobPayload<'moderate.release'> = { kind: 'caption', targetId: SAMPLE_ID };
+    expect(JOB_PAYLOADS['moderate.release'].parse(release)).toEqual(release);
+    expect(
+      JOB_PAYLOADS['moderate.release'].safeParse({ ...release, reason: 'keyword' }).success,
+    ).toBe(false);
+    expect(JOB_PAYLOADS['moderate.sweep'].parse({})).toEqual({});
+    expect(JOB_PAYLOADS['moderate.sweep'].safeParse({ x: 1 }).success).toBe(false);
+    for (const name of ['moderate.text', 'moderate.release', 'moderate.sweep'] as const) {
+      expect(walkSchema(name, JOB_PAYLOADS[name]).violations, name).toEqual([]);
+    }
+  });
+
+  it('the stuck items alert kind', () => {
+    expect(
+      JOB_PAYLOADS['ops.alert'].safeParse({
+        kind: 'stuck_items',
+        values: { what: 'moderation', count: 21 },
+      }).success,
+    ).toBe(true);
+  });
+
+  it('media.process.video names a post medium by its id, with its handler', () => {
+    expect(JOB_NAMES.indexOf('media.process.video')).toBe(
+      JOB_NAMES.indexOf('notify.deadlines') + 1,
+    );
+    expect(JOB_POLICIES['media.process.video']).toBe('standard');
+    expect(JOB_PAYLOADS['media.process.video']).toBe(MediaProcessVideoPayloadSchema);
+    const schema = JOB_PAYLOADS['media.process.video'];
+    const video: JobPayload<'media.process.video'> = { target: 'post_media', mediaId: SAMPLE_ID };
+    expect(schema.parse(video)).toEqual(video);
+    expect(schema.safeParse({ ...video, mediaId: 'not-a-uuid' }).success).toBe(false);
+    expect(schema.safeParse({ ...video, key: 'incoming/x.mp4' }).success).toBe(false);
+    expect(
+      schema.safeParse({ target: 'avatar', userId: SAMPLE_ID, uploadId: SAMPLE_ID }).success,
+    ).toBe(false);
+    expect(walkSchema('media.process.video', schema).violations).toEqual([]);
   });
 
   it('payloads are strict and exact', () => {

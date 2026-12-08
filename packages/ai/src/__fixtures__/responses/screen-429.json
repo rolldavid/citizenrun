@@ -1,0 +1,21 @@
+{
+  "origin": "reference",
+  "request": {
+    "method": "POST",
+    "path": "/v1/messages"
+  },
+  "status": 429,
+  "headers": {
+    "content-type": "application/json",
+    "retry-after": "1",
+    "request-id": "req_fixture_screen_9"
+  },
+  "body": {
+    "type": "error",
+    "error": {
+      "type": "rate_limit_error",
+      "message": "This request would exceed the rate limit for your organization of 50 requests per minute."
+    },
+    "request_id": "req_fixture_screen_9"
+  }
+}

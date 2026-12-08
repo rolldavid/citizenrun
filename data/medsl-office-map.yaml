@@ -48,9 +48,18 @@
 - { state: KY, office: STATE SENATE, office_type_id: state-senate }
 - { state: MA, office: STATE HOUSE, office_type_id: state-house }
 - { state: MA, office: STATE SENATE, office_type_id: state-senate }
+- { state: ME, office: GOVERNOR, office_type_id: governor }
 - { state: ME, office: STATE HOUSE, office_type_id: state-house }
 - { state: ME, office: STATE SENATE, office_type_id: state-senate }
 - { state: MI, office: STATE HOUSE, office_type_id: state-house }
+- { state: MN, office: ASSOCIATE JUSTICE - SUPREME COURT, office_type_id: state-appellate-judge }
+- { state: MN, office: ASSOCIATE JUSTICE - SUPREME COURT 3, office_type_id: state-appellate-judge }
+- { state: MN, office: ASSOCIATE JUSTICE - SUPREME COURT 6, office_type_id: state-appellate-judge }
+- { state: MN, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: MN, office: CHIEF JUSTICE - SUPREME COURT, office_type_id: state-appellate-judge }
+- { state: MN, office: GOVERNOR, office_type_id: governor }
+- { state: MN, office: SECRETARY OF STATE, office_type_id: secretary-of-state }
+- { state: MN, office: STATE AUDITOR, office_type_id: statewide-executive-other }
 - { state: MN, office: STATE HOUSE, office_type_id: state-house }
 - { state: MN, office: STATE SENATE, office_type_id: state-senate }
 - { state: MO, office: STATE HOUSE, office_type_id: state-house }
@@ -68,7 +77,12 @@
 - { state: NC, office: STATE SENATE, office_type_id: state-senate }
 - { state: ND, office: STATE HOUSE, office_type_id: state-house }
 - { state: ND, office: STATE SENATE, office_type_id: state-senate }
+- { state: NE, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: NE, office: AUDITOR OF PUBLIC ACCOUNTS, office_type_id: statewide-executive-other }
+- { state: NE, office: GOVERNOR, office_type_id: governor }
+- { state: NE, office: SECRETARY OF STATE, office_type_id: secretary-of-state }
 - { state: NE, office: STATE SENATE, office_type_id: state-senate }
+- { state: NE, office: STATE TREASURER, office_type_id: state-treasurer }
 - { state: NH, office: STATE HOUSE, office_type_id: state-house }
 - { state: NH, office: STATE SENATE, office_type_id: state-senate }
 - { state: NJ, office: STATE HOUSE, office_type_id: state-house }
@@ -96,8 +110,19 @@
 - { state: RI, office: STATE SENATE, office_type_id: state-senate }
 - { state: SC, office: STATE HOUSE, office_type_id: state-house }
 - { state: SC, office: STATE SENATE, office_type_id: state-senate }
+- { state: SD, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- {
+    state: SD,
+    office: COMMISSIONER OF SCHOOL AND PUBLIC LANDS,
+    office_type_id: oil-gas-land-commission,
+  }
+- { state: SD, office: GOVERNOR, office_type_id: governor }
+- { state: SD, office: PUBLIC UTILITIES COMMISSIONER, office_type_id: utility-commission }
+- { state: SD, office: SECRETARY OF STATE, office_type_id: secretary-of-state }
+- { state: SD, office: STATE AUDITOR, office_type_id: statewide-executive-other }
 - { state: SD, office: STATE HOUSE, office_type_id: state-house }
 - { state: SD, office: STATE SENATE, office_type_id: state-senate }
+- { state: SD, office: STATE TREASURER, office_type_id: state-treasurer }
 - { state: TN, office: STATE HOUSE, office_type_id: state-house }
 - { state: TN, office: STATE SENATE, office_type_id: state-senate }
 - { state: TX, office: ATTORNEY GENERAL, office_type_id: attorney-general }
@@ -105,8 +130,14 @@
 - { state: TX, office: LIEUTENANT GOVERNOR, office_type_id: statewide-executive-other }
 - { state: TX, office: STATE HOUSE, office_type_id: state-house }
 - { state: TX, office: STATE SENATE, office_type_id: state-senate }
+- { state: UT, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: UT, office: GOVERNOR, office_type_id: governor }
+- { state: UT, office: STATE AUDITOR, office_type_id: statewide-executive-other }
 - { state: UT, office: STATE HOUSE, office_type_id: state-house }
 - { state: UT, office: STATE SENATE, office_type_id: state-senate }
+- { state: UT, office: STATE TREASURER, office_type_id: state-treasurer }
+- { state: UT, office: US HOUSE, office_type_id: us-house }
+- { state: UT, office: US SENATE, office_type_id: us-senate }
 - { state: VT, office: STATE HOUSE, office_type_id: state-house }
 - { state: VT, office: STATE SENATE, office_type_id: state-senate }
 - { state: WA, office: ATTORNEY GENERAL, office_type_id: attorney-general }

@@ -22,6 +22,7 @@ import {
   writeRecordsFixture,
 } from '../../bundle/__fixtures__/records/build.ts';
 import { insertRecordsWorld } from '../../bundle/__fixtures__/records/world.ts';
+import type { InsertedMoneyWorld } from '../../bundle/__fixtures__/money/world.ts';
 import type { Db } from '../../client.ts';
 import * as recordsSchema from '../../schema/records.ts';
 import type { Enqueue } from '../../queue/enqueue.ts';
@@ -30,6 +31,7 @@ import {
   fixtureEnqueue,
   getTestBucket,
   getTestDb,
+  insertOfficeholder,
   insertUser,
 } from '../../testing/index.ts';
 import { runSeed } from '../index.ts';
@@ -127,13 +129,31 @@ async function insertSeedUsers(): Promise<void> {
   await insertUser(db, { id: SEED_USER_IDS.admin });
 }
 
-/** Writes the base rows of the fixture world as the sample folder and returns its manifest path. */
-async function writeSample(): Promise<string> {
+/** Writes the base rows of the fixture world as the sample folder; returns the world and the manifest path. */
+async function writeSampleWorld(): Promise<{ world: InsertedMoneyWorld; path: string }> {
   await insertSeedUsers();
   const world = await insertMoneyWorld(db);
-  return writeMoneyFixture(
+  const path = await writeMoneyFixture(
     buildMoneyFixture(baseMoneyRows(world), { version: SAMPLE_VERSION }),
     dir,
+  );
+  return { world, path };
+}
+
+/** Writes the base rows of the fixture world as the sample folder and returns its manifest path. */
+async function writeSample(): Promise<string> {
+  return (await writeSampleWorld()).path;
+}
+
+/** The seeded report's person, due instant and election window. */
+async function seededClock(): Promise<
+  { person_id: string | null; due_at: string; election_window: boolean }[]
+> {
+  return db.execute<{ person_id: string | null; due_at: string; election_window: boolean }>(
+    sql`select person_id, to_char(due_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as due_at,
+               election_window
+        from record_reports`,
+    'objects',
   );
 }
 
@@ -399,5 +419,60 @@ describe('seed step 090-money-records', () => {
       'checksums',
     );
     expect(await recordRows()).toEqual({});
+  });
+
+  // L-record-clock (12c 4.9) for the seeded report: weekdays and times of day are New York's.
+  describe("the report's dispute clock", () => {
+    it('a report whose person holds no office and runs for none is due in five business days', async () => {
+      const { world, path } = await writeSampleWorld();
+      // A Thursday, 33 days before the office's election, which is not A's.
+      const anchor = new Date('2026-10-01T16:00:00.000Z');
+      await seedMoneyRecords(db, anchor, paths({ money: path }));
+      expect(await seededClock()).toEqual([
+        {
+          person_id: world.personAId,
+          due_at: '2026-10-08T16:00:00.000Z',
+          election_window: false,
+        },
+      ]);
+    });
+
+    it("an election of the person's office within 60 days makes the report due in two business days", async () => {
+      const { world, path } = await writeSampleWorld();
+      await insertOfficeholder(db, {
+        personId: world.personAId,
+        officeId: world.officeId,
+        until: null,
+      });
+      const anchor = new Date('2026-10-01T16:00:00.000Z');
+      await seedMoneyRecords(db, anchor, paths({ money: path }));
+      expect(await seededClock()).toEqual([
+        {
+          person_id: world.personAId,
+          // The next Monday, same New York time.
+          due_at: '2026-10-05T16:00:00.000Z',
+          election_window: true,
+        },
+      ]);
+    });
+
+    it('an election more than 60 days away leaves five business days', async () => {
+      const { world, path } = await writeSampleWorld();
+      await insertOfficeholder(db, {
+        personId: world.personAId,
+        officeId: world.officeId,
+        until: null,
+      });
+      // A Monday, 155 days before the election.
+      const anchor = new Date('2026-06-01T12:00:00.000Z');
+      await seedMoneyRecords(db, anchor, paths({ money: path }));
+      expect(await seededClock()).toEqual([
+        {
+          person_id: world.personAId,
+          due_at: '2026-06-08T12:00:00.000Z',
+          election_window: false,
+        },
+      ]);
+    });
   });
 });

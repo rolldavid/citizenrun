@@ -8,8 +8,11 @@ import { z } from 'zod';
 import { BRAND, JOB_POLICIES } from '@citizenrun/shared';
 import {
   ANDROID_API_ORIGIN,
+  AWAITING_HANDLER_QUEUES,
   CI_JOBS,
+  IMAGE_BUILDS,
   IMAGE_SMOKES,
+  MEDIA_TESTS_STEP,
   MIN_FREE_BYTES_FOR_IMAGES,
   NIGHTLY_JOBS,
   NO_LOCAL_FORM,
@@ -25,6 +28,7 @@ import {
   parseCiLocalArgs,
   readDurations,
   readGitleaksPin,
+  runImagesJob,
   selectJobs,
   showLogsAndRemove,
   startChild,
@@ -617,6 +621,72 @@ describe('the api smoke clean-up', () => {
   });
 });
 
+describe('the images job', () => {
+  let folder: string | null = null;
+
+  afterEach(() => {
+    if (folder !== null) {
+      rmSync(folder, { recursive: true, force: true });
+      folder = null;
+    }
+  });
+
+  it('the images job builds the media test target and runs the media tests', async () => {
+    expect(IMAGE_BUILDS).toContainEqual([
+      'build',
+      '-f',
+      'docker/worker.Dockerfile',
+      '--target',
+      'media-test',
+      '-t',
+      'citizenrun-worker-media-test:local',
+      '.',
+    ]);
+    expect(MEDIA_TESTS_STEP).toEqual(['test:media', '--no-build']);
+
+    // The job itself, with stand-in docker and pnpm on PATH that append each call's arguments,
+    // and the three smokes replaced by stand-ins that append their names.
+    folder = mkdtempSync(join(tmpdir(), 'ci-local-images-'));
+    const record = join(folder, 'calls.txt');
+    for (const tool of ['docker', 'pnpm']) {
+      const shim = join(folder, tool);
+      writeFileSync(shim, `#!/bin/sh\necho "${tool} $*" >> '${record}'\n`);
+      chmodSync(shim, 0o755);
+    }
+    const smokes = IMAGE_SMOKES.map((smoke) => ({
+      name: smoke.name,
+      run: () => {
+        writeFileSync(record, `smoke ${smoke.name}\n`, { flag: 'a' });
+        return Promise.resolve();
+      },
+    }));
+    await runImagesJob(
+      {
+        root: ROOT,
+        base: 'main',
+        updateSnapshots: false,
+        env: { PATH: `${folder}:/usr/bin:/bin`, TZ: 'UTC' },
+      },
+      { smokes, freeBytes: () => MIN_FREE_BYTES_FOR_IMAGES },
+    );
+    const calls = readFileSync(record, 'utf8').trim().split('\n');
+    const builds = calls.filter((call) => call.startsWith('docker build '));
+    expect(builds).toEqual([
+      'docker build -f docker/api.Dockerfile -t citizenrun-api:local .',
+      'docker build -f docker/worker.Dockerfile -t citizenrun-worker:local .',
+      'docker build -f docker/backup.Dockerfile -t citizenrun-backup:local .',
+      'docker build -f docker/worker.Dockerfile --target media-test -t citizenrun-worker-media-test:local .',
+    ]);
+    // Step (1) comes first, and the media tests run after the backup smoke.
+    expect(calls.slice(0, 4)).toEqual(builds);
+    expect(calls.indexOf('smoke backup')).toBeGreaterThan(calls.indexOf('smoke worker'));
+    expect(calls.at(-1)).toBe('pnpm test:media --no-build');
+    expect(calls.indexOf('pnpm test:media --no-build')).toBeGreaterThan(
+      calls.indexOf('smoke backup'),
+    );
+  });
+});
+
 describe('the worker smoke', () => {
   const line = (event: string, fields: Record<string, unknown> = {}): string =>
     JSON.stringify({
@@ -661,6 +731,8 @@ describe('the worker smoke', () => {
     expect(args).toContain('BACKUPS_ENDPOINT=http://seaweedfs:8333');
     expect(args).toContain('DATA_ENDPOINT=http://seaweedfs:8333');
     expect(args).toContain('DATA_BUCKET=data');
+    expect(args).toContain('LEGAL_BUCKET=legal');
+    expect(args).toContain('LEGAL_ENDPOINT=http://seaweedfs:8333');
   });
 
   it('reads the JSON log lines and skips any other line', () => {
@@ -701,10 +773,13 @@ describe('the worker smoke', () => {
       'db.size-check',
       'field-reports.export',
       'notify.deadlines',
+      'moderate.sweep',
       'reports.sla',
       'record-reports.export',
       'record-overrides.export',
       'record-reports.sla',
+      'data-ops.ingest',
+      'data-ops.digest',
     ]);
     expect(workerQueuesFailure(rows)).toBeNull();
     const clock = { name: '__pgboss__send-it', policy: 'standard', scheduled: false };
@@ -732,6 +807,37 @@ describe('the worker smoke', () => {
         'score.issues': 'standard',
       }),
     ).toBeNull();
+  });
+
+  it('lets a name awaiting its handler be missing, and only such a name', () => {
+    for (const name of AWAITING_HANDLER_QUEUES) {
+      expect(Object.keys(JOB_POLICIES), name).toContain(name);
+    }
+    const all = registryRows();
+    expect(
+      workerQueuesFailure(all.filter((row) => !AWAITING_HANDLER_QUEUES.includes(row.name))),
+    ).toBeNull();
+    const without = all.filter((row) => row.name !== 'cost.check');
+    expect(workerQueuesFailure(without, JOB_POLICIES, ['cost.check'])).toBeNull();
+    expect(workerQueuesFailure(without, JOB_POLICIES, [])).toBe(
+      'worker smoke: queue cost.check was not created',
+    );
+    // A queue awaiting its handler that exists anyway still holds its policy.
+    expect(
+      workerQueuesFailure(
+        all.map((row) => (row.name === 'cost.check' ? { ...row, policy: 'standard' } : row)),
+        JOB_POLICIES,
+        ['cost.check'],
+      ),
+    ).toBe('worker smoke: queue cost.check is standard, not stately');
+  });
+
+  it("keeps the awaiting names equal to the worker registry test's AWAITING_HANDLER", () => {
+    const source = readFileSync(join(ROOT, 'apps/worker/src/queues.int.test.ts'), 'utf8');
+    const list = /const AWAITING_HANDLER: readonly JobName\[\] = \[([^\]]*)\];/.exec(source)?.[1];
+    // The package that registers the last awaited handler removes the list (04 section 1.2).
+    const names = [...(list ?? '').matchAll(/'([^']+)'/g)].map((match) => match[1]);
+    expect(names).toEqual([...AWAITING_HANDLER_QUEUES]);
   });
 
   it('passes the stop only on exit 0 with worker.stopping for SIGTERM, then worker.stopped', () => {

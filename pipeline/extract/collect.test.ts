@@ -18,6 +18,7 @@ import { FakeAi } from '../testing/fakes/ai.ts';
 import type { FakeScript } from '../testing/fakes/ai.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
+  CITED_TEXT_MAX_CHARS,
   OpenMarkerSchema,
   listOpenMarkers,
   readBatchResults,
@@ -26,7 +27,7 @@ import {
   writeManifest,
   writeOpenMarker,
 } from './batch-files.ts';
-import { runCollect } from './collect.ts';
+import { RESULT_INVALID, runCollect } from './collect.ts';
 import type { CollectDeps } from './collect.ts';
 import { readFindings } from './findings-file.ts';
 import { readLedgerObjects } from './ledger.ts';
@@ -251,6 +252,91 @@ describe('collect', () => {
     expect((await readFindings(bucket, a.text_sha256, 'A'))?.status).toBe('invalid');
     expect((await readFindings(bucket, b.text_sha256, 'A'))?.status).toBe('invalid');
     expect(await settles(bucket)).toHaveLength(2);
+  });
+
+  it('a pass B citation of more than 10,000 characters is stored as received and its item collected', async () => {
+    const bucket = createMemoryBucket();
+    // A page the API cites whole: one span of about 13,000 characters.
+    const longPage = `${PAY_QUOTE} ${'Fixture filler words follow here'.repeat(400)}`;
+    expect(longPage.length).toBeGreaterThan(10_000);
+    const [entry] = await seed(bucket, [longPage]);
+    if (entry === undefined) throw new Error('one entry');
+    const ai = fakeAi();
+    await submit(bucket, ai, [[entry, { kind: 'findings', findings: [PAY] }]]);
+    ai.endAllBatches();
+    expect((await runCollect(collectCtx(bucket), collectDeps(ai))).passB).toBe(1);
+    const [passB] = await readQueue(bucket);
+    if (passB === undefined) throw new Error('pass B queued');
+    const batchId = await submit(
+      bucket,
+      ai,
+      [
+        [
+          passB,
+          { kind: 'lines', lines: [{ line: 'o1.pay_amount: $52,941', citedText: longPage }] },
+        ],
+      ],
+      { now: COLLECT_NOW, runId: 'submit-2' },
+    );
+    ai.endAllBatches();
+    const report = await runCollect(
+      collectCtx(bucket, { now: new Date('2026-11-20T19:00:00.000Z'), runId: 'collect-2' }),
+      collectDeps(ai),
+    );
+    expect(report).toMatchObject({ ended: 1, items: 1, requeued: 0, exitCode: 0 });
+    const [line] = (await readBatchResults(bucket, batchId)) ?? [];
+    expect(
+      line?.type === 'succeeded' && line.outcome.kind === 'end_turn'
+        ? line.outcome.blocks[0]?.citedTexts[0]
+        : null,
+    ).toBe(longPage);
+    // The findings file keeps no quote past its cap: the long citation is counted, not stored.
+    const findings = await readFindings(bucket, entry.text_sha256, 'B');
+    expect(findings).toMatchObject({ status: 'ok', findings: [], dropped: { quote_too_long: 1 } });
+    expect(await settles(bucket)).toHaveLength(2);
+  });
+
+  it('a result past the stored bounds is recorded as invalid for its item alone', async () => {
+    const bucket = createMemoryBucket();
+    const [tooLong, fine] = await seed(bucket, [`${PAGE}\nFixture one.`, PAGE]);
+    if (tooLong === undefined || fine === undefined) throw new Error('two entries');
+    const ai = fakeAi();
+    const oversized = 'y'.repeat(CITED_TEXT_MAX_CHARS + 1);
+    const batchId = await submit(bucket, ai, [
+      [tooLong, { kind: 'lines', lines: [{ line: 'o1.seats: 5', citedText: oversized }] }],
+      [fine, { kind: 'findings', findings: [PAY] }],
+    ]);
+    ai.endAllBatches();
+    const { log, lines } = captureLogger();
+    const report = await runCollect(
+      fixtureContext(bucket, { now: COLLECT_NOW, runId: 'collect-1', log }),
+      collectDeps(ai),
+    );
+    expect(report).toMatchObject({ ended: 1, items: 2, requeued: 0, exitCode: 0 });
+    expect(await readFindings(bucket, tooLong.text_sha256, 'A')).toMatchObject({
+      status: 'invalid',
+      findings: [],
+    });
+    expect((await readFindings(bucket, fine.text_sha256, 'A'))?.findings).toHaveLength(1);
+    const stored = await readBatchResults(bucket, batchId);
+    expect(stored?.find((line) => line.customId === customIdFor(tooLong))).toMatchObject({
+      type: 'succeeded',
+      outcome: { kind: 'other_stop', stopReason: RESULT_INVALID },
+    });
+    // It settles at its cost, from the usage the result carried.
+    const settled = await settles(bucket);
+    expect(settled).toHaveLength(2);
+    expect(settled.every((entry) => entry.micro_usd > 0)).toBe(true);
+    const warned = lines.filter((line) => line.parsed.event === 'ai_collect.result_invalid');
+    expect(warned.map((line) => line.parsed)).toEqual([
+      expect.objectContaining({
+        level: 'warn',
+        type: 'succeeded',
+        recordedAs: 'other_stop',
+        issues: [{ at: 'outcome.blocks.0.citedTexts.0', issue: 'too_big' }],
+      }),
+    ]);
+    expect(warned[0]?.raw).not.toContain('yyyy');
   });
 
   it('errored and canceled settle at zero and are re-queued; expired is re-queued for the next submit', async () => {

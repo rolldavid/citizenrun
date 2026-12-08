@@ -29,12 +29,19 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import { mnStateGeneralCanvass } from './statewide.ts';
 
 const REVISOR = 'https://www.revisor.mn.gov/statutes/cite/';
 const REVISOR_2022 = 'https://www.revisor.mn.gov/statutes/2022/cite/';
 
 /** The judicial seats' elections: the state primary and the state general election of even years. */
 export const MN_COURT_STATE = 'mn_court_state';
+
+/** The judicial districts of one county each: the 2nd (Ramsey) and the 4th (Hennepin). */
+const SINGLE_COUNTY_DISTRICTS: ReadonlySet<string> = new Set([
+  'district-court-judge-2',
+  'district-court-judge-4',
+]);
 /** The supreme court and the court of appeals, voted on statewide. */
 export const MN_COURT_APPELLATE = 'mn_court_appellate';
 /** The district court, voted on by the judicial district. */
@@ -359,12 +366,17 @@ export const mnCourtsPart: StateRulesPart = {
   runPlanOfficeTypes: MN_COURT_OFFICE_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  // The state canvass's day changed (204C.33, subd. 3: "the third Tuesday following" in the 2022
-  // and 2024 editions, "the 16th day following" now) by a session law whose effective date was not
-  // read, so the part gives no certification date (D-322).
-  certificationDate: ({ office }) => {
+  // The State Canvassing Board declares every state office voted on in more than one county
+  // (204C.33, subd. 3), so the appellate courts and the multi-county judicial districts take its day.
+  // The 2nd and 4th districts are one county each (Ramsey, Hennepin): their county canvassing board
+  // meets "between the third and eighth days following the state general election" (subd. 1), a
+  // window, not a day, so they have none (D-322).
+  certificationDate: ({ office, contest }, holidays) => {
     assertSchedule(office);
-    return null;
+    if (contest.kind !== 'general' || SINGLE_COUNTY_DISTRICTS.has(office.templateKey)) {
+      return null;
+    }
+    return mnStateGeneralCanvass(contest.date, holidays);
   },
   runPlan,
 };

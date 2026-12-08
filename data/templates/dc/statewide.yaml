@@ -167,6 +167,64 @@ statewide:
     district: null
     wikidata_position: 'Q54855275'
     roster_url: 'https://dccouncil.gov/councilmembers/'
+  - key: 'dc-mayor'
+    office_type: 'mayor'
+    applies_to: null
+    title: 'Mayor of the District of Columbia'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.21'
+        quote: 'There is established the Office of Mayor of the District of Columbia; and the Mayor shall be elected by the registered qualified electors of the District.'
+        citation: 'D.C. Code § 1-204.21(a)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.21'
+      quote: 'The Mayor, established by subsection (a) of this section, shall be elected, on a partisan basis, for a term of 4 years beginning at noon on January 2nd of the year following his election.'
+      citation: 'D.C. Code § 1-204.21(b)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 2
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.21'
+      quote: 'The Mayor, established by subsection (a) of this section, shall be elected, on a partisan basis, for a term of 4 years beginning at noon on January 2nd of the year following his election.'
+      citation: 'D.C. Code § 1-204.21(b)'
+    schedule: 'dc_mayor'
+    track_set: 'dc_partisan'
+    partisan:
+      value: true
+      source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.21'
+      quote: 'The Mayor, established by subsection (a) of this section, shall be elected, on a partisan basis, for a term of 4 years beginning at noon on January 2nd of the year following his election.'
+      citation: 'D.C. Code § 1-204.21(b)'
+    powers: []
+    # D.C. Code § 1-204.21(d) ties the Mayor's pay to level III of the Executive Schedule, an amount
+    # the section does not state, so it is left null.
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident and domiciled in the District for 1 year before the election'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.21'
+        quote: 'has resided and been domiciled in the District for 1 year immediately preceding the day on which the general or special election for Mayor is to be held'
+        citation: 'D.C. Code § 1-204.21(c)(1)(B)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no other compensated employment, public office or position'
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-204.21'
+        quote: 'is not engaged in any employment (whether as an employee or as a self-employed individual) and holds no public office or position (other than his employment in and position as Mayor), for which he is compensated in an amount in excess of his actual expenses in connection therewith'
+        citation: 'D.C. Code § 1-204.21(c)(1)(D)'
+    district: null
+    wikidata_position: 'Q5190572'
+    roster_url: 'https://mayor.dc.gov/'
   - key: 'attorney-general'
     office_type: 'attorney-general'
     applies_to: null

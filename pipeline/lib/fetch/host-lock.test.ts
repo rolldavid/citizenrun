@@ -111,6 +111,41 @@ describe('two seconds per host', () => {
     expect(existsSync(join(dir, 'locks', HOST))).toBe(false);
   });
 
+  it("a cap of 0 never refuses for the day's count, and the count is still written", async () => {
+    const dir = await tempStateDir();
+    const clock = new TestClock();
+    await mkdir(join(dir, 'counts', TODAY), { recursive: true });
+    await writeFile(join(dir, 'counts', TODAY, HOST), String(DAILY_CAP));
+    // The default refuses at the cap.
+    expect(await new HostLock(dir, clock).take(HOST, TODAY)).toBe('daily_cap');
+    const taken = await new HostLock(dir, clock, 0).take(HOST, TODAY);
+    expect(taken).not.toBe('daily_cap');
+    if (taken !== 'daily_cap') {
+      taken.release();
+    }
+    expect(await readDayCount(dir, HOST, TODAY)).toBe(DAILY_CAP + 1);
+  });
+
+  it('a set cap refuses at that count', async () => {
+    const dir = await tempStateDir();
+    const clock = new TestClock();
+    const lock = new HostLock(dir, clock, 1);
+    const first = await lock.take(HOST, TODAY);
+    expect(first).not.toBe('daily_cap');
+    if (first !== 'daily_cap') {
+      first.release();
+    }
+    expect(await lock.take(HOST, TODAY)).toBe('daily_cap');
+    expect(await readDayCount(dir, HOST, TODAY)).toBe(1);
+  });
+
+  it('a cap that is not a whole number of zero or more is refused', () => {
+    const clock = new TestClock();
+    for (const cap of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => new HostLock('unused', clock, cap)).toThrow('not a daily cap');
+    }
+  });
+
   it('the count starts again on the next UTC day', async () => {
     const dir = await tempStateDir();
     const clock = new TestClock();

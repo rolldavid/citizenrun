@@ -1,15 +1,25 @@
 import { markAccountDeleting } from '@citizenrun/db';
+import type { PostRow, UploadRow } from '@citizenrun/db';
 import {
   captureLogs,
   getTestBucket,
   getTestDb,
   getTestObject,
+  insertLegalHold,
+  insertMediaHashBlock,
+  insertPost,
+  insertPostMedia,
+  insertUpload,
+  insertUser,
   listTestKeys,
   putTestObject,
   resetStorage,
+  sha256Hex,
 } from '@citizenrun/db/testing';
-import { avatarUploadPrefix } from '@citizenrun/shared/storage';
+import { newId } from '@citizenrun/shared';
+import { avatarUploadPrefix, postMediaKeys, postPrefix } from '@citizenrun/shared/storage';
 import { FakeClock } from '@citizenrun/shared/testing';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { solidJpeg } from '../../lib/media/images.fixtures.ts';
 import {
@@ -174,5 +184,255 @@ describe('J-uploads.cleanup', () => {
     expect(result.outcome).toBe('failed');
     expect(await keysOf(a)).toHaveLength(2);
     expect((await uploadRow(a.upload.id)).objectDeletedAt).toBeNull();
+  });
+});
+
+// J-uploads.cleanup, scopes `post` and `upload`.
+
+type PostFixture = {
+  post: PostRow;
+  uploads: UploadRow[];
+  mediaIds: string[];
+  /** Every object written: the derivatives under the post's prefix and the originals. */
+  derivativeKeys: string[];
+};
+
+/**
+ * A post of `status` with two photos, each with its upload's original under `incoming/` and two
+ * derivatives under the post's prefix. `sha256` is the first medium's derivative hash.
+ */
+async function postWithPhotos(
+  status: 'processing' | 'held' | 'live' | 'removed' | 'failed',
+  options: { sha256?: string } = {},
+): Promise<PostFixture> {
+  const db = getTestDb();
+  const author = await insertUser(db);
+  const post = await insertPost(db, { authorId: author.id, status });
+  const uploads: UploadRow[] = [];
+  const mediaIds: string[] = [];
+  const derivativeKeys: string[] = [];
+  for (let position = 0; position < 2; position += 1) {
+    const upload = await insertUpload(db, { userId: author.id, purpose: 'post', kind: 'photo' });
+    await putTestObject('media', upload.key, await solidJpeg(30, 20), 'image/jpeg');
+    const mediaId = newId();
+    const keys = postMediaKeys(post.id, mediaId, 'image');
+    await insertPostMedia(db, {
+      id: mediaId,
+      postId: post.id,
+      uploadId: upload.id,
+      position,
+      objectKey: keys.object,
+      thumbKey: keys.thumb,
+      posterKey: keys.poster,
+      sha256:
+        position === 0 ? (options.sha256 ?? sha256Hex(`fixture-derivative-${mediaId}`)) : null,
+      originalSha256: sha256Hex(`fixture-original-${mediaId}`),
+    });
+    for (const key of [keys.object, keys.thumb]) {
+      await putTestObject('media', key, await solidJpeg(20, 20), 'image/jpeg');
+      derivativeKeys.push(key);
+    }
+    uploads.push(upload);
+    mediaIds.push(mediaId);
+  }
+  return { post, uploads, mediaIds, derivativeKeys: derivativeKeys.sort() };
+}
+
+function postPayload(fixture: PostFixture): {
+  scope: 'post';
+  postId: string;
+  uploadIds: string[];
+} {
+  return { scope: 'post', postId: fixture.post.id, uploadIds: fixture.uploads.map((u) => u.id) };
+}
+
+async function expectKept(fixture: PostFixture): Promise<void> {
+  expect(await listTestKeys('media', postPrefix(fixture.post.id))).toEqual(fixture.derivativeKeys);
+  for (const upload of fixture.uploads) {
+    expect(await getTestObject('media', upload.key)).not.toBeNull();
+    expect((await uploadRow(upload.id)).objectDeletedAt).toBeNull();
+  }
+}
+
+async function expectDeleted(fixture: PostFixture, clock: FakeClock): Promise<void> {
+  expect(await listTestKeys('media', postPrefix(fixture.post.id))).toEqual([]);
+  for (const upload of fixture.uploads) {
+    expect(await getTestObject('media', upload.key)).toBeNull();
+    expect((await uploadRow(upload.id)).objectDeletedAt?.getTime()).toBe(clock.now().getTime());
+  }
+}
+
+describe('J-uploads.cleanup for posts and uploads', () => {
+  it('a post deleted by its author loses its derivatives and originals', async () => {
+    const clock = new FakeClock();
+    const fixture = await postWithPhotos('live');
+    const payload = postPayload(fixture);
+    await getTestDb().execute(sql`delete from posts where id = ${fixture.post.id}::uuid`);
+
+    const result = await runJob(uploadsCleanup, payload, { clock });
+
+    expect(result.outcome).toBe('completed');
+    await expectDeleted(fixture, clock);
+    expect(events('uploads.cleanup.done')).toEqual([
+      expect.objectContaining({ scope: 'post', deleted: 6 }),
+    ]);
+  });
+
+  it('a failed post loses them', async () => {
+    const clock = new FakeClock();
+    const fixture = await postWithPhotos('failed');
+
+    expect((await runJob(uploadsCleanup, postPayload(fixture), { clock })).outcome).toBe(
+      'completed',
+    );
+
+    await expectDeleted(fixture, clock);
+  });
+
+  it('a live post keeps them', async () => {
+    const clock = new FakeClock();
+    for (const status of ['live', 'processing', 'held'] as const) {
+      const fixture = await postWithPhotos(status);
+      expect((await runJob(uploadsCleanup, postPayload(fixture), { clock })).outcome).toBe(
+        'completed',
+      );
+      await expectKept(fixture);
+    }
+    expect(events('uploads.cleanup.done')).toEqual([]);
+  });
+
+  it('a post removed for intimate_image, whose hashes are block-listed, loses its objects at once', async () => {
+    const clock = new FakeClock();
+    const listed = sha256Hex('fixture-listed-derivative');
+    await insertMediaHashBlock(getTestDb(), { sha256: listed });
+    const fixture = await postWithPhotos('removed', { sha256: listed });
+
+    expect((await runJob(uploadsCleanup, postPayload(fixture), { clock })).outcome).toBe(
+      'completed',
+    );
+
+    await expectDeleted(fixture, clock);
+  });
+
+  it('a post removed for another reason keeps them', async () => {
+    const clock = new FakeClock();
+    await insertMediaHashBlock(getTestDb());
+    const fixture = await postWithPhotos('removed');
+
+    expect((await runJob(uploadsCleanup, postPayload(fixture), { clock })).outcome).toBe(
+      'completed',
+    );
+
+    await expectKept(fixture);
+  });
+
+  it('an upload of a held post is kept and of a live post deleted', async () => {
+    const clock = new FakeClock();
+    const held = await postWithPhotos('held');
+    const [heldUpload] = held.uploads;
+    const live = await postWithPhotos('live');
+    const [liveUpload] = live.uploads;
+    if (heldUpload === undefined || liveUpload === undefined) {
+      throw new Error('fixture uploads missing');
+    }
+
+    await runJob(uploadsCleanup, { scope: 'upload', uploadId: heldUpload.id }, { clock });
+    await runJob(uploadsCleanup, { scope: 'upload', uploadId: liveUpload.id }, { clock });
+
+    expect(await getTestObject('media', heldUpload.key)).not.toBeNull();
+    expect((await uploadRow(heldUpload.id)).objectDeletedAt).toBeNull();
+    expect(await getTestObject('media', liveUpload.key)).toBeNull();
+    expect((await uploadRow(liveUpload.id)).objectDeletedAt?.getTime()).toBe(clock.now().getTime());
+    // The scope touches the original only, never the derivatives.
+    expect(await listTestKeys('media', postPrefix(live.post.id))).toEqual(live.derivativeKeys);
+    expect(events('uploads.cleanup.done')).toEqual([
+      expect.objectContaining({ scope: 'upload', deleted: 1 }),
+    ]);
+  });
+
+  it('an object under an active legal hold is kept', async () => {
+    const clock = new FakeClock();
+    // Scope `post`: a hold on one medium of a failed post keeps the whole post.
+    const failed = await postWithPhotos('failed');
+    await insertLegalHold(getTestDb(), {
+      targetType: 'post_media',
+      targetId: failed.mediaIds[0] ?? '',
+    });
+    await runJob(uploadsCleanup, postPayload(failed), { clock });
+    await expectKept(failed);
+
+    // A hold on the post itself.
+    const removed = await postWithPhotos('failed');
+    await insertLegalHold(getTestDb(), { targetType: 'post', targetId: removed.post.id });
+    await runJob(uploadsCleanup, postPayload(removed), { clock });
+    await expectKept(removed);
+
+    // Scope `upload`: a hold on the owner's content.
+    const live = await postWithPhotos('live');
+    const [upload] = live.uploads;
+    if (upload === undefined) {
+      throw new Error('fixture upload missing');
+    }
+    await insertLegalHold(getTestDb(), { targetType: 'user', targetId: upload.userId });
+    await runJob(uploadsCleanup, { scope: 'upload', uploadId: upload.id }, { clock });
+    expect(await getTestObject('media', upload.key)).not.toBeNull();
+    expect((await uploadRow(upload.id)).objectDeletedAt).toBeNull();
+
+    // A destroyed hold no longer keeps anything.
+    const released = await postWithPhotos('failed');
+    await insertLegalHold(getTestDb(), {
+      targetType: 'post',
+      targetId: released.post.id,
+      status: 'destroyed',
+    });
+    await runJob(uploadsCleanup, postPayload(released), { clock });
+    await expectDeleted(released, clock);
+  });
+
+  it('a missing object is success', async () => {
+    const clock = new FakeClock();
+    const fixture = await postWithPhotos('failed');
+    await resetStorage();
+
+    const post = await runJob(uploadsCleanup, postPayload(fixture), { clock });
+    const upload = await runJob(uploadsCleanup, { scope: 'upload', uploadId: newId() }, { clock });
+
+    expect([post.outcome, upload.outcome]).toEqual(['completed', 'completed']);
+    for (const row of fixture.uploads) {
+      expect((await uploadRow(row.id)).objectDeletedAt).not.toBeNull();
+    }
+  });
+
+  it('is idempotent for a post', async () => {
+    const clock = new FakeClock();
+    const fixture = await postWithPhotos('failed');
+
+    await runJob(uploadsCleanup, postPayload(fixture), { clock });
+    const deletedAt = (await uploadRow(fixture.uploads[0]?.id ?? '')).objectDeletedAt?.getTime();
+    clock.advance(HOUR_MS);
+    captureLogs().clear();
+    const second = await runJob(uploadsCleanup, postPayload(fixture), { clock });
+
+    expect(second.outcome).toBe('completed');
+    expect(events('uploads.cleanup.done')).toEqual([
+      expect.objectContaining({ scope: 'post', deleted: 0 }),
+    ]);
+    expect((await uploadRow(fixture.uploads[0]?.id ?? '')).objectDeletedAt?.getTime()).toBe(
+      deletedAt,
+    );
+  });
+
+  it('retries a bucket outage for a post', async () => {
+    const clock = new FakeClock();
+    const fixture = await postWithPhotos('failed');
+    const media = await getTestBucket('media');
+
+    const result = await runJob(uploadsCleanup, postPayload(fixture), {
+      clock,
+      media: { client: media.client, bucket: `${media.bucket}_gone` },
+    });
+
+    expect(result.outcome).toBe('failed');
+    await expectKept(fixture);
   });
 });

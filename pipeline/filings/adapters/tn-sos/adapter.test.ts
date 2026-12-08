@@ -157,6 +157,29 @@ describe('the Tennessee candidate lists', () => {
     expect(resolveTnElection('Nov 2026', context)).toBeNull();
   });
 
+  it('no personal data in any row', () => {
+    const [header, first] = records();
+    if (header === undefined || first === undefined) {
+      throw new Error('the fixture has no rows');
+    }
+    expect(first.at(-1)).toBe('Testville');
+    const planted = [...first];
+    planted[planted.length - 1] =
+      '123 Fixture St, Testville, ZZ 00000 919-555-0100 fixture@example.test';
+    const result = parseTnLists(body([header, planted]), context);
+    expect(result.rows).toHaveLength(1);
+    expectNoPersonalData(result.rows);
+    const text = JSON.stringify(result.rows);
+    for (const value of ['123 Fixture St', '919-555-0100', 'fixture@example.test', 'Testville']) {
+      expect(text).not.toContain(value);
+    }
+  });
+
+  it('refuses a changed header', () => {
+    const malformed = readFileSync(join(FIXTURES, 'tn-sos-malformed.csv'));
+    expect(() => parseTnLists(malformed, context)).toThrow(FilingFormatError);
+  });
+
   it('refuses a page or another header', () => {
     expect(() =>
       parseTnLists(new TextEncoder().encode('<html>Request blocked</html>'), context),

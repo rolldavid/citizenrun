@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   SEED_FACT_QUERIES,
   UsageError,
+  ensureClassifierFiles,
   makeReviewCode,
   parseStackArgs,
   readSeedFacts,
@@ -216,6 +217,63 @@ describe('stackEnv', () => {
     expect(env.SHELL).toBeUndefined();
     expect('LANG' in env).toBe(false);
     expect('TMPDIR' in env).toBe(false);
+  });
+});
+
+describe('the worker of both forms', () => {
+  it('the worker links admin alerts to the local admin server', () => {
+    for (const mode of ['seeded', 'standIn'] as const) {
+      const worker = stackEnv({ mode, role: 'worker', base: BASE, reviewCode: '000001' });
+      expect(worker.ADMIN_URL, mode).toBe('http://localhost:8070');
+      const api = stackEnv({ mode, role: 'api', base: BASE, reviewCode: '000001' });
+      expect(api.ADMIN_URL, mode).toBeUndefined();
+    }
+  });
+
+  it("gives the worker the shell's media tool paths only when they are set", () => {
+    const base = {
+      PATH: '/bin',
+      FFMPEG_PATH: '/opt/homebrew/bin/ffmpeg',
+      FFPROBE_PATH: '/opt/homebrew/bin/ffprobe',
+    };
+    for (const mode of ['seeded', 'standIn'] as const) {
+      const worker = stackEnv({ mode, role: 'worker', base, reviewCode: null });
+      expect(worker.FFMPEG_PATH, mode).toBe('/opt/homebrew/bin/ffmpeg');
+      expect(worker.FFPROBE_PATH, mode).toBe('/opt/homebrew/bin/ffprobe');
+      const api = stackEnv({ mode, role: 'api', base, reviewCode: null });
+      expect(api.FFMPEG_PATH, mode).toBeUndefined();
+      expect(api.FFPROBE_PATH, mode).toBeUndefined();
+      const bare = stackEnv({ mode, role: 'worker', base: BASE, reviewCode: null });
+      expect('FFMPEG_PATH' in bare, mode).toBe(false);
+      expect('FFPROBE_PATH' in bare, mode).toBe(false);
+    }
+  });
+
+  it('the stack fetches the classifier files first', async () => {
+    const calls: { dest: string }[] = [];
+    await ensureClassifierFiles('/repo', {
+      fetchModels: (options) => {
+        calls.push({ dest: options.dest });
+        return Promise.resolve({ present: ['a.onnx'], fetched: ['b.onnx'], missing: [] });
+      },
+    });
+    expect(calls).toEqual([{ dest: '/repo/apps/worker/models' }]);
+
+    await expect(
+      ensureClassifierFiles('/repo', {
+        fetchModels: () =>
+          Promise.resolve({ present: ['a.onnx'], fetched: [], missing: ['b.onnx'] }),
+      }),
+    ).rejects.toThrow(
+      'the classifier files could not be fetched; run node scripts/fetch-models.ts',
+    );
+    await expect(
+      ensureClassifierFiles('/repo', {
+        fetchModels: () => Promise.reject(new Error('model download failed: b.onnx 404')),
+      }),
+    ).rejects.toThrow(
+      'the classifier files could not be fetched; run node scripts/fetch-models.ts',
+    );
   });
 });
 

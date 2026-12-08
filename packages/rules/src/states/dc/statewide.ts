@@ -1,22 +1,13 @@
 // The District of Columbia's statewide family part (D-950, D-951; 08 section 5.6 rule 11): the June
 // primary and the November general of the Council's ward seats, its at-large seats and its Chairman,
-// the Attorney General, the Delegate and the shadow delegation; the primary nominating petition, the
-// general election nominating petition of a candidate nominated directly, and the write-in
-// declaration filed after the election; the member-elected trustees of the Retirement Board, whose
-// elections the Board holds; no contest for the United States Senate. A final date that falls on a
-// Saturday, Sunday or legal holiday moves to the next business day under D.C. Code § 1-1021.01
-// (D-330).
+// the Attorney General, the Delegate and the shadow delegation; the primary nominating petition and
+// the general election nominating petition of a candidate nominated directly (the write-in
+// declaration, filed after the election, is no track); the member-elected trustees of the
+// Retirement Board, whose elections the Board holds; no contest for the United States Senate. A
+// final date that falls on a Saturday, Sunday or legal holiday moves to the next business day under
+// D.C. Code § 1-1021.01 (D-330).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
-import {
-  TUESDAY,
-  addDays,
-  daysBefore,
-  novemberElectionDay,
-  nthWeekdayOfMonth,
-  roll,
-  selectVersion,
-} from '../../dates.ts';
-import type { Versioned } from '../../dates.ts';
+import { TUESDAY, daysBefore, novemberElectionDay, nthWeekdayOfMonth, roll } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -37,10 +28,7 @@ export const DC_COUNCIL_WARD = 'dc_council_ward';
 export const DC_COUNCIL_AT_LARGE = 'dc_council_at_large';
 /** The Chairman of the Council: every fourth year from 2022. */
 export const DC_COUNCIL_CHAIR = 'dc_council_chair';
-/**
- * The Mayor: every fourth year from 2022. The municipal family's `mayor` entry names it; it is held
- * until a fragment may carry a `statewide` entry of that type (08 section 5.6 rule 11).
- */
+/** The Mayor: every fourth year from 2022 (its `statewide` entry, 08 section 5.6 rule 11). */
 export const DC_MAYOR = 'dc_mayor';
 /** The Attorney General: every fourth year from 2022. */
 export const DC_ATTORNEY_GENERAL = 'dc_attorney_general';
@@ -55,7 +43,7 @@ export const DC_PENSION_BOARD = 'dc_pension_board';
 /** The United States Senate: no seat for the District, so no contest. */
 export const DC_NO_SENATE = 'dc_no_senate';
 
-/** The primary petition, the general election petition and the write-in declaration. */
+/** The primary petition and the general election petition. */
 export const DC_PARTISAN = 'dc_partisan';
 /** No filing track: the Senate, which has no seat for the District, and the Retirement Board. */
 export const DC_NONE = 'dc_none';
@@ -64,19 +52,11 @@ export const DC_NONE = 'dc_none';
 export const DC_RUN_PLAN_OFFICE_TYPES: readonly string[] = ['state-senate', 'attorney-general'];
 
 const CODE = 'https://code.dccouncil.gov/us/dc/council/code/sections';
-const LAWS = 'https://code.dccouncil.gov/us/dc/council/laws';
 
-/**
- * Every section cited here was last amended before 2022 except the write-in declaration's, which
- * is versioned; the part serves the elections of 2022 and later.
- */
+/** Every section cited here was last amended before 2022; the part serves 2022 and later. */
 const SERVED_FROM: IsoDate = '2022-01-01';
 const FIRST_SERVED_YEAR = 2022;
 const LAST_SERVED_YEAR = 2100;
-/** D.C. Law 23-192 set the write-in declaration on the third and seventh days after the election. */
-const MARCH_2021_TEXT: IsoDate = '2021-03-16';
-/** D.C. Law 24-342 moved the write-in declaration's hour from 4:45 to 5:00 p.m. */
-const APRIL_2023_TEXT: IsoDate = '2023-04-06';
 
 function code(section: string, citation: string, quote: string, validFrom = SERVED_FROM): Citation {
   return {
@@ -268,85 +248,6 @@ const DIRECT_NOMINATION_TEXT =
   'A duly qualified candidate for the office of Delegate, Chairman of the Council, member of the Council, Mayor, or Attorney General, may, subject to the provisions of this subsection, be nominated directly as such a candidate for election for such office (including any such election to be held to fill a vacancy). Such person shall be nominated by petition: (A) Filed with the Board not less than 90 days before the date of such general election; and (B) In the case of a person who is a candidate for the office of member of the Council (other than the Chairman or an at-large member), signed by 500 voters who are duly registered under § 1-1001.07 in the ward from which the candidate seeks election; and in the case of a person who is a candidate for the office of Delegate, Chairman of the Council, at-large member of the Council, Mayor, or Attorney General, signed by duly registered voters equal in number to 11/2 per centum of the total number of registered voters in the District, as shown by the records of the Board as of 144 days before the date of such election, or by 3,000 persons duly registered under § 1-1001.07, whichever is less. No signatures on such a petition may be counted which have been made on such petition more than 144 days before the date of such election.';
 const DIRECT_NOMINATION = code('1-1001.08', '1-1001.08(j)(1)', DIRECT_NOMINATION_TEXT);
 
-/**
- * The write-in declaration: the third day after a primary and the seventh after a general, at 4:45
- * p.m. under D.C. Law 23-192's text and at 5:00 p.m. from D.C. Law 24-342's.
- */
-type WriteIn = { readonly days: number; readonly hour: string; readonly citation: Citation };
-type WriteInRule = { readonly primary: WriteIn; readonly general: WriteIn };
-
-const LAW_24_342_HOUR_TEXT =
-  '(A) Paragraph (2) is amended by striking the phrase "4:45" and inserting the phrase "5:00" in its place.';
-
-const WRITE_IN: readonly Versioned<WriteInRule>[] = [
-  {
-    validFrom: MARCH_2021_TEXT,
-    validTo: '2023-04-05',
-    rule: {
-      primary: {
-        days: 3,
-        hour: '16:45',
-        citation: {
-          citation:
-            'D.C. Code § 1-1001.08(r)(2) (D.C. Law 23-192, § 2(g)(4); D.C. Law 24-342, § 2(f)(7))',
-          sourceUrl: `${LAWS}/23-192`,
-          quote:
-            '(ii) Strike the phrase "on the day following the date of the election" and insert the phrase "on the third day immediately following the date of the election" in its place.',
-          validFrom: MARCH_2021_TEXT,
-          validTo: '2023-04-05',
-        },
-      },
-      general: {
-        days: 7,
-        hour: '16:45',
-        citation: {
-          citation: 'D.C. Code § 1-1001.08(r)(3) (D.C. Law 23-192, § 2(g)(4))',
-          sourceUrl: `${LAWS}/23-192`,
-          quote:
-            '"(3) To be eligible for election to public office, a write-in candidate shall be a duly registered elector and shall meet all of the other qualifications required for election to the office and shall declare the candidate\'s candidacy not later than 4:45 p.m. on the seventh day immediately following the date of the election in which the candidate was a candidate on a form or forms prescribed by the Board.".',
-          validFrom: MARCH_2021_TEXT,
-          validTo: '2023-04-05',
-        },
-      },
-    },
-  },
-  {
-    validFrom: APRIL_2023_TEXT,
-    validTo: null,
-    rule: {
-      primary: {
-        days: 3,
-        hour: '17:00',
-        citation: code(
-          '1-1001.08',
-          '1-1001.08(r)(2)',
-          "To be eligible to receive the nomination of a political party for public office, a write-in candidate shall be a duly registered member of the party nominated and shall meet all the other qualifications required for election to the office and shall declare the candidate's candidacy not later than 5:00 p.m. on the third day immediately following the date of the election on a form or forms prescribed by the Board.",
-          APRIL_2023_TEXT,
-        ),
-      },
-      general: {
-        days: 7,
-        hour: '17:00',
-        citation: code(
-          '1-1001.08',
-          '1-1001.08(r)(3)',
-          "To be eligible for election to public office, a write-in candidate shall be a duly registered elector and shall meet all of the other qualifications required for election to the office and shall declare the candidate's candidacy not later than 5:00 p.m. on the seventh day immediately following the date of the election in which the candidate was a candidate on a form or forms prescribed by the Board.",
-          APRIL_2023_TEXT,
-        ),
-      },
-    },
-  },
-];
-
-/** The hour of the write-in declaration under D.C. Law 23-192's text, as D.C. Law 24-342 struck it. */
-const WRITE_IN_HOUR_2021: Citation = {
-  citation: 'D.C. Code § 1-1001.08(r)(2) (D.C. Law 24-342, § 2(f)(7)(A))',
-  sourceUrl: `${LAWS}/24-342`,
-  quote: LAW_24_342_HOUR_TEXT,
-  validFrom: MARCH_2021_TEXT,
-  validTo: '2023-04-05',
-};
-
 function computed<T>(value: T, citation: Citation): Computed<T> {
   return { value, citation };
 }
@@ -408,17 +309,6 @@ function independent(office: OfficeRef, contest: ContestRef, holidays: StateHoli
   });
 }
 
-/** The declaration of a write-in candidate, due after the election (§ 1-1001.08(r)). */
-function writeIn(contest: ContestRef, holidays: StateHolidays): TrackOut {
-  const rule = selectVersion(WRITE_IN, contest.date);
-  const { days, hour, citation } = contest.kind === 'primary' ? rule.primary : rule.general;
-  const hourCitation =
-    hour === FIVE_PM ? citation : contest.kind === 'primary' ? WRITE_IN_HOUR_2021 : citation;
-  return track('write_in', rolled(addDays(contest.date, days), holidays, citation), {
-    closesTime: computed(hour, hourCitation),
-  });
-}
-
 function filingTracks(
   office: OfficeRef,
   contest: ContestRef,
@@ -427,11 +317,15 @@ function filingTracks(
   if (office.trackSet !== DC_PARTISAN) {
     return [];
   }
+  // No write_in track: § 1-1001.08(r)(2) and (3) have a write-in candidate declare by the third
+  // day after a primary and the seventh after a general, and the Code sets no write-in paper due on
+  // or before election day. A filing track closes on or before its election (08 PIPE-plausibility,
+  // "Deadlines before elections"), so the declaration is no track.
   if (contest.kind === 'primary') {
-    return [partyPrimary(office, contest, holidays), writeIn(contest, holidays)];
+    return [partyPrimary(office, contest, holidays)];
   }
   if (contest.kind === 'general') {
-    return [independent(office, contest, holidays), writeIn(contest, holidays)];
+    return [independent(office, contest, holidays)];
   }
   return [];
 }

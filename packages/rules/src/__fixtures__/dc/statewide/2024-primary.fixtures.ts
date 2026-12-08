@@ -20,8 +20,6 @@ const LAST_DAY =
   'Wednesday, March 6, 2024 (5:00 p.m.) Last day to file nominating petitions, petition supplements, Declarations of Candidacy,';
 const ELECTION =
   'TUESDAY, JUNE 4, 2024 – PRIMARY ELECTION DAY';
-const WRITE_IN =
-  'Friday, June 7, 2024 Deadline (5:00 p.m.) for write-in candidate to file an Affirmation of Write-In Candidacy or Declaration of Candidacy with the Board to be eligible for nomination to office';
 
 export const fixture: RulesFixture = {
   state: 'DC',
@@ -39,9 +37,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2024-06-04', kind: 'primary', party: 'democratic' },
       expect: [
         { track: 'party_primary', opensOn: '2024-02-12', petitionOpens: '2024-01-12', closesOn: '2024-03-06', closesTime: '17:00', petitionDue: '2024-03-06' },
-        { track: 'write_in', closesOn: '2024-06-07', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … Ward Member of the Council of the District of Columbia (Wards 2, 4, 7 & 8) … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … Ward Member of the Council of the District of Columbia (Wards 2, 4, 7 & 8) … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2024-primary-council-at-large',
@@ -49,9 +46,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2024-06-04', kind: 'primary', party: 'republican' },
       expect: [
         { track: 'party_primary', opensOn: '2024-02-12', petitionOpens: '2024-01-12', closesOn: '2024-03-06', closesTime: '17:00', petitionDue: '2024-03-06' },
-        { track: 'write_in', closesOn: '2024-06-07', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … At-large Member of the Council of the District of Columbia … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … At-large Member of the Council of the District of Columbia … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2024-primary-delegate',
@@ -59,9 +55,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2024-06-04', kind: 'primary', party: 'd_c_statehood_green' },
       expect: [
         { track: 'party_primary', opensOn: '2024-02-12', petitionOpens: '2024-01-12', closesOn: '2024-03-06', closesTime: '17:00', petitionDue: '2024-03-06' },
-        { track: 'write_in', closesOn: '2024-06-07', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … Delegate to the United States House of Representatives … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … Delegate to the United States House of Representatives … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2024-primary-shadow-senators',
@@ -69,9 +64,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2024-06-04', kind: 'primary', party: 'democratic' },
       expect: [
         { track: 'party_primary', opensOn: '2024-02-12', petitionOpens: '2024-01-12', closesOn: '2024-03-06', closesTime: '17:00', petitionDue: '2024-03-06' },
-        { track: 'write_in', closesOn: '2024-06-07', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … United States Senator … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … United States Senator … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2024-primary-shadow-representative',
@@ -79,9 +73,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2024-06-04', kind: 'primary', party: 'republican' },
       expect: [
         { track: 'party_primary', opensOn: '2024-02-12', petitionOpens: '2024-01-12', closesOn: '2024-03-06', closesTime: '17:00', petitionDue: '2024-03-06' },
-        { track: 'write_in', closesOn: '2024-06-07', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … United States Representative … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … United States Representative … ${PARTIES} … ${SIGNATURES} … ${FIRST_DAY} … ${LAST_DAY} … ${ELECTION}`,
     },
   ],
 };

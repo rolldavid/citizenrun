@@ -269,14 +269,14 @@ describe('the merged Pennsylvania template', () => {
         'Beaver County Republican Party County Committee Member',
         'party-precinct-committee',
         1,
-        false,
+        true,
         'county_approx:party:PA:42007:republican',
       ],
       [
         'Beaver County Republican Party Member of State Committee',
         'party-committee',
         1,
-        false,
+        true,
         'county_approx:party:PA:42007:republican',
       ],
     ]);

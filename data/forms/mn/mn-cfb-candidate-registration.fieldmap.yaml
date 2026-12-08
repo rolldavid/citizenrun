@@ -1,0 +1,18 @@
+form_id: mn-cfb-candidate-registration
+sha256: ca3f2031f2bee7d205564924e0676f84798fe7e2d98385151c9be00ab174b8b9
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - 'Signature1_es_:signer:signature'
+  - Date
+  - Print or type name
+  - Registration No
+fields:
+  - {
+      pdf_name: Candidate name,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'Page 1, candidate information.',
+    }

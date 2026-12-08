@@ -129,10 +129,20 @@ function contestsFrom(contestsOf: YearContests, from: number, to: number): Conte
 const NO_TEMPLATE_KEY = '';
 
 /**
- * Whether the rules give the office years of its own through its template key: from `from` to
- * `to` its contests differ from those of the same office under a key no table holds. A module's
- * key table cites the years it gives (D-894), a change of term included, so the term check does not
- * second-guess them.
+ * What decides an office's election years in a year's contests: each contest's date, kind, party
+ * and whether it elects outright, never the citation that dates it.
+ */
+function yearShape(contests: readonly ContestOut[]): string {
+  return JSON.stringify(contests.map((c) => [c.date, c.kind, c.party, c.electsOutright]));
+}
+
+/**
+ * Whether the rules give the office years of its own through its template key: between its first
+ * and last contest from `from` to `to`, its contests differ from those of the same office under a
+ * key no table holds. A module's key table cites the years it gives (D-894), a change of term
+ * included, so the term check does not second-guess them. Only what decides the years is compared
+ * (yearShape): a key that dates the same contests with its own section gives no years of its own,
+ * nor does that section's coming into force (or its end) on a year before (or after) them.
  */
 function keyedYears(
   contestsOf: YearContests,
@@ -140,8 +150,16 @@ function keyedYears(
   from: number,
   to: number,
 ): boolean {
+  let first = to + 1;
+  let last = from - 1;
   for (let year = from; year <= to; year += 1) {
-    if (JSON.stringify(contestsOf(year)) !== JSON.stringify(unkeyedOf(year))) {
+    if (contestsOf(year).length > 0) {
+      first = Math.min(first, year);
+      last = year;
+    }
+  }
+  for (let year = first; year <= last; year += 1) {
+    if (yearShape(contestsOf(year)) !== yearShape(unkeyedOf(year))) {
       return true;
     }
   }
@@ -200,7 +218,9 @@ function staggerGroupsOf(ref: OfficeRefRow): OfficeRefRow['stagger'] {
  * are those groups' seats; a group that would elect a seat more often than its term anchors
  * nothing (staggerGroupsOf). An unstaggered office keeps its contests when its template key gives it years of its
  * own, or when the rules elect it no more often than its term: a schedule's cycle shorter than the
- * term does not say which of its years are the office's, and no year is guessed. An office with no
+ * term does not say which of its years are the office's, and no year is guessed. A body the law
+ * elects in part at each regular election with no stated split (`elected_in_part`, D-993 item 1)
+ * keeps every contest of its schedule, with its seats up null. An office with no
  * schedule, and a party committee not chosen on the primary ballot (D-318), has none, and its years
  * are not counted unknown. A party committee's contests carry the office's party.
  */
@@ -228,7 +248,10 @@ export function officeContests(
   const inGroups = (date: string) =>
     groups.filter((g) => mod(yearOf(date) - g.first, g.every) === 0);
 
-  if (groups.length === 0 && term !== null) {
+  // D-993 item 1: a body the law elects in part at each regular election, with no stated split,
+  // is elected at each of them; which seats are up is not known.
+  const inPart = ref.elected_in_part === true && groups.length === 0;
+  if (groups.length === 0 && term !== null && !inPart) {
     const from = firstYear - term;
     const to = lastYear + term;
     const unkeyedOf = rulesByYear(
@@ -256,7 +279,7 @@ export function officeContests(
       if (contest.date < window.from || contest.date > window.to) {
         continue;
       }
-      let seatsUp: number | null = ref.seats;
+      let seatsUp: number | null = inPart ? null : ref.seats;
       if (groups.length > 0) {
         const elected = inGroups(contest.date);
         if (elected.length === 0) {

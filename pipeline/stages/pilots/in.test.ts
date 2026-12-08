@@ -278,10 +278,10 @@ describe('Indiana merged template', () => {
   it('precinct committees per county and party', () => {
     const run = capture('party');
     expect(rows(run, LAKE_DEMOCRATIC)).toEqual([
-      ['Lake County Democratic Party Precinct Committeeman', 'party-precinct-committee', 1, false],
+      ['Lake County Democratic Party Precinct Committeeman', 'party-precinct-committee', 1, true],
     ]);
     expect(rows(run, LAKE_REPUBLICAN)).toEqual([
-      ['Lake County Republican Party Precinct Committeeman', 'party-precinct-committee', 1, false],
+      ['Lake County Republican Party Precinct Committeeman', 'party-precinct-committee', 1, true],
     ]);
     // Democratic committeemen in 2026, Republican in 2028 (the 2026 Candidate Guide).
     expect(
