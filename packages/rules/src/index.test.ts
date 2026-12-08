@@ -30,6 +30,13 @@ import { inPartyPart } from './states/in/party.ts';
 import { inSchoolsPart } from './states/in/schools.ts';
 import { inSpecialDistrictsPart } from './states/in/special-districts.ts';
 import { inStatewidePart } from './states/in/statewide.ts';
+import { maCountiesPart } from './states/ma/counties.ts';
+import { maCourtsPart } from './states/ma/courts.ts';
+import { maMunicipalPart } from './states/ma/municipal.ts';
+import { maPartyPart } from './states/ma/party.ts';
+import { maSchoolsPart } from './states/ma/schools.ts';
+import { maSpecialDistrictsPart } from './states/ma/special-districts.ts';
+import { maStatewidePart } from './states/ma/statewide.ts';
 import { mdCountiesPart } from './states/md/counties.ts';
 import { mdCourtsPart } from './states/md/courts.ts';
 import { mdMunicipalPart } from './states/md/municipal.ts';
@@ -125,7 +132,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(24);
+      expect(STATE_MODULES.size).toBe(25);
     });
   });
 
@@ -147,6 +154,7 @@ describe('@citizenrun/rules', () => {
         'IL',
         'IN',
         'LA',
+        'MA',
         'MD',
         'ME',
         'MN',
@@ -584,6 +592,36 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('hi_senate');
       expect(rules?.trackSets).toContain('hi_partisan');
+    });
+  });
+
+  it('rulesFor returns MA', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('MA');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('MA');
+      expect(STATE_MODULES.get('MA')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...maStatewidePart.schedules,
+        ...maCountiesPart.schedules,
+        ...maMunicipalPart.schedules,
+        ...maSchoolsPart.schedules,
+        ...maSpecialDistrictsPart.schedules,
+        ...maCourtsPart.schedules,
+        ...maPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...maStatewidePart.trackSets,
+        ...maCountiesPart.trackSets,
+        ...maMunicipalPart.trackSets,
+        ...maSchoolsPart.trackSets,
+        ...maSpecialDistrictsPart.trackSets,
+        ...maCourtsPart.trackSets,
+        ...maPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('ma_state_election');
+      expect(rules?.trackSets).toContain('ma_partisan');
     });
   });
 
