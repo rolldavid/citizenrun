@@ -180,7 +180,9 @@ describe('NY statewide part', () => {
         expect(holiday.citation.citation).toBe('N.Y. General Construction Law § 24');
         expect(holiday.citation.sourceUrl).toBe('https://www.nysenate.gov/legislation/laws/GCN/24');
       }
-      expect(() => nyHolidays(2020)).toThrow(RangeError);
+      expect(() => nyHolidays(2019)).toThrow(RangeError);
+      expect(nyHolidays(2020).holidays.map((h) => h.name)).not.toContain('Juneteenth');
+      expect(nyHolidays(2021).holidays.map((h) => h.name)).toContain('Juneteenth');
       expect(() => nyHolidays(2101)).toThrow(RangeError);
     });
   });

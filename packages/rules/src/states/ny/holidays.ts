@@ -19,10 +19,19 @@ const STATE = 'NY';
 const GENERAL_CONSTRUCTION_LAW = 'https://www.nysenate.gov/legislation/laws/GCN/24';
 const ELECTION_LAW_1_106 = 'https://www.nysenate.gov/legislation/laws/ELN/1-106';
 
-/** The first year served: Juneteenth joined the list in 2020; the rules serve contests from 2022. */
-const FIRST_YEAR = 2021;
+/**
+ * The first year served: the year before the earliest fixture contest year the families check
+ * (2021). The section stood in 2020 as chapter 347 of the laws of 1984 amended it.
+ */
+const FIRST_YEAR = 2020;
 const LAST_YEAR = 2100;
-const SERVED_FROM: IsoDate = '2021-01-01';
+const SERVED_FROM: IsoDate = '2020-01-01';
+/**
+ * The nineteenth day of June entered the section by chapter 249 of the laws of 2020 (Senate bill
+ * 8598, "This act shall take effect immediately"), signed after that year's June 19, so it is a
+ * public holiday from 2021.
+ */
+const JUNETEENTH_FROM = 2021;
 
 /** General Construction Law § 24: the days it names. */
 export const NY_PUBLIC_HOLIDAYS: Citation = {
@@ -79,7 +88,7 @@ function keptOnMonday(date: IsoDate): { date: IsoDate; citation: Citation } {
 
 /**
  * New York's public holidays of `year` (General Construction Law § 24), in date order.
- * RangeError outside 2021 to 2100.
+ * RangeError outside 2020 to 2100.
  */
 export function nyHolidays(year: number): HolidayCalendar {
   if (!Number.isInteger(year) || year < FIRST_YEAR || year > LAST_YEAR) {
@@ -102,7 +111,7 @@ export function nyHolidays(year: number): HolidayCalendar {
     moving(nthWeekdayOfMonth(year, 5, MONDAY, -1), 'Memorial day'),
     // Flag day is a Sunday and is not moved.
     moving(nthWeekdayOfMonth(year, 6, SUNDAY, 2), 'Flag day'),
-    fixed(6, 19, 'Juneteenth'),
+    ...(year >= JUNETEENTH_FROM ? [fixed(6, 19, 'Juneteenth')] : []),
     fixed(7, 4, 'Independence day'),
     moving(nthWeekdayOfMonth(year, 9, MONDAY, 1), 'Labor day'),
     moving(nthWeekdayOfMonth(year, 10, MONDAY, 2), 'Columbus day'),
