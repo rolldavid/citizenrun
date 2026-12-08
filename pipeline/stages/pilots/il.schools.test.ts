@@ -467,7 +467,7 @@ describe('Illinois statute pass, school', () => {
     expect(entries.get('community-college-trustees')?.term_start).toBeNull();
   });
 
-  it('school pay and ceilings', () => {
+  it('school and district pay and ceilings', () => {
     // 105 ILCS 5/10-10: board members serve "without compensation"; 110 ILCS 805/3-7(e) the same
     // for trustees. No statute read sets a maximum for either.
     for (const [key, type] of [
