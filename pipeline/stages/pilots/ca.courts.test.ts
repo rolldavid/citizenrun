@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
@@ -356,10 +357,11 @@ describe('California courts fragment', () => {
       population: null,
       derivedCycle: null,
     });
-    // Cal. Const. art. VI, § 16(d)(1): the declaration closes on 15 August before the general.
+    // Cal. Const. art. VI, § 16(d)(1): the declaration closes on 15 August before the general's
+    // retention question.
     const retention = caRules.filingTracks({
       office: ref(appellate, 'state'),
-      contest: { date: '2026-11-03', kind: 'general', party: null },
+      contest: { date: '2026-11-03', kind: 'retention', party: null },
     });
     expect(retention.map((t) => [t.track, t.closesOn.value])).toEqual([
       ['nonpartisan', '2026-08-15'],
@@ -374,5 +376,135 @@ describe('California courts fragment', () => {
       ['nonpartisan', '2026-01-26', '2026-02-04'],
       ['write_in', expect.any(String), expect.any(String)],
     ]);
+  });
+});
+
+// The statute pass on the merged template (data/templates/ca/, every family's fragment), expanded
+// with the composed module over the same saved units. Expected values are written by hand from the
+// courts fragment: Cal. Penal Code § 1269b(c) and Code Civ. Proc. § 1174(a) for the superior
+// courts' powers, Cal. Const. art. VI, § 16(d)(1) for the appellate retention rule (D-942, O-C to
+// O-E). No court entry carries a term start: art. VI, § 16 begins a term "the Monday after January 1
+// following their election", which no term-start rule of the schema states.
+describe('California statute pass, court', () => {
+  const MERGED = join(repoRoot(), 'data', 'templates', 'ca');
+  const LEGINFO = 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml';
+  const BAIL = {
+    power_id: 'bail-and-sentencing',
+    relevance: 3,
+    quote:
+      'It is the duty of the superior court judges in each county to prepare, adopt, and annually revise a uniform countywide schedule of bail for all bailable felony offenses and for all misdemeanor and infraction offenses except Vehicle Code infractions.',
+    source_url: `${LEGINFO}?lawCode=PEN&sectionNum=1269b`,
+  };
+  const HOUSING = {
+    power_id: 'housing-court',
+    relevance: 2,
+    quote:
+      'If upon the trial, the verdict of the jury, or, if the case be tried without a jury, the findings of the court be in favor of the plaintiff and against the defendant, judgment shall be entered for the possession of the premises',
+    source_url: `${LEGINFO}?lawCode=CCP&sectionNum=1174`,
+  };
+
+  let merged: StateTemplate;
+  let statute: PilotRun;
+
+  beforeAll(async () => {
+    merged = StateTemplateSchema.parse(
+      parseYaml(await readTemplateFile(MERGED), 'data/templates/ca'),
+    );
+    statute = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: caRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function courtsOf(jurisdictionKey: string) {
+    return officesOf(statute, jurisdictionKey).filter((o) => COURT_TYPES.has(o.office_type_id));
+  }
+
+  function powersOf(slug: string) {
+    return statute.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => ({
+        power_id: p.power_id,
+        relevance: p.relevance,
+        quote: p.quote,
+        source_url: p.source_url,
+      }));
+  }
+
+  it('trial courts sit on their county unions', () => {
+    // San Francisco, a city and county, is the one superior court on a county union.
+    const [court, ...rest] = courtsOf(STATE_KEY).filter((o) => o.office_type_id === 'trial-judge');
+    expect(rest).toEqual([]);
+    expect([court?.title, court?.seats, court?.term_years, court?.district_key]).toEqual([
+      'San Francisco County Superior Court Judge',
+      52,
+      6,
+      'county_union:CA:ca-county-san-francisco',
+    ]);
+    const union = merged.county_sets.find((s) => s.id === 'ca-county-san-francisco');
+    expect(union?.counties).toEqual(['06075']);
+  });
+
+  it('courts of one county are county offices', () => {
+    expect(
+      [ALPINE_COUNTY, SAN_BENITO_COUNTY, LOS_ANGELES_COUNTY].map((key) =>
+        courtsOf(key).map((o) => [o.title, o.seats, o.term_years, o.partisan, o.district_key]),
+      ),
+    ).toEqual([
+      [['Alpine County Superior Court Judge', 2, 6, false, 'tiger:county:06003']],
+      [['San Benito County Superior Court Judge', 2, 6, false, 'tiger:county:06069']],
+      [['Los Angeles County Superior Court Judge', 510, 6, false, 'tiger:county:06037']],
+    ]);
+  });
+
+  it('statute powers carry their quotes', () => {
+    const superior = [
+      ...courtsOf(ALPINE_COUNTY),
+      ...courtsOf(SAN_BENITO_COUNTY),
+      ...courtsOf(LOS_ANGELES_COUNTY),
+      ...courtsOf(STATE_KEY).filter((o) => o.office_type_id === 'trial-judge'),
+    ];
+    expect(superior).toHaveLength(4);
+    for (const office of superior) {
+      expect(powersOf(office.slug), office.title).toEqual([BAIL, HOUSING]);
+    }
+    // The appellate courts' review of judgments has no power id, and the type has no default: no
+    // rows.
+    const appellate = courtsOf(STATE_KEY).filter(
+      (o) => o.office_type_id === 'state-appellate-judge',
+    );
+    expect(appellate).toHaveLength(5);
+    for (const office of appellate) {
+      expect(powersOf(office.slug), office.title).toEqual([]);
+    }
+  });
+
+  it('the appellate courts are retained by a majority on the question', () => {
+    const entries = merged.statewide.filter((e) => e.office_type === 'state-appellate-judge');
+    expect(entries.map((e) => e.key)).toEqual([
+      'supreme-court',
+      'court-of-appeal-district-1',
+      'court-of-appeal-district-2',
+      'court-of-appeal-district-3',
+      'court-of-appeal-district-4',
+      'court-of-appeal-district-5',
+      'court-of-appeal-district-6',
+    ]);
+    for (const entry of entries) {
+      expect(entry.retention?.threshold_pct.value, entry.key).toBe(50);
+      expect(entry.retention?.comparison, entry.key).toBe('more_than');
+      expect(entry.retention?.threshold_pct.quote, entry.key).toBe(
+        'The candidate shall be elected upon receiving a majority of the votes on the question.',
+      );
+    }
+    // Superior court judges are elected, never retained.
+    const trial = [
+      ...merged.statewide,
+      ...merged.government_types.flatMap((t) => t.offices),
+    ].filter((e) => e.office_type === 'trial-judge');
+    expect(trial.every((e) => e.retention === null)).toBe(true);
   });
 });

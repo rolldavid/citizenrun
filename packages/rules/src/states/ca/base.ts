@@ -349,8 +349,10 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
     case NONPARTISAN_PRIMARY:
       return electedOnCycle(office, year) ? nonpartisan(year) : [];
     case STATEWIDE_GENERAL:
+      // The appellate courts' yes-or-no question (art. VI, § 16(d)(1)), at the gubernatorial
+      // general only (§ 16(a)); D-942 (O-E).
       return isGubernatorialYear(year)
-        ? [contest(novemberElectionDay(year), 'general', null, APPELLATE_RETENTION_DAY, false)]
+        ? [contest(novemberElectionDay(year), 'retention', null, APPELLATE_RETENTION_DAY, false)]
         : [];
     case PRESIDENTIAL_PRIMARY_COMMITTEE: {
       const primary = statewidePrimary(year);
@@ -892,7 +894,7 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
       return [];
     case JUDICIAL_TRACKS:
       if (office.officeTypeId === 'state-appellate-judge') {
-        return contest.kind === 'general' ? [retentionTrack(contest)] : [];
+        return contest.kind === 'retention' ? [retentionTrack(contest)] : [];
       }
       // A superior court judge named on this track set files as on its own one.
       return superiorCourtTracks(office, contest);
@@ -932,7 +934,7 @@ const SECRETARY_COMPILES: ReadonlySet<string> = new Set([
 ]);
 
 function certificationDate(office: OfficeRef, contest: ContestRef): Computed<IsoDate> | null {
-  if (contest.kind !== 'primary' && contest.kind !== 'general') {
+  if (contest.kind !== 'primary' && contest.kind !== 'general' && contest.kind !== 'retention') {
     return null;
   }
   if (SECRETARY_COMPILES.has(office.officeTypeId)) {
