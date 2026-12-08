@@ -1,5 +1,6 @@
 import { and, asc, eq, isNull, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import type { BuildAliasTable } from 'drizzle-orm/pg-core';
 import {
   assertNever,
@@ -21,12 +22,14 @@ import type {
   PayPeriod,
 } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
+import { users } from '../schema/accounts.ts';
 import { forms, offices } from '../schema/civic.ts';
 import type { elections, FormRow } from '../schema/civic.ts';
 import type { districts, jurisdictions } from '../schema/geo.ts';
 import type { people } from '../schema/people.ts';
 import { declarations } from '../schema/social.ts';
 import { opportunitySql, personalImpactSql, singleIssueImpactSql } from './impact.ts';
+import { visibleUser } from './visibility.ts';
 
 // The query helpers of A4: a list of civic rows leaves retired rows out. Each is built from the
 // columns of the table or alias it is given, so `alias(offices, 'o')` gets `"o"."retired_at"`.
@@ -1324,10 +1327,10 @@ export async function formsForDeclaration(db: Db | Tx, declarationId: string): P
 }
 
 // ---------------------------------------------------------------------------------------------------
-// E-OFF-10: the declared-runner prefilter. Private, ended, hidden, candidacy-linked and inactive
-// rows are left out here; the exact 14-day test in the jurisdiction's zone is the caller's
-// (isListedPublicly, D-477). The declarer test is `active` only until L-visible-to exists; then it
-// becomes visibleUser($v, u).
+// E-OFF-10: the declared-runner prefilter. Private, ended, hidden and candidacy-linked rows, and
+// declarers the viewer may not see (inactive, or a block either way: visibleUser, D-236), are left
+// out here; the exact 14-day test in the jurisdiction's zone is the caller's (isListedPublicly,
+// D-477).
 
 /** One declared runner as the prefilter returns it; `announcedAtKey` is the exact microsecond keyset text. */
 export type DeclaredRunnerRow = {
@@ -1345,18 +1348,22 @@ type DeclaredRunnerDbRow = Omit<DeclaredRunnerRow, 'announcedAt'> & {
   announcedAt: Date | string;
 };
 
+// The declarer, under the alias the visibility fragment renders.
+const u = alias(users, 'u');
+
 // The from and where shared by the page and the count: listed, open, unhidden, unlinked, announced,
-// by an active user, and not past the deadline plus 14 days on the earliest US date.
-function declaredRunnerScope(officeId: string, todayPagoPago: string): SQL {
+// by a declarer who passes `declarerTest`, and not past the deadline plus 14 days on the earliest
+// US date.
+function declaredRunnerScope(officeId: string, declarerTest: SQL, todayPagoPago: string): SQL {
   return sql`from declarations dc
-        join users u on u.id = dc.user_id
+        join ${users} ${u} on ${u.id} = dc.user_id
         join offices o on o.id = dc.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
         left join elections e on e.id = dc.election_id
         where dc.office_id = ${officeId}::uuid
           and dc.is_public and dc.ended_at is null and dc.hidden_at is null and dc.candidacy_id is null
           and dc.announced_at is not null
-          and u.status = 'active'
+          and ${declarerTest}
           and not (e.filing_deadline is not null and e.filing_deadline + 14 < ${todayPagoPago}::date)`;
 }
 
@@ -1365,6 +1372,7 @@ export async function declaredRunnerRows(
   db: Db | Tx,
   input: {
     officeId: string;
+    viewerId: string | null;
     todayPagoPago: string;
     after: { announcedAtKey: string; id: string } | null;
     take: number;
@@ -1372,7 +1380,7 @@ export async function declaredRunnerRows(
 ): Promise<DeclaredRunnerRow[]> {
   const afterKey = input.after?.announcedAtKey ?? null;
   const afterId = input.after?.id ?? null;
-  // index: declarations_office_public
+  // index: declarations_office_public; blocks primary key
   const rows = await db.execute<DeclaredRunnerDbRow>(
     sql`select dc.id,
                dc.user_id as "userId",
@@ -1381,7 +1389,7 @@ export async function declaredRunnerRows(
                dc.election_id as "electionId",
                e.filing_deadline::text as "filingDeadline",
                j.timezone
-        ${declaredRunnerScope(input.officeId, input.todayPagoPago)}
+        ${declaredRunnerScope(input.officeId, visibleUser(input.viewerId, u), input.todayPagoPago)}
           and (${afterKey}::text is null
                or dc.announced_at < (${afterKey}::timestamp at time zone 'UTC')
                or (dc.announced_at = (${afterKey}::timestamp at time zone 'UTC')
@@ -1403,10 +1411,10 @@ export async function declaredRunnerRows(
  */
 export async function declaredRunnerCounts(
   db: Db | Tx,
-  input: { officeId: string; todayPagoPago: string },
+  input: { officeId: string; viewerId: string | null; todayPagoPago: string },
 ): Promise<{ sure: number; edge: Array<{ filingDeadline: string; timezone: string | null }> }> {
   const today = sql`${input.todayPagoPago}::date`;
-  // index: declarations_office_public
+  // index: declarations_office_public; blocks primary key
   const rows = await db.execute<{
     sure: number;
     edge: Array<{ filingDeadline: string; timezone: string | null }>;
@@ -1417,7 +1425,7 @@ export async function declaredRunnerCounts(
                                                      'timezone', j.timezone))
                           filter (where e.filing_deadline + 14 between ${today} and ${today} + 2),
                         '[]'::jsonb) as edge
-        ${declaredRunnerScope(input.officeId, input.todayPagoPago)}`,
+        ${declaredRunnerScope(input.officeId, visibleUser(input.viewerId, u), input.todayPagoPago)}`,
     'objects',
   );
   const row = rows[0];

@@ -107,6 +107,7 @@ export {
 } from './sql/civic-ranked.ts';
 export { refreshOfficeSearch } from './sql/office-search.ts';
 export {
+  escapeLike,
   nameOffices,
   powerHitsForOffices,
   powerNames,
@@ -115,6 +116,7 @@ export {
   powerOfficesInState,
   powerOfficesInViewerDistricts,
   scorePowers,
+  searchUsersSql,
   viewerSearchState,
   type NameOfficeRow,
   type PowerHitRow,

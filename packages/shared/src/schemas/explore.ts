@@ -3,8 +3,10 @@ import { LevelSchema } from '../bundle/common.ts';
 import { isIssueId } from '../design/issues.ts';
 import { SEARCH_MAX_QUERY_CHARS } from '../search/normalize.ts';
 import type { IssueId } from '../design/issues.ts';
-import { JurisdictionKindSchema, OfficeSortSchema } from './civic.ts';
+import { JurisdictionKindSchema, OfficeSortSchema, OfficeSummarySchema } from './civic.ts';
 import type { JurisdictionKind, Level, OfficeSort } from './civic.ts';
+import { pageSchema } from './common.ts';
+import { PostViewSchema } from './posts.ts';
 
 // The request schemas of the `explore` area. In a query string a list is one comma-separated
 // parameter and a boolean is `true` or `false`; unknown parameters are dropped. The JSON body of
@@ -331,3 +333,35 @@ export const RecordSearchClickBodySchema = z
   .meta({ id: 'RecordSearchClickBody' });
 
 export type RecordSearchClickBody = z.infer<typeof RecordSearchClickBodySchema>;
+
+// The Explore grid's items. They live here, not in `civic.ts`: the post member embeds PostView, and
+// `posts.ts` imports `civic.ts`, so `civic.ts` importing `posts.ts` would be a module cycle.
+
+/** A cell of the Explore grid that is an office (ExploreItem). */
+export const OfficeExploreItemSchema = z
+  .object({ kind: z.literal('office'), office: OfficeSummarySchema })
+  .meta({ id: 'OfficeExploreItem' });
+
+export type OfficeExploreItem = z.infer<typeof OfficeExploreItemSchema>;
+
+/** A cell of the Explore grid that is a post (ExploreItem). */
+export const PostExploreItemSchema = z
+  .object({ kind: z.literal('post'), post: PostViewSchema })
+  .meta({ id: 'PostExploreItem' });
+
+export type PostExploreItem = z.infer<typeof PostExploreItemSchema>;
+
+/**
+ * One cell of the Explore grid (E-EXP-03). `candidate` joins as a new value of `kind`, and a client
+ * draws nothing for a kind it does not know.
+ */
+export const ExploreItemSchema = z
+  .discriminatedUnion('kind', [OfficeExploreItemSchema, PostExploreItemSchema])
+  .meta({ id: 'ExploreItem' });
+
+export type ExploreItem = z.infer<typeof ExploreItemSchema>;
+
+/** A page of the Explore grid (`Page<ExploreItem>`). */
+export const ExploreItemPageSchema = pageSchema(ExploreItemSchema, 'ExploreItemPage');
+
+export type ExploreItemPage = z.infer<typeof ExploreItemPageSchema>;

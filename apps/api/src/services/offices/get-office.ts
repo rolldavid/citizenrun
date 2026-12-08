@@ -396,7 +396,7 @@ export async function loadOfficeDetail(
       media: ctx.media,
       now,
     }),
-    countDeclaredRunners(db, { officeId, now }),
+    countDeclaredRunners(db, { officeId, viewerId, now }),
     loadElectorContests(db, { ids: [officeId], now, ctx }),
     // Only a federal office carries a pointer, so no other office reads the record context.
     office.level === 'federal'

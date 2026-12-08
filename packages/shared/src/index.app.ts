@@ -39,6 +39,13 @@ export * from './schemas/reference.ts';
 export * from './schemas/safety.ts';
 export * from './schemas/uploads.ts';
 export * from './schemas/civic.ts';
+// The Explore grid's items moved beside the post shape they embed; the app reads them as types.
+export type {
+  ExploreItem,
+  ExploreItemPage,
+  OfficeExploreItem,
+  PostExploreItem,
+} from './schemas/explore.ts';
 export * from './schemas/geo.ts';
 export * from './schemas/users.ts';
 export * from './schemas/run.ts';

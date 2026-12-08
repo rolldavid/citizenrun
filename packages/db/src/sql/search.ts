@@ -1,8 +1,12 @@
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { SEARCH_MAX_OFFICES } from '@citizenrun/shared';
 import type { Level } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
+import { users } from '../schema/accounts.ts';
 import { personalImpactSql } from './impact.ts';
+import { visibleUser } from './visibility.ts';
 
 // L-search-power-sql, L-search-office-sql and L-search-name-sql: the statements of the power and
 // name branches of search, with the text-search configuration 'english' written in every call
@@ -203,6 +207,33 @@ limit 50`,
     'objects',
   );
   return rows.map((row) => ({ officeId: row.id, score: toNumber(row.score) }));
+}
+
+// The user of the user branch, under the alias the visibility fragment renders.
+const u = alias(users, 'u');
+// The user branch's cap (L-search-name-sql).
+const SEARCH_MAX_USERS = 20;
+
+/** LIKE metacharacters escaped with a backslash. */
+export function escapeLike(text: string): string {
+  return text.replace(/[\\%_]/g, (character) => `\\${character}`);
+}
+
+/**
+ * L-search-name-sql, users: handle or name prefix, visible to the viewer, at most 20.
+ * `prefix` is the query lower-cased with one leading `@` removed; it is matched literally, and the
+ * exact handle comes first. The statement selects `id`.
+ */
+export function searchUsersSql(viewerId: string, prefix: string): SQL {
+  const pattern = escapeLike(prefix);
+  // index: users_handle_trgm, users_name_trgm
+  return sql`select ${u.id} as id
+from ${users} ${u}
+where (${u.handle}::text like ${pattern}::text || '%' escape '\\'
+       or lower(${u.name}) like ${pattern}::text || '%' escape '\\')
+  and ${visibleUser(viewerId, u)}
+order by (${u.handle}::text = ${prefix}::text) desc, ${u.handle}, ${u.id}
+limit ${SEARCH_MAX_USERS}`;
 }
 
 export type PowerHitRow = { officeId: string; powerId: string; relevance: number };
