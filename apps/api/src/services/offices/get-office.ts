@@ -16,6 +16,7 @@ import {
   loadCandidacyViews,
   loadElectionViews,
   loadElectorContests,
+  loadFinanceReports,
   loadOfficeSummaryEntries,
   loadResultViews,
 } from '../civic/loaders.ts';
@@ -379,6 +380,7 @@ export async function loadOfficeDetail(
     runnersCount,
     electorContests,
     fundingPointer,
+    financeReports,
   ] = await Promise.all([
     readDetailRow(db, officeId),
     readPowers(db, officeId),
@@ -404,6 +406,7 @@ export async function loadOfficeDetail(
           officeFundingPointer(db, recordCtx, { id: officeId, level: office.level, today }),
         )
       : null,
+    loadFinanceReports(db, { ids: [officeId], now, ctx }),
   ]);
   if (row === null) {
     return null;
@@ -445,6 +448,7 @@ export async function loadOfficeDetail(
       fundingPointer,
       declaredRunners: runners.items,
       declaredRunnersCount: runnersCount,
+      financeReports: financeReports.get(officeId) ?? [],
     },
     (column) => {
       ctx.log.warn('civic.field_meta_invalid', { column });

@@ -218,6 +218,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     fundingPointer: null,
     declaredRunners: [],
     declaredRunnersCount: 0,
+    financeReports: [],
     ...overrides,
   };
 }

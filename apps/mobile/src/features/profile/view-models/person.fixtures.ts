@@ -85,6 +85,7 @@ const CAROL_WYNN: PersonDetail = {
   fieldMeta: {},
   seats: [TREASURER_SEAT, DEPUTY_SEAT],
   candidacies: [],
+  campaignLinks: [],
   claimedBy: null,
   followerCount: 0,
   tools: { claims: false, links: false, help: false },

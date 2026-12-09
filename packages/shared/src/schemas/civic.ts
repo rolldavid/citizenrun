@@ -268,6 +268,53 @@ export const PersonSummarySchema = z
 
 export type PersonSummary = z.infer<typeof PersonSummarySchema>;
 
+// The enums below repeat the bundle's (campaign_links_kind_check and the rest) so the app's entry
+// point does not take in the bundle schemas.
+
+/**
+ * A campaign's website, donate or volunteer link as the campaign publishes it, read on an official
+ * filing or on the campaign's own page (T-campaign_links). The API serves the stored URL and never
+ * fetches it (rule 11).
+ */
+export const CampaignLinkViewSchema = z
+  .object({
+    kind: z.enum(['website', 'donate', 'volunteer']),
+    url: z.string(),
+    sourceKind: z.enum(['fec_form1', 'state_list', 'state_finance', 'campaign_site']),
+    sourceUrl: z.string(),
+    /** null: robots.txt did not allow the check. */
+    reachable: z.boolean().nullable(),
+    checkedAt: InstantSchema,
+  })
+  .meta({ id: 'CampaignLinkView' });
+
+export type CampaignLinkView = z.infer<typeof CampaignLinkViewSchema>;
+
+/**
+ * A campaign-finance report a candidate of the office files, with its due date, the statute it
+ * comes from and the agency's published calendar as the second source (T-finance_report_deadlines).
+ * `calendarAgrees` false is a conflict (D-944); null means no calendar for the cycle.
+ */
+export const FinanceReportViewSchema = z
+  .object({
+    name: z.string(),
+    dueOn: IsoDateSchema,
+    periodStart: nullableDate,
+    periodEnd: nullableDate,
+    filedWith: z.enum(['fec', 'state_agency', 'local_filing_officer']),
+    agencyName: nullableText,
+    citation: z.string(),
+    sourceUrl: z.string(),
+    quote: nullableText,
+    calendarSourceUrl: nullableText,
+    calendarAgrees: z.boolean().nullable(),
+    checkedAt: InstantSchema,
+    confidence: ConfidenceSchema,
+  })
+  .meta({ id: 'FinanceReportView' });
+
+export type FinanceReportView = z.infer<typeof FinanceReportViewSchema>;
+
 /** One candidacy on the filing timeline (D-325). */
 export const CandidacyViewSchema = z
   .object({
@@ -287,6 +334,8 @@ export const CandidacyViewSchema = z
     ),
     filedOn: nullableDate,
     sourceUrl: nullableText,
+    /** The person's live campaign links of this candidacy or of none; donate and volunteer only where candidate tools are on (D-095). */
+    campaignLinks: z.array(CampaignLinkViewSchema),
   })
   .meta({ id: 'CandidacyView' });
 
@@ -797,6 +846,8 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
   candidatesCount: z.number().int().min(0),
   declaredRunners: z.array(PublicDeclarationViewSchema),
   declaredRunnersCount: z.number().int().min(0),
+  /** The campaign-finance reports due from today for the office's level, type and upcoming elections; at most 12. */
+  financeReports: z.array(FinanceReportViewSchema),
   changedAt: InstantSchema,
   fieldMeta: z.object({
     payAnnualCents: FieldMetaSchema.optional(),
@@ -1019,6 +1070,8 @@ export const RunPlanSchema = z
     lowestConfidence: ConfidenceSchema.nullable(),
     noticeKey: z.literal('common:confirmBeforeFiling'),
     filed: z.boolean(),
+    /** The selected election's reports and the calendar reports due before its next general. */
+    financeReports: z.array(FinanceReportViewSchema),
   })
   .meta({ id: 'RunPlan' });
 
@@ -1110,6 +1163,8 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
     }),
   ),
   candidacies: z.array(CandidacyViewSchema),
+  /** The person's live campaign links; donate and volunteer only where candidate tools are on (D-095). */
+  campaignLinks: z.array(CampaignLinkViewSchema),
   /** The person's Funding: the default period when it is covered; null while Funding does not show. */
   funding: FundingPointerSchema,
   // The owner's UserSummary arrives with claims; until then no profile is claimed in a response.

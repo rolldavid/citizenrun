@@ -3,7 +3,7 @@ import { fieldFamily, fieldMetaEntries, toFieldMeta } from '@citizenrun/shared';
 import type { CandidacyView, PartyLabel, PersonDetail } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
-import { civicReadContextOf, loadCandidacyViews } from '../civic/loaders.ts';
+import { civicReadContextOf, loadCampaignLinks, loadCandidacyViews } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
 import { partyLabelInOffice } from '../offices/office-detail.ts';
@@ -179,10 +179,11 @@ export async function loadPersonDetail(
   if (summary === undefined) {
     return null;
   }
-  const [detail, seats, candidacies, funding] = await Promise.all([
+  const [detail, seats, candidacies, links, funding] = await Promise.all([
     readDetail(db, summary.id),
     readSeats(db, { personId: summary.id, partyLabel: summary.partyLabel, now, ctx }),
     readCandidacies(db, { personId: summary.id, viewerId, now, ctx }),
+    loadCampaignLinks(db, { ids: [summary.id] }),
     // The record context is resolved once for the request.
     resolveRecordContext(deps, now).then((recordCtx) => personFunding(db, recordCtx, summary.id)),
   ]);
@@ -210,6 +211,7 @@ export async function loadPersonDetail(
     fieldMeta: proof.entries,
     seats,
     candidacies,
+    campaignLinks: (links.get(summary.id) ?? []).map((entry) => entry.view),
     funding,
     claimedBy: null,
     followerCount: detail.followerCount,
