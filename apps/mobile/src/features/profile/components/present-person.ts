@@ -19,6 +19,9 @@ export const PERSON_TEST_IDS = {
   retry: 'person.screen-retry',
   seat: 'person.seat',
   fundingEntry: 'person.funding-entry',
+  more: 'person.more',
+  menu: 'person.menu',
+  postGrid: 'person.post-grid',
 } as const;
 
 /** The year of a calendar date, as its first four characters; no date is built. */

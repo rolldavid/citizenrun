@@ -18,3 +18,7 @@ export type {
 } from './view-models/own-profile.types';
 export * as ownProfileFixtures from './view-models/own-profile.fixtures';
 export { useUserFollowToggle } from './data/user-follow';
+export { UserProfileScreen, UserProfileScreenView } from './screens/user-profile-screen';
+export type { UserProfileScreenProps } from './screens/user-profile-screen';
+export type { UserProfileViewModel } from './view-models/user-profile.types';
+export * as userProfileFixtures from './view-models/user-profile.fixtures';

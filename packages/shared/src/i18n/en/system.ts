@@ -34,9 +34,11 @@ export const system = {
   },
   suspended: {
     title: 'Your account is suspended.',
+    body: '{{reason}} {{canDo}}',
     canDo:
       'You can still read, export your data or delete your account. You cannot post, comment, follow or message.',
     appeal: 'Appeal',
+    continue: 'Continue',
     banner: 'Your account is suspended. You can read, but you cannot post.',
     reason: {
       contentPolicy: 'It broke the content policy.',

@@ -30,11 +30,11 @@ export const profile = {
     create: 'Create a post',
   },
   stats: {
-    posts_one: '{{count}} post',
-    posts_other: '{{count}} posts',
-    followers_one: '{{count}} follower',
-    followers_other: '{{count}} followers',
-    following: '{{count}} following',
+    posts_one: '{{count, number}} post',
+    posts_other: '{{count, number}} posts',
+    followers_one: '{{count, number}} follower',
+    followers_other: '{{count, number}} followers',
+    following: '{{count, number}} following',
   },
   followers: {
     title: 'Followers',
@@ -49,6 +49,7 @@ export const profile = {
   },
   user: {
     running: 'Running for',
+    runningLine: '{{status}} · {{line}}',
     filed: 'Filed',
     blocked: 'You blocked this account.',
     unblock: 'Unblock',

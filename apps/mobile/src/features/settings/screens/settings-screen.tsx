@@ -107,8 +107,14 @@ export function SettingsScreenView({ vm }: { vm: SettingsViewModel }): JSX.Eleme
               title={t('settings:row.privacy')}
               trailing={CHEVRON}
               href="/settings/privacy"
-              divider={false}
               testID="settings.row-privacy"
+            />
+            <ListRow
+              title={t('settings:row.blocked')}
+              trailing={CHEVRON}
+              href="/settings/blocked"
+              divider={false}
+              testID="settings.row-blocked"
             />
           </SettingsGroup>
           <SettingsGroup label={t('settings:group.look')}>

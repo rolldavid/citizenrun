@@ -1,0 +1,95 @@
+import type { TFunction } from '@citizenrun/shared';
+import type { JSX, ReactElement } from 'react';
+
+import { Button } from '@/ui/components/button';
+import { FollowButton } from '@/ui/components/follow-button';
+import { ProfileHeader } from '@/ui/components/profile-header';
+
+import type { UserProfileViewModel } from '../view-models/user-profile.types';
+
+import { presentUserHeader } from './present-user-header';
+
+type UserData = Extract<UserProfileViewModel, { status: 'ready' }>['data'];
+
+export type UserHeaderProps = {
+  data: UserData;
+  /** The profile is shown from the cache with no connection: nothing that writes can be pressed. */
+  stale: boolean;
+  t: TFunction;
+};
+
+/** A handle as it is written. */
+const AT = '@';
+
+/**
+ * The one action of the header: Unblock on an account the viewer has just blocked, the way into
+ * editing on the viewer's own page, Follow on anyone else's, and nothing for a visitor.
+ */
+function actionsOf({ data, stale, t }: UserHeaderProps): ReactElement[] {
+  const { profile } = data;
+  if (data.blockedByViewer) {
+    return [
+      stale ? (
+        <Button
+          key="unblock"
+          variant="secondary"
+          label={t('common:states.offlineAction')}
+          disabled={true}
+          testID="profile.unblock"
+        />
+      ) : (
+        <Button
+          key="unblock"
+          variant="secondary"
+          label={t('profile:user.unblock')}
+          onPress={data.onUnblock}
+          testID="profile.unblock"
+        />
+      ),
+    ];
+  }
+  if (data.editHref !== null) {
+    return [
+      <Button
+        key="edit"
+        variant="secondary"
+        size="sm"
+        label={t('profile:own.edit')}
+        href={data.editHref}
+        testID="profile.edit"
+      />,
+    ];
+  }
+  if (data.onToggleFollow !== null) {
+    return [
+      <FollowButton
+        key="follow"
+        following={profile.viewer.following}
+        onToggle={data.onToggleFollow}
+        subject={profile.name ?? AT + profile.handle}
+        itemKey={`user:${profile.id}`}
+        testID="profile.follow"
+      />,
+    ];
+  }
+  return [];
+}
+
+/**
+ * The header of an account's page (SCR-u-handle): C-ProfileHeader as every profile draws it, with
+ * the account's counts and its one action. An account the viewer has just blocked shows who it is,
+ * one sentence and Unblock, and nothing else.
+ */
+export function UserHeader(props: UserHeaderProps): JSX.Element {
+  const { data, t } = props;
+  return (
+    <ProfileHeader
+      {...presentUserHeader(data.profile, t, {
+        actions: actionsOf(props),
+        notice: data.blockedByViewer ? t('profile:user.blocked') : null,
+        onOpenFollowers: data.onOpenFollowers,
+        onOpenFollowing: data.onOpenFollowing,
+      })}
+    />
+  );
+}

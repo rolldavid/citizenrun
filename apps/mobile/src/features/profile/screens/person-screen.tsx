@@ -1,11 +1,14 @@
 import { assertNever } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
+import { useRef, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { HostInstance, ViewStyle } from 'react-native';
 
 import { useFundingParts } from '@/features/profile/components/funding-parts';
+import { MenuAnchor } from '@/features/profile/components/menu-anchor';
+import { PostGrid } from '@/features/profile/components/post-grid';
 import {
   PERSON_TEST_IDS,
   errorSentence,
@@ -14,28 +17,34 @@ import {
 } from '@/features/profile/components/present-person';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
 import { usePersonViewModel } from '@/features/profile/view-models/use-person-view-model';
+import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { goBack } from '@/lib/navigation';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { ListRow } from '@/ui/components/list-row';
+import { Menu } from '@/ui/components/menu';
 import { Notice } from '@/ui/components/notice';
 import { ProfileHeader } from '@/ui/components/profile-header';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
+import { presentItemMenu } from '@/ui/present/item-menu';
 import { space } from '@/ui/tokens';
 
 export type PersonScreenProps = { slug: string };
 
 type ReadyPerson = Extract<PersonViewModel, { status: 'ready' }>;
 
-const PERSON_NAMESPACES = ['profile', 'funding', 'common', 'errors'] as const;
+const PERSON_NAMESPACES = ['profile', 'funding', 'common', 'errors', 'post'] as const;
 
 /** The seat rows the page shows while it loads. */
 const LOADING_ROWS = 2;
 
 const PAGE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
+// The page over the posts that tag the person: the grid's first cells stand a step under it.
+const OVER_POSTS: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x2 };
+const POSTS_HEAD: ViewStyle = { paddingBottom: space.x2 };
 const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
 const UNDER_HEADER: ViewStyle = { paddingTop: space.x4 };
 const SECTION: ViewStyle = { paddingTop: space.x8 };
@@ -153,52 +162,115 @@ function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null 
 
 /**
  * The page itself: the header every person gets, the offices held, each a way to its office, then
- * Funding.
+ * Funding, then the posts that tag the person. The posts never hold the page back: until their
+ * first page answers the page ends at Funding, and from then on their grid scrolls the page.
  */
 function PersonPage({ vm }: { vm: ReadyPerson }): JSX.Element {
   const t = usePageT();
+  const anchor = useRef<HostInstance>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const { data, stale } = vm;
-  const { person, seats } = data;
-  return (
-    <Screen
-      width="profile"
-      offline={stale}
-      appBar={{ variant: 'screen', title: person.name, onBack: leave }}
-      testID={PERSON_TEST_IDS.screen}
-    >
-      <View style={PAGE}>
-        <ProfileHeader {...presentPersonHeader(data, t)} />
-        {person.retiredAt === null ? null : (
-          <View style={UNDER_HEADER}>
-            <Notice
-              kind="warning"
-              text={t('profile:person.retired')}
-              testID={PERSON_TEST_IDS.retiredNotice}
-            />
+  const { person, seats, posts } = data;
+  // A person is no account: the menu names none, so it never offers a block.
+  const items = presentItemMenu(data.menu, t, { handle: null, deleteLabel: 'plain' });
+  const page = (
+    <>
+      <ProfileHeader {...presentPersonHeader(data, t)} />
+      {person.retiredAt === null ? null : (
+        <View style={UNDER_HEADER}>
+          <Notice
+            kind="warning"
+            text={t('profile:person.retired')}
+            testID={PERSON_TEST_IDS.retiredNotice}
+          />
+        </View>
+      )}
+      <View style={SECTION}>
+        <SectionHeader label={t('profile:person.seats')} />
+        {seats.length === 0 ? (
+          <View style={NONE}>
+            <Text role="body">{t('profile:person.noSeats')}</Text>
+          </View>
+        ) : (
+          <View style={ROWS}>
+            {seats.map((item, index) => (
+              // A person may have held one office twice, so the place in the list is in the key.
+              <ListRow
+                key={`${item.seat.office.id}-${String(index)}`}
+                {...presentSeatRow(item, t)}
+                form="floating"
+              />
+            ))}
           </View>
         )}
-        <View style={SECTION}>
-          <SectionHeader label={t('profile:person.seats')} />
-          {seats.length === 0 ? (
-            <View style={NONE}>
-              <Text role="body">{t('profile:person.noSeats')}</Text>
-            </View>
-          ) : (
-            <View style={ROWS}>
-              {seats.map((item, index) => (
-                // A person may have held one office twice, so the place in the list is in the key.
-                <ListRow
-                  key={`${item.seat.office.id}-${String(index)}`}
-                  {...presentSeatRow(item, t)}
-                  form="floating"
-                />
-              ))}
-            </View>
-          )}
-        </View>
-        <PersonFunding data={data} />
       </View>
-    </Screen>
+      <PersonFunding data={data} />
+    </>
+  );
+  return (
+    <>
+      <Screen
+        width="profile"
+        offline={stale}
+        scroll={posts === null}
+        appBar={{
+          variant: 'screen',
+          title: person.name,
+          onBack: leave,
+          action:
+            items.length === 0
+              ? null
+              : {
+                  icon: 'more',
+                  label: t('common:ui.more'),
+                  onPress: () => {
+                    setMenuOpen(true);
+                  },
+                  testID: PERSON_TEST_IDS.more,
+                },
+        }}
+        testID={PERSON_TEST_IDS.screen}
+      >
+        <MenuAnchor anchor={anchor} />
+        {posts === null ? (
+          <View style={PAGE}>{page}</View>
+        ) : (
+          <PostGrid
+            posts={posts}
+            top={
+              <View style={OVER_POSTS}>
+                {page}
+                <View style={[SECTION, POSTS_HEAD]}>
+                  {/* The sentence holds the person's name, so it runs past the four words a
+                      section header takes: it is drawn as the same line of type. */}
+                  <Text role="eyebrow" tone="brand" heading={2}>
+                    {t('profile:person.posts', { name: person.name })}
+                  </Text>
+                </View>
+              </View>
+            }
+            empty={<EmptyState art="none" title={t('profile:person.noPosts')} />}
+            t={t}
+            onRefresh={data.onRefresh}
+            refreshing={vm.refreshing}
+            restoreKey={`/c/${person.slug}#grid`}
+            testID={PERSON_TEST_IDS.postGrid}
+          />
+        )}
+      </Screen>
+      <Menu
+        open={menuOpen}
+        onClose={() => {
+          setMenuOpen(false);
+        }}
+        anchor={anchor}
+        items={items}
+        label={t('common:ui.more')}
+        testID={PERSON_TEST_IDS.menu}
+      />
+      <ShareMenu vm={data.shareMenu} anchor={anchor} />
+      <SafetyOverlays report={data.report} block={data.block} />
+    </>
   );
 }
 

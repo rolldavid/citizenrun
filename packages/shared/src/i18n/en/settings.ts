@@ -113,6 +113,7 @@ export const settings = {
   blocked: {
     title: 'Blocked accounts',
     empty: 'You have not blocked anyone.',
+    unblockNamed: 'Unblock {{name}}',
   },
   export: {
     body: 'Get a copy of your profile, issues, follows, posts, comments, runs and messages as one file.',

@@ -9,6 +9,7 @@ import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { navigateTo } from '@/lib/navigation';
+import type { Paged } from '@/lib/view-models/common.types';
 import { useNow } from '@/lib/now';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
@@ -26,19 +27,23 @@ import { useTheme } from '@/ui/theme';
 import { color, issue, size, space } from '@/ui/tokens';
 
 import { bookmarkCellPresenter } from '../components/bookmark-cell';
+import { FollowListSheet } from '../components/follow-list-sheet';
 import { OwnProfileHeader, OwnProfileTabs } from '../components/own-profile-header';
 import { OwnProfileLoading } from '../components/own-profile-loading';
+import { PostGrid } from '../components/post-grid';
 import { presentRunningRow } from '../components/present-running-row';
 import type { OwnProfileViewModel, RunningEntry } from '../view-models/own-profile.types';
+import type { PostCell } from '../view-models/user-profile.types';
 import { useOwnProfileViewModel } from '../view-models/use-own-profile-view-model';
 
 type ReadyProfile = Extract<OwnProfileViewModel, { status: 'ready' }>;
 type AppBar = NonNullable<ScreenProps['appBar']>;
 type EmptyAction = NonNullable<EmptyStateProps['action']>;
 
-const PROFILE_NAMESPACES = ['profile', 'common', 'errors', 'office', 'cards'] as const;
+const PROFILE_NAMESPACES = ['profile', 'common', 'errors', 'office', 'cards', 'post'] as const;
 
 /** Where each tab's list keeps its scroll offset. */
+const RESTORE_POSTS = '/profile#posts';
 const RESTORE_RUNNING = '/profile#running';
 const RESTORE_BOOKMARKS = '/profile#bookmarks';
 
@@ -52,6 +57,14 @@ const END_ROOM: ViewStyle = { height: space.x6 };
 // as much, so the header keeps its place when the tab changes.
 const OVER_GRID: ViewStyle = { paddingHorizontal: space.x2 / 2 };
 const EMPTY_END: ViewStyle = { paddingBottom: space.x6 };
+
+/** The Posts tab until its first page is asked for: a grid that waits, and asks for nothing. */
+const POSTS_WAITING: Paged<PostCell> = {
+  items: [],
+  status: 'loading',
+  onEndReached: () => undefined,
+  onRetryMore: () => undefined,
+};
 
 /** The screen's translate function as the presenters take it, and the language it speaks. */
 function useProfileT(): { t: TFunction; locale: string } {
@@ -125,6 +138,42 @@ type TabProps = {
   emptyAction: EmptyAction;
   ctx: CardContext;
 };
+
+/**
+ * The Posts tab: the viewer's posts as the grid every profile draws, and with none of them the one
+ * sentence and the way to make the first.
+ */
+function PostsTab({ vm, top }: Pick<TabProps, 'vm' | 'top'>): JSX.Element {
+  const { t } = useProfileT();
+  const { data } = vm;
+  return (
+    <View style={FILL} role="tabpanel" aria-label={t('profile:tabs.posts')}>
+      <PostGrid
+        posts={data.posts ?? POSTS_WAITING}
+        top={top}
+        empty={
+          <EmptyState
+            kind="empty"
+            art="chair"
+            title={t('profile:posts.emptyTitle')}
+            body={t('profile:posts.emptyBody')}
+            action={{
+              label: t('profile:posts.create'),
+              href: data.createHref,
+              variant: 'primary',
+              testID: 'profile.empty-create',
+            }}
+          />
+        }
+        t={t}
+        onRefresh={data.onRefresh}
+        refreshing={vm.refreshing}
+        restoreKey={RESTORE_POSTS}
+        testID="profile.post-grid"
+      />
+    </View>
+  );
+}
 
 /** The Running tab: one row a run, at every width (PC6B-28). */
 function RunningTab({ vm, top, emptyAction, ctx }: TabProps): JSX.Element {
@@ -256,7 +305,13 @@ function ProfileReady({ vm }: { vm: ReadyProfile }): JSX.Element {
 
   const top = (
     <View style={TOP}>
-      <OwnProfileHeader me={data.me} editHref={data.editHref} />
+      <OwnProfileHeader
+        me={data.me}
+        profile={data.profile}
+        editHref={data.editHref}
+        onOpenFollowers={data.onOpenFollowers}
+        onOpenFollowing={data.onOpenFollowing}
+      />
       <View style={TABS}>
         <OwnProfileTabs tabs={data.tabs} active={data.tab} onChange={data.onTabChange} />
       </View>
@@ -270,10 +325,23 @@ function ProfileReady({ vm }: { vm: ReadyProfile }): JSX.Element {
   };
 
   // One list a tab; changing tabs swaps it in one frame (MO-cut).
-  return data.tab === 'bookmarks' ? (
-    <BookmarksTab vm={vm} top={top} emptyAction={emptyAction} ctx={ctx} />
-  ) : (
-    <RunningTab vm={vm} top={top} emptyAction={emptyAction} ctx={ctx} />
+  const tab = (): JSX.Element => {
+    switch (data.tab) {
+      case 'posts':
+        return <PostsTab vm={vm} top={top} />;
+      case 'running':
+        return <RunningTab vm={vm} top={top} emptyAction={emptyAction} ctx={ctx} />;
+      case 'bookmarks':
+        return <BookmarksTab vm={vm} top={top} emptyAction={emptyAction} ctx={ctx} />;
+      default:
+        return assertNever(data.tab);
+    }
+  };
+  return (
+    <>
+      {tab()}
+      <FollowListSheet list={data.followList} t={t} ctx={ctx} />
+    </>
   );
 }
 
