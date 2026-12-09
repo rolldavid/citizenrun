@@ -1,0 +1,13 @@
+{
+  "url": "https://cfsapi.sos.nh.gov/api/ExportPublicData/GetExportPublicDownloadData",
+  "method": "POST",
+  "fetchedAt": "2026-12-09T16:52:27Z",
+  "sha256": "d7c17b5af53bee438c574942c6cc2fb798aee2f48f46e9cb06f0ab74accc0d6a",
+  "contentType": "text/csv",
+  "originalSha256": "08cb4b6bf78bf4090384dcbfb8c205841ff95e1f0ad8aee34ef3ca50fa606b6d",
+  "transformations": [
+    "the original is the owner's save of the receipts (TCON) export of filing year 2024 from the Campaign Finance System's downloads page",
+    "kept the header line only; every data row (contributors' names and addresses) dropped",
+    "CRLF line end converted to LF"
+  ]
+}

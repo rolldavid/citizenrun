@@ -1,0 +1,13 @@
+{
+  "url": "https://tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/2026_ExpenditureData.csv.zip",
+  "method": "GET",
+  "fetchedAt": "2026-12-06T17:57:01Z",
+  "sha256": "644e6997eb5e84d5759169735f0aaaad44c7bba17b2fb2b791122e1eca1fe7ad",
+  "contentType": "text/csv",
+  "originalSha256": "80e2dd572622e7f200e450444054b77990f6fe635a9715b8901d6804367e96af",
+  "transformations": [
+    "the original is the owner's save of 2026_ExpenditureData.csv.zip (never requested by the pipeline: the host's terms refuse automated collection)",
+    "the header line of its one entry, 2026_ExpenditureData.csv, kept; every data row dropped; the test zips it again",
+    "CRLF line end converted to LF"
+  ]
+}

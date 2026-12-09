@@ -1,0 +1,13 @@
+{
+  "url": "https://tracer.sos.colorado.gov/PublicSite/Docs/BulkDataDownloads/2026_LoanData.csv.zip",
+  "method": "GET",
+  "fetchedAt": "2026-12-06T17:57:04Z",
+  "sha256": "0957eade8c7a003bc89538a3302c07b21a2ff5043de3cad067228dad69ebb4a8",
+  "contentType": "text/csv",
+  "originalSha256": "29e7d91df31139ea4c9c5c581ec9d05f83711a6d3360345343d33f16bcf18395",
+  "transformations": [
+    "the original is the owner's save of 2026_LoanData.csv.zip (never requested by the pipeline: the host's terms refuse automated collection)",
+    "the header line of its one entry, 2026_LoanData.csv, kept; every data row dropped; the test zips it again",
+    "CRLF line end converted to LF"
+  ]
+}

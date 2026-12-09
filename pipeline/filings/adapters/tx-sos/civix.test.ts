@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { AllowedFilingRowSchema } from '@citizenrun/shared';
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
-import type { FetchRequest, Fetcher, StreamResult } from '../../../lib/fetch/types.ts';
+import type { DataBucket } from '../../../lib/bucket.ts';
+import type { BrowserPath, FetchRequest, Fetcher, StreamResult } from '../../../lib/fetch/types.ts';
 import { filingsRunContext, memoryBucket } from '../../../testing/filings.ts';
 import { expectNoPersonalData } from '../../../testing/filings.ts';
 import { FilingSidecarSchema } from '../../raw-snapshot.ts';
@@ -281,5 +282,145 @@ describe('the Texas adapter fetch', () => {
       reason: 'challenge',
     });
     expect(fetcher.requests).toHaveLength(2);
+  });
+});
+
+/** A browser path that answers the interface from the fixture through page requests and records each call. */
+function fakePath(
+  bucket: DataBucket,
+  opts: { challengePage?: boolean; challengeRequest?: boolean } = {},
+): BrowserPath & { calls: string[] } {
+  const calls: string[] = [];
+  const answer = (req: FetchRequest): unknown => {
+    if (req.url.includes('/getElectionsByYear/2026')) {
+      return FIXTURE.elections;
+    }
+    if (req.url.includes('/getElectionsByYear/')) {
+      return [];
+    }
+    const query = JSON.parse(Buffer.from(req.body ?? new Uint8Array()).toString('utf8')) as {
+      electionId: number;
+    };
+    return FIXTURE.candidates[String(query.electionId)] ?? [];
+  };
+  return {
+    calls,
+    render(req) {
+      calls.push(`render ${req.url}`);
+      if (opts.challengePage === true) {
+        return Promise.resolve({ kind: 'challenge', status: 403, marker: 'incapsula' });
+      }
+      return Promise.resolve({
+        kind: 'ok',
+        finalUrl: req.url,
+        status: 200,
+        contentType: 'text/html',
+        etag: null,
+        lastModified: null,
+        sha256: '0'.repeat(64),
+        bytes: 0,
+        cacheKey: `cache/raw/${'0'.repeat(64)}.html`,
+        via: 'browser',
+      });
+    },
+    async download(req, key) {
+      const name = req.url.slice(req.url.lastIndexOf('/') + 1);
+      calls.push(`${req.from ?? 'navigation'} ${req.method ?? 'GET'} ${name}`);
+      if (opts.challengeRequest === true) {
+        return { kind: 'challenge', status: 403, marker: 'akamai' };
+      }
+      const body = new Uint8Array(Buffer.from(JSON.stringify(answer(req))));
+      await bucket.putBytes(key, body, 'application/json');
+      return {
+        kind: 'ok',
+        finalUrl: req.url,
+        status: 200,
+        contentType: 'application/json',
+        etag: null,
+        lastModified: null,
+        sha256: '0'.repeat(64),
+        bytes: body.byteLength,
+        cacheKey: key,
+        via: 'browser',
+      };
+    },
+    form: () => Promise.reject(new Error('not used')),
+    close: () => Promise.resolve(),
+  };
+}
+
+async function rawKeys(bucket: DataBucket): Promise<string[]> {
+  const keys: string[] = [];
+  for await (const object of bucket.list('raw/filings/')) {
+    keys.push(object.key);
+  }
+  return keys.sort();
+}
+
+describe('the Texas adapter through the browser path', () => {
+  const browserMode = () => Promise.resolve('browser' as const);
+  const httpMode = () => Promise.resolve('http' as const);
+  const AT_RUN = '2026-12-06T18:00:00.000Z';
+
+  it('with the host browser, makes the same requests from the application page and parses the same list', async () => {
+    const http = adapterContext(fakeFetcher(false), AT_RUN);
+    const viaHttp = await fetchTxLists(http, { modeOf: httpMode, browser: null });
+    const fetcher = fakeFetcher(false);
+    const ctx = adapterContext(fetcher, AT_RUN);
+    const path = fakePath(ctx.run.bucket);
+    const snapshot = await fetchTxLists(ctx, {
+      modeOf: browserMode,
+      browser: () => Promise.resolve(path),
+    });
+    expect(fetcher.requests).toEqual([]);
+    expect(path.calls).toEqual([
+      `render ${TX_SOS_LIST_URL}`,
+      'page_request GET 2026',
+      'page_request GET 2027',
+      'page_request POST findQualifiedCandidates',
+      'page_request POST findQualifiedCandidates',
+      'page_request POST findQualifiedCandidates',
+    ]);
+    const viaBrowser = (await ctx.run.bucket.getBytes(snapshot.bodyKey)) ?? new Uint8Array();
+    const before = (await http.run.bucket.getBytes(viaHttp.bodyKey)) ?? new Uint8Array();
+    expect(viaBrowser.byteLength).toBeGreaterThan(0);
+    expect(Buffer.from(viaBrowser).equals(Buffer.from(before))).toBe(true);
+    expect(parseTxLists(viaBrowser, txParseContext)).toEqual(parseTxLists(before, txParseContext));
+    // The held answers are gone: only the snapshot and its sidecar remain under raw/filings/.
+    expect(await rawKeys(ctx.run.bucket)).toEqual([
+      'raw/filings/TX/2026-12-06/tx-sos/180000Z.json',
+      'raw/filings/TX/2026-12-06/tx-sos/180000Z.txt',
+    ]);
+  });
+
+  it('a challenge to the application page is reported as a challenge, with no request', async () => {
+    const fetcher = fakeFetcher(false);
+    const ctx = adapterContext(fetcher, AT_RUN);
+    const path = fakePath(ctx.run.bucket, { challengePage: true });
+    await expect(
+      fetchTxLists(ctx, { modeOf: browserMode, browser: () => Promise.resolve(path) }),
+    ).rejects.toMatchObject({ reason: 'challenge' });
+    expect(path.calls).toEqual([`render ${TX_SOS_LIST_URL}`]);
+    expect(fetcher.requests).toEqual([]);
+  });
+
+  it('a challenge to a page request is reported as a challenge', async () => {
+    const ctx = adapterContext(fakeFetcher(false), AT_RUN);
+    const path = fakePath(ctx.run.bucket, { challengeRequest: true });
+    await expect(
+      fetchTxLists(ctx, { modeOf: browserMode, browser: () => Promise.resolve(path) }),
+    ).rejects.toMatchObject({ reason: 'challenge' });
+    expect(path.calls).toHaveLength(2);
+    expect(await rawKeys(ctx.run.bucket)).toEqual([]);
+  });
+
+  it('with the host http, or with no browser in the job, keeps the HTTP path', async () => {
+    const fetcher = fakeFetcher(false);
+    const ctx = adapterContext(fetcher, AT_RUN);
+    const path = fakePath(ctx.run.bucket);
+    await fetchTxLists(ctx, { modeOf: httpMode, browser: () => Promise.resolve(path) });
+    await fetchTxLists(adapterContext(fetcher, AT_RUN), { modeOf: browserMode, browser: null });
+    expect(path.calls).toEqual([]);
+    expect(fetcher.requests).toHaveLength(10);
   });
 });
