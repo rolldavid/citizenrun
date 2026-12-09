@@ -10,6 +10,9 @@ calendar_pages:
   - url: https://www.sos.texas.gov/elections/candidates/guide/2024/dates2024.shtml
     scope: state
     notes: Primary and general election calendar of the 2024 cycle
+  - url: https://www.sos.texas.gov/elections/candidates-guide-2026
+    scope: state
+    notes: Candidate's guide of the 2026 cycle, with the offices up for election, the qualifications for each office and the important dates
 parties_with_primaries:
   - democratic
   - republican
@@ -419,6 +422,236 @@ statewide:
     district: null
     wikidata_position: Q124518473
     roster_url: null
+  - key: agriculture-commissioner
+    office_type: statewide-executive-other
+    applies_to: null
+    title: Commissioner of Agriculture
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/AG/htm/AG.11.htm
+        quote: The Department of Agriculture is under the direction of the commissioner of agriculture, who is responsible for exercising the powers and performing the duties assigned to the department by this code or other law.
+        citation: Tex. Agric. Code § 11.001
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://tcss.legis.texas.gov/resources/AG/htm/AG.11.htm
+      quote: The Department of Agriculture is under the direction of the commissioner of agriculture, who is responsible for exercising the powers and performing the duties assigned to the department by this code or other law.
+      citation: Tex. Agric. Code § 11.001
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/AG/htm/AG.11.htm
+      quote: The commissioner is elected for a term of four years.
+      citation: Tex. Agric. Code § 11.004
+    term_limit_terms: null
+    schedule: tx_state_general
+    track_set: tx_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+      citation: Tex. Elec. Code § 172.001
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: '18'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+        citation: 'Tex. Elec. Code § 141.001(a)(2)'
+      - kind: residency
+        value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+        citation: 'Tex. Elec. Code § 141.001(a)(5)'
+      - kind: registered_voter
+        value: 'registered to vote in the territory of the office'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+        citation: 'Tex. Elec. Code § 141.001(a)(6)'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(1) be a United States citizen;'
+        citation: 'Tex. Elec. Code § 141.001(a)(1)'
+      - kind: other
+        value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+        citation: 'Tex. Elec. Code § 141.001(a)(3)'
+      - kind: other
+        value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+        citation: 'Tex. Elec. Code § 141.001(a)(4)'
+      - kind: other
+        value: 'one of four agricultural backgrounds the section lists, among them at least five of the 10 years before the election engaged in the business of agriculture'
+        source_url: https://tcss.legis.texas.gov/resources/AG/htm/AG.11.htm
+        quote: "(1) have been engaged, for at least five of the 10 years preceding the year in which the person is elected or appointed to the person's initial term, in the business of agriculture;"
+        citation: 'Tex. Agric. Code § 11.005(a)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+        citation: 'Tex. Const. art. 16, § 40(a)'
+    district: null
+    wikidata_position: null
+    roster_url: https://texasagriculture.gov/About/Commissioner-Miller
+  - key: railroad-commissioner
+    office_type: oil-gas-land-commission
+    applies_to: null
+    title: Railroad Commissioner
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: When a Railroad Commission is created by law it shall be composed of three Commissioners who shall be elected by the people at a general election for State officers, and their terms of office shall be six years.
+        citation: Tex. Const. art. 16, § 30(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+      quote: When a Railroad Commission is created by law it shall be composed of three Commissioners who shall be elected by the people at a general election for State officers, and their terms of office shall be six years.
+      citation: Tex. Const. art. 16, § 30(b)
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 2026
+      - group: B
+        seats: 1
+        every: 6
+        first: 2028
+      - group: C
+        seats: 1
+        every: 6
+        first: 2030
+    term_years:
+      value: 6
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+      quote: When a Railroad Commission is created by law it shall be composed of three Commissioners who shall be elected by the people at a general election for State officers, and their terms of office shall be six years.
+      citation: Tex. Const. art. 16, § 30(b)
+    term_limit_terms: null
+    schedule: tx_state_general
+    track_set: tx_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+      citation: Tex. Elec. Code § 172.001
+    powers:
+      - power: oil-gas-permits
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/NR/htm/NR.81.htm
+        quote: '(a) The commission has jurisdiction over all: (1) common carrier pipelines defined in Section 111.002 of this code in Texas; (2) oil and gas wells in Texas;'
+        citation: 'Tex. Nat. Res. Code § 81.051(a)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: '25'
+        source_url: https://tcss.legis.texas.gov/resources/NR/htm/NR.81.htm
+        quote: 'A commissioner must be: (1) a qualified voter under the constitution and laws; and (2) at least 25 years of age.'
+        citation: 'Tex. Nat. Res. Code § 81.01003'
+      - kind: residency
+        value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+        citation: 'Tex. Elec. Code § 141.001(a)(5)'
+      - kind: registered_voter
+        value: 'registered to vote in the territory of the office'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+        citation: 'Tex. Elec. Code § 141.001(a)(6)'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(1) be a United States citizen;'
+        citation: 'Tex. Elec. Code § 141.001(a)(1)'
+      - kind: other
+        value: 'a qualified voter under the constitution and laws'
+        source_url: https://tcss.legis.texas.gov/resources/NR/htm/NR.81.htm
+        quote: 'A commissioner must be: (1) a qualified voter under the constitution and laws; and (2) at least 25 years of age.'
+        citation: 'Tex. Nat. Res. Code § 81.01003'
+      - kind: other
+        value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+        citation: 'Tex. Elec. Code § 141.001(a)(3)'
+      - kind: other
+        value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+        citation: 'Tex. Elec. Code § 141.001(a)(4)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+        citation: 'Tex. Const. art. 16, § 40(a)'
+    district: null
+    wikidata_position: null
+    roster_url: https://www.rrc.texas.gov/about-us/commissioners/
+  - key: ers-elected-trustee
+    office_type: pension-board
+    applies_to: null
+    title: Employees Retirement System of Texas Board of Trustees, Elected Trustee
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.815.htm
+        quote: Three members of the board of trustees are nominated and elected by members of the retirement system and retirees under rules adopted by the board.
+        citation: "Tex. Gov't Code § 815.003(a)"
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 6
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.815.htm
+      quote: The board of trustees is composed of six members.
+      citation: "Tex. Gov't Code § 815.001"
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.815.htm
+      quote: (c) Elected trustees hold office for staggered terms of six years, with the term of one trustee expiring on August 31 of each odd-numbered year.
+      citation: "Tex. Gov't Code § 815.003(c)"
+    term_limit_terms: null
+    schedule: tx_no_public_election
+    track_set: tx_local
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'a member of the retirement system in the employee class, not with an agency or department where another trustee holds a position; the third elected seat may instead be held by a retiree'
+        source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.815.htm
+        quote: '(b) Two of the elected members of the board must be members of the retirement system and must hold positions that: (1) are included in the employee class of membership; and (2) are not with an agency or department with which another trustee holds a position. (b-1) The third elected member of the board must: (1) meet the requirements of Subsection (b); or (2) be a retiree.'
+        citation: "Tex. Gov't Code § 815.003(b), (b-1)"
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: "not eligible if the person or the person's spouse is employed by or helps manage a business receiving funds from the retirement system, or owns or controls more than a 10 percent interest in one"
+        source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.815.htm
+        quote: "(a) A person is not eligible for appointment or election to the board if the person or the person's spouse: (1) is employed by or participates in the management of a business entity or other organization receiving funds from the retirement system; or (2) owns or controls, directly or indirectly, more than a 10 percent interest in a business entity or other organization receiving funds from the retirement system."
+        citation: "Tex. Gov't Code § 815.0031(a)"
+    district: null
+    wikidata_position: null
+    roster_url: https://www.ers.texas.gov/About-ERS/ERS-Board-of-Trustees
 legislature:
   - office_type: state-senate
     title: State Senator, District {label}
