@@ -1,0 +1,626 @@
+# New Jersey: boroughs, cities, towns, villages and townships (the municipal fragment, D-950).
+# Each legal kind takes its general-law form by the suffix of its listing name; a municipality that
+# adopted another form keeps the default and the difference is a local exception (D-330), except the
+# units read below (Jersey City, Paterson), which leave the default by name.
+schema_version: 1
+state: NJ
+calendar_pages:
+  - url: https://www.nj.gov/state/elections/election-chronological-timelines.shtml
+    scope: city
+    notes: "The Division of Elections' chronological timelines: the primary, the general election and the May municipal non-partisan election, with the petition deadlines of municipal offices."
+  - url: https://www.nj.gov/state/elections/election-chronological-timelines.shtml
+    scope: township
+    notes: "The Division of Elections' chronological timelines: the primary and the general election, with the petition deadlines of township committee members."
+government_types:
+  - key: city
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://nj.gov/state/dos-statutes-elections-40.shtml
+      quote: Except as hereinafter provided in section 40:45-2 of this title, all municipal or charter elections shall be held and all officers required to be elected in any municipality, except officers first elected in newly created municipalities, shall be voted for and elected on the first Tuesday after the first Monday in November in each year,
+      citation: N.J.S.A. 40:45-1
+    offices:
+      - key: borough-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^.* borough$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://nj.gov/state/dos-statutes-elections-40a.shtml
+            quote: The mayor shall be elected by the voters of the municipality at large and serve for a term of four years and until his successor shall have qualified.
+            citation: N.J.S.A. 40A:60-2(a)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nj.gov/state/dos-statutes-elections-40a.shtml
+          quote: The mayor shall be elected by the voters of the municipality at large and serve for a term of four years and until his successor shall have qualified.
+          citation: N.J.S.A. 40A:60-2(a)
+        term_limit_terms: null
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
+        partisan:
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: borough-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^.* borough$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://nj.gov/state/dos-statutes-elections-40a.shtml
+            quote: The council shall consist of six members, elected at large, and shall serve for a term of three years and until their successors shall have qualified.
+            citation: N.J.S.A. 40A:60-2(b)(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://nj.gov/state/dos-statutes-elections-40a.shtml
+          quote: The council shall consist of six members, elected at large, and shall serve for a term of three years and until their successors shall have qualified.
+          citation: N.J.S.A. 40A:60-2(b)(1)
+        stagger:
+          - group: A
+            seats: 2
+            every: 3
+            first: 2024
+          - group: B
+            seats: 2
+            every: 3
+            first: 2025
+          - group: C
+            seats: 2
+            every: 3
+            first: 2026
+        term_years:
+          value: 3
+          source_url: https://nj.gov/state/dos-statutes-elections-40a.shtml
+          quote: Their terms shall be arranged, by lot if necessary, so that the terms of two councilmen shall expire at the end of each year
+          citation: N.J.S.A. 40A:60-2(b)(1)
+        term_limit_terms: null
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
+        partisan:
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?!(Jersey City|Paterson) city$).* city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://nj.gov/state/dos-statutes-elections-40a.shtml
+            quote: The mayor shall be elected by the voters of the city at large and serve for a term of four years and until his successor shall have qualified
+            citation: N.J.S.A. 40A:61-2(a)(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nj.gov/state/dos-statutes-elections-40a.shtml
+          quote: The mayor shall be elected by the voters of the city at large and serve for a term of four years and until his successor shall have qualified
+          citation: N.J.S.A. 40A:61-2(a)(1)
+        term_limit_terms: null
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
+        partisan:
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?!(Jersey City|Paterson) city$).* city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member at Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://nj.gov/state/dos-statutes-elections-40a.shtml
+            quote: The council shall consist of seven members; six shall be elected from two wards for staggered three year terms and one shall be elected at large for a four year term.
+            citation: N.J.S.A. 40A:61-2(b)(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://nj.gov/state/dos-statutes-elections-40a.shtml
+          quote: The council shall consist of seven members; six shall be elected from two wards for staggered three year terms and one shall be elected at large for a four year term.
+          citation: N.J.S.A. 40A:61-2(b)(1)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nj.gov/state/dos-statutes-elections-40a.shtml
+          quote: The council shall consist of seven members; six shall be elected from two wards for staggered three year terms and one shall be elected at large for a four year term.
+          citation: N.J.S.A. 40A:61-2(b)(1)
+        term_limit_terms: null
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
+        partisan:
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-council-ward
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?!(Jersey City|Paterson) city$).* city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 2
+            source_url: https://nj.gov/state/dos-statutes-elections-40a.shtml
+            quote: The council shall consist of seven members; six shall be elected from two wards for staggered three year terms and one shall be elected at large for a four year term.
+            citation: N.J.S.A. 40A:61-2(b)(1)
+          label_pattern: Ward {n}
+          per_district: 3
+        body_size:
+          value: 7
+          source_url: https://nj.gov/state/dos-statutes-elections-40a.shtml
+          quote: The council shall consist of seven members; six shall be elected from two wards for staggered three year terms and one shall be elected at large for a four year term.
+          citation: N.J.S.A. 40A:61-2(b)(1)
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://nj.gov/state/dos-statutes-elections-40a.shtml
+          quote: The council shall consist of seven members; six shall be elected from two wards for staggered three year terms and one shall be elected at large for a four year term.
+          citation: N.J.S.A. 40A:61-2(b)(1)
+        term_limit_terms: null
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
+        partisan:
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^.* town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37951/39553?f=templates$fn=document-frame.htm$3.0
+            quote: The mayor shall be elected by the voters of the municipality at large and shall be known as the councilman-at-large. The mayor shall serve for a term of four years.
+            citation: N.J.S.A. 40A:62-2(a)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37951/39553?f=templates$fn=document-frame.htm$3.0
+          quote: The mayor shall be elected by the voters of the municipality at large and shall be known as the councilman-at-large. The mayor shall serve for a term of four years.
+          citation: N.J.S.A. 40A:62-2(a)
+        term_limit_terms: null
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
+        partisan:
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-council-ward
+        office_type: city-council
+        applies_to:
+          name_pattern: '^.* town$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 4
+            source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37951/39553?f=templates$fn=document-frame.htm$3.0
+            quote: The council shall consist of eight members, two elected from each of four wards. The members of council shall serve for a term of four years.
+            citation: N.J.S.A. 40A:62-2(c)
+          label_pattern: Ward {n}
+          per_district: 2
+        body_size:
+          value: 8
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37951/39553?f=templates$fn=document-frame.htm$3.0
+          quote: The council shall consist of eight members, two elected from each of four wards. The members of council shall serve for a term of four years.
+          citation: N.J.S.A. 40A:62-2(c)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37951/39553?f=templates$fn=document-frame.htm$3.0
+          quote: The council shall consist of eight members, two elected from each of four wards. The members of council shall serve for a term of four years.
+          citation: N.J.S.A. 40A:62-2(c)
+        term_limit_terms: null
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
+        partisan:
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: jersey-city-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Jersey City city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.jerseycitynj.gov/CityCouncil
+            quote: Council members serve for a term of four years, which coincides with the Mayor's term.
+            citation: City of Jersey City, City Council
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.jerseycitynj.gov/CityCouncil
+          quote: Council members serve for a term of four years, which coincides with the Mayor's term.
+          citation: City of Jersey City, City Council
+        term_limit_terms: null
+        schedule: nj_muni_local
+        track_set: nj_muni_local
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: jersey-city-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Jersey City city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member at Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.jerseycitynj.gov/CityCouncil
+            quote: 'The City Council in Jersey City consists of nine members: one council member for each of the City’s six wards, plus three at-large council members who represent the entire City.'
+            citation: City of Jersey City, City Council
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://www.jerseycitynj.gov/CityCouncil
+          quote: 'The City Council in Jersey City consists of nine members: one council member for each of the City’s six wards, plus three at-large council members who represent the entire City.'
+          citation: City of Jersey City, City Council
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.jerseycitynj.gov/CityCouncil
+          quote: Council members serve for a term of four years, which coincides with the Mayor's term.
+          citation: City of Jersey City, City Council
+        term_limit_terms: null
+        schedule: nj_muni_local
+        track_set: nj_muni_local
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: jersey-city-council-ward
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Jersey City city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://www.jerseycitynj.gov/CityCouncil
+            quote: 'The City Council in Jersey City consists of nine members: one council member for each of the City’s six wards, plus three at-large council members who represent the entire City.'
+            citation: City of Jersey City, City Council
+          label_pattern: Ward {letter}
+        body_size:
+          value: 9
+          source_url: https://www.jerseycitynj.gov/CityCouncil
+          quote: 'The City Council in Jersey City consists of nine members: one council member for each of the City’s six wards, plus three at-large council members who represent the entire City.'
+          citation: City of Jersey City, City Council
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.jerseycitynj.gov/CityCouncil
+          quote: Council members serve for a term of four years, which coincides with the Mayor's term.
+          citation: City of Jersey City, City Council
+        term_limit_terms: null
+        schedule: nj_muni_local
+        track_set: nj_muni_local
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: paterson-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Paterson city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://patersonnj.gov/council
+            quote: The Mayor-Council plan consisted of a Mayor and Nine (9) Council members, Six (6) of the members that sit on the Municipal Council represent the Six Wards of the City.
+            citation: City of Paterson, City Council (Faulkner Act Plan D)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://patersonnj.gov/council
+          quote: The Mayor is elected for a four (4) year term by the citizens and is responsible for them.
+          citation: City of Paterson, City Council (Faulkner Act Plan D)
+        term_limit_terms: null
+        schedule: nj_muni_nonpartisan
+        track_set: nj_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: paterson-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Paterson city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member at Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://patersonnj.gov/council
+            quote: The three (3) remaining members are members At-Large.
+            citation: City of Paterson, City Council (Faulkner Act Plan D)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://patersonnj.gov/council
+          quote: The Mayor-Council plan consisted of a Mayor and Nine (9) Council members, Six (6) of the members that sit on the Municipal Council represent the Six Wards of the City.
+          citation: City of Paterson, City Council (Faulkner Act Plan D)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: nj_muni_local
+        track_set: nj_muni_local
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: paterson-council-ward
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Paterson city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://patersonnj.gov/council
+            quote: The Mayor-Council plan consisted of a Mayor and Nine (9) Council members, Six (6) of the members that sit on the Municipal Council represent the Six Wards of the City.
+            citation: City of Paterson, City Council (Faulkner Act Plan D)
+          label_pattern: Ward {n}
+        body_size:
+          value: 9
+          source_url: https://patersonnj.gov/council
+          quote: The Mayor-Council plan consisted of a Mayor and Nine (9) Council members, Six (6) of the members that sit on the Municipal Council represent the Six Wards of the City.
+          citation: City of Paterson, City Council (Faulkner Act Plan D)
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: nj_muni_local
+        track_set: nj_muni_local
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-governing-body
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} Governing Body'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: nj_muni_local
+        track_set: nj_muni_local
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: township
+    kind: township
+    unit_type_codes:
+      - 3
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/37951/39563?f=templates$fn=document-frame.htm$3.0
+      quote: The elected officers of every township shall be the members of the township committee, as hereinafter prescribed;
+      citation: N.J.S.A. 40A:63-2(a)(1)
+    offices:
+      - key: township-committee
+        office_type: township-board
+        applies_to: null
+        title: '{jurisdiction} Township Committee'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: nj_muni_general
+        track_set: nj_muni_partisan
+        partisan:
+          value: true
+          source_url: https://nj.gov/state/dos-statutes-elections-19-10-19.shtml
+          quote: Candidates for all public offices to be voted for at the general election in this state or in any political division thereof, except electors of president and vice president of the United States nominated by the political parties at state conventions, shall be nominated directly by petition as hereinafter provided, or at the primary for the general election held pursuant to this title.
+          citation: N.J.S.A. 19:13-1
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
