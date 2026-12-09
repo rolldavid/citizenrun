@@ -1,0 +1,13 @@
+{
+  "url": "https://voter.votewa.gov/ScheduledRaces.aspx",
+  "method": "POST",
+  "fetchedAt": "2026-12-09T19:50:53.000Z",
+  "sha256": "a3175b68542d79e30af11f5bf80812d1c3a5e028b8dc2308b8866517b9d4cfd3",
+  "contentType": "text/csv; charset=utf-8;",
+  "originalSha256": "e938d25933ddae9605d2fde0353e23896b61aca56eb706ee93ca6c08ad45a388",
+  "transformations": [
+    "the original is the answer to the page's form posted back with __EVENTTARGET set to the grid's Export to CSV control, without a cookie",
+    "kept the header line (with its byte order mark) and the first 3 data rows whose Incumbent is empty, of 16803, in file order",
+    "CRLF line ends converted to LF"
+  ]
+}
