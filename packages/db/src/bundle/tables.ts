@@ -3,10 +3,12 @@ import {
   BDistrictRegistrationSchema,
   BDistrictSchema,
   BElectionSchema,
+  BCampaignLinkSchema,
   BElectorContestSchema,
   BFieldReportResolutionSchema,
   BFilingSchema,
   BFilingTrackSchema,
+  BFinanceReportDeadlineSchema,
   BFormSchema,
   BGeometrySchema,
   BGivenNameAliasSchema,
@@ -47,6 +49,8 @@ const STAGING_ORDER = [
   'forms',
   'parties',
   'elector_contests',
+  'finance_report_deadlines', // D-945
+  'campaign_links', // D-945: after people, whose keys its subject_key names
 ] as const satisfies readonly BundleFileName[];
 
 /** The revision whose files the loader stages: forms one revision before the writer may emit them (the writer's rule binds the writer only). */
@@ -78,6 +82,8 @@ export const ROW_SCHEMAS: { readonly [F in FullFile | 'zip_centroids' | 'geometr
   forms: BFormSchema,
   parties: BPartySchema,
   elector_contests: BElectorContestSchema,
+  finance_report_deadlines: BFinanceReportDeadlineSchema,
+  campaign_links: BCampaignLinkSchema,
   zip_centroids: BZipCentroidSchema,
   geometry: BGeometrySchema,
 };
@@ -102,6 +108,8 @@ export const CIVIC_ID_TABLE: { readonly [F in FullFile | 'zip_centroids']: Civic
   forms: 'forms',
   parties: null, // keyed by the party key
   elector_contests: 'elector_contests',
+  finance_report_deadlines: 'finance_report_deadlines',
+  campaign_links: 'campaign_links',
   zip_centroids: null,
 };
 

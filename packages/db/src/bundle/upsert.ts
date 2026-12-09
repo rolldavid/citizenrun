@@ -109,7 +109,14 @@ function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
 function retireWithChanges(
   bound: Bound,
   table:
-    'jurisdictions' | 'districts' | 'district_registrations' | 'offices' | 'elections' | 'people',
+    | 'jurisdictions'
+    | 'districts'
+    | 'district_registrations'
+    | 'offices'
+    | 'elections'
+    | 'people'
+    | 'finance_report_deadlines'
+    | 'campaign_links',
   extra: SQL = sql``,
 ): SQL {
   const alsoSet = table === 'offices' ? sql`, updated_at = ${bound.now}` : sql``;
@@ -459,7 +466,23 @@ async function personTargetsStep(tx: Tx, bound: Bound): Promise<void> {
         from staging.bundle_rows s join people p on p.source_key = s.data ->> 'person_key'
         where s.bundle_id = ${b} and s.file in ('person_aliases', 'officeholders')
           and not exists (select 1 from staging.bundle_rows sp
-                          where sp.bundle_id = ${b} and sp.file = 'people' and sp.source_key = p.source_key)),
+                          where sp.bundle_id = ${b} and sp.file = 'people' and sp.source_key = p.source_key)
+        union
+        -- A campaign link's person key (D-945), when the bundle does not stage that person.
+        select p.source_key, p.id
+        from staging.bundle_rows s join people p on p.source_key = s.data ->> 'subject_key'
+        where s.bundle_id = ${b} and s.file = 'campaign_links'
+          and not starts_with(s.data ->> 'subject_key', 'filing:')
+          and not exists (select 1 from staging.bundle_rows sp
+                          where sp.bundle_id = ${b} and sp.file = 'people' and sp.source_key = p.source_key)
+        union
+        -- A campaign link's filing: key, through candidacy_filings to its candidacy's person (D-945).
+        select s.data ->> 'subject_key', c.person_id
+        from staging.bundle_rows s
+        join candidacy_filings f on f.filing_key = substr(s.data ->> 'subject_key', 8)
+        join candidacies c on c.id = f.candidacy_id
+        where s.bundle_id = ${b} and s.file = 'campaign_links'
+          and starts_with(s.data ->> 'subject_key', 'filing:')),
       chain(person_key, cur_id, depth) as (
         select person_key, start_id, 0 from keys
         union all
@@ -714,6 +737,65 @@ async function searchSynonymsStep(tx: Tx, bound: Bound): Promise<void> {
   );
 }
 
+async function financeReportDeadlinesStep(tx: Tx, bound: Bound): Promise<void> {
+  const { b } = bound;
+  // B-finance_report_deadlines (D-945): upsert by id; a row the full file lacks is retired.
+  // index: bundle_rows_key
+  const source = sql`select s.id, ${stagedColumns('finance_report_deadlines', {})}
+    from staging.bundle_rows s
+    where s.bundle_id = ${b} and s.file = 'finance_report_deadlines'`;
+  await run(
+    tx,
+    upsertWithChanges(bound, {
+      table: 'finance_report_deadlines',
+      source,
+      columns: ['id', ...loaderColumnNames('finance_report_deadlines')],
+    }),
+  );
+  await run(tx, retireWithChanges(bound, 'finance_report_deadlines'));
+}
+
+/**
+ * B-campaign_links (D-945): each staged link attached to its person (a person key, or a `filing:`
+ * key through candidacy_filings to its candidacy and person, along merged_into), upserted by id;
+ * a row the full file lacks is retired. A `filing:` key not yet in candidacy_filings is skipped and
+ * counted. Never writes a people column: an owner's website, donate_url and volunteer_url stay.
+ * Returns the skipped rows.
+ */
+async function campaignLinksStep(tx: Tx, bound: Bound): Promise<number> {
+  const { b } = bound;
+  // index: bundle_rows_key; load_person_targets_pkey; candidacy_filings_pkey; candidacies_pkey
+  const source = sql`select s.id, ${stagedColumns('campaign_links', {
+    person_id: sql`tg.target_id`,
+    candidacy_id: sql`c.id`,
+  })}
+    from staging.bundle_rows s
+    join load_person_targets tg on tg.person_key = s.data ->> 'subject_key'
+    left join candidacy_filings f on starts_with(s.data ->> 'subject_key', 'filing:')
+                                 and f.filing_key = substr(s.data ->> 'subject_key', 8)
+    left join candidacies c on c.id = f.candidacy_id
+    where s.bundle_id = ${b} and s.file = 'campaign_links'`;
+  await run(
+    tx,
+    upsertWithChanges(bound, {
+      table: 'campaign_links',
+      source,
+      columns: ['id', ...loaderColumnNames('campaign_links')],
+    }),
+  );
+  await run(tx, retireWithChanges(bound, 'campaign_links'));
+  // index: bundle_rows_key; candidacy_filings_pkey
+  const [pending] = await tx.execute<{ n: number }>(
+    sql`select count(*)::int as n from staging.bundle_rows s
+        where s.bundle_id = ${b} and s.file = 'campaign_links'
+          and starts_with(s.data ->> 'subject_key', 'filing:')
+          and not exists (select 1 from candidacy_filings f
+                          where f.filing_key = substr(s.data ->> 'subject_key', 8))`,
+    'objects',
+  );
+  return pending?.n ?? 0;
+}
+
 async function officeSearchStep(tx: Tx, bound: Bound): Promise<void> {
   const { b, now } = bound;
   // index: bundle_changes_bundle; offices_jurisdiction; offices_district
@@ -759,12 +841,18 @@ async function staleDistrictsStep(tx: Tx, bound: Bound): Promise<void> {
   );
 }
 
+/** What the upsert reports beside its bundle_changes rows. */
+export type UpsertOutcome = {
+  /** Staged campaign links whose `filing:` key is not yet in candidacy_filings; null without the file (D-945). */
+  readonly pendingLinks: number | null;
+};
+
 /**
  * Writes the staged bundle to the live tables in PIPE-loader's order, inside the caller's
  * transaction. A table whose file is absent is left untouched. Throws on any failure,
  * so the caller's transaction rolls everything back (P8-53).
  */
-export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<void> {
+export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOutcome> {
   const bound: Bound = {
     b: sql`${ctx.bundleId}::uuid`,
     now: sql`${ctx.now.toISOString()}::timestamptz`,
@@ -811,7 +899,7 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<void> {
   if (has('results')) {
     await resultsStep(tx, bound);
   }
-  if (has('people') || has('person_aliases') || has('officeholders')) {
+  if (has('people') || has('person_aliases') || has('officeholders') || has('campaign_links')) {
     await personTargetsStep(tx, bound);
   }
   if (has('people')) {
@@ -832,7 +920,12 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<void> {
   if (has('search_synonyms')) {
     await searchSynonymsStep(tx, bound);
   }
+  if (has('finance_report_deadlines')) {
+    await financeReportDeadlinesStep(tx, bound);
+  }
+  const pendingLinks = has('campaign_links') ? await campaignLinksStep(tx, bound) : null;
   // Results and phrases never feed offices.search (D-292).
   await officeSearchStep(tx, bound);
   await staleDistrictsStep(tx, bound);
+  return { pendingLinks };
 }

@@ -30,6 +30,8 @@ describe('the staged files', () => {
       'forms',
       'parties',
       'elector_contests',
+      'finance_report_deadlines',
+      'campaign_links',
     ]);
     expect(isFullFile('forms')).toBe(true);
     expect(isFullFile('filings')).toBe(false);
