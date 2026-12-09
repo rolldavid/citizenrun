@@ -148,8 +148,9 @@ describe('New Mexico, the merged template', () => {
       'nm',
     ]);
     // N.M. Const. art. V, sec. 1's seven officers; the PERA board's member-elected seats
-    // (10-11-130(B)); the Supreme Court and the Court of Appeals; the district courts of the
-    // judicial districts of several counties (34-6-1), the 2nd and 3rd being one county each.
+    // (10-11-130(B)); the Public Education Commission's ten districts (22-3B-2); the Supreme Court
+    // and the Court of Appeals; the district courts of the judicial districts of several counties
+    // (34-6-1), the 2nd and 3rd being one county each.
     expect(template.statewide.map((e) => e.key)).toEqual([
       'governor',
       'lieutenant-governor',
@@ -161,6 +162,9 @@ describe('New Mexico, the merged template', () => {
       'pera-board-state-coverage-plan-members',
       'pera-board-municipal-coverage-plan-members',
       'pera-board-retired-members',
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(
+        (n) => `public-education-commission-district-${String(n)}`,
+      ),
       'supreme-court',
       'court-of-appeals',
       ...[1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((n) => `district-court-${String(n)}`),

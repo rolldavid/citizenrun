@@ -330,11 +330,10 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     () =>
       searchResult === null
         ? []
-        : searchResult.items.flatMap((item) => {
+        : searchResult.items.flatMap((item) =>
             // An item of a kind this build does not draw yet is dropped.
-            const kind: string = item.kind;
-            return kind === 'office' ? [toEntry(item.office)] : [];
-          }),
+            item.kind === 'office' ? [toEntry(item.office)] : [],
+          ),
     [searchResult, toEntry],
   );
 

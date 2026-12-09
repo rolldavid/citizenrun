@@ -1,8 +1,8 @@
-import { authChallenges, authIdentities, users } from '@citizenrun/db';
-import { insertUser } from '@citizenrun/db/testing';
+import { authChallenges, authIdentities, sessions, users } from '@citizenrun/db';
+import { insertBannedIdentity, insertUser } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, LEGAL_VERSIONS, MeSchema } from '@citizenrun/shared';
 import type { ErrorCode, SessionInfo } from '@citizenrun/shared';
-import { sha256Hex } from '@citizenrun/shared/crypto';
+import { keyedHash, sha256Hex } from '@citizenrun/shared/crypto';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { and, eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -414,6 +414,23 @@ describe('POST /v1/auth/google', () => {
       }),
       'account_deleting',
     );
+    expect((await nonceRow(nonce))?.usedAt).not.toBeNull();
+  });
+
+  it('a banned email hash blocks a new Google account', async () => {
+    const address = 'fixture-banned-holder@gmail.com';
+    await insertBannedIdentity(testApp.deps.db, {
+      identityHash: keyedHash(testApp.deps.keyRing, { kind: 'email', email: address }),
+      kind: 'email',
+      reason: 'content_policy',
+    });
+    const usersBefore = (await testApp.deps.db.select({ id: users.id }).from(users)).length;
+    const { body, nonce, subject } = await newSubjectBody({ email: address, email_verified: true });
+    await expectError(await postGoogle(body), 'account_banned');
+    expect(await googleIdentity(subject)).toBeUndefined();
+    expect((await testApp.deps.db.select({ id: users.id }).from(users)).length).toBe(usersBefore);
+    expect(await testApp.deps.db.select().from(sessions)).toEqual([]);
+    // A refusal of the resolution spends the nonce.
     expect((await nonceRow(nonce))?.usedAt).not.toBeNull();
   });
 

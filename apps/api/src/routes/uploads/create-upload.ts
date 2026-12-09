@@ -37,13 +37,14 @@ export const createUploadRoute = defineRoute({
     },
     401: { description: 'No valid session.', content: ERROR_RESPONSE },
     403: {
-      description: 'The request-forgery check failed, or the account is suspended.',
+      description:
+        'The request-forgery check failed, the account is suspended, onboarding is not finished, or uploads are paused.',
       content: ERROR_RESPONSE,
     },
     422: { description: 'The declared size is over the limit.', content: ERROR_RESPONSE },
     426: { description: 'The build is too old.', content: ERROR_RESPONSE },
     429: {
-      description: 'The daily avatar limit is reached, or too many requests.',
+      description: 'The daily avatar limit or upload quota is reached, or too many requests.',
       content: ERROR_RESPONSE,
     },
   },
@@ -53,6 +54,9 @@ export const createUploadRoute = defineRoute({
     'unauthenticated',
     'origin_rejected',
     'account_suspended',
+    'onboarding_incomplete',
+    'uploads_paused',
+    'web_video_paused',
     'upload_too_large',
     'daily_limit_reached',
     'rate_limited',
@@ -70,9 +74,13 @@ type CreateUploadInput = {
 export function createUploadHandler(deps: Deps): Handler<RouterEnv, string, CreateUploadInput> {
   return async (c) => {
     const body = c.req.valid('json');
-    const { userId, platform } = signedInOf(c);
+    const { platform } = signedInOf(c);
+    const viewer = c.get('viewer');
+    if (viewer === null) {
+      throw new Error('The middleware chain set no viewer.');
+    }
     const now = deps.clock.now();
-    const ticket = await createUpload(deps.db, { userId, body, platform, now }, deps.storage.media);
+    const ticket = await createUpload(deps, { viewer, body, platform, now });
     return respond(c, UploadTicketSchema, ticket, 201);
   };
 }

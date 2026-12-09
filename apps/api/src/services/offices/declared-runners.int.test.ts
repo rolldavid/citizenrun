@@ -1,4 +1,5 @@
 import {
+  insertBlock,
   insertCandidacy,
   insertDeclaration,
   insertDistrict,
@@ -85,7 +86,7 @@ describe('declared runners', () => {
       const deleting = await insertUser(db, { status: 'deleting' });
       await listed(office.id, { userId: deleting.id });
       expect(await listIds(office.id, now)).toEqual([shown.id]);
-      expect(await countDeclaredRunners(db, { officeId: office.id, now })).toBe(1);
+      expect(await countDeclaredRunners(db, { officeId: office.id, viewerId: null, now })).toBe(1);
     });
   });
 
@@ -97,13 +98,17 @@ describe('declared runners', () => {
       const laFourteen = await withDeadline(la.id, '2026-06-01');
       await withDeadline(la.id, '2026-05-31');
       expect(await listIds(la.id, now)).toEqual([laFourteen.id]);
-      expect(await countDeclaredRunners(testApp.deps.db, { officeId: la.id, now })).toBe(1);
+      expect(
+        await countDeclaredRunners(testApp.deps.db, { officeId: la.id, viewerId: null, now }),
+      ).toBe(1);
       // Guam is already on 16 June: 1 June is 15 days past there, 2 June is 14.
       const guam = await officeIn('Pacific/Guam');
       const guamFourteen = await withDeadline(guam.id, '2026-06-02');
       await withDeadline(guam.id, '2026-06-01');
       expect(await listIds(guam.id, now)).toEqual([guamFourteen.id]);
-      expect(await countDeclaredRunners(testApp.deps.db, { officeId: guam.id, now })).toBe(1);
+      expect(
+        await countDeclaredRunners(testApp.deps.db, { officeId: guam.id, viewerId: null, now }),
+      ).toBe(1);
     });
   });
 
@@ -163,11 +168,100 @@ describe('declared runners', () => {
       }
       const passing = await withDeadline(office.id, '2026-06-02');
       const failing = await withDeadline(office.id, '2026-06-01');
-      expect(await countDeclaredRunners(testApp.deps.db, { officeId: office.id, now })).toBe(26);
+      expect(
+        await countDeclaredRunners(testApp.deps.db, { officeId: office.id, viewerId: null, now }),
+      ).toBe(26);
       const ids = await listIds(office.id, now);
       expect(ids).toHaveLength(26);
       expect(ids).toContain(passing.id);
       expect(ids).not.toContain(failing.id);
+    });
+  });
+
+  describe('the block rule', () => {
+    const DIRECTIONS = ['a blocks b', 'b blocks a'] as const;
+
+    /** Established active users A, B and C with the block of `direction` between A and B. */
+    async function pair(direction: (typeof DIRECTIONS)[number]) {
+      const { db } = testApp.deps;
+      const a = await insertUser(db);
+      const b = await insertUser(db);
+      const c = await insertUser(db);
+      await insertBlock(
+        db,
+        direction === 'a blocks b'
+          ? { blockerId: a.id, blockedId: b.id }
+          : { blockerId: b.id, blockedId: a.id },
+      );
+      return { a: a.id, b: b.id, c: c.id };
+    }
+
+    async function pageIds(officeId: string, viewerId: string | null, now: Date) {
+      const page = await listDeclaredRunners(testApp.deps.db, {
+        officeId,
+        viewerId,
+        cursor: null,
+        limit: 50,
+        media: testApp.deps.storage.media,
+        now,
+      });
+      return page.items.map((item) => item.id).sort();
+    }
+
+    function count(officeId: string, viewerId: string | null, now: Date) {
+      return countDeclaredRunners(testApp.deps.db, { officeId, viewerId, now });
+    }
+
+    it('a block either way removes the declarer from the page and the count', async () => {
+      await eachZone(async () => {
+        for (const direction of DIRECTIONS) {
+          const now = testApp.deps.clock.now();
+          const office = await officeIn('America/Chicago');
+          const users = await pair(direction);
+          const ofA = await listed(office.id, { userId: users.a });
+          const ofB = await listed(office.id, { userId: users.b });
+          const ofC = await listed(office.id, { userId: users.c });
+          const all = [ofA.id, ofB.id, ofC.id].sort();
+          expect(await pageIds(office.id, users.a, now), direction).toEqual(
+            [ofA.id, ofC.id].sort(),
+          );
+          expect(await pageIds(office.id, users.b, now), direction).toEqual(
+            [ofB.id, ofC.id].sort(),
+          );
+          expect(await pageIds(office.id, users.c, now), direction).toEqual(all);
+          expect(await pageIds(office.id, null, now), direction).toEqual(all);
+          expect(await count(office.id, users.a, now), direction).toBe(2);
+          expect(await count(office.id, users.b, now), direction).toBe(2);
+          expect(await count(office.id, users.c, now), direction).toBe(3);
+          expect(await count(office.id, null, now), direction).toBe(3);
+        }
+      });
+    });
+
+    it('an edge row of a blocked declarer is not counted', async () => {
+      await eachZone(async () => {
+        for (const direction of DIRECTIONS) {
+          const now = GUAM_A_DATE_AHEAD;
+          // 2 June plus 14 days is an edge date of the count on 15 June in Pago Pago, and passes
+          // the exact test on 16 June in Guam.
+          const office = await officeIn('Pacific/Guam');
+          const users = await pair(direction);
+          await listed(office.id, { userId: users.a });
+          await listed(office.id, { userId: users.c });
+          const electionDate = new Date(Date.parse('2026-06-02T00:00:00.000Z') + 150 * DAY_MS);
+          const election = await insertElection(testApp.deps.db, {
+            officeId: office.id,
+            electionDate: electionDate.toISOString().slice(0, 10),
+            filingDeadline: '2026-06-02',
+          });
+          const edge = await listed(office.id, { userId: users.b, electionId: election.id });
+          expect(await pageIds(office.id, users.c, now), direction).toContain(edge.id);
+          expect(await count(office.id, users.a, now), direction).toBe(2);
+          expect(await count(office.id, users.c, now), direction).toBe(3);
+          expect(await count(office.id, users.b, now), direction).toBe(2);
+          expect(await count(office.id, null, now), direction).toBe(3);
+        }
+      });
     });
   });
 

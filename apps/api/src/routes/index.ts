@@ -11,6 +11,7 @@ import { staticFiles } from '../web/static.ts';
 import { registerUnsubscribeRoutes } from '../web/unsubscribe.ts';
 import { registerAuthRoutes } from './auth/index.ts';
 import { registerCalendarRoutes } from './calendar/index.ts';
+import { registerCommentRoutes } from './comments/index.ts';
 import { registerDevRoutes } from './dev/index.ts';
 import { registerExploreRoutes } from './explore/index.ts';
 import { registerFormRoutes } from './forms/index.ts';
@@ -24,6 +25,7 @@ import { registerMetaRoutes } from './meta/index.ts';
 import { registerNotificationRoutes } from './notifications/index.ts';
 import { registerOfficeRoutes } from './offices/index.ts';
 import { registerPeopleRoutes } from './people/index.ts';
+import { registerPostRoutes } from './posts/index.ts';
 import { registerRecordRoutes } from './records/index.ts';
 import { registerReferenceRoutes } from './reference/index.ts';
 import { registerRunRoutes } from './run/index.ts';
@@ -32,6 +34,7 @@ import { registerSearchRoutes } from './search/index.ts';
 import { registerTileAndMapFallback } from './tiles/fallback.ts';
 import { registerTileRoutes } from './tiles/index.ts';
 import { registerUploadRoutes } from './uploads/index.ts';
+import { registerUserRoutes } from './users/index.ts';
 
 /** What registration takes from the environment, through `createApp`'s options and never `deps`. */
 export type RegistryOptions = { devMailbox: boolean };
@@ -68,6 +71,9 @@ export function registerRoutes(
   registerMetaRoutes(v1, deps, ctx);
   registerSafetyRoutes(v1, deps, ctx);
   registerNotificationRoutes(v1, deps, ctx);
+  registerUserRoutes(v1, deps, ctx);
+  registerPostRoutes(v1, deps, ctx);
+  registerCommentRoutes(v1, deps, ctx);
   if (options.devMailbox) {
     registerDevRoutes(v1, deps, ctx);
   }

@@ -1,11 +1,12 @@
 // The 2024 June primary of the statewide family's offices, as the Erie County Board of Elections'
 // 2024 State and Local Political Calendar states it (PIPE-rules-fixtures). No statewide executive
-// office is elected in 2024.
+// office is elected in 2024. Member of Congress is not a case here: L. 2024, ch. 93 opened its
+// designating petitions on February 29, which this calendar's general first day does not state;
+// the State Board's 2024 calendar does, and its fixture carries the case.
 import type { RulesFixture } from '../../../types.ts';
 import {
   STATE_HOUSE,
   STATE_SENATE,
-  US_HOUSE,
   US_SENATE,
   contestsOf,
   primaryCase,
@@ -59,7 +60,6 @@ export const fixture: RulesFixture = {
   ],
   cases: [
     primary('us-senate', US_SENATE, 'democratic'),
-    primary('us-house', US_HOUSE, 'conservative'),
     primary('state-senate', STATE_SENATE, 'republican'),
     primary('state-house', STATE_HOUSE, 'working_families'),
   ],

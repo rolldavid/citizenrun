@@ -7,8 +7,16 @@ import {
   PersonMoneyQuerySchema,
   PersonMoneyRowsQuerySchema,
   PersonMoneySchema,
+  TopicMoneyListQuerySchema,
+  TopicMoneyListSchema,
 } from './funding.ts';
-import type { CommitteeDetail, MoneyGroup, MoneyRow, PersonMoney } from './funding.ts';
+import type {
+  CommitteeDetail,
+  MoneyGroup,
+  MoneyRow,
+  PersonMoney,
+  TopicMoneyList,
+} from './funding.ts';
 
 // Fixture values only: no committee, person or amount here is real.
 const PERSON_ID = '01890a5d-ac96-774b-bcce-b302099a8057';
@@ -318,5 +326,55 @@ describe('funding shapes', () => {
       loaded: null,
     };
     expect(funding.MoneyMethodSchema.parse(method)).toEqual(method);
+  });
+});
+
+const TOPIC_LIST: TopicMoneyList = {
+  issueId: 'rent-housing',
+  topicName: 'Fixture topic',
+  subject: 'Fixture subject',
+  scanTerms: ['fixture term'],
+  exclusions: [],
+  counts: { queued: 2, listed: 1, rejected: 3 },
+  live: true,
+  items: [
+    {
+      key: 'fec:C00000002',
+      fecId: 'C00000002',
+      name: 'Fixture Committee A PAC',
+      basis: 'name',
+      line: { template: 'money.basis_name', values: { term: 'fixture term' } },
+      reviewedOn: '2026-10-01',
+      underReview: false,
+      itemUrl: '/committees/C00000002',
+      reportTarget: { targetType: 'entity_topic_link', targetKey: 'fec:C00000002|rent-housing' },
+    },
+  ],
+  nextCursor: null,
+};
+
+describe('topic lists', () => {
+  it('a topic list parses', () => {
+    expect(TopicMoneyListSchema.parse(TOPIC_LIST)).toEqual(TOPIC_LIST);
+    const unknownBasis = {
+      ...TOPIC_LIST,
+      items: [{ ...TOPIC_LIST.items[0], basis: 'described_by' }],
+    };
+    expect(TopicMoneyListSchema.safeParse(unknownBasis).success).toBe(false);
+  });
+
+  it('a topic list limit defaults to 50', () => {
+    expect(TopicMoneyListQuerySchema.parse({})).toEqual({ limit: 50 });
+    expect(TopicMoneyListQuerySchema.safeParse({ limit: '51' }).success).toBe(false);
+    expect(TopicMoneyListQuerySchema.parse({ limit: '1', extra: 'x' })).toEqual({ limit: 1 });
+  });
+
+  it('no topic list key is a forbidden key', () => {
+    const forbidden: readonly string[] = FORBIDDEN_RECORD_KEYS;
+    const names = propertyNames(
+      z.toJSONSchema(TopicMoneyListSchema, { unrepresentable: 'any', io: 'input' }),
+    );
+    expect(names.has('reportTarget')).toBe(true);
+    expect([...names].filter((key) => forbidden.includes(key))).toEqual([]);
   });
 });

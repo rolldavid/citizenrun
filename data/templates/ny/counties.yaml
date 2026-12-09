@@ -220,7 +220,11 @@ government_types:
           quote: 'The treasurer must also be elected, but this office may be eliminated under either the County Law or a home rule charter.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 5.5.4'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://www.nysenate.gov/legislation/laws/CNT/400'
+          quote: 'the terms of office of sheriff, county clerk, county treasurer and coroner shall be four years from and including the first day of January next succeeding his election.'
+          citation: 'N.Y. County Law § 400(1)'
         term_limit_terms: null
         term_start: null
         retention: null
@@ -263,7 +267,11 @@ government_types:
           quote: 'The treasurer must also be elected, but this office may be eliminated under either the County Law or a home rule charter.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 5.5.4'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://www.nysenate.gov/legislation/laws/CNT/400'
+          quote: 'the terms of office of sheriff, county clerk, county treasurer and coroner shall be four years from and including the first day of January next succeeding his election.'
+          citation: 'N.Y. County Law § 400(1)'
         term_limit_terms: null
         term_start: null
         retention: null
@@ -392,11 +400,23 @@ government_types:
             first: 2025
         term_years:
           value: 4
-          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
-          quote: 'The five borough presidents, who are the executive officials of each borough, are also elected to four-year terms.'
-          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 6.7.5'
-        term_limit_terms: null
-        term_start: null
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The borough president shall be elected by the electors of the borough at the same time and for the same term as in this charter prescribed for the mayor.'
+          citation: 'New York City Charter §§ 4, 81(b)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'no person shall be eligible to be elected to or serve in the office of mayor, public advocate, comptroller, borough president or council member if that person had previously held such office for two or more consecutive full terms, unless one full term or more has elapsed since that person last held such office.'
+          citation: 'New York City Charter § 1138(a)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The mayor shall hold office for a term of 4 years commencing on the first day of January after each such election.'
+          citation: 'New York City Charter §§ 4, 81(b)'
         retention: null
         schedule: 'ny_county_nyc'
         track_set: 'ny_county_partisan'
@@ -407,10 +427,20 @@ government_types:
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
         powers: []
         pay:
-          local: true
+          kind: 'salary'
+          amount_cents: 21180000
+          period: 'year'
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The salary of the borough president shall be $211,800 a year.'
+          citation: 'New York City Charter § 81(c)'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the borough at the time of election and throughout the term'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'There shall be a president of each borough, who shall be a resident thereof at the time of election and remain a resident thereof throughout the term of office.'
+            citation: 'New York City Charter § 81(a)'
         job_restrictions: []
         district:
           county_union: 'nyc-borough-bronx'
@@ -444,11 +474,23 @@ government_types:
             first: 2025
         term_years:
           value: 4
-          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
-          quote: 'The five borough presidents, who are the executive officials of each borough, are also elected to four-year terms.'
-          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 6.7.5'
-        term_limit_terms: null
-        term_start: null
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The borough president shall be elected by the electors of the borough at the same time and for the same term as in this charter prescribed for the mayor.'
+          citation: 'New York City Charter §§ 4, 81(b)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'no person shall be eligible to be elected to or serve in the office of mayor, public advocate, comptroller, borough president or council member if that person had previously held such office for two or more consecutive full terms, unless one full term or more has elapsed since that person last held such office.'
+          citation: 'New York City Charter § 1138(a)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The mayor shall hold office for a term of 4 years commencing on the first day of January after each such election.'
+          citation: 'New York City Charter §§ 4, 81(b)'
         retention: null
         schedule: 'ny_county_nyc'
         track_set: 'ny_county_partisan'
@@ -459,10 +501,20 @@ government_types:
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
         powers: []
         pay:
-          local: true
+          kind: 'salary'
+          amount_cents: 21180000
+          period: 'year'
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The salary of the borough president shall be $211,800 a year.'
+          citation: 'New York City Charter § 81(c)'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the borough at the time of election and throughout the term'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'There shall be a president of each borough, who shall be a resident thereof at the time of election and remain a resident thereof throughout the term of office.'
+            citation: 'New York City Charter § 81(a)'
         job_restrictions: []
         district:
           county_union: 'nyc-borough-kings'
@@ -496,11 +548,23 @@ government_types:
             first: 2025
         term_years:
           value: 4
-          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
-          quote: 'The five borough presidents, who are the executive officials of each borough, are also elected to four-year terms.'
-          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 6.7.5'
-        term_limit_terms: null
-        term_start: null
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The borough president shall be elected by the electors of the borough at the same time and for the same term as in this charter prescribed for the mayor.'
+          citation: 'New York City Charter §§ 4, 81(b)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'no person shall be eligible to be elected to or serve in the office of mayor, public advocate, comptroller, borough president or council member if that person had previously held such office for two or more consecutive full terms, unless one full term or more has elapsed since that person last held such office.'
+          citation: 'New York City Charter § 1138(a)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The mayor shall hold office for a term of 4 years commencing on the first day of January after each such election.'
+          citation: 'New York City Charter §§ 4, 81(b)'
         retention: null
         schedule: 'ny_county_nyc'
         track_set: 'ny_county_partisan'
@@ -511,10 +575,20 @@ government_types:
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
         powers: []
         pay:
-          local: true
+          kind: 'salary'
+          amount_cents: 21180000
+          period: 'year'
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The salary of the borough president shall be $211,800 a year.'
+          citation: 'New York City Charter § 81(c)'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the borough at the time of election and throughout the term'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'There shall be a president of each borough, who shall be a resident thereof at the time of election and remain a resident thereof throughout the term of office.'
+            citation: 'New York City Charter § 81(a)'
         job_restrictions: []
         district:
           county_union: 'nyc-borough-new-york'
@@ -548,11 +622,23 @@ government_types:
             first: 2025
         term_years:
           value: 4
-          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
-          quote: 'The five borough presidents, who are the executive officials of each borough, are also elected to four-year terms.'
-          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 6.7.5'
-        term_limit_terms: null
-        term_start: null
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The borough president shall be elected by the electors of the borough at the same time and for the same term as in this charter prescribed for the mayor.'
+          citation: 'New York City Charter §§ 4, 81(b)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'no person shall be eligible to be elected to or serve in the office of mayor, public advocate, comptroller, borough president or council member if that person had previously held such office for two or more consecutive full terms, unless one full term or more has elapsed since that person last held such office.'
+          citation: 'New York City Charter § 1138(a)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The mayor shall hold office for a term of 4 years commencing on the first day of January after each such election.'
+          citation: 'New York City Charter §§ 4, 81(b)'
         retention: null
         schedule: 'ny_county_nyc'
         track_set: 'ny_county_partisan'
@@ -563,10 +649,20 @@ government_types:
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
         powers: []
         pay:
-          local: true
+          kind: 'salary'
+          amount_cents: 21180000
+          period: 'year'
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The salary of the borough president shall be $211,800 a year.'
+          citation: 'New York City Charter § 81(c)'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the borough at the time of election and throughout the term'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'There shall be a president of each borough, who shall be a resident thereof at the time of election and remain a resident thereof throughout the term of office.'
+            citation: 'New York City Charter § 81(a)'
         job_restrictions: []
         district:
           county_union: 'nyc-borough-queens'
@@ -600,11 +696,23 @@ government_types:
             first: 2025
         term_years:
           value: 4
-          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
-          quote: 'The five borough presidents, who are the executive officials of each borough, are also elected to four-year terms.'
-          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 6.7.5'
-        term_limit_terms: null
-        term_start: null
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The borough president shall be elected by the electors of the borough at the same time and for the same term as in this charter prescribed for the mayor.'
+          citation: 'New York City Charter §§ 4, 81(b)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'no person shall be eligible to be elected to or serve in the office of mayor, public advocate, comptroller, borough president or council member if that person had previously held such office for two or more consecutive full terms, unless one full term or more has elapsed since that person last held such office.'
+          citation: 'New York City Charter § 1138(a)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The mayor shall hold office for a term of 4 years commencing on the first day of January after each such election.'
+          citation: 'New York City Charter §§ 4, 81(b)'
         retention: null
         schedule: 'ny_county_nyc'
         track_set: 'ny_county_partisan'
@@ -615,10 +723,20 @@ government_types:
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
         powers: []
         pay:
-          local: true
+          kind: 'salary'
+          amount_cents: 21180000
+          period: 'year'
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The salary of the borough president shall be $211,800 a year.'
+          citation: 'New York City Charter § 81(c)'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the borough at the time of election and throughout the term'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'There shall be a president of each borough, who shall be a resident thereof at the time of election and remain a resident thereof throughout the term of office.'
+            citation: 'New York City Charter § 81(a)'
         job_restrictions: []
         district:
           county_union: 'nyc-borough-richmond'

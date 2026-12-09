@@ -29,7 +29,7 @@ import {
 import { buildImpactBlock } from './impact-office.ts';
 import { countUpcomingCandidacies, listCandidacyIds } from './list-candidates.ts';
 import { buildOfficeDetail, officeholderFieldMeta } from './office-detail.ts';
-import { officeFundingPointer } from './record-pointers.ts';
+import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import type { OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
 import { resolveOffice } from './resolve-office.ts';
 
@@ -366,14 +366,19 @@ export async function loadOfficeDetail(
   const { summary } = entry;
   const today = localDateTimeIn(office.timezone, now).date;
   const officeId = office.id;
+  // The record context is resolved once for the request; both pointers read it.
+  const recordCtx = resolveRecordContext(deps, now);
+  const people = Promise.all([
+    readOfficeholders(db, { officeId, viewerId, now, ctx }),
+    readCandidates(db, { officeId, today, viewerId, now, ctx }),
+  ]);
   const [
     row,
     powers,
     issueRelevance,
     elections,
     results,
-    holders,
-    candidates,
+    [holders, candidates, recordPointers],
     viewerIssues,
     runners,
     runnersCount,
@@ -385,8 +390,17 @@ export async function loadOfficeDetail(
     readIssueRelevance(db, officeId),
     readElections(db, { officeId, today, nextId: summary.nextElection?.id ?? null, now, ctx }),
     readResults(db, officeId),
-    readOfficeholders(db, { officeId, viewerId, now, ctx }),
-    readCandidates(db, { officeId, today, viewerId, now, ctx }),
+    // Every person listed gets a record pointer, in one batch after both lists are read.
+    Promise.all([people, recordCtx]).then(async ([[holderList, candidateList], context]) => {
+      const pointers = await officeRecordPointers(db, context, {
+        personIds: [
+          ...holderList.officeholders.map((holder) => holder.person.id),
+          ...candidateList.candidates.map((candidacy) => candidacy.person.id),
+        ],
+        viewerId,
+      });
+      return [holderList, candidateList, pointers] as const;
+    }),
     readViewerIssues(db, viewerId),
     listDeclaredRunners(db, {
       officeId,
@@ -396,12 +410,12 @@ export async function loadOfficeDetail(
       media: ctx.media,
       now,
     }),
-    countDeclaredRunners(db, { officeId, now }),
+    countDeclaredRunners(db, { officeId, viewerId, now }),
     loadElectorContests(db, { ids: [officeId], now, ctx }),
-    // Only a federal office carries a pointer, so no other office reads the record context.
+    // Only a federal office carries a Funding pointer.
     office.level === 'federal'
-      ? resolveRecordContext(deps, now).then((recordCtx) =>
-          officeFundingPointer(db, recordCtx, { id: officeId, level: office.level, today }),
+      ? recordCtx.then((context) =>
+          officeFundingPointer(db, context, { id: officeId, level: office.level, today }),
         )
       : null,
   ]);
@@ -442,6 +456,7 @@ export async function loadOfficeDetail(
       holderParties: holders.parties,
       candidates: candidates.candidates,
       candidatesCount: candidates.count,
+      recordPointers,
       fundingPointer,
       declaredRunners: runners.items,
       declaredRunnersCount: runnersCount,

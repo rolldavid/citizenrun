@@ -34,10 +34,18 @@ type Leaf = { path: string; schema: z.core.$ZodType; isId: boolean };
 type Walk = { leaves: Leaf[]; violations: string[] };
 
 const TIME_OF_DAY = /^\d{2}:\d{2}$/.source;
+// The fixed-pattern keys of J-record-notices.send's payload: a notice list's UTC run stamp, and a
+// body's source key of at most 80 characters (12c 11.1).
+const PATTERN_KEYS: ReadonlySet<string> = new Set([
+  /^\d{8}T\d{6}Z$/.source,
+  /^[a-z0-9:_-]{1,80}$/.source,
+]);
+// Leaves whose pattern allows more than 64 characters, with the bound their schema keeps.
+const LONGER_BOUND: Readonly<Record<string, number>> = { 'record-notices.send.bodyKey': 80 };
 
 const EXCEPTIONS: ReadonlySet<string> = new Set(['ops.dead', 'ops.alert.values']);
 
-function isTimeOfDay(schema: z.ZodString): boolean {
+function hasPattern(schema: z.ZodString, sources: ReadonlySet<string>): boolean {
   return (schema._zod.def.checks ?? []).some((check) => {
     const def = check._zod.def;
     return (
@@ -46,9 +54,13 @@ function isTimeOfDay(schema: z.ZodString): boolean {
       def.format === 'regex' &&
       'pattern' in def &&
       def.pattern instanceof RegExp &&
-      def.pattern.source === TIME_OF_DAY
+      sources.has(def.pattern.source)
     );
   });
+}
+
+function isTimeOfDay(schema: z.ZodString): boolean {
+  return hasPattern(schema, new Set([TIME_OF_DAY]));
 }
 
 function walk(schema: z.core.$ZodType, path: string, out: Walk): void {
@@ -87,7 +99,7 @@ function walk(schema: z.core.$ZodType, path: string, out: Walk): void {
     schema instanceof z.ZodISODate ||
     schema instanceof z.ZodEnum ||
     schema instanceof z.ZodLiteral ||
-    (schema instanceof z.ZodString && isTimeOfDay(schema))
+    (schema instanceof z.ZodString && (isTimeOfDay(schema) || hasPattern(schema, PATTERN_KEYS)))
   ) {
     out.leaves.push({ path, schema, isId: false });
     return;
@@ -157,6 +169,12 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'data-ops.digest': {},
   'records.poll': {},
   'records.load': { bundleId: SAMPLE_ID, mode: 'new' },
+  'record-notices.send': {
+    runId: SAMPLE_ID,
+    kind: 'body_go_live',
+    listRunId: '20270301T120000Z',
+    bodyKey: 'us-house',
+  },
 };
 
 const LONG = 'a'.repeat(65);
@@ -191,10 +209,12 @@ describe('the job list', () => {
           continue;
         }
         nonIdPaths.push(leaf.path);
-        if (!z.safeParse(leaf.schema, LONG).success) {
+        const bound = LONGER_BOUND[leaf.path];
+        const long = bound === undefined ? LONG : 'a'.repeat(bound + 1);
+        if (!z.safeParse(leaf.schema, long).success) {
           refusedAtLeaf.push(leaf.path);
         }
-        const payload = withValueAt(SAMPLE_PAYLOADS[name], leaf.path, LONG);
+        const payload = withValueAt(SAMPLE_PAYLOADS[name], leaf.path, long);
         if (!JOB_PAYLOADS[name].safeParse(payload).success) {
           refusedInPayload.push(leaf.path);
         }
@@ -416,6 +436,14 @@ describe('the job list', () => {
     ).toBe(false);
   });
 
+  it('the account notice email payload holds the notification id only', () => {
+    const schema = JOB_PAYLOADS['notify.email'];
+    const payload = { template: 'account_notice', notificationId: SAMPLE_ID };
+    expect(schema.safeParse(payload).success).toBe(true);
+    expect(schema.safeParse({ template: 'account_notice' }).success).toBe(false);
+    expect(schema.safeParse({ ...payload, kind: 'suspended' }).success).toBe(false);
+  });
+
   it('extra payload keys are refused', () => {
     expect(
       JOB_PAYLOADS['notify.email'].safeParse({
@@ -541,9 +569,65 @@ describe('the job list', () => {
     expect(JOB_PAYLOADS['records.poll'].safeParse({}).success).toBe(true);
     expect(JOB_PAYLOADS['records.poll'].safeParse({ x: 1 }).success).toBe(false);
     // The two names arrive with their handlers, after the money, record report and data operations
-    // names; the go-live notice job arrives with its own handler.
-    expect(JOB_NAMES.slice(-2)).toEqual(['records.poll', 'records.load']);
-    expect(JOB_NAMES as readonly string[]).not.toContain('record-notices.send');
+    // names; the go-live notice job follows them with its own handler.
+    expect(JOB_NAMES.slice(-3)).toEqual(['records.poll', 'records.load', 'record-notices.send']);
+  });
+
+  it('record-notices.send takes a run, its kind, the list run id and a body key', () => {
+    expect(JOB_POLICIES['record-notices.send']).toBe('singleton');
+    const schema = JOB_PAYLOADS['record-notices.send'];
+    const goLive: JobPayload<'record-notices.send'> = {
+      runId: SAMPLE_ID,
+      kind: 'body_go_live',
+      listRunId: '20270301T120000Z',
+      bodyKey: 'zz-fixture-house',
+    };
+    const committee: JobPayload<'record-notices.send'> = {
+      runId: SAMPLE_ID,
+      kind: 'committee_listed',
+      listRunId: '20270301T120000Z',
+      bodyKey: null,
+    };
+    expect(schema.parse(goLive)).toEqual(goLive);
+    expect(schema.parse(committee)).toEqual(committee);
+    expect(schema.safeParse({ ...goLive, kind: 'member' }).success).toBe(false);
+    expect(schema.safeParse({ ...goLive, email: 'fixture@example.test' }).success).toBe(false);
+    expect(schema.safeParse({ ...goLive, runId: 'not-a-uuid' }).success).toBe(false);
+    expect(walkSchema('record-notices.send', schema).violations).toEqual([]);
+  });
+
+  it('a notice payload refuses a list run id of another form', () => {
+    const base = {
+      runId: SAMPLE_ID,
+      kind: 'committee_listed',
+      listRunId: '20270301T120000Z',
+      bodyKey: null,
+    };
+    for (const listRunId of [
+      '2027-03-01T12:00:00Z',
+      '20270301T120000',
+      '20270301T120000Z-records',
+      '20270301t120000z',
+      '',
+    ]) {
+      expect(
+        JOB_PAYLOADS['record-notices.send'].safeParse({ ...base, listRunId }).success,
+        listRunId,
+      ).toBe(false);
+    }
+  });
+
+  it('a notice payload with a body key of 81 characters is refused', () => {
+    const base = {
+      runId: SAMPLE_ID,
+      kind: 'body_go_live',
+      listRunId: '20270301T120000Z',
+    };
+    const schema = JOB_PAYLOADS['record-notices.send'];
+    expect(schema.safeParse({ ...base, bodyKey: 'a'.repeat(80) }).success).toBe(true);
+    expect(schema.safeParse({ ...base, bodyKey: 'a'.repeat(81) }).success).toBe(false);
+    expect(schema.safeParse({ ...base, bodyKey: '' }).success).toBe(false);
+    expect(schema.safeParse({ ...base, bodyKey: 'US House' }).success).toBe(false);
   });
 
   it('the names the media jobs send before their handlers take ids only', () => {
@@ -568,6 +652,7 @@ describe('the job list', () => {
       'data-ops.digest',
       'records.poll',
       'records.load',
+      'record-notices.send',
     ]);
     expect(JOB_POLICIES['moderate.photo']).toBe('standard');
     expect(JOB_POLICIES['legal.hold']).toBe('standard');
@@ -731,7 +816,14 @@ describe('the notification vocabularies', () => {
       'record_report_due',
       'record_report_overdue',
     ]);
-    expect(GroupedPushTypeSchema.options).toEqual(['public_declaration']);
+    expect(GroupedPushTypeSchema.options).toEqual([
+      'like',
+      'comment',
+      'reply',
+      'follow',
+      'tag',
+      'public_declaration',
+    ]);
     expect(DeadlineChangeSchema.shape.field.options).toHaveLength(11);
   });
 
@@ -871,7 +963,11 @@ describe('the notification vocabularies', () => {
       sessionIds: [SAMPLE_ID],
     };
     expect(NotifyPushSchema.safeParse(group).success).toBe(true);
-    expect(NotifyPushSchema.safeParse({ ...group, type: 'like' }).success).toBe(false);
+    expect(NotifyPushSchema.safeParse({ ...group, type: 'like' }).success).toBe(true);
+    // Reposts and help offers are batched from their own milestones; a single type never is.
+    for (const type of ['repost', 'help_offer', 'deadline_changed', 'admin_alert']) {
+      expect(NotifyPushSchema.safeParse({ ...group, type }).success, type).toBe(false);
+    }
     expect(NotifyPushSchema.safeParse({ ...group, sessionIds: [] }).success).toBe(false);
     expect(
       NotifyPushSchema.safeParse({

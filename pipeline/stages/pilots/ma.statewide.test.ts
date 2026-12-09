@@ -437,8 +437,9 @@ describe('MA statewide family', () => {
 
   it("the Governor's 2026 tracks follow the two-step deadlines", () => {
     // Party papers: the registrars by 5 May (28 days before), the state secretary by the first
-    // Tuesday in June (2 June), no hour stated (§§ 7, 48). Unenrolled papers: the registrars by
-    // 28 July, the state secretary by the last Tuesday in August (25 August) before 5 p.m. (§ 10).
+    // Tuesday in June (2 June) at 5 p.m. (§§ 7, 48; the Secretary's calendar gives the hour).
+    // Unenrolled papers: the registrars by 28 July, the state secretary by the last Tuesday in
+    // August (25 August) before 5 p.m. (§ 10).
     const elections = electionsOf(run, office('Governor of Massachusetts').slug);
     const primary = elections.find((e) => e.kind === 'primary' && e.party === 'republican');
     expect(
@@ -448,7 +449,7 @@ describe('MA statewide family', () => {
         t.closes_on,
         t.closes_time,
       ]),
-    ).toEqual([['party_primary', '2026-05-05', '2026-06-02', null]]);
+    ).toEqual([['party_primary', '2026-05-05', '2026-06-02', '17:00']]);
     const general = elections.find((e) => e.kind === 'general');
     expect(
       tracksOf(run, general?.source_key ?? '').map((t) => [

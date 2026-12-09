@@ -77,7 +77,7 @@ const SERVED_FROM: IsoDate = `${String(FIRST_SERVED_YEAR)}-01-01`;
 /** Laws 2019, ch. 212 (the 2019 amendments of §§ 1-1-5.9, 1-8-26 and 1-13-15), effective 3 April 2019. */
 const LAWS_2019_FROM: IsoDate = '2019-04-03';
 /** Laws 2023, ch. 39 (the 2023 amendments of §§ 1-8-33, 1-8-36.1, 1-8-51 and 1-8-66), effective 16 June 2023. */
-const LAWS_2023_FROM: IsoDate = '2023-06-16';
+export const LAWS_2023_FROM: IsoDate = '2023-06-16';
 const BEFORE_2023: IsoDate = '2023-06-15';
 
 function assertServed(year: number): void {
@@ -165,7 +165,8 @@ function general(year: number): ContestOut {
   };
 }
 
-function partisanContests(year: number): readonly ContestOut[] {
+/** Each party's primary and the general election of an even `year` (1-8-11; art. XX, sec. 6). */
+export function partisanContests(year: number): readonly ContestOut[] {
   return [...partyPrimaries(year), general(year)];
 }
 
@@ -228,7 +229,7 @@ const STATEWIDE_OR_FEDERAL_OFFICER = nmsa(
   'B. declarations of candidacy and candidate qualification documents by any candidate for statewide or federal office, the secretary of state; and',
   LAWS_2019_FROM,
 );
-const COUNTY_CLERK_OFFICER = nmsa(
+export const COUNTY_CLERK_OFFICER = nmsa(
   '1-1-5.9(C)',
   'C. declarations of candidacy and candidate qualification documents by all other candidates, the county clerk of the county in which the candidate resides.',
   LAWS_2019_FROM,
@@ -260,7 +261,7 @@ const STATEWIDE_FILING_DAY = nmsa(
   'A. Declarations of candidacy by preprimary convention designation for any statewide office or for the office of United States representative shall be filed with the proper filing officer on the first Tuesday in February of each even-numbered year between the hours of 9:00 a.m. and 5:00 p.m.',
   LAWS_2019_FROM,
 );
-const OTHER_FILING_DAY = nmsa(
+export const OTHER_FILING_DAY = nmsa(
   '1-8-26(B)',
   'B. Declarations of candidacy for any other office to be nominated in the primary election shall be filed with the proper filing officer on the second Tuesday of March of each even-numbered year between the hours of 9:00 a.m. and 5:00 p.m.',
   LAWS_2019_FROM,
@@ -271,7 +272,7 @@ const STATEWIDE_SIGNATURES = nmsa(
   "Nominating petitions for those candidates shall be signed by a number of voters equal to at least two percent of the total vote of the candidate's party in the state or congressional district, or the following number of voters, whichever is greater: for statewide offices, two hundred thirty voters; and for congressional candidates, seventy-seven voters.",
   LAWS_2023_FROM,
 );
-const OTHER_SIGNATURES = nmsa(
+export const OTHER_SIGNATURES = nmsa(
   '1-8-33(C)',
   "(1) for the public education commission, two percent of the total vote of the candidate's party in the district; for judicial candidates, two percent of the total vote of the candidate's party in the district or division; and for all other candidates, three percent of the total vote of the candidate's party in the district; or",
   LAWS_2023_FROM,
@@ -334,7 +335,7 @@ function partyPrimary(ctx: FilingContext): TrackOut {
 
 const PRIMARY_WRITE_IN_SENTENCE =
   'Such declaration of intent shall be filed between 9:00 a.m. and 5:00 p.m. on the third Tuesday in March.';
-const PRIMARY_WRITE_IN: readonly Versioned<Citation>[] = versions(
+export const PRIMARY_WRITE_IN: readonly Versioned<Citation>[] = versions(
   [
     SERVED_FROM,
     BEFORE_2023,
@@ -349,7 +350,7 @@ const PRIMARY_WRITE_IN: readonly Versioned<Citation>[] = versions(
   [LAWS_2023_FROM, null, nmsa('1-8-36.1(C)', PRIMARY_WRITE_IN_SENTENCE, LAWS_2023_FROM)],
 );
 
-const GENERAL_WRITE_IN: readonly Versioned<Citation>[] = versions(
+export const GENERAL_WRITE_IN: readonly Versioned<Citation>[] = versions(
   [
     SERVED_FROM,
     BEFORE_2023,
@@ -373,7 +374,7 @@ const GENERAL_WRITE_IN: readonly Versioned<Citation>[] = versions(
 );
 
 /** The twenty-third day after the year's primary, moved off a weekend or holiday (1-1-22). */
-function twentyThirdDayAfterPrimary(year: number, holidays: StateHolidays): IsoDate {
+export function twentyThirdDayAfterPrimary(year: number, holidays: StateHolidays): IsoDate {
   return nextBusinessDay(addDays(nmPrimaryDay(year), 23), holidays);
 }
 
@@ -408,7 +409,7 @@ function writeIn(ctx: FilingContext): TrackOut {
 // ---------------------------------------------------------------------------------------------
 // The independent candidate's declaration and nominating petition (1-8-52, 1-8-51).
 
-const INDEPENDENT_DAY = nmsa(
+export const INDEPENDENT_DAY = nmsa(
   '1-8-52(A)',
   'A. Declarations of independent candidacy and nominating petitions shall be filed with the proper filing officer between 9:00 a.m. and 5:00 p.m. on the twenty-third day following the primary election of each even-numbered year',
   SERVED_FROM,

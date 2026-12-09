@@ -15,6 +15,7 @@ import {
   listOfficeDeclarationsHandler,
   listOfficeDeclarationsRoute,
 } from './list-office-declarations.ts';
+import { listOfficePostsHandler, listOfficePostsRoute } from './list-office-posts.ts';
 import { unbookmarkOfficeHandler, unbookmarkOfficeRoute } from './unbookmark-office.ts';
 import { unfollowOfficeHandler, unfollowOfficeRoute } from './unfollow-office.ts';
 
@@ -26,6 +27,7 @@ export function registerOfficeRoutes(
 ): void {
   registerRoute(router, getOfficeRoute, getOfficeHandler(deps), ctx);
   registerRoute(router, listOfficeCandidatesRoute, listOfficeCandidatesHandler(deps), ctx);
+  registerRoute(router, listOfficePostsRoute, listOfficePostsHandler(deps), ctx);
   registerRoute(router, followOfficeRoute, followOfficeHandler(deps), ctx);
   registerRoute(router, unfollowOfficeRoute, unfollowOfficeHandler(deps), ctx);
   registerRoute(router, bookmarkOfficeRoute, bookmarkOfficeHandler(deps), ctx);

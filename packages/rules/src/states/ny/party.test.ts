@@ -79,7 +79,7 @@ const SUITE: StateSuiteInput = {
   rules,
   fixtures: NY_PARTY_FIXTURES,
   declaredRules: [designatingDeclaration, writeInDeclaration],
-  officialHosts: ['erie.gov', 'legislation.nysenate.gov'],
+  officialHosts: ['erie.gov', 'elections.ny.gov', 'legislation.nysenate.gov'],
   // A party position is elected at the party's primary only, by the party's enrolled members
   // (Election Law §§ 1-104(9), 2-104(1)): no independent filer exists (PIPE-rules-fixtures rule 2).
   partisanOfficeTypes: [],

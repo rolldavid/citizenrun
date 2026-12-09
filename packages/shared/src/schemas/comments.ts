@@ -25,7 +25,7 @@ const CommentViewer = z.object({ canDelete: z.boolean() });
 const CommentReplySchema = z.object({
   ...COMMENT_FIELDS,
   replyCount: z.number().int().min(0),
-  replies: z.array(z.never()),
+  replies: z.array(z.unknown()).max(0),
   viewer: CommentViewer,
 });
 

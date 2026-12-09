@@ -22,7 +22,30 @@ export const FEATURE_TABLES: readonly string[] = [
   'label_changes',
   'record_notices',
   'money_records_rows',
+  // Milestone 15: the record tables, and the money tables that place committees on topics.
+  'record_bodies',
+  'issue_families',
+  'measures',
+  'measure_versions',
+  'measure_labels',
+  'measure_sponsors',
+  'roll_calls',
+  'member_votes',
+  'position_claims',
+  'position_claim_evidence',
+  'record_body_members',
+  'entity_topic_links',
+  'issue_money_lists',
+  'person_quotes',
+  'person_replies',
+  'record_scope_rules',
 ];
+
+/**
+ * The comment that opens the card path's one record statement (`recordsLiveOfficeIds`,
+ * L-office-summary step 8); the capture admits that statement where a caller allows it.
+ */
+export const RECORDS_LIVE_MARKER = '/* records-live-office-ids */';
 
 type Submit = (this: { text?: unknown }, ...args: unknown[]) => unknown;
 
@@ -57,9 +80,24 @@ const TABLE_PATTERNS = FEATURE_TABLES.map(
   (table) => [table, new RegExp(`(?<![A-Za-z0-9_])${table}(?![A-Za-z0-9_])`, 'i')] as const,
 );
 
-/** The statements that name a feature table as a whole word, in any case. */
-export function statementsNamingFeatureTables(statements: readonly string[]): string[] {
-  return statements.filter((statement) =>
-    TABLE_PATTERNS.some(([, pattern]) => pattern.test(statement)),
-  );
+/**
+ * The statements that name a feature table as a whole word, in any case. With
+ * `allowRecordsLiveOfficeIds`, a statement whose text starts with RECORDS_LIVE_MARKER (leading
+ * white space aside) is left out: the card path's one allowed read.
+ */
+export function statementsNamingFeatureTables(
+  statements: readonly string[],
+  opts: { allowRecordsLiveOfficeIds?: boolean } = {},
+): string[] {
+  return statements.filter((statement) => {
+    if (opts.allowRecordsLiveOfficeIds === true && isRecordsLiveStatement(statement)) {
+      return false;
+    }
+    return TABLE_PATTERNS.some(([, pattern]) => pattern.test(statement));
+  });
+}
+
+/** Whether the statement is the card path's marked read. */
+export function isRecordsLiveStatement(statement: string): boolean {
+  return statement.trimStart().startsWith(RECORDS_LIVE_MARKER);
 }

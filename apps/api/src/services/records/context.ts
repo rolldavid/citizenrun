@@ -1,5 +1,6 @@
 import { FLAG_CACHE_MS } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
+import { topicLinesShown } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { flagsOf } from '../../deps.ts';
@@ -85,7 +86,15 @@ export async function resolveRecordContext(deps: Deps, now: Date): Promise<Recor
   };
 }
 
-/** Empties the scope rules and money scopes cache (tests). */
+/**
+ * Whether the topic lists are published: with the topic lines, every topic at once, which needs
+ * funding on, topic lines on, the federal scope's lines live and the `US` lists rule on (L-31).
+ */
+export function topicListsPublished(ctx: RecordContext): boolean {
+  return topicLinesShown(ctx, 'US', 'federal');
+}
+
+/** Empties the scope rules and money scopes cache (tests); a changed scope rule shows at once. */
 export function resetRecordContextCache(): void {
   scopeCache = new WeakMap<Db, CachedScopes>();
 }

@@ -77,6 +77,8 @@ let template: StateTemplate;
 let rules: StateRules;
 let generalLaw: PilotRun;
 let classes: PilotRun;
+/** St. Louis County's captured unit renamed Jackson County: no Jackson County unit is captured. */
+let jackson: PilotRun;
 let tmp: string;
 
 beforeAll(async () => {
@@ -97,6 +99,21 @@ beforeAll(async () => {
     });
   generalLaw = await expand('general-law');
   classes = await expand('classes');
+  // The charter entries are narrowed by name; the expansion reads only the unit's name, so the
+  // captured charter county's unit stands in for Jackson County under that name.
+  const units = await loadPilotUnits(join(FIXTURES, 'classes'));
+  jackson = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: {
+      ...units,
+      jurisdictions: units.jurisdictions.map((j) =>
+        j.source_key === ST_LOUIS_COUNTY ? { ...j, name: 'Jackson County' } : j,
+      ),
+    },
+    today: TODAY,
+    now: NOW,
+  });
 }, 60_000);
 
 afterAll(async () => {
@@ -319,6 +336,49 @@ describe('Missouri counties fragment', () => {
     expect(unitOffices(classes, ST_LOUIS_COUNTY)).toEqual([
       ['St. Louis County Public Administrator', 'county-row-other', 1, false],
     ]);
+  });
+
+  it("Jackson County takes its charter's offices", () => {
+    // The Constitutional Home Rule Charter: the County Executive (art. III, § 1), nine legislators
+    // from six districts and three districts at large (art. II, § 2), the Prosecuting Attorney
+    // (art. V, § 1) and the Sheriff (art. VII, § 1); the public administrator by statute.
+    const c = 'Jackson County';
+    expect(unitOffices(jackson, ST_LOUIS_COUNTY)).toEqual(
+      expected([
+        row(c, 'County Executive', 'county-executive'),
+        ...[1, 2, 3, 4, 5, 6].map((n) =>
+          row(c, `Legislator, District ${String(n)}`, 'county-commission'),
+        ),
+        ...[1, 2, 3].map((n) =>
+          row(c, `Legislator, At-Large District ${String(n)}`, 'county-commission'),
+        ),
+        row(c, 'Prosecuting Attorney', 'district-attorney'),
+        row(c, 'Sheriff', 'sheriff'),
+        row(c, 'Public Administrator', 'county-row-other'),
+      ]),
+    );
+    const legislator = officeByTitle(jackson, ST_LOUIS_COUNTY, `${c} Legislator, District 4`);
+    expect([legislator.body_size, legislator.term_years, legislator.partisan]).toEqual([
+      9,
+      4,
+      true,
+    ]);
+    expect(legislator.district_key).toBe(`parent_fallback:${ST_LOUIS_COUNTY}:district-4`);
+    // The executive and the legislature at the midterm elections (2010, 2014, ...), the prosecutor
+    // and the sheriff at the presidential ones (1972 and every four years): 2026 and 2028 in the
+    // window.
+    expect(electionDates(jackson, ST_LOUIS_COUNTY, `${c} County Executive`)).toEqual(
+      sorted(ELECTED_2026),
+    );
+    expect(electionDates(jackson, ST_LOUIS_COUNTY, `${c} Legislator, At-Large District 2`)).toEqual(
+      sorted(ELECTED_2026),
+    );
+    expect(electionDates(jackson, ST_LOUIS_COUNTY, `${c} Sheriff`)).toEqual(sorted(ELECTED_2028));
+    expect(officeByTitle(jackson, ST_LOUIS_COUNTY, `${c} Sheriff`).term_limit_terms).toBe(3);
+    // St. Louis County, under its own name, still takes none of them.
+    expect(officesOf(classes, ST_LOUIS_COUNTY).some((o) => o.title.startsWith('Jackson'))).toBe(
+      false,
+    );
   });
 
   it('the district commissioners sit on the two commission districts', () => {

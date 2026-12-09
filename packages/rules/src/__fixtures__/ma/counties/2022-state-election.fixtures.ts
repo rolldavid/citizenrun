@@ -6,7 +6,7 @@ import { GUIDE_2022 } from './calendars.ts';
 import { NORFOLK_OFFICES } from './offices.ts';
 
 const DEADLINES =
-  'Nomination papers for party and non-party candidates for district and county office must be submitted to local election officials for certification of names no later than 5 p.m. on May 3, 2022. The papers must then be picked up from the local election officials and filed with the Secretary of the Commonwealth no later than 5 p.m. on May 31, 2022.';
+  'Nomination papers for party and non-party candidates for district and county office must be submitted to local election officials for certification of names no later than 5 p.m. on May 3, 2022. The papers must then be picked up from the local election officials and filed with the Secretary of the Commonwealth no later than 5 p.m. on May 31, 2022. … 5 p.m. Last day and hour for filing June 3 June 10 September 2 withdrawals of or objections to nomination papers with the Secretary of the Commonwealth.';
 
 export const fixture: RulesFixture = {
   state: 'MA',
@@ -22,6 +22,7 @@ export const fixture: RulesFixture = {
         closesOn: '2022-05-31',
         closesTime: '17:00',
         petitionDue: '2022-05-03',
+        withdrawalDeadline: '2022-06-03',
       },
     ],
     quote: DEADLINES,

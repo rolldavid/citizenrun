@@ -363,13 +363,19 @@ describe('New York counties fragment', () => {
       [NY_COUNTY_CONSTITUTIONAL, NY_COUNTY_EVEN_YEAR, NY_COUNTY_NYC].sort(),
     );
     expect(nyCountiesPart.trackSets).toEqual([NY_COUNTY_PARTISAN]);
-    // Each county sets its officers' pay; the part gives no countyPay (D-317).
+    // Each county sets its officers' pay; the part gives no countyPay (D-317). The borough
+    // presidents' salary is the Charter's (§ 81(c)).
     expect(template.county_pay).toBe('local');
+    const isPresident = (key: string) => key.startsWith('nyc-borough-president-');
     expect(
       offices
-        .filter((o) => o.placeholder !== true)
+        .filter((o) => o.placeholder !== true && !isPresident(o.key))
         .every((o) => o.pay !== null && 'local' in o.pay),
     ).toBe(true);
+    const presidentPay = offices
+      .filter((o) => isPresident(o.key))
+      .map((o) => (o.pay !== null && 'amount_cents' in o.pay ? o.pay.amount_cents : null));
+    expect(presidentPay).toEqual([21180000, 21180000, 21180000, 21180000, 21180000]);
     expect(nyCountiesPart.countyPay).toBeUndefined();
   });
 

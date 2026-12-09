@@ -1,11 +1,14 @@
 import { notifications } from '@citizenrun/db';
 import {
   getTestDb,
+  insertComment,
   insertDeclaration,
   insertFollow,
   insertJurisdiction,
+  insertLike,
   insertNotification,
   insertOffice,
+  insertPost,
   insertPushToken,
   insertUser,
 } from '@citizenrun/db/testing';
@@ -20,7 +23,7 @@ import { PUSH_DEBOUNCE_SECONDS, enqueuePushFor, pushDebounceKey } from './batchi
 import { notifyEvent } from './event.ts';
 import { notifyPush } from './push.ts';
 
-// TEST-notify-batching with `public_declaration`, the batched type of this milestone. The clock is
+// TEST-notify-batching with `public_declaration`, and with likes and comments (D-238). The clock is
 // earlier than any build date, so rows stamped at the real time stay inside the 24-hour group read.
 
 const NOW = '2026-03-02T18:00:00.000Z';
@@ -249,5 +252,114 @@ describe('push batching', () => {
     await declare(officeId, 'test_a');
     expect(await rowsOf(follower.id)).toHaveLength(1);
     expect(await peekQueue('notify.push')).toEqual([]);
+  });
+});
+
+describe('push batching of likes', () => {
+  // The author of one post with a device in Chicago (noon: awake).
+  async function author() {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    await insertPushToken(db, { userId: user.id, timezone: 'America/Chicago' });
+    const post = await insertPost(db, { authorId: user.id });
+    return { userId: user.id, postId: post.id };
+  }
+
+  async function like(postId: string, handle: string): Promise<void> {
+    const db = getTestDb();
+    const actor = await insertUser(db, { handle });
+    await insertLike(db, { userId: actor.id, postId });
+    const result = await runJob(
+      notifyEvent,
+      { event: 'like', postId, actorId: actor.id },
+      { clock: clock() },
+    );
+    expect(result.outcome, String(result.error)).toBe('completed');
+  }
+
+  async function jobsOf(userId: string, type: 'like' | 'comment') {
+    return (await peekQueue('notify.push')).filter(
+      (job) => job.singletonKey === pushDebounceKey(userId, type),
+    );
+  }
+
+  // The job due now and the next slot's, if any.
+  async function slots(userId: string, type: 'like' | 'comment') {
+    const jobs = [...(await jobsOf(userId, type))].sort(
+      (a, b) => a.startAfter.getTime() - b.startAfter.getTime(),
+    );
+    const [now, next] = jobs;
+    if (now === undefined) {
+      throw new Error('A push job was expected.');
+    }
+    return { now, next, count: jobs.length };
+  }
+
+  it('three likes within 10 minutes queue one push job', async () => {
+    const { userId, postId } = await author();
+    await like(postId, 'test_a');
+    await like(postId, 'test_b');
+    await like(postId, 'test_c');
+    // One job a slot under the key `<user id>:like`: the one due now, and at most the next slot's.
+    const { now, next, count } = await slots(userId, 'like');
+    expect(count).toBeLessThanOrEqual(2);
+    expect(now.singletonKey).toBe(`${userId}:like`);
+    expect(now.data).toEqual({ kind: 'group', userId, type: 'like', sessionIds: null });
+    expect(now.startAfter.getTime()).toBeLessThanOrEqual(Date.now() + SLOT_TOLERANCE_MS);
+    if (next !== undefined) {
+      expect(next.startAfter.getTime() - now.startAfter.getTime()).toBeLessThanOrEqual(
+        SLOT_MS + SLOT_TOLERANCE_MS,
+      );
+    }
+    const push = new FakePush();
+    await runPush(now.data, push);
+    expect(push.messages.map((message) => message.body)).toEqual([
+      '@test_c and 2 other people liked your post.',
+    ]);
+    expect(push.messages[0]?.collapseId).toBe('n:like');
+  });
+
+  it('a like 16 minutes after the first push queues a second push', async () => {
+    const { userId, postId } = await author();
+    await like(postId, 'test_a');
+    await like(postId, 'test_b');
+    const first = await slots(userId, 'like');
+    const push = new FakePush();
+    await runPush(first.now.data, push);
+    expect(push.messages).toHaveLength(1);
+
+    // The next like falls in a later slot: it is carried by that slot's job, alone.
+    await like(postId, 'test_d');
+    const { next } = await slots(userId, 'like');
+    expect(next).toBeDefined();
+    await runPush(next?.data, push);
+    expect(push.messages.map((message) => message.body)).toEqual([
+      '@test_b and 1 other person liked your post.',
+      '@test_d liked your post.',
+    ]);
+  });
+
+  it('a comment in the same window is a separate type and pushes separately', async () => {
+    const { userId, postId } = await author();
+    await like(postId, 'test_a');
+    const db = getTestDb();
+    const commenter = await insertUser(db, { handle: 'test_e' });
+    const comment = await insertComment(db, { postId, authorId: commenter.id });
+    const result = await runJob(
+      notifyEvent,
+      { event: 'comment_live', commentId: comment.id },
+      { clock: clock() },
+    );
+    expect(result.outcome, String(result.error)).toBe('completed');
+    const likes = await slots(userId, 'like');
+    const comments = await slots(userId, 'comment');
+    expect(comments.now.singletonKey).toBe(`${userId}:comment`);
+    const push = new FakePush();
+    await runPush(likes.now.data, push);
+    await runPush(comments.now.data, push);
+    expect(push.messages.map((message) => [message.data.t, message.body])).toEqual([
+      ['like', '@test_a liked your post.'],
+      ['comment', '@test_e commented on your post.'],
+    ]);
   });
 });

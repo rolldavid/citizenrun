@@ -1,27 +1,42 @@
 import {
   accountNoticeRow,
+  adminAlertRow,
+  commentRow,
+  comments,
   deadlineChangedRow,
   deadlineReminderRow,
   declarations,
   elections,
+  followRow,
   insertNotificationRows,
+  likeRow,
   notifications,
   offices,
+  posts,
   publicDeclarationRow,
+  replyRow,
+  reportOutcomeRow,
+  tagRow,
 } from '@citizenrun/db';
 import type { NotificationRowInput } from '@citizenrun/db';
 import {
   idAt,
+  insertBlock,
+  insertComment,
   insertDeclaration,
   insertElection,
   insertJurisdiction,
   insertOffice,
+  insertPost,
+  insertPostMedia,
   insertRateCounter,
+  insertRepost,
   insertUser,
 } from '@citizenrun/db/testing';
 import {
   ERROR_CODES,
   ErrorEnvelopeSchema,
+  MeSchema,
   NotificationsPageSchema,
   newId,
 } from '@citizenrun/shared';
@@ -722,6 +737,321 @@ describe('GET /v1/notifications', () => {
     );
     const body = await page(viewer.auth);
     expect(body.items.map((item) => item.id)).toEqual([mine]);
+    expect(body.pinned).toEqual([]);
+  });
+});
+
+describe('GET /v1/notifications, social rows', () => {
+  function likeOf(postId: string, actorId: string, at: Date): NotificationRowInput {
+    return likeRow({ postId, actorId, utcDate: utcDate(at) });
+  }
+
+  async function likes(viewerId: string, postId: string, actors: string[], daysAgo = 1) {
+    const ids: string[] = [];
+    for (const [index, actorId] of actors.entries()) {
+      const at = dayAt(daysAgo, 9 + index);
+      ids.push(await write(viewerId, likeOf(postId, actorId, at), at));
+    }
+    return ids;
+  }
+
+  it('three likes from three users on one post in one day form one group with count 3 and actors newest first', async () => {
+    const viewer = await user();
+    const post = await insertPost(db(), { authorId: viewer.id });
+    const a = await user({ handle: 'fixture_a' });
+    const b = await user({ handle: 'fixture_b' });
+    const c = await user({ handle: 'fixture_c' });
+    const ids = await likes(viewer.id, post.id, [c.id, b.id, a.id]);
+    const body = await page(viewer.auth);
+    expect(body.items).toHaveLength(1);
+    const [item] = ofType(body.items, 'like');
+    expect(item?.id).toBe(ids[2]);
+    expect(item?.count).toBe(3);
+    expect(item?.actorCount).toBe(3);
+    expect(item?.actors.map((actor) => actor.handle)).toEqual([
+      'fixture_a',
+      'fixture_b',
+      'fixture_c',
+    ]);
+    // The grouped key's count: the other actors besides the first.
+    expect((item?.actorCount ?? 0) - 1).toBe(2);
+    expect(item?.post).toEqual({ id: post.id, kind: 'post', thumb: null });
+  });
+
+  it('the same likes split over two UTC days form two groups', async () => {
+    const viewer = await user();
+    const post = await insertPost(db(), { authorId: viewer.id });
+    const [a, b] = [await user(), await user()];
+    await likes(viewer.id, post.id, [a.id], 2);
+    await likes(viewer.id, post.id, [b.id], 1);
+    const body = await page(viewer.auth);
+    expect(body.items.map((item) => [item.type, item.count, item.actorCount])).toEqual([
+      ['like', 1, 1],
+      ['like', 1, 1],
+    ]);
+  });
+
+  it('a like from a user the viewer then blocked is left out of actors, count and actorCount, and a group with no visible actor is absent', async () => {
+    const viewer = await user();
+    const post = await insertPost(db(), { authorId: viewer.id });
+    const other = await insertPost(db(), { authorId: viewer.id });
+    const [kept, blocked] = [await user({ handle: 'fixture_kept' }), await user()];
+    await likes(viewer.id, post.id, [kept.id, blocked.id]);
+    await likes(viewer.id, other.id, [blocked.id], 2);
+    await insertBlock(db(), { blockerId: viewer.id, blockedId: blocked.id });
+    const body = await page(viewer.auth);
+    expect(body.items).toHaveLength(1);
+    expect(body.items[0]).toMatchObject({ count: 1, actorCount: 1 });
+    expect(body.items[0]?.actors.map((actor) => actor.handle)).toEqual(['fixture_kept']);
+  });
+
+  it('a like on a post the viewer deleted is absent', async () => {
+    const viewer = await user();
+    const post = await insertPost(db(), { authorId: viewer.id });
+    const kept = await insertPost(db(), { authorId: viewer.id });
+    const actor = await user();
+    await likes(viewer.id, post.id, [actor.id], 2);
+    const [keptId] = await likes(viewer.id, kept.id, [actor.id], 1);
+    // E-POST-03 deletes the row.
+    await db().delete(posts).where(eq(posts.id, post.id));
+    const body = await page(viewer.auth);
+    expect(body.items.map((item) => item.id)).toEqual([keptId]);
+  });
+
+  it('marking read clears the unread count in GET /v1/me', async () => {
+    const viewer = await user();
+    const post = await insertPost(db(), { authorId: viewer.id });
+    const [a, b] = [await user(), await user()];
+    const ids = await likes(viewer.id, post.id, [a.id, b.id]);
+    const unread = async (): Promise<number> => {
+      const response = await testApp.request.get('/v1/me', { auth: viewer.auth });
+      expect(response.status).toBe(200);
+      return MeSchema.parse(await response.json()).unreadNotifications;
+    };
+    expect(await unread()).toBe(2);
+    const marked = await testApp.request.post('/v1/notifications/read', {
+      auth: viewer.auth,
+      body: { upTo: ids[1] },
+    });
+    expect(marked.status).toBe(200);
+    expect(await unread()).toBe(0);
+    expect((await page(viewer.auth)).items[0]?.read).toBe(true);
+  });
+
+  it('paging over 45 groups with limit 20 returns 20, 20 and 5 with no group twice', async () => {
+    const viewer = await user();
+    const actor = await user();
+    for (let index = 0; index < 45; index += 1) {
+      const post = await insertPost(db(), { authorId: viewer.id });
+      const at = dayAt(1 + Math.floor(index / 4), 8 + (index % 4));
+      await write(viewer.id, likeOf(post.id, actor.id, at), at);
+    }
+    const pages: NotificationsPage[] = [];
+    let cursor: string | null = null;
+    do {
+      const next: NotificationsPage = await page(viewer.auth, {
+        limit: '20',
+        ...(cursor === null ? {} : { cursor }),
+      });
+      pages.push(next);
+      cursor = next.nextCursor;
+    } while (cursor !== null);
+    expect(pages.map((each) => each.items.length)).toEqual([20, 20, 5]);
+    const listed = pages.flatMap((each) => each.items.map((item) => item.id));
+    expect(new Set(listed).size).toBe(45);
+  });
+
+  it('each social variant carries its keys', async () => {
+    const viewer = await user();
+    const actor = await user({ handle: 'fixture_actor' });
+    const post = await insertPost(db(), { authorId: viewer.id });
+    // The first finished row gives the thumbnail: an unfinished row comes before it.
+    await insertPostMedia(db(), { postId: post.id, position: 0, unfinished: true });
+    const finished = await insertPostMedia(db(), { postId: post.id, position: 1 });
+    const tagging = await insertPost(db(), { authorId: actor.id });
+    const media = await insertPostMedia(db(), { postId: tagging.id });
+    // 139 letters and an emoji: the 140th code point is the emoji, kept whole.
+    const long = `${'a'.repeat(139)}\u{1F600}${'b'.repeat(20)}`;
+    const comment = await insertComment(db(), { postId: post.id, authorId: actor.id, body: long });
+    const own = await insertComment(db(), { postId: tagging.id, authorId: viewer.id });
+    const reply = await insertComment(db(), {
+      postId: tagging.id,
+      authorId: actor.id,
+      parentId: own.id,
+    });
+    const reportId = newId();
+    const removed = await insertPost(db(), { authorId: viewer.id, status: 'removed' });
+    const at = (hour: number) => dayAt(1, hour);
+    const day = utcDate(at(1));
+    await write(viewer.id, likeRow({ postId: post.id, actorId: actor.id, utcDate: day }), at(1));
+    await write(viewer.id, tagRow({ postId: tagging.id, authorId: actor.id }), at(2));
+    await write(
+      viewer.id,
+      commentRow({ commentId: comment.id, postId: post.id, actorId: actor.id, utcDate: day }),
+      at(3),
+    );
+    await write(
+      viewer.id,
+      replyRow({
+        replyId: reply.id,
+        postId: tagging.id,
+        parentId: own.id,
+        actorId: actor.id,
+        utcDate: day,
+      }),
+      at(4),
+    );
+    await write(
+      viewer.id,
+      followRow({ recipientId: viewer.id, actorId: actor.id, utcDate: day }),
+      at(5),
+    );
+    await write(viewer.id, reportOutcomeRow({ reportId, outcome: 'dismissed' }), at(6));
+    await write(
+      viewer.id,
+      accountNoticeRow({
+        recipientId: viewer.id,
+        kind: 'content_removed',
+        subjectType: 'post',
+        subjectId: removed.id,
+        utcDate: day,
+      }),
+      at(7),
+    );
+    // An admin alert of the viewer is never listed.
+    await write(
+      viewer.id,
+      adminAlertRow({
+        kind: 'threat_report',
+        subjectType: 'report',
+        subjectId: reportId,
+        utcDate: day,
+        window: null,
+      }),
+      at(8),
+    );
+
+    const body = await page(viewer.auth);
+    expect(body.items.map((item) => item.type)).toEqual([
+      'account_notice',
+      'report_outcome',
+      'follow',
+      'reply',
+      'comment',
+      'tag',
+      'like',
+    ]);
+    const thumbOf = (row: { thumbKey: string | null }) => ({
+      key: row.thumbKey,
+      url: expect.stringContaining(row.thumbKey ?? 'none') as unknown,
+      width: 320,
+      height: 400,
+    });
+    const [liked] = ofType(body.items, 'like');
+    expect(liked?.post).toEqual({ id: post.id, kind: 'post', thumb: thumbOf(finished) });
+    expect(liked?.actors.map((each) => each.handle)).toEqual(['fixture_actor']);
+    const [tagged] = ofType(body.items, 'tag');
+    expect(tagged?.post).toEqual({ id: tagging.id, kind: 'post', thumb: thumbOf(media) });
+    const [commented] = ofType(body.items, 'comment');
+    expect(commented?.post.id).toBe(post.id);
+    expect(commented?.comment.id).toBe(comment.id);
+    expect(commented?.comment.postId).toBe(post.id);
+    expect(Array.from(commented?.comment.excerpt ?? '')).toHaveLength(140);
+    expect(commented?.comment.excerpt.endsWith('\u{1F600}')).toBe(true);
+    const [replied] = ofType(body.items, 'reply');
+    expect(replied).toMatchObject({
+      post: { id: tagging.id },
+      comment: { id: reply.id, postId: tagging.id },
+      parentCommentId: own.id,
+    });
+    const [followed] = ofType(body.items, 'follow');
+    expect(Object.keys(followed ?? {}).sort()).toEqual([
+      'actorCount',
+      'actors',
+      'count',
+      'createdAt',
+      'id',
+      'pinned',
+      'read',
+      'type',
+    ]);
+    const [outcome] = ofType(body.items, 'report_outcome');
+    expect(outcome).toMatchObject({ reportId, outcome: 'dismissed', actorCount: 0 });
+    const [notice] = ofType(body.items, 'account_notice');
+    expect(notice).toMatchObject({
+      notice: 'content_removed',
+      subjectType: 'post',
+      subjectId: removed.id,
+    });
+    expect(JSON.stringify(body)).not.toContain('admin_alert');
+    expect(JSON.stringify(body)).not.toContain('threat_report');
+  });
+
+  it('a repost or a share carries no thumbnail', async () => {
+    const viewer = await user();
+    const actor = await user();
+    const original = await insertPost(db(), { authorId: actor.id });
+    await insertPostMedia(db(), { postId: original.id });
+    const repost = await insertRepost(db(), { original: original.id, authorId: viewer.id });
+    await write(
+      viewer.id,
+      likeRow({ postId: repost.id, actorId: actor.id, utcDate: utcDate(dayAt(1)) }),
+      dayAt(1),
+    );
+    const [item] = ofType((await page(viewer.auth)).items, 'like');
+    expect(item?.post).toEqual({ id: repost.id, kind: 'repost', thumb: null });
+  });
+
+  it('a comment target the viewer can no longer see drops its group', async () => {
+    const viewer = await user();
+    const post = await insertPost(db(), { authorId: viewer.id });
+    const actor = await user();
+    const hidden = await insertComment(db(), { postId: post.id, authorId: actor.id });
+    const shown = await insertComment(db(), { postId: post.id, authorId: actor.id });
+    await write(
+      viewer.id,
+      commentRow({
+        commentId: hidden.id,
+        postId: post.id,
+        actorId: actor.id,
+        utcDate: utcDate(dayAt(2)),
+      }),
+      dayAt(2),
+    );
+    const kept = await write(
+      viewer.id,
+      commentRow({
+        commentId: shown.id,
+        postId: post.id,
+        actorId: actor.id,
+        utcDate: utcDate(dayAt(1)),
+      }),
+      dayAt(1),
+    );
+    // Another user's comment held by moderation is not the viewer's to see.
+    await db().update(comments).set({ status: 'held' }).where(eq(comments.id, hidden.id));
+    const body = await page(viewer.auth);
+    expect(body.items.map((item) => item.id)).toEqual([kept]);
+  });
+
+  it("another user's social rows never appear", async () => {
+    const viewer = await user();
+    const other = await user();
+    const actor = await user();
+    const post = await insertPost(db(), { authorId: other.id });
+    const at = dayAt(1);
+    await write(
+      other.id,
+      likeRow({ postId: post.id, actorId: actor.id, utcDate: utcDate(at) }),
+      at,
+    );
+    await write(
+      other.id,
+      followRow({ recipientId: other.id, actorId: actor.id, utcDate: utcDate(at) }),
+      at,
+    );
+    const body = await page(viewer.auth);
+    expect(body.items).toEqual([]);
     expect(body.pinned).toEqual([]);
   });
 });

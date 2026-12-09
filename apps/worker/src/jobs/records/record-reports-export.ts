@@ -1,5 +1,5 @@
 import { gzipSync } from 'node:zlib';
-import { recordReports } from '@citizenrun/db/records';
+import { measures, recordReports } from '@citizenrun/db/records';
 import { RecordReportExportRowSchema } from '@citizenrun/shared/kinds';
 import type { RecordReportExportRow } from '@citizenrun/shared/kinds';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
@@ -32,19 +32,20 @@ export const recordReportsExport: JobDefinition<'record-reports.export'> = {
   async handle(_payload, ctx) {
     // Read once: the key's date and exported_at are the same instant.
     const now = ctx.now();
-    // index: record_reports_unexported. The columns are named: reporter_id, note and
-    // removal_request_id never leave the table.
+    // index: record_reports_unexported, measures primary key. The columns are named: reporter_id,
+    // note and removal_request_id never leave the table.
     const rows = await ctx.db
       .select({
         id: recordReports.id,
         targetType: recordReports.targetType,
         targetKey: recordReports.targetKey,
-        measureId: recordReports.measureId,
+        measureKey: measures.sourceKey,
         reason: recordReports.reason,
         sourceUrl: recordReports.sourceUrl,
         createdAt: recordReports.createdAt,
       })
       .from(recordReports)
+      .leftJoin(measures, eq(measures.id, recordReports.measureId))
       .where(and(eq(recordReports.status, 'open'), isNull(recordReports.exportedAt)))
       .orderBy(asc(recordReports.id));
     if (rows.length === 0) {
@@ -54,12 +55,12 @@ export const recordReportsExport: JobDefinition<'record-reports.export'> = {
 
     const parsed: RecordReportExportRow[] = [];
     for (const row of rows) {
-      // measure_id is null on every money report, so measure_key is null; no table of measures is read.
+      // The measure's key for a report that names one (D-586 item 7); null on a money report.
       const result = RecordReportExportRowSchema.safeParse({
         report_id: row.id,
         target_type: row.targetType,
         target_key: row.targetKey,
-        measure_key: null,
+        measure_key: row.measureKey,
         reason: row.reason,
         source_url: row.sourceUrl,
         created_at: row.createdAt.toISOString(),

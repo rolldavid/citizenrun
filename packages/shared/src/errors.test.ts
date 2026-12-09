@@ -74,6 +74,7 @@ const CIVIC_CODE_STATUSES: Record<string, number> = {
   not_in_results: 422,
   account_too_new: 422,
   link_invalid: 422,
+  candidate_tools_off: 403,
 };
 
 // The codes the run and notification routes answer with, and their statuses.
@@ -90,6 +91,7 @@ const RUN_CODE_STATUSES: Record<string, number> = {
 // The records and funding codes, written out by hand (L-error-registry).
 const RECORD_CODE_STATUSES: Record<string, number> = {
   source_not_official: 422,
+  measure_recently_reviewed: 409,
 };
 
 // The admin codes the records routes answer with, registered early (D-980), and their statuses.
@@ -438,6 +440,17 @@ describe('error registry', () => {
     expect(errors.source_not_official).toBe('That link is not on an official site for this item.');
   });
 
+  it('the measure guard code has its status, message and catalog text', () => {
+    expect(ERROR_CODES.measure_recently_reviewed).toEqual({
+      status: RECORD_CODE_STATUSES['measure_recently_reviewed'],
+      message:
+        'A report on this measure was rejected in the last 30 days with the same official page.',
+    });
+    expect(errors.measure_recently_reviewed).toBe(
+      'This measure was reviewed in the last 30 days. A new report needs a different official page.',
+    );
+  });
+
   it('the records admin codes have their statuses and catalog text', () => {
     const registered = Object.fromEntries(
       Object.keys(RECORD_ADMIN_CODE_STATUSES).map((code) => [
@@ -470,7 +483,7 @@ describe('error registry', () => {
     );
     expect(registered).toEqual(CIVIC_CODE_STATUSES);
     expect(Object.values(CIVIC_CODE_STATUSES)).toEqual([
-      422, 422, 422, 503, 422, 422, 422, 422, 422,
+      422, 422, 422, 503, 422, 422, 422, 422, 422, 403,
     ]);
   });
 
@@ -481,6 +494,9 @@ describe('error registry', () => {
   });
 
   it('the civic codes have their catalog text', () => {
+    expect(errors.candidate_tools_off).toBe(
+      "Candidate tools aren't available in this state right now.",
+    );
     expect(errors.address_not_found).toBe(
       'We could not find that address. Check it, or use your location.',
     );
@@ -530,7 +546,6 @@ describe('error registry', () => {
       'help_not_available',
       'person_retired',
       'claim_email_domain_mismatch',
-      'measure_recently_reviewed',
     ]) {
       expect(Object.hasOwn(ERROR_CODES, code)).toBe(false);
     }

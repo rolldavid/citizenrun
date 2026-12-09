@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
-import { nyMunicipalPart } from '@citizenrun/rules/states/ny/municipal';
+import { NY_CHARTER_CYCLES, nyMunicipalPart } from '@citizenrun/rules/states/ny/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry } from '../../templates/schema.ts';
@@ -188,6 +188,32 @@ describe('New York municipal family', () => {
     ]);
   });
 
+  it("New York City's offices carry the Charter's term limit, term start and salaries", () => {
+    // § 1138(a): two consecutive full terms; §§ 4, 25(a): terms begin on January 1 after the
+    // election; salaries §§ 4, 26(a), 91, 26(b).
+    const nyc = typeOf('city').offices.filter((e) => e.key.startsWith('nyc-'));
+    expect(
+      nyc.map((e) => [
+        e.key,
+        e.term_limit_terms?.value ?? null,
+        e.term_start?.value ?? null,
+        e.pay !== null && 'amount_cents' in e.pay ? e.pay.amount_cents : null,
+      ]),
+    ).toEqual(
+      [
+        ['nyc-mayor', 30580000],
+        ['nyc-public-advocate', 21840000],
+        ['nyc-comptroller', 24710000],
+        ['nyc-council', 17550000],
+      ].map(([key, cents]) => [
+        key,
+        2,
+        { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+        cents,
+      ]),
+    );
+  });
+
   it('a village takes its mayor and four trustees', () => {
     // Village Law § 3-301: a mayor and four trustees, elective.
     expect(entriesFor('city', 'Dryden village')).toEqual(['village-mayor', 'village-trustees']);
@@ -196,8 +222,109 @@ describe('New York municipal family', () => {
   });
 
   it('a city whose charter was not read takes the placeholder mayor and council', () => {
-    for (const name of ['Ithaca city', 'Buffalo city', 'Albany city', 'Yonkers city']) {
+    for (const name of ['Ithaca city', 'Utica city', 'Schenectady city', 'New Rochelle city']) {
       expect(entriesFor('city', name), name).toEqual(['city-council', 'city-mayor']);
+    }
+  });
+
+  it('Buffalo takes its mayor, comptroller and nine district council members', () => {
+    // Charter §§ 3-2, 3-5, 4-6, 7-2 and the districts of § 1-4; the council president is chosen
+    // by the council from its members (§ 3-2), not elected.
+    expect(entriesFor('city', 'Buffalo city')).toEqual([
+      'buffalo-comptroller',
+      'buffalo-council-delaware',
+      'buffalo-council-ellicott',
+      'buffalo-council-fillmore',
+      'buffalo-council-lovejoy',
+      'buffalo-council-masten',
+      'buffalo-council-niagara',
+      'buffalo-council-north',
+      'buffalo-council-south',
+      'buffalo-council-university',
+      'buffalo-mayor',
+    ]);
+  });
+
+  it('Rochester takes its mayor, five councilmembers at large and four district members', () => {
+    // Charter §§ 2-1, 3-1, 5-2, 5-3.
+    expect(entriesFor('city', 'Rochester city')).toEqual([
+      'rochester-council-at-large',
+      'rochester-council-east',
+      'rochester-council-northeast',
+      'rochester-council-northwest',
+      'rochester-council-south',
+      'rochester-mayor',
+    ]);
+    const atLarge = typeOf('city').offices.find((e) => e.key === 'rochester-council-at-large');
+    expect([atLarge?.seats.count?.value, atLarge?.term_years?.value]).toEqual([5, 4]);
+  });
+
+  it('Syracuse takes its mayor, auditor, council president and councilors', () => {
+    // Charter §§ 3-101, 3-103, 3-104, 5-201, 5-504: four councilors at large in two groups of
+    // two, five district councilors with two-year terms.
+    expect(entriesFor('city', 'Syracuse city')).toEqual([
+      'syracuse-auditor',
+      'syracuse-council',
+      'syracuse-council-president',
+      'syracuse-councilors-at-large',
+      'syracuse-mayor',
+    ]);
+    const offices = typeOf('city').offices;
+    const atLarge = offices.find((e) => e.key === 'syracuse-councilors-at-large');
+    expect([atLarge?.seats.count?.value, atLarge?.body_size?.value, atLarge?.stagger]).toEqual([
+      4,
+      4,
+      [
+        { group: 'A', seats: 2, every: 4, first: 1993 },
+        { group: 'B', seats: 2, every: 4, first: 1995 },
+      ],
+    ]);
+    const districts = offices.find((e) => e.key === 'syracuse-council');
+    expect([
+      districts?.seats.district_count?.value,
+      districts?.seats.label_pattern,
+      districts?.term_years?.value,
+    ]).toEqual([5, 'District {n}', 2]);
+  });
+
+  it("Albany takes its mayor, treasurer and chief city auditor, and its council's placeholder", () => {
+    // Charter § 201; the council's wards are "not more than 15" (§ 402), a count the charter does
+    // not state, so the council (its president and ward members) stays on the placeholder entry.
+    expect(entriesFor('city', 'Albany city')).toEqual([
+      'albany-chief-city-auditor',
+      'albany-mayor',
+      'albany-treasurer',
+      'city-council',
+    ]);
+  });
+
+  it('Yonkers takes its mayor, council president and six district council members', () => {
+    // Charter § C2-1.
+    expect(entriesFor('city', 'Yonkers city')).toEqual([
+      'yonkers-council-district-1',
+      'yonkers-council-district-2',
+      'yonkers-council-district-3',
+      'yonkers-council-district-4',
+      'yonkers-council-district-5',
+      'yonkers-council-district-6',
+      'yonkers-council-president',
+      'yonkers-mayor',
+    ]);
+  });
+
+  it("every charter city entry has the part's years, and the part names no other entry", () => {
+    const charter = typeOf('city')
+      .offices.filter((e) => e.schedule === 'ny_muni_charter')
+      .map((e) => e.key)
+      .sort();
+    expect(charter).toEqual(Object.keys(NY_CHARTER_CYCLES).sort());
+    expect(charter).toHaveLength(33);
+    for (const e of typeOf('city').offices.filter((o) => o.schedule === 'ny_muni_charter')) {
+      expect([e.track_set, e.partisan?.value, e.placeholder], e.key).toEqual([
+        'ny_muni_partisan',
+        true,
+        undefined,
+      ]);
     }
   });
 

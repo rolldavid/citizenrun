@@ -1,6 +1,7 @@
 import {
   DeadlineChangedTargetSchema,
   DeadlineReminderTargetSchema,
+  targetSchemaFor,
   declarations,
   filingTracks,
   jurisdictions,
@@ -9,7 +10,9 @@ import {
   users,
 } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
-import { and, asc, eq, isNull } from 'drizzle-orm';
+import { SuspendedReasonSchema } from '@citizenrun/shared';
+import type { AccountNoticeKind, SuspendedReason } from '@citizenrun/shared';
+import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { isTrackKind, trackSelected } from './ballot-track.ts';
 
 /** What a deadline email reads from current rows when it is sent */
@@ -178,5 +181,100 @@ export async function loadDeadlineEmailFacts(
           },
     reminder,
     track,
+  };
+}
+
+/** What an account notice email reads when it is sent: the recipient and the stored notice. */
+export type AccountNoticeEmailFacts = {
+  userId: string;
+  user: {
+    email: string | null;
+    emailStatus: string;
+    status: string;
+    locale: string;
+    notificationSettings: unknown;
+    suspendedReason: SuspendedReason | null;
+  };
+  notice: AccountNoticeKind;
+};
+
+/**
+ * The facts of one account notice email, read when it is sent: the notice from the stored target
+ * and the suspension reason from the user's row now. Null when the notification is gone or is not
+ * an account notice.
+ */
+export async function loadAccountNoticeEmailFacts(
+  db: Db,
+  notificationId: string,
+): Promise<AccountNoticeEmailFacts | null> {
+  // index: notifications_pkey; users_pkey
+  const [row] = await db
+    .select({
+      type: notifications.type,
+      target: notifications.target,
+      userId: notifications.userId,
+      email: users.email,
+      emailStatus: users.emailStatus,
+      status: users.status,
+      locale: users.locale,
+      notificationSettings: users.notificationSettings,
+      suspendedReason: users.suspendedReason,
+    })
+    .from(notifications)
+    .innerJoin(users, eq(users.id, notifications.userId))
+    .where(eq(notifications.id, notificationId));
+  if (row?.type !== 'account_notice') {
+    return null;
+  }
+  // A stored target the builders did not write is a defect: it throws and the job dead-letters.
+  const target = targetSchemaFor('account_notice').parse(row.target);
+  const reason = SuspendedReasonSchema.safeParse(row.suspendedReason);
+  return {
+    userId: row.userId,
+    user: {
+      email: row.email,
+      emailStatus: row.emailStatus,
+      status: row.status,
+      locale: row.locale,
+      notificationSettings: row.notificationSettings,
+      suspendedReason: reason.success ? reason.data : null,
+    },
+    notice: target.notice,
+  };
+}
+
+/** What a removal outcome email reads: the request's number, decision, contact and send mark. */
+export type RemovalOutcomeFacts = {
+  number: number;
+  status: string;
+  /** Null once the requester's details were cleared. */
+  requesterContact: string | null;
+  outcomeSentAt: Date | null;
+};
+
+/** The removal request a `removal_outcome` email is about; null when it is gone. */
+export async function loadRemovalOutcomeFacts(
+  db: Db,
+  requestId: string,
+): Promise<RemovalOutcomeFacts | null> {
+  // index: removal_requests_pkey
+  const [row] = await db.execute<{
+    number: string | number;
+    status: string;
+    requester_contact: string | null;
+    outcome_sent_at: string | Date | null;
+  }>(
+    sql`select number, status, requester_contact, outcome_sent_at
+        from removal_requests where id = ${requestId}::uuid`,
+    'objects',
+  );
+  if (row === undefined) {
+    return null;
+  }
+  return {
+    number: Number(row.number),
+    status: row.status,
+    requesterContact: row.requester_contact,
+    outcomeSentAt: row.outcome_sent_at === null ? null : new Date(row.outcome_sent_at),
   };
 }

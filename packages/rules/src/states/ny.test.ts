@@ -248,6 +248,7 @@ const SUITE: StateSuiteInput = {
   // the school and fire district fixtures cite, and the statute hosts.
   officialHosts: [
     'elections.erie.gov',
+    'elections.ny.gov',
     'erie.gov',
     'tompkinscountyny.gov',
     'westchestergov.com',
@@ -356,14 +357,15 @@ describe('New York composed rules', () => {
     expect(nyRules.state).toBe('NY');
     expect(nyRules.schedules).toEqual(PARTS.flatMap((part) => part.schedules));
     expect(nyRules.trackSets).toEqual(PARTS.flatMap((part) => part.trackSets));
-    expect(nyRules.schedules).toHaveLength(18);
+    expect(nyRules.schedules).toHaveLength(19);
     expect(nyRules.trackSets).toHaveLength(16);
     expect(nyRules.holidays(2026)).toEqual(nyHolidays(2026));
   });
 
   it("every family's fixtures reproduce the published calendars", async () => {
     await eachZone(() => {
-      // Statewide 6, counties 5, municipal 6, schools 8, special districts 3, courts 4, party 3.
+      // Statewide 8, counties 7, municipal 7, schools 8, special districts 3, courts 6, party 5
+      // (the State Board's 2024 and 2026 calendars beside the county boards' own).
       expect(
         [
           NY_STATEWIDE_FIXTURES,
@@ -374,8 +376,8 @@ describe('New York composed rules', () => {
           NY_COURTS_FIXTURES,
           NY_PARTY_FIXTURES,
         ].map((f) => f.length),
-      ).toEqual([6, 5, 6, 8, 3, 4, 3]);
-      expect(NY_FIXTURES).toHaveLength(35);
+      ).toEqual([8, 7, 7, 8, 3, 6, 5]);
+      expect(NY_FIXTURES).toHaveLength(44);
       expect(checkMatchesCalendar(SUITE)).toEqual([]);
     });
   });

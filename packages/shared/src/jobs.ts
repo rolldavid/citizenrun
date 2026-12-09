@@ -55,6 +55,7 @@ export const JOB_NAMES = [
   // m15
   'records.poll',
   'records.load',
+  'record-notices.send',
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
@@ -107,6 +108,7 @@ export const JOB_POLICIES = {
   'data-ops.digest': 'stately',
   'records.poll': 'singleton',
   'records.load': 'singleton',
+  'record-notices.send': 'singleton',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -172,7 +174,14 @@ export const AdminAlertKindSchema = z.enum([
 export type AdminAlertKind = z.infer<typeof AdminAlertKindSchema>;
 
 /** The notification types whose pushes are batched per user and type (D-238). */
-export const GroupedPushTypeSchema = z.enum(['public_declaration']);
+export const GroupedPushTypeSchema = z.enum([
+  'like',
+  'comment',
+  'reply',
+  'follow',
+  'tag',
+  'public_declaration',
+]);
 export type GroupedPushType = z.infer<typeof GroupedPushTypeSchema>;
 
 /** One changed deadline value: dates, `HH:MM` and integers only; null for text fields and unknown values. */
@@ -391,9 +400,10 @@ export const JOB_PAYLOADS = {
         fields: z.array(DeadlineChangeSchema.shape.field).min(1).max(11),
       })
       .strict(),
+    z.object({ template: z.literal('account_notice'), notificationId: Id }).strict(),
     z.object({ template: z.literal('admin_alert'), notificationId: Id }).strict(),
     // The decision on a /support request; the money loader sends it when a fixed resolution
-    // decides a linked correction-form request. Skipped until its template is built (D-957).
+    // decides a linked correction-form request (D-957).
     z.object({ template: z.literal('removal_outcome'), requestId: Id }).strict(),
   ]),
   'bundle.poll': Empty,
@@ -436,6 +446,18 @@ export const JOB_PAYLOADS = {
   'data-ops.digest': Empty,
   'records.poll': Empty,
   'records.load': z.object({ bundleId: Id, mode: z.enum(['new', 'approved', 'reload']) }).strict(),
+  // A notice run E-RADM-12 started: the private list's run id, and the body of a go-live run.
+  'record-notices.send': z
+    .object({
+      runId: Id,
+      kind: z.enum(['body_go_live', 'committee_listed']),
+      listRunId: z.string().regex(/^\d{8}T\d{6}Z$/),
+      bodyKey: z
+        .string()
+        .regex(/^[a-z0-9:_-]{1,80}$/)
+        .nullable(), // body_go_live only
+    })
+    .strict(),
 } as const satisfies Record<JobName, z.ZodType>;
 
 export type JobPayload<N extends JobName> = z.infer<(typeof JOB_PAYLOADS)[N]>;

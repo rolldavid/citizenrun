@@ -1,7 +1,5 @@
-import type { S3Client } from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { uploads, users } from '@citizenrun/db';
-import type { Db } from '@citizenrun/db';
 import {
   ApiError,
   AVATAR_UPLOADS_PER_DAY,
@@ -15,7 +13,10 @@ import {
 import type { CreateUploadBody, UploadTicket } from '@citizenrun/shared';
 import { incomingUploadKey } from '@citizenrun/shared/storage';
 import { and, eq, gte, sql } from 'drizzle-orm';
-import type { Platform } from '../../middleware/session.ts';
+import type { Deps } from '../../deps.ts';
+import type { Platform, Viewer } from '../../middleware/session.ts';
+import { requireSwitch } from '../moderation/switches.ts';
+import { checkUploadQuota } from './quota.ts';
 
 // The daily avatar limit counts the rows of the last 24 hours (D-240).
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -31,17 +32,34 @@ function maxBytesFor(kind: CreateUploadBody['kind'], platform: Platform): number
 
 /**
  * E-UPL-01: an `uploads` row and a presigned POST policy bound to one key, one content type, the
- * byte range 1 to the limit and UPLOAD_POLICY_TTL_S seconds (D-248, CTL-05). A size over the limit
- * answers 422 `upload_too_large`; the twenty-first avatar ticket in 24 hours answers 429
- * `daily_limit_reached`, counted with the user's row locked so tickets asked for at once are counted
- * one after another. Nothing is logged here: never the URL, the fields or the key.
+ * byte range 1 to the limit and UPLOAD_POLICY_TTL_S seconds (D-248, CTL-05). In order: a purpose
+ * other than `avatar` before onboarding is done answers 403 `onboarding_incomplete`; the switch
+ * `uploads_open`, then for a web video `web_video_open`; a size over the limit for the kind
+ * and the request's platform answers 422 `upload_too_large`; the twenty-first avatar ticket in 24
+ * hours, or an upload past the daily quota of the account's age, answers 429
+ * `daily_limit_reached`. Both counts run with the user's row locked, so tickets asked for at once
+ * are counted one after another. Nothing is logged here: never the URL, the fields or the key.
  */
 export async function createUpload(
-  db: Db,
-  input: { userId: string; body: CreateUploadBody; platform: Platform; now: Date },
-  media: { client: S3Client; bucket: string },
+  deps: Deps,
+  input: {
+    viewer: Pick<Viewer, 'userId' | 'createdAt' | 'onboardingStep'>;
+    body: CreateUploadBody;
+    platform: Platform;
+    now: Date;
+  },
 ): Promise<UploadTicket> {
-  const { userId, body, platform, now } = input;
+  const { viewer, body, platform, now } = input;
+  const { userId } = viewer;
+  const media = deps.storage.media;
+  // The level depends on the purpose, so it is checked here and not by the route's gate.
+  if (body.purpose !== 'avatar' && viewer.onboardingStep !== 'done') {
+    throw new ApiError('onboarding_incomplete');
+  }
+  await requireSwitch(deps, 'uploads_open', 'uploads_paused');
+  if (body.kind === 'video' && platform === 'web') {
+    await requireSwitch(deps, 'web_video_open', 'web_video_paused');
+  }
   const maxBytes = maxBytesFor(body.kind, platform);
   if (body.size > maxBytes) {
     throw new ApiError('upload_too_large', { fields: { size: 'out_of_range' } });
@@ -51,7 +69,7 @@ export async function createUpload(
   const key = incomingUploadKey(userId, id, body.contentType);
   // One transaction, committed before signing: a policy that then fails to sign leaves an unconsumed
   // row, removed after 24 hours (D-142).
-  await db.transaction(async (tx) => {
+  await deps.db.transaction(async (tx) => {
     // index: users_pkey
     await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('no key update');
     // index: uploads_user
@@ -74,6 +92,15 @@ export async function createUpload(
       throw new ApiError('daily_limit_reached', {
         retryAfterSeconds: Math.max(1, Math.ceil(waitMs / SECOND_MS)),
       });
+    }
+    const quota = await checkUploadQuota(
+      tx,
+      { userId, createdAt: viewer.createdAt },
+      { kind: body.kind, size: body.size },
+      now,
+    );
+    if (!quota.ok) {
+      throw new ApiError('daily_limit_reached', { retryAfterSeconds: quota.retryAfterSeconds });
     }
     await tx.insert(uploads).values({
       id,

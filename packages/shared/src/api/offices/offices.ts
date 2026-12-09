@@ -30,10 +30,12 @@ import type {
   ListMyBookmarksParams,
   ListOfficeCandidatesParams,
   ListOfficeDeclarationsParams,
+  ListOfficePostsParams,
   OfficeBookmarkState,
   OfficeDetail,
   OfficeFollowState,
   OfficeSummaryPage,
+  PostViewPage,
   PublicDeclarationViewPage,
 } from '../model';
 
@@ -1573,3 +1575,317 @@ export const useUnfollowOffice = <TError = ErrorType<ErrorEnvelope>, TContext = 
 > => {
   return useMutation(getUnfollowOfficeMutationOptions(options), queryClient);
 };
+export const getListOfficePostsUrl = (id: string, params?: ListOfficePostsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/offices/${id}/posts?${stringifiedParams}`
+    : `/v1/offices/${id}/posts`;
+};
+
+export const listOfficePosts = async (
+  id: string,
+  params?: ListOfficePostsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PostViewPage> => {
+  return apiFetch<PostViewPage>(getListOfficePostsUrl(id, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListOfficePostsInfiniteQueryKey = (id: string, params?: ListOfficePostsParams) => {
+  return ['infinite', `/v1/offices/${id}/posts`, ...(params ? [params] : [])] as const;
+};
+
+export const getListOfficePostsQueryKey = (id: string, params?: ListOfficePostsParams) => {
+  return [`/v1/offices/${id}/posts`, ...(params ? [params] : [])] as const;
+};
+
+export const getListOfficePostsInfiniteQueryOptions = <
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficePosts>>,
+    ListOfficePostsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficePostsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficePosts>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficePostsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListOfficePostsInfiniteQueryKey(id, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listOfficePosts>>,
+    QueryKey,
+    ListOfficePostsParams['cursor']
+  > = ({ signal, pageParam }) =>
+    listOfficePosts(
+      id,
+      { ...params, ...(pageParam != null ? { cursor: pageParam } : {}) },
+      { signal, ...requestOptions },
+    );
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseInfiniteQueryOptions<
+    Awaited<ReturnType<typeof listOfficePosts>>,
+    TError,
+    TData,
+    QueryKey,
+    ListOfficePostsParams['cursor']
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListOfficePostsInfiniteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listOfficePosts>>
+>;
+export type ListOfficePostsInfiniteQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListOfficePostsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficePosts>>,
+    ListOfficePostsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | ListOfficePostsParams,
+  options: {
+    query: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficePosts>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficePostsParams['cursor']
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOfficePosts>>,
+          TError,
+          Awaited<ReturnType<typeof listOfficePosts>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficePostsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficePosts>>,
+    ListOfficePostsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficePostsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficePosts>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficePostsParams['cursor']
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOfficePosts>>,
+          TError,
+          Awaited<ReturnType<typeof listOfficePosts>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficePostsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficePosts>>,
+    ListOfficePostsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficePostsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficePosts>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficePostsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficePostsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficePosts>>,
+    ListOfficePostsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficePostsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficePosts>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficePostsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListOfficePostsInfiniteQueryOptions(id, params, options);
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListOfficePostsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listOfficePosts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficePostsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listOfficePosts>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListOfficePostsQueryKey(id, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listOfficePosts>>> = ({ signal }) =>
+    listOfficePosts(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listOfficePosts>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListOfficePostsQueryResult = NonNullable<Awaited<ReturnType<typeof listOfficePosts>>>;
+export type ListOfficePostsQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListOfficePosts<
+  TData = Awaited<ReturnType<typeof listOfficePosts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | ListOfficePostsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listOfficePosts>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOfficePosts>>,
+          TError,
+          Awaited<ReturnType<typeof listOfficePosts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficePosts<
+  TData = Awaited<ReturnType<typeof listOfficePosts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficePostsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listOfficePosts>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOfficePosts>>,
+          TError,
+          Awaited<ReturnType<typeof listOfficePosts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficePosts<
+  TData = Awaited<ReturnType<typeof listOfficePosts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficePostsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listOfficePosts>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficePosts<
+  TData = Awaited<ReturnType<typeof listOfficePosts>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficePostsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listOfficePosts>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListOfficePostsQueryOptions(id, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}

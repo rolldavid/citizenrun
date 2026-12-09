@@ -261,6 +261,58 @@
           "other"
         ]
       },
+      "BlockUserResponse": {
+        "type": "object",
+        "properties": {
+          "blocked": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "blocked"
+        ]
+      },
+      "BlockedUserView": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "blockedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "user",
+          "blockedAt"
+        ]
+      },
+      "BlockedUserViewPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlockedUserView"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "CalendarFeedLink": {
         "type": "object",
         "properties": {
@@ -423,6 +475,25 @@
           "nextCursor"
         ]
       },
+      "ClaimCategory": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "mostly_for",
+          "mostly_against",
+          null
+        ]
+      },
+      "ClaimKind": {
+        "type": "string",
+        "enum": [
+          "votes",
+          "prior_office_votes",
+          "sponsorship"
+        ]
+      },
       "ClientErrorFrame": {
         "type": "object",
         "properties": {
@@ -447,6 +518,167 @@
           "file",
           "line",
           "column"
+        ]
+      },
+      "CommentView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "postId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "parentId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "author": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "body": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "live",
+              "held",
+              "pending"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "replyCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "replies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "postId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "parentId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "author": {
+                  "$ref": "#/components/schemas/UserSummary"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "held",
+                    "pending"
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "replyCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "replies": {
+                  "type": "array",
+                  "items": {},
+                  "maxItems": 0
+                },
+                "viewer": {
+                  "type": "object",
+                  "properties": {
+                    "canDelete": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "canDelete"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "postId",
+                "parentId",
+                "author",
+                "body",
+                "status",
+                "createdAt",
+                "replyCount",
+                "replies",
+                "viewer"
+              ]
+            },
+            "maxItems": 2
+          },
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "canDelete": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "canDelete"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "postId",
+          "parentId",
+          "author",
+          "body",
+          "status",
+          "createdAt",
+          "replyCount",
+          "replies",
+          "viewer"
+        ]
+      },
+      "CommentViewPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommentView"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
         ]
       },
       "CommitteeDetail": {
@@ -907,6 +1139,14 @@
           "needed"
         ]
       },
+      "Contest": {
+        "type": "string",
+        "enum": [
+          "contested",
+          "lopsided",
+          "unanimous"
+        ]
+      },
       "CorrectionItem": {
         "type": "object",
         "properties": {
@@ -1108,6 +1348,100 @@
           "requestId"
         ]
       },
+      "CreateCommentBody": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "parentId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "CreatePostBody": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "caption": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 8800
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "uploadKey": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "required": [
+                "uploadKey"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 10
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "targetType": {
+                  "type": "string",
+                  "enum": [
+                    "office",
+                    "person",
+                    "user"
+                  ]
+                },
+                "targetId": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              },
+              "required": [
+                "targetType",
+                "targetId"
+              ]
+            },
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "id",
+          "media"
+        ]
+      },
+      "CreateReportResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
       "CreateUploadBody": {
         "type": "object",
         "properties": {
@@ -1121,7 +1455,8 @@
           "purpose": {
             "type": "string",
             "enum": [
-              "avatar"
+              "avatar",
+              "post"
             ]
           },
           "contentType": {
@@ -1970,6 +2305,7 @@
                   "not_in_results",
                   "account_too_new",
                   "link_invalid",
+                  "candidate_tools_off",
                   "email_required",
                   "push_not_supported",
                   "office_not_runnable",
@@ -1978,6 +2314,7 @@
                   "declaration_ended",
                   "ballot_line_invalid",
                   "source_not_official",
+                  "measure_recently_reviewed",
                   "already_decided",
                   "already_held",
                   "already_active",
@@ -2070,12 +2407,16 @@
         "oneOf": [
           {
             "$ref": "#/components/schemas/OfficeExploreItem"
+          },
+          {
+            "$ref": "#/components/schemas/PostExploreItem"
           }
         ],
         "discriminator": {
           "propertyName": "kind",
           "mapping": {
-            "office": "#/components/schemas/OfficeExploreItem"
+            "office": "#/components/schemas/OfficeExploreItem",
+            "post": "#/components/schemas/PostExploreItem"
           }
         }
       },
@@ -2115,6 +2456,179 @@
         "required": [
           "url",
           "expiresAt"
+        ]
+      },
+      "FamilyClaim": {
+        "type": "object",
+        "properties": {
+          "claimKey": {
+            "type": "string"
+          },
+          "reportTarget": {
+            "$ref": "#/components/schemas/ReportTarget"
+          },
+          "bodyKey": {
+            "type": "string"
+          },
+          "familyId": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ClaimKind"
+          },
+          "outcomeName": {
+            "type": "string"
+          },
+          "effectPhrase": {
+            "type": "string"
+          },
+          "reversePhrase": {
+            "type": "string"
+          },
+          "advances": {
+            "type": "object",
+            "properties": {
+              "for": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "of": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "for",
+              "of"
+            ]
+          },
+          "reverses": {
+            "type": "object",
+            "properties": {
+              "for": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "of": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "for",
+              "of"
+            ]
+          },
+          "kSide": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mCounted": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "notVoting": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "fastTrack": {
+            "type": "object",
+            "properties": {
+              "advances": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reverses": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "advances",
+              "reverses"
+            ]
+          },
+          "bodyPassed": {
+            "type": "object",
+            "properties": {
+              "advances": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reverses": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "advances",
+              "reverses"
+            ]
+          },
+          "category": {
+            "$ref": "#/components/schemas/ClaimCategory"
+          },
+          "years": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "from": {
+                "type": "integer"
+              },
+              "to": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ]
+          },
+          "heldCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ruleVersion": {
+            "type": "string"
+          },
+          "rubricVersion": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RenderedLine"
+            }
+          },
+          "sideRule": {
+            "$ref": "#/components/schemas/RenderedLine"
+          }
+        },
+        "required": [
+          "claimKey",
+          "reportTarget",
+          "bodyKey",
+          "familyId",
+          "kind",
+          "outcomeName",
+          "effectPhrase",
+          "reversePhrase",
+          "advances",
+          "reverses",
+          "kSide",
+          "mCounted",
+          "notVoting",
+          "fastTrack",
+          "bodyPassed",
+          "category",
+          "years",
+          "heldCount",
+          "ruleVersion",
+          "rubricVersion",
+          "lines",
+          "sideRule"
         ]
       },
       "FieldMeta": {
@@ -2488,6 +3002,138 @@
           "likely",
           "no",
           null
+        ]
+      },
+      "FlagState": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "enabled",
+          "message"
+        ]
+      },
+      "FollowListItem": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "targetType": {
+                "type": "string",
+                "enum": [
+                  "user"
+                ]
+              },
+              "followedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "user": {
+                "$ref": "#/components/schemas/UserSummary"
+              }
+            },
+            "required": [
+              "targetType",
+              "followedAt",
+              "user"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "targetType": {
+                "type": "string",
+                "enum": [
+                  "person"
+                ]
+              },
+              "followedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "person": {
+                "$ref": "#/components/schemas/PersonSummary"
+              }
+            },
+            "required": [
+              "targetType",
+              "followedAt",
+              "person"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "targetType": {
+                "type": "string",
+                "enum": [
+                  "office"
+                ]
+              },
+              "followedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "office": {
+                "$ref": "#/components/schemas/OfficeSummary"
+              }
+            },
+            "required": [
+              "targetType",
+              "followedAt",
+              "office"
+            ]
+          }
+        ]
+      },
+      "FollowListItemPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowListItem"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "FollowUserResponse": {
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "followerCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "following",
+          "followerCount"
         ]
       },
       "FormKind": {
@@ -2932,6 +3578,41 @@
           "timezone"
         ]
       },
+      "KillSwitches": {
+        "type": "object",
+        "properties": {
+          "signupsOpen": {
+            "$ref": "#/components/schemas/FlagState"
+          },
+          "postingOpen": {
+            "$ref": "#/components/schemas/FlagState"
+          },
+          "uploadsOpen": {
+            "$ref": "#/components/schemas/FlagState"
+          },
+          "webVideoOpen": {
+            "$ref": "#/components/schemas/FlagState"
+          },
+          "dmsOpen": {
+            "$ref": "#/components/schemas/FlagState"
+          }
+        },
+        "required": [
+          "signupsOpen",
+          "postingOpen",
+          "uploadsOpen",
+          "webVideoOpen",
+          "dmsOpen"
+        ]
+      },
+      "LabelMethod": {
+        "type": "string",
+        "enum": [
+          "two_pass",
+          "tag_only",
+          "title_only"
+        ]
+      },
       "LeanBasis": {
         "type": [
           "string",
@@ -2952,6 +3633,25 @@
           "state",
           "federal",
           "special"
+        ]
+      },
+      "LikePostResponse": {
+        "type": "object",
+        "properties": {
+          "liked": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "likeCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "liked",
+          "likeCount"
         ]
       },
       "LocalDeadline": {
@@ -3461,6 +4161,15 @@
           },
           "calendarFeedEnabled": {
             "type": "boolean"
+          },
+          "tagPolicy": {
+            "$ref": "#/components/schemas/TagPolicy"
+          },
+          "bioHeld": {
+            "type": "boolean"
+          },
+          "flags": {
+            "$ref": "#/components/schemas/KillSwitches"
           }
         },
         "required": [
@@ -3490,7 +4199,369 @@
           "location",
           "notificationSettings",
           "unreadNotifications",
-          "calendarFeedEnabled"
+          "calendarFeedEnabled",
+          "tagPolicy",
+          "bioHeld",
+          "flags"
+        ]
+      },
+      "MeasureDetail": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "identifier": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "bodyKey": {
+            "type": "string"
+          },
+          "bodyName": {
+            "type": "string"
+          },
+          "session": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "listed",
+              "directed"
+            ]
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "textBasis": {
+                  "$ref": "#/components/schemas/TextBasis"
+                },
+                "sourceUrl": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "date",
+                "textBasis",
+                "sourceUrl"
+              ]
+            }
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "versionCode": {
+                  "type": "string"
+                },
+                "issueId": {
+                  "type": "string"
+                },
+                "topicName": {
+                  "type": "string"
+                },
+                "familyId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "country": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "clean": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "clean",
+                    "mixed",
+                    null
+                  ]
+                },
+                "cleanQuote": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "quote": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "quoteSource": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "method": {
+                  "$ref": "#/components/schemas/LabelMethod"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "tagged",
+                    "audited"
+                  ]
+                },
+                "rubricVersion": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "model": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "checkedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "effect": {
+                  "$ref": "#/components/schemas/RenderedLine"
+                },
+                "underReview": {
+                  "type": "boolean"
+                },
+                "reportTarget": {
+                  "$ref": "#/components/schemas/ReportTarget"
+                }
+              },
+              "required": [
+                "versionCode",
+                "issueId",
+                "topicName",
+                "familyId",
+                "country",
+                "clean",
+                "cleanQuote",
+                "quote",
+                "quoteSource",
+                "method",
+                "status",
+                "rubricVersion",
+                "model",
+                "checkedAt",
+                "effect",
+                "underReview",
+                "reportTarget"
+              ]
+            }
+          },
+          "rollCalls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "motion": {
+                  "type": "string"
+                },
+                "kind": {
+                  "$ref": "#/components/schemas/RollCallKind"
+                },
+                "plainWords": {
+                  "$ref": "#/components/schemas/RenderedLine"
+                },
+                "contest": {
+                  "$ref": "#/components/schemas/Contest"
+                },
+                "tallies": {
+                  "type": "object",
+                  "properties": {
+                    "yes": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "no": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "present": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "notVoting": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "yes",
+                    "no",
+                    "present",
+                    "notVoting"
+                  ]
+                },
+                "partyTallies": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "party": {
+                        "type": "string"
+                      },
+                      "yes": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "no": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "party",
+                      "yes",
+                      "no"
+                    ]
+                  }
+                },
+                "result": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "versionCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "counted": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "notCountedReason": {
+                  "$ref": "#/components/schemas/NotCountedReason"
+                },
+                "textChanged": {
+                  "type": "boolean"
+                },
+                "links": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "roll_call",
+                          "measure"
+                        ]
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "host": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "url",
+                      "host"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "key",
+                "date",
+                "motion",
+                "kind",
+                "plainWords",
+                "contest",
+                "tallies",
+                "partyTallies",
+                "result",
+                "versionCode",
+                "counted",
+                "notCountedReason",
+                "textChanged",
+                "links"
+              ]
+            }
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CorrectionItem"
+            }
+          },
+          "itemUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "slug",
+          "identifier",
+          "title",
+          "bodyKey",
+          "bodyName",
+          "session",
+          "sourceUrl",
+          "stage",
+          "versions",
+          "labels",
+          "rollCalls",
+          "changes",
+          "itemUrl"
         ]
       },
       "Media": {
@@ -3593,6 +4664,22 @@
           "daytime",
           "evenings",
           "weekends"
+        ]
+      },
+      "MemberVoteOption": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "yes",
+          "no",
+          "present",
+          "abstain",
+          "absent",
+          "excused",
+          "not_voting",
+          null
         ]
       },
       "MoneyChannel": {
@@ -4349,6 +5436,26 @@
           "nonceHash",
           "state",
           "expiresAt"
+        ]
+      },
+      "NotCountedReason": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "motion_kind",
+          "not_deciding",
+          "two_deciding_kinds",
+          "not_contested",
+          "no_version",
+          "text_changed",
+          "non_binding",
+          "no_direction",
+          "mixed",
+          "partial_text",
+          "not_audited",
+          null
         ]
       },
       "NotificationChannelSetting": {
@@ -5476,6 +6583,29 @@
               "null"
             ]
           },
+          "recordPointer": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "countedVotes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "issuesCounted": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "countedVotes",
+              "issuesCounted"
+            ]
+          },
           "fundingPointer": {
             "type": [
               "object",
@@ -5508,6 +6638,7 @@
           "statusHistory",
           "filedOn",
           "sourceUrl",
+          "recordPointer",
           "fundingPointer"
         ]
       },
@@ -6590,6 +7721,29 @@
                     "null"
                   ]
                 },
+                "recordPointer": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "countedVotes": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "issuesCounted": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "countedVotes",
+                    "issuesCounted"
+                  ]
+                },
                 "fundingPointer": {
                   "type": [
                     "object",
@@ -6621,6 +7775,7 @@
                 "cashOnHandCents",
                 "cashAsOf",
                 "cashSourceUrl",
+                "recordPointer",
                 "fundingPointer"
               ]
             }
@@ -8035,6 +9190,36 @@
               "$ref": "#/components/schemas/CandidacyView"
             }
           },
+          "record": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "coverage": {
+                "$ref": "#/components/schemas/PersonRecordCoverage"
+              },
+              "countedVotes": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "topicsWithCounts": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "coverage",
+              "countedVotes",
+              "topicsWithCounts"
+            ]
+          },
           "funding": {
             "type": [
               "object",
@@ -8120,6 +9305,7 @@
           "fieldMeta",
           "seats",
           "candidacies",
+          "record",
           "funding",
           "claimedBy",
           "followerCount",
@@ -8253,6 +9439,185 @@
           "itemUrl"
         ]
       },
+      "PersonQuote": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "issueId": {
+            "type": "string"
+          },
+          "topicName": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "sourceKind": {
+            "$ref": "#/components/schemas/QuoteSourceKind"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "sourceDomain": {
+            "type": "string"
+          },
+          "pageDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "checkedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "line": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "underReview": {
+            "type": "boolean"
+          },
+          "itemUrl": {
+            "type": "string"
+          },
+          "reportTarget": {
+            "$ref": "#/components/schemas/ReportTarget"
+          }
+        },
+        "required": [
+          "id",
+          "issueId",
+          "topicName",
+          "quote",
+          "sourceKind",
+          "sourceUrl",
+          "sourceDomain",
+          "pageDate",
+          "checkedOn",
+          "current",
+          "line",
+          "underReview",
+          "itemUrl",
+          "reportTarget"
+        ]
+      },
+      "PersonQuotePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonQuote"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "PersonRecord": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/PersonRecordCoverage"
+          },
+          "coverageLine": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "minutesUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bodies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordBodyView"
+            }
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordTopic"
+            }
+          },
+          "footers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RenderedLine"
+            }
+          },
+          "itemUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "personId",
+          "coverage",
+          "coverageLine",
+          "minutesUrl",
+          "bodies",
+          "topics",
+          "footers",
+          "itemUrl"
+        ]
+      },
+      "PersonRecordCoverage": {
+        "type": "string",
+        "enum": [
+          "covered",
+          "no_votes_yet",
+          "incomplete",
+          "no_vote_data",
+          "documents_only",
+          "no_recorded_votes",
+          "no_covered_office"
+        ]
+      },
+      "PersonReply": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "issueId": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "issueId",
+          "text",
+          "updatedAt"
+        ]
+      },
       "PersonSummary": {
         "type": [
           "object",
@@ -8326,6 +9691,352 @@
           "viewer"
         ]
       },
+      "PostExploreItem": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "post"
+            ]
+          },
+          "post": {
+            "$ref": "#/components/schemas/PostView"
+          }
+        },
+        "required": [
+          "kind",
+          "post"
+        ]
+      },
+      "PostMedia": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video"
+            ]
+          },
+          "display": {
+            "$ref": "#/components/schemas/Media"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "display"
+        ]
+      },
+      "PostView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "post",
+              "repost",
+              "office_share"
+            ]
+          },
+          "author": {
+            "$ref": "#/components/schemas/UserSummary"
+          },
+          "caption": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostMedia"
+            },
+            "maxItems": 10
+          },
+          "mediaCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TagRef"
+            },
+            "maxItems": 5
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "held",
+              "live",
+              "removed",
+              "failed"
+            ]
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "likes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "comments": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reposts": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "likes",
+              "comments",
+              "reposts"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "repostOf": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "post",
+                  "repost",
+                  "office_share"
+                ]
+              },
+              "author": {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              "caption": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "media": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PostMedia"
+                },
+                "maxItems": 10
+              },
+              "mediaCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/TagRef"
+                },
+                "maxItems": 5
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "processing",
+                  "held",
+                  "live",
+                  "removed",
+                  "failed"
+                ]
+              },
+              "counts": {
+                "type": "object",
+                "properties": {
+                  "likes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "comments": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "reposts": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "likes",
+                  "comments",
+                  "reposts"
+                ]
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "repostOf": {
+                "type": "null"
+              },
+              "sharedOffice": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/OfficeSummary"
+                  },
+                  {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  }
+                ]
+              },
+              "viewer": {
+                "type": "object",
+                "properties": {
+                  "liked": {
+                    "type": "boolean"
+                  },
+                  "reposted": {
+                    "type": "boolean"
+                  },
+                  "isAuthor": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "liked",
+                  "reposted",
+                  "isAuthor"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "author",
+              "caption",
+              "media",
+              "mediaCount",
+              "tags",
+              "status",
+              "counts",
+              "createdAt",
+              "repostOf",
+              "sharedOffice",
+              "viewer"
+            ]
+          },
+          "sharedOffice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OfficeSummary"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "liked": {
+                "type": "boolean"
+              },
+              "reposted": {
+                "type": "boolean"
+              },
+              "isAuthor": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "liked",
+              "reposted",
+              "isAuthor"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "author",
+          "caption",
+          "media",
+          "mediaCount",
+          "tags",
+          "status",
+          "counts",
+          "createdAt",
+          "repostOf",
+          "sharedOffice",
+          "viewer"
+        ]
+      },
+      "PostViewPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostView"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "ProfileRunningEntry": {
+        "type": "object",
+        "properties": {
+          "declarationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "office": {
+            "$ref": "#/components/schemas/OfficeSummary"
+          },
+          "filed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "declarationId",
+          "office",
+          "filed"
+        ]
+      },
       "PublicDeclarationView": {
         "type": "object",
         "properties": {
@@ -8371,6 +10082,18 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "PutPersonReplyBody": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "text"
         ]
       },
       "QueryOfficesBody": {
@@ -8495,6 +10218,15 @@
           }
         }
       },
+      "QuoteSourceKind": {
+        "type": "string",
+        "enum": [
+          "official_site",
+          "campaign_site",
+          "filed_questionnaire",
+          "official_statement"
+        ]
+      },
       "ReadyzResponse": {
         "type": "object",
         "properties": {
@@ -8606,6 +10338,114 @@
           "sourceTier"
         ]
       },
+      "RecordBodyCoverage": {
+        "type": "string",
+        "enum": [
+          "votes",
+          "no_vote_data",
+          "documents_only",
+          "no_recorded_votes"
+        ]
+      },
+      "RecordBodyView": {
+        "type": "object",
+        "properties": {
+          "bodyKey": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "tier": {
+            "$ref": "#/components/schemas/RecordTier"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "current",
+              "prior_office"
+            ]
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "listed",
+              "directed"
+            ]
+          },
+          "memberCoverage": {
+            "type": "string",
+            "enum": [
+              "covered",
+              "no_votes_yet",
+              "incomplete"
+            ]
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "years": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "from": {
+                "type": "integer"
+              },
+              "to": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RenderedLine"
+            }
+          },
+          "summary": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RenderedLine"
+            }
+          },
+          "composition": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RenderedLine"
+            }
+          }
+        },
+        "required": [
+          "bodyKey",
+          "name",
+          "tier",
+          "scope",
+          "relation",
+          "stage",
+          "memberCoverage",
+          "asOf",
+          "years",
+          "lines",
+          "summary",
+          "composition"
+        ]
+      },
       "RecordConsentBody": {
         "type": "object",
         "properties": {
@@ -8625,6 +10465,162 @@
           "kind",
           "version",
           "granted"
+        ]
+      },
+      "RecordCoverage": {
+        "type": "object",
+        "properties": {
+          "bodies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "bodyKey": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "tier": {
+                  "$ref": "#/components/schemas/RecordTier"
+                },
+                "scope": {
+                  "type": "string"
+                },
+                "coverage": {
+                  "$ref": "#/components/schemas/RecordBodyCoverage"
+                },
+                "stage": {
+                  "$ref": "#/components/schemas/RecordStage"
+                },
+                "asOf": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date"
+                },
+                "minutesUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "composition": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "counted": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "rBackedDOpposed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "dBackedROpposed": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "both": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "proceduralOnly": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "sinceYear": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "counted",
+                    "rBackedDOpposed",
+                    "dBackedROpposed",
+                    "both",
+                    "proceduralOnly",
+                    "sinceYear"
+                  ]
+                },
+                "asymmetry": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "asOf": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "byMajority": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "majority": {
+                            "type": "string",
+                            "enum": [
+                              "republican",
+                              "democratic",
+                              "both",
+                              "neither"
+                            ]
+                          },
+                          "labels": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "errors": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "upheldDisputes": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "majority",
+                          "labels",
+                          "errors",
+                          "upheldDisputes"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "asOf",
+                    "byMajority"
+                  ]
+                }
+              },
+              "required": [
+                "bodyKey",
+                "name",
+                "tier",
+                "scope",
+                "coverage",
+                "stage",
+                "asOf",
+                "minutesUrl",
+                "reason",
+                "composition",
+                "asymmetry"
+              ]
+            }
+          }
+        },
+        "required": [
+          "bodies"
         ]
       },
       "RecordReportCreated": {
@@ -8658,6 +10654,14 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 300
+          },
+          "measureKey": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200,
+            "pattern": "^(congress:[0-9]{1,3}:[a-z]+:[0-9]+|openstates:ocd-bill\\/[0-9a-f-]{36}|legistar:[a-z0-9]+(-[a-z0-9]+)*:[0-9]+)$"
           },
           "sourceUrl": {
             "type": "string",
@@ -8707,6 +10711,14 @@
           "officeId"
         ]
       },
+      "RecordStage": {
+        "type": "string",
+        "enum": [
+          "off",
+          "listed",
+          "directed"
+        ]
+      },
       "RecordTargetType": {
         "type": "string",
         "enum": [
@@ -8721,6 +10733,364 @@
           "entity_link",
           "entity_platform",
           "finance_link"
+        ]
+      },
+      "RecordTier": {
+        "type": "string",
+        "enum": [
+          "congress",
+          "state",
+          "local"
+        ]
+      },
+      "RecordTopic": {
+        "type": "object",
+        "properties": {
+          "issueId": {
+            "type": "string"
+          },
+          "reportTarget": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportTarget"
+              },
+              {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            ]
+          },
+          "topicName": {
+            "type": "string"
+          },
+          "families": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilyClaim"
+            }
+          },
+          "listedCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "largerCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RenderedLine"
+            }
+          },
+          "ownWords": {
+            "$ref": "#/components/schemas/PersonQuote"
+          },
+          "reply": {
+            "$ref": "#/components/schemas/PersonReply"
+          },
+          "moneyLine": {
+            "$ref": "#/components/schemas/TopicMoneyLine"
+          },
+          "votesHref": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "issueId",
+          "reportTarget",
+          "topicName",
+          "families",
+          "listedCount",
+          "largerCount",
+          "lines",
+          "ownWords",
+          "reply",
+          "moneyLine",
+          "votesHref"
+        ]
+      },
+      "RecordVoteRow": {
+        "type": "object",
+        "properties": {
+          "rollCallKey": {
+            "type": "string"
+          },
+          "reportTargets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportTarget"
+            }
+          },
+          "bodyKey": {
+            "type": "string"
+          },
+          "bodyName": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "measure": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "identifier": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "key",
+              "slug",
+              "identifier",
+              "title"
+            ]
+          },
+          "motion": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/RollCallKind"
+          },
+          "plainWords": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "option": {
+            "$ref": "#/components/schemas/MemberVoteOption"
+          },
+          "tallies": {
+            "type": "object",
+            "properties": {
+              "yes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "no": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "present": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "notVoting": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "yes",
+              "no",
+              "present",
+              "notVoting"
+            ]
+          },
+          "partyTallies": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "party": {
+                  "type": "string"
+                },
+                "yes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "no": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "party",
+                "yes",
+                "no"
+              ]
+            }
+          },
+          "result": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contest": {
+            "$ref": "#/components/schemas/Contest"
+          },
+          "label": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "tagged",
+                  "audited"
+                ]
+              },
+              "issueId": {
+                "type": "string"
+              },
+              "familyId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "quote": {
+                "type": "string"
+              },
+              "quoteSource": {
+                "type": "string"
+              },
+              "method": {
+                "$ref": "#/components/schemas/LabelMethod"
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "medium"
+                ]
+              },
+              "effect": {
+                "$ref": "#/components/schemas/RenderedLine"
+              }
+            },
+            "required": [
+              "status",
+              "issueId",
+              "familyId",
+              "quote",
+              "quoteSource",
+              "method",
+              "confidence",
+              "effect"
+            ]
+          },
+          "counted": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "notCountedReason": {
+            "$ref": "#/components/schemas/NotCountedReason"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "votes",
+              "larger"
+            ]
+          },
+          "textChanged": {
+            "type": "boolean"
+          },
+          "localLine": {
+            "$ref": "#/components/schemas/RenderedLine"
+          },
+          "underReview": {
+            "type": "boolean"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "roll_call",
+                    "measure"
+                  ]
+                },
+                "url": {
+                  "type": "string"
+                },
+                "host": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "url",
+                "host"
+              ]
+            }
+          },
+          "itemUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "rollCallKey",
+          "reportTargets",
+          "bodyKey",
+          "bodyName",
+          "date",
+          "measure",
+          "motion",
+          "kind",
+          "plainWords",
+          "option",
+          "tallies",
+          "partyTallies",
+          "result",
+          "contest",
+          "label",
+          "counted",
+          "notCountedReason",
+          "group",
+          "textChanged",
+          "localLine",
+          "underReview",
+          "links",
+          "itemUrl"
+        ]
+      },
+      "RecordVoteRowPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordVoteRow"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
         ]
       },
       "RegisterPushTokenBody": {
@@ -8889,6 +11259,59 @@
         "required": [
           "template",
           "values"
+        ]
+      },
+      "ReportInput": {
+        "type": "object",
+        "properties": {
+          "targetType": {
+            "type": "string",
+            "enum": [
+              "post",
+              "comment",
+              "user",
+              "person",
+              "declaration"
+            ]
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ReportReason"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "targetType",
+          "targetId",
+          "reason"
+        ]
+      },
+      "ReportReason": {
+        "type": "string",
+        "enum": [
+          "harassment",
+          "threat",
+          "doxxing",
+          "impersonation",
+          "sexual",
+          "violence",
+          "voting_misinfo",
+          "spam",
+          "copyright",
+          "intimate_image",
+          "under_18",
+          "child_safety",
+          "manipulated_media",
+          "other"
         ]
       },
       "ReportTarget": {
@@ -9068,6 +11491,246 @@
           "sourceUrl",
           "checkedAt",
           "retention"
+        ]
+      },
+      "RollCallKind": {
+        "type": "string",
+        "enum": [
+          "passage",
+          "fast_track",
+          "killing",
+          "special_rule",
+          "procedure",
+          "amendment",
+          "nomination",
+          "committee",
+          "unknown"
+        ]
+      },
+      "Rubric": {
+        "type": "object",
+        "properties": {
+          "ruleVersion": {
+            "type": "string"
+          },
+          "thresholds": {
+            "type": "object",
+            "properties": {
+              "directionLineMin": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "categoryMin": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "contestedShareBp": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "lopsidedBelowBp": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "completenessBp": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "wilsonZ": {
+                "type": "number"
+              },
+              "smallestPassing": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "of": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "for": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "of",
+                    "for"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "directionLineMin",
+              "categoryMin",
+              "contestedShareBp",
+              "lopsidedBelowBp",
+              "completenessBp",
+              "wilsonZ",
+              "smallestPassing"
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "issueId": {
+                  "type": "string"
+                },
+                "topicName": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "families": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "familyId": {
+                        "type": "string"
+                      },
+                      "outcomeName": {
+                        "type": "string"
+                      },
+                      "effectPhrase": {
+                        "type": "string"
+                      },
+                      "reversePhrase": {
+                        "type": "string"
+                      },
+                      "exclusions": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "country": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "sort": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "familyId",
+                      "outcomeName",
+                      "effectPhrase",
+                      "reversePhrase",
+                      "exclusions",
+                      "country",
+                      "sort"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "issueId",
+                "topicName",
+                "version",
+                "families"
+              ]
+            }
+          },
+          "motionRules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "bodyKey": {
+                  "type": "string"
+                },
+                "bodyName": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "kinds": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "$ref": "#/components/schemas/RollCallKind"
+                      },
+                      "examples": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "yesRelation": {
+                        "$ref": "#/components/schemas/YesRelation"
+                      },
+                      "counted": {
+                        "type": "string",
+                        "enum": [
+                          "counted",
+                          "counted_fast_track",
+                          "listed",
+                          "not_listed",
+                          "out_of_scope"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "examples",
+                      "yesRelation",
+                      "counted"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "bodyKey",
+                "bodyName",
+                "version",
+                "kinds"
+              ]
+            }
+          },
+          "modelUse": {
+            "type": "object",
+            "properties": {
+              "labelPasses": {
+                "type": "number",
+                "enum": [
+                  2
+                ]
+              },
+              "stateScreen": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "ownWords": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              }
+            },
+            "required": [
+              "labelPasses",
+              "stateScreen",
+              "ownWords"
+            ]
+          }
+        },
+        "required": [
+          "ruleVersion",
+          "thresholds",
+          "issues",
+          "motionRules",
+          "modelUse"
         ]
       },
       "RunForOfficeBody": {
@@ -9764,14 +12427,26 @@
         "oneOf": [
           {
             "$ref": "#/components/schemas/OfficeSearchItem"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "user"
+                ]
+              },
+              "user": {
+                "$ref": "#/components/schemas/UserSummary"
+              }
+            },
+            "required": [
+              "kind",
+              "user"
+            ]
           }
-        ],
-        "discriminator": {
-          "propertyName": "kind",
-          "mapping": {
-            "office": "#/components/schemas/OfficeSearchItem"
-          }
-        }
+        ]
       },
       "SearchResult": {
         "type": "object",
@@ -10257,12 +12932,292 @@
           "other"
         ]
       },
+      "TagPolicy": {
+        "type": "string",
+        "enum": [
+          "everyone",
+          "following",
+          "none"
+        ]
+      },
+      "TagRef": {
+        "type": "object",
+        "properties": {
+          "targetType": {
+            "type": "string",
+            "enum": [
+              "office",
+              "person",
+              "user"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "slug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "handle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "targetType",
+          "id",
+          "label",
+          "slug",
+          "handle"
+        ]
+      },
+      "TextBasis": {
+        "type": "string",
+        "enum": [
+          "whole",
+          "abstract",
+          "capped",
+          "title"
+        ]
+      },
       "TopicBasis": {
         "type": "string",
         "enum": [
           "name",
           "own_statement",
           "connected_org_statement"
+        ]
+      },
+      "TopicMoneyLine": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/TopicMoneyLineStatus"
+          },
+          "committees": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "name"
+              ]
+            }
+          },
+          "window": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "fromCycle": {
+                "type": "integer",
+                "minimum": 1976,
+                "maximum": 2100
+              },
+              "toCycle": {
+                "type": "integer",
+                "minimum": 1976,
+                "maximum": 2100
+              }
+            },
+            "required": [
+              "fromCycle",
+              "toCycle"
+            ]
+          },
+          "through": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "checked": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "unchecked": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "uncheckedCommittees": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "name"
+              ]
+            }
+          }
+        },
+        "required": [
+          "status",
+          "committees",
+          "window",
+          "through",
+          "checked",
+          "unchecked",
+          "uncheckedCommittees"
+        ]
+      },
+      "TopicMoneyLineStatus": {
+        "type": "string",
+        "enum": [
+          "names",
+          "none",
+          "under_review",
+          "not_live",
+          "no_link",
+          "window_gap",
+          "race_pending"
+        ]
+      },
+      "TopicMoneyList": {
+        "type": "object",
+        "properties": {
+          "issueId": {
+            "type": "string"
+          },
+          "topicName": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "scanTerms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "exclusions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "queued": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "listed": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "rejected": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "queued",
+              "listed",
+              "rejected"
+            ]
+          },
+          "live": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "fecId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "basis": {
+                  "$ref": "#/components/schemas/TopicBasis"
+                },
+                "line": {
+                  "$ref": "#/components/schemas/RenderedLine"
+                },
+                "reviewedOn": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "underReview": {
+                  "type": "boolean"
+                },
+                "itemUrl": {
+                  "type": "string"
+                },
+                "reportTarget": {
+                  "$ref": "#/components/schemas/ReportTarget"
+                }
+              },
+              "required": [
+                "key",
+                "fecId",
+                "name",
+                "basis",
+                "line",
+                "reviewedOn",
+                "underReview",
+                "itemUrl",
+                "reportTarget"
+              ]
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "issueId",
+          "topicName",
+          "subject",
+          "scanTerms",
+          "exclusions",
+          "counts",
+          "live",
+          "items",
+          "nextCursor"
         ]
       },
       "TrackKind": {
@@ -10287,6 +13242,58 @@
           "spring_local",
           "spring_with_presidential_primary",
           "runoff"
+        ]
+      },
+      "UnblockUserResponse": {
+        "type": "object",
+        "properties": {
+          "blocked": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          }
+        },
+        "required": [
+          "blocked"
+        ]
+      },
+      "UnfollowUserResponse": {
+        "type": "object",
+        "properties": {
+          "following": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "followerCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "following",
+          "followerCount"
+        ]
+      },
+      "UnlikePostResponse": {
+        "type": "object",
+        "properties": {
+          "liked": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "likeCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "liked",
+          "likeCount"
         ]
       },
       "UpdateDeclarationBody": {
@@ -10361,6 +13368,9 @@
             "enum": [
               "en"
             ]
+          },
+          "tagPolicy": {
+            "$ref": "#/components/schemas/TagPolicy"
           }
         }
       },
@@ -10459,6 +13469,121 @@
           "starred"
         ]
       },
+      "UserProfile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "handle": {
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "avatar": {
+            "$ref": "#/components/schemas/Media"
+          },
+          "claimedPerson": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "slug": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "slug"
+            ]
+          },
+          "viewer": {
+            "type": "object",
+            "properties": {
+              "following": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "following"
+            ]
+          },
+          "bio": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "link": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "linkDomain": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "posts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "followers": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "following": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "posts",
+              "followers",
+              "following"
+            ]
+          },
+          "running": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileRunningEntry"
+            },
+            "maxItems": 10
+          },
+          "isSelf": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "handle",
+          "name",
+          "avatar",
+          "claimedPerson",
+          "viewer",
+          "bio",
+          "link",
+          "linkDomain",
+          "counts",
+          "running",
+          "isSelf"
+        ]
+      },
       "UserSummary": {
         "type": "object",
         "properties": {
@@ -10516,6 +13641,28 @@
           "avatar",
           "claimedPerson",
           "viewer"
+        ]
+      },
+      "UserSummaryPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserSummary"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
         ]
       },
       "VerifyEmailSignInBody": {
@@ -10608,6 +13755,14 @@
           "approximate",
           "outline",
           "labelPoint"
+        ]
+      },
+      "YesRelation": {
+        "type": "string",
+        "enum": [
+          "for_measure",
+          "stopped_measure",
+          "none"
         ]
       }
     },
@@ -10716,6 +13871,8 @@
           "unauthenticated",
           "origin_rejected",
           "account_deleting",
+          "account_banned",
+          "signups_closed",
           "unavailable_in_state",
           "age_signal_required",
           "reauth_mismatch",
@@ -11178,6 +14335,8 @@
           "unauthenticated",
           "origin_rejected",
           "account_deleting",
+          "account_banned",
+          "signups_closed",
           "unavailable_in_state",
           "age_signal_required",
           "reauth_mismatch",
@@ -11301,6 +14460,8 @@
           "unauthenticated",
           "origin_rejected",
           "account_deleting",
+          "account_banned",
+          "signups_closed",
           "unavailable_in_state",
           "age_signal_required",
           "reauth_mismatch",
@@ -11820,6 +14981,215 @@
         }
       }
     },
+    "/v1/comments/{id}": {
+      "delete": {
+        "operationId": "deleteComment",
+        "tags": [
+          "comments"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "comment.delete"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "forbidden",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The comment and its replies are deleted."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The viewer wrote neither the comment nor the post, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No comment the viewer may see has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/comments/{id}/replies": {
+      "get": {
+        "operationId": "listReplies",
+        "tags": [
+          "comments"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "public": true,
+          "rateLimit": "social.publicRead"
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of replies, oldest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentViewPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No top-level comment the viewer may see, on a post they may see, has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/committees/{fecId}": {
       "get": {
         "operationId": "getCommittee",
@@ -12002,7 +15372,7 @@
             }
           },
           "404": {
-            "description": "Funding is off.",
+            "description": "Funding and the Record are both off.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13120,6 +16490,8 @@
           "origin_rejected",
           "account_suspended",
           "upload_invalid",
+          "text_not_allowed",
+          "link_not_allowed_yet",
           "rate_limited"
         ],
         "security": [
@@ -13182,7 +16554,7 @@
             }
           },
           "422": {
-            "description": "The upload cannot be used.",
+            "description": "The upload cannot be used, the name holds a term that is not allowed, or a new account sent a link.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13339,6 +16711,109 @@
           },
           "401": {
             "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/blocks": {
+      "get": {
+        "operationId": "listMyBlocks",
+        "tags": [
+          "users"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "social.list"
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "unauthenticated",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the users the viewer blocked, by id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockedUserViewPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14242,6 +17717,7 @@
           "handle_reserved",
           "handle_taken",
           "handle_change_too_soon",
+          "text_not_allowed",
           "rate_limited"
         ],
         "security": [
@@ -14314,7 +17790,7 @@
             }
           },
           "422": {
-            "description": "The handle changed too recently.",
+            "description": "The handle changed too recently, or holds a term that is not allowed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14903,6 +18379,107 @@
         }
       }
     },
+    "/v1/measures/{idOrSlug}": {
+      "get": {
+        "operationId": "getMeasure",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "record.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "string",
+                  "maxLength": 160,
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                }
+              ]
+            },
+            "required": true,
+            "name": "idOrSlug",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The measure, its labels per version and its roll calls; no member list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeasureDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such measure, or its body's records are not shown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/money/method": {
       "get": {
         "operationId": "getMoneyMethod",
@@ -14942,6 +18519,139 @@
           },
           "404": {
             "description": "Funding is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/money/topics/{issueId}": {
+      "get": {
+        "operationId": "getTopicMoneyList",
+        "tags": [
+          "funding"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "funding.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rent-housing",
+                "utility-bills",
+                "data-centers-ai",
+                "climate",
+                "corporate-subsidies",
+                "property-taxes",
+                "wages-workers",
+                "policing-justice",
+                "healthcare",
+                "medicare-for-all",
+                "schools",
+                "water-land",
+                "transit",
+                "voting-access",
+                "money-in-politics",
+                "nominations",
+                "public-money",
+                "defund-israel",
+                "foreign-wars"
+              ]
+            },
+            "required": true,
+            "name": "issueId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The listed committees in FEC id order, each with its basis.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopicMoneyList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such topic list, or the topic lists are not published.",
             "content": {
               "application/json": {
                 "schema": {
@@ -16526,6 +20236,120 @@
         }
       }
     },
+    "/v1/offices/{id}/posts": {
+      "get": {
+        "operationId": "listOfficePosts",
+        "tags": [
+          "offices"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "civic_read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the posts that tag the office, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostViewPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No office has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/offices/{id}/run": {
       "post": {
         "operationId": "runForOffice",
@@ -17064,6 +20888,1646 @@
         }
       }
     },
+    "/v1/people/{id}/posts": {
+      "get": {
+        "operationId": "listPersonPosts",
+        "tags": [
+          "people"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "civic_read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "tagged",
+                "own"
+              ],
+              "default": "all"
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the posts that tag the person, newest first; a merged person answers the survivor.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostViewPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No person has that id, or the person has no profile.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/quotes": {
+      "get": {
+        "operationId": "listPersonQuotes",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "record.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rent-housing",
+                "utility-bills",
+                "data-centers-ai",
+                "climate",
+                "corporate-subsidies",
+                "property-taxes",
+                "wages-workers",
+                "policing-justice",
+                "healthcare",
+                "medicare-for-all",
+                "schools",
+                "water-land",
+                "transit",
+                "voting-access",
+                "money-in-politics",
+                "nominations",
+                "public-money",
+                "defund-israel",
+                "foreign-wars"
+              ]
+            },
+            "required": false,
+            "name": "issueId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the person's quotes, by topic, then the newest page date.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonQuotePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such person, or own words do not show for the person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/record": {
+      "get": {
+        "operationId": "getPersonRecord",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "record.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The person's Record section: the bodies shown and the topics in order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonRecord"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such person, or the Record section does not show for the person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/record/{issueId}/votes": {
+      "get": {
+        "operationId": "listPersonRecordVotes",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "record.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rent-housing",
+                "utility-bills",
+                "data-centers-ai",
+                "climate",
+                "corporate-subsidies",
+                "property-taxes",
+                "wages-workers",
+                "policing-justice",
+                "healthcare",
+                "medicare-for-all",
+                "schools",
+                "water-land",
+                "transit",
+                "voting-access",
+                "money-in-politics",
+                "nominations",
+                "public-money",
+                "defund-israel",
+                "foreign-wars"
+              ]
+            },
+            "required": true,
+            "name": "issueId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "pattern": "^(us-house|us-senate|[a-z]{2}-[a-z]+(-[a-z]+)*|legistar:[a-z0-9]+(-[a-z0-9]+)*)$"
+            },
+            "required": false,
+            "name": "bodyKey",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "votes",
+                "larger"
+              ],
+              "default": "votes"
+            },
+            "required": false,
+            "name": "group",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the person's roll calls on the topic, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordVoteRowPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such person, the Record section does not show, the issue is unknown or the body is not shown for the person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/replies/{issueId}": {
+      "put": {
+        "operationId": "putPersonReply",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "record.reply"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "forbidden",
+          "candidate_tools_off",
+          "not_found",
+          "text_not_allowed",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rent-housing",
+                "utility-bills",
+                "data-centers-ai",
+                "climate",
+                "corporate-subsidies",
+                "property-taxes",
+                "wages-workers",
+                "policing-justice",
+                "healthcare",
+                "medicare-for-all",
+                "schools",
+                "water-land",
+                "transit",
+                "voting-access",
+                "money-in-politics",
+                "nominations",
+                "public-money",
+                "defund-israel",
+                "foreign-wars"
+              ]
+            },
+            "required": true,
+            "name": "issueId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutPersonReplyBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The reply as stored; the same body twice leaves the same reply.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonReply"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the viewer is not the claimed owner, the person's state has candidate tools off, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The person or the issue does not resolve, or the Record section does not show.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The text contains a term that is not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deletePersonReply",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "record.reply"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "forbidden",
+          "not_found",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rent-housing",
+                "utility-bills",
+                "data-centers-ai",
+                "climate",
+                "corporate-subsidies",
+                "property-taxes",
+                "wages-workers",
+                "policing-justice",
+                "healthcare",
+                "medicare-for-all",
+                "schools",
+                "water-land",
+                "transit",
+                "voting-access",
+                "money-in-politics",
+                "nominations",
+                "public-money",
+                "defund-israel",
+                "foreign-wars"
+              ]
+            },
+            "required": true,
+            "name": "issueId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The reply is removed; a missing reply answers the same."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the viewer is not the claimed owner, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The person does not resolve.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/posts": {
+      "post": {
+        "operationId": "createPost",
+        "tags": [
+          "posts"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "post.create"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "posting_paused",
+          "id_conflict",
+          "id_out_of_window",
+          "upload_invalid",
+          "media_invalid",
+          "links_not_allowed",
+          "tag_not_allowed",
+          "tag_target_not_found",
+          "daily_limit_reached",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePostBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The author already made a post with this id; the first result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostView"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The post is stored and processing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, the account is suspended, or posting is paused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The id belongs to another post.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The id is outside its time window, an upload cannot be used, the media are not 1 to 10 photos or one video, a new account sent a link, or a tag is refused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The daily post limit is reached, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/posts/{id}": {
+      "get": {
+        "operationId": "getPost",
+        "tags": [
+          "posts"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "public": true,
+          "rateLimit": "social.publicRead"
+        },
+        "x-errors": [
+          "invalid_request",
+          "not_found",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The post, a repost with its original, or an office share.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No post the viewer may see has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deletePost",
+        "tags": [
+          "posts"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "post.delete"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "forbidden",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The post is deleted."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The post is another author's, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No post the viewer may see has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/posts/{id}/comments": {
+      "get": {
+        "operationId": "listComments",
+        "tags": [
+          "comments"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "public": true,
+          "rateLimit": "social.publicRead"
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of top-level comments, oldest first, each with its reply count and first two replies.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentViewPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No post the viewer may see has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createComment",
+        "tags": [
+          "comments"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "comment.create"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "posting_paused",
+          "not_found",
+          "invalid_parent",
+          "links_not_allowed",
+          "daily_limit_reached",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCommentBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The comment, live or waiting for its screen.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommentView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, the account is suspended, or posting is paused.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No post the viewer may comment on has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The parent cannot take a reply, or a new account sent a link.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The daily comment limit is reached, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/posts/{id}/like": {
+      "post": {
+        "operationId": "likePost",
+        "tags": [
+          "posts"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "like.write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "daily_limit_reached",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The viewer likes the post; the like count after the change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LikePostResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No post the viewer may see has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The daily like limit is reached, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unlikePost",
+        "tags": [
+          "posts"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "like.write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The viewer does not like the post; the like count after the change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnlikePostResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No post the viewer may see has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/posts/{id}/tags/me": {
+      "delete": {
+        "operationId": "removeMyTag",
+        "tags": [
+          "posts"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "post.delete"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The viewer is not tagged on the post."
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No post the viewer may see has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/record-reports": {
       "post": {
         "operationId": "createRecordReport",
@@ -17084,6 +22548,7 @@
           "account_too_new",
           "link_invalid",
           "source_not_official",
+          "measure_recently_reviewed",
           "daily_limit_reached",
           "rate_limited"
         ],
@@ -17117,7 +22582,7 @@
             }
           },
           "400": {
-            "description": "The request is not valid, or the target does not take the reason.",
+            "description": "The request is not valid, the target does not take the reason, or a measure is named on a target that is not a claim.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17147,7 +22612,17 @@
             }
           },
           "404": {
-            "description": "The target does not resolve, does not show, or Funding is off.",
+            "description": "The target does not resolve, or its item does not show.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A report on the measure was rejected in the last 30 days with the same official page.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17168,6 +22643,290 @@
           },
           "429": {
             "description": "The daily report limit is reached, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/records/coverage": {
+      "get": {
+        "operationId": "getRecordCoverage",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "record.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(US|[A-Z]{2})$"
+            },
+            "required": false,
+            "name": "scope",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every body, or those of one scope, with its coverage, stage and numbers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordCoverage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The Record is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/reports": {
+      "post": {
+        "operationId": "createReport",
+        "tags": [
+          "safety"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "report.create"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "cannot_report_self",
+          "daily_limit_reached",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The reporter already reported this target: the existing report.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateReportResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The report was stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateReportResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No target the reporter may see has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The target is the reporter's own.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The daily report limit is reached, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/rubric": {
+      "get": {
+        "operationId": "getRubric",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "record.read",
+          "public": true
+        },
+        "x-errors": [
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "responses": {
+          "200": {
+            "description": "The thresholds, every issue with its families, and the motion rules.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rubric"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The Record is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17439,6 +23198,9 @@
           "unauthenticated",
           "origin_rejected",
           "account_suspended",
+          "onboarding_incomplete",
+          "uploads_paused",
+          "web_video_paused",
           "upload_too_large",
           "daily_limit_reached",
           "rate_limited",
@@ -17495,7 +23257,7 @@
             }
           },
           "403": {
-            "description": "The request-forgery check failed, or the account is suspended.",
+            "description": "The request-forgery check failed, the account is suspended, onboarding is not finished, or uploads are paused.",
             "content": {
               "application/json": {
                 "schema": {
@@ -17525,7 +23287,883 @@
             }
           },
           "429": {
-            "description": "The daily avatar limit is reached, or too many requests.",
+            "description": "The daily avatar limit or upload quota is reached, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/{handle}": {
+      "get": {
+        "operationId": "getUser",
+        "tags": [
+          "users"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "public": true,
+          "rateLimit": "social.publicRead"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9_.]{3,20}$"
+            },
+            "required": true,
+            "name": "handle",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The profile, its counts and its public declarations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No user with that handle can be shown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/{handle}/followers": {
+      "get": {
+        "operationId": "listUserFollowers",
+        "tags": [
+          "users"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "social.list"
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "unauthenticated",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9_.]{3,20}$"
+            },
+            "required": true,
+            "name": "handle",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the user's followers; anyone but the user sees at most 1,000.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserSummaryPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No user with that handle can be shown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/{handle}/following": {
+      "get": {
+        "operationId": "listUserFollowing",
+        "tags": [
+          "users"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "social.list"
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "unauthenticated",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9_.]{3,20}$"
+            },
+            "required": true,
+            "name": "handle",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of what the user follows: offices and unclaimed people to the user alone, and at most 1,000 entries to anyone else.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowListItemPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No user with that handle can be shown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/{handle}/posts": {
+      "get": {
+        "operationId": "listUserPosts",
+        "tags": [
+          "users"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "public": true,
+          "rateLimit": "social.publicRead"
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9_.]{3,20}$"
+            },
+            "required": true,
+            "name": "handle",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 24
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the user's posts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostViewPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No user with that handle can be shown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/{id}/block": {
+      "post": {
+        "operationId": "blockUser",
+        "tags": [
+          "users"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "block.write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "cannot_block_self",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The viewer blocks the user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockUserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No user with that id can be blocked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Users cannot block themselves.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unblockUser",
+        "tags": [
+          "users"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "block.write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The viewer does not block the user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnblockUserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No user has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/users/{id}/follow": {
+      "post": {
+        "operationId": "followUser",
+        "tags": [
+          "users"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "follow.write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "cannot_follow_self",
+          "daily_limit_reached",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The viewer follows the user; the answer carries their follower count.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowUserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished, the request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No user with that id can be shown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Users cannot follow themselves.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The daily follow limit is reached, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "unfollowUser",
+        "tags": [
+          "users"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "follow.write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The viewer does not follow the user; the answer carries their follower count.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnfollowUserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No user has that id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
             "content": {
               "application/json": {
                 "schema": {

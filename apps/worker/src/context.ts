@@ -15,7 +15,7 @@ import { createOutboundFetch } from './lib/outbound-fetch.ts';
 import type { OutboundFetch } from './lib/outbound-fetch.ts';
 import { createPushClient } from './lib/push.ts';
 import type { PushClient } from './lib/push.ts';
-import { createWorkerBuckets } from './lib/storage.ts';
+import { createWorkerBuckets, guardDataBucket } from './lib/storage.ts';
 import type { Bucket } from './lib/storage.ts';
 
 /** What a handler receives beside its payload. */
@@ -40,8 +40,8 @@ export type JobContext = {
   db: Db;
   enqueue: Enqueue;
   /**
-   * `media` is the MEDIA_* bucket; `data` the DATA_* bucket the pipeline publishes bundles to;
-   * `legal` the legal bucket of preserved material, null where the worker holds no keys for it.
+   * `media` is the MEDIA_* bucket; `data` the DATA_* bucket the pipeline publishes bundles to,
+   * seen through guardDataBucket for the job's name; `legal` the legal bucket of preserved material, null where the worker holds no keys for it.
    */
   storage: { backups: Bucket; media: Bucket; data: Bucket; legal: Bucket | null };
   mailer: Mailer;
@@ -160,7 +160,8 @@ export function createJobContext(
     storage: {
       backups: runtime.storage.backups,
       media: extras.media,
-      data: extras.data,
+      // Every job sees the data bucket through the private-prefix guard (INV-86).
+      data: guardDataBucket(extras.data, job.name),
       legal: extras.legal,
     },
     mailer: runtime.mailer,

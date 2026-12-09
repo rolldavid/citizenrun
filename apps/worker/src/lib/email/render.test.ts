@@ -318,3 +318,171 @@ describe('the account emails', () => {
     }
   });
 });
+
+const ADMIN_LINK = 'http://localhost:8070/admin/queue';
+
+function accountNotice(
+  notice: 'suspended' | 'restored',
+  contacts: EmailContacts = FIXTURE_CONTACTS,
+): ReturnType<typeof renderEmail> {
+  return renderEmail(
+    'account_notice',
+    {
+      locale: 'en',
+      contacts,
+      publicUrl: PUBLIC_URL,
+      unsubscribeUrl: UNSUBSCRIBE_URL,
+      notice,
+      suspendedReason: notice === 'suspended' ? 'spam' : null,
+    },
+    t,
+  );
+}
+
+function adminAlert(contacts: EmailContacts = FIXTURE_CONTACTS): ReturnType<typeof renderEmail> {
+  return renderEmail(
+    'admin_alert',
+    { locale: 'en', contacts, kind: 'child_safety_report', link: ADMIN_LINK },
+    t,
+  );
+}
+
+function removalOutcome(
+  outcome: 'upheld' | 'rejected',
+  contacts: EmailContacts = FIXTURE_CONTACTS,
+): ReturnType<typeof renderEmail> {
+  return renderEmail('removal_outcome', { locale: 'en', contacts, number: 1042, outcome }, t);
+}
+
+describe('the moderation emails', () => {
+  it('the account notice, admin alert and removal outcome emails are unchanged', () => {
+    const cases: { name: string; email: ReturnType<typeof renderEmail> }[] = [
+      { name: 'account-notice-suspended', email: accountNotice('suspended') },
+      { name: 'account-notice-restored', email: accountNotice('restored') },
+      { name: 'admin-alert', email: adminAlert() },
+      { name: 'admin-alert-no-address', email: adminAlert(NO_CONTACTS) },
+      { name: 'removal-outcome-upheld', email: removalOutcome('upheld') },
+      { name: 'removal-outcome-rejected', email: removalOutcome('rejected', NO_CONTACTS) },
+    ];
+    for (const { name, email } of cases) {
+      expectGolden(`${name}.html`, email.html);
+      expectGolden(`${name}.txt`, email.text);
+      expectGolden(`${name}.subject.txt`, email.subject);
+    }
+  });
+
+  it('no key is missing', () => {
+    for (const email of [
+      accountNotice('suspended'),
+      accountNotice('restored'),
+      adminAlert(),
+      removalOutcome('upheld'),
+      removalOutcome('rejected'),
+    ]) {
+      for (const part of [email.subject, email.text, email.html]) {
+        expect(part).not.toMatch(
+          /(accountNotice|emailAccountNotice|adminAlert|emailAdminAlert|emailRemovalOutcome|email)\.[a-zA-Z]/,
+        );
+        expect(part).not.toContain('{{');
+      }
+    }
+  });
+
+  it('an account notice is mail a user can turn off, without a why sentence', () => {
+    const suspended = accountNotice('suspended');
+    expect(suspended.subject).toBe(`Your ${BRAND.displayName} account is suspended`);
+    expect(suspended.text).toContain(
+      'Your account is suspended for spam. To appeal, email support@example.test.',
+    );
+    expect(suspended.headers).toEqual({
+      'List-Unsubscribe': `<${UNSUBSCRIBE_URL}>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    });
+    const footer = [
+      ADDRESS_LINE,
+      `Unsubscribe from these emails\n${UNSUBSCRIBE_URL}`,
+      `Manage notifications in Settings\n${PUBLIC_URL}/settings/notifications`,
+    ];
+    expect(suspended.text.endsWith(`\n\n${footer.join('\n\n')}\n`)).toBe(true);
+    const restored = accountNotice('restored');
+    expect(restored.subject).toBe(`Your ${BRAND.displayName} account has been restored`);
+    expect(restored.text).toContain('Your account has been restored.');
+    // A suspension names the support address, so it is never rendered without it.
+    expect(() => accountNotice('suspended', { ...FIXTURE_CONTACTS, supportEmail: null })).toThrow(
+      RangeError,
+    );
+  });
+
+  it('an admin alert carries one link to the admin site and no unsubscribe', () => {
+    const email = adminAlert();
+    expect(email.subject).toBe('A child-safety report needs review now.');
+    expect(email.headers).toBeNull();
+    expect(email.text).toContain(`Open the admin queue\n${ADMIN_LINK}`);
+    expect([...email.html.matchAll(/href="([^"]*)"/g)].map((match) => match[1])).toEqual([
+      ADMIN_LINK,
+    ]);
+    expect(email.text).not.toContain('Unsubscribe');
+    expect(adminAlert(NO_CONTACTS).text).not.toContain(BRAND.displayName + ',');
+  });
+
+  it('a removal outcome names the request and carries no unsubscribe', () => {
+    const upheld = removalOutcome('upheld');
+    expect(upheld.subject).toBe('Your removal request 1042');
+    expect(upheld.text).toContain('We reviewed your request 1042 and removed the content.');
+    expect(upheld.headers).toBeNull();
+    expect(upheld.text.endsWith(`\n\n${ADDRESS_LINE}\n`)).toBe(true);
+    const rejected = removalOutcome('rejected', NO_CONTACTS);
+    expect(rejected.text).toContain(
+      'We reviewed your request 1042 and did not remove the content. To ask again, reply to this email.',
+    );
+    expect(rejected.html).not.toContain('<hr');
+    expect(
+      toEmailMessage(rejected, {
+        to: 'requester@example.test',
+        jobId: JOB_ID,
+        contacts: NO_CONTACTS,
+      }).replyTo,
+    ).toBeUndefined();
+    expect(
+      toEmailMessage(upheld, {
+        to: 'requester@example.test',
+        jobId: JOB_ID,
+        contacts: FIXTURE_CONTACTS,
+      }).replyTo,
+    ).toBe('support@example.test');
+  });
+
+  it('every interpolated value is escaped once', () => {
+    const contacts: EmailContacts = {
+      supportEmail: '<script>alert(1)</script>@example.test',
+      postalAddress: 'Fixture & <b>Address</b>',
+    };
+    const marker = '<script>alert(1)</script>';
+    const suspended = accountNotice('suspended', contacts);
+    // The number's place: a marker passed where the number goes stays text.
+    const removal = renderEmail(
+      'removal_outcome',
+      { locale: 'en', contacts, number: marker as unknown as number, outcome: 'upheld' }, // a marker in the number's place
+      t,
+    );
+    for (const email of [suspended, removal, adminAlert(contacts)]) {
+      expect(email.html).not.toContain('<script>');
+      expect(email.html).not.toContain('<b>');
+    }
+    expect(suspended.html).toContain(escapeHtml(marker));
+    expect(removal.html).toContain(escapeHtml(marker));
+    expect(removal.text).toContain(marker);
+    expect(suspended.html).not.toContain('&amp;lt;');
+  });
+
+  it('uses only the email style values', () => {
+    const allowed = new Set(Object.values(EMAIL_STYLES).map((value) => escapeHtml(value)));
+    for (const email of [accountNotice('suspended'), adminAlert(), removalOutcome('upheld')]) {
+      const styles = [...email.html.matchAll(/style="([^"]*)"/g)].map((match) => match[1]);
+      expect(styles.length).toBeGreaterThan(0);
+      for (const value of styles) {
+        expect(allowed.has(value ?? '')).toBe(true);
+      }
+    }
+  });
+});

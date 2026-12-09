@@ -23,6 +23,7 @@ import type {
   ContestRef,
   IsoDate,
   OfficeRef,
+  SignatureRule,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
@@ -44,6 +45,11 @@ const NYC_2023 =
   'https://vote.nyc/sites/default/files/pdf/candidates/2023/9_21_2023%203_47_27%20PM_General%20Contest%20List%20Web%20Version.pdf';
 const NYC_2025 =
   'https://vote.nyc/sites/default/files/pdf/candidates/2025/9_11_2025_3_39_53_PM_General_ContestList_Web_Version.pdf';
+/**
+ * The New York City Charter as American Legal Publishing publishes it for the City (current through
+ * Local Law 2026/171); read from the owner's saved copy, since the host refuses the pipeline.
+ */
+const NYC_CHARTER = 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1';
 
 /** The first year the part serves: the earliest published calendar its fixtures reproduce. */
 const FIRST_SERVED_YEAR = 2023;
@@ -66,6 +72,24 @@ function cite(
 
 function computed<T>(value: T, citation: Citation): Computed<T> {
   return { value, citation };
+}
+
+/**
+ * A borough president's petition, designating or independent, needs at most the limit of Charter
+ * § 1057-b(a)(2), which displaces the Election Law's numbers for the office (§ 1057-b(b)(1)); the
+ * limit is written as the count. The other offices' counts are not given (see the tracks).
+ */
+const BOROUGH_PRESIDENT_SIGNERS: Computed<SignatureRule> = computed(
+  { kind: 'fixed', count: 2000 },
+  cite(
+    'New York City Charter § 1057-b(a)(2)',
+    NYC_CHARTER,
+    '(2) for the office of borough president, two thousand signatures; and',
+  ),
+);
+
+function signersOf(office: OfficeRef): Computed<SignatureRule> | null {
+  return office.templateKey.startsWith('nyc-borough-president-') ? BOROUGH_PRESIDENT_SIGNERS : null;
 }
 
 const AS_ERIE_2025 =
@@ -296,7 +320,11 @@ function designatingDue(year: number, primary: IsoDate): Computed<IsoDate> {
  * thirteenth Monday before it to the Thursday after (in 2026 to the twelfth Monday), declined by the
  * fourth day after the last day to file. The petition is the filing, so it is due when filing closes.
  */
-function designatingTrack(year: number, primary: IsoDate): TrackOut {
+function designatingTrack(
+  year: number,
+  primary: IsoDate,
+  signatures: Computed<SignatureRule> | null,
+): TrackOut {
   const due = designatingDue(year, primary);
   const opensCitation = year === TWELFTH_MONDAY_YEAR ? DESIGNATING_FILING_2026 : DESIGNATING_FILING;
   return {
@@ -309,8 +337,8 @@ function designatingTrack(year: number, primary: IsoDate): TrackOut {
     // No filing fee is charged; none is cited, so it is not given.
     fee: null,
     // Election Law § 6-136 caps the count by the office and the county; the section's text was not
-    // readable, so the count is not given.
-    signatures: null,
+    // readable, so the count is not given, except a borough president's (Charter § 1057-b).
+    signatures,
     alternatives: [],
     whereToFile: null,
     withdrawalDeadline: computed(addDays(due.value, 4), DESIGNATING_DECLINE),
@@ -343,7 +371,7 @@ function opportunityTrack(year: number, primary: IsoDate): TrackOut {
  * The independent nominating petition: signed from the tenth Tuesday before the primary, filed
  * from the fifth to the fourth Tuesday before it, declined by the third day after.
  */
-function independentTrack(primary: IsoDate): TrackOut {
+function independentTrack(primary: IsoDate, signatures: Computed<SignatureRule> | null): TrackOut {
   const due = computed(addDays(primary, -28), INDEPENDENT_FILING);
   return {
     track: 'independent',
@@ -354,8 +382,9 @@ function independentTrack(primary: IsoDate): TrackOut {
     petitionDue: due,
     fee: null,
     // Five per cent of the last gubernatorial vote in the political unit: a base no signature
-    // rule kind expresses, so the count is not given.
-    signatures: null,
+    // rule kind expresses, so the count is not given, except a borough president's (Charter
+    // § 1057-b).
+    signatures,
     alternatives: [],
     whereToFile: null,
     withdrawalDeadline: computed(addDays(due.value, 3), INDEPENDENT_DECLINE),
@@ -368,10 +397,10 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
   assertServed(year);
   const primary = junePrimary(year);
   if (contest.kind === 'primary') {
-    return [designatingTrack(year, primary), opportunityTrack(year, primary)];
+    return [designatingTrack(year, primary, signersOf(office)), opportunityTrack(year, primary)];
   }
   if (contest.kind === 'general') {
-    return [independentTrack(primary)];
+    return [independentTrack(primary, signersOf(office))];
   }
   return [];
 }

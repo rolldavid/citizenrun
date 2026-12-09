@@ -37,8 +37,8 @@ const OWN_KEYS: ReadonlySet<string> = new Set([
   'luna-community-college-board',
 ]);
 
-/** The Public Education Commission's ten seats, held (no position item and no readable roster). */
-const HELD_KEYS: readonly string[] = [
+/** The Public Education Commission's ten seats: `statewide` entries on the commission's own roster (D-965). */
+const PEC_KEYS: readonly string[] = [
   'public-education-commission-district-1',
   'public-education-commission-district-2',
   'public-education-commission-district-3',
@@ -168,6 +168,9 @@ describe('NM school and education boards', () => {
     const named = templateOfficeEntries(fragment.template).filter(({ entry }) =>
       OWN_KEYS.has(entry.key),
     );
+    expect(
+      fragment.template.statewide.map((entry) => [entry.key, entry.schedule, entry.track_set]),
+    ).toEqual(PEC_KEYS.map((key) => [key, 'nm_school_pec', 'nm_school_pec_partisan']));
     expect(named.map(({ entry }) => entry.key).sort()).toEqual([...OWN_KEYS].sort());
     for (const { entry } of named) {
       expect([entry.schedule, entry.track_set], entry.key).toEqual([
@@ -177,7 +180,7 @@ describe('NM school and education boards', () => {
     }
   });
 
-  it('the school and college types are elected, with no statewide entry of this family', () => {
+  it('the school and college types are elected, and the commission is the only statewide entry', () => {
     const school = fragment.template.government_types.find((t) => t.key === 'school-district');
     expect(school?.elected.value).toBe(true);
     expect(school?.elected.citation).toBe('NMSA 1978, § 22-5-8(A)');
@@ -187,18 +190,80 @@ describe('NM school and education boards', () => {
     expect(college?.elected.citation).toBe('NMSA 1978, § 21-13-8(B)');
     expect(college?.school_levels).toEqual(['04 - POST-SECONDARY']);
     // The secretary of public education and the university regents are appointed (NMSA 1978,
-    // 9-24-5, 21-3-4); the Public Education Commission is held, so no office carries its keys.
-    const types = new Set(['state-education-board', 'school-superintendent', 'university-regent']);
+    // 9-24-5, 21-3-4): no entry. The Public Education Commission's ten districts are the only
+    // `state-education-board` entries, each with the commission's member list by district as its
+    // roster and no Wikidata item.
+    const types = new Set(['school-superintendent', 'university-regent']);
     expect(
       templateOfficeEntries(fragment.template).filter(({ entry }) => types.has(entry.office_type)),
     ).toEqual([]);
-    const keys = new Set(templateOfficeEntries(fragment.template).map(({ entry }) => entry.key));
-    for (const key of HELD_KEYS) {
-      expect(keys.has(key), key).toBe(false);
-    }
     expect(
-      run.expand.officeRefs.filter((ref) => HELD_KEYS.includes(ref.template_key ?? '')),
-    ).toEqual([]);
+      fragment.template.statewide.map((entry) => [
+        entry.office_type,
+        entry.seats.label_pattern,
+        entry.wikidata_position,
+        entry.roster_url,
+      ]),
+    ).toEqual(
+      PEC_KEYS.map((_, i) => [
+        'state-education-board',
+        `District ${String(i + 1)}`,
+        null,
+        'https://webnew.ped.state.nm.us/bureaus/public-education-commission/pec-districts-and-charter-school-directory/',
+      ]),
+    );
+  });
+
+  it("the commission's districts are elected in their own years", () => {
+    // 22-3B-2: ten members, one from each district; 22-3B-3(A): four-year terms; 1-8-33(C)(1): the
+    // candidates are nominated in their party's primary.
+    const pec = run.expand.offices
+      .filter((o) => o.office_type_id === 'state-education-board')
+      .map((o) => [o.title, o.seats, o.body_size, o.term_years, o.partisan] as const)
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+    expect(pec).toEqual(
+      [1, 10, 2, 3, 4, 5, 6, 7, 8, 9].map(
+        (n) => [`Public Education Commission, District ${String(n)}`, 1, 10, 4, true] as const,
+      ),
+    );
+    // The window runs from 400 days before 15 January 2026 to 1,095 days after it (14 January
+    // 2029). District 2 is elected in 2022 and every fourth year (22-3B-3(C)): the 2 June 2026
+    // primaries of the Democratic and Republican parties and the 3 November 2026 general. District
+    // 1 in 2024 and every fourth year (22-3B-3(D)): 6 June and 7 November 2028.
+    const dates = (n: number) =>
+      electionsOf(run, officeTitled(`Public Education Commission, District ${String(n)}`).slug).map(
+        (e) => [e.election_date, e.kind, e.party],
+      );
+    expect(dates(2)).toEqual([
+      ['2026-06-02', 'primary', 'democratic'],
+      ['2026-06-02', 'primary', 'republican'],
+      ['2026-11-03', 'general', null],
+    ]);
+    expect(dates(1)).toEqual([
+      ['2028-06-06', 'primary', 'democratic'],
+      ['2028-06-06', 'primary', 'republican'],
+      ['2028-11-07', 'general', null],
+    ]);
+    // The filing days: the second Tuesday of March (1-8-26(B)), the third (1-8-36.1(C)), and the
+    // twenty-third day after the primary (1-8-52(A), 1-8-66(A)).
+    const elections = electionsOf(
+      run,
+      officeTitled('Public Education Commission, District 2').slug,
+    );
+    expect(
+      elections
+        .filter((e) => e.party !== 'republican')
+        .map((e) => tracksOf(run, e.source_key).map((t) => [t.track, t.opens_on, t.closes_on])),
+    ).toEqual([
+      [
+        ['party_primary', '2026-03-10', '2026-03-10'],
+        ['write_in', '2026-03-17', '2026-03-17'],
+      ],
+      [
+        ['independent', '2026-06-25', '2026-06-25'],
+        ['write_in', '2026-06-25', '2026-06-25'],
+      ],
+    ]);
   });
 
   it('each saved unit expands to its offices', () => {

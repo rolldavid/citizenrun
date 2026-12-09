@@ -457,6 +457,65 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'county-commission-san-juan'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^San Juan County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://www.sjcounty.net/elected-officials/commissioners'
+            quote: 'Member District V'
+            citation: 'NMSA 1978, § 4-38-2(A); San Juan County, Commissioners'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://www.sjcounty.net/elected-officials/commissioners'
+          quote: 'Member District V'
+          citation: 'NMSA 1978, § 4-38-2(A); San Juan County, Commissioners'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+          quote: 'A. In each county all county commissioners shall be elected to serve four-year terms, subject to the provisions of Subsection B of this section.'
+          citation: 'NMSA 1978, § 4-38-6(A)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
+          citation: 'N.M. Const. art. X, § 2(D)'
+        schedule: 'nm_county_commission'
+        track_set: 'nm_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+          quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
+          citation: 'NMSA 1978, § 1-8-21(C)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the commission district'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'One commissioner shall be elected from each district by the voters of the district and shall be a resident of the district from which he is elected.'
+            citation: 'NMSA 1978, § 4-38-3(A)'
+          - kind: 'residency'
+            value: 'resident of the district of the office on the date of the general election proclamation'
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: "(2) residence in the district of the office for which the person is a candidate on the date of the secretary of state's general election proclamation or in the case of a person seeking the office of United States senator or United States representative, residence within New Mexico on the date of the secretary of state's general election proclamation."
+            citation: 'NMSA 1978, § 1-8-18(A)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: 'county-commission-sandoval'
         office_type: 'county-commission'
         applies_to:

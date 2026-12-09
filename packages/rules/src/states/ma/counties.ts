@@ -3,7 +3,8 @@
 // s. 62). A party candidate is nominated at the state primary on nomination papers submitted to the
 // local registrars on the twenty-eighth day before the last Tuesday in May and filed with the state
 // secretary on that Tuesday (c. 53, ss. 46 and 48); an unenrolled candidate files the same papers on
-// the same days (c. 53, ss. 6, 7 and 10). Barnstable County's assembly delegates are elected without
+// the same days (c. 53, ss. 6, 7 and 10). Either may withdraw until 5 p.m. on the Friday after (c. 53,
+// s. 13; c. 55B, s. 5). Barnstable County's assembly delegates are elected without
 // party on papers filed with the regional clerk (the county's charter, s. 8-3).
 //
 // One schedule, ma_county_state, gives every even year's state primary and state election; each
@@ -241,6 +242,14 @@ const PAPER_SIGNATURES = cite(
   section('VIII', '53', '6'),
   'for councillor, district attorney, clerk of courts, register of probate, register of deeds, county commissioner, sheriff, and county treasurer, one thousand, except for clerk of courts, register of probate, register of deeds, county commissioner, sheriff, and county treasurer, in Barnstable, Berkshire, Franklin, and Hampshire counties, five hundred, and for any such offices in Dukes and Nantucket counties, twenty-five.',
 );
+// Section 13 allows a withdrawal "within the time prescribed by section eleven for filing
+// objections", which section 11 leaves to chapter 55B; its section 5 gives seventy-two hours from
+// 5 p.m. of the filing day.
+const WITHDRAWAL = cite(
+  'M.G.L. c. 55B, § 5',
+  section('VIII', '55B', '5'),
+  "Objections to certificates of nomination and nomination papers for candidates at a presidential primary, state primary, or state election shall be filed with the state secretary within seventy-two hours succeeding five o'clock post meridian of the last day fixed for filing nomination papers.",
+);
 const UNENROLLED_CERTIFICATE = cite(
   'M.G.L. c. 53, § 6',
   section('VIII', '53', '6'),
@@ -316,7 +325,7 @@ function papersTrack(
   const closes = lastTuesdayOfMay(year, holidays);
   const due = roll(addDays(closes, -28), 'next_business_day', holidays(year));
   const filed = kind === 'party_primary' ? FILE_WITH_SECRETARY : FILE_UNENROLLED;
-  return track({
+  const papers = track({
     track: kind,
     closesOn: computed(closes, filed),
     closesTime: computed('17:00', FIVE_PM),
@@ -328,6 +337,9 @@ function papersTrack(
       kind === 'party_primary' ? FILE_WITH_SECRETARY : UNENROLLED_CERTIFICATE,
     ),
   });
+  // Seventy-two hours from 5 p.m. of the filing Tuesday: the Friday after, which no legal holiday
+  // reaches (28 May to 3 June).
+  return { ...papers, withdrawalDeadline: computed(addDays(closes, 3), WITHDRAWAL) };
 }
 
 function assemblyTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {

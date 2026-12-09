@@ -9,8 +9,11 @@ import {
   readWindow,
   retryAfterSeconds,
 } from '../../middleware/rate-limit-store.ts';
+import { flagsOf } from '../../deps.ts';
+import type { Deps } from '../../deps.ts';
 import type { Platform } from '../../middleware/session.ts';
 import { writeAppEvent } from '../events/app-events.ts';
+import { requireSwitch } from '../moderation/switches.ts';
 import type { IdentityInput } from './resolve-identity.ts';
 
 /** Which creation checks a sign-in runs: every one, E-AUTH-05's, or E-AUTH-06's. */
@@ -62,8 +65,24 @@ async function checkAddressLimit(db: Db | Tx, addrHash: string, now: Date): Prom
   }
 }
 
-/** The two per-state rule readers of the flag helper, all the creation checks ask. */
+/** The two per-state rule readers of the flag helper. */
 type StateRuleFlags = Pick<FlagReader, 'stateRule' | 'stateRulesAtLaunchDefault'>;
+
+/** What the creation checks ask of the flag helper: check 5's switch and check 7's state rules. */
+export type CreationFlags = StateRuleFlags & {
+  /** Check 5: throws 403 `signups_closed` while `signups_open` is off. */
+  requireSignupsOpen(): Promise<void>;
+};
+
+/** The creation checks' flags read through the server flag helper as each check asks. */
+export function creationFlagsOf(deps: Deps): CreationFlags {
+  const flags = flagsOf(deps);
+  return {
+    stateRule: (state) => flags.stateRule(state),
+    stateRulesAtLaunchDefault: () => flags.stateRulesAtLaunchDefault(),
+    requireSignupsOpen: () => requireSwitch(deps, 'signups_open', 'signups_closed'),
+  };
+}
 
 // Check 7: the per-state rules, only while some state differs from the launch default (D-463,
 // D-530). The state is read here and never stored.
@@ -89,19 +108,33 @@ function notReadAhead(): Promise<never> {
 }
 
 /**
- * Reads, on the pool, every state rule check 7 can ask about for `signup`, and returns a reader
- * that answers from those values alone. A caller that runs the creation checks inside a
- * transaction calls this before opening it, so no pool query is awaited while the transaction
- * holds a client (D-138: one client per request).
+ * Reads, on the pool, the switch check 5 asks about and every state rule check 7 can ask about for
+ * `signup`, and returns a reader that answers from those values alone. A caller that runs the
+ * creation checks inside a transaction calls this before opening it, so no pool query is awaited
+ * while the transaction holds a client (D-138: one client per request).
  */
 export async function readStateRulesAhead(
-  flags: StateRuleFlags,
+  deps: Deps,
   signup: SignupDetails | null,
-): Promise<StateRuleFlags> {
+): Promise<CreationFlags> {
   if (signup === null) {
-    // Check 2 refuses before check 7 asks anything.
-    return { stateRulesAtLaunchDefault: notReadAhead, stateRule: notReadAhead };
+    // Check 2 refuses before check 5 or check 7 asks anything.
+    return {
+      stateRulesAtLaunchDefault: notReadAhead,
+      stateRule: notReadAhead,
+      requireSignupsOpen: notReadAhead,
+    };
   }
+  let signupsClosed: ApiError | null = null;
+  try {
+    await requireSwitch(deps, 'signups_open', 'signups_closed');
+  } catch (error) {
+    if (!(error instanceof ApiError)) {
+      throw error;
+    }
+    signupsClosed = error;
+  }
+  const flags = flagsOf(deps);
   const atLaunchDefault = await flags.stateRulesAtLaunchDefault();
   const state = atLaunchDefault ? null : (signup.state ?? null);
   const rule = state === null ? null : await flags.stateRule(state);
@@ -109,6 +142,8 @@ export async function readStateRulesAhead(
     stateRulesAtLaunchDefault: () => Promise.resolve(atLaunchDefault),
     stateRule: (asked) =>
       state !== null && asked === state ? Promise.resolve(rule) : notReadAhead(),
+    requireSignupsOpen: () =>
+      signupsClosed === null ? Promise.resolve() : Promise.reject(signupsClosed),
   };
 }
 
@@ -121,12 +156,14 @@ export async function checkCreationPreconditions(
     signup: SignupDetails | null;
     platform: Platform;
     addrHash: string;
-    flags: StateRuleFlags;
+    flags: CreationFlags;
     now: Date;
   },
 ): Promise<void> {
   const { mode } = input;
   if (mode === 'callback') {
+    // E-AUTH-05 asks checks 5 and 6 only; the rest run in E-AUTH-06.
+    await input.flags.requireSignupsOpen();
     await checkAddressLimit(db, input.addrHash, input.now);
     return;
   }
@@ -139,6 +176,8 @@ export async function checkCreationPreconditions(
     if (input.platform === 'web' && signup.age.method === 'store_signal') {
       throw new ApiError('invalid_request', { fields: { 'signup.age.method': 'not_allowed' } });
     }
+    // Check 5 applies only where a user is created, never to E-AUTH-06's completion.
+    await input.flags.requireSignupsOpen();
     await checkAddressLimit(db, input.addrHash, input.now);
   }
   await checkStateRules(signup, input.flags);

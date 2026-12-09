@@ -130,6 +130,21 @@ const DESIGNATION_SIGNED_2026: Citation = {
   validFrom: '2026-01-01',
   validTo: '2026-12-31',
 };
+/**
+ * L. 2024, ch. 93: the 2024 designating petitions for Member of Congress were signed from Thursday,
+ * February 29, when the congressional districts of L. 2024, ch. 92 were drawn. The chapter's text
+ * was not read; the State Board of Elections' 2024 political calendar states the day.
+ */
+const CONGRESS_SIGNED_2024_DAY: IsoDate = '2024-02-29';
+const CONGRESS_SIGNED_2024: Citation = {
+  citation: 'L. 2024, ch. 93, as the State Board of Elections’ 2024 Political Calendar states it',
+  sourceUrl:
+    'https://elections.ny.gov/system/files/documents/2024/03/2024-political-calendar-quad-fold-final-draftv3.pdf',
+  quote:
+    'Pursuant to Chapter 93 of the Laws of 2024, the first day to circulate designating petitions for Member of Congress (House of Representatives) or any party position elected by Congressional District is Thursday, February 29, 2024.',
+  validFrom: '2024-01-01',
+  validTo: '2024-12-31',
+};
 const DESIGNATION_DECLINED = cite(
   'N.Y. Election Law § 6-158(2)',
   ELN('6-158'),
@@ -392,7 +407,9 @@ function designating(office: OfficeRef, contest: ContestRef, holidays: StateHoli
   const signed =
     year === 2026
       ? computed(daysBefore(due.value, 41), DESIGNATION_SIGNED_2026)
-      : computed(daysBefore(due.value, 37), DESIGNATION_SIGNED);
+      : year === 2024 && office.officeTypeId === 'us-house'
+        ? computed(CONGRESS_SIGNED_2024_DAY, CONGRESS_SIGNED_2024)
+        : computed(daysBefore(due.value, 37), DESIGNATION_SIGNED);
   return {
     track: 'party_primary',
     opensOn: opens,

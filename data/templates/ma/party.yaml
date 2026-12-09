@@ -29,6 +29,10 @@ party_committee:
     source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter52/Section2'
     quote: 'Ward and town committee members shall hold office for a period of four years ending on the thirtieth day following the day on which the presidential primaries are next held and until their successors shall have organized.'
     citation: 'M.G.L. c. 52, § 2'
+  # The two parties: the Secretary of the Commonwealth's directory of political parties and
+  # designations (the owner's saved copy of 2026-12-08) lists "Democratic (D)" and "Republican (R)"
+  # under Parties; the Libertarian, Green-Rainbow and the rest are designations, which hold no
+  # primaries.
   parties: ['democratic', 'republican']
   offices:
     # The members of each party's ward committees (cities) and town committees (towns), elected on

@@ -35,7 +35,8 @@ export const updateMeRoute = defineRoute({
       content: ERROR_RESPONSE,
     },
     422: {
-      description: 'The upload cannot be used.',
+      description:
+        'The upload cannot be used, the name holds a term that is not allowed, or a new account sent a link.',
       content: ERROR_RESPONSE,
     },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
@@ -47,6 +48,8 @@ export const updateMeRoute = defineRoute({
     'origin_rejected',
     'account_suspended',
     'upload_invalid',
+    'text_not_allowed',
+    'link_not_allowed_yet',
     'rate_limited',
   ],
 });

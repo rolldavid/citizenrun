@@ -1,0 +1,488 @@
+import type { Db } from '@citizenrun/db';
+import type { DonorEntityRow } from '@citizenrun/db/records';
+import {
+  insertCandidacy,
+  insertElection,
+  insertEntityTopicLink,
+  insertIssueFamily,
+  insertJurisdiction,
+  insertMoneyFiler,
+  insertMoneyScope,
+  insertOffice,
+  insertOfficeholder,
+  insertPerson,
+  insertPersonQuote,
+  insertRecordBody,
+  insertRecordHold,
+} from '@citizenrun/db/testing';
+import type { EntityRef, PersonRef } from '@citizenrun/db/testing';
+import { ISSUE_IDS, PersonRecordSchema } from '@citizenrun/shared';
+import type { PersonRecord, TopicMoneyLine } from '@citizenrun/shared';
+import { topicLineToRendered } from '@citizenrun/shared/funding';
+import { sql } from 'drizzle-orm';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { earlyInMinute, keysOf, okBody } from '../../services/funding/testing/routes.ts';
+import {
+  insertCandidateLink,
+  insertCoveredCycle,
+  insertDirect,
+  insertEarmarked,
+  insertFundedPerson,
+  insertGiver,
+  insertOfficial,
+} from '../../services/funding/testing/worked-examples.ts';
+import type {
+  CampaignFixture,
+  FixtureCommittee,
+} from '../../services/funding/testing/worked-examples.ts';
+import { resetRecordContextCache } from '../../services/records/context.ts';
+import { turnRecordSwitches } from '../../services/records/testing/record-fixture.ts';
+import { createTestApp } from '../../testing/app.ts';
+import type { TestApp } from '../../testing/app.ts';
+
+// TEST-topic-lines, the API half: L-money-topic-line through E-REC-01. The rows are rebuilt from
+// the proposal's worked examples with no individual named; every FEC committee id (C990000nn),
+// candidate id (H9ZZ000nn) and date is a fixture value.
+
+const ISSUE_A = ISSUE_IDS[0];
+const ISSUE_B = ISSUE_IDS[1];
+const ISSUE_C = ISSUE_IDS[2];
+const ISSUE_D = ISSUE_IDS[3];
+const THROUGH = '2026-09-30';
+
+const NORPAC: FixtureCommittee = { fecId: 'C99000021', name: 'NORPAC', type: 'Q' };
+const AIPAC_PAC: FixtureCommittee = { fecId: 'C99000022', name: 'AIPAC PAC', type: 'Q' };
+const JSTREETPAC: FixtureCommittee = { fecId: 'C99000023', name: 'JStreetPAC', type: 'Q' };
+
+type World = {
+  norpac: DonorEntityRow;
+  aipac: DonorEntityRow;
+  jstreet: DonorEntityRow;
+  placements: { norpacA: string; aipacA: string };
+};
+
+let testApp: TestApp;
+let db: Db;
+let w: World;
+let campaigns = 0;
+
+function issue(id: string | undefined): string {
+  if (id === undefined) {
+    throw new Error('too few issues');
+  }
+  return id;
+}
+
+function ref(entity: DonorEntityRow): EntityRef {
+  return { id: entity.id, sourceKey: entity.sourceKey, fecCommitteeId: entity.fecCommitteeId };
+}
+
+/** A reconciled 2026 filer row of a committee, read through `through`. */
+async function filer(
+  entity: DonorEntityRow,
+  status = 'reconciled',
+  through: string | null = THROUGH,
+) {
+  await insertMoneyFiler(db, {
+    entity: ref(entity),
+    line23Status: status,
+    line23SummaryThrough: through,
+    ...(status === 'reconciled' || status === 'unreconciled'
+      ? { itemisedFrom: 'raw', rawFilings: [] }
+      : {}),
+    ...(status === 'complete' || status === 'lagging' || status === 'over_itemised'
+      ? { itemisedFrom: 'bulk' }
+      : {}),
+    ...(status === 'no_report' ? {} : { line23SummaryCents: 100_000_000 }),
+  });
+}
+
+/** A committee's listed placement on an issue; returns its key. */
+async function listed(entity: DonorEntityRow, issueId: string, status = 'listed'): Promise<string> {
+  const link = await insertEntityTopicLink(db, {
+    entity: { id: entity.id, sourceKey: entity.sourceKey },
+    issueId,
+    status,
+  });
+  return link.sourceKey;
+}
+
+/** A fresh campaign committee for a fixture person. */
+function campaign(name: string): CampaignFixture {
+  campaigns += 1;
+  const n = String(30 + campaigns).padStart(2, '0');
+  return { fecId: `C990000${n}`, name, candidateId: `H9ZZ000${n}`, group: 'house' };
+}
+
+/** A sitting House member with a covered 2026 period whose candidate ids were checked. */
+async function member(name: string, slug: string, checked = true) {
+  return insertFundedPerson(db, {
+    name,
+    slug,
+    campaign: campaign(`${name} Committee`),
+    cycle: { candidateIdsChecked: checked },
+  });
+}
+
+async function on(): Promise<void> {
+  await turnRecordSwitches(db, testApp.deps.clock, {
+    records: true,
+    funding: true,
+    topicLines: true,
+  });
+  resetRecordContextCache();
+}
+
+async function record(personId: string): Promise<PersonRecord> {
+  return PersonRecordSchema.parse(
+    await okBody(await testApp.request.get(`/v1/people/${personId}/record`)),
+  );
+}
+
+function lineOf(body: PersonRecord, issueId: string): TopicMoneyLine {
+  const topic = body.topics.find((item) => item.issueId === issueId);
+  if (topic === undefined) {
+    throw new Error(`no topic ${issueId}`);
+  }
+  return topic.moneyLine;
+}
+
+function statuses(body: PersonRecord): string[] {
+  return body.topics.map((topic) => topic.moneyLine.status);
+}
+
+beforeEach(async () => {
+  resetRecordContextCache();
+  campaigns = 0;
+  testApp = await createTestApp();
+  earlyInMinute(testApp);
+  db = testApp.deps.db;
+  await insertMoneyScope(db, {
+    topicLinesLive: true,
+    cycles: [2024, 2026],
+    currentCycle: 2026,
+    periods: [
+      { cycle: 2024, summary_through: '2024-12-31', spending_through: '2024-12-31' },
+      { cycle: 2026, summary_through: THROUGH, spending_through: '2026-10-14' },
+    ],
+  });
+  await insertRecordBody(db, {
+    congress: 'us-house',
+    stage: 'listed',
+    listedOn: '2026-06-01',
+    asOf: '2026-11-01',
+  });
+  for (const id of [ISSUE_A, ISSUE_B, ISSUE_C, ISSUE_D]) {
+    await insertIssueFamily(db, { issueId: issue(id), issueTopicName: `Fixture ${issue(id)}` });
+  }
+  const norpac = await insertGiver(db, NORPAC);
+  const aipac = await insertGiver(db, AIPAC_PAC);
+  const jstreet = await insertGiver(db, JSTREETPAC);
+  for (const giver of [norpac, aipac, jstreet]) {
+    await filer(giver);
+  }
+  w = {
+    norpac,
+    aipac,
+    jstreet,
+    placements: {
+      norpacA: await listed(norpac, issue(ISSUE_A)),
+      aipacA: await listed(aipac, issue(ISSUE_A)),
+    },
+  };
+  await listed(jstreet, issue(ISSUE_B));
+});
+
+/** Josh Gottheimer: AIPAC PAC's own contribution and contributions earmarked through NORPAC. */
+async function gottheimer(checked = true) {
+  const person = await member('Josh Gottheimer', 'josh-gottheimer', checked);
+  const direct = await insertDirect(db, w.aipac, person.link.fecCommitteeId ?? '', 1_000_000);
+  await insertEarmarked(db, w.norpac, person.link.fecCommitteeId ?? '', 2_824_000, null, {
+    files: [9_900_003],
+  });
+  return { ...person, direct };
+}
+
+describe('topic lines (TEST-topic-lines)', () => {
+  it('the Gottheimer fixture names "NORPAC, AIPAC PAC" in FEC id order', async () => {
+    const g = await gottheimer();
+    await on();
+    const body = await record(g.person.id);
+    const topicLine = lineOf(body, issue(ISSUE_A));
+    expect(topicLine).toEqual({
+      status: 'names',
+      committees: [
+        { key: w.norpac.sourceKey, name: 'NORPAC' },
+        { key: w.aipac.sourceKey, name: 'AIPAC PAC' },
+      ],
+      window: { fromCycle: 2026, toCycle: 2026 },
+      through: null,
+      checked: null,
+      unchecked: null,
+      uncheckedCommittees: [],
+    });
+    expect(topicLineToRendered(topicLine, 'Josh Gottheimer')?.line.values).toMatchObject({
+      names: 'NORPAC, AIPAC PAC',
+    });
+    const topic = body.topics.find((item) => item.issueId === issue(ISSUE_A));
+    expect(topic?.reportTarget).toEqual({
+      targetType: 'topic_line',
+      targetKey: `${g.person.sourceKey}|${issue(ISSUE_A)}`,
+    });
+  });
+
+  it('the Tlaib fixture prints none with 14 checked through 2026-09-30 and 4 unchecked named in FEC id order', async () => {
+    const issueId = issue(ISSUE_C);
+    const checkedStatuses = ['reconciled', 'complete', 'no_report'] as const;
+    for (let n = 0; n < 14; n += 1) {
+      const status = checkedStatuses[n % checkedStatuses.length] ?? 'reconciled';
+      const committee = await insertGiver(db, {
+        fecId: `C99001${String(n).padStart(3, '0')}`,
+        name: `Fixture checked ${String(n)}`,
+        type: 'Q',
+      });
+      // The earliest coverage end among the checked committees is the line's date.
+      await filer(
+        committee,
+        status,
+        status === 'no_report' ? null : n === 3 ? THROUGH : '2026-10-14',
+      );
+      await listed(committee, issueId);
+    }
+    // Four committees that could not be checked, inserted out of FEC id order.
+    const unchecked: Array<[string, string]> = [
+      ['C99002004', 'unreconciled'],
+      ['C99002001', 'lagging'],
+      ['C99002003', 'over_itemised'],
+      ['C99002002', 'unreconciled'],
+    ];
+    for (const [fecId, status] of unchecked) {
+      const committee = await insertGiver(db, {
+        fecId,
+        name: `Fixture unchecked ${fecId}`,
+        type: 'Q',
+      });
+      await filer(committee, status, '2026-06-30');
+      await listed(committee, issueId);
+    }
+    const tlaib = await member('Rashida Tlaib', 'rashida-tlaib');
+    await on();
+    const topicLine = lineOf(await record(tlaib.person.id), issueId);
+    expect(topicLine.status).toBe('none');
+    expect(topicLine.checked).toBe(14);
+    expect(topicLine.unchecked).toBe(4);
+    expect(topicLine.through).toBe(THROUGH);
+    expect(topicLine.committees).toEqual([]);
+    expect(topicLine.uncheckedCommittees.map((committee) => committee.name)).toEqual([
+      'Fixture unchecked C99002001',
+      'Fixture unchecked C99002002',
+      'Fixture unchecked C99002003',
+      'Fixture unchecked C99002004',
+    ]);
+  });
+
+  it('a small-group row from a listed committee names it', async () => {
+    const person = await member('Fixture Small', 'fixture-small');
+    await insertEarmarked(db, w.aipac, person.link.fecCommitteeId ?? '', null, null, {
+      small: true,
+    });
+    await on();
+    const topicLine = lineOf(await record(person.person.id), issue(ISSUE_A));
+    expect(topicLine.status).toBe('names');
+    expect(topicLine.committees.map((committee) => committee.name)).toEqual(['AIPAC PAC']);
+  });
+
+  it("a held placement removes the committee from every person's line and leaves its Funding rows", async () => {
+    const g = await gottheimer();
+    const small = await member('Fixture Small', 'fixture-small');
+    await insertEarmarked(db, w.aipac, small.link.fecCommitteeId ?? '', null, null, {
+      small: true,
+    });
+    await on();
+    await insertRecordHold(db, {
+      targetType: 'entity_topic_link',
+      targetKey: w.placements.aipacA,
+      targetId: w.aipac.id,
+      issueId: issue(ISSUE_A),
+    });
+    const gLine = lineOf(await record(g.person.id), issue(ISSUE_A));
+    expect(gLine.committees.map((committee) => committee.name)).toEqual(['NORPAC']);
+    const smallLine = lineOf(await record(small.person.id), issue(ISSUE_A));
+    expect(smallLine.status).toBe('none');
+    expect(smallLine.checked).toBe(1);
+    // E-FND-01 still lists AIPAC PAC's row.
+    const money = await okBody(await testApp.request.get(`/v1/people/${g.person.id}/money`));
+    expect(JSON.stringify(money)).toContain(g.direct.sourceKey);
+  });
+
+  it('a held finance link turns every topic line under review', async () => {
+    const g = await gottheimer();
+    await on();
+    await insertRecordHold(db, {
+      targetType: 'finance_link',
+      targetKey: g.link.sourceKey,
+      targetId: g.link.id,
+      personId: g.person.id,
+    });
+    const body = await record(g.person.id);
+    expect(body.topics.length).toBeGreaterThan(0);
+    expect(new Set(statuses(body))).toEqual(new Set(['under_review']));
+  });
+
+  it('two filed candidates in one covered race both get a names or none line, or both race_pending', async () => {
+    const office = await insertOffice(db, { officeTypeId: 'us-house' });
+    const election = await insertElection(db, { officeId: office.id });
+    const candidates = [];
+    for (const [name, slug] of [
+      ['Fixture Candidate One', 'fixture-candidate-one'],
+      ['Fixture Candidate Two', 'fixture-candidate-two'],
+    ] as const) {
+      const c = await insertFundedPerson(db, {
+        name,
+        slug,
+        officeId: office.id,
+        holder: false,
+        campaign: campaign(`${name} Committee`),
+        cycle: {
+          role: 'candidate',
+          electionId: election.id,
+          officeId: office.id,
+          candidateIdsChecked: true,
+        },
+      });
+      await insertCandidacy(db, { personId: c.person.id, electionId: election.id });
+      candidates.push(c);
+    }
+    const [first, second] = candidates;
+    if (first === undefined || second === undefined) {
+      throw new Error('no candidates');
+    }
+    await insertDirect(db, w.aipac, first.link.fecCommitteeId ?? '', 500_000);
+    await on();
+    const lines = async () => [
+      lineOf(await record(first.person.id), issue(ISSUE_A)).status,
+      lineOf(await record(second.person.id), issue(ISSUE_A)).status,
+    ];
+    expect(await lines()).toEqual(['names', 'none']);
+    await db.execute(
+      sql`update money_person_cycles set coverage = 'race_pending' where id = ${first.cycle.id}::uuid`,
+    );
+    expect(await lines()).toEqual(['race_pending', 'race_pending']);
+  });
+
+  it('unchecked candidate ids read under review and log funding.ids_unchecked', async () => {
+    const g = await gottheimer(false);
+    await on();
+    const body = await record(g.person.id);
+    expect(new Set(statuses(body))).toEqual(new Set(['under_review']));
+    const logged = testApp.logs.filter((line) => line.parsed['event'] === 'funding.ids_unchecked');
+    expect(logged).toHaveLength(1);
+    expect(logged[0]?.parsed['level']).toBe('error');
+    expect(logged[0]?.parsed['personKey']).toBe(g.person.sourceKey);
+  });
+
+  it('a window period not loaded is window_gap', async () => {
+    const g = await gottheimer();
+    await insertCoveredCycle(db, g.ref, {
+      cycle: 2022,
+      windowFirstCycle: 2022,
+      candidateIdsChecked: true,
+      through: '2022-12-31',
+    });
+    await on();
+    expect(new Set(statuses(await record(g.person.id)))).toEqual(new Set(['window_gap']));
+  });
+
+  it('no campaign link in a period is no_link', async () => {
+    const official = await insertOfficial(db, 'Fixture Nolink', 'fixture-nolink');
+    await insertOfficeholder(db, { personId: official.person.id, officeId: official.officeId });
+    await insertCandidateLink(db, official.ref, 'H9ZZ00099');
+    await insertCoveredCycle(db, official.ref, { candidateIdsChecked: true });
+    await on();
+    expect(new Set(statuses(await record(official.person.id)))).toEqual(new Set(['no_link']));
+  });
+
+  it('all topics or none', async () => {
+    const g = await gottheimer();
+    await insertPersonQuote(db, {
+      person: { id: g.person.id, sourceKey: g.person.sourceKey },
+      issueId: issue(ISSUE_A),
+    });
+    await on();
+    const live = await record(g.person.id);
+    // Every issue with a listed committee is a topic with a line.
+    expect(live.topics.map((topic) => topic.issueId).sort()).toEqual(
+      [issue(ISSUE_A), issue(ISSUE_B)].sort(),
+    );
+    expect(statuses(live).every((status) => status === 'names' || status === 'none')).toBe(true);
+    await db.execute(sql`update money_scopes set topic_lines_live = false where scope = 'federal'`);
+    resetRecordContextCache();
+    const off = await record(g.person.id);
+    expect(off.topics.map((topic) => topic.issueId)).toEqual([issue(ISSUE_A)]);
+    expect(statuses(off)).toEqual(['not_live']);
+  });
+
+  it('funding off makes every line not_live', async () => {
+    const g = await gottheimer();
+    await insertPersonQuote(db, {
+      person: { id: g.person.id, sourceKey: g.person.sourceKey },
+      issueId: issue(ISSUE_A),
+    });
+    await on();
+    await turnRecordSwitches(db, testApp.deps.clock, { funding: false });
+    resetRecordContextCache();
+    const body = await record(g.person.id);
+    expect(statuses(body)).toEqual(['not_live']);
+    expect(body.topics[0]?.reportTarget).toBeNull();
+  });
+
+  it('a topic line has no amount, count or median', async () => {
+    const g = await gottheimer();
+    await on();
+    const body = await record(g.person.id);
+    for (const topic of body.topics) {
+      const keys = [...keysOf(topic.moneyLine)];
+      expect(keys.filter((key) => key.endsWith('Cents'))).toEqual([]);
+      expect(keys).not.toContain('count');
+      expect(keys).not.toContain('median');
+      expect(keys).not.toContain('amount');
+    }
+  });
+
+  it('a queued or rejected link names no committee', async () => {
+    const g = await gottheimer();
+    await listed(w.aipac, issue(ISSUE_D), 'queued');
+    await listed(w.norpac, issue(ISSUE_D), 'rejected');
+    await on();
+    const body = await record(g.person.id);
+    expect(body.topics.map((topic) => topic.issueId)).not.toContain(issue(ISSUE_D));
+    for (const topic of body.topics) {
+      if (topic.issueId !== issue(ISSUE_A)) {
+        expect(topic.moneyLine.committees).toEqual([]);
+      }
+    }
+  });
+
+  it('a state official gets not_live lines', async () => {
+    const wa = await insertJurisdiction(db, { state: 'WA' });
+    await insertRecordBody(db, {
+      tier: 'state',
+      scope: 'WA',
+      state: 'WA',
+      officeTypeIds: ['state-house'],
+      sourceKey: 'wa-house',
+      stage: 'listed',
+      listedOn: '2026-06-01',
+      asOf: '2026-11-01',
+    });
+    const office = await insertOffice(db, { jurisdictionId: wa.id, officeTypeId: 'state-house' });
+    const official = await insertPerson(db);
+    await insertOfficeholder(db, { personId: official.id, officeId: office.id });
+    const officialRef: PersonRef = { id: official.id, sourceKey: official.sourceKey };
+    await insertPersonQuote(db, { person: officialRef, issueId: issue(ISSUE_A) });
+    await on();
+    const body = await record(official.id);
+    expect(body.topics.map((topic) => topic.issueId)).toEqual([issue(ISSUE_A)]);
+    expect(statuses(body)).toEqual(['not_live']);
+  });
+});

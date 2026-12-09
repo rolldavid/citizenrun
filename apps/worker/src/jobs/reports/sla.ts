@@ -22,13 +22,13 @@ function utcDateOf(now: Date): string {
 
 type DueRequest = { id: string; due_at: string | Date };
 
-// Step 2: open removal requests near or past their due time. Money requests are left out: their
-// record reports have their own clock (J-record-reports.sla). index: removal_requests_queue
+// Step 2: open removal requests near or past their due time. Money and record requests are left
+// out: their record reports have their own clock (J-record-reports.sla). index: removal_requests_queue
 async function removalClock(ctx: JobContext, now: Date): Promise<{ due: number; overdue: number }> {
   const horizon = new Date(now.getTime() + REMOVAL_DUE_WINDOW_MS);
   const requests = await ctx.db.execute<DueRequest>(
     sql`select id, due_at from removal_requests
-        where status = 'open' and kind <> 'money'
+        where status = 'open' and kind not in ('money', 'record')
           and due_at <= ${horizon.toISOString()}::timestamptz
         order by due_at, id`,
     'objects',
