@@ -11,6 +11,9 @@ export const common = {
   cancel: 'Cancel',
   yes: 'Yes',
   no: 'No',
+  report: 'Report',
+  block: 'Block @{{handle}}',
+  delete: 'Delete',
   confirmBeforeFiling: 'Confirm with your election office.',
   notVerifiedTag: 'Not verified',
   impact: {
@@ -165,6 +168,13 @@ export const common = {
     },
     video: {
       failed: "This video can't play right now.",
+    },
+    share: {
+      share: 'Share',
+      shareLink: 'Share link',
+      copyLink: 'Copy link',
+      copied: 'Link copied',
+      failed: "Couldn't share. Try another way.",
     },
   },
   geo: {
