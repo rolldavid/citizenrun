@@ -366,6 +366,8 @@ export const common = {
       unfollow: 'Unfollow did not go through. Try again.',
       bookmark: 'Bookmark was not saved. Try again.',
       unbookmark: 'Bookmark was not removed. Try again.',
+      like: 'Like did not go through. Try again.',
+      unlike: 'Unlike did not go through. Try again.',
       run: 'Run did not go through. Try again.',
     },
     nav: {

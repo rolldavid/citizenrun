@@ -628,6 +628,24 @@ describe('the toast of a failed toggle', () => {
     expect(hapticsFake.calls).toEqual([WARNING_HAPTIC]);
   });
 
+  it('a failed like says so', () => {
+    mount();
+    fail({ action: 'like', code: 'internal' });
+    expect(toasts()).toHaveLength(1);
+    expect(within(toast()).getByText('Like did not go through. Try again.')).toBeDefined();
+    expect(toast().getAttribute('role')).toBe('alert');
+    expect(hapticsFake.calls).toEqual([WARNING_HAPTIC]);
+  });
+
+  it('a failed unlike says so', () => {
+    mount();
+    fail({ action: 'unlike', code: 'unavailable' });
+    expect(toasts()).toHaveLength(1);
+    expect(within(toast()).getByText('Unlike did not go through. Try again.')).toBeDefined();
+    expect(toast().getAttribute('role')).toBe('alert');
+    expect(hapticsFake.calls).toEqual([WARNING_HAPTIC]);
+  });
+
   it('unsubscribes on unmount', () => {
     mount();
     cleanup();

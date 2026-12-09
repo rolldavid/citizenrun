@@ -17,3 +17,4 @@ export type {
   RunningEntry,
 } from './view-models/own-profile.types';
 export * as ownProfileFixtures from './view-models/own-profile.fixtures';
+export { useUserFollowToggle } from './data/user-follow';

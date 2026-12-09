@@ -77,3 +77,7 @@ export * from './party/index.ts';
 // nothing to the web chunks (D-974).
 export type * from './schemas/funding.ts';
 export type * from './schemas/record.ts';
+// The post, comment and profile shapes, as types only: the social screens read them.
+export type * from './schemas/posts.ts';
+export type * from './schemas/comments.ts';
+export type * from './schemas/user-profile.ts';

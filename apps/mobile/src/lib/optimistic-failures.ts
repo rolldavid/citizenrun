@@ -1,6 +1,7 @@
 import type { ErrorCode } from '@citizenrun/shared';
 
-export type OptimisticAction = 'follow' | 'unfollow' | 'bookmark' | 'unbookmark' | 'run';
+export type OptimisticAction =
+  'follow' | 'unfollow' | 'bookmark' | 'unbookmark' | 'like' | 'unlike' | 'run';
 export type OptimisticFailure = {
   readonly seq: number;
   readonly action: OptimisticAction;
