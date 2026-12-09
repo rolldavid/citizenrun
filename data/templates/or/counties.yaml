@@ -128,7 +128,7 @@ government_types:
           name_pattern: '^(Crook|Gilliam|Grant|Harney|Malheur|Sherman|Wheeler) County$'
           population_min: null
           population_max: null
-        title: '{jurisdiction} County Court, Commissioners'
+        title: '{jurisdiction} Court, Commissioners'
         seats:
           arrangement: 'at_large'
           count:
@@ -190,7 +190,7 @@ government_types:
           name_pattern: '^(Harney|Malheur|Wheeler) County$'
           population_min: null
           population_max: null
-        title: '{jurisdiction} County Judge'
+        title: '{jurisdiction} Judge'
         seats:
           arrangement: 'at_large'
           count:
@@ -242,7 +242,7 @@ government_types:
           name_pattern: '^(Crook|Gilliam|Grant|Sherman) County$'
           population_min: null
           population_max: null
-        title: '{jurisdiction} County Judge'
+        title: '{jurisdiction} Judge'
         seats:
           arrangement: 'at_large'
           count:
@@ -347,7 +347,7 @@ government_types:
           name_pattern: '^(?!(Benton|Clatsop|Hood River|Jackson|Josephine|Lane|Multnomah|Umatilla|Washington) County$)'
           population_min: null
           population_max: null
-        title: '{jurisdiction} County Clerk'
+        title: '{jurisdiction} Clerk'
         seats:
           arrangement: 'at_large'
           count:
