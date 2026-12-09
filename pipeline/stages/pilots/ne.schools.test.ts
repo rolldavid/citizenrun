@@ -576,9 +576,9 @@ describe('Nebraska statute pass, school', () => {
       expect(termStartDate(omaha.term_start.value, 2028)).toBe('2029-01-01');
     }
     // The other boards begin on "the first Thursday after the first Tuesday in January" (Neb.
-    // Const. art. XVII, sec. 5; 32-543), which the rule's shape cannot state, and the Class IV board
-    // on the third Monday of the month of the city's election, which its charter sets: none is
-    // written.
+    // Const. art. XVII, sec. 5; 32-543 ends the Class I, II and III terms on that day), which the
+    // rule's shape cannot state; the Class IV board follows the city's election under a charter
+    // not read: none is written.
     for (const key of [
       'board-of-education',
       'lincoln-board-district-1',
