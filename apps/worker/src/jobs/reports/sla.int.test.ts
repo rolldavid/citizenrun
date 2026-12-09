@@ -1,12 +1,16 @@
 import { notifications } from '@citizenrun/db';
 import {
   getTestDb,
+  insertLegalHold,
+  insertModerationFlag,
+  insertPost,
   insertRecordHold,
   insertRecordReport,
+  insertReport,
   insertUser,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
-import { FakeClock } from '@citizenrun/shared/testing';
+import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { asc, eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
@@ -157,5 +161,205 @@ describe('J-reports.sla digest', () => {
     for (const value of Object.values(values)) {
       expect(typeof value).toBe('number');
     }
+  });
+});
+
+// The admin_alert rows of `kind`, counted per admin.
+async function rowsPerAdmin(kind: string): Promise<Map<string, number>> {
+  const rows = await getTestDb().execute<{ user_id: string; n: number }>(
+    sql`select user_id, count(*)::int as n from notifications
+        where type = 'admin_alert' and dedupe_key like ${`admin_alert:${kind}:%`}
+        group by user_id`,
+    'objects',
+  );
+  return new Map(rows.map((row) => [row.user_id, row.n]));
+}
+
+async function hourlyAndDrain(now: Date): Promise<void> {
+  await run('hourly', now);
+  await runQueued({ queues: ['notify.event'], clock: new FakeClock(now) });
+}
+
+describe('J-reports.sla, the report, CyberTipline and deletion clocks', () => {
+  it('a report open 20 hours and 1 minute alerts once per admin and one open 19 hours 59 minutes does not', async () => {
+    const db = getTestDb();
+    const admins = [
+      await insertUser(db, { role: 'admin' }),
+      await insertUser(db, { role: 'admin' }),
+    ];
+    const late = await insertReport(db, { createdAt: at(-(20 * HOUR_MS + MINUTE_MS)) });
+    const early = await insertReport(db, { createdAt: at(-(20 * HOUR_MS - MINUTE_MS)) });
+    await hourlyAndDrain(NOW);
+    const keys = await alertKeys();
+    expect(keys).toEqual([`admin_alert:report_sla:${late.id}`]);
+    expect(keys.join(' ')).not.toContain(early.id);
+    const counts = await rowsPerAdmin('report_sla');
+    expect(admins.map((admin) => counts.get(admin.id))).toEqual([1, 1]);
+  });
+
+  it('a second hourly run adds no notification', async () => {
+    await insertUser(getTestDb(), { role: 'admin' });
+    await insertReport(getTestDb(), { createdAt: at(-21 * HOUR_MS) });
+    await hourlyAndDrain(NOW);
+    const first = await alertKeys();
+    await hourlyAndDrain(at(HOUR_MS));
+    expect(await alertKeys()).toEqual(first);
+    expect(first).toHaveLength(1);
+  });
+
+  it('a decided report raises no clock', async () => {
+    await insertReport(getTestDb(), { createdAt: at(-30 * HOUR_MS), status: 'dismissed' });
+    await run('hourly');
+    expect(await peekQueue('notify.event')).toEqual([]);
+  });
+
+  it('a request due in 90 minutes that was first seen 11 hours before its due time has exactly two removal_due rows per admin (:12h and :2h), and a later run adds none', async () => {
+    const db = getTestDb();
+    const admins = [
+      await insertUser(db, { role: 'admin' }),
+      await insertUser(db, { role: 'admin' }),
+    ];
+    const id = await insertRemovalRequest('photo', at(90 * MINUTE_MS));
+    await hourlyAndDrain(at(90 * MINUTE_MS - 11 * HOUR_MS));
+    await hourlyAndDrain(NOW);
+    await hourlyAndDrain(at(30 * MINUTE_MS));
+    const counts = await rowsPerAdmin('removal_due');
+    expect(admins.map((admin) => counts.get(admin.id))).toEqual([2, 2]);
+    expect(await alertKeys()).toEqual([
+      `admin_alert:removal_due:${id}:12h`,
+      `admin_alert:removal_due:${id}:2h`,
+    ]);
+  });
+
+  it('an overdue request alerts once a day', async () => {
+    const admin = await insertUser(getTestDb(), { role: 'admin' });
+    const id = await insertRemovalRequest('address', at(-HOUR_MS));
+    await hourlyAndDrain(NOW);
+    await hourlyAndDrain(at(10 * MINUTE_MS));
+    await hourlyAndDrain(at(24 * HOUR_MS));
+    expect((await rowsPerAdmin('removal_overdue')).get(admin.id)).toBe(2);
+    expect(await alertKeys()).toEqual([
+      `admin_alert:removal_overdue:${id}:2027-03-05`,
+      `admin_alert:removal_overdue:${id}:2027-03-06`,
+    ]);
+  });
+
+  it('an unfiled ncmec hold older than 24 hours alerts once a day', async () => {
+    const admin = await insertUser(getTestDb(), { role: 'admin' });
+    const hold = await insertLegalHold(getTestDb(), {
+      reason: 'ncmec_report',
+      createdAt: at(-(24 * HOUR_MS + MINUTE_MS)),
+    });
+    // One made within the day is not due yet.
+    await insertLegalHold(getTestDb(), { reason: 'ncmec_report', createdAt: at(-23 * HOUR_MS) });
+    await hourlyAndDrain(NOW);
+    await hourlyAndDrain(at(HOUR_MS));
+    await hourlyAndDrain(at(24 * HOUR_MS));
+    // A day later the younger hold is due too.
+    const keys = await alertKeys();
+    expect(keys.filter((key) => key.includes(hold.id))).toEqual([
+      `admin_alert:cybertip_task:${hold.id}:2027-03-05`,
+      `admin_alert:cybertip_task:${hold.id}:2027-03-06`,
+    ]);
+    expect(keys).toHaveLength(3);
+    expect((await rowsPerAdmin('cybertip_task')).get(admin.id)).toBe(3);
+  });
+
+  it('a reported one does not', async () => {
+    await insertUser(getTestDb(), { role: 'admin' });
+    await insertLegalHold(getTestDb(), {
+      reason: 'ncmec_report',
+      createdAt: at(-48 * HOUR_MS),
+      reportedAt: at(-30 * HOUR_MS),
+      reportRef: 'fixture-report-ref',
+    });
+    // A preservation request never opens the task.
+    await insertLegalHold(getTestDb(), {
+      reason: 'preservation_request',
+      createdAt: at(-48 * HOUR_MS),
+    });
+    await run('hourly');
+    expect(await peekQueue('notify.event')).toEqual([]);
+  });
+
+  it('a deleting account older than 24 hours with no open report raises stuck_items once in 6 hours', async () => {
+    const db = getTestDb();
+    await insertUser(db, {
+      status: 'deleting',
+      deletionRequestedAt: at(-(24 * HOUR_MS + MINUTE_MS)),
+    });
+    // Not stuck yet.
+    await insertUser(db, { status: 'deleting', deletionRequestedAt: at(-23 * HOUR_MS) });
+    await run('hourly');
+    await run('hourly', at(MINUTE_MS));
+    expect((await peekQueue('ops.alert')).map((job) => job.data)).toEqual([
+      { kind: 'stuck_items', values: { what: 'deletion', count: 1 } },
+    ]);
+  });
+
+  it('one with an open report does not', async () => {
+    const db = getTestDb();
+    const onUser = await insertUser(db, {
+      status: 'deleting',
+      deletionRequestedAt: at(-30 * HOUR_MS),
+    });
+    await insertReport(db, { targetType: 'user', targetId: onUser.id });
+    const onPost = await insertUser(db, {
+      status: 'deleting',
+      deletionRequestedAt: at(-30 * HOUR_MS),
+    });
+    const post = await insertPost(db, { authorId: onPost.id });
+    await insertReport(db, { targetType: 'post', targetId: post.id });
+    await run('hourly');
+    expect(await peekQueue('ops.alert')).toEqual([]);
+  });
+});
+
+describe('J-reports.sla digest counts', () => {
+  it('the digest carries counts and no text', async () => {
+    const db = getTestDb();
+    // Two open reports with marked notes on marked captions, and a decided one.
+    const first = await insertReport(db);
+    await insertReport(db, { reason: 'threat' });
+    await insertReport(db, { status: 'actioned' });
+    expect(first.note).toContain(marker());
+    // Held media, held text, a resolved hold and a reports-sourced hold.
+    await insertModerationFlag(db, { targetType: 'post_media', field: null, source: 'image' });
+    await insertModerationFlag(db, { targetType: 'post', source: 'keyword' });
+    await insertModerationFlag(db, { targetType: 'comment', source: 'ai' });
+    await insertModerationFlag(db, { targetType: 'post', resolution: 'released' });
+    await insertModerationFlag(db, { targetType: 'post', source: 'reports' });
+    await insertRemovalRequest('photo', at(24 * HOUR_MS));
+    await run('digest');
+    const alerts = await peekQueue('ops.alert');
+    expect(alerts).toHaveLength(1);
+    const data = alerts[0]?.data as { kind: string; values: Record<string, unknown> }; // peekQueue hands back the stored payload untyped
+    expect(data.kind).toBe('moderation_digest');
+    expect(data.values).toMatchObject({
+      reports: 2,
+      heldMedia: 1,
+      heldText: 2,
+      claims: 0,
+      removals: 1,
+    });
+    for (const [key, value] of Object.entries(data.values)) {
+      expect(Number.isInteger(value), key).toBe(true);
+    }
+    expect(Object.keys(data.values).sort()).toEqual(
+      [
+        'reports',
+        'heldMedia',
+        'heldText',
+        'claims',
+        'filings',
+        'fieldReports',
+        'removals',
+        'links',
+        'recordReports',
+        'recordReportsOverdue',
+        'recordHolds',
+      ].sort(),
+    );
+    expect(JSON.stringify(data)).not.toContain(marker());
   });
 });

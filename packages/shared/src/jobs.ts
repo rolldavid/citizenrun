@@ -61,8 +61,11 @@ export const JOB_NAMES = [
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
-/** A pg-boss queue policy this product uses. */
-export type QueuePolicy = 'standard' | 'singleton' | 'stately';
+/**
+ * A pg-boss queue policy this product uses. `exclusive` keeps one queued-or-active job per
+ * singleton key, which `standard` does not (04's one-hold-per-key rule).
+ */
+export type QueuePolicy = 'standard' | 'singleton' | 'stately' | 'exclusive';
 
 /**
  * Each queue's pg-boss policy, the one place it is written: the worker, the seed and the test
@@ -98,7 +101,7 @@ export const JOB_POLICIES = {
   'moderate.release': 'standard',
   'moderate.photo': 'standard',
   'moderate.sweep': 'stately',
-  'legal.hold': 'standard',
+  'legal.hold': 'exclusive',
   'legal.destroy': 'standard',
   'reports.sla': 'stately',
   'ai.ledger-sync': 'stately',

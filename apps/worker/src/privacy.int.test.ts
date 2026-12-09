@@ -23,12 +23,15 @@ import {
   insertDataBundle,
   insertDataExport,
   insertComment,
+  insertAdminAction,
+  insertAiSpend,
   insertDeclaration,
   insertElection,
   insertFieldReport,
   insertFilingTrack,
   insertFollow,
   insertJurisdiction,
+  insertLegalHold,
   insertModerationFlag,
   insertNotification,
   insertOffice,
@@ -37,6 +40,7 @@ import {
   insertPushToken,
   insertRecordOverride,
   insertRecordReport,
+  insertReport,
   insertUpload,
   insertUser,
   listTestKeys,
@@ -55,6 +59,7 @@ import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { accountDelete } from './jobs/account/delete.ts';
 import { accountExport } from './jobs/account/export.ts';
+import { aiLedgerSyncJob } from './jobs/ai/ledger-sync.ts';
 import { exportKey, fieldReportsExport } from './jobs/bundle/field-reports-export.ts';
 import { bundleLoad } from './jobs/bundle/load.ts';
 import { bundlePoll } from './jobs/bundle/poll.ts';
@@ -72,6 +77,8 @@ import { dataOpsDigest } from './jobs/data-ops/digest.ts';
 import { OPS_LATEST_KEY, dataOpsIngest } from './jobs/data-ops/ingest.ts';
 import { dataOpsSaveCopy } from './jobs/data-ops/save-copy.ts';
 import { createDbSizeCheckJob } from './jobs/db/size-check.ts';
+import { legalDestroyJob } from './jobs/legal/destroy.ts';
+import { legalHoldJob } from './jobs/legal/hold.ts';
 import { avatarUpload, setAvatarColumns } from './lib/media/testing/avatar-upload.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
 import { mediaProcessVideo } from './jobs/media/process-video.ts';
@@ -86,6 +93,7 @@ import { notifyPushReceipts } from './jobs/notify/push-receipts.ts';
 import { notifyPush } from './jobs/notify/push.ts';
 import { opsAlertJob } from './jobs/ops/alert.ts';
 import { opsDeadJob } from './jobs/ops/dead.ts';
+import { replayLogJob } from './jobs/ops/replay-log.ts';
 import {
   RECORD_OVERRIDES_KEY,
   recordOverridesExport,
@@ -1199,6 +1207,11 @@ async function reportsSlaPaths(): Promise<void> {
   const requestId = await insertMarkedRemovalRequest(BUNDLE_NOW);
   const report = await insertRecordReport(getTestDb(), { dueAt: BUNDLE_NOW });
   expect(report.note).toContain(marker());
+  // An open report past its clock, its note on a post whose caption carries the marker.
+  const late = await insertReport(getTestDb(), {
+    createdAt: new Date(BUNDLE_NOW.getTime() - 21 * HOUR_MS),
+  });
+  expect(late.note).toContain(marker());
 
   // Retry: the alert cannot be sent.
   const retried = await runJob(reportsSla, { scope: 'hourly' }, { clock, enqueue: failingEnqueue });
@@ -1207,6 +1220,7 @@ async function reportsSlaPaths(): Promise<void> {
   // Success: the alert names the request by id only, and the digest carries counts only.
   expect((await runJob(reportsSla, { scope: 'hourly' }, { clock })).outcome).toBe('completed');
   expect((await peekQueue('notify.event')).map((job) => job.data)).toEqual([
+    { event: 'admin_alert', kind: 'report_sla', subjectType: 'report', subjectId: late.id },
     {
       event: 'admin_alert',
       kind: 'removal_due',
@@ -1687,6 +1701,173 @@ async function notifyPushReceiptsPaths(): Promise<void> {
   expect(anyLineHolds(token)).toBe(false);
 }
 
+// A live photo post whose caption carries the marker, by an author whose address carries it, with
+// its objects and its original in `media`.
+async function markedPhotoPost(): Promise<{ postId: string; authorId: string; keys: string[] }> {
+  const author = await insertUser(getTestDb());
+  expect(author.email).toContain(marker());
+  const post = await insertPost(getTestDb(), { authorId: author.id, status: 'live' });
+  expect(post.caption).toContain(marker());
+  const bytes = await solidJpeg(48, 48);
+  const upload = await insertUpload(getTestDb(), {
+    userId: author.id,
+    purpose: 'post',
+    kind: 'photo',
+    declaredBytes: bytes.byteLength,
+    consumedAt: BUNDLE_NOW,
+  });
+  await putTestObject('media', upload.key, bytes, 'image/jpeg');
+  const media = await insertPostMedia(getTestDb(), {
+    postId: post.id,
+    uploadId: upload.id,
+    withObject: true,
+  });
+  return {
+    postId: post.id,
+    authorId: author.id,
+    keys: [upload.key, media.objectKey, media.thumbKey ?? ''],
+  };
+}
+
+async function legalHoldPaths(): Promise<void> {
+  const clock = new FakeClock(BUNDLE_NOW);
+  const post = await markedPhotoPost();
+  const admin = await insertUser(getTestDb(), { role: 'admin' });
+  const payload = {
+    holdId: newId(),
+    reason: 'ncmec_report',
+    targetType: 'post',
+    targetId: post.postId,
+    adminId: admin.id,
+  } as const;
+
+  // Retry: no legal bucket; nothing is touched.
+  const retried = await runJob(legalHoldJob, payload, { clock, legal: null });
+  expect(retried.outcome).toBe('failed');
+
+  // Success: the marker reaches the hold's snapshot and nothing else.
+  expect((await runJob(legalHoldJob, payload, { clock })).outcome).toBe('completed');
+  const [snapshot] = await getTestDb().execute<{ text: string }>(
+    sql`select user_snapshot::text as text from legal_holds where id = ${payload.holdId}::uuid`,
+    'objects',
+  );
+  expect(snapshot?.text).toContain(marker());
+  const [targets] = await getTestDb().execute<{ text: string }>(
+    sql`select coalesce(string_agg(target::text, ' '), '') as text from admin_actions`,
+    'objects',
+  );
+  expect(targets?.text).not.toContain(marker());
+  expect(await peekQueue('replay.log')).toHaveLength(2);
+  expect(await peekQueue('notify.event')).toHaveLength(1);
+  expectNoMediaValueLogged({ id: post.authorId, email: null }, post.keys);
+  await expectNoMarkerOutsideRows();
+
+  // Permanent: a message hold waits for the messages.
+  const message = await runJob(
+    legalHoldJob,
+    { ...payload, holdId: newId(), targetType: 'message', targetId: newId() },
+    { clock },
+  );
+  expect(message.outcome).toBe('permanent');
+  expect(anyLineHolds(marker())).toBe(false);
+}
+
+async function legalDestroyPaths(): Promise<void> {
+  const clock = new FakeClock(BUNDLE_NOW);
+  const id = newId();
+  const key = `holds/${id}/posts/${newId()}/${newId()}/1080.jpg`;
+  await putTestObject('legal', key, await solidJpeg(16, 16), 'image/jpeg');
+  await insertLegalHold(getTestDb(), {
+    id,
+    userSnapshot: { user: { email: `fixture.${marker()}@example.test` } },
+    objectKeys: [key],
+  });
+
+  // Retry: the store cannot list the hold.
+  const legal = await getTestBucket('legal');
+  const retried = await runJob(
+    legalDestroyJob,
+    { holdId: id, adminId: newId() },
+    { clock, legal: { client: legal.client, bucket: `${legal.bucket}_gone` } },
+  );
+  expect(retried.outcome).toBe('failed');
+
+  // Success: the snapshot is cleared and the marker is in no log line.
+  const result = await runJob(legalDestroyJob, { holdId: id, adminId: newId() }, { clock });
+  expect(result.outcome).toBe('completed');
+  const [row] = await getTestDb().execute<{ snapshot: unknown }>(
+    sql`select user_snapshot as snapshot from legal_holds where id = ${id}::uuid`,
+    'objects',
+  );
+  expect(row?.snapshot ?? null).toBeNull();
+  expect(anyLineHolds(key)).toBe(false);
+  await expectNoMarkerOutsideRows();
+}
+
+async function aiLedgerSyncPaths(): Promise<void> {
+  const clock = new FakeClock(BUNDLE_NOW);
+  await insertAiSpend(getTestDb(), { settled: true }, { now: BUNDLE_NOW });
+  await insertAiSpend(getTestDb(), {}, { now: BUNDLE_NOW });
+  await putTestObject(
+    'data',
+    `ai-ledger/${BUNDLE_NOW.toISOString().slice(0, 7)}/pipeline/fixture-run.json`,
+    new TextEncoder().encode(JSON.stringify({ entries: [{ kind: 'settle', micro_usd: 10 }] })),
+    'application/json',
+  );
+
+  // Retry: the ledger file cannot be written.
+  const retried = await runJob(
+    aiLedgerSyncJob,
+    {},
+    { clock, storage: { data: await missingDataBucket() } },
+  );
+  expect(retried.outcome).toBe('failed');
+
+  // Success: no user text reaches the job.
+  expect((await runJob(aiLedgerSyncJob, {}, { clock })).outcome).toBe('completed');
+  await expectNoMarkerOutsideRows();
+}
+
+async function replayLogPaths(): Promise<void> {
+  const clock = new FakeClock(BUNDLE_NOW);
+  const user = await insertUser(getTestDb());
+  expect(user.email).toContain(marker());
+  const post = await insertPost(getTestDb(), { authorId: user.id });
+  expect(post.caption).toContain(marker());
+  const action = await insertAdminAction(getTestDb());
+  const payloads = [
+    { kind: 'user_suspended', targetId: user.id, adminActionId: action.id, reason: 'legal' },
+    { kind: 'post_removed', targetId: post.id, adminActionId: action.id, reason: null },
+  ] as const;
+
+  // Retry: the replay object cannot be written.
+  const backups = await getTestBucket('backups');
+  const retried = await runJob(replayLogJob, payloads[1], {
+    clock,
+    storage: { backups: { client: backups.client, bucket: `${backups.bucket}_gone` } },
+  });
+  expect(retried.outcome).toBe('failed');
+
+  // Success: neither the marker nor the user id in clear is logged or written.
+  for (const payload of payloads) {
+    expect((await runJob(replayLogJob, payload, { clock })).outcome).toBe('completed');
+  }
+  const keys = await listTestKeys('backups', 'replay/moderation/');
+  expect(keys.length).toBeGreaterThanOrEqual(2);
+  for (const key of keys) {
+    const bytes = (await getTestObject('backups', key)) ?? new Uint8Array();
+    const text = Buffer.from(bytes).toString('utf8');
+    expect(text).not.toContain(user.id);
+    expect(text).not.toContain(marker());
+  }
+  expect(anyLineHolds(user.id)).toBe(false);
+
+  // Permanent: the admin action of the entry does not exist.
+  const missing = await runJob(replayLogJob, { ...payloads[1], adminActionId: newId() }, { clock });
+  expect(missing.outcome).toBe('permanent');
+  await expectNoMarkerOutsideRows();
+}
+
 const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
   'ops.dead': { covered: true, run: deadLetterPaths },
   'ops.alert': { covered: true, run: opsAlertPaths },
@@ -1771,15 +1952,24 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     run: moderateSweepPaths,
     noPermanentPath: 'a scheduled scan has no subject that can vanish',
   },
-  'legal.hold': { covered: false, reason: 'no handler is registered yet' },
-  'legal.destroy': { covered: false, reason: 'no handler is registered yet' },
+  'legal.hold': { covered: true, run: legalHoldPaths },
+  'legal.destroy': {
+    covered: true,
+    run: legalDestroyPaths,
+    noPermanentPath: 'the job throws no PermanentJobError: a hold that is not active returns',
+  },
   'reports.sla': {
     covered: true,
     run: reportsSlaPaths,
     noPermanentPath: 'a scheduled scan has no subject that can vanish; a failed send is retried',
   },
-  'ai.ledger-sync': { covered: false, reason: 'no handler is registered yet' },
-  'replay.log': { covered: false, reason: 'no handler is registered yet' },
+  'ai.ledger-sync': {
+    covered: true,
+    run: aiLedgerSyncPaths,
+    noPermanentPath:
+      'the job throws no PermanentJobError: a run file that fails to parse is skipped and counted',
+  },
+  'replay.log': { covered: true, run: replayLogPaths },
   'money.poll': {
     covered: false,
     reason: `${EMPTY_PAYLOAD}; it reads the money pointer and bundle rows only`,
@@ -1949,6 +2139,22 @@ describe('worker privacy', () => {
 
   it('the moderation clock names requests by id and sends counts only', async () => {
     await runCovered('reports.sla');
+  });
+
+  it('legal holds never log the caption, the author or a key', async () => {
+    await runCovered('legal.hold');
+  });
+
+  it('the destroy of a hold never logs its snapshot or a key', async () => {
+    await runCovered('legal.destroy');
+  });
+
+  it('the AI ledger sync carries no user text', async () => {
+    await runCovered('ai.ledger-sync');
+  });
+
+  it('the replay log never holds a user id in clear', async () => {
+    await runCovered('replay.log');
   });
 
   it('the dispute clock names reports by id only', async () => {

@@ -666,7 +666,7 @@ describe('the job list', () => {
       'record-notices.send',
     ]);
     expect(JOB_POLICIES['moderate.photo']).toBe('standard');
-    expect(JOB_POLICIES['legal.hold']).toBe('standard');
+    expect(JOB_POLICIES['legal.hold']).toBe('exclusive');
     expect(JOB_PAYLOADS['moderate.photo']).toBe(ModeratePhotoPayloadSchema);
     expect(JOB_PAYLOADS['legal.hold']).toBe(LegalHoldPayloadSchema);
     const photos: JobPayload<'moderate.photo'>[] = [
