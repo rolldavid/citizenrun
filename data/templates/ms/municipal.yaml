@@ -44,7 +44,7 @@ government_types:
           - power: zoning-land-use
             relevance: 2
             source_url: https://billstatus.ls.state.ms.us/documents/2023/html/SB/2700-2799/SB2735PS.htm
-            quote: 'No ordinance or any item or part thereof shall take effect without the mayor''s approval, unless the mayor fails to return an ordinance to the board of aldermen prior to the next meeting of the board, but no later than fifteen (15) days after it has been presented to him, or unless the board of aldermen, upon reconsideration thereof on or after the third day following its return by the mayor, shall, by a vote of two-thirds (2/3) of the members of the board, resolve to override the mayor''s veto.'
+            quote: "No ordinance or any item or part thereof shall take effect without the mayor's approval, unless the mayor fails to return an ordinance to the board of aldermen prior to the next meeting of the board, but no later than fifteen (15) days after it has been presented to him, or unless the board of aldermen, upon reconsideration thereof on or after the third day following its return by the mayor, shall, by a vote of two-thirds (2/3) of the members of the board, resolve to override the mayor's veto."
             citation: 'Miss. Code Ann. 21-3-15(2)(b)'
           - power: public-employee-bargaining
             relevance: 2
@@ -114,6 +114,11 @@ government_types:
             source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/3100-3199/SB3116SG.htm
             quote: 'County boards of supervisors and municipal authorities are hereby authorized and empowered, in their discretion, to grant exemptions from ad valorem taxation, except state ad valorem taxation'
             citation: 'Miss. Code Ann. 27-31-101(1)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1511IN.htm
+            quote: 'The governing authorities of each municipality of the State of Mississippi shall, not later than September 15 each year, prepare a complete budget of the municipal revenues, expenses and working cash balances estimated for the next fiscal year'
+            citation: 'Miss. Code Ann. 21-35-5'
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://billstatus.ls.state.ms.us/documents/2018/html/HB/1100-1199/HB1114SG.htm

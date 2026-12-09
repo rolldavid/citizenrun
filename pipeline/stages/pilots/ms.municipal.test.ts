@@ -249,14 +249,16 @@ describe('Mississippi statute pass, municipal', () => {
       'https://billstatus.ls.state.ms.us/documents/2023/html/SB/2700-2799/SB2735PS.htm',
     );
 
-    // The board: 17-1-3(1) zoning, 21-19-25(1) codes, 21-33-45 the levy, 27-31-101(1) exemptions and
-    // 21-3-5 the employees' pay. Its office is the body's placeholder, which carries no powers
-    // (PIPE-expand step 2), so the list stays in the template.
+    // The board: 17-1-3(1) zoning, 21-19-25(1) codes, 21-33-45 the levy, 27-31-101(1) exemptions,
+    // 21-35-5 the budget of the municipal expenses, and 21-3-5 the employees' pay. Its office is the
+    // body's placeholder, which carries no powers (PIPE-expand step 2), so the list stays in the
+    // template.
     expect(entry('municipal-governing-board')?.powers.map((p) => [p.power, p.relevance])).toEqual([
       ['zoning-land-use', 3],
       ['building-energy-codes', 3],
       ['property-tax-levy', 3],
       ['tax-abatements', 3],
+      ['police-jail-budget', 2],
       ['public-employee-bargaining', 2],
     ]);
     const board = mergedOffice(JACKSON, 'city-council');
