@@ -1289,7 +1289,7 @@ describe('the collect jobs of pipeline-crawl.yml', () => {
       ...DATA_ENV,
       PIPELINE_BROWSER: '1',
       PIPELINE_BROWSER_HOST_CAP: '500',
-      CORPUS_LAW_KEY: '${{ secrets.CORPUS_LAW_KEY }}',
+      CORPUS_LAW_KEY: '${{ secrets.CORPUS_KEY }}',
     });
     expect(matrix.steps.map((step) => step.uses ?? null)).toEqual([
       CHECKOUT,
@@ -1304,6 +1304,7 @@ describe('the collect jobs of pipeline-crawl.yml', () => {
     for (const [id, entry] of Object.entries(crawl.jobs)) {
       if (id === 'collect') continue;
       expect(JSON.stringify(entry), id).not.toContain('CORPUS_LAW_KEY');
+      expect(JSON.stringify(entry), id).not.toContain('secrets.CORPUS_KEY');
     }
   });
 });
