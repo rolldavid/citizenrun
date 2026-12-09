@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'SC'
+name: 'South Carolina'
+rules_module: 'sc'
+notes: null
