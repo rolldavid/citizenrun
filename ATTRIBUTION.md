@@ -70,3 +70,9 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Florida Legislature, Office of Economic and Demographic Research: https://edr.state.fl.us/
 - City of Cambridge: https://data.cambridgema.gov/
 - Macoupin County: https://data.macoupincountyil.gov/
+- Office of the Clerk, U.S. House of Representatives: https://disclosures-clerk.house.gov/
+- Committee on Ethics and Office of Congressional Conduct, U.S. House of Representatives: https://ethics.house.gov/
+- Select Committee on Ethics, U.S. Senate: https://www.ethics.senate.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/

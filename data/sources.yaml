@@ -10701,3 +10701,252 @@
   ci_status: unknown
   link_only: true
   notes: 'Listed in data/campaign-platforms.yaml for volunteer links. The host answered its robots.txt with a challenge page and its terms path with 404 on 2026-12-09, so no terms page was read; a link on www.mobilize.us is never checked and its reachability stays unknown.'
+
+- id: house-fd
+  kind: dataset
+  name: House financial disclosure reports, yearly index
+  publisher: Office of the Clerk, U.S. House of Representatives
+  url: https://disclosures-clerk.house.gov/public_disc/financial-pdfs/<YYYY>FD.zip
+  url_template: https://disclosures-clerk.house.gov/public_disc/financial-pdfs/{yyyy}FD.zip
+  terms_url: https://disclosures-clerk.house.gov/FinancialDisclosure/ViewSearch
+  terms_read_on: 2026-12-09
+  basis: 'Federal records filed with the Clerk under the Ethics in Government Act. The Clerk states the use restriction of 5 U.S.C. app. 105(c) (now 5 U.S.C. 13107(c)): no unlawful use, no commercial use other than by news media, no credit rating, no solicitation of money. A non-commercial public-interest use (docs/crawl-policy.md) that links each filing and solicits nothing meets it.'
+  licence_spdx: null
+  attribution: Office of the Clerk, U.S. House of Representatives
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: US
+  hosts: [disclosures-clerk.house.gov]
+  robots_decisions:
+    - {
+        url: 'https://disclosures-clerk.house.gov/public_disc/financial-pdfs/2026FD.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-09,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-09 }
+  fields:
+    [
+      FinancialDisclosure/Member/Prefix,
+      FinancialDisclosure/Member/Last,
+      FinancialDisclosure/Member/First,
+      FinancialDisclosure/Member/Suffix,
+      FinancialDisclosure/Member/FilingType,
+      FinancialDisclosure/Member/StateDst,
+      FinancialDisclosure/Member/Year,
+      FinancialDisclosure/Member/FilingDate,
+      FinancialDisclosure/Member/DocID,
+    ]
+  notes: "Read through the fetcher on 2026-12-09. The Financial Disclosure page loads its download view from /FinancialDisclosure/ViewReport, which links <YYYY>FD.zip for 2008 to 2026. 2026FD.zip (67,645 bytes; ETag and Last-Modified sent) holds 2026FD.xml and 2026FD.txt, the same rows tab-delimited with the header Prefix, Last, First, Suffix, FilingType, StateDst, Year, FilingDate, DocID. fields are the XML element paths; Prefix and Suffix are often empty and StateDst and FilingDate are empty on some rows. FilingType codes in the 2026 index: A, C, D, H, P, T, W, X. Only the index is read; the filed PDFs are linked, never fetched (D-942). The file linked from the Clerk's pages as member_info/Terms_of_Service.pdf is the list of Members' terms of service in office, not terms of use; the use restriction is stated on the search page given as terms_url. robots.txt answered 404 (absent)."
+  fetch_class: dataset
+  cadence: on_publication
+  publication:
+    name: "The Clerk adds filings to the current year's index as they are filed; checked daily"
+    every_days: 1
+  schedule:
+    none: 'Read by the records-documents command; its daily job in pipeline-records.yml is not yet in place.'
+
+- id: house-ethics
+  kind: dataset
+  name: House Committee on Ethics statements and reports, and released referrals of the Office of Congressional Conduct
+  publisher: Committee on Ethics, U.S. House of Representatives
+  url: https://ethics.house.gov/
+  terms_url: https://ethics.house.gov/terms-conditions/
+  terms_read_on: 2026-12-09
+  basis: "Public documents of a House committee and of the Office of Congressional Conduct, works of the Federal government (17 U.S.C. 105). The committee's Terms & Conditions page states no terms; the Office's Copyright page says its content is a work of the Federal government under 17 U.S.C. 105 and 403."
+  licence_spdx: null
+  attribution: Committee on Ethics and Office of Congressional Conduct, U.S. House of Representatives
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: US
+  hosts: [ethics.house.gov, conduct.house.gov]
+  robots_decisions:
+    - {
+        url: 'https://ethics.house.gov/press-releases/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-09,
+      }
+    - {
+        url: 'https://ethics.house.gov/category/committee-reports/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-09,
+      }
+    - {
+        url: 'https://conduct.house.gov/reports/investigations',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-09,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-09 }
+  notes: "Read through the fetcher on 2026-12-09; every page answered 200 with no challenge. Listings: https://ethics.house.gov/press-releases/ (statements of the Chairman and Ranking Member) and https://ethics.house.gov/category/committee-reports/ (reports, In the Matter of Allegations Relating to ...), each paged as /page/<n>/. The Office of Congressional Conduct lists its released referrals on its own site, https://conduct.house.gov/reports/investigations (paged ?page=<n>, with an archive per Congress from the 111th); occ.house.gov and oce.house.gov redirect to conduct.house.gov. The Clerk's /OfficeOfCongressionalConduct page lists only the Office's candidacy agreements, not referrals. robots.txt of ethics.house.gov is User-agent * with an empty Disallow; that of conduct.house.gov disallows only its system paths. The listings send no ETag or Last-Modified, so the text hash decides whether one changed."
+  fetch_class: crawl
+  cadence: daily
+  schedule:
+    none: 'Read by the records-documents command; its daily job in pipeline-records.yml is not yet in place.'
+
+- id: senate-ethics
+  kind: dataset
+  name: Senate Select Committee on Ethics public letters and statements
+  publisher: Select Committee on Ethics, U.S. Senate
+  url: https://www.ethics.senate.gov/
+  terms_url: https://www.senate.gov/usage/internetpolicy.htm
+  terms_read_on: 2026-12-09
+  basis: "Public documents of a Senate committee, works of the Federal government. The site links the Senate's internet services usage rules, which govern how Senate offices use those services and place no limit on a visitor reading public pages."
+  licence_spdx: null
+  attribution: Select Committee on Ethics, U.S. Senate
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: US
+  hosts: [www.ethics.senate.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.ethics.senate.gov/category/letters-to-members/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-09,
+      }
+    - {
+        url: 'https://www.ethics.senate.gov/category/press-releases/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-09,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-09 }
+  notes: "Read through the fetcher from the owner's machine on 2026-12-09; the home page, robots.txt and both listings answered 200 with no challenge; not tried from CI yet. Listings: https://www.ethics.senate.gov/category/letters-to-members/ (Public Letters to Members: letters of admonition, of qualified admonition and dismissing complaints) and https://www.ethics.senate.gov/category/press-releases/ (statements of the committee), each paged as /page/<n>/. robots.txt is User-agent * with an empty Disallow. The listings send no ETag or Last-Modified, so the text hash decides whether one changed. The financial disclosure search the site links (efdsearch.senate.gov) is senate-efd and is never fetched."
+  fetch_class: crawl
+  cadence: daily
+  schedule:
+    none: 'Read by the records-documents command; its daily job in pipeline-records.yml is not yet in place.'
+
+- id: senate-efd
+  kind: crawl_host
+  name: Senate electronic financial disclosure search (eFD)
+  publisher: Secretary of the Senate, Office of Public Records
+  url: https://efdsearch.senate.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: Never fetched.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "Not fetched (D-331 rule 2, D-942): the search asks every visitor to agree to its terms before it shows a report. The host table refuses it before any request, so its home page was not read again; efd.senate.gov, the filers' sign-in system the Senate ethics site links, is listed with it."
+  hosts: [efdsearch.senate.gov, efd.senate.gov]
+  forbidden: true
+
+- id: wa-pdc-f1
+  kind: dataset
+  name: Washington financial affairs statements (F1), index
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/ehbc-shxw.json
+  terms_url: https://data.wa.gov/d/ehbc-shxw
+  terms_read_on: 2026-12-09
+  basis: The dataset's licence in the portal's catalog metadata is Public Domain. Only the statement's index facts and its link are read.
+  licence_spdx: null
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: WA
+  hosts: [data.wa.gov, my.pdc.wa.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.wa.gov/resource/ehbc-shxw.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-09,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-09 }
+  fields:
+    [
+      id,
+      submission_id,
+      report_number,
+      filer_id,
+      person_id,
+      name,
+      receipt_date,
+      period_start,
+      period_end,
+      url,
+      candidacies,
+      offices,
+    ]
+  notes: 'Socrata SoQL naming only the columns in fields; the metadata read on 2026-12-09 lists 18 columns and 135,964 rows, the most recent submission per filing period. Never requested: json (the statement and its schedules), certification_name, certification_email, certification_phone, certification and history. name, candidacies and offices are read in memory for matching only. url is the statement on my.pdc.wa.gov, linked and never fetched. robots.txt allows the resource path (D-982 records it only).'
+  fetch_class: api
+  cadence: daily
+  schedule:
+    none: 'Read by the records-documents command; its daily job in pipeline-records.yml is not yet in place.'
+
+- id: wa-pdc-enforcement
+  kind: dataset
+  name: Washington PDC enforcement cases
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/a4ma-dq6s.json
+  terms_url: https://data.wa.gov/d/a4ma-dq6s
+  terms_read_on: 2026-12-09
+  basis: The catalog licence field reads See Terms of Use, and the dataset's description carries the condition of release that the list may not be used for commercial purposes (RCW 42.56.070(9), AGO 1975 No. 15), which a non-commercial service meets.
+  licence_spdx: null
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: WA
+  hosts: [data.wa.gov, www.pdc.wa.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.wa.gov/resource/a4ma-dq6s.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-09,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-09 }
+  fields:
+    [
+      id,
+      case,
+      opened,
+      closed,
+      respondent,
+      subject,
+      status,
+      political_category,
+      url,
+      updated_at,
+      election_year,
+      status_description,
+    ]
+  notes: 'Socrata SoQL naming only the columns in fields; the metadata read on 2026-12-09 lists 26 columns, one row per case from 2010. Never requested: complainant, earliest_complaint, description, areas_of_law, group_enforcement, attachments, penalties, the penalty and payment amounts (total_penalties, total_suspended, total_reinstated, total_paid, balance_due, sent_to_collections) and calendar_year. respondent is read in memory for matching only. url is the case page on www.pdc.wa.gov, linked. Statuses on 2026-12-09 include open stages (Investigation of Possible Violation, Assessment of Facts, Scheduled for Brief Hearing, Scheduled for Full Commission Hearing, Referred to Attorney General by Commission, Action Commenced by Attorney General, Action Commenced by Citizen under Chapter 42.17A RCW, Pending Deferred Enforcement) beside closed ones; a case is shown only once its status is a published final disposition. robots.txt allows the resource path.'
+  fetch_class: api
+  cadence: daily
+  schedule:
+    none: 'Read by the records-documents command; its daily job in pipeline-records.yml is not yet in place.'
+
+- id: wa-pdc-enforcement-attachments
+  kind: dataset
+  name: Washington PDC enforcement case documents
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/ub89-7wbv.json
+  terms_url: https://data.wa.gov/d/ub89-7wbv
+  terms_read_on: 2026-12-09
+  basis: The catalog licence field reads See Terms of Use, and the dataset's description carries the condition of release that the list may not be used for commercial purposes (RCW 42.56.070(9), AGO 1975 No. 15), which a non-commercial service meets.
+  licence_spdx: null
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: WA
+  hosts: [data.wa.gov, wapdc-document-images-prod.s3.us-west-2.amazonaws.com, www.pdc.wa.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.wa.gov/resource/ub89-7wbv.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-09,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-09 }
+  fields: [id, case, case_opened, subject, document_type, file_name, url, case_url]
+  notes: "Socrata SoQL naming only the columns in fields; the metadata read on 2026-12-09 lists 10 columns, one row per case document from 2010. Never requested: description and document_data. url is the document on the PDC's document store (wapdc-document-images-prod.s3.us-west-2.amazonaws.com), case_url the case page on www.pdc.wa.gov; both are linked, never fetched. document_type values on 2026-12-09: Commission order, Statement of understanding, Warning, Reminder, Closed with no evidence of violation, Technical correction, Closed administratively, Dismissal, Remedial resolution, Complaint Publication, Stipulation, Referral to Attorney General, Resolved under local law, and many rows with none. robots.txt allows the resource path."
+  fetch_class: api
+  cadence: daily
+  schedule:
+    none: 'Read by the records-documents command; its daily job in pipeline-records.yml is not yet in place.'
