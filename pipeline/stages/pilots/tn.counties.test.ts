@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { tnRules } from '@citizenrun/rules/states/tn';
 import {
   TN_COUNTY_COMMISSION,
   TN_COUNTY_PARTISAN,
@@ -16,10 +17,11 @@ import {
 } from '@citizenrun/rules/states/tn/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate, TermStartRule } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -521,5 +523,243 @@ describe('Tennessee counties fragment', () => {
         }
       }
     }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged template, data/templates/tn, expanded with the
+// registered Tennessee module over the same captured counties and metropolitan governments. Every
+// expected value is written by hand from the cited sections.
+const CODE_BILL = (year: number) =>
+  `https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/${String(year)}/TNCodeBill_Volume1_${String(year)}.pdf`;
+const CONSTITUTION =
+  'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf';
+type PowerRow = [string, number, string];
+
+/** The county legislative body's statute powers, in the entry's order. */
+const COMMISSION_POWERS: readonly PowerRow[] = [
+  ['zoning-land-use', 3, CODE_BILL(2026)], // 13-7-106(a)
+  ['property-tax-levy', 3, CODE_BILL(2025)], // 5-12-210(a)
+  ['police-jail-budget', 3, CODE_BILL(2025)], // 41-4-115(a)
+  ['public-employee-bargaining', 2, CODE_BILL(2025)], // 5-5-112(a)(2)
+  ['tax-abatements', 2, CODE_BILL(2025)], // 13-20-104(f)(2)
+  ['public-fund-investment', 1, CODE_BILL(2025)], // 5-8-301(c)(2)
+];
+
+/** The county mayor's: 5-6-119(b) energy siting, 7-82-307(a)(4) utility district appointments. */
+const MAYOR_POWERS: readonly PowerRow[] = [
+  ['zoning-land-use', 2, CODE_BILL(2026)],
+  ['water-supply-rates', 1, CODE_BILL(2026)],
+];
+
+/** The sheriff's: 41-4-121(a)(1). */
+const SHERIFF_POWERS: readonly PowerRow[] = [['jail-and-patrol', 3, CODE_BILL(2023)]];
+
+/** Art. VII, sec. 5 and 5-5-102(g): a county term begins on September 1 after the August election. */
+const SEPTEMBER_FIRST: TermStartRule = { month: 9, day: 1, nth_weekday: null, year_offset: 0 };
+
+describe('Tennessee statute pass, county', () => {
+  let merged: PilotRun;
+  let mergedMetro: PilotRun;
+
+  beforeAll(async () => {
+    const templatePath = join(repoRoot(), 'data', 'templates', 'tn');
+    merged = await runPilotExpansion({
+      templatePath,
+      rules: tnRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    mergedMetro = await runPilotExpansion({
+      templatePath,
+      rules: tnRules,
+      units: await loadPilotUnits(METRO_FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function officeIn(r: PilotRun, jurisdictionKey: string, title: string) {
+    const found = officesOf(r, jurisdictionKey).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  /** The merged template's entry behind one office of the run. */
+  function entryIn(r: PilotRun, jurisdictionKey: string, title: string): OfficeEntry {
+    const slug = officeIn(r, jurisdictionKey, title).slug;
+    const ref = r.expand.officeRefs.find((x) => x.slug === slug);
+    const found = r.template.template.government_types
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === ref?.template_key);
+    if (found === undefined) {
+      throw new Error(`no entry behind ${title}`);
+    }
+    return found;
+  }
+
+  function powerRowsIn(r: PilotRun, jurisdictionKey: string, title: string) {
+    const slug = officeIn(r, jurisdictionKey, title).slug;
+    return r.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The expansion's rows come in power id order, not the entry's.
+  const byPower = <T extends readonly unknown[]>(a: T, b: T) =>
+    String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+
+  it('statute powers carry their quotes', () => {
+    const expected: [PilotRun, string, string, readonly PowerRow[]][] = [
+      [merged, SHELBY_COUNTY, 'Shelby County Commission, District 1', COMMISSION_POWERS],
+      [merged, HAMILTON_COUNTY, 'Hamilton County Commission, District 11', COMMISSION_POWERS],
+      [merged, HAMILTON_COUNTY, 'Hamilton County Mayor', MAYOR_POWERS],
+      [merged, PICKETT_COUNTY, 'Pickett County Mayor', MAYOR_POWERS],
+      [merged, SHELBY_COUNTY, 'Shelby County Sheriff', SHERIFF_POWERS],
+      [
+        mergedMetro,
+        NASHVILLE_DAVIDSON,
+        'Nashville-Davidson metropolitan government Sheriff',
+        SHERIFF_POWERS,
+      ],
+    ];
+    for (const [r, key, title, powers] of expected) {
+      const rows = powerRowsIn(r, key, title);
+      expect(
+        rows.map((row): PowerRow => [row.power_id, row.relevance, row.source_url ?? '']),
+        title,
+      ).toEqual([...powers].sort(byPower));
+      // Each row carries its entry's own quote and page.
+      expect(
+        rows.map((row) => [row.power_id, row.quote, row.source_url]),
+        title,
+      ).toEqual(
+        entryIn(r, key, title)
+          .powers.map((p) => [p.power, p.quote, p.source_url])
+          .sort(byPower),
+      );
+    }
+    const levy = powerRowsIn(merged, SHELBY_COUNTY, 'Shelby County Commission, District 1').find(
+      (row) => row.power_id === 'property-tax-levy',
+    );
+    expect(levy?.quote).toBe(
+      'The county legislative body shall each year adopt a budget, tax rate and appropriation resolution on or before twelve o’clock (12:00) midnight of the earlier of the date provided in any private act, or applicable under the County Financial Management System of 1981, compiled in chapter 21 of this title; or applicable under the County Budgeting Law of 1957, compiled in part 1 of this chapter; or July 31, for the fiscal year beginning on the first day of such July.',
+    );
+    expect(powerRowsIn(merged, PICKETT_COUNTY, 'Pickett County Sheriff')[0]?.quote).toBe(
+      'The sheriff has the authority, when the jail of the county is insufficient for the safekeeping of a prisoner, to convey the prisoner to the nearest sufficient jail in the state or, if the prisoner is a juvenile, to the nearest sufficient juvenile detention facility in the state.',
+    );
+    // The placeholder commission carries the body's statute powers; a placeholder office expands
+    // no power row (PIPE-expand step 2).
+    const placeholder = entryIn(merged, PICKETT_COUNTY, 'Pickett County Commission');
+    expect(placeholder.placeholder).toBe(true);
+    expect(placeholder.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url])).toEqual(
+      COMMISSION_POWERS,
+    );
+    expect(powerRowsIn(merged, PICKETT_COUNTY, 'Pickett County Commission')).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // No section read grants the clerk, the trustee or the assessor a power an id names, so their
+    // entries give none and the national defaults stand, unquoted.
+    const kept: [string, [string, number][]][] = [
+      [
+        'Pickett County Clerk',
+        [
+          ['election-administration', 3],
+          ['election-rules-enforcement', 3],
+        ],
+      ],
+      ['Pickett County Trustee', [['public-fund-investment', 2]]],
+      ['Pickett County Assessor of Property', [['property-assessment', 3]]],
+    ];
+    for (const [title, rows] of kept) {
+      expect(entryIn(merged, PICKETT_COUNTY, title).powers, title).toEqual([]);
+      const found = powerRowsIn(merged, PICKETT_COUNTY, title);
+      expect(
+        found.map((row) => [row.power_id, row.relevance]),
+        title,
+      ).toEqual(rows);
+      expect(
+        found.every((row) => row.quote === null && row.source_url === null),
+        title,
+      ).toBe(true);
+    }
+    // The register of deeds and the court clerks are county row offices: no national default and
+    // no power id covers recording or a clerk's work, so they have no rows.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    for (const [key, title] of [
+      [PICKETT_COUNTY, 'Pickett County Register of Deeds'],
+      [PICKETT_COUNTY, 'Pickett County Circuit Court Clerk'],
+      [SHELBY_COUNTY, 'Shelby County Criminal Court Clerk'],
+    ] as const) {
+      expect(powerRowsIn(merged, key, title), title).toEqual([]);
+    }
+    // The commission's defaults that no section read grants are not carried beside the statute's.
+    const commissionDefaults = [...(defaults.get('county-commission')?.keys() ?? [])];
+    const notCarried = [
+      'building-energy-codes',
+      'local-wage-labor-standards',
+      'public-health-programs',
+      'local-transport-funding',
+    ];
+    for (const power of notCarried) {
+      expect(commissionDefaults).toContain(power);
+    }
+    const commission = powerRowsIn(merged, SHELBY_COUNTY, 'Shelby County Commission, District 1');
+    expect(commission.map((row) => row.power_id).filter((p) => notCarried.includes(p))).toEqual([]);
+    // Every row of an office whose entry names powers is the statute's, quoted.
+    for (const key of [HAMILTON_COUNTY, SHELBY_COUNTY]) {
+      for (const office of officesOf(merged, key)) {
+        if (entryIn(merged, key, office.title).powers.length === 0) {
+          continue;
+        }
+        for (const row of powerRowsIn(merged, key, office.title)) {
+          expect(row.quote, office.title).not.toBeNull();
+          expect(row.source_url, office.title).not.toBeNull();
+        }
+      }
+    }
+  });
+
+  it('terms start as the law says', () => {
+    const officerQuote =
+      'The term of each officer so elected shall be computed from the first day of September next succeeding his election.';
+    const officers: [PilotRun, string, string][] = [
+      [merged, PICKETT_COUNTY, 'Pickett County Mayor'],
+      [merged, PICKETT_COUNTY, 'Pickett County Sheriff'],
+      [merged, PICKETT_COUNTY, 'Pickett County Trustee'],
+      [merged, PICKETT_COUNTY, 'Pickett County Register of Deeds'],
+      [merged, PICKETT_COUNTY, 'Pickett County Clerk'],
+      [merged, PICKETT_COUNTY, 'Pickett County Assessor of Property'],
+      [merged, PICKETT_COUNTY, 'Pickett County Circuit Court Clerk'],
+      [merged, SHELBY_COUNTY, 'Shelby County Assessor of Property'],
+      [merged, SHELBY_COUNTY, 'Shelby County General Sessions Court Clerk'],
+      [merged, HAMILTON_COUNTY, 'Hamilton County Juvenile Court Clerk'],
+      [mergedMetro, HARTSVILLE_TROUSDALE, 'Hartsville/Trousdale County Trustee'],
+    ];
+    for (const [r, key, title] of officers) {
+      expect(entryIn(r, key, title).term_start, title).toEqual({
+        value: SEPTEMBER_FIRST,
+        source_url: CONSTITUTION,
+        quote: officerQuote,
+        citation: 'Tenn. Const. art. VII, sec. 5',
+      });
+    }
+    for (const [key, title] of [
+      [SHELBY_COUNTY, 'Shelby County Commission, District 13'],
+      [HAMILTON_COUNTY, 'Hamilton County Commission, District 1'],
+      [PICKETT_COUNTY, 'Pickett County Commission'],
+    ] as const) {
+      expect(entryIn(merged, key, title).term_start, title).toEqual({
+        value: SEPTEMBER_FIRST,
+        source_url: CODE_BILL(2025),
+        quote:
+          'The term of office for members of the county legislative body shall begin on September 1 next succeeding their election.',
+        citation: 'Tenn. Code Ann. 5-5-102(g)',
+      });
+    }
+    // A holder elected at the 6 August 2026 election takes office on 1 September 2026.
+    expect(termStartDate(SEPTEMBER_FIRST, 2026)).toBe('2026-09-01');
   });
 });
