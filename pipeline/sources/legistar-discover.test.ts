@@ -413,6 +413,33 @@ describe('runLegistarDiscover', () => {
     expect((await readDiscoveryProbes(out)).map((p) => p.name)).toEqual(['fixtureville']);
   });
 
+  it("the browser path's host cap stops the run like the day's count", async () => {
+    const { ctx } = await harness((client) =>
+      client === 'fixture' ? { kind: 'disallowed', reason: 'host_cap' } : undefined,
+    );
+    const result = await runLegistarDiscoverWithResult(
+      ctx,
+      { out, budget: 100, resume: false },
+      dataDir,
+    );
+    expect(result).toMatchObject({ exitCode: 0, stopped: 'budget', pass: 'A', next: 1 });
+  });
+
+  it.each(['needs_browser', 'local_only'] as const)(
+    'a %s host stops the run like a blocked one',
+    async (reason) => {
+      const { ctx } = await harness((client) =>
+        client === DISCOVERY_OPENER ? { kind: 'disallowed', reason } : undefined,
+      );
+      const result = await runLegistarDiscoverWithResult(
+        ctx,
+        { out, budget: 100, resume: false },
+        dataDir,
+      );
+      expect(result).toMatchObject({ exitCode: 1, stopped: 'blocked_host', next: 0, probed: 0 });
+    },
+  );
+
   it('a challenge is recorded refused and a blocked host stops the run', async () => {
     let blocked = false;
     const { ctx } = await harness((client) => {
