@@ -2,8 +2,10 @@ import { getTableColumns } from 'drizzle-orm';
 import type { Table } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import {
+  campaignLinks,
   elections,
   electorContests,
+  financeReportDeadlines,
   filingTracks,
   forms,
   officePowers,
@@ -34,6 +36,8 @@ const TABLES: { readonly [T in LoaderTable]: Table } = {
   search_synonyms: searchSynonyms,
   forms,
   elector_contests: electorContests,
+  finance_report_deadlines: financeReportDeadlines,
+  campaign_links: campaignLinks,
 };
 
 function columnNames(table: Table): string[] {
@@ -197,6 +201,22 @@ describe('the loader columns', () => {
     ]) {
       expect(electionColumns).not.toContain(name);
     }
+  });
+
+  it('records every finance report and campaign link column but id, and retires their rows', () => {
+    for (const [table, drizzleTable] of [
+      ['finance_report_deadlines', financeReportDeadlines],
+      ['campaign_links', campaignLinks],
+    ] as const) {
+      expect(KEY_COLUMNS[table]).toEqual(['id']);
+      expect(RETIRING_TABLES).toContain(table);
+      const recorded = LOADER_COLUMNS[table].map((column) => column.name);
+      expect([...recorded, 'id'].sort()).toEqual(columnNames(drizzleTable).sort());
+    }
+    expect(columnType('finance_report_deadlines', 'office_type_ids')).toBe('text[]');
+    expect(columnType('finance_report_deadlines', 'calendar_agrees')).toBe('bool');
+    expect(columnType('campaign_links', 'person_id')).toBe('uuid');
+    expect(columnType('campaign_links', 'reachable')).toBe('bool');
   });
 
   it('records no column twice and keeps the key columns of the retiring tables', () => {

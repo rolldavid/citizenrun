@@ -15,6 +15,8 @@ import { readAllIndexRows } from '../crawl/daily.ts';
 import { readAttempts } from '../filings/state-files.ts';
 import { PageIndexRowSchema } from '../extract/stage6-files.ts';
 import { PAY_FILES, StatutePageRowSchema } from '../pay/schema.ts';
+import { CAMPAIGN_LINKS_STAGE } from '../campaign/stage.ts';
+import { FinancePageRowSchema, S05_FINANCE_FILES } from '../stages/s05-finance-reports.ts';
 import { openWindowStates } from '../stages/s06-crawl.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
 import { QuoteRowSchema, S03_FILES } from '../templates/output.ts';
@@ -236,6 +238,8 @@ export type FetchEvidence = {
   readonly localPhotos: string | null;
   /** The newest `checked_at` of the daily crawl's page index: the last fetch of `crawl-daily`. */
   readonly crawl: string | null;
+  /** The newest campaign links run, which read the Form 1 index and the campaigns' home pages. */
+  readonly campaignLinks: string | null;
 };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -293,6 +297,7 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
   const hosts = new Map<string, string>();
   let people: string | null = null;
   let localPhotos: string | null = null;
+  let campaignLinks: string | null = null;
   for (const stage of META_STAGES) {
     for (const state of await listStageStates(ctx, stage)) {
       const meta = await readStageMeta(ctx.bucket, stage, state);
@@ -355,6 +360,25 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
       if (host !== null) newer(hosts, host, page.checked_at);
     }
   }
+  // The finance reports stage's daily conditional request of each statute and calendar page.
+  for (const state of await listStageStates(ctx, 's05-finance-reports')) {
+    for (const page of await readRowsQuietly(
+      ctx,
+      's05-finance-reports',
+      state,
+      S05_FINANCE_FILES.pages,
+      FinancePageRowSchema,
+    )) {
+      const host = hostOf(page.url);
+      if (host !== null) newer(hosts, host, page.checked_at);
+    }
+  }
+  for (const state of await listStageStates(ctx, CAMPAIGN_LINKS_STAGE)) {
+    const meta = await readStageMeta(ctx.bucket, CAMPAIGN_LINKS_STAGE, state);
+    if (meta !== null && (campaignLinks === null || meta.finished_at > campaignLinks)) {
+      campaignLinks = meta.finished_at;
+    }
+  }
   for await (const info of ctx.bucket.list(bucketKeys.pagesPrefix())) {
     const found = await ctx.bucket.getStream(info.key);
     if (found === null) continue;
@@ -376,11 +400,13 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
       crawl = page.checked_at;
     }
   }
-  return { datasets, snapshots, hosts, people, localPhotos, crawl };
+  return { datasets, snapshots, hosts, people, localPhotos, crawl, campaignLinks };
 }
 
 /** The register id of the daily crawl, whose fetch evidence is its page index. */
 const CRAWL_DAILY_SOURCE = 'crawl-daily';
+/** The register id of the campaign links run, whose fetch evidence is its stage output. */
+const CAMPAIGN_LINKS_SOURCE = 'campaign-links';
 
 /** The newest fetch of a source the evidence shows, or null when it shows none. */
 export async function lastFetch(
@@ -402,6 +428,7 @@ export async function lastFetch(
   if (entry.kind === 'photo_source') add(seen.people);
   if (entry.id === COMMONS_SOURCE) add(seen.localPhotos);
   if (entry.id === CRAWL_DAILY_SOURCE) add(seen.crawl);
+  if (entry.id === CAMPAIGN_LINKS_SOURCE) add(seen.campaignLinks);
   if (candidates.length === 0) return null;
   return candidates.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a));
 }

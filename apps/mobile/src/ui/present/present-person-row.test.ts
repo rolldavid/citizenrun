@@ -76,6 +76,7 @@ function candidacy(status: CandidacyView['status'], filedOn: string | null): Can
     statusHistory: [],
     filedOn,
     sourceUrl: null,
+    campaignLinks: [],
   };
 }
 

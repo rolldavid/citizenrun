@@ -1,0 +1,24 @@
+{
+  "jurisdiction": "MA",
+  "cycle": 2026,
+  "calendar": "refused",
+  "sources": [
+    {
+      "id": "statute_18",
+      "title": "M.G.L. c. 55, § 18",
+      "url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter55/Section18",
+      "retrievedOn": "2026-12-09",
+      "sha256": "6c4df5e61b6cb9683c526779666092563ff58eba294287955609db85446cd045"
+    },
+    {
+      "id": "statute_19",
+      "title": "M.G.L. c. 55, § 19",
+      "url": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter55/Section19",
+      "retrievedOn": "2026-12-09",
+      "sha256": "9513cad976210333a29e8037e0d3a006255c5583b7560c91559bd70b5b0b355e"
+    }
+  ],
+  "reports": [],
+  "notModeled": [],
+  "conflicts": []
+}

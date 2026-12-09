@@ -1,0 +1,24 @@
+{
+  "jurisdiction": "MO",
+  "cycle": 2026,
+  "calendar": "refused",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "RSMo 130.046",
+      "url": "https://revisor.mo.gov/main/OneSection.aspx?section=130.046",
+      "retrievedOn": "2026-12-09",
+      "sha256": "977003a7f90808e21a5ccdf1ad0b6517ee0c17a5bd066afda71bb7cad873e423"
+    },
+    {
+      "id": "appropriate_officer",
+      "title": "RSMo 130.026",
+      "url": "https://revisor.mo.gov/main/OneSection.aspx?section=130.026",
+      "retrievedOn": "2026-12-09",
+      "sha256": "3f5183a75cb63b8318099baef49439d3cc239a7df41236278d9c72d59cc3b4b0"
+    }
+  ],
+  "reports": [],
+  "notModeled": [],
+  "conflicts": []
+}
