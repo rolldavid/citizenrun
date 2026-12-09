@@ -15,7 +15,7 @@ import type { AuditCommand, RecordsAuditInputs } from './build-audit.ts';
 import { buildContext, publishFullBundle } from './build-testing.ts';
 import { recordingBucket } from './bundle-testing.ts';
 import { writeScopeOutput } from './bundle-rows.ts';
-import { auditWorld } from './__fixtures__/build/audit-world.ts';
+import { auditWorld } from './__fixtures__/build/zz-audit-world.ts';
 import { NOW } from './__fixtures__/build/zz-world.ts';
 
 export type MakeBucket = () => Promise<DataBucket>;

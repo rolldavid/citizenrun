@@ -1621,7 +1621,8 @@ describe('the records ingest commands', () => {
   });
 });
 
-describe('the records commands', () => {
+// Each case runs the command line several times, each reading every data file first.
+describe('the records commands', { timeout: 30_000 }, () => {
   const RECORDS_COMMANDS = [
     'records-build',
     'records-bundle',
@@ -1664,6 +1665,11 @@ describe('the records commands', () => {
     expect(await main(['records-build', '--scope', 'US', '--state', 'NC'], deps)).toBe(2);
     expect(await main(['records-audit', '--body', 'NC-HOUSE', '--draw', 'golive'], deps)).toBe(2);
     expect(await main(['records-audit', '--body', 'NC-HOUSE', '--check'], deps)).toBe(2);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('the other records commands refuse a bad argument before any bucket access', async () => {
+    const { deps } = noEnvDeps();
     expect(await main(['records-notice-list', '--body', 'NC-HOUSE'], deps)).toBe(2);
     expect(await main(['records-notice-list'], deps)).toBe(2);
     expect(await main(['own-words', '--state', 'nc'], deps)).toBe(2);
