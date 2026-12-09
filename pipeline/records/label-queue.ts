@@ -1,26 +1,47 @@
 // The labels queue and its submit, `ai-submit --kind label` (PIPE-ai-label): reserve each queued
 // label request on the `labels` line, then create batches, each manifest written before its batch
-// exists (D-284). A refusal on the `labels` line stops label submissions only (PC12B-55).
+// exists (D-284). A refusal on the `labels` line stops label submissions only (PC12B-55). The
+// rubric gate holds pass A and pass B while any issue has no rubric family (D-784). Also the
+// queue builders, order and re-labelling plan, and the records label source.
+import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import {
   AI_MODEL,
   LABEL_MAX_TOKENS,
   LABEL_PROMPT_VERSION,
   LABEL_RETRY_MAX_TOKENS,
   LedgerSession,
+  PROMPT_TOKEN_LIMIT,
   PromptTooLargeError,
   ProviderError,
+  SCREEN_MAX_TOKENS,
   SCREEN_PROMPT_VERSION,
   UsageLimitError,
+  assertWithinLimit,
+  buildLabelARequest,
+  buildLabelBRequest,
+  buildOwnWordsRequest,
+  estimateTokens,
+  issueScreenJsonSchema,
+  labelFixedBlock,
   labelReservationMicroUsd,
   monthState,
+  ownWordsCustomId,
+  ownWordsFixedBlock,
+  screenFixedBlock,
   shareMicroUsd,
+  toLabelMeasureInput,
   toMessageParams,
 } from '@citizenrun/ai';
-import type { AiBatchItem, AiClient, AiRequest, LabelVocabulary } from '@citizenrun/ai';
+import type { AiBatchItem, AiClient, AiRequest, IssueLine, LabelVocabulary } from '@citizenrun/ai';
 import { newId } from '@citizenrun/shared';
-import { bucketKeys } from '../lib/bucket.ts';
+import { parseBodyKey } from '@citizenrun/shared/record';
+import { RECORDS_PREFIXES, bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import { loadIssues } from '../lib/data-files.ts';
+import { loadRecordsFiles, loadRubricFiles } from '../lib/data-files-records.ts';
 import { encodeNdjsonGz, readNdjsonGz } from '../lib/ndjson.ts';
+import { repoRoot } from '../lib/paths.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { writeManifest, writeOpenMarker } from '../extract/batch-files.ts';
 import {
@@ -35,8 +56,21 @@ import {
 } from '../extract/ledger.ts';
 import type { LabelManifest } from '../extract/manifest.ts';
 import { groupBatches } from '../extract/submit.ts';
-import { LabelQueueEntrySchema } from './label-queue-entry.ts';
+import { readRecordsRows } from './io.ts';
+import type { RecordsIngestStage } from './io.ts';
+import { LabelQueueEntrySchema, Sha256 } from './label-queue-entry.ts';
 import type { LabelKind, LabelQueueEntry } from './label-queue-entry.ts';
+import { RecordsMeasureRowSchema, RecordsVersionRowSchema } from './rows.ts';
+import type { RecordsMeasureRow } from './rows.ts';
+import {
+  labelVocabulary,
+  loadRubricGateInputs,
+  rubricFamilies,
+  rubricForPrompt,
+  rubricMissingIssues,
+} from './rubric.ts';
+import type { RubricGateInputs } from './rubric.ts';
+import type { VersionRow } from './types.ts';
 
 export { LABEL_KINDS, LabelQueueEntrySchema } from './label-queue-entry.ts';
 export type { LabelKind, LabelQueueEntry } from './label-queue-entry.ts';
@@ -49,7 +83,12 @@ export const LABEL_BODY_ORDER: readonly string[] = [
   'wa-senate',
 ];
 
-const KIND_ORDER: Readonly<Record<LabelKind, number>> = { label_b: 0, label_a: 1, issue_screen: 2 };
+const KIND_ORDER: Readonly<Record<LabelKind, number>> = {
+  label_b: 0,
+  label_a: 1,
+  issue_screen: 2,
+  own_words: 3,
+};
 const NDJSON_GZ_TYPE = 'application/gzip';
 
 function byString(a: string, b: string): number {
@@ -61,8 +100,18 @@ function bodyRank(body: string | null): number {
   return index === -1 ? LABEL_BODY_ORDER.length : index;
 }
 
+/** Newest roll call first, none last; then the hash. */
+function byVoteThenHash(a: LabelQueueEntry, b: LabelQueueEntry): number {
+  if (a.last_vote_on !== b.last_vote_on) {
+    if (a.last_vote_on === null) return 1;
+    if (b.last_vote_on === null) return -1;
+    return byString(b.last_vote_on, a.last_vote_on);
+  }
+  return byString(a.text_sha256, b.text_sha256);
+}
+
 /**
- * PC12B-54: pass B, then pass A, then the screen; within a kind by the body's place in
+ * PC12B-54: pass B, then pass A, the screen, then own words; within a kind by the body's place in
  * LABEL_BODY_ORDER (any other body after them by key, a null body last); then the newest roll call
  * first, none last; then the hash.
  */
@@ -76,12 +125,7 @@ export function compareLabelQueue(a: LabelQueueEntry, b: LabelQueueEntry): numbe
     if (b.body === null) return -1;
     return byString(a.body, b.body);
   }
-  if (a.last_vote_on !== b.last_vote_on) {
-    if (a.last_vote_on === null) return 1;
-    if (b.last_vote_on === null) return -1;
-    return byString(b.last_vote_on, a.last_vote_on);
-  }
-  return byString(a.text_sha256, b.text_sha256);
+  return byVoteThenHash(a, b);
 }
 
 /** `<kind>|<text_sha256>`: the queue holds one entry per key. */
@@ -89,7 +133,10 @@ export function labelQueueKey(e: Pick<LabelQueueEntry, 'kind' | 'text_sha256'>):
   return `${e.kind}|${e.text_sha256}`;
 }
 
-/** L + 40 hex + A or B for the label passes, S + 40 hex for a screen (PC12B-53). */
+/**
+ * L + 40 hex + A or B for the label passes, S + 40 hex for a screen, W + 40 hex for own words
+ * (PC12B-53).
+ */
 export function customIdForLabel(e: Pick<LabelQueueEntry, 'kind' | 'text_sha256'>): string {
   const hex = e.text_sha256.slice(0, 40);
   switch (e.kind) {
@@ -99,12 +146,31 @@ export function customIdForLabel(e: Pick<LabelQueueEntry, 'kind' | 'text_sha256'
       return `L${hex}B`;
     case 'issue_screen':
       return `S${hex}`;
+    case 'own_words':
+      return ownWordsCustomId(e.text_sha256);
   }
 }
 
-/** The findings pass of a kind: `LA`, `LB` or `S`. */
-export function findingsPassOf(kind: LabelKind): 'LA' | 'LB' | 'S' {
-  return kind === 'label_a' ? 'LA' : kind === 'label_b' ? 'LB' : 'S';
+export type FindingsPass = 'LA' | 'LB' | 'S' | 'W';
+
+/** The findings pass of a kind: `LA`, `LB`, `S` or `W`. */
+export function findingsPassOf(kind: LabelKind): FindingsPass {
+  switch (kind) {
+    case 'label_a':
+      return 'LA';
+    case 'label_b':
+      return 'LB';
+    case 'issue_screen':
+      return 'S';
+    case 'own_words':
+      return 'W';
+  }
+}
+
+/** `labels/findings/<text_sha256>/<pass>.json`, the own-words pass `W` included. */
+export function labelFindingsKey(textSha256: string, pass: FindingsPass): string {
+  if (pass !== 'W') return bucketKeys.labelFindings(textSha256, pass);
+  return `${RECORDS_PREFIXES.findings}${Sha256.parse(textSha256)}/W.json`;
 }
 
 /** A label pass's max_tokens: 2,500, or 4,000 for the retry after a max_tokens stop (PC12B-57). */
@@ -151,7 +217,7 @@ export async function enqueueLabels(
   for (const entry of entries) {
     const parsed = LabelQueueEntrySchema.parse(entry);
     const done = await bucket.head(
-      bucketKeys.labelFindings(parsed.text_sha256, findingsPassOf(parsed.kind)),
+      labelFindingsKey(parsed.text_sha256, findingsPassOf(parsed.kind)),
     );
     if (done !== null) {
       skippedDone += 1;
@@ -186,6 +252,11 @@ export type LabelSubmitDeps = {
   vocabulary: LabelVocabulary & { rubricVersions: Readonly<Record<string, string>> };
   select: (sorted: readonly LabelQueueEntry[]) => readonly LabelQueueEntry[];
   workflow: 'ai-submit' | 'spike-labels';
+  /**
+   * The rubric gate's inputs (D-784), read once per `ai-submit` run; when absent, data/issues.yaml
+   * and data/rubric/ are read. The spike's submit never reads them.
+   */
+  rubric?: () => Promise<RubricGateInputs>;
 };
 export type LabelSubmitReport = {
   reserved: number;
@@ -220,10 +291,37 @@ function sum(items: readonly ReservedLabel[]): number {
   return items.reduce((total, item) => total + item.microUsd, 0);
 }
 
+function isLabelPass(kind: LabelKind): boolean {
+  return kind === 'label_a' || kind === 'label_b';
+}
+
 /**
- * Submit in PIPE-ai-runner's order: the two stopped files, the month's state of both lines, the
- * reservation walk on `labels`, the batches with their manifests and markers, the stopped file,
- * the ledger object, the month totals last. On a dry-run bucket it stops after the walk.
+ * The rubric gate (D-784): for `ai-submit`, true while any issue of data/issues.yaml has no rubric
+ * family, logged once with the count of issues missing and of pass A and pass B entries left.
+ */
+async function rubricHold(
+  ctx: RunContext,
+  deps: LabelSubmitDeps,
+  queue: readonly LabelQueueEntry[],
+): Promise<boolean> {
+  if (deps.workflow !== 'ai-submit') return false;
+  const inputs = await (deps.rubric ?? (() => loadRubricGateInputs()))();
+  const missing = rubricMissingIssues(inputs.issueIds, inputs.files);
+  if (missing.length === 0) return false;
+  ctx.log.warn('ai.skipped', {
+    command: 'ai-submit --kind label',
+    reason: 'rubric_incomplete',
+    missing: missing.length,
+    held: queue.filter((entry) => isLabelPass(entry.kind)).length,
+  });
+  return true;
+}
+
+/**
+ * Submit in PIPE-ai-runner's order: the two stopped files, the rubric gate, the month's state of
+ * both lines, the reservation walk on `labels`, the batches with their manifests and markers, the
+ * stopped file, the ledger object, the month totals last. On a dry-run bucket it stops after the
+ * walk.
  */
 export async function runLabelSubmit(
   ctx: RunContext,
@@ -242,6 +340,10 @@ export async function runLabelSubmit(
     return { reserved: 0, batches: [], dropped: 0, stopped: labelsStopped.reason, exitCode: 0 };
   }
 
+  const queueEntries = await readLabelQueue(bucket);
+  // D-784: before any reservation; held entries stay in the queue exactly as they are.
+  const holdLabels = await rubricHold(ctx, deps, queueEntries);
+
   const runId = labelRunId(ctx.runId);
   const objects = await readLedgerObjects(bucket, month);
   const labelsCap = shareMicroUsd(deps.labelsBudgetUsd);
@@ -256,9 +358,10 @@ export async function runLabelSubmit(
     newId,
   });
 
-  const queueEntries = await readLabelQueue(bucket);
   const queue = new Map(queueEntries.map((entry) => [labelQueueKey(entry), entry]));
-  const candidates = deps.select([...queueEntries].sort(compareLabelQueue));
+  const candidates = deps
+    .select([...queueEntries].sort(compareLabelQueue))
+    .filter((entry) => !(holdLabels && isLabelPass(entry.kind)));
   const reserved: ReservedLabel[] = [];
   const removed: string[] = [];
   let tooLarge = 0;
@@ -361,6 +464,10 @@ export async function runLabelSubmit(
         basis: bases[i] ?? null,
         entry: item.entry,
         reserved_micro_usd: item.microUsd,
+        // The family versions of the rubric block a label pass is sent with.
+        ...(isLabelPass(item.entry.kind)
+          ? { family_versions: { ...deps.vocabulary.rubricVersions } }
+          : {}),
       })),
     };
     const pendingKey = bucketKeys.aiBatchPendingManifest(runId, index + 1);
@@ -450,4 +557,343 @@ export async function runLabelSubmit(
     exitCode,
   });
   return { reserved: kept.length, batches, dropped, stopped, exitCode };
+}
+
+// --- the queue builders, order and re-labelling plan ------------------------------------------
+
+/** One text unit to label: a version's text, or one division of a larger bill. */
+export type LabelAJob = {
+  readonly body: string;
+  readonly versionKey: string;
+  readonly textSha256: string;
+  readonly textChars: number;
+  readonly lastVoteOn: string | null;
+};
+/** One issue-screen request: its block text, the text's hash, the measure keys in item order. */
+export type ScreenBlock = {
+  readonly body: string;
+  readonly text: string;
+  readonly sha256: string;
+  readonly items: readonly string[];
+  readonly lastVoteOn: string | null;
+};
+export type OwnWordsPage = {
+  readonly pageUrl: string;
+  readonly textSha256: string;
+  readonly textChars: number;
+};
+
+/** PIPE-text-extract rule 6: the fixed block and the variable text at 2.5 characters a token. */
+function estimate(fixedBlockChars: number, textChars: number): number {
+  return Math.max(1, Math.ceil((fixedBlockChars + textChars) / 2.5));
+}
+
+/**
+ * D-282: a request estimated above the limit is refused before it is sent, so it is not queued;
+ * the queue's schema holds no larger estimate.
+ */
+function underLimit(entry: LabelQueueEntry): boolean {
+  return entry.est_input_tokens <= PROMPT_TOKEN_LIMIT;
+}
+
+/** One `label_a` entry per text unit (a division is its own unit). */
+export function labelAEntries(
+  jobs: readonly LabelAJob[],
+  fixedBlockChars: number,
+  now: Date,
+): LabelQueueEntry[] {
+  return jobs
+    .map((job): LabelQueueEntry => ({
+      kind: 'label_a',
+      text_sha256: job.textSha256,
+      body: job.body,
+      version_key: job.versionKey,
+      items: null,
+      page_url: null,
+      last_vote_on: job.lastVoteOn,
+      est_input_tokens: estimate(fixedBlockChars, job.textChars),
+      attempt: 1,
+      enqueued_at: now.toISOString(),
+    }))
+    .filter(underLimit);
+}
+
+/** One `issue_screen` entry per block, its items the block's measure keys. */
+export function screenEntries(
+  blocks: readonly ScreenBlock[],
+  fixedBlockChars: number,
+  now: Date,
+): LabelQueueEntry[] {
+  return blocks
+    .map((block): LabelQueueEntry => ({
+      kind: 'issue_screen',
+      text_sha256: block.sha256,
+      body: block.body,
+      version_key: null,
+      items: [...block.items],
+      page_url: null,
+      last_vote_on: block.lastVoteOn,
+      est_input_tokens: estimate(fixedBlockChars, block.text.length),
+      attempt: 1,
+      enqueued_at: now.toISOString(),
+    }))
+    .filter(underLimit);
+}
+
+/** One `own_words` entry per page, with no body and its page URL. */
+export function ownWordsEntries(
+  pages: readonly OwnWordsPage[],
+  fixedBlockChars: number,
+  now: Date,
+): LabelQueueEntry[] {
+  return pages
+    .map((page): LabelQueueEntry => ({
+      kind: 'own_words',
+      text_sha256: page.textSha256,
+      body: null,
+      version_key: null,
+      items: null,
+      page_url: page.pageUrl,
+      last_vote_on: null,
+      est_input_tokens: estimate(fixedBlockChars, page.textChars),
+      attempt: 1,
+      enqueued_at: now.toISOString(),
+    }))
+    .filter(underLimit);
+}
+
+/**
+ * The queue with `added` merged in: one entry per kind and text; an added entry whose text already
+ * has findings for its pass is dropped unless its hash is in `relabel`; a queued entry is kept as
+ * it is, with its `enqueued_at`.
+ */
+export function mergeLabelsQueue(
+  existing: readonly LabelQueueEntry[],
+  added: readonly LabelQueueEntry[],
+  hasFindings: (textSha256: string, pass: FindingsPass) => boolean,
+  relabel: ReadonlySet<string>,
+): LabelQueueEntry[] {
+  const merged = new Map<string, LabelQueueEntry>();
+  for (const entry of existing) {
+    const key = labelQueueKey(entry);
+    if (!merged.has(key)) merged.set(key, entry);
+  }
+  for (const entry of added) {
+    const key = labelQueueKey(entry);
+    if (merged.has(key)) continue;
+    const done = hasFindings(entry.text_sha256, findingsPassOf(entry.kind));
+    if (done && !relabel.has(entry.text_sha256)) continue;
+    merged.set(key, entry);
+  }
+  return [...merged.values()];
+}
+
+/**
+ * PC12B-54 with the body order of `bodies.yaml`: pass B, pass A, the screen, own words; within a
+ * kind by the body's `sort` (a body with none after them by key, a null body after every body),
+ * then the newest roll call first (none last), then the hash. The same entries give the same order.
+ */
+export function orderLabelsQueue(
+  entries: readonly LabelQueueEntry[],
+  bodySort: ReadonlyMap<string, number>,
+): LabelQueueEntry[] {
+  const rank = (body: string | null): readonly [number, number] => {
+    if (body === null) return [2, 0];
+    const sort = bodySort.get(body);
+    return sort === undefined ? [1, 0] : [0, sort];
+  };
+  return [...entries].sort((a, b) => {
+    const kind = KIND_ORDER[a.kind] - KIND_ORDER[b.kind];
+    if (kind !== 0) return kind;
+    const [groupA, sortA] = rank(a.body);
+    const [groupB, sortB] = rank(b.body);
+    if (groupA !== groupB) return groupA - groupB;
+    if (sortA !== sortB) return sortA - sortB;
+    if (a.body !== null && b.body !== null && a.body !== b.body) return byString(a.body, b.body);
+    return byVoteThenHash(a, b);
+  });
+}
+
+/** The issue of a family id: the part before its first dot. */
+function issueOfFamily(familyId: string): string {
+  const dot = familyId.indexOf('.');
+  return dot === -1 ? familyId : familyId.slice(0, dot);
+}
+
+/**
+ * The texts to label again (PIPE-rubric step 4): a text holding a label of an issue whose family
+ * set changed, or one of whose families' versions in `current` differs from the version its
+ * findings were made under. A model change re-queues nothing by itself, and a text tagged to no
+ * changed issue is never re-queued.
+ */
+export function relabelPlan(
+  labelled: readonly {
+    textSha256: string;
+    issueIds: readonly string[];
+    familyVersions: Readonly<Record<string, string>>;
+  }[],
+  current: ReadonlyMap<string, string>,
+  familiesByIssue: ReadonlyMap<string, readonly string[]>,
+): ReadonlySet<string> {
+  const out = new Set<string>();
+  for (const text of labelled) {
+    const changed = text.issueIds.some((issue) => {
+      const now = [...(familiesByIssue.get(issue) ?? [])].sort(byString);
+      const then = Object.keys(text.familyVersions)
+        .filter((family) => issueOfFamily(family) === issue)
+        .sort(byString);
+      if (now.length !== then.length || now.some((family, i) => family !== then[i])) {
+        return true;
+      }
+      return now.some((family) => current.get(family) !== text.familyVersions[family]);
+    });
+    if (changed) out.add(text.textSha256);
+  }
+  return out;
+}
+
+// --- the records label source of `ai-submit --kind label` --------------------------------------
+
+type ScopeRows = {
+  readonly versions: ReadonlyMap<string, VersionRow>;
+  readonly measures: ReadonlyMap<string, RecordsMeasureRow>;
+};
+
+const LABEL_IDENTIFIER_MAX = 60;
+const LABEL_TITLE_MAX = 2000;
+const LABEL_VERSION_CODE_MAX = 13;
+
+function clip(text: string, max: number): string {
+  return text.length <= max ? text : text.slice(0, max);
+}
+
+async function readCachedText(bucket: DataBucket, textSha256: string): Promise<string | null> {
+  const bytes = await bucket.getBytes(bucketKeys.textCache(textSha256));
+  return bytes === null ? null : gunzipSync(bytes).toString('utf8');
+}
+
+async function collectRows<T>(
+  rows: AsyncIterable<T>,
+  key: (row: T) => string,
+): Promise<Map<string, T>> {
+  const out = new Map<string, T>();
+  for await (const row of rows) out.set(key(row), row);
+  return out;
+}
+
+/**
+ * The records label source: the resolver building each queue entry's request, the vocabulary of
+ * the rubric (with every issue of data/issues.yaml, so the screen answers over all of them) and no
+ * held entry. A label pass reads its version and measure rows from the newest ingest output of
+ * its body's scope; every request reads its text from `cache/text/` exactly as stored.
+ */
+export async function recordsLabelSource(
+  ctx: RunContext,
+  opts: { readonly repoRoot?: string } = {},
+): Promise<{
+  resolve: LabelResolver;
+  vocabulary: LabelSubmitDeps['vocabulary'];
+  held: ReadonlySet<string>;
+}> {
+  const root = opts.repoRoot ?? repoRoot();
+  const dir = join(root, 'data');
+  const issues = [...(await loadIssues(dir))].sort((a, b) => a.sort - b.sort);
+  const issueIds = issues.map((issue) => issue.id);
+  const issueLines: IssueLine[] = issues.map((issue) => ({ id: issue.id, name: issue.name }));
+  const families = rubricFamilies(await loadRubricFiles(dir), issueIds);
+  const vocabulary = { ...labelVocabulary(families), issues: issueIds };
+  const labelBlock = labelFixedBlock(rubricForPrompt(families));
+  const labelBlockTokens = estimateTokens(labelBlock.length);
+  const screenBlock = screenFixedBlock();
+  const screenBlockTokens = estimateTokens(screenBlock.length);
+  const ownWordsBlockTokens = estimateTokens(ownWordsFixedBlock(issueLines).length);
+  const bodies = new Map((loadRecordsFiles(root).bodies ?? []).map((body) => [body.key, body]));
+  const scopes = new Map<string, Promise<ScopeRows>>();
+
+  const scopeOf = (body: string): { stage: RecordsIngestStage; scope: string } | null => {
+    const entry = bodies.get(body);
+    const scope = entry?.scope ?? parseBodyKey(body)?.scope ?? null;
+    if (scope === null) return null;
+    const congress = entry === undefined ? scope === 'US' : entry.tier === 'congress';
+    return { stage: congress ? 's13-records-congress' : 's13-records-openstates', scope };
+  };
+
+  const rowsOf = (stage: RecordsIngestStage, scope: string): Promise<ScopeRows> => {
+    const key = `${stage}|${scope}`;
+    let found = scopes.get(key);
+    if (found === undefined) {
+      found = (async () => ({
+        versions: await collectRows(
+          readRecordsRows(ctx, stage, scope, 'measure_versions', RecordsVersionRowSchema),
+          (row) => row.source_key,
+        ),
+        measures: await collectRows(
+          readRecordsRows(ctx, stage, scope, 'measures', RecordsMeasureRowSchema),
+          (row) => row.source_key,
+        ),
+      }))();
+      scopes.set(key, found);
+    }
+    return found;
+  };
+
+  const resolve: LabelResolver = async (entry, cache) => {
+    const text = await readCachedText(ctx.bucket, entry.text_sha256);
+    if (text === null) return null;
+    switch (entry.kind) {
+      case 'own_words': {
+        if (entry.page_url === null) return null;
+        const request = buildOwnWordsRequest(
+          { pageUrl: entry.page_url, retrieved: entry.enqueued_at.slice(0, 10), text },
+          issueLines,
+        );
+        return { request, fixedTokens: ownWordsBlockTokens, basis: null };
+      }
+      case 'issue_screen': {
+        const estimatedPromptTokens = estimateTokens(screenBlock.length + text.length);
+        assertWithinLimit(estimatedPromptTokens);
+        // The block text is screenUserText of the items (PIPE-issue-screen step 2), so this is
+        // the request buildIssueScreenRequest builds from them.
+        const request: AiRequest = {
+          system: screenBlock,
+          content: [{ type: 'text', text }],
+          maxTokens: SCREEN_MAX_TOKENS,
+          outputSchema: issueScreenJsonSchema(issueIds, entry.items?.length ?? 0),
+          estimatedPromptTokens,
+          thinking: 'disabled',
+          cacheSystem: false,
+        };
+        return { request, fixedTokens: screenBlockTokens, basis: null };
+      }
+      case 'label_a':
+      case 'label_b': {
+        const where = entry.body === null ? null : scopeOf(entry.body);
+        const rows = where === null ? null : await rowsOf(where.stage, where.scope);
+        const version =
+          entry.version_key === null ? undefined : rows?.versions.get(entry.version_key);
+        const measure = version === undefined ? undefined : rows?.measures.get(version.measure_key);
+        const basis = version?.text_basis ?? null;
+        if (basis === null || measure === undefined) {
+          ctx.log.warn('label_source.version_missing', { bodyKey: entry.body });
+          return null;
+        }
+        const input = toLabelMeasureInput({
+          body: entry.body,
+          identifier: clip(measure.identifier, LABEL_IDENTIFIER_MAX),
+          title: clip(measure.title === '' ? measure.identifier : measure.title, LABEL_TITLE_MAX),
+          versionCode: clip(version?.version_code ?? '', LABEL_VERSION_CODE_MAX),
+          basis,
+          text,
+        });
+        const options = { maxTokens: labelMaxTokens(entry), cache };
+        const request =
+          entry.kind === 'label_a'
+            ? buildLabelARequest(input, labelBlock, vocabulary, options)
+            : buildLabelBRequest(input, labelBlock, options);
+        return { request, fixedTokens: labelBlockTokens, basis };
+      }
+    }
+  };
+
+  return { resolve, vocabulary, held: new Set() };
 }

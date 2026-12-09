@@ -1,8 +1,16 @@
 // TEST-records-label-flow, the collect half, and TEST-records-ai-inputs on the findings file: the
 // grounding, the clean-or-mixed flag, the retry, pass B and the two-pass agreement, with FakeAi.
+import { join } from 'node:path';
+import type { AiOutcome } from '@citizenrun/ai';
+import { BMeasureLabelSchema } from '@citizenrun/shared/kinds';
+import type { BMeasureLabel } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
+import { storeText } from '../crawlers/text-store.ts';
 import { tightKey } from '../extract/grounding.ts';
+import { LabelManifestSchema } from '../extract/manifest.ts';
+import { billXmlToText } from '../sources/govinfo-text.ts';
+import { readSavedSample } from '../testing/saved-sample.ts';
 import { runCollect } from '../extract/collect.ts';
 import { readLedgerObjects } from '../extract/ledger.ts';
 import { FIXTURE_NOW } from '../extract/queue.fixtures.ts';
@@ -12,15 +20,24 @@ import { FakeAi } from '../testing/fakes/ai.ts';
 import type { FakeScript } from '../testing/fakes/ai.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
+  OwnWordsFindingsSchema,
+  assembleLabels,
+  collectLabelItem,
   combineLabels,
+  compareRelabelled,
   groundLabelQuote,
+  groundOwnWordsQuote,
   LabelFindingsFileSchema,
+  readOwnWordsFindings,
   versionAgrees,
 } from './label-collect.ts';
-import type { LabelFindingsFile } from './label-collect.ts';
+import type { AssembleInput, LabelFindingsFile, OwnWordsFindings } from './label-collect.ts';
+import { fixturesDir } from './motion-rules.fixtures.ts';
+import { codeHalfMixed } from './versions.ts';
 import {
   FIXTURE_TEXT,
   FIXTURE_TITLE,
+  FIXTURE_VOCABULARY,
   FixtureLabels,
   QUOTE_DIRECTION,
   QUOTE_OFFSET,
@@ -31,6 +48,7 @@ import {
 } from './label-queue.fixtures.ts';
 import {
   customIdForLabel,
+  labelFindingsKey,
   readLabelQueue,
   runLabelSubmit,
   writeLabelQueue,
@@ -550,5 +568,546 @@ describe('label collect', () => {
     for (const quote of quotes) {
       if (quote !== null) expect(tightKey(FIXTURE_TEXT)).toContain(tightKey(quote));
     }
+  });
+});
+
+// --- the assembled labels, re-labelling (PIPE-ai-label) and own words (PIPE-own-words) -------
+
+const VERSION_KEY = 'congress:118:hr:9001@eh';
+const VERSION: AssembleInput['version'] = {
+  key: VERSION_KEY,
+  measureKey: 'congress:118:hr:9001',
+  textBasis: 'whole',
+  units: 1,
+  unitsFromSummary: false,
+  codeHalf: { mixed: false, quote: null },
+};
+const FAMILY_VERSIONS = new Map([
+  [AID[1], '2026.1'],
+  [CLIMATE[1], '2026.3'],
+]);
+const CHECKED_AT = FIXTURE_NOW.toISOString();
+
+function laFile(
+  labels: readonly Label[],
+  unrelated: { value: boolean; quote: string | null } = { value: false, quote: null },
+  binding = true,
+): LabelFindingsFile {
+  return fileWith({
+    labels: labels.map(([issue, family, country, yes, quote]) => ({
+      issue,
+      family,
+      country,
+      yes_means: yes,
+      quote,
+      method: 'two_pass' as const,
+    })),
+    unrelated,
+    binding,
+  });
+}
+
+function lbFile(
+  lines: readonly (readonly [
+    issue: string,
+    family: string,
+    country: string | null,
+    direction: 'advances' | 'reverses' | 'none',
+    clean: 'clean' | 'mixed',
+    quote: string,
+  ])[],
+  status: LabelFindingsFile['status'] = 'ok',
+): LabelFindingsFile {
+  return fileWith({
+    pass: 'LB',
+    status,
+    labels: [],
+    unrelated: null,
+    binding: null,
+    lines: lines.map(([issue, family, country, direction, clean, quote]) => ({
+      issue,
+      family,
+      country,
+      direction,
+      clean,
+      quote,
+    })),
+  });
+}
+
+function assemble(
+  passA: readonly LabelFindingsFile[],
+  passB: readonly (LabelFindingsFile | null)[],
+  version: Partial<AssembleInput['version']> = {},
+): BMeasureLabel[] {
+  return assembleLabels({
+    version: { ...VERSION, ...version },
+    passA,
+    passB,
+    familyVersions: FAMILY_VERSIONS,
+    model: 'claude-haiku-5-5',
+    checkedAt: CHECKED_AT,
+  });
+}
+
+const AID_LINE = [...AID, 'reverses', 'clean', QUOTE_DIRECTION] as const;
+
+describe('assembleLabels', () => {
+  it('agreement table: pass A direction and the same pass B line keep the direction', () => {
+    const [row] = assemble([laFile([[...AID, 'reverses', QUOTE_DIRECTION]])], [lbFile([AID_LINE])]);
+    expect(row).toEqual({
+      source_key: `${VERSION_KEY}|defund-israel|defund-israel.military-aid-israel`,
+      version_key: VERSION_KEY,
+      measure_key: 'congress:118:hr:9001',
+      issue_id: 'defund-israel',
+      family_id: 'defund-israel.military-aid-israel',
+      country: 'IL',
+      yes_means: 'reverses',
+      clean: 'clean',
+      clean_quote: null,
+      binding: true,
+      quote: QUOTE_DIRECTION,
+      quote_source: 'text',
+      method: 'two_pass',
+      status: 'tagged',
+      rubric_version: '2026.1',
+      model: 'claude-haiku-5-5',
+      audited_on: null,
+      checked_at: CHECKED_AT,
+    });
+  });
+
+  it('pass B disagreement on direction stores no direction and keeps the tag', () => {
+    const la = laFile([[...AID, 'reverses', QUOTE_DIRECTION]]);
+    const cases: (LabelFindingsFile | null)[] = [
+      lbFile([[...AID, 'advances', 'clean', QUOTE_DIRECTION]]),
+      lbFile([[...AID, 'none', 'clean', QUOTE_DIRECTION]]),
+      lbFile([]),
+      lbFile([], 'no_label'),
+      lbFile([], 'truncated'),
+      // Another country is another line.
+      lbFile([
+        [
+          'defund-israel',
+          'defund-israel.military-aid-israel',
+          'IR',
+          'reverses',
+          'clean',
+          QUOTE_DIRECTION,
+        ],
+      ]),
+      null,
+    ];
+    for (const lb of cases) {
+      const rows = assemble([la], [lb]);
+      expect(rows.map((r) => [r.issue_id, r.family_id, r.yes_means, r.status])).toEqual([
+        ['defund-israel', 'defund-israel.military-aid-israel', null, 'tagged'],
+      ]);
+    }
+  });
+
+  it('unclear runs no pass B and stores no direction', () => {
+    const rows = assemble([laFile([[...AID, 'unclear', QUOTE_DIRECTION]])], [null]);
+    expect(rows.map((r) => [r.yes_means, r.method, r.clean])).toEqual([
+      [null, 'two_pass', 'clean'],
+    ]);
+  });
+
+  it('a pass B line for a family pass A did not return is ignored', () => {
+    const rows = assemble(
+      [laFile([[...AID, 'reverses', QUOTE_DIRECTION]])],
+      [lbFile([AID_LINE, [...CLIMATE, 'advances', 'clean', QUOTE_OFFSET]])],
+    );
+    expect(rows.map((r) => r.family_id)).toEqual(['defund-israel.military-aid-israel']);
+  });
+
+  it("pass B's mixed line makes the family mixed with its quote", () => {
+    const [row] = assemble(
+      [laFile([[...AID, 'reverses', QUOTE_DIRECTION]])],
+      [lbFile([[...AID, 'reverses', 'mixed', QUOTE_OFFSET]])],
+    );
+    expect(row).toMatchObject({ yes_means: 'reverses', clean: 'mixed', clean_quote: QUOTE_OFFSET });
+  });
+
+  it('binding false stores no direction', () => {
+    const [row] = assemble(
+      [laFile([[...AID, 'reverses', QUOTE_DIRECTION]], undefined, false)],
+      [lbFile([AID_LINE])],
+    );
+    expect(row).toMatchObject({ yes_means: null, binding: false, method: 'two_pass' });
+  });
+
+  it('a title basis tag is title_only and passes the shape check', () => {
+    const rows = assemble(
+      [
+        laFile([
+          [...AID, 'reverses', FIXTURE_TITLE],
+          ['defund-israel', 'defund-israel.anti-boycott-laws', 'IL', 'advances', FIXTURE_TITLE],
+        ]),
+      ],
+      [null],
+      { textBasis: 'title' },
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      source_key: `${VERSION_KEY}|defund-israel|`,
+      method: 'title_only',
+      family_id: null,
+      country: null,
+      yes_means: null,
+      clean: null,
+      clean_quote: null,
+      binding: null,
+      rubric_version: null,
+      quote_source: 'title',
+    });
+  });
+
+  it('a refusal leaves the measure untagged', () => {
+    expect(
+      assemble(
+        [fileWith({ status: 'no_label', labels: [], unrelated: null, binding: null })],
+        [null],
+      ),
+    ).toEqual([]);
+  });
+
+  it('mixed by the code half', async () => {
+    const xml = Buffer.from(
+      (await readSavedSample(join(fixturesDir('us-house'), 'texts/BILLS-118hr6126eh.xml'))).bytes,
+    ).toString('utf8');
+    const text = billXmlToText(xml).text;
+    const quote =
+      text
+        .split('\n')
+        .find((line) => /\brescinded\b/u.test(line))
+        ?.trim() ?? null;
+    expect(codeHalfMixed(null, text)).toBe(true);
+    expect(quote).not.toBeNull();
+    const [row] = assemble(
+      [laFile([[...AID, 'reverses', QUOTE_DIRECTION]])],
+      [lbFile([AID_LINE])],
+      {
+        key: 'congress:118:hr:6126@eh',
+        measureKey: 'congress:118:hr:6126',
+        codeHalf: { mixed: true, quote: (quote ?? '').slice(0, 600) },
+      },
+    );
+    expect(row).toMatchObject({ clean: 'mixed', clean_quote: (quote ?? '').slice(0, 600) });
+    // A grounded mixed signal keeps the agreed direction.
+    expect(row?.yes_means).toBe('reverses');
+  });
+
+  it("mixed by pass A's grounded flag", () => {
+    const [row] = assemble(
+      [laFile([[...AID, 'reverses', QUOTE_DIRECTION]], { value: true, quote: QUOTE_OFFSET })],
+      [lbFile([AID_LINE])],
+    );
+    expect(row).toMatchObject({ clean: 'mixed', clean_quote: QUOTE_OFFSET, yes_means: 'reverses' });
+  });
+
+  it('ungrounded flag gives no direction', () => {
+    // Collect kept the flag and dropped its ungrounded quote (counted mixed_flag_ungrounded).
+    const [row] = assemble(
+      [laFile([[...AID, 'reverses', QUOTE_DIRECTION]], { value: true, quote: null })],
+      [lbFile([AID_LINE])],
+    );
+    expect(row).toMatchObject({ yes_means: null, clean: 'clean', clean_quote: null });
+    // With pass B's mixed line as another signal, the label is mixed with that quote.
+    const [other] = assemble(
+      [laFile([[...AID, 'reverses', QUOTE_DIRECTION]], { value: true, quote: null })],
+      [lbFile([[...AID, 'reverses', 'mixed', QUOTE_OFFSET]])],
+    );
+    expect(other).toMatchObject({
+      yes_means: 'reverses',
+      clean: 'mixed',
+      clean_quote: QUOTE_OFFSET,
+    });
+  });
+
+  it('divisions merged, first unit wins', () => {
+    const rows = assemble(
+      [
+        laFile([[...AID, 'reverses', QUOTE_DIRECTION]]),
+        laFile([
+          [...AID, 'advances', QUOTE_OFFSET],
+          [...CLIMATE, 'unclear', QUOTE_OFFSET],
+        ]),
+      ],
+      [lbFile([AID_LINE]), null],
+      { units: 2, codeHalf: { mixed: false, quote: 'DIVISION A—Fixture' } },
+    );
+    expect(rows.map((r) => [r.family_id, r.quote, r.yes_means, r.clean, r.clean_quote])).toEqual([
+      [
+        'defund-israel.military-aid-israel',
+        QUOTE_DIRECTION,
+        'reverses',
+        'mixed',
+        'DIVISION A—Fixture',
+      ],
+      ['climate.emissions-limits', QUOTE_OFFSET, null, 'mixed', 'DIVISION A—Fixture'],
+    ]);
+    expect(rows[1]?.rubric_version).toBe('2026.3');
+  });
+
+  it('quote over 600 characters dropped', () => {
+    // A findings file holds no longer quote; a caller's own pass A input is checked again.
+    const la = laFile([[...CLIMATE, 'unclear', 'x'.repeat(600)]]);
+    const long = { ...LA_LABEL, quote: 'x'.repeat(601) };
+    const rows = assemble([{ ...la, labels: [long, ...la.labels] }], [null]);
+    expect(rows.map((r) => r.family_id)).toEqual(['climate.emissions-limits']);
+  });
+
+  it('rows pass BMeasureLabelSchema and the T-measure_labels checks', () => {
+    const rows = [
+      ...assemble([laFile([[...AID, 'reverses', QUOTE_DIRECTION]])], [lbFile([AID_LINE])]),
+      ...assemble(
+        [laFile([[...AID, 'reverses', QUOTE_DIRECTION]], { value: true, quote: QUOTE_OFFSET })],
+        [null],
+      ),
+      ...assemble([laFile([[...AID, 'unclear', FIXTURE_TITLE]])], [null], { textBasis: 'title' }),
+      ...assemble([laFile([[...CLIMATE, 'unclear', QUOTE_OFFSET]])], [null], {
+        textBasis: 'abstract',
+      }),
+      ...assemble([laFile([[...CLIMATE, 'unclear', QUOTE_OFFSET]])], [null], {
+        unitsFromSummary: true,
+      }),
+    ];
+    expect(rows.map((r) => r.quote_source)).toEqual([
+      'text',
+      'text',
+      'title',
+      'abstract',
+      'summary',
+    ]);
+    for (const row of rows) {
+      expect(BMeasureLabelSchema.safeParse(row).success).toBe(true);
+      if (row.method === 'two_pass') expect(row.rubric_version).toMatch(/^\d{4}\.\d+$/);
+      if (row.clean === 'mixed') expect(row.clean_quote).not.toBeNull();
+    }
+    // The checks refuse a mixed label with no quote and a title_only label with a family.
+    const [two] = rows;
+    if (two === undefined) throw new Error('expected a row');
+    expect(
+      BMeasureLabelSchema.safeParse({ ...two, clean: 'mixed', clean_quote: null }).success,
+    ).toBe(false);
+    expect(BMeasureLabelSchema.safeParse({ ...two, method: 'title_only' }).success).toBe(false);
+  });
+
+  it('keep status when unchanged, tagged when changed', () => {
+    const [previous] = assemble(
+      [laFile([[...AID, 'reverses', QUOTE_DIRECTION]])],
+      [lbFile([AID_LINE])],
+    );
+    if (previous === undefined) throw new Error('expected a row');
+    const nextText = `SEC. 9. NEW.\n${QUOTE_DIRECTION.replace('Israel.', 'Israel.  ')}`;
+    expect(compareRelabelled(previous, { ...previous }, nextText)).toBe('keep_status');
+    expect(compareRelabelled(previous, { ...previous, yes_means: null }, nextText)).toBe('changed');
+    expect(compareRelabelled(previous, { ...previous }, 'SEC. 1. Other text.')).toBe('changed');
+    expect(
+      compareRelabelled(
+        previous,
+        { ...previous, family_id: 'defund-israel.anti-boycott-laws' },
+        nextText,
+      ),
+    ).toBe('changed');
+  });
+});
+
+const OWN_PAGE = [
+  'Fixture Campaign for State House',
+  'On housing: “We will cap rent increases at three percent every year for every tenant.” That is the plan.',
+  'Paid for by a fixture committee.',
+].join('\n');
+const OWN_PAGE_URL = 'https://fixture.example.test/issues';
+
+/** Collects one own-words result over `pageText` as collect's label branch does. */
+async function collectOwnWordsResult(
+  pageText: string,
+  outcome: AiOutcome,
+): Promise<{ bucket: DataBucket; sha: string; findings: OwnWordsFindings | null }> {
+  const bucket = createMemoryBucket();
+  const sha = await storeText(bucket, pageText);
+  const entry = labelEntry('own_words', sha, { page_url: OWN_PAGE_URL });
+  const manifest = LabelManifestSchema.parse({
+    run_id: 'run-1-labels',
+    created_at: CHECKED_AT,
+    purpose: 'labels',
+    model: 'claude-haiku-5-5',
+    prompt_versions: { label: 'label-v2', screen: 'screen-v1' },
+    cache: false,
+    vocabulary: { issues: [], families: [], countries: [], rubric_versions: {} },
+    batch_id: 'msgbatch_fixture_1',
+    items: [
+      {
+        custom_id: `W${sha.slice(0, 40)}`,
+        kind: 'own_words',
+        text_sha256: sha,
+        version_key: null,
+        body: null,
+        items: null,
+        attempt: 1,
+        basis: null,
+        entry,
+        reserved_micro_usd: 1,
+      },
+    ],
+  });
+  const [item] = manifest.items;
+  if (item === undefined) throw new Error('expected an item');
+  const collected = await collectLabelItem(labelContext(bucket), manifest, item, {
+    customId: item.custom_id,
+    type: 'succeeded',
+    outcome,
+  });
+  expect(collected.findings).toBeNull();
+  expect(collected.requeue).toEqual([]);
+  return { bucket, sha, findings: collected.ownWords };
+}
+
+const USAGE = {
+  inputTokens: 100,
+  outputTokens: 10,
+  cacheWrite5mTokens: 0,
+  cacheWrite1hTokens: 0,
+  cacheReadTokens: 0,
+};
+
+function quotesOutcome(quotes: readonly { issue: string; quote: string }[]): AiOutcome {
+  return {
+    kind: 'end_turn',
+    blocks: [{ text: JSON.stringify({ quotes }), citedTexts: [] }],
+    usage: USAGE,
+  };
+}
+
+describe('own words', () => {
+  it("own words: smart quotes in the page and straight quotes from the model ground and store the page's span", async () => {
+    const model = '"We will cap rent increases at three percent every year for every tenant."';
+    const span = groundOwnWordsQuote(OWN_PAGE, model);
+    expect(span).toBe('“We will cap rent increases at three percent every year for every tenant.”');
+    expect(OWN_PAGE).toContain(span);
+    const { findings } = await collectOwnWordsResult(
+      OWN_PAGE,
+      quotesOutcome([{ issue: 'rent-housing', quote: model }]),
+    );
+    expect(findings).toEqual({
+      kind: 'own_words',
+      page_url: OWN_PAGE_URL,
+      text_sha256: expect.stringMatching(/^[0-9a-f]{64}$/),
+      model: 'claude-haiku-5-5',
+      stop: 'end_turn',
+      quotes: [{ issue: 'rent-housing', quote: span }],
+      dropped: { ungrounded: 0, length: 0, unknown_issue: 0 },
+    });
+  });
+
+  it('a paraphrase does not ground', async () => {
+    const paraphrase = 'We are going to limit rent increases to three percent a year for tenants.';
+    expect(groundOwnWordsQuote(OWN_PAGE, paraphrase)).toBeNull();
+    const { findings } = await collectOwnWordsResult(
+      OWN_PAGE,
+      quotesOutcome([{ issue: 'rent-housing', quote: paraphrase }]),
+    );
+    expect(findings).toMatchObject({
+      quotes: [],
+      dropped: { ungrounded: 1, length: 0, unknown_issue: 0 },
+    });
+  });
+
+  it('19 characters refused, 20 kept, 500 kept, 501 refused', async () => {
+    const page = `Start of the page. ${'q'.repeat(600)} End of the page.`;
+    expect(groundOwnWordsQuote(page, 'q'.repeat(19))).toBeNull();
+    expect(groundOwnWordsQuote(page, 'q'.repeat(20))).toBe('q'.repeat(20));
+    expect(groundOwnWordsQuote(page, 'q'.repeat(500))).toBe('q'.repeat(500));
+    expect(groundOwnWordsQuote(page, 'q'.repeat(501))).toBeNull();
+    const { findings } = await collectOwnWordsResult(
+      page,
+      quotesOutcome([
+        { issue: 'rent-housing', quote: 'q'.repeat(19) },
+        { issue: 'climate', quote: 'q'.repeat(501) },
+        { issue: 'transit', quote: 'q'.repeat(20) },
+      ]),
+    );
+    expect(findings).toMatchObject({
+      quotes: [{ issue: 'transit', quote: 'q'.repeat(20) }],
+      dropped: { ungrounded: 0, length: 2, unknown_issue: 0 },
+    });
+  });
+
+  it('skeleton-only match refused', () => {
+    const page = 'We must, now, act on rent for every tenant in the state.';
+    const quote = 'We must now act on rent for every tenant in the state.';
+    // The label rule grounds it by the skeleton key; the own-words rule does not.
+    expect(groundLabelQuote(quote, page)).toBe('grounded');
+    expect(groundOwnWordsQuote(page, quote)).toBeNull();
+  });
+
+  it('unknown issue dropped', async () => {
+    const model = 'We will cap rent increases at three percent every year for every tenant.';
+    const { findings } = await collectOwnWordsResult(
+      OWN_PAGE,
+      quotesOutcome([
+        { issue: 'not-an-issue', quote: model },
+        { issue: 'rent-housing', quote: model },
+      ]),
+    );
+    expect(findings?.quotes.map((q) => q.issue)).toEqual(['rent-housing']);
+    expect(findings?.dropped).toEqual({ ungrounded: 0, length: 0, unknown_issue: 1 });
+  });
+
+  it('refusal, truncated and invalid write no quote', async () => {
+    const cases: readonly [AiOutcome, OwnWordsFindings['stop']][] = [
+      [{ kind: 'refusal', usage: USAGE }, 'refusal'],
+      [{ kind: 'max_tokens', usage: USAGE }, 'truncated'],
+      [{ kind: 'other_stop', stopReason: 'pause_turn', usage: USAGE }, 'invalid'],
+      [
+        { kind: 'end_turn', blocks: [{ text: 'not json', citedTexts: [] }], usage: USAGE },
+        'invalid',
+      ],
+    ];
+    for (const [outcome, stop] of cases) {
+      const { findings } = await collectOwnWordsResult(OWN_PAGE, outcome);
+      expect(findings).toMatchObject({ stop, quotes: [] });
+    }
+  });
+
+  it('W findings parse with OwnWordsFindingsSchema', async () => {
+    const { bucket, sha } = await collectOwnWordsResult(
+      OWN_PAGE,
+      quotesOutcome([
+        {
+          issue: 'rent-housing',
+          quote: 'We will cap rent increases at three percent every year for every tenant.',
+        },
+      ]),
+    );
+    const raw = await bucket.getBytes(labelFindingsKey(sha, 'W'));
+    expect(raw).not.toBeNull();
+    const parsed = OwnWordsFindingsSchema.safeParse(
+      JSON.parse(Buffer.from(raw ?? []).toString('utf8')),
+    );
+    expect(parsed.success).toBe(true);
+    expect(labelFindingsKey(sha, 'W')).toBe(`labels/findings/${sha}/W.json`);
+  });
+
+  it('readOwnWordsFindings', async () => {
+    const { bucket, sha, findings } = await collectOwnWordsResult(OWN_PAGE, quotesOutcome([]));
+    expect(await readOwnWordsFindings(bucket, sha)).toEqual(findings);
+    expect(await readOwnWordsFindings(bucket, 'e'.repeat(64))).toBeNull();
+    const key = labelFindingsKey(sha, 'W');
+    await bucket.putBytes(key, Buffer.from('{"kind":"own_words"}'), 'application/json');
+    await expect(readOwnWordsFindings(bucket, sha)).rejects.toMatchObject({ objectKey: key });
+  });
+});
+
+describe('family versions', () => {
+  it("collect copies the manifest item's family versions into pass A's findings", async () => {
+    const { bucket, labels, sha, ai } = await setup();
+    await run(bucket, labels, ai, [
+      [labelEntry('label_a', sha), passA([[...AID, 'unclear', QUOTE_DIRECTION]])],
+    ]);
+    const la = await findings(bucket, sha, 'LA');
+    expect(la?.rubric_versions).toEqual(FIXTURE_VOCABULARY.rubricVersions);
   });
 });
