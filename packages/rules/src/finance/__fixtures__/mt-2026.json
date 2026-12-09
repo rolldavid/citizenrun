@@ -1,0 +1,31 @@
+{
+  "jurisdiction": "MT",
+  "cycle": 2026,
+  "calendar": "refused",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "MCA 13-37-226",
+      "url": "https://mca.legmt.gov/bills/mca/title_0130/chapter_0370/part_0020/section_0260/0130-0370-0020-0260.html",
+      "retrievedOn": "2026-12-09",
+      "sha256": "1f79fd4967c5033a623c8850825f6931e83d8a98ba3b68b17cf2b3bfa8dbfcf6"
+    },
+    {
+      "id": "periods",
+      "title": "MCA 13-37-228",
+      "url": "https://mca.legmt.gov/bills/mca/title_0130/chapter_0370/part_0020/section_0280/0130-0370-0020-0280.html",
+      "retrievedOn": "2026-12-09",
+      "sha256": "aeeb7d2fc4ef60ede2601136d45489e8e235692863876a688e2837261b052c32"
+    },
+    {
+      "id": "filing",
+      "title": "MCA 13-37-225",
+      "url": "https://mca.legmt.gov/bills/mca/title_0130/chapter_0370/part_0020/section_0250/0130-0370-0020-0250.html",
+      "retrievedOn": "2026-12-09",
+      "sha256": "c6c1812991d4cc6591e537491dc5de81d9053841d6ec4fc823b797d61305a6f4"
+    }
+  ],
+  "reports": [],
+  "notModeled": [],
+  "conflicts": []
+}
