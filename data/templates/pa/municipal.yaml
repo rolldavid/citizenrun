@@ -44,6 +44,11 @@ government_types:
           quote: A mayor, who shall be elected at municipal elections every four years.
           citation: 8 Pa.C.S. § 806(a)(1)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+          quote: "The term of an elected officer under this section shall begin the first Monday of January succeeding the individual's election."
+          citation: '8 Pa.C.S. § 806(b)'
         schedule: pa_muni_regular
         track_set: pa_muni_borough_township
         partisan:
@@ -51,7 +56,22 @@ government_types:
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: "Every ordinance enacted by council shall be presented to the mayor for the mayor's approval."
+            citation: '8 Pa.C.S. § 3301.3(a)(1)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: "If council presents the mayor with the annual tax ordinance or resolution under section 1310.1 (relating to tax ordinance or resolution), the mayor shall, within ten days of receiving the tax ordinance or resolution, approve or return the tax ordinance or resolution to the borough secretary with a statement setting forth the mayor's objections."
+            citation: '8 Pa.C.S. § 3301.3(c)(1)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'The mayor shall have full charge and control of the chief of police and the police force.'
+            citation: '8 Pa.C.S. § 1123.1(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -88,6 +108,11 @@ government_types:
           quote: Members elected under this section shall serve for a term of four years from the first Monday of January succeeding the municipal election.
           citation: 8 Pa.C.S. § 811
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+          quote: "The term of an elected officer under this section shall begin the first Monday of January succeeding the individual's election."
+          citation: '8 Pa.C.S. § 806(b)'
         schedule: pa_muni_regular
         track_set: pa_muni_borough_township
         partisan:
@@ -95,7 +120,62 @@ government_types:
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'To plan for and regulate the development of the borough by: (i) establishing and maintaining uniform building lines upon any or all borough streets under applicable law; and (ii) utilizing powers delegated by the Pennsylvania Municipalities Planning Code and other applicable laws by adopting zoning, subdivision and land use and development regulations.'
+            citation: '8 Pa.C.S. § 1202(21)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'To adopt and enforce a construction code, a property maintenance code and a fire prevention code and exercise any additional reserved powers pursuant to Chapter 32A (relating to uniform construction code, property maintenance code and reserved powers).'
+            citation: '8 Pa.C.S. § 1202(15)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'The council of the borough shall have power, by resolution for taxes levied at the same rate as or a rate lower than the previous fiscal year, and by ordinance if the tax rate increases from the previous fiscal year, to levy and collect annually a tax not exceeding 30 mills for general borough purposes'
+            citation: '8 Pa.C.S. § 1302(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1977/0/0076..HTM
+            quote: 'Each local taxing authority may by ordinance or resolution exempt from real property taxation the assessed valuation of improvements to deteriorated properties and the assessed valuation of new construction within the respective municipal governing bodies designated deteriorated areas of economically depressed communities in the amounts and in accordance with the provisions and limitations hereinafter set forth.'
+            citation: '72 P.S. § 4724(a)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'Council shall fix the rates to be charged for the water furnished to individuals, partnerships, associations or corporations and shall provide for the collection of water rents from users of water supplied by the borough.'
+            citation: '8 Pa.C.S. § 2401(c)'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'A borough may, either singly or jointly, manufacture or purchase electricity for the use of its inhabitants and own, construct, acquire by lease, purchase or otherwise gain an interest in, operate and manage or cause to be operated and managed an electric plant or project located within or without this Commonwealth.'
+            citation: '8 Pa.C.S. § 24A02(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'Council may, by ordinance, establish a police department.'
+            citation: '8 Pa.C.S. § 1121(a)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'To appropriate money annually for the expense of community nurse services to any nonprofit associations or corporations that provide community nursing services for the elderly and other needy persons, the control of communicable disease, the immunization of children, the operation of child health centers (Well-Baby Clinics), instructive visits to parents of new babies, beginning in the prenatal period, and family health guidance, including nutrition, detection and correction of defects all of which relate to the responsibilities of local boards of health.'
+            citation: '8 Pa.C.S. § 1202(40)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'Any borough shall be empowered, within its general power to levy taxes, to collect annually a tax upon all real property taxable for borough purposes, not to exceed five mills on the dollar in any one year, for the purpose of creating and maintaining a special fund to be used by its borough in making permanent street improvements and to pay contract prices for paving and other permanent street improvements'
+            citation: '8 Pa.C.S. § 1304(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'Appointed officers and employees of the borough shall receive compensation for their services as the council shall prescribe.'
+            citation: '8 Pa.C.S. § 1101'
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+            quote: 'Council shall invest borough funds consistent with sound business practice.'
+            citation: '8 Pa.C.S. § 1316(a)'
         pay: null
         pay_range: null
         benefits: null
@@ -128,6 +208,11 @@ government_types:
           quote: A tax collector, who shall be elected at municipal elections every four years and must be a properly qualified individual.
           citation: 8 Pa.C.S. § 806(a)(2)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+          quote: "The term of an elected officer under this section shall begin the first Monday of January succeeding the individual's election."
+          citation: '8 Pa.C.S. § 806(b)'
         schedule: pa_muni_regular
         track_set: pa_muni_borough_township
         partisan:
@@ -184,6 +269,11 @@ government_types:
           quote: In boroughs providing for three elected auditors, one auditor shall be elected at each municipal election for a term of six years.
           citation: 8 Pa.C.S. § 806(a)(3)(i)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=08&iFrame=true
+          quote: "The term of an elected officer under this section shall begin the first Monday of January succeeding the individual's election."
+          citation: '8 Pa.C.S. § 806(b)'
         schedule: pa_muni_regular
         track_set: pa_muni_borough_township
         partisan:
@@ -224,6 +314,11 @@ government_types:
           quote: each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election.
           citation: 11 Pa.C.S. § 10701(a)(2)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+          quote: "each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election."
+          citation: '11 Pa.C.S. § 10701(a)(2)'
         schedule: pa_muni_regular
         track_set: pa_muni_third_class_city
         partisan:
@@ -231,7 +326,22 @@ government_types:
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+            quote: 'The legislative power of every city shall be vested in a council composed of the mayor and council members.'
+            citation: '11 Pa.C.S. § 11002'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+            quote: 'The legislative power of every city shall be vested in a council composed of the mayor and council members.'
+            citation: '11 Pa.C.S. § 11002'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+            quote: 'The chief of police shall obey the orders of the mayor and make report to the mayor, which shall be presented monthly by the mayor to council.'
+            citation: '11 Pa.C.S. § 12007'
         pay: null
         pay_range: null
         benefits: null
@@ -276,6 +386,11 @@ government_types:
           quote: each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election.
           citation: 11 Pa.C.S. § 10701(a)(2)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+          quote: "each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election."
+          citation: '11 Pa.C.S. § 10701(a)(2)'
         schedule: pa_muni_regular
         track_set: pa_muni_third_class_city
         partisan:
@@ -283,7 +398,62 @@ government_types:
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1968/0/0247..HTM
+            quote: 'The governing body of each municipality, in accordance with the conditions and procedures set forth in this act, may enact, amend and repeal zoning ordinances to implement comprehensive plans and to accomplish any of the purposes of this act.'
+            citation: '53 P.S. § 10601'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+            quote: 'A city may propose and enact an ordinance to equal or exceed the minimum requirements of the Uniform Construction Code in accordance with and subject to the requirements of section 503 of the Pennsylvania Construction Code Act.'
+            citation: '11 Pa.C.S. § 141A02'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+            quote: 'Council may, by resolution for taxes levied at the same rate as or a rate lower than the previous fiscal year, and by ordinance if the tax rate increases from the previous fiscal year, levy and, in accordance with this part, provide for the collection of taxes on all property within the city that is made taxable for city purposes'
+            citation: '11 Pa.C.S. § 12531(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1977/0/0076..HTM
+            quote: 'Each local taxing authority may by ordinance or resolution exempt from real property taxation the assessed valuation of improvements to deteriorated properties and the assessed valuation of new construction within the respective municipal governing bodies designated deteriorated areas of economically depressed communities in the amounts and in accordance with the provisions and limitations hereinafter set forth.'
+            citation: '72 P.S. § 4724(a)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+            quote: 'A city supplying water, lighting, electric, gas or other similar utility service may fix the rates and charges applicable to the service in accordance with section 13587 (relating to fixing rates).'
+            citation: '11 Pa.C.S. § 13501.1(b)'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+            quote: 'A city may supply water, lighting, electric, gas or other similar utility service for public and private uses within the city.'
+            citation: '11 Pa.C.S. § 13501.1(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+            quote: 'Council may establish and maintain a police force and define the duties of the force in accordance with Chapter 120 (relating to police force).'
+            citation: '11 Pa.C.S. § 12419(a)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+            quote: 'A city shall have a board of health. Council may, by ordinance, create a board of health or council shall be the board of health.'
+            citation: '11 Pa.C.S. § 12301'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+            quote: 'Council may make appropriations for urban common carrier mass transportation from current revenues and make annual contributions to county departments of transportation or to urban common carrier mass transportation authorities to assist the departments or the authorities to meet costs of operation, maintenance, capital improvements and debt service and to enter into long-term agreements providing for the payment of the contributions.'
+            citation: '11 Pa.C.S. § 12441'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+            quote: 'Council may provide for and regulate the manner of hiring and discharging employees and the fixing of their salaries or compensation, consistent with applicable Federal and State law.'
+            citation: '11 Pa.C.S. § 12405'
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+            quote: 'Council shall invest city money consistent with sound business practices.'
+            citation: '11 Pa.C.S. § 11804.1(b)'
         pay: null
         pay_range: null
         benefits: null
@@ -316,6 +486,11 @@ government_types:
           quote: each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election.
           citation: 11 Pa.C.S. § 10701(a)(2)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+          quote: "each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election."
+          citation: '11 Pa.C.S. § 10701(a)(2)'
         schedule: pa_muni_regular
         track_set: pa_muni_third_class_city
         partisan:
@@ -356,6 +531,11 @@ government_types:
           quote: each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election.
           citation: 11 Pa.C.S. § 10701(a)(2)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=11&iFrame=true
+          quote: "each elected officer shall serve for a term of four years from the first Monday of January next succeeding the officer's election."
+          citation: '11 Pa.C.S. § 10701(a)(2)'
         schedule: pa_muni_regular
         track_set: pa_muni_third_class_city
         partisan:
@@ -568,6 +748,11 @@ government_types:
           quote: at each municipal election, the electors of each township shall elect one supervisor to serve for a term of six years from the first Monday of January after the election.
           citation: 53 P.S. § 65403(a)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+          quote: 'at each municipal election, the electors of each township shall elect one supervisor to serve for a term of six years from the first Monday of January after the election.'
+          citation: '53 P.S. § 65403(a)'
         schedule: pa_muni_regular
         track_set: pa_muni_borough_township
         partisan:
@@ -575,8 +760,58 @@ government_types:
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
-        powers: []
-        pay: null
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: 'The board of supervisors may plan for the development of the township through zoning, subdivision and land development regulations under the act of July 31, 1968 (P.L.805, No.247), known as the "Pennsylvania Municipalities Planning Code."'
+            citation: '53 P.S. § 66516'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: 'The board of supervisors may enact and enforce codes and ordinances to govern and regulate the construction, alteration, repair, occupation, maintenance, sanitation, lighting, ventilation, water supply, toilet facilities, drainage, use and inspection of all buildings and housing constructed, erected, altered, designed or used for any use or occupancy and the sanitation and inspection of land in accordance with Article XVII-A.'
+            citation: '53 P.S. § 66517'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: 'The board of supervisors may by resolution levy taxes upon all real property within the township made taxable for township purposes, as ascertained by the last adjusted valuation for county purposes, for the purposes and at the rates specified in this section.'
+            citation: '53 P.S. § 68205(a)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1977/0/0076..HTM
+            quote: 'Each local taxing authority may by ordinance or resolution exempt from real property taxation the assessed valuation of improvements to deteriorated properties and the assessed valuation of new construction within the respective municipal governing bodies designated deteriorated areas of economically depressed communities in the amounts and in accordance with the provisions and limitations hereinafter set forth.'
+            citation: '72 P.S. § 4724(a)'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: 'The board of supervisors may provide for the collection of water rents from users of water supplied by the township.'
+            citation: '53 P.S. § 67604'
+          - power: police-jail-budget
+            relevance: 3
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: 'The board of supervisors may by resolution create or disband a police force within the township or, upon the petition of not less than twenty-five registered electors or taxpayers of the township, appoint police officers.'
+            citation: '53 P.S. § 66901'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: 'The board of supervisors may appropriate moneys to nonprofit associations or corporations which provide community nursing services.'
+            citation: '53 P.S. § 66524'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: 'The board of supervisors may construct, reconstruct and improve and contract for the construction, reconstruction and improvement of roads in the township.'
+            citation: '53 P.S. § 67301(c)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: 'Employ persons as may be necessary for the general conduct of the business of the township and provide for the compensation, organization and supervision of the persons so employed.'
+            citation: '53 P.S. § 65607(3)'
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+            quote: 'The board of supervisors shall invest township funds consistent with sound business practice.'
+            citation: '53 P.S. § 68204(b)'
+        pay: { local: true }
         pay_range: null
         benefits: null
         eligibility: []
@@ -613,6 +848,11 @@ government_types:
           quote: At the municipal election in the year 1993 and at the municipal election every four years after that, the electors of each township shall elect one tax collector to serve for a term of four years,
           citation: 53 P.S. § 65406(a)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+          quote: 'the electors of each township shall elect one tax collector to serve for a term of four years, except when vacancies create shorter terms, from the first Monday of January after the election.'
+          citation: '53 P.S. § 65406(a)'
         schedule: pa_muni_regular
         track_set: pa_muni_borough_township
         partisan:
@@ -621,7 +861,7 @@ government_types:
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
         powers: []
-        pay: null
+        pay: { local: true }
         pay_range: null
         benefits: null
         eligibility: []
@@ -666,6 +906,11 @@ government_types:
           quote: at each municipal election, the electors of each township shall elect one auditor to serve for a term of six years from the first Monday of January after the election.
           citation: 53 P.S. § 65404(a)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM
+          quote: 'at each municipal election, the electors of each township shall elect one auditor to serve for a term of six years from the first Monday of January after the election.'
+          citation: '53 P.S. § 65404(a)'
         schedule: pa_muni_regular
         track_set: pa_muni_borough_township
         partisan:
