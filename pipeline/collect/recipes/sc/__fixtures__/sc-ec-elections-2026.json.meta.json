@@ -1,0 +1,9 @@
+{
+  "url": "https://vrems.scvotes.sc.gov/Candidate/GetElections?electionType=General&year=2026",
+  "method": "GET",
+  "fetchedAt": "2026-12-09T20:19:22.000Z",
+  "sha256": "52996df8a777d7028abc670673ba7f2d5150c464363f07e61cc49b4e2f10e0fe",
+  "contentType": "application/json; charset=utf-8",
+  "originalSha256": "52996df8a777d7028abc670673ba7f2d5150c464363f07e61cc49b4e2f10e0fe",
+  "transformations": []
+}
