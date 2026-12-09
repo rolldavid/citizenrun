@@ -1,4 +1,4 @@
-import { BRAND, createI18n, formatInstant } from '@citizenrun/shared';
+import { BRAND, createI18n, formatInstant, linkify } from '@citizenrun/shared';
 import { cleanup } from '@testing-library/react';
 import type { PostProcessorModule } from 'i18next';
 import { isValidElement } from 'react';
@@ -177,13 +177,27 @@ function untranslatedCanvasLines(lines: readonly string[], data: ReadonlySet<str
   return found;
 }
 
+/** The text under an element without its text nodes that are wholly one of the `data` strings. */
+function textBesideData(element: Element, data: ReadonlySet<string>): string {
+  let text = '';
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const value = node.textContent ?? '';
+    if (!data.has(value.trim())) {
+      text += value;
+    }
+  }
+  return text;
+}
+
 /**
  * True when the text node is a part of one translated sentence that tags split into several nodes
- * (a link inside a sentence): an element around it holds the whole sentence as one pseudo string.
+ * (a link inside a sentence): an element around it holds the whole sentence as one pseudo string,
+ * once the fixture's own data drawn in the same text (a quoted comment under the sentence) is left out.
  */
-function insideTranslatedSentence(node: Node, root: Node): boolean {
+function insideTranslatedSentence(node: Node, root: Node, data: ReadonlySet<string>): boolean {
   for (let element = node.parentElement; element !== null; element = element.parentElement) {
-    if (whollyBracketed(element.textContent.trim())) {
+    if (whollyBracketed(textBesideData(element, data).trim())) {
       return true;
     }
     if (element === root) {
@@ -191,6 +205,15 @@ function insideTranslatedSentence(node: Node, root: Node): boolean {
     }
   }
   return false;
+}
+
+/** Between two facts on one line, as a handle and an age are drawn. */
+const FACT_SEPARATOR = ' · ';
+
+/** True when the text is facts on one line, each wholly translated or one of the `data` strings. */
+function factsOfData(text: string, data: ReadonlySet<string>): boolean {
+  const facts = text.split(FACT_SEPARATOR).map((fact) => fact.trim());
+  return facts.length > 1 && facts.every((fact) => whollyBracketed(fact) || data.has(fact));
 }
 
 /**
@@ -215,7 +238,8 @@ function untranslatedText(root: Node, data: ReadonlySet<string> = new Set()): st
       LETTER.test(text) &&
       !BRACKETED.test(text) &&
       !data.has(text) &&
-      !insideTranslatedSentence(node, root)
+      !factsOfData(text, data) &&
+      !insideTranslatedSentence(node, root, data)
     ) {
       found.push(text);
     }
@@ -282,6 +306,10 @@ function fixtureData(screen: string, fixture: string): Set<string> {
       if (domain !== null) {
         data.add(domain);
       }
+      // A caption or a bio drawn with its links: each run of words and each link is a text of its own.
+      for (const segment of linkify(value)) {
+        data.add(segment.value.trim());
+      }
       return;
     }
     if (!isRecord(value) || seen.has(value)) {
@@ -300,6 +328,11 @@ function fixtureData(screen: string, fixture: string): Set<string> {
       if (typeof handle === 'string') {
         data.add(`@${handle}`);
       }
+    }
+    // A tag of a user draws its avatar from its label and its handle.
+    const label = value['label'];
+    if (typeof label === 'string' && (typeof handle === 'string' || handle === null)) {
+      data.add(avatarInitials(label, handle));
     }
     // An address suggestion's row shows its label as two lines: up to the first comma, and the rest.
     const suggestions = value['suggestions'];
