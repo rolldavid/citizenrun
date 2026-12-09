@@ -43,7 +43,7 @@ describe('Maryland district mapper', () => {
   it('the fixture holds every current label of both chambers', () => {
     expect(LABELS.filter((row) => row.chamber === 'upper')).toHaveLength(47);
     expect(LABELS.filter((row) => row.chamber === 'lower')).toHaveLength(71);
-    expect(LABELS.every((row) => row.chamber === 'upper' || row.chamber === 'lower')).toBe(true);
+    expect(LABELS).toHaveLength(118);
   });
 
   for (const { chamber, label } of LABELS) {
