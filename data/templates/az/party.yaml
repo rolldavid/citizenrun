@@ -1,0 +1,93 @@
+# Arizona: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# A.R.S. 16-821(A): at the primary election the members of each party residing in each precinct choose
+# one precinct committeeman, and one more for each 125 voters (or major fraction) registered in the
+# party in the precinct, so the selection is the primary ballot and a precinct has one or more seats
+# (D-318). The count needs the county's registration figures, so the entry carries no count
+# (validator rule 3's party-committee clause). The whole number of a party's precinct committeemen is
+# its county committee (16-821(A)); the legislative district, county and state committees and their
+# officers are chosen by the precinct committeemen at meetings (16-823 to 16-826), so none has an
+# entry of its own.
+schema_version: 1
+state: 'AZ'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://www.azleg.gov/ars/16/00821.htm'
+    quote: 'At the primary election the members of a political party entitled to representation pursuant to section 16-804 residing in each precinct shall choose one of their number as a county precinct committeeman'
+    citation: 'A.R.S. § 16-821(A)'
+  unit: 'precinct'
+  seats_rule:
+    value: 'one or more seats per precinct: one precinct committeeman for each party in each precinct, and one more for each 125 voters or major fraction registered in the party in the precinct'
+    source_url: 'https://www.azleg.gov/ars/16/00821.htm'
+    quote: 'At the primary election the members of a political party entitled to representation pursuant to section 16-804 residing in each precinct shall choose one of their number as a county precinct committeeman, and the members shall choose one additional precinct committeeman for each one hundred twenty-five voters or major fraction thereof registered in the party in the precinct as reported pursuant to section 16-168, subsection G on January 2 of the year in which the general election is held.'
+    citation: 'A.R.S. § 16-821(A)'
+  term_years:
+    value: 2
+    source_url: 'https://www.azleg.gov/ars/16/00822.htm'
+    quote: 'The term of office of a precinct committeeman is two years and begins on October 1 after the primary election at which the precinct committeeman was a candidate and continues until October 1 after the following primary election at which a precinct committeeman is elected.'
+    citation: 'A.R.S. § 16-822(F)'
+  # The five parties Mohave County's elections notice names: "Arizona recognizes five political
+  # parties: No Labels, Republican, Democratic, Libertarian, and Green." A member of a recognized
+  # party may seek the office of precinct committeeman of that party in the precinct (16-822(A)).
+  parties:
+    - 'democratic'
+    - 'green'
+    - 'libertarian'
+    - 'no_labels'
+    - 'republican'
+  offices:
+    # A party's precinct committeemen in the county: one or more seats in each precinct (16-821(A)),
+    # elected at the primary of each even-numbered year (16-822(F)).
+    - key: 'precinct-committeeman'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Precinct Committeeman'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: 'https://www.azleg.gov/ars/16/00822.htm'
+        quote: 'The term of office of a precinct committeeman is two years and begins on October 1 after the primary election at which the precinct committeeman was a candidate and continues until October 1 after the following primary election at which a precinct committeeman is elected.'
+        citation: 'A.R.S. § 16-822(F)'
+      term_limit_terms: null
+      term_start:
+        value:
+          month: 10
+          day: 1
+          nth_weekday: null
+          year_offset: 0
+        source_url: 'https://www.azleg.gov/ars/16/00822.htm'
+        quote: 'The term of office of a precinct committeeman is two years and begins on October 1 after the primary election at which the precinct committeeman was a candidate and continues until October 1 after the following primary election at which a precinct committeeman is elected.'
+        citation: 'A.R.S. § 16-822(F)'
+      schedule: 'az_party_primary'
+      track_set: 'az_party_precinct_committee'
+      partisan:
+        value: true
+        source_url: 'https://www.azleg.gov/ars/16/00821.htm'
+        quote: 'At the primary election the members of a political party entitled to representation pursuant to section 16-804 residing in each precinct shall choose one of their number as a county precinct committeeman'
+        citation: 'A.R.S. § 16-821(A)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'a member of the recognized political party'
+          source_url: 'https://www.azleg.gov/ars/16/00822.htm'
+          quote: 'Any member of a recognized political party who is a registered voter in the precinct is eligible to seek the office of precinct committeeman of that party in that precinct.'
+          citation: 'A.R.S. § 16-822(A)'
+        - kind: 'registered_voter'
+          value: 'a registered voter in the precinct'
+          source_url: 'https://www.azleg.gov/ars/16/00822.htm'
+          quote: 'Any member of a recognized political party who is a registered voter in the precinct is eligible to seek the office of precinct committeeman of that party in that precinct.'
+          citation: 'A.R.S. § 16-822(A)'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
