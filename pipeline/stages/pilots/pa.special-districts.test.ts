@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { paRules } from '@citizenrun/rules/states/pa';
 import { paSpecialDistrictsPart } from '@citizenrun/rules/states/pa/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -324,5 +325,67 @@ describe('Pennsylvania special districts', () => {
         ),
       ),
     ).toEqual([]);
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/pa), expanded with the
+// registered Pennsylvania module over the saved units above. No special-district board of
+// Pennsylvania is elected (every block's enabling act has its board appointed), so the pass has no
+// entry to give powers, a term start, pay or a maximum: Q12's powers, term-start and pay cases have
+// no subject here. These cases hold that, so an entry added later without its statute values fails.
+const MERGED = join(repoRoot(), 'data', 'templates', 'pa');
+
+describe('Pennsylvania statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: paRules,
+      units: await loadPilotUnits(join(FIXTURE, 'units')),
+      today: '2026-12-07',
+      now: new Date('2026-12-07T12:00:00.000Z'),
+    });
+  }, 120_000);
+
+  it('no special-district board is elected, so no entry awaits statute values', () => {
+    const blocks = merged.template.template.special_districts;
+    expect(blocks.map((b) => b.key)).toEqual([
+      'municipal-authority-water-sewer',
+      'municipal-authority-hospital',
+      'municipal-authority',
+      'industrial-development-authority',
+      'housing-authority',
+      'parking-authority',
+      'redevelopment-authority',
+      'philadelphia-parking-authority',
+      'metropolitan-transportation-authority',
+    ]);
+    for (const block of blocks) {
+      expect(block.elected.value, block.key).toBe(false);
+      expect(block.offices, block.key).toEqual([]);
+    }
+  });
+
+  it('appointed authorities and the placeholder carry no powers, pay or maximum', () => {
+    for (const [key, name] of BLOCK_UNITS) {
+      expect(officesOf(merged, key), name).toEqual([]);
+    }
+    // special-district-other has no national default (data/relevance-defaults.yaml), and the
+    // placeholder has no template entry, so it gets no power row and every pay column is null.
+    const placeholders = officesOf(merged, PORT_AUTHORITY);
+    expect(
+      placeholders.map((o) => [
+        o.office_type_id,
+        o.placeholder,
+        o.pay_kind,
+        o.pay_amount_cents,
+        o.pay_period,
+        o.pay_max_cents,
+        o.pay_max_period,
+      ]),
+    ).toEqual([['special-district-other', true, null, null, null, null, null]]);
+    const slugs = new Set(placeholders.map((o) => o.slug));
+    expect(merged.expand.officePowers.filter((p) => slugs.has(p.office_key))).toEqual([]);
   });
 });
