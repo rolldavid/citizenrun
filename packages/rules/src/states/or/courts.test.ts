@@ -20,9 +20,9 @@ import {
 const rules = partRulesForTest('OR', orCourtsPart);
 
 const NEVER_ROLLS =
-  'ORS 249.037(1) counts from the primary, the third Tuesday in May (15 to 21 May, ORS 254.056(2)): the period opens on the 250th day before it, a Thursday from 7 to 14 September of the year before, and closes on the 70th day, a Tuesday from 5 to 12 March. ORS 246.021(1) moves a due day only off a Saturday, a Sunday or a holiday, and no holiday of ORS 187.010 falls on those days: Labor Day is a Monday, Presidents Day a Monday in February. The first day is not a day a document is due, so no section moves it.';
+  'ORS 249.037(1) counts from the primary, the third Tuesday in May (15 to 21 May, ORS 254.056(2)): the period opens on the 250th day before it, a Thursday from 7 to 14 September of the year before, and closes on the 70th day, a Tuesday from 6 to 12 March. ORS 246.021(1) moves a due day only off a Saturday, a Sunday or a holiday, and no holiday of ORS 187.010 falls on those days: Labor Day is a Monday, Presidents Day a Monday in February. The first day is not a day a document is due, so no section moves it.';
 const NEVER_ROLLS_INCUMBENT =
-  'ORS 260.034 closes the incumbent’s filing seven days before the 70th day before the primary of ORS 249.037(1), so on the 77th day, a Tuesday from 26 February to 5 March; the period opens with everyone’s on the 250th day, a Thursday from 7 to 14 September. No holiday of ORS 187.010 falls on those days, so ORS 246.021(1) never moves them.';
+  'ORS 260.034 closes the incumbent’s filing seven days before the 70th day before the primary of ORS 249.037(1), so on the 77th day, a Tuesday from 27 February to 5 March; the period opens with everyone’s on the 250th day, a Thursday from 7 to 14 September. No holiday of ORS 187.010 falls on those days, so ORS 246.021(1) never moves them.';
 const INCUMBENT_STATUTE: Citation = {
   citation: 'ORS 260.034',
   sourceUrl: 'https://www.oregonlegislature.gov/bills_laws/ors/ors260.html',
