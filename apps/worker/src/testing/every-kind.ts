@@ -11,8 +11,11 @@ import type { Db, UserRow } from '@citizenrun/db';
 import {
   insertAdminAction,
   insertAppEvent,
+  insertBlock,
   insertBookmark,
+  insertComment,
   insertConsents,
+  insertCopyrightStrike,
   insertDataExport,
   insertDeclaration,
   insertDistrict,
@@ -20,10 +23,15 @@ import {
   insertFieldReport,
   insertFilingTrack,
   insertFollow,
+  insertLike,
+  insertModerationFlag,
   insertNotification,
   insertOffice,
   insertPerson,
   insertPersonReply,
+  insertPost,
+  insertPostMedia,
+  insertPostTag,
   insertPushTicket,
   insertPushToken,
   insertRateCounter,
@@ -31,6 +39,8 @@ import {
   insertRecordNotice,
   insertRecordOverride,
   insertRecordReport,
+  insertReport,
+  insertRepost,
   insertUnmatchedFiling,
   insertUpload,
   insertUser,
@@ -79,6 +89,55 @@ export type EveryKind = {
   };
   /** The run and notification rows: the user's, and the other user's that must survive. */
   run: EveryKindRun;
+  /** The social rows: the user's, the other user's about the user, and those that must survive. */
+  social: EveryKindSocial;
+};
+
+/** The ids the social steps record as they run; empty until their step has run. */
+export type EveryKindSocial = {
+  /** The user's two posts, each with one photo, its original and a preview image. */
+  postIds: string[];
+  /** The media rows of the user's posts, in the order of `postIds`. */
+  postMediaIds: string[];
+  /** The upload originals of the user's posts, under incoming/<user id>/. */
+  uploadIds: string[];
+  /** Every object under posts/<post id>/ and og/post/<post id>/ of the user's posts. */
+  postObjectKeys: string[];
+  /** The user's live repost of the other user's post. */
+  repostId: string;
+  /** The other user's live post the user likes, comments on and reposts. */
+  otherPostId: string;
+  /** The office the user's first post tags. */
+  taggedOfficeId: string;
+  /** The user's live comment on the other user's post, and the other user's reply under it. */
+  userCommentId: string;
+  otherReplyId: string;
+  /** The other user's live comment on the user's first post. */
+  otherCommentId: string;
+  /** The user who follows the user and whom the user follows. */
+  friendId: string;
+  /** The user blocked both ways, and their handle. */
+  blockedId: string;
+  blockedHandle: string;
+  /** The open report the user filed on the other user's post. */
+  reportFiledId: string;
+  /** The other user's dismissed report about the user's first post, and its note. */
+  reportAboutId: string;
+  reportAboutNote: string;
+  /** The flags about the user and their content, and one about the other user's post. */
+  flagIds: string[];
+  otherFlagId: string;
+  /** The user's copyright strike. */
+  strikeId: string;
+  noticeRef: string;
+};
+
+/** The variants of the scenario. */
+export type EveryKindOptions = {
+  /** The user signed up one day before `now`, so none of their actions counts as ranked. */
+  newAccount?: boolean;
+  /** The user is suspended for spam, so deleting the account leaves a ban. */
+  suspended?: boolean;
 };
 
 /** The ids the run and notification steps record as they run; empty until their step has run. */
@@ -139,6 +198,7 @@ export type EveryKindBuild = {
   objectKeys: { user: string[]; other: string[] };
   civic: EveryKindCivic;
   run: EveryKindRun;
+  social: EveryKindSocial;
 };
 
 const MINUTE_MS = 60_000;
@@ -166,11 +226,16 @@ export async function everyKindUsers(
   media: Bucket,
   keys: KeyRing,
   now: Date,
+  options: EveryKindOptions = {},
 ): Promise<EveryKindBuild> {
   scenarios += 1;
   const seq = scenarios;
   const calendarTokenHash = sha256Hex(`fixture-calendar-${String(seq)}`);
-  const user = await insertUser(db, { calendarTokenHash }, { now });
+  const user = await insertUser(
+    db,
+    { calendarTokenHash, newAccount: options.newAccount === true },
+    { now },
+  );
   const other = await insertUser(db, {}, { now });
   if (user.email === null || user.handle === null || other.email === null) {
     throw new Error('The user factory gave no email or handle.');
@@ -212,6 +277,28 @@ export async function everyKindUsers(
       otherPushToken: '',
       userTicketId: '',
       otherTicketId: '',
+    },
+    social: {
+      postIds: [],
+      postMediaIds: [],
+      uploadIds: [],
+      postObjectKeys: [],
+      repostId: '',
+      otherPostId: '',
+      taggedOfficeId: '',
+      userCommentId: '',
+      otherReplyId: '',
+      otherCommentId: '',
+      friendId: '',
+      blockedId: '',
+      blockedHandle: '',
+      reportFiledId: '',
+      reportAboutId: '',
+      reportAboutNote: '',
+      flagIds: [],
+      otherFlagId: '',
+      strikeId: '',
+      noticeRef: '',
     },
   };
 }
@@ -712,6 +799,226 @@ export async function everyKindPersonReplies(build: EveryKindBuild): Promise<voi
   build.civic.otherReplyBody = theirs.body;
 }
 
+/**
+ * `posts`: the other user's live post; the user's two live posts, each with a cached preview image
+ * under og/post/<post id>/; and the user's live repost of the other user's post, which moves the
+ * original's counters.
+ */
+export async function everyKindPosts(build: EveryKindBuild): Promise<void> {
+  const ctx = { now: build.now };
+  const theirs = await insertPost(
+    build.db,
+    { authorId: build.other.id, createdAt: build.now },
+    ctx,
+  );
+  for (let n = 0; n < 2; n += 1) {
+    const post = await insertPost(build.db, { authorId: build.user.id, createdAt: build.now }, ctx);
+    const preview = `og/post/${post.id}/card.jpg`;
+    await putObject(build.media, preview, FIXTURE_JPEG, { contentType: 'image/jpeg' });
+    build.social.postIds.push(post.id);
+    build.social.postObjectKeys.push(preview);
+  }
+  const repost = await insertRepost(
+    build.db,
+    { original: theirs.id, authorId: build.user.id, status: 'live', createdAt: build.now },
+    ctx,
+  );
+  build.social.otherPostId = theirs.id;
+  build.social.repostId = repost.id;
+}
+
+/** `post_media`: one photo on each of the user's posts, its objects and its upload original. */
+export async function everyKindPostMedia(build: EveryKindBuild): Promise<void> {
+  const ctx = { now: build.now };
+  for (const postId of build.social.postIds) {
+    const upload = await insertUpload(
+      build.db,
+      { userId: build.user.id, purpose: 'post', consumedAt: build.now },
+      ctx,
+    );
+    await putObject(build.media, upload.key, FIXTURE_JPEG, { contentType: 'image/jpeg' });
+    const media = await insertPostMedia(
+      build.db,
+      { postId, uploadId: upload.id, withObject: true },
+      ctx,
+    );
+    build.objectKeys.user.push(upload.key);
+    build.social.uploadIds.push(upload.id);
+    build.social.postMediaIds.push(media.id);
+    build.social.postObjectKeys.push(
+      media.objectKey,
+      ...(media.thumbKey === null ? [] : [media.thumbKey]),
+    );
+  }
+}
+
+/** `post_tags`: the user's first post tags an office; the other user's post tags the user. */
+export async function everyKindPostTags(build: EveryKindBuild): Promise<void> {
+  const office = await insertOffice(build.db);
+  const [first] = build.social.postIds;
+  if (first === undefined) {
+    throw new Error('The scenario has no post of the user.');
+  }
+  await insertPostTag(build.db, { postId: first, targetType: 'office', targetId: office.id });
+  await insertPostTag(build.db, {
+    postId: build.social.otherPostId,
+    targetType: 'user',
+    targetId: build.user.id,
+  });
+  build.social.taggedOfficeId = office.id;
+}
+
+/** `likes`: the user likes the other user's post, which raises its counters. */
+export async function everyKindLikes(build: EveryKindBuild): Promise<void> {
+  await insertLike(
+    build.db,
+    { userId: build.user.id, postId: build.social.otherPostId, createdAt: build.now },
+    { now: build.now },
+  );
+}
+
+/**
+ * `comments`: the user's live comment on the other user's post with the other user's live reply
+ * under it, and the other user's live comment on the user's first post; each raises its counters.
+ */
+export async function everyKindComments(build: EveryKindBuild): Promise<void> {
+  const ctx = { now: build.now };
+  const own = await insertComment(
+    build.db,
+    { postId: build.social.otherPostId, authorId: build.user.id, createdAt: build.now },
+    ctx,
+  );
+  const reply = await insertComment(
+    build.db,
+    {
+      postId: build.social.otherPostId,
+      authorId: build.other.id,
+      parentId: own.id,
+      createdAt: build.now,
+    },
+    ctx,
+  );
+  const theirs = await insertComment(
+    build.db,
+    { postId: build.social.postIds[0] ?? '', authorId: build.other.id, createdAt: build.now },
+    ctx,
+  );
+  build.social.userCommentId = own.id;
+  build.social.otherReplyId = reply.id;
+  build.social.otherCommentId = theirs.id;
+}
+
+/** `follows` between users: the user and a third user follow each other. */
+export async function everyKindUserFollows(build: EveryKindBuild): Promise<void> {
+  const friend = await insertUser(build.db, {}, { now: build.now });
+  await insertFollow(build.db, {
+    followerId: build.user.id,
+    targetType: 'user',
+    targetId: friend.id,
+    createdAt: build.now,
+  });
+  await insertFollow(build.db, {
+    followerId: friend.id,
+    targetType: 'user',
+    targetId: build.user.id,
+    createdAt: build.now,
+  });
+  build.social.friendId = friend.id;
+}
+
+/** `blocks`: the user and a fourth user block each other. */
+export async function everyKindBlocks(build: EveryKindBuild): Promise<void> {
+  const blocked = await insertUser(build.db, {}, { now: build.now });
+  if (blocked.handle === null) {
+    throw new Error('The user factory gave no handle.');
+  }
+  await insertBlock(build.db, {
+    blockerId: build.user.id,
+    blockedId: blocked.id,
+    createdAt: build.now,
+  });
+  await insertBlock(build.db, {
+    blockerId: blocked.id,
+    blockedId: build.user.id,
+    createdAt: build.now,
+  });
+  build.social.blockedId = blocked.id;
+  build.social.blockedHandle = blocked.handle;
+}
+
+/**
+ * `reports`: the user's open report on the other user's post, its note carrying the run marker,
+ * and the other user's dismissed report about the user's first post, which no export of the user
+ * holds. A decided report defers no deletion.
+ */
+export async function everyKindReports(build: EveryKindBuild): Promise<void> {
+  const ctx = { now: build.now };
+  const filed = await insertReport(
+    build.db,
+    {
+      reporterId: build.user.id,
+      targetType: 'post',
+      targetId: build.social.otherPostId,
+      createdAt: build.now,
+    },
+    ctx,
+  );
+  const note = `Fixture report about the post ${String(build.seq)}`;
+  const about = await insertReport(
+    build.db,
+    {
+      reporterId: build.other.id,
+      targetType: 'post',
+      targetId: build.social.postIds[0] ?? '',
+      status: 'dismissed',
+      note,
+      createdAt: build.now,
+    },
+    ctx,
+  );
+  build.social.reportFiledId = filed.id;
+  build.social.reportAboutId = about.id;
+  build.social.reportAboutNote = note;
+  build.forbidden.push(about.id, note);
+}
+
+/**
+ * `moderation_flags`: holds on the user, their first post, its photo and their comment, and one on
+ * the other user's post. No flag is exported.
+ */
+export async function everyKindModerationFlags(build: EveryKindBuild): Promise<void> {
+  const ctx = { now: build.now };
+  const targets = [
+    { targetType: 'user', targetId: build.user.id },
+    { targetType: 'post', targetId: build.social.postIds[0] ?? '' },
+    { targetType: 'post_media', targetId: build.social.postMediaIds[0] ?? '' },
+    { targetType: 'comment', targetId: build.social.userCommentId },
+  ];
+  for (const target of targets) {
+    const flag = await insertModerationFlag(build.db, { ...target, createdAt: build.now }, ctx);
+    build.social.flagIds.push(flag.id);
+    build.forbidden.push(flag.id);
+  }
+  const theirs = await insertModerationFlag(
+    build.db,
+    { targetType: 'post', targetId: build.social.otherPostId, createdAt: build.now },
+    ctx,
+  );
+  build.social.otherFlagId = theirs.id;
+  build.forbidden.push(theirs.id);
+}
+
+/** `copyright_strikes`: one upheld strike against the user's second post. */
+export async function everyKindCopyrightStrikes(build: EveryKindBuild): Promise<void> {
+  const strike = await insertCopyrightStrike(
+    build.db,
+    { userId: build.user.id, postId: build.social.postIds[1] ?? null, createdAt: build.now },
+    { now: build.now },
+  );
+  build.social.strikeId = strike.id;
+  build.social.noticeRef = strike.noticeRef;
+}
+
 /** The steps after `users`, in table order. */
 export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void>)[] = [
   everyKindAuthIdentities,
@@ -736,18 +1043,38 @@ export const EVERY_KIND_STEPS: readonly ((build: EveryKindBuild) => Promise<void
   everyKindPushTickets,
   everyKindRecordReports,
   everyKindPersonReplies,
+  everyKindPosts,
+  everyKindPostMedia,
+  everyKindPostTags,
+  everyKindLikes,
+  everyKindComments,
+  everyKindUserFollows,
+  everyKindBlocks,
+  everyKindReports,
+  everyKindModerationFlags,
+  everyKindCopyrightStrikes,
 ];
 
-/** Gives one user a row of every kind of owned data that exists, and a second user rows of their own. One step function per table. */
+/**
+ * Gives one user a row of every kind of owned data that exists, and a second user rows of their
+ * own. One step function per table. With `suspended` the user is last suspended for spam.
+ */
 export async function insertEveryKind(
   db: Db,
   media: Bucket,
   keys: KeyRing,
   now: Date,
+  options: EveryKindOptions = {},
 ): Promise<EveryKind> {
-  const build = await everyKindUsers(db, media, keys, now);
+  const build = await everyKindUsers(db, media, keys, now, options);
   for (const step of EVERY_KIND_STEPS) {
     await step(build);
+  }
+  if (options.suspended === true) {
+    await db
+      .update(users)
+      .set({ status: 'suspended', suspendedAt: now, suspendedReason: 'spam' })
+      .where(eq(users.id, build.user.id));
   }
   return {
     user: { id: build.user.id, email: build.user.email, handle: build.user.handle },
@@ -757,5 +1084,13 @@ export async function insertEveryKind(
     objectKeys: { user: [...build.objectKeys.user], other: [...build.objectKeys.other] },
     civic: { ...build.civic, districtIds: [...build.civic.districtIds] },
     run: { ...build.run },
+    social: {
+      ...build.social,
+      postIds: [...build.social.postIds],
+      postMediaIds: [...build.social.postMediaIds],
+      uploadIds: [...build.social.uploadIds],
+      postObjectKeys: [...build.social.postObjectKeys],
+      flagIds: [...build.social.flagIds],
+    },
   };
 }

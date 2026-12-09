@@ -422,6 +422,58 @@ describe('J-uploads.cleanup for posts and uploads', () => {
     );
   });
 
+  it("a released avatar's original is deleted, and one still pending is kept", async () => {
+    const clock = new FakeClock();
+    const { a, b } = await twoAvatars(clock);
+    // A was released: the release made it current and cleared the pending key. B is held.
+    await setAvatarColumns(a.user.id, { avatarKey: a.keys.small, avatarPendingKey: null });
+
+    const released = await runJob(
+      uploadsCleanup,
+      { scope: 'upload', uploadId: a.upload.id },
+      { clock },
+    );
+    expect(released.outcome).toBe('completed');
+    expect(await getTestObject('media', a.upload.key)).toBeNull();
+    expect((await uploadRow(a.upload.id)).objectDeletedAt?.getTime()).toBe(clock.now().getTime());
+    // The scope touches the original only: the current avatar's renditions stay.
+    expect(await keysOf(a)).toEqual([a.keys.large, a.keys.small].sort());
+
+    await setAvatarColumns(a.user.id, { avatarPendingKey: b.keys.small });
+    captureLogs().clear();
+    const pending = await runJob(
+      uploadsCleanup,
+      { scope: 'upload', uploadId: b.upload.id },
+      { clock },
+    );
+    expect(pending.outcome).toBe('completed');
+    expect(await getTestObject('media', b.upload.key)).not.toBeNull();
+    expect((await uploadRow(b.upload.id)).objectDeletedAt).toBeNull();
+    expect(await keysOf(b)).toEqual([b.keys.large, b.keys.small].sort());
+    expect(events('uploads.cleanup.in_use')).toEqual([
+      expect.objectContaining({ scope: 'upload' }),
+    ]);
+    expect(events('uploads.cleanup.done')).toEqual([]);
+  });
+
+  it('a pending avatar original is kept on a repeated job', async () => {
+    const clock = new FakeClock();
+    const { a, b } = await twoAvatars(clock);
+    await setAvatarColumns(a.user.id, { avatarKey: a.keys.small, avatarPendingKey: b.keys.small });
+    const payload = { scope: 'upload', uploadId: b.upload.id } as const;
+
+    const first = await runJob(uploadsCleanup, payload, { clock });
+    clock.advance(HOUR_MS);
+    const second = await runJob(uploadsCleanup, payload, { clock });
+
+    expect([first.outcome, second.outcome]).toEqual(['completed', 'completed']);
+    expect(await getTestObject('media', b.upload.key)).not.toBeNull();
+    expect((await uploadRow(b.upload.id)).objectDeletedAt).toBeNull();
+    expect(await keysOf(b)).toEqual([b.keys.large, b.keys.small].sort());
+    expect(events('uploads.cleanup.in_use')).toHaveLength(2);
+    expect(events('uploads.cleanup.done')).toEqual([]);
+  });
+
   it('retries a bucket outage for a post', async () => {
     const clock = new FakeClock();
     const fixture = await postWithPhotos('failed');

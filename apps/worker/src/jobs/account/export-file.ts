@@ -1,12 +1,18 @@
 import {
   authIdentities,
+  blocks,
   bookmarks,
+  comments,
+  copyrightStrikes,
   declarations,
   districts,
   fieldReports,
   follows,
   issues,
+  likes,
   offices,
+  posts,
+  reports,
   userConsents,
   userDistricts,
   userIssues,
@@ -14,9 +20,9 @@ import {
 } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { ExportFileSchema, resolveNotificationSettings } from '@citizenrun/shared';
-import type { ExportFile } from '@citizenrun/shared';
+import type { ExportFile, ExportFileSocialSections } from '@citizenrun/shared';
 import { mediaUrl } from '@citizenrun/shared/storage';
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 import type { Bucket } from '../../lib/storage.ts';
 
 /** The export's user is gone; the job's retry finds its export row gone with it. */
@@ -105,6 +111,180 @@ async function accountOf(
     createdAt: user.createdAt.toISOString(),
     onboardedAt: isoOrNull(user.onboardedAt),
     age,
+  };
+}
+
+// Statuses whose media the user can still fetch: a `processing` post's objects may not exist yet,
+// a `failed` one's are deleted and a `removed` one's are out of the user's reach.
+const MEDIA_URL_STATUSES: ReadonlySet<string> = new Set(['live', 'held']);
+
+// The user's posts and reposts with their tags, and a media URL per item, in position order, for a
+// live or held post that no active legal hold names (its objects left the bucket, D-281).
+async function postsOf(
+  db: Db,
+  media: Bucket,
+  userId: string,
+  now: Date,
+): Promise<ExportFileSocialSections['posts']> {
+  // index: posts_author
+  const rows = await db
+    .select({
+      id: posts.id,
+      kind: posts.kind,
+      caption: posts.caption,
+      status: posts.status,
+      createdAt: posts.createdAt,
+      repostOf: posts.repostOf,
+      sharedOfficeId: posts.sharedOfficeId,
+    })
+    .from(posts)
+    .where(eq(posts.authorId, userId))
+    .orderBy(asc(posts.id));
+  if (rows.length === 0) {
+    return [];
+  }
+  // index: posts_author, post_tags_pkey
+  const tags = await db.execute<{ post_id: string; target_type: string; target_id: string }>(
+    sql`select t.post_id::text as post_id, t.target_type, t.target_id::text as target_id
+        from post_tags t join posts p on p.id = t.post_id
+        where p.author_id = ${userId}::uuid
+        order by t.post_id, t.target_type, t.target_id`,
+    'objects',
+  );
+  // index: posts_author, post_media_position_key; legal_holds_target for the holds
+  const items = await db.execute<{ post_id: string; object_key: string; held: boolean }>(
+    sql`select m.post_id::text as post_id, m.object_key,
+          exists (select 1 from legal_holds h
+                  where h.status = 'active'
+                    and ((h.target_type = 'post' and h.target_id = m.post_id)
+                      or (h.target_type = 'post_media'
+                          and h.target_id in (select id from post_media where post_id = m.post_id))))
+            as held
+        from post_media m join posts p on p.id = m.post_id
+        where p.author_id = ${userId}::uuid
+        order by m.post_id, m.position`,
+    'objects',
+  );
+  const tagsOf = new Map<string, { targetType: string; targetId: string }[]>();
+  for (const tag of tags) {
+    const list = tagsOf.get(tag.post_id) ?? [];
+    list.push({ targetType: tag.target_type, targetId: tag.target_id });
+    tagsOf.set(tag.post_id, list);
+  }
+  const statusOf = new Map(rows.map((row) => [row.id, row.status]));
+  const urlsOf = new Map<string, string[]>();
+  for (const item of items) {
+    const status = statusOf.get(item.post_id);
+    if (status === undefined || !MEDIA_URL_STATUSES.has(status) || item.held) {
+      continue;
+    }
+    const list = urlsOf.get(item.post_id) ?? [];
+    // Media URLs are made when the file is built (D-249).
+    list.push(await mediaUrl(media.client, media.bucket, item.object_key, now));
+    urlsOf.set(item.post_id, list);
+  }
+  return rows.map((row) => ({
+    id: row.id,
+    kind: row.kind,
+    caption: row.caption,
+    status: row.status,
+    createdAt: row.createdAt.toISOString(),
+    repostOf: row.repostOf,
+    sharedOfficeId: row.sharedOfficeId,
+    tags: tagsOf.get(row.id) ?? [],
+    mediaUrls: urlsOf.get(row.id) ?? [],
+  }));
+}
+
+// The social sections: the user's posts, comments, likes, blocks, filed reports and strikes. Never a
+// moderation flag, an admin action, a legal hold or a ban, and nothing of another user's but the
+// handle of an account the user blocked.
+async function socialSectionsOf(
+  db: Db,
+  media: Bucket,
+  userId: string,
+  now: Date,
+): Promise<ExportFileSocialSections> {
+  // index: comments_author
+  const written = await db
+    .select({
+      id: comments.id,
+      postId: comments.postId,
+      body: comments.body,
+      status: comments.status,
+      createdAt: comments.createdAt,
+    })
+    .from(comments)
+    .where(eq(comments.authorId, userId))
+    .orderBy(asc(comments.id));
+
+  // index: likes_user
+  const liked = await db
+    .select({ postId: likes.postId, createdAt: likes.createdAt })
+    .from(likes)
+    .where(eq(likes.userId, userId))
+    .orderBy(asc(likes.createdAt), asc(likes.postId));
+
+  // index: blocks_pkey. The blocked account's current handle, null when it has none.
+  const blocked = await db
+    .select({ handle: users.handle, createdAt: blocks.createdAt })
+    .from(blocks)
+    .innerJoin(users, eq(users.id, blocks.blockedId))
+    .where(eq(blocks.blockerId, userId))
+    .orderBy(asc(blocks.createdAt), asc(blocks.blockedId));
+
+  // index: reports_reporter_target_key
+  const filed = await db
+    .select({
+      targetType: reports.targetType,
+      targetId: reports.targetId,
+      reason: reports.reason,
+      note: reports.note,
+      status: reports.status,
+      createdAt: reports.createdAt,
+    })
+    .from(reports)
+    .where(eq(reports.reporterId, userId))
+    .orderBy(asc(reports.id));
+
+  // index: copyright_strikes_user
+  const strikes = await db
+    .select({
+      noticeRef: copyrightStrikes.noticeRef,
+      upheldAt: copyrightStrikes.upheldAt,
+      withdrawnAt: copyrightStrikes.withdrawnAt,
+    })
+    .from(copyrightStrikes)
+    .where(eq(copyrightStrikes.userId, userId))
+    .orderBy(asc(copyrightStrikes.upheldAt), asc(copyrightStrikes.id));
+
+  return {
+    posts: await postsOf(db, media, userId, now),
+    comments: written.map((comment) => ({
+      id: comment.id,
+      postId: comment.postId,
+      body: comment.body,
+      status: comment.status,
+      createdAt: comment.createdAt.toISOString(),
+    })),
+    likes: liked.map((like) => ({ postId: like.postId, createdAt: like.createdAt.toISOString() })),
+    blocks: blocked.map((block) => ({
+      handle: block.handle,
+      createdAt: block.createdAt.toISOString(),
+    })),
+    reportsFiled: filed.map((report) => ({
+      targetType: report.targetType,
+      targetId: report.targetId,
+      reason: report.reason,
+      note: report.note,
+      status: report.status,
+      createdAt: report.createdAt.toISOString(),
+    })),
+    copyrightStrikes: strikes.map((strike) => ({
+      noticeRef: strike.noticeRef,
+      upheldAt: strike.upheldAt.toISOString(),
+      withdrawnAt: isoOrNull(strike.withdrawnAt),
+    })),
   };
 }
 
@@ -201,7 +381,7 @@ export async function buildExportFile(
     .orderBy(asc(declarations.id));
 
   // index: field_reports_user
-  const reports = await db
+  const fieldReportRows = await db
     .select({
       officeId: fieldReports.officeId,
       field: fieldReports.field,
@@ -213,6 +393,8 @@ export async function buildExportFile(
     .from(fieldReports)
     .where(eq(fieldReports.userId, userId))
     .orderBy(asc(fieldReports.id));
+
+  const social = await socialSectionsOf(db, media, userId, now);
 
   const file: ExportFile = {
     formatVersion: FORMAT_VERSION,
@@ -252,7 +434,12 @@ export async function buildExportFile(
       createdAt: run.createdAt.toISOString(),
       endedAt: isoOrNull(run.endedAt),
     })),
-    fieldReportsFiled: reports.map((report) => ({
+    posts: social.posts,
+    comments: social.comments,
+    likes: social.likes,
+    blocks: social.blocks,
+    reportsFiled: social.reportsFiled,
+    fieldReportsFiled: fieldReportRows.map((report) => ({
       officeId: report.officeId,
       field: report.field,
       message: report.message,
@@ -260,6 +447,7 @@ export async function buildExportFile(
       status: report.status,
       createdAt: report.createdAt.toISOString(),
     })),
+    copyrightStrikes: social.copyrightStrikes,
     recordReportsFiled: feature.recordReportsFiled,
     repliesWritten: feature.repliesWritten,
   };

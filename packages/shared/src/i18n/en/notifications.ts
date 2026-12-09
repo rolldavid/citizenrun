@@ -234,6 +234,8 @@ export const notifications = {
         '{{value}} map tiles were built yesterday (UTC), over the threshold of {{threshold}} tiles a day.',
       bodyLabels:
         'The labels spend settled this month (UTC) is {{value}}, at or over 80% of the monthly cap of {{threshold}}.',
+      bodyAiWorker:
+        "The worker's AI spend this month (UTC) is {{value}}, projected at {{projected}} for the month, over the threshold of {{threshold}}.",
     },
     pushCredentials: {
       subject: '[{{appName}} {{env}}] Push credentials rejected',
