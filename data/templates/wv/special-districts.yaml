@@ -85,7 +85,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -162,7 +172,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -226,7 +246,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -290,7 +320,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -369,7 +409,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -433,7 +483,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -497,7 +557,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -561,7 +631,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -640,7 +720,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -704,7 +794,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -768,7 +868,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -847,7 +957,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -911,7 +1031,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -975,7 +1105,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -1039,7 +1179,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -1103,7 +1253,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -1167,7 +1327,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -1246,7 +1416,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -1310,7 +1490,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -1374,7 +1564,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -1438,7 +1638,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -1502,7 +1712,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -1581,7 +1801,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -1645,7 +1875,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -1709,7 +1949,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -1788,7 +2038,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -1852,7 +2112,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -1916,7 +2186,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -1980,7 +2260,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -2059,7 +2349,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -2123,7 +2423,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -2187,7 +2497,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -2251,7 +2571,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -2315,7 +2645,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -2394,7 +2734,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -2458,7 +2808,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -2522,7 +2882,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -2586,7 +2956,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -2650,7 +3030,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -2714,7 +3104,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -2793,7 +3193,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -2857,7 +3267,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -2921,7 +3341,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -2985,7 +3415,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -3049,7 +3489,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -3128,7 +3578,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -3192,7 +3652,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -3256,7 +3726,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -3335,7 +3815,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -3399,7 +3889,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -3463,7 +3963,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -3542,7 +4052,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -3606,7 +4126,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -3670,7 +4200,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -3734,7 +4274,17 @@ special_districts:
           source_url: 'https://code.wvlegislature.gov/19-21A-6/'
           quote: 'All registered voters in each county in a district shall elect two nonpartisan supervisors who shall hold office for a term of four years and until his or her successor is elected and qualified'
           citation: 'W. Va. Code § 19-21A-6(a)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/19-21A-8/'
+            quote: 'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution'
+            citation: 'W. Va. Code § 19-21A-8(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+            quote: 'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.'
+            citation: 'W. Va. Code § 19-21A-7(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -3808,7 +4358,17 @@ special_districts:
           source_url: 'https://www.wvlegislature.gov/Bill_Status/bills_text.cfm?billdoc=HB4301+ENR.htm&yr=2022&sesstype=RS&i=4301'
           quote: 'The Park Board shall consist of ten nonpartisan commissioners, nine of whom shall be elected from Cabell County, but no more than three of whom shall be elected from any one magisterial district, and one of whom shall be elected from Westmoreland magisterial district in the county of Wayne.'
           citation: '1925 W. Va. Acts ch. 26, § 2, as amended by 2022 W. Va. Acts ch. 288, (b)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.wvlegislature.gov/Bill_Status/bills_text.cfm?billdoc=HB3004%20SUB%20ENR.htm&yr=2011&sesstype=RS&i=3004'
+            quote: 'Annually levy on each $100 of the assessed valuation of the property taxable in the Park District, within the corporate boundaries of the City of Huntington according to the last assessment for state and county purposes, as follows: (A) On Class I property, 1.5¢; on Class II property, 3¢; on Class IV property, 6¢. The Park Board may levy a lesser amount, in which case the above levies shall be reduced proportionately.'
+            citation: '1925 W. Va. Acts ch. 26, § 7(a)(5), as amended by 2011 W. Va. Acts ch. 187'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.wvlegislature.gov/Bill_Status/bills_text.cfm?billdoc=HB3004%20SUB%20ENR.htm&yr=2011&sesstype=RS&i=3004'
+            quote: 'Employ persons as, in its opinion, may be necessary for the establishment, construction, improvement, extension, development, maintenance, operation or management of the property under its control, at wages, salaries or fees as it considers proper, and the Park Board shall have full control of all employees;'
+            citation: '1925 W. Va. Acts ch. 26, § 6(b)(10), as amended by 2011 W. Va. Acts ch. 187'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -3868,7 +4428,17 @@ special_districts:
           source_url: 'https://www.wvlegislature.gov/Bill_Status/bills_text.cfm?billdoc=HB4301+ENR.htm&yr=2022&sesstype=RS&i=4301'
           quote: 'The Park Board shall consist of ten nonpartisan commissioners, nine of whom shall be elected from Cabell County, but no more than three of whom shall be elected from any one magisterial district, and one of whom shall be elected from Westmoreland magisterial district in the county of Wayne.'
           citation: '1925 W. Va. Acts ch. 26, § 2, as amended by 2022 W. Va. Acts ch. 288, (b)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.wvlegislature.gov/Bill_Status/bills_text.cfm?billdoc=HB3004%20SUB%20ENR.htm&yr=2011&sesstype=RS&i=3004'
+            quote: 'Annually levy on each $100 of the assessed valuation of the property taxable in the Park District, within the corporate boundaries of the City of Huntington according to the last assessment for state and county purposes, as follows: (A) On Class I property, 1.5¢; on Class II property, 3¢; on Class IV property, 6¢. The Park Board may levy a lesser amount, in which case the above levies shall be reduced proportionately.'
+            citation: '1925 W. Va. Acts ch. 26, § 7(a)(5), as amended by 2011 W. Va. Acts ch. 187'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.wvlegislature.gov/Bill_Status/bills_text.cfm?billdoc=HB3004%20SUB%20ENR.htm&yr=2011&sesstype=RS&i=3004'
+            quote: 'Employ persons as, in its opinion, may be necessary for the establishment, construction, improvement, extension, development, maintenance, operation or management of the property under its control, at wages, salaries or fees as it considers proper, and the Park Board shall have full control of all employees;'
+            citation: '1925 W. Va. Acts ch. 26, § 6(b)(10), as amended by 2011 W. Va. Acts ch. 187'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -3928,7 +4498,17 @@ special_districts:
           source_url: 'https://www.wvlegislature.gov/Bill_Status/bills_text.cfm?billdoc=HB4301+ENR.htm&yr=2022&sesstype=RS&i=4301'
           quote: 'The Park Board shall consist of ten nonpartisan commissioners, nine of whom shall be elected from Cabell County, but no more than three of whom shall be elected from any one magisterial district, and one of whom shall be elected from Westmoreland magisterial district in the county of Wayne.'
           citation: '1925 W. Va. Acts ch. 26, § 2, as amended by 2022 W. Va. Acts ch. 288, (b)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.wvlegislature.gov/Bill_Status/bills_text.cfm?billdoc=HB3004%20SUB%20ENR.htm&yr=2011&sesstype=RS&i=3004'
+            quote: 'Annually levy on each $100 of the assessed valuation of the property taxable in the Park District, within the corporate boundaries of the City of Huntington according to the last assessment for state and county purposes, as follows: (A) On Class I property, 1.5¢; on Class II property, 3¢; on Class IV property, 6¢. The Park Board may levy a lesser amount, in which case the above levies shall be reduced proportionately.'
+            citation: '1925 W. Va. Acts ch. 26, § 7(a)(5), as amended by 2011 W. Va. Acts ch. 187'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.wvlegislature.gov/Bill_Status/bills_text.cfm?billdoc=HB3004%20SUB%20ENR.htm&yr=2011&sesstype=RS&i=3004'
+            quote: 'Employ persons as, in its opinion, may be necessary for the establishment, construction, improvement, extension, development, maintenance, operation or management of the property under its control, at wages, salaries or fees as it considers proper, and the Park Board shall have full control of all employees;'
+            citation: '1925 W. Va. Acts ch. 26, § 6(b)(10), as amended by 2011 W. Va. Acts ch. 187'
         pay:
           kind: 'none'
           amount_cents: 0
