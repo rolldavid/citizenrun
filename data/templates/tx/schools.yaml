@@ -50,3 +50,1223 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+calendar_pages:
+  - url: https://www.sos.texas.gov/elections/candidates-guide-for-local-political-subdivisions
+    scope: school_district
+    notes: Filing periods and filing authorities of independent school district and junior college district trustee elections
+statewide:
+  - key: state-board-of-education-district-1
+    office_type: state-education-board
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The State Board of Education is composed of 15 members elected from districts.'
+        citation: 'Tex. Educ. Code § 7.101(a)'
+      label_pattern: District 1
+    body_size:
+      value: 15
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'The State Board of Education is composed of 15 members elected from districts.'
+      citation: 'Tex. Educ. Code § 7.101(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    schedule: tx_school_sboe
+    track_set: tx_school_sboe_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      citation: 'Tex. Elec. Code § 172.024(a)(6)'
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'A member of the board is not entitled to receive compensation.'
+      citation: 'Tex. Educ. Code § 7.105(a)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'bona fide resident of the district with one year of continuous residence before the election'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person may not be elected from or serve in a district who is not a bona fide resident of the district with one year's continuous residence before election."
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: registered_voter
+        value: 'qualified voter of the district'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: min_age
+        value: '26'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office with the state or any political subdivision of the state'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board if the person holds an office with this state or any political subdivision of this state.'
+        citation: 'Tex. Educ. Code § 7.103(a)'
+      - kind: outside_employment_ban
+        value: 'may not be a registered lobbyist paid for activities related to the operation of the board'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person who is required to register as a lobbyist under Chapter 305, Government Code, by virtue of the person's activities for compensation in or on behalf of a profession, business, or association related to the operation of the board, may not serve as a member of the board or act as the general counsel to the board."
+        citation: 'Tex. Educ. Code § 7.103(c)'
+    district: null
+    wikidata_position: null
+    roster_url: https://sboe.texas.gov/state-board-of-education/sboe-board-members/sboe-members
+  - key: state-board-of-education-district-2
+    office_type: state-education-board
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The State Board of Education is composed of 15 members elected from districts.'
+        citation: 'Tex. Educ. Code § 7.101(a)'
+      label_pattern: District 2
+    body_size:
+      value: 15
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'The State Board of Education is composed of 15 members elected from districts.'
+      citation: 'Tex. Educ. Code § 7.101(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    schedule: tx_school_sboe
+    track_set: tx_school_sboe_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      citation: 'Tex. Elec. Code § 172.024(a)(6)'
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'A member of the board is not entitled to receive compensation.'
+      citation: 'Tex. Educ. Code § 7.105(a)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'bona fide resident of the district with one year of continuous residence before the election'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person may not be elected from or serve in a district who is not a bona fide resident of the district with one year's continuous residence before election."
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: registered_voter
+        value: 'qualified voter of the district'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: min_age
+        value: '26'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office with the state or any political subdivision of the state'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board if the person holds an office with this state or any political subdivision of this state.'
+        citation: 'Tex. Educ. Code § 7.103(a)'
+      - kind: outside_employment_ban
+        value: 'may not be a registered lobbyist paid for activities related to the operation of the board'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person who is required to register as a lobbyist under Chapter 305, Government Code, by virtue of the person's activities for compensation in or on behalf of a profession, business, or association related to the operation of the board, may not serve as a member of the board or act as the general counsel to the board."
+        citation: 'Tex. Educ. Code § 7.103(c)'
+    district: null
+    wikidata_position: null
+    roster_url: https://sboe.texas.gov/state-board-of-education/sboe-board-members/sboe-members
+  - key: state-board-of-education-district-3
+    office_type: state-education-board
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The State Board of Education is composed of 15 members elected from districts.'
+        citation: 'Tex. Educ. Code § 7.101(a)'
+      label_pattern: District 3
+    body_size:
+      value: 15
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'The State Board of Education is composed of 15 members elected from districts.'
+      citation: 'Tex. Educ. Code § 7.101(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    schedule: tx_school_sboe
+    track_set: tx_school_sboe_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      citation: 'Tex. Elec. Code § 172.024(a)(6)'
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'A member of the board is not entitled to receive compensation.'
+      citation: 'Tex. Educ. Code § 7.105(a)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'bona fide resident of the district with one year of continuous residence before the election'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person may not be elected from or serve in a district who is not a bona fide resident of the district with one year's continuous residence before election."
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: registered_voter
+        value: 'qualified voter of the district'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: min_age
+        value: '26'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office with the state or any political subdivision of the state'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board if the person holds an office with this state or any political subdivision of this state.'
+        citation: 'Tex. Educ. Code § 7.103(a)'
+      - kind: outside_employment_ban
+        value: 'may not be a registered lobbyist paid for activities related to the operation of the board'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person who is required to register as a lobbyist under Chapter 305, Government Code, by virtue of the person's activities for compensation in or on behalf of a profession, business, or association related to the operation of the board, may not serve as a member of the board or act as the general counsel to the board."
+        citation: 'Tex. Educ. Code § 7.103(c)'
+    district: null
+    wikidata_position: null
+    roster_url: https://sboe.texas.gov/state-board-of-education/sboe-board-members/sboe-members
+  - key: state-board-of-education-district-4
+    office_type: state-education-board
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The State Board of Education is composed of 15 members elected from districts.'
+        citation: 'Tex. Educ. Code § 7.101(a)'
+      label_pattern: District 4
+    body_size:
+      value: 15
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'The State Board of Education is composed of 15 members elected from districts.'
+      citation: 'Tex. Educ. Code § 7.101(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    schedule: tx_school_sboe
+    track_set: tx_school_sboe_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      citation: 'Tex. Elec. Code § 172.024(a)(6)'
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'A member of the board is not entitled to receive compensation.'
+      citation: 'Tex. Educ. Code § 7.105(a)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'bona fide resident of the district with one year of continuous residence before the election'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person may not be elected from or serve in a district who is not a bona fide resident of the district with one year's continuous residence before election."
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: registered_voter
+        value: 'qualified voter of the district'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: min_age
+        value: '26'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office with the state or any political subdivision of the state'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board if the person holds an office with this state or any political subdivision of this state.'
+        citation: 'Tex. Educ. Code § 7.103(a)'
+      - kind: outside_employment_ban
+        value: 'may not be a registered lobbyist paid for activities related to the operation of the board'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person who is required to register as a lobbyist under Chapter 305, Government Code, by virtue of the person's activities for compensation in or on behalf of a profession, business, or association related to the operation of the board, may not serve as a member of the board or act as the general counsel to the board."
+        citation: 'Tex. Educ. Code § 7.103(c)'
+    district: null
+    wikidata_position: null
+    roster_url: https://sboe.texas.gov/state-board-of-education/sboe-board-members/sboe-members
+  - key: state-board-of-education-district-5
+    office_type: state-education-board
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The State Board of Education is composed of 15 members elected from districts.'
+        citation: 'Tex. Educ. Code § 7.101(a)'
+      label_pattern: District 5
+    body_size:
+      value: 15
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'The State Board of Education is composed of 15 members elected from districts.'
+      citation: 'Tex. Educ. Code § 7.101(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    schedule: tx_school_sboe
+    track_set: tx_school_sboe_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      citation: 'Tex. Elec. Code § 172.024(a)(6)'
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'A member of the board is not entitled to receive compensation.'
+      citation: 'Tex. Educ. Code § 7.105(a)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'bona fide resident of the district with one year of continuous residence before the election'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person may not be elected from or serve in a district who is not a bona fide resident of the district with one year's continuous residence before election."
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: registered_voter
+        value: 'qualified voter of the district'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: min_age
+        value: '26'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office with the state or any political subdivision of the state'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board if the person holds an office with this state or any political subdivision of this state.'
+        citation: 'Tex. Educ. Code § 7.103(a)'
+      - kind: outside_employment_ban
+        value: 'may not be a registered lobbyist paid for activities related to the operation of the board'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person who is required to register as a lobbyist under Chapter 305, Government Code, by virtue of the person's activities for compensation in or on behalf of a profession, business, or association related to the operation of the board, may not serve as a member of the board or act as the general counsel to the board."
+        citation: 'Tex. Educ. Code § 7.103(c)'
+    district: null
+    wikidata_position: null
+    roster_url: https://sboe.texas.gov/state-board-of-education/sboe-board-members/sboe-members
+  - key: state-board-of-education-district-6
+    office_type: state-education-board
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The State Board of Education is composed of 15 members elected from districts.'
+        citation: 'Tex. Educ. Code § 7.101(a)'
+      label_pattern: District 6
+    body_size:
+      value: 15
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'The State Board of Education is composed of 15 members elected from districts.'
+      citation: 'Tex. Educ. Code § 7.101(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    schedule: tx_school_sboe
+    track_set: tx_school_sboe_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      citation: 'Tex. Elec. Code § 172.024(a)(6)'
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'A member of the board is not entitled to receive compensation.'
+      citation: 'Tex. Educ. Code § 7.105(a)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'bona fide resident of the district with one year of continuous residence before the election'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person may not be elected from or serve in a district who is not a bona fide resident of the district with one year's continuous residence before election."
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: registered_voter
+        value: 'qualified voter of the district'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: min_age
+        value: '26'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office with the state or any political subdivision of the state'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board if the person holds an office with this state or any political subdivision of this state.'
+        citation: 'Tex. Educ. Code § 7.103(a)'
+      - kind: outside_employment_ban
+        value: 'may not be a registered lobbyist paid for activities related to the operation of the board'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person who is required to register as a lobbyist under Chapter 305, Government Code, by virtue of the person's activities for compensation in or on behalf of a profession, business, or association related to the operation of the board, may not serve as a member of the board or act as the general counsel to the board."
+        citation: 'Tex. Educ. Code § 7.103(c)'
+    district: null
+    wikidata_position: null
+    roster_url: https://sboe.texas.gov/state-board-of-education/sboe-board-members/sboe-members
+  - key: state-board-of-education-district-7
+    office_type: state-education-board
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The State Board of Education is composed of 15 members elected from districts.'
+        citation: 'Tex. Educ. Code § 7.101(a)'
+      label_pattern: District 7
+    body_size:
+      value: 15
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'The State Board of Education is composed of 15 members elected from districts.'
+      citation: 'Tex. Educ. Code § 7.101(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    schedule: tx_school_sboe
+    track_set: tx_school_sboe_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      citation: 'Tex. Elec. Code § 172.024(a)(6)'
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'A member of the board is not entitled to receive compensation.'
+      citation: 'Tex. Educ. Code § 7.105(a)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'bona fide resident of the district with one year of continuous residence before the election'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person may not be elected from or serve in a district who is not a bona fide resident of the district with one year's continuous residence before election."
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: registered_voter
+        value: 'qualified voter of the district'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: min_age
+        value: '26'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office with the state or any political subdivision of the state'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board if the person holds an office with this state or any political subdivision of this state.'
+        citation: 'Tex. Educ. Code § 7.103(a)'
+      - kind: outside_employment_ban
+        value: 'may not be a registered lobbyist paid for activities related to the operation of the board'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person who is required to register as a lobbyist under Chapter 305, Government Code, by virtue of the person's activities for compensation in or on behalf of a profession, business, or association related to the operation of the board, may not serve as a member of the board or act as the general counsel to the board."
+        citation: 'Tex. Educ. Code § 7.103(c)'
+    district: null
+    wikidata_position: null
+    roster_url: https://sboe.texas.gov/state-board-of-education/sboe-board-members/sboe-members
+  - key: state-board-of-education-district-8
+    office_type: state-education-board
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The State Board of Education is composed of 15 members elected from districts.'
+        citation: 'Tex. Educ. Code § 7.101(a)'
+      label_pattern: District 8
+    body_size:
+      value: 15
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'The State Board of Education is composed of 15 members elected from districts.'
+      citation: 'Tex. Educ. Code § 7.101(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    schedule: tx_school_sboe
+    track_set: tx_school_sboe_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      citation: 'Tex. Elec. Code § 172.024(a)(6)'
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'A member of the board is not entitled to receive compensation.'
+      citation: 'Tex. Educ. Code § 7.105(a)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'bona fide resident of the district with one year of continuous residence before the election'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person may not be elected from or serve in a district who is not a bona fide resident of the district with one year's continuous residence before election."
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: registered_voter
+        value: 'qualified voter of the district'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: min_age
+        value: '26'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office with the state or any political subdivision of the state'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board if the person holds an office with this state or any political subdivision of this state.'
+        citation: 'Tex. Educ. Code § 7.103(a)'
+      - kind: outside_employment_ban
+        value: 'may not be a registered lobbyist paid for activities related to the operation of the board'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person who is required to register as a lobbyist under Chapter 305, Government Code, by virtue of the person's activities for compensation in or on behalf of a profession, business, or association related to the operation of the board, may not serve as a member of the board or act as the general counsel to the board."
+        citation: 'Tex. Educ. Code § 7.103(c)'
+    district: null
+    wikidata_position: null
+    roster_url: https://sboe.texas.gov/state-board-of-education/sboe-board-members/sboe-members
+  - key: state-board-of-education-district-9
+    office_type: state-education-board
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The State Board of Education is composed of 15 members elected from districts.'
+        citation: 'Tex. Educ. Code § 7.101(a)'
+      label_pattern: District 9
+    body_size:
+      value: 15
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'The State Board of Education is composed of 15 members elected from districts.'
+      citation: 'Tex. Educ. Code § 7.101(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    schedule: tx_school_sboe
+    track_set: tx_school_sboe_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      citation: 'Tex. Elec. Code § 172.024(a)(6)'
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'A member of the board is not entitled to receive compensation.'
+      citation: 'Tex. Educ. Code § 7.105(a)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'bona fide resident of the district with one year of continuous residence before the election'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person may not be elected from or serve in a district who is not a bona fide resident of the district with one year's continuous residence before election."
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: registered_voter
+        value: 'qualified voter of the district'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: min_age
+        value: '26'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office with the state or any political subdivision of the state'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board if the person holds an office with this state or any political subdivision of this state.'
+        citation: 'Tex. Educ. Code § 7.103(a)'
+      - kind: outside_employment_ban
+        value: 'may not be a registered lobbyist paid for activities related to the operation of the board'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person who is required to register as a lobbyist under Chapter 305, Government Code, by virtue of the person's activities for compensation in or on behalf of a profession, business, or association related to the operation of the board, may not serve as a member of the board or act as the general counsel to the board."
+        citation: 'Tex. Educ. Code § 7.103(c)'
+    district: null
+    wikidata_position: null
+    roster_url: https://sboe.texas.gov/state-board-of-education/sboe-board-members/sboe-members
+  - key: state-board-of-education-district-10
+    office_type: state-education-board
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The State Board of Education is composed of 15 members elected from districts.'
+        citation: 'Tex. Educ. Code § 7.101(a)'
+      label_pattern: District 10
+    body_size:
+      value: 15
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'The State Board of Education is composed of 15 members elected from districts.'
+      citation: 'Tex. Educ. Code § 7.101(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    schedule: tx_school_sboe
+    track_set: tx_school_sboe_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      citation: 'Tex. Elec. Code § 172.024(a)(6)'
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'A member of the board is not entitled to receive compensation.'
+      citation: 'Tex. Educ. Code § 7.105(a)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'bona fide resident of the district with one year of continuous residence before the election'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person may not be elected from or serve in a district who is not a bona fide resident of the district with one year's continuous residence before election."
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: registered_voter
+        value: 'qualified voter of the district'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: min_age
+        value: '26'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office with the state or any political subdivision of the state'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board if the person holds an office with this state or any political subdivision of this state.'
+        citation: 'Tex. Educ. Code § 7.103(a)'
+      - kind: outside_employment_ban
+        value: 'may not be a registered lobbyist paid for activities related to the operation of the board'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person who is required to register as a lobbyist under Chapter 305, Government Code, by virtue of the person's activities for compensation in or on behalf of a profession, business, or association related to the operation of the board, may not serve as a member of the board or act as the general counsel to the board."
+        citation: 'Tex. Educ. Code § 7.103(c)'
+    district: null
+    wikidata_position: null
+    roster_url: https://sboe.texas.gov/state-board-of-education/sboe-board-members/sboe-members
+  - key: state-board-of-education-district-11
+    office_type: state-education-board
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The State Board of Education is composed of 15 members elected from districts.'
+        citation: 'Tex. Educ. Code § 7.101(a)'
+      label_pattern: District 11
+    body_size:
+      value: 15
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'The State Board of Education is composed of 15 members elected from districts.'
+      citation: 'Tex. Educ. Code § 7.101(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    schedule: tx_school_sboe
+    track_set: tx_school_sboe_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      citation: 'Tex. Elec. Code § 172.024(a)(6)'
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'A member of the board is not entitled to receive compensation.'
+      citation: 'Tex. Educ. Code § 7.105(a)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'bona fide resident of the district with one year of continuous residence before the election'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person may not be elected from or serve in a district who is not a bona fide resident of the district with one year's continuous residence before election."
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: registered_voter
+        value: 'qualified voter of the district'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: min_age
+        value: '26'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office with the state or any political subdivision of the state'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board if the person holds an office with this state or any political subdivision of this state.'
+        citation: 'Tex. Educ. Code § 7.103(a)'
+      - kind: outside_employment_ban
+        value: 'may not be a registered lobbyist paid for activities related to the operation of the board'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person who is required to register as a lobbyist under Chapter 305, Government Code, by virtue of the person's activities for compensation in or on behalf of a profession, business, or association related to the operation of the board, may not serve as a member of the board or act as the general counsel to the board."
+        citation: 'Tex. Educ. Code § 7.103(c)'
+    district: null
+    wikidata_position: null
+    roster_url: https://sboe.texas.gov/state-board-of-education/sboe-board-members/sboe-members
+  - key: state-board-of-education-district-12
+    office_type: state-education-board
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The State Board of Education is composed of 15 members elected from districts.'
+        citation: 'Tex. Educ. Code § 7.101(a)'
+      label_pattern: District 12
+    body_size:
+      value: 15
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'The State Board of Education is composed of 15 members elected from districts.'
+      citation: 'Tex. Educ. Code § 7.101(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    schedule: tx_school_sboe
+    track_set: tx_school_sboe_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      citation: 'Tex. Elec. Code § 172.024(a)(6)'
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'A member of the board is not entitled to receive compensation.'
+      citation: 'Tex. Educ. Code § 7.105(a)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'bona fide resident of the district with one year of continuous residence before the election'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person may not be elected from or serve in a district who is not a bona fide resident of the district with one year's continuous residence before election."
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: registered_voter
+        value: 'qualified voter of the district'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: min_age
+        value: '26'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office with the state or any political subdivision of the state'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board if the person holds an office with this state or any political subdivision of this state.'
+        citation: 'Tex. Educ. Code § 7.103(a)'
+      - kind: outside_employment_ban
+        value: 'may not be a registered lobbyist paid for activities related to the operation of the board'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person who is required to register as a lobbyist under Chapter 305, Government Code, by virtue of the person's activities for compensation in or on behalf of a profession, business, or association related to the operation of the board, may not serve as a member of the board or act as the general counsel to the board."
+        citation: 'Tex. Educ. Code § 7.103(c)'
+    district: null
+    wikidata_position: null
+    roster_url: https://sboe.texas.gov/state-board-of-education/sboe-board-members/sboe-members
+  - key: state-board-of-education-district-13
+    office_type: state-education-board
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The State Board of Education is composed of 15 members elected from districts.'
+        citation: 'Tex. Educ. Code § 7.101(a)'
+      label_pattern: District 13
+    body_size:
+      value: 15
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'The State Board of Education is composed of 15 members elected from districts.'
+      citation: 'Tex. Educ. Code § 7.101(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    schedule: tx_school_sboe
+    track_set: tx_school_sboe_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      citation: 'Tex. Elec. Code § 172.024(a)(6)'
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'A member of the board is not entitled to receive compensation.'
+      citation: 'Tex. Educ. Code § 7.105(a)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'bona fide resident of the district with one year of continuous residence before the election'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person may not be elected from or serve in a district who is not a bona fide resident of the district with one year's continuous residence before election."
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: registered_voter
+        value: 'qualified voter of the district'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: min_age
+        value: '26'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office with the state or any political subdivision of the state'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board if the person holds an office with this state or any political subdivision of this state.'
+        citation: 'Tex. Educ. Code § 7.103(a)'
+      - kind: outside_employment_ban
+        value: 'may not be a registered lobbyist paid for activities related to the operation of the board'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person who is required to register as a lobbyist under Chapter 305, Government Code, by virtue of the person's activities for compensation in or on behalf of a profession, business, or association related to the operation of the board, may not serve as a member of the board or act as the general counsel to the board."
+        citation: 'Tex. Educ. Code § 7.103(c)'
+    district: null
+    wikidata_position: null
+    roster_url: https://sboe.texas.gov/state-board-of-education/sboe-board-members/sboe-members
+  - key: state-board-of-education-district-14
+    office_type: state-education-board
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The State Board of Education is composed of 15 members elected from districts.'
+        citation: 'Tex. Educ. Code § 7.101(a)'
+      label_pattern: District 14
+    body_size:
+      value: 15
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'The State Board of Education is composed of 15 members elected from districts.'
+      citation: 'Tex. Educ. Code § 7.101(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    schedule: tx_school_sboe
+    track_set: tx_school_sboe_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      citation: 'Tex. Elec. Code § 172.024(a)(6)'
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'A member of the board is not entitled to receive compensation.'
+      citation: 'Tex. Educ. Code § 7.105(a)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'bona fide resident of the district with one year of continuous residence before the election'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person may not be elected from or serve in a district who is not a bona fide resident of the district with one year's continuous residence before election."
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: registered_voter
+        value: 'qualified voter of the district'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: min_age
+        value: '26'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office with the state or any political subdivision of the state'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board if the person holds an office with this state or any political subdivision of this state.'
+        citation: 'Tex. Educ. Code § 7.103(a)'
+      - kind: outside_employment_ban
+        value: 'may not be a registered lobbyist paid for activities related to the operation of the board'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person who is required to register as a lobbyist under Chapter 305, Government Code, by virtue of the person's activities for compensation in or on behalf of a profession, business, or association related to the operation of the board, may not serve as a member of the board or act as the general counsel to the board."
+        citation: 'Tex. Educ. Code § 7.103(c)'
+    district: null
+    wikidata_position: null
+    roster_url: https://sboe.texas.gov/state-board-of-education/sboe-board-members/sboe-members
+  - key: state-board-of-education-district-15
+    office_type: state-education-board
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: by_district
+      count: null
+      district_count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'The State Board of Education is composed of 15 members elected from districts.'
+        citation: 'Tex. Educ. Code § 7.101(a)'
+      label_pattern: District 15
+    body_size:
+      value: 15
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'The State Board of Education is composed of 15 members elected from districts.'
+      citation: 'Tex. Educ. Code § 7.101(a)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'Except as provided by Subsection (b), members of the board serve staggered terms of four years with the terms of eight members expiring on January 1 of one odd-numbered year and the terms of seven members expiring on January 1 of the next odd-numbered year.'
+      citation: 'Tex. Educ. Code § 7.104(a)'
+    schedule: tx_school_sboe
+    track_set: tx_school_sboe_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: 'The filing fee for a candidate for nomination in the general primary election is as follows: … (6) member, State Board of Education'
+      citation: 'Tex. Elec. Code § 172.024(a)(6)'
+    powers: []
+    pay:
+      kind: none
+      amount_cents: 0
+      period: year
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+      quote: 'A member of the board is not entitled to receive compensation.'
+      citation: 'Tex. Educ. Code § 7.105(a)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: residency
+        value: 'bona fide resident of the district with one year of continuous residence before the election'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person may not be elected from or serve in a district who is not a bona fide resident of the district with one year's continuous residence before election."
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: registered_voter
+        value: 'qualified voter of the district'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+      - kind: min_age
+        value: '26'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board unless the person is a qualified voter of the district in which the person resides and is at least 26 years of age.'
+        citation: 'Tex. Educ. Code § 7.103(b)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold an office with the state or any political subdivision of the state'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: 'A person is not eligible for election to or service on the board if the person holds an office with this state or any political subdivision of this state.'
+        citation: 'Tex. Educ. Code § 7.103(a)'
+      - kind: outside_employment_ban
+        value: 'may not be a registered lobbyist paid for activities related to the operation of the board'
+        source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.7.htm
+        quote: "A person who is required to register as a lobbyist under Chapter 305, Government Code, by virtue of the person's activities for compensation in or on behalf of a profession, business, or association related to the operation of the board, may not serve as a member of the board or act as the general counsel to the board."
+        citation: 'Tex. Educ. Code § 7.103(c)'
+    district: null
+    wikidata_position: null
+    roster_url: https://sboe.texas.gov/state-board-of-education/sboe-board-members/sboe-members
