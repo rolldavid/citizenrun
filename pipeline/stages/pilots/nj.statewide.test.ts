@@ -1,0 +1,379 @@
+// New Jersey's statewide family (D-950, D-951): its fragment checked alone, validated as a whole
+// template and expanded over the saved state unit and stage 2's office refs with the family's rules
+// part on New Jersey's legal holidays. Every expected value below is written by hand from the
+// fragment, the saved units and the cited sections, never computed by the code under test. The test
+// asserts only on this family's offices.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { njHolidays } from '@citizenrun/rules/states/nj/holidays';
+import { njStatewidePart } from '@citizenrun/rules/states/nj/statewide';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
+import { checkFragment } from '../../templates/fragments.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun, PilotUnits } from './harness.ts';
+
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'nj', 'statewide.yaml');
+const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'nj', 'statewide');
+const TODAY = '2026-12-08';
+const NOW = new Date('2026-12-08T12:00:00.000Z');
+const STATE = 'state:NJ';
+const STATE_DISTRICT = 'tiger:state:34';
+
+/**
+ * The ids of the sections `fragmentTemplateForTest` takes from the fixture template (a township
+ * type and the party committee) that the part does not export, answered with no contest and no
+ * track: no assertion reads them.
+ */
+const stubSections: StateRulesPart = {
+  family: 'stubbed-sections',
+  schedules: ['nj_local_odd', 'nj_state_general', 'nj_state_primary'],
+  trackSets: ['nj_nonpartisan', 'nj_party'],
+  runPlanOfficeTypes: [],
+  contests: () => [],
+  filingTracks: () => [],
+  certificationDate: () => null,
+  runPlan: () => null,
+};
+
+const rules: StateRules = composeStateRules({
+  state: 'NJ',
+  holidays: njHolidays,
+  parts: [njStatewidePart, stubSections],
+});
+
+let run: PilotRun;
+let units: PilotUnits;
+let dir: string;
+
+beforeAll(async () => {
+  const fragment = await fragmentTemplateForTest(FRAGMENT);
+  dir = await mkdtemp(join(tmpdir(), 'nj-statewide-'));
+  const templatePath = join(dir, 'nj.yaml');
+  await writeFile(templatePath, fragment.text);
+  units = await loadPilotUnits(UNITS);
+  run = await runPilotExpansion({ templatePath, rules, units, today: TODAY, now: NOW });
+}, 120_000);
+
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+function office(title: string) {
+  const found = officesOf(run, STATE).filter((o) => o.title === title);
+  expect(found, title).toHaveLength(1);
+  const [only] = found;
+  if (only === undefined) {
+    throw new Error(`no ${title}`);
+  }
+  return only;
+}
+
+const dates = (slug: string): readonly string[] =>
+  electionsOf(run, slug).map(
+    (e) => `${e.election_date} ${e.kind}${e.party === null ? '' : ` ${e.party}`}`,
+  );
+
+async function ownFragment(): Promise<Record<string, unknown>> {
+  return parseYaml(await readFile(FRAGMENT, 'utf8'), 'statewide.yaml') as Record<string, unknown>;
+}
+
+const GOVERNOR = 'Governor of New Jersey';
+const LIEUTENANT_GOVERNOR = 'Lieutenant Governor of New Jersey';
+const PERS =
+  "Public Employees' Retirement System Board of Trustees, members elected by the members of the system";
+const TPAF =
+  "Teachers' Pension and Annuity Fund Board of Trustees, teacher members elected by the members of the fund";
+const PFRS =
+  "Police and Firemen's Retirement System Board of Trustees, members elected by the members and retirees of the system";
+
+describe('NJ statewide family', () => {
+  it('the fragment checks alone', async () => {
+    const text = await readFile(FRAGMENT, 'utf8');
+    const reference = await loadReferenceIds(repoRoot());
+    expect(checkFragment(text, 'statewide', reference, { state: 'NJ' })).toEqual({ ok: true });
+  });
+
+  it('the template validates', async () => {
+    const fragment = await fragmentTemplateForTest(FRAGMENT);
+    const reference = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(fragment.text, {
+      state: 'NJ',
+      ...reference,
+      rules,
+      isFixture: false,
+    });
+    expect(result.ok ? [] : result.errors.map((error) => error.path)).toEqual([]);
+    for (const key of [
+      'statewide',
+      'legislature',
+      'federal',
+      'calendar_pages',
+      'parties_with_primaries',
+      'eligibility_common',
+    ]) {
+      expect(fragment.stubbed, key).not.toContain(key);
+    }
+  });
+
+  it('the statewide offices of the constitution and the retirement systems', async () => {
+    const own = await ownFragment();
+    const statewide = StateTemplateSchema.shape.statewide.parse(own['statewide']);
+    // Art. V, § I, ¶¶ 1, 4 and 5; art. XI, § III, ¶ 1: the Governor and Lieutenant Governor,
+    // elected conjointly every fourth year from 1949. Every other department head is appointed
+    // (art. V, § IV, ¶¶ 2 and 3). The three retirement boards' member-elected seats.
+    expect(
+      statewide.map((entry) => [
+        entry.key,
+        entry.office_type,
+        entry.seats.count?.value,
+        entry.term_years?.value,
+        entry.stagger.map((group) => `${String(group.first)}+${String(group.every)}`).join(),
+        entry.schedule,
+        entry.track_set,
+        entry.wikidata_position,
+      ]),
+    ).toEqual([
+      ['governor', 'governor', 1, 4, '2025+4', 'nj_governor', 'nj_partisan', null],
+      [
+        'lieutenant-governor',
+        'statewide-executive-other',
+        1,
+        4,
+        '2025+4',
+        'nj_lieutenant_governor',
+        'nj_lieutenant_governor',
+        null,
+      ],
+      [
+        'pers-member-trustees',
+        'pension-board',
+        6,
+        3,
+        '',
+        'nj_pension_board',
+        'nj_pension_board',
+        null,
+      ],
+      [
+        'tpaf-teacher-trustees',
+        'pension-board',
+        3,
+        3,
+        '',
+        'nj_pension_board',
+        'nj_pension_board',
+        null,
+      ],
+      [
+        'pfrs-member-trustees',
+        'pension-board',
+        3,
+        4,
+        '',
+        'nj_pension_board',
+        'nj_pension_board',
+        null,
+      ],
+    ]);
+    // P.L.2023, c.349: $210,000 from the term that began in January 2026.
+    const governor = statewide.find((entry) => entry.key === 'governor');
+    expect(
+      governor?.pay !== null && governor?.pay !== undefined && 'amount_cents' in governor.pay
+        ? governor.pay.amount_cents
+        : null,
+    ).toBe(21_000_000);
+    expect(governor?.term_limit_terms?.value).toBe(2);
+  });
+
+  it('the Assembly entry elects two together', async () => {
+    const own = await ownFragment();
+    const legislature = StateTemplateSchema.shape.legislature.parse(own['legislature']);
+    // Art. IV, § II, ¶ 4: two members per district for two years; ¶ 2: the Senate's terms vary,
+    // so its term is null and its years come from the rules part (D-688). Both begin at noon of
+    // the second Tuesday in January; Legislative pay $82,000 from 2026 (N.J.S.A. 52:10A-1).
+    expect(
+      legislature.map((chamber) => [
+        chamber.office_type,
+        chamber.term_years?.value ?? null,
+        chamber.seats_per_district === null
+          ? null
+          : [chamber.seats_per_district.count.value, chamber.seats_per_district.arrangement],
+        chamber.district_groups.map(
+          (group) =>
+            `${group.group}:${String(group.districts)}:${String(group.first)}+${String(group.every)}`,
+        ),
+        chamber.term_start?.value.nth_weekday,
+        chamber.schedule,
+        chamber.pay !== null && 'amount_cents' in chamber.pay ? chamber.pay.amount_cents : null,
+      ]),
+    ).toEqual([
+      [
+        'state-senate',
+        null,
+        null,
+        ['A:all:2023+2'],
+        { n: 2, weekday: 'tue' },
+        'nj_senate',
+        8_200_000,
+      ],
+      [
+        'state-house',
+        2,
+        [2, 'together'],
+        ['A:all:2023+2'],
+        { n: 2, weekday: 'tue' },
+        'nj_assembly',
+        8_200_000,
+      ],
+    ]);
+  });
+
+  it('ids carry the family prefix and each is named by the fragment', async () => {
+    const own = await ownFragment();
+    const legislature = StateTemplateSchema.shape.legislature.parse(own['legislature']);
+    const federal = StateTemplateSchema.shape.federal.parse(own['federal']);
+    const statewide = StateTemplateSchema.shape.statewide.parse(own['statewide']);
+    const entries = [...statewide, ...legislature, federal.us_house, federal.us_senate];
+    expect(new Set(entries.map((e) => e.schedule))).toEqual(new Set(njStatewidePart.schedules));
+    expect(new Set(entries.map((e) => e.track_set))).toEqual(new Set(njStatewidePart.trackSets));
+    for (const id of [...njStatewidePart.schedules, ...njStatewidePart.trackSets]) {
+      expect(id).toMatch(/^nj_/);
+    }
+  });
+
+  it('each saved unit expands to its offices', () => {
+    // The two executive offices of art. V and the three retirement boards' entries, each on the
+    // state's own district, in slug order; the boards' seats are 3 (PFRS), 6 (PERS) and 3 (TPAF).
+    expect(
+      officesOf(run, STATE).map((o) => [o.title, o.office_type_id, o.district_key, o.seats]),
+    ).toEqual([
+      [GOVERNOR, 'governor', STATE_DISTRICT, 1],
+      [LIEUTENANT_GOVERNOR, 'statewide-executive-other', STATE_DISTRICT, 1],
+      [PFRS, 'pension-board', STATE_DISTRICT, 3],
+      [PERS, 'pension-board', STATE_DISTRICT, 6],
+      [TPAF, 'pension-board', STATE_DISTRICT, 3],
+    ]);
+    // Art. V, § I, ¶ 2: thirty years of age, twenty years a citizen and seven years a resident;
+    // ¶ 3: no other office of profit.
+    expect(office(GOVERNOR).eligibility?.map((e) => [e.kind, e.value])).toEqual([
+      ['min_age', '30'],
+      ['residency', 'a resident of New Jersey for the seven years before the election'],
+      [
+        'outside_employment_ban',
+        'no member of Congress or holder of an office or position of profit under New Jersey or the United States may be Governor; accepting one vacates the office',
+      ],
+      ['other', 'a citizen of the United States for at least twenty years'],
+    ]);
+    expect(office(GOVERNOR).pay_annual_cents).toBe(21_000_000);
+    expect(office(LIEUTENANT_GOVERNOR).pay_annual_cents).toBeNull();
+    // Stage 2's offices: one per SLDU and SLDL district, and the congressional seats; each
+    // Assembly district's office has two seats (art. IV, § II, ¶ 4).
+    const count = (type: string) =>
+      units.knownRefs.filter((ref) => ref.office_type_id === type).length;
+    expect([
+      count('state-senate'),
+      count('state-house'),
+      count('us-house'),
+      count('us-senate'),
+    ]).toEqual([40, 40, 12, 2]);
+    expect(
+      units.knownRefs
+        .filter((ref) => ref.office_type_id === 'state-house')
+        .every((ref) => ref.seats === 2),
+    ).toBe(true);
+  });
+
+  it('legislative offices take their chamber eligibility', () => {
+    // Art. IV, § I, ¶ 2 and art. IV, § V, ¶¶ 3 and 4; no common item (eligibility_common is empty).
+    const ban =
+      'a member who becomes a member of Congress or accepts a federal or state office or position of profit vacates the seat; no such officer or judge may sit in the Legislature';
+    expect(
+      chamberEligibility(run.template, 'state-senate', 'state:NJ|state-senate')?.map((e) => [
+        e.kind,
+        e.value,
+      ]),
+    ).toEqual([
+      ['min_age', '30'],
+      [
+        'residency',
+        'a resident of New Jersey for four years and of the district for one year before the election',
+      ],
+      ['outside_employment_ban', ban],
+      ['other', 'a citizen for four years before the election, and entitled to vote'],
+    ]);
+    expect(
+      chamberEligibility(run.template, 'state-house', 'state:NJ|state-house')?.map((e) => [
+        e.kind,
+        e.value,
+      ]),
+    ).toEqual([
+      ['min_age', '21'],
+      [
+        'residency',
+        'a resident of New Jersey for two years and of the district for one year before the election',
+      ],
+      ['outside_employment_ban', ban],
+      ['other', 'a citizen for two years before the election, and entitled to vote'],
+    ]);
+  });
+
+  it('elections follow the schedules', () => {
+    // The window runs from 400 days before 8 December 2026 (3 November 2025) to 1,095 days after
+    // it (7 December 2029). The Governor is elected in 2025 and 2029 (art. XI, § III, ¶ 1): the
+    // 2025 general on 4 November (its June primary is before the window); in 2029 the primary on
+    // the Tuesday after the first Monday in June (5 June; N.J.S.A. 19:2-1), one per party, and the
+    // general on 6 November. The Lieutenant Governor has the general elections only.
+    expect(dates(office(GOVERNOR).slug)).toEqual([
+      '2025-11-04 general',
+      '2029-06-05 primary democratic',
+      '2029-06-05 primary republican',
+      '2029-11-06 general',
+    ]);
+    expect(dates(office(LIEUTENANT_GOVERNOR).slug)).toEqual([
+      '2025-11-04 general',
+      '2029-11-06 general',
+    ]);
+    // The retirement board seats are elected by the systems' members, with no public contest.
+    for (const o of officesOf(run, STATE).filter((x) => x.office_type_id === 'pension-board')) {
+      expect(electionsOf(run, o.slug), o.title).toEqual([]);
+    }
+    // The saved stage 2 refs were built before New Jersey had a template, so they name no schedule
+    // and get no election here; the merged template's stage 2 run gives them this fragment's.
+    const chambers = units.knownRefs.filter((ref) => ref.office_type_id.startsWith('state-'));
+    expect(chambers).toHaveLength(80);
+    expect(chambers.every((ref) => ref.schedule === null)).toBe(true);
+  });
+
+  it("the Governor's 2029 tracks follow the petition windows", () => {
+    // 2029: the 71st day before 5 June is Monday 26 March (§ 19:23-14), before 4 p.m.; the
+    // independent petition is due before 4 p.m. on the primary's day (§ 19:13-9).
+    const elections = electionsOf(run, office(GOVERNOR).slug);
+    const primary = elections.find((e) => e.kind === 'primary' && e.party === 'republican');
+    expect(
+      tracksOf(run, primary?.source_key ?? '').map((t) => [
+        t.track,
+        t.opens_on,
+        t.closes_on,
+        t.closes_time,
+      ]),
+    ).toEqual([['party_primary', null, '2029-03-26', '16:00']]);
+    const general = elections.find((e) => e.election_date === '2029-11-06');
+    expect(
+      tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.closes_on, t.closes_time]),
+    ).toEqual([['independent', '2029-06-05', '16:00']]);
+    // The Lieutenant Governor files nothing: the Governor's candidate selects the running mate.
+    for (const e of electionsOf(run, office(LIEUTENANT_GOVERNOR).slug)) {
+      expect(tracksOf(run, e.source_key)).toEqual([]);
+    }
+  });
+});
