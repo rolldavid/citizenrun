@@ -214,7 +214,7 @@ describe('the queue registry', () => {
       'score.issues': ['standard', 60, 900, 3600, 60],
       'db.size-check': ['stately', 300, 3600, 120, null],
       'field-reports.export': ['stately', 300, 3600, 600, null],
-      'score.offices': ['singleton', 300, 3600, 7200, 60],
+      'score.offices': ['stately', 300, 3600, 7200, 60],
       'tiles.prewarm': ['stately', 300, 3600, 7200, 60],
       'notify.event': ['standard', 10, 600, 600, 60],
       'notify.push': ['standard', 30, 900, 300, null],
@@ -269,6 +269,16 @@ describe('the queue registry', () => {
     expect(await boss.send('cost.check', {})).not.toBeNull();
     expect(await boss.send('cost.check', {})).toBeNull();
     expect(await pendingCount('cost.check')).toBe(1);
+  });
+
+  it('a second rescore while one is queued is refused', async () => {
+    const boss = await startBoss();
+    await createQueues(boss, ['score.offices'], testLogger());
+    const enqueue = createEnqueue(boss);
+    const payload = { scope: 'all', reason: 'manual' } as const;
+    expect(await enqueue('score.offices', payload, { singletonKey: 'score-all' })).not.toBeNull();
+    expect(await enqueue('score.offices', payload, { singletonKey: 'score-all' })).toBeNull();
+    expect(await pendingCount('score.offices')).toBe(1);
   });
 
   it('a queue that exists with another policy stops the boot', async () => {
@@ -1410,7 +1420,7 @@ describe('the office scoring queue and schedule', () => {
       deleteAfterSeconds: queue?.deleteAfterSeconds,
       deadLetter: queue?.deadLetter,
     }).toEqual({
-      policy: 'singleton',
+      policy: 'stately',
       retryLimit: 2,
       retryBackoff: true,
       retryDelay: 300,

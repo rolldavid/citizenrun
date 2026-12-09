@@ -90,7 +90,7 @@ export const JOB_POLICIES = {
   'score.issues': 'standard',
   'db.size-check': 'stately',
   'field-reports.export': 'stately',
-  'score.offices': 'singleton',
+  'score.offices': 'stately', // D-1003: a queued rescore absorbs later sends
   'tiles.prewarm': 'stately',
   'notify.event': 'standard',
   'notify.push': 'standard',
