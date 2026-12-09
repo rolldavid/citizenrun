@@ -8,14 +8,40 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: Command to run
+        description: Command to run; chain runs one phase per run and dispatches the next (D-1006)
         type: choice
-        options: [money-conduits, money-raw --backfill]
+        options:
+          [
+            money-conduits,
+            money-raw --backfill,
+            chain,
+            money-bulk,
+            money-links,
+            money-raw,
+            money-build,
+            money-bundle,
+          ]
         default: money-conduits
+      from:
+        description: The chain's phase (conduits, bulk, raw, backfill, build); later runs set it themselves
+        type: choice
+        options: [conduits, bulk, raw, backfill, build]
+        default: conduits
+      committee:
+        description: money-raw only, a slice for a test run (C followed by 8 digits); empty reads every committee
+        type: string
+        default: ''
+      dry_run:
+        description: Read everything and write nothing (the chain passes it on)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+# One run at a time: the chain's phases, the weekly and daily jobs all fetch from the FEC's hosts and
+# write the money outputs. A scheduled run that queues while a chain phase waits replaces it; the
+# chain then resumes by a dispatch with command chain and that phase as `from`.
 concurrency:
   group: pipeline-money
   cancel-in-progress: false
@@ -105,7 +131,8 @@ jobs:
     if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '37 11 * * *' && needs.reports-pull.result != 'failure' }}
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 60
+    # The spending files, their build and the bundle ran past 60 minutes (D-1006).
+    timeout-minutes: 180
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -158,6 +185,10 @@ jobs:
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
+    # actions: write lets the chain dispatch its next phase on the same ref.
+    permissions:
+      contents: read
+      actions: write
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -167,17 +198,69 @@ jobs:
       FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
-      # The dispatch input reaches the shell only through this variable, checked below.
+      # The dispatch inputs reach the shell only through these variables, checked below.
       COMMAND: ${{ inputs.command }}
+      FROM: ${{ inputs.from }}
+      COMMITTEE: ${{ inputs.committee }}
+      DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: |
-          case "$COMMAND" in
-            'money-conduits') pnpm run pipeline money-conduits ;;
-            'money-raw --backfill') pnpm run pipeline money-raw --backfill ;;
-            *) echo "unknown command"; exit 2 ;;
+      # One command, or one phase of the chain: conduits, bulk (money-bulk and money-links), raw
+      # (money-raw, stopped at 330 minutes and run again, since a fetched file is kept and never
+      # fetched twice), backfill (money-raw --backfill, which stops itself at 5 h 30 and records its
+      # place), build (money-build and money-bundle). `next` names the chain's following phase.
+      - id: run
+        run: |
+          set -eu
+          dry=""; [ "$DRY_RUN" = true ] && dry="--dry-run"
+          one=""
+          if [ -n "$COMMITTEE" ]; then
+            echo "$COMMITTEE" | grep -Eq '^C[0-9]{8}$' || { echo "committee must be C and 8 digits"; exit 2; }
+            one="--committee $COMMITTEE"
+          fi
+          out="$RUNNER_TEMP/money.log"
+          # Runs one pipeline command, its lines also kept for the done line's counts.
+          p() { pnpm run pipeline "$@" $dry 2>&1 | tee -a "$out"; }
+          if [ "$COMMAND" != chain ]; then
+            case "$COMMAND" in
+              'money-conduits') p money-conduits ;;
+              'money-bulk') p money-bulk ;;
+              'money-links') p money-links ;;
+              'money-raw') p money-raw $one ;;
+              'money-raw --backfill') p money-raw --backfill $one ;;
+              'money-build') p money-build ;;
+              'money-bundle') p money-bundle ;;
+              *) echo "unknown command"; exit 2 ;;
+            esac
+            exit 0
+          fi
+          case "$FROM" in
+            conduits) p money-conduits; echo "next=bulk" >> "$GITHUB_OUTPUT" ;;
+            bulk) p money-bulk; p money-links; echo "next=raw" >> "$GITHUB_OUTPUT" ;;
+            raw)
+              rc=0
+              timeout --signal=TERM 330m pnpm run pipeline money-raw $one $dry 2>&1 | tee -a "$out" || rc=$?
+              # pipefail (the default shell) gives the command's own status: 124 when timeout stopped it.
+              if [ "$rc" = 0 ] && grep -q '"event":"money.raw_done"' "$out"; then echo "next=backfill" >> "$GITHUB_OUTPUT"
+              elif [ "$rc" = 124 ]; then echo "next=raw" >> "$GITHUB_OUTPUT"
+              else echo "money-raw exited $rc"; exit 1; fi ;;
+            backfill)
+              p money-raw --backfill $one
+              if grep '"event":"money.raw_done"' "$out" | grep -q '"stopped":null'; then
+                echo "next=build" >> "$GITHUB_OUTPUT"
+              else
+                echo "next=backfill" >> "$GITHUB_OUTPUT"
+              fi ;;
+            build) p money-build; p money-bundle; echo "next=done" >> "$GITHUB_OUTPUT" ;;
+            *) echo "unknown phase"; exit 2 ;;
           esac
+      # The chain's next phase, on the same ref; nothing is dispatched after the build phase or a failure.
+      - if: ${{ inputs.command == 'chain' && steps.run.outputs.next != '' && steps.run.outputs.next != 'done' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEXT: ${{ steps.run.outputs.next }}
+        run: gh workflow run pipeline-money.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f command=chain -f from="$NEXT" -f dry_run="$DRY_RUN"
 
   promote:
     needs: [weekly, daily]
