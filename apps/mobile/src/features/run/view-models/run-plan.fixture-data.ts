@@ -243,6 +243,7 @@ export const fixtureRunOffice = {
   candidatesCount: 0,
   declaredRunners: [],
   declaredRunnersCount: 0,
+  financeReports: [],
   changedAt: FIXTURE_RUN_CHECKED_AT,
 } satisfies OfficeDetail;
 
@@ -359,6 +360,7 @@ export const fixtureRunDetail = {
     lowestConfidence: 'low',
     noticeKey: 'common:confirmBeforeFiling',
     filed: false,
+    financeReports: [],
   },
 } satisfies DeclarationDetail;
 

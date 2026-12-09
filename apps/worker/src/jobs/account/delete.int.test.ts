@@ -4,17 +4,23 @@ import {
   adminActions,
   appEvents,
   authIdentities,
+  bannedIdentities,
   bookmarks,
   createEnqueue,
   declarations,
   emailCodes,
   fieldReports,
   follows,
+  legalHolds,
   markAccountDeleting,
+  moderationFlags,
   notifications,
+  postTags,
+  posts,
   pushTickets,
   pushTokens,
   rateLimits,
+  reports,
   reservedHandles,
   unmatchedFilings,
   userDistricts,
@@ -26,8 +32,13 @@ import {
   getTestBucket,
   getTestDb,
   getTestObject,
+  insertComment,
+  insertLegalHold,
+  insertLike,
+  insertReport,
   insertUser,
   listTestKeys,
+  putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
 import { HANDLE_HOLD_DAYS, JOB_PAYLOADS, newId } from '@citizenrun/shared';
@@ -37,13 +48,19 @@ import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { and, eq, gte, lt, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { testWorkerEnv } from '../../testing/env.ts';
-import type { EveryKind } from '../../testing/every-kind.ts';
+import type { EveryKind, EveryKindOptions } from '../../testing/every-kind.ts';
 import { insertEveryKind } from '../../testing/every-kind.ts';
 import { CaptureMailer } from '../../testing/fakes/mailer.ts';
 import { createFakeOutbound } from '../../testing/fakes/outbound.ts';
 import type { FakeOutbound } from '../../testing/fakes/outbound.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
-import { accountDelete, userMediaPrefixes } from './delete.ts';
+import {
+  DELETION_DEFER_MAX_DAYS,
+  DELETION_DEFER_SECONDS,
+  accountDelete,
+  postMediaPrefixes,
+  userMediaPrefixes,
+} from './delete.ts';
 
 // TEST-account-deletion: the scenario, markAccountDeleting as DELETE /v1/me calls it, then the job.
 
@@ -87,6 +104,15 @@ const COVERED: readonly string[] = [
   'record_notices',
   'person_replies',
   'record_scope_rules',
+  'posts',
+  'post_media',
+  'post_tags',
+  'likes',
+  'comments',
+  'blocks',
+  'reports',
+  'moderation_flags',
+  'copyright_strikes',
 ];
 
 // The tables that hold no user's data, each with the reason.
@@ -109,6 +135,8 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   filing_tracks: 'civic data loaded from public records',
   results: 'civic data loaded from public records',
   elector_contests: 'civic data loaded from public records',
+  finance_report_deadlines: 'civic data loaded from public records',
+  campaign_links: 'civic data loaded from public records',
   people: "civic people from public records; a claim's owner column is cleared by its foreign key",
   person_aliases: 'civic data loaded from public records',
   given_name_aliases: 'civic data loaded from public records',
@@ -169,15 +197,6 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   media_hash_blocklist: 'hashes of removed images; no user id',
   ai_spend: 'screening spend with no user id',
   banned_identities: 'keyed hashes kept on purpose after a suspended account is deleted',
-  posts: 'pending: deletion coverage of social content',
-  post_media: 'pending: deletion coverage of social content',
-  post_tags: 'pending: deletion coverage of social content',
-  likes: 'pending: deletion coverage of social content',
-  comments: 'pending: deletion coverage of social content',
-  blocks: 'pending: deletion coverage of social content',
-  reports: 'pending: deletion coverage of social content',
-  moderation_flags: 'pending: deletion coverage of social content',
-  copyright_strikes: 'pending: deletion coverage of social content',
 };
 
 function testKeys(): KeyRing {
@@ -185,8 +204,14 @@ function testKeys(): KeyRing {
   return loadKeyRing(env.APP_SECRET, env.APP_SECRET_PREVIOUS);
 }
 
-async function scenario(clock: FakeClock): Promise<EveryKind> {
-  return insertEveryKind(getTestDb(), await getTestBucket('media'), testKeys(), clock.now());
+async function scenario(clock: FakeClock, options: EveryKindOptions = {}): Promise<EveryKind> {
+  return insertEveryKind(
+    getTestDb(),
+    await getTestBucket('media'),
+    testKeys(),
+    clock.now(),
+    options,
+  );
 }
 
 async function markDeleting(userId: string): Promise<void> {
@@ -230,6 +255,82 @@ async function objectsOf(userId: string): Promise<string[]> {
     keys.push(...(await listTestKeys('media', prefix)));
   }
   return keys.sort();
+}
+
+// Every object under the posts/<post id>/ and og/post/<post id>/ prefixes of the posts.
+async function postObjectsOf(postIds: readonly string[]): Promise<string[]> {
+  const keys: string[] = [];
+  for (const postId of postIds) {
+    for (const prefix of postMediaPrefixes(postId)) {
+      keys.push(...(await listTestKeys('media', prefix)));
+    }
+  }
+  return keys.sort();
+}
+
+type Counters = {
+  like_count: number;
+  comment_count: number;
+  repost_count: number;
+  ranked_like_count: number;
+  ranked_comment_count: number;
+  ranked_repost_count: number;
+};
+
+// A post's stored counters.
+async function storedCounters(postId: string): Promise<Counters | undefined> {
+  const rows = await getTestDb().execute<Counters>(
+    sql`select like_count, comment_count, repost_count,
+               ranked_like_count, ranked_comment_count, ranked_repost_count
+        from posts where id = ${postId}::uuid`,
+    'objects',
+  );
+  return rows[0];
+}
+
+// A post's counters as the rows that remain make them: its likes, live comments and live reposts,
+// each ranked when made 7 or more days after its maker signed up (T-posts).
+async function trueCounters(postId: string): Promise<Counters | undefined> {
+  const rows = await getTestDb().execute<Counters>(
+    sql`select
+          (select count(*)::int from likes where post_id = ${postId}::uuid) as like_count,
+          (select count(*)::int from comments
+           where post_id = ${postId}::uuid and status = 'live') as comment_count,
+          (select count(*)::int from posts
+           where repost_of = ${postId}::uuid and status = 'live') as repost_count,
+          (select count(*)::int from likes l join users u on u.id = l.user_id
+           where l.post_id = ${postId}::uuid
+             and l.created_at >= u.created_at + interval '7 days') as ranked_like_count,
+          (select count(*)::int from comments c join users u on u.id = c.author_id
+           where c.post_id = ${postId}::uuid and c.status = 'live'
+             and c.created_at >= u.created_at + interval '7 days') as ranked_comment_count,
+          (select count(*)::int from posts r join users u on u.id = r.author_id
+           where r.repost_of = ${postId}::uuid and r.status = 'live'
+             and r.created_at >= u.created_at + interval '7 days') as ranked_repost_count`,
+    'objects',
+  );
+  return rows[0];
+}
+
+// The account.delete jobs waiting for one user.
+async function queuedDeletionsOf(userId: string): Promise<{ data: unknown; startAfter: Date }[]> {
+  return (await peekQueue('account.delete')).filter(
+    (job) => (job.data as { userId?: string }).userId === userId,
+  );
+}
+
+async function setRequestedAt(userId: string, at: Date): Promise<void> {
+  await getTestDb().update(users).set({ deletionRequestedAt: at }).where(eq(users.id, userId));
+}
+
+async function bansStored(): Promise<{ identityHash: string; kind: string; reason: string }[]> {
+  return getTestDb()
+    .select({
+      identityHash: bannedIdentities.identityHash,
+      kind: bannedIdentities.kind,
+      reason: bannedIdentities.reason,
+    })
+    .from(bannedIdentities);
 }
 
 // Every foreign key that references users, as table and column.
@@ -382,11 +483,46 @@ describe('J-account.delete', () => {
         emailCodes: 1,
         appEvents: 1,
         rateLimits: 2,
-        followsOfUser: 1,
-        objects: kind.objectKeys.user.length,
+        followsOfUser: 2,
+        postTagsOfUser: 1,
+        moderationFlags: 4,
+        objects: kind.objectKeys.user.length + kind.social.postObjectKeys.length,
         handleReserved: 1,
+        banned: 0,
+        likesCounted: 1,
+        commentsCounted: 1,
+        repostsCounted: 1,
       }),
     ]);
+    // Tags and flags have no foreign key: the job removes those naming the user or their content,
+    // and the flag on the other user's post stays.
+    const tagsOfUser = await getTestDb()
+      .select()
+      .from(postTags)
+      .where(and(eq(postTags.targetType, 'user'), eq(postTags.targetId, kind.user.id)));
+    expect(tagsOfUser).toHaveLength(0);
+    const flags = await getTestDb().select({ id: moderationFlags.id }).from(moderationFlags);
+    expect(flags).toEqual([{ id: kind.social.otherFlagId }]);
+    expect(
+      await getTestDb().select().from(posts).where(eq(posts.authorId, kind.user.id)),
+    ).toHaveLength(0);
+    // Reports are kept: the user's with no reporter, the one about their post as it was.
+    const kept = await getTestDb()
+      .select({ id: reports.id, reporterId: reports.reporterId, note: reports.note })
+      .from(reports);
+    expect(kept).toHaveLength(2);
+    expect(kept).toEqual(
+      expect.arrayContaining([
+        { id: kind.social.reportFiledId, reporterId: null, note: `Fixture report ${marker()}` },
+        {
+          id: kind.social.reportAboutId,
+          reporterId: kind.other.id,
+          note: kind.social.reportAboutNote,
+        },
+      ]),
+    );
+    // Only a suspended account leaves a ban.
+    expect(await bansStored()).toEqual([]);
     // No line of the job names the user, the address, the handle, a district or an office.
     expect(anyLineHolds(kind.user.id)).toBe(false);
     for (const id of [...kind.civic.districtIds, kind.civic.officeId]) {
@@ -495,6 +631,11 @@ describe('J-account.delete', () => {
     const kind = await scenario(clock);
     expect(await objectsOf(kind.user.id)).toEqual([...kind.objectKeys.user].sort());
     expect(kind.objectKeys.user.length).toBeGreaterThan(0);
+    expect(await postObjectsOf(kind.social.postIds)).toEqual(
+      [...kind.social.postObjectKeys].sort(),
+    );
+    expect(kind.social.postObjectKeys.some((key) => key.startsWith('og/post/'))).toBe(true);
+    expect(kind.social.postObjectKeys.some((key) => key.startsWith('posts/'))).toBe(true);
     await markDeleting(kind.user.id);
 
     await runJob(accountDelete, { userId: kind.user.id, skipDeferral: false }, { clock });
@@ -502,6 +643,9 @@ describe('J-account.delete', () => {
     for (const prefix of userMediaPrefixes(kind.user.id)) {
       expect(await listTestKeys('media', prefix), prefix).toEqual([]);
     }
+    expect(await postObjectsOf(kind.social.postIds)).toEqual([]);
+    // The other user's objects are theirs.
+    expect(await objectsOf(kind.other.id)).toEqual([...kind.objectKeys.other].sort());
   });
 
   it("keeps the other user's data", async () => {
@@ -949,6 +1093,292 @@ describe('J-account.delete', () => {
     expect(await objectsOf(kind.user.id)).toEqual([...kind.objectKeys.user].sort());
   });
 
+  it("keeps other people's counters true", async () => {
+    for (const newAccount of [false, true]) {
+      const clock = new FakeClock();
+      const kind = await scenario(clock, { newAccount });
+      const postId = kind.social.otherPostId;
+      // A like and a comment by an established user, which stay.
+      const stays = await insertUser(getTestDb(), {}, { now: clock.now() });
+      await insertLike(getTestDb(), { userId: stays.id, postId, createdAt: clock.now() });
+      await insertComment(getTestDb(), { postId, authorId: stays.id, createdAt: clock.now() });
+      const before = await storedCounters(postId);
+      expect(before).toEqual(await trueCounters(postId));
+      // The user's like, comment and repost, the other user's reply under the comment, and the
+      // rows that stay; an established user's actions count as ranked, a new one's do not.
+      expect(before).toEqual({
+        like_count: 2,
+        comment_count: 3,
+        repost_count: 1,
+        ranked_like_count: newAccount ? 1 : 2,
+        ranked_comment_count: newAccount ? 2 : 3,
+        ranked_repost_count: newAccount ? 0 : 1,
+      });
+      await markDeleting(kind.user.id);
+
+      const result = await runJob(
+        accountDelete,
+        { userId: kind.user.id, skipDeferral: false },
+        { clock },
+      );
+
+      expect(result.outcome).toBe('completed');
+      expect(await storedCounters(postId)).toEqual(await trueCounters(postId));
+      expect(await storedCounters(postId)).toEqual({
+        like_count: 1,
+        comment_count: 1,
+        repost_count: 0,
+        ranked_like_count: 1,
+        ranked_comment_count: 1,
+        ranked_repost_count: 0,
+      });
+    }
+  });
+
+  it('waits for an open report, at most 30 days', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    await insertReport(getTestDb(), {
+      reporterId: kind.other.id,
+      targetType: 'post',
+      targetId: kind.social.postIds[1] ?? '',
+    });
+    await markDeleting(kind.user.id);
+    const payload = { userId: kind.user.id, skipDeferral: false };
+
+    const sentAt = Date.now();
+    const deferred = await runJob(accountDelete, payload, { clock });
+
+    expect(deferred.outcome).toBe('completed');
+    expect(await userCount(kind.user.id)).toBe(1);
+    const queued = await queuedDeletionsOf(kind.user.id);
+    expect(queued.map((job) => job.data)).toEqual([payload]);
+    const delayMs = (queued[0]?.startAfter.getTime() ?? 0) - sentAt;
+    expect(Math.abs(delayMs - DELETION_DEFER_SECONDS * 1000)).toBeLessThan(60_000);
+    expect(DELETION_DEFER_SECONDS).toBe(86_400);
+    expect(lines('account.delete.deferred')).toEqual([
+      expect.objectContaining({ reason: 'open_report' }),
+    ]);
+    // Nothing is deleted while it waits.
+    expect(await objectsOf(kind.user.id)).toEqual([...kind.objectKeys.user].sort());
+    expect(await getTestDb().select().from(moderationFlags)).toHaveLength(5);
+
+    // A minute short of 30 days after the request it still waits.
+    expect(DELETION_DEFER_MAX_DAYS).toBe(30);
+    const thirtyDaysAgo = clock.now().getTime() - DELETION_DEFER_MAX_DAYS * DAY_MS;
+    await setRequestedAt(kind.user.id, new Date(thirtyDaysAgo + 60_000));
+    expect((await runJob(accountDelete, payload, { clock })).outcome).toBe('completed');
+    expect(await userCount(kind.user.id)).toBe(1);
+    expect(await queuedDeletionsOf(kind.user.id)).toHaveLength(2);
+
+    // At 30 days it proceeds with the report still open.
+    await setRequestedAt(kind.user.id, new Date(thirtyDaysAgo));
+    expect((await runJob(accountDelete, payload, { clock })).outcome).toBe('completed');
+    expect(await userCount(kind.user.id)).toBe(0);
+    expect(await queuedDeletionsOf(kind.user.id)).toHaveLength(2);
+
+    // With skipDeferral it proceeds at once.
+    const minor = await scenario(clock);
+    await insertReport(getTestDb(), {
+      reporterId: minor.other.id,
+      targetType: 'user',
+      targetId: minor.user.id,
+    });
+    await markDeleting(minor.user.id);
+    const skipped = await runJob(
+      accountDelete,
+      { userId: minor.user.id, skipDeferral: true },
+      { clock },
+    );
+    expect(skipped.outcome).toBe('completed');
+    expect(await userCount(minor.user.id)).toBe(0);
+    expect(await queuedDeletionsOf(minor.user.id)).toEqual([]);
+  });
+
+  it('a decided report, or one the user filed, does not delay it', async () => {
+    const clock = new FakeClock();
+    // The scenario holds a dismissed report about the user's post and the user's open report.
+    const kind = await scenario(clock);
+    await insertReport(getTestDb(), {
+      reporterId: kind.user.id,
+      targetType: 'user',
+      targetId: kind.other.id,
+    });
+    await markDeleting(kind.user.id);
+
+    const result = await runJob(
+      accountDelete,
+      { userId: kind.user.id, skipDeferral: false },
+      { clock },
+    );
+
+    expect(result.outcome).toBe('completed');
+    expect(await userCount(kind.user.id)).toBe(0);
+    expect(await queuedDeletionsOf(kind.user.id)).toEqual([]);
+  });
+
+  it('legal holds do not delay it', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const hold = await insertLegalHold(getTestDb(), {
+      targetType: 'post',
+      targetId: kind.social.postIds[0] ?? '',
+      userId: kind.user.id,
+    });
+    const legalKey = `holds/${hold.id}/original.jpg`;
+    await putTestObject('legal', legalKey, new Uint8Array([0xff, 0xd8, 0xff]), 'image/jpeg');
+    await getTestDb()
+      .update(legalHolds)
+      .set({ objectKeys: [legalKey] })
+      .where(eq(legalHolds.id, hold.id));
+    await markDeleting(kind.user.id);
+
+    const result = await runJob(
+      accountDelete,
+      { userId: kind.user.id, skipDeferral: false },
+      { clock },
+    );
+
+    expect(result.outcome).toBe('completed');
+    expect(await userCount(kind.user.id)).toBe(0);
+    expect(await queuedDeletionsOf(kind.user.id)).toEqual([]);
+    expect(await listTestKeys('legal', `holds/${hold.id}/`)).toEqual([legalKey]);
+    const [row] = await getTestDb()
+      .select({ status: legalHolds.status, userId: legalHolds.userId })
+      .from(legalHolds)
+      .where(eq(legalHolds.id, hold.id));
+    expect(row).toEqual({ status: 'active', userId: kind.user.id });
+  });
+
+  it('suspended accounts leave a ban', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock, { suspended: true });
+    const identities = await getTestDb()
+      .select({ provider: authIdentities.provider, subject: authIdentities.subject })
+      .from(authIdentities)
+      .where(eq(authIdentities.userId, kind.user.id));
+    expect(identities.map((identity) => identity.provider).sort()).toEqual([
+      'apple',
+      'email',
+      'google',
+    ]);
+    await markDeleting(kind.user.id);
+
+    const result = await runJob(
+      accountDelete,
+      { userId: kind.user.id, skipDeferral: false },
+      { clock },
+    );
+
+    expect(result.outcome).toBe('completed');
+    const keys = testKeys();
+    const providers = { email: 'email', apple: 'apple', google: 'google' } as const;
+    const expected = [
+      ...identities.map((identity) => ({
+        identityHash: keyedHash(keys, {
+          kind: 'subject',
+          provider: providers[identity.provider as keyof typeof providers],
+          subject: identity.subject,
+        }),
+        kind: 'subject',
+        reason: 'spam',
+      })),
+      {
+        identityHash: keyedHash(keys, { kind: 'email', email: kind.user.email }),
+        kind: 'email',
+        reason: 'spam',
+      },
+    ];
+    const bans = await bansStored();
+    expect(bans).toHaveLength(4);
+    expect(bans).toEqual(expect.arrayContaining(expected));
+    const text = JSON.stringify(bans);
+    for (const value of [
+      kind.user.id,
+      kind.user.email,
+      kind.user.email.toLowerCase(),
+      ...identities.map((identity) => identity.subject),
+    ]) {
+      expect(text.includes(value), 'a value in clear').toBe(false);
+    }
+    expect(lines('account.deleted')).toEqual([expect.objectContaining({ banned: 4 })]);
+  });
+
+  it('an under-18 account leaves an under_18 ban', async () => {
+    const clock = new FakeClock();
+    const db = getTestDb();
+    // The state E-ME-12's minor branch leaves: suspended for under_18, then deleting.
+    const minor = await insertUser(
+      db,
+      { status: 'suspended', suspendedAt: clock.now(), suspendedReason: 'under_18' },
+      { now: clock.now() },
+    );
+    const email = minor.email ?? '';
+    expect(email).not.toBe('');
+    await db.delete(authIdentities).where(eq(authIdentities.userId, minor.id));
+    const subject = `fixture-apple-minor-${newId()}`;
+    await db.insert(authIdentities).values({ userId: minor.id, provider: 'apple', subject });
+    await markDeleting(minor.id);
+
+    const result = await runJob(
+      accountDelete,
+      { userId: minor.id, skipDeferral: false },
+      { clock },
+    );
+
+    expect(result.outcome).toBe('completed');
+    expect(await userCount(minor.id)).toBe(0);
+    const keys = testKeys();
+    const bans = await bansStored();
+    expect(bans).toHaveLength(2);
+    expect(bans).toEqual(
+      expect.arrayContaining([
+        {
+          identityHash: keyedHash(keys, { kind: 'subject', provider: 'apple', subject }),
+          kind: 'subject',
+          reason: 'under_18',
+        },
+        {
+          identityHash: keyedHash(keys, { kind: 'email', email }),
+          kind: 'email',
+          reason: 'under_18',
+        },
+      ]),
+    );
+    const text = JSON.stringify(bans);
+    for (const value of [minor.id, email, email.toLowerCase(), subject]) {
+      expect(text.includes(value), 'a value in clear').toBe(false);
+    }
+  });
+
+  it('runs twice safely', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock, { suspended: true });
+    const postId = kind.social.otherPostId;
+    const stays = await insertUser(getTestDb(), {}, { now: clock.now() });
+    await insertLike(getTestDb(), { userId: stays.id, postId, createdAt: clock.now() });
+    await markDeleting(kind.user.id);
+    const payload = { userId: kind.user.id, skipDeferral: false };
+    const snapshot = async (): Promise<unknown> => ({
+      counters: await storedCounters(postId),
+      bans: (await bansStored()).length,
+      reports: (await getTestDb().select().from(reports)).length,
+      flags: (await getTestDb().select().from(moderationFlags)).length,
+      posts: (await getTestDb().select().from(posts)).length,
+      handles: (await getTestDb().select().from(reservedHandles)).length,
+      objects: await postObjectsOf([...kind.social.postIds, postId]),
+    });
+
+    expect((await runJob(accountDelete, payload, { clock })).outcome).toBe('completed');
+    const first = await snapshot();
+    const second = await runJob(accountDelete, payload, { clock });
+
+    expect(second.outcome).toBe('completed');
+    expect(await snapshot()).toEqual(first);
+    expect(await storedCounters(postId)).toEqual(await trueCounters(postId));
+    expect(lines('account.delete.skipped')).toEqual([expect.objectContaining({ reason: 'gone' })]);
+  });
+
   it('every table is classified', async () => {
     const rows = await getTestDb().execute<{ name: string }>(
       sql`select c.relname::text as name
@@ -972,6 +1402,7 @@ describe('J-account.delete', () => {
     expect(missing).toEqual([]);
     for (const reason of Object.values(NOT_USER_DATA)) {
       expect(reason.trim().length).toBeGreaterThan(0);
+      expect(reason.startsWith('pending:'), reason).toBe(false);
     }
   });
 });

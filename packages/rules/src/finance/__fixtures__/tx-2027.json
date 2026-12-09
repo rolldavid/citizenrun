@@ -1,0 +1,55 @@
+{
+  "jurisdiction": "TX",
+  "cycle": 2027,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "Election Code Chapter 254: Political Reporting",
+      "url": "https://tcss.legis.texas.gov/resources/EL/htm/EL.254.htm",
+      "retrievedOn": "2026-12-08",
+      "sha256": "3b598673d5eb141b7b47069ef1d55183e4225a8f6206bd277d5a6ac7bd66ab4c"
+    },
+    {
+      "id": "schedule_2027",
+      "title": "2027 Filing Schedule for Candidates and Officeholders who file with the Texas Ethics Commission",
+      "url": "https://www.ethics.texas.gov/wp-content/uploads/2026/11/s27state.pdf",
+      "retrievedOn": "2026-12-08",
+      "sha256": "a9df71b1466bf435909c206c952e2f4aeaf11066cd1f2e2002afff7bdf85af46"
+    }
+  ],
+  "reports": [
+    {
+      "source": "schedule_2027",
+      "label": "January semiannual (2027)",
+      "state": null,
+      "rule": "tx_january_semiannual_tec",
+      "election": null,
+      "dueOn": "2027-01-15",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "schedule_2027",
+      "label": "July semiannual (2027)",
+      "state": null,
+      "rule": "tx_july_semiannual_tec",
+      "election": null,
+      "dueOn": "2027-07-15",
+      "periodEnd": "2027-06-30",
+      "recorded": {}
+    },
+    {
+      "source": "schedule_2027",
+      "label": "January semiannual (2028)",
+      "state": null,
+      "rule": "tx_january_semiannual_tec",
+      "election": null,
+      "dueOn": "2028-01-18",
+      "periodEnd": "2027-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [],
+  "conflicts": []
+}

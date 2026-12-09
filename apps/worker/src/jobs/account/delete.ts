@@ -1,16 +1,25 @@
 import {
   appEvents,
   authIdentities,
+  bannedIdentities,
   emailCodes,
   follows,
+  postTags,
+  posts,
   rateLimits,
   reservedHandles,
   users,
 } from '@citizenrun/db';
+import type { Tx } from '@citizenrun/db';
 import { BRAND, HANDLE_HOLD_DAYS, createI18n } from '@citizenrun/shared';
 import { decryptRefreshToken, keyedHash } from '@citizenrun/shared/crypto';
-import { avatarUserPrefix, exportUserPrefix, incomingUserPrefix } from '@citizenrun/shared/storage';
-import { and, eq, gte, lt } from 'drizzle-orm';
+import {
+  avatarUserPrefix,
+  exportUserPrefix,
+  incomingUserPrefix,
+  postPrefix,
+} from '@citizenrun/shared/storage';
+import { and, asc, eq, gte, lt, sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { deletePrefix } from '../../lib/bucket-ops.ts';
 import { renderEmail, toEmailMessage } from '../../lib/email/render.ts';
@@ -23,10 +32,22 @@ import { appleRevokeConfig, revokeAppleToken } from './apple-revoke.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** An open report defers a deletion until the request is this many days old (R-134). */
+export const DELETION_DEFER_MAX_DAYS = 30; // J-account.delete step 2
+/** A deferred deletion runs again this many seconds later. */
+export const DELETION_DEFER_SECONDS = 86_400; // J-account.delete step 2
+
 /** The user's three prefixes in the `media` bucket that deletion empties. */
 export function userMediaPrefixes(userId: string): readonly string[] {
   // L-object-keys: incoming/<user id>/, avatars/<user id>/ and exports/<user id>/.
   return [incomingUserPrefix(userId), avatarUserPrefix(userId), exportUserPrefix(userId)];
+}
+
+/** A post's two prefixes in the `media` bucket: its media, and its cached preview images. */
+export function postMediaPrefixes(postId: string): readonly string[] {
+  // L-object-keys: posts/<post id>/; the preview cache og/post/<post id>/.
+  const prefix = postPrefix(postId);
+  return [prefix, `og/post/${prefix.slice('posts/'.length)}`];
 }
 
 // One instance per process, made on first use: importing this file starts nothing.
@@ -59,6 +80,9 @@ type DeletingUser = {
   emailStatus: string;
   handle: string | null;
   locale: string;
+  suspendedAt: Date | null;
+  suspendedReason: string | null;
+  deletionRequestedAt: Date | null;
 };
 
 // Step 0: the user's row when it is being deleted; null (after logging why) otherwise.
@@ -71,6 +95,9 @@ async function loadDeletingUser(ctx: JobContext, userId: string): Promise<Deleti
       emailStatus: users.emailStatus,
       handle: users.handle,
       locale: users.locale,
+      suspendedAt: users.suspendedAt,
+      suspendedReason: users.suspendedReason,
+      deletionRequestedAt: users.deletionRequestedAt,
     })
     .from(users)
     .where(eq(users.id, userId));
@@ -87,6 +114,9 @@ async function loadDeletingUser(ctx: JobContext, userId: string): Promise<Deleti
     emailStatus: user.emailStatus,
     handle: user.handle,
     locale: user.locale,
+    suspendedAt: user.suspendedAt,
+    suspendedReason: user.suspendedReason,
+    deletionRequestedAt: user.deletionRequestedAt,
   };
 }
 
@@ -148,12 +178,100 @@ async function revokeApple(
   return { appleRevoked, appleNotPossible };
 }
 
+// Step 2 (R-134, D-407): true while a report on the user, one of their posts, comments or
+// declarations is open and the request is less than DELETION_DEFER_MAX_DAYS old. Material under a
+// legal hold is already in `legal` and never defers.
+async function hasOpenReport(
+  ctx: JobContext,
+  userId: string,
+  requestedAt: Date | null,
+): Promise<boolean> {
+  if (
+    requestedAt === null ||
+    requestedAt.getTime() <= ctx.now().getTime() - DELETION_DEFER_MAX_DAYS * DAY_MS
+  ) {
+    return false;
+  }
+  // index: reports_target; posts_author, comments_author and declarations_user for the targets
+  const [row] = await ctx.db.execute<{ open: boolean }>(
+    sql`select exists (
+          select 1 from reports r
+          where r.status = 'open'
+            and ((r.target_type = 'user' and r.target_id = ${userId}::uuid)
+              or (r.target_type = 'post'
+                  and r.target_id in (select id from posts where author_id = ${userId}::uuid))
+              or (r.target_type = 'comment'
+                  and r.target_id in (select id from comments where author_id = ${userId}::uuid))
+              or (r.target_type = 'declaration'
+                  and r.target_id in (select id from declarations where user_id = ${userId}::uuid)))
+        ) as open`,
+    'objects',
+  );
+  return row?.open === true;
+}
+
+// Step 3 (T:426, R-108): lowers other people's counters for the rows about to cascade; each
+// ranked twin drops by the age test of the account that made the row. The caller runs it in the
+// transaction that deletes the user, so a retry never lowers a counter twice.
+async function lowerCounters(
+  tx: Tx,
+  userId: string,
+): Promise<{ likes: number; comments: number; reposts: number }> {
+  // index: likes_user
+  const liked = await tx.execute<never>(
+    sql`update posts p set like_count = p.like_count - 1,
+               ranked_like_count = p.ranked_like_count - (l.created_at >= u.created_at + interval '7 days')::int
+        from likes l, users u
+        where l.user_id = ${userId}::uuid and u.id = ${userId}::uuid and p.id = l.post_id
+          and p.author_id <> ${userId}::uuid`,
+  );
+  // index: comments_author, comments_parent. Live comments by the user, and live replies by anyone
+  // under the user's comments, on other people's posts.
+  const commented = await tx.execute<never>(
+    sql`with gone as (
+          select c.post_id, c.created_at, cu.created_at as author_created_at
+          from comments c join users cu on cu.id = c.author_id
+          where c.status = 'live'
+            and (c.author_id = ${userId}::uuid
+              or c.parent_id in (select id from comments where author_id = ${userId}::uuid))
+        )
+        update posts p set comment_count = p.comment_count - g.n,
+               ranked_comment_count = p.ranked_comment_count - g.r
+        from (select post_id, count(*) as n,
+                     count(*) filter (where created_at >= author_created_at + interval '7 days') as r
+              from gone group by post_id) g
+        where p.id = g.post_id and p.author_id <> ${userId}::uuid`,
+  );
+  // index: posts_author
+  const reposted = await tx.execute<never>(
+    sql`update posts o set repost_count = o.repost_count - 1,
+               ranked_repost_count = o.ranked_repost_count - (r.created_at >= u.created_at + interval '7 days')::int
+        from posts r, users u
+        where r.author_id = ${userId}::uuid and u.id = ${userId}::uuid and r.repost_of = o.id
+          and r.status = 'live' and o.author_id <> ${userId}::uuid`,
+  );
+  return {
+    likes: liked.rowCount ?? 0,
+    comments: commented.rowCount ?? 0,
+    reposts: reposted.rowCount ?? 0,
+  };
+}
+
+type UnreferencedRows = {
+  emailCodes: number;
+  appEvents: number;
+  rateLimits: number;
+  followsOfUser: number;
+  postTagsOfUser: number;
+  moderationFlags: number;
+};
+
 // Step 4: the rows no foreign key reaches, in one transaction.
 async function deleteUnreferencedRows(
   ctx: JobContext,
   userId: string,
   email: string | null,
-): Promise<{ emailCodes: number; appEvents: number; rateLimits: number; followsOfUser: number }> {
+): Promise<UnreferencedRows> {
   return ctx.db.transaction(async (tx) => {
     // index: email_codes_email
     const codes =
@@ -169,19 +287,49 @@ async function deleteUnreferencedRows(
     const followers = await tx
       .delete(follows)
       .where(and(eq(follows.targetType, 'user'), eq(follows.targetId, userId)));
+    // index: post_tags_target. Tags naming the user sit on other people's posts.
+    const tags = await tx
+      .delete(postTags)
+      .where(and(eq(postTags.targetType, 'user'), eq(postTags.targetId, userId)));
+    // index: moderation_flags_target; posts_author, post_media_pkey and comments_author for the
+    // targets (D-407)
+    const flags = await tx.execute<never>(
+      sql`delete from moderation_flags
+          where (target_type = 'user' and target_id = ${userId}::uuid)
+             or (target_type = 'post'
+                 and target_id in (select id from posts where author_id = ${userId}::uuid))
+             or (target_type = 'post_media'
+                 and target_id in (select pm.id from post_media pm join posts p on p.id = pm.post_id
+                                   where p.author_id = ${userId}::uuid))
+             or (target_type = 'comment'
+                 and target_id in (select id from comments where author_id = ${userId}::uuid))`,
+    );
     return {
       emailCodes: codes?.rowCount ?? 0,
       appEvents: events.rowCount ?? 0,
       rateLimits: limits.rowCount ?? 0,
       followsOfUser: followers.rowCount ?? 0,
+      postTagsOfUser: tags.rowCount ?? 0,
+      moderationFlags: flags.rowCount ?? 0,
     };
   });
 }
 
-// Step 6: every object under the user's prefixes in `media`.
+// Step 6: every object under the user's prefixes in `media`, and under each of their posts' two
+// prefixes. Objects an active legal hold names already left the bucket (D-281).
 async function deleteObjects(ctx: JobContext, userId: string): Promise<number> {
+  const prefixes = [...userMediaPrefixes(userId)];
+  // index: posts_author
+  const owned = await ctx.db
+    .select({ id: posts.id })
+    .from(posts)
+    .where(eq(posts.authorId, userId))
+    .orderBy(asc(posts.id));
+  for (const post of owned) {
+    prefixes.push(...postMediaPrefixes(post.id));
+  }
   let objects = 0;
-  for (const prefix of userMediaPrefixes(userId)) {
+  for (const prefix of prefixes) {
     objects += await deletePrefix(ctx.storage.media, prefix, {
       signal: ctx.signal,
       afterBatch: () => ctx.touch(),
@@ -205,6 +353,56 @@ async function reserveHandle(ctx: JobContext, handle: string | null): Promise<nu
     .onConflictDoNothing({ target: reservedHandles.handleHash })
     .returning({ handleHash: reservedHandles.handleHash });
   return reserved.length;
+}
+
+function isIdentityProvider(provider: string): provider is 'email' | 'apple' | 'google' {
+  return provider === 'email' || provider === 'apple' || provider === 'google';
+}
+
+// Step 7 (R-134): a suspended account leaves the keyed hashes of each sign-in identity and of its
+// email, so neither can sign up again; nothing is stored in clear.
+async function banIdentities(ctx: JobContext, userId: string, user: DeletingUser): Promise<number> {
+  if (user.suspendedAt === null) {
+    return 0;
+  }
+  // A suspension carries its reason; one without is recorded as `other`.
+  const reason = user.suspendedReason ?? 'other';
+  // index: auth_identities_user
+  const identities = await ctx.db
+    .select({ provider: authIdentities.provider, subject: authIdentities.subject })
+    .from(authIdentities)
+    .where(eq(authIdentities.userId, userId));
+  const rows: { identityHash: string; kind: 'subject' | 'email'; reason: string }[] = [];
+  for (const identity of identities) {
+    if (!isIdentityProvider(identity.provider)) {
+      throw new PermanentJobError('An identity names an unknown provider.');
+    }
+    rows.push({
+      identityHash: keyedHash(ctx.keys, {
+        kind: 'subject',
+        provider: identity.provider,
+        subject: identity.subject,
+      }),
+      kind: 'subject',
+      reason,
+    });
+  }
+  if (user.email !== null) {
+    rows.push({
+      identityHash: keyedHash(ctx.keys, { kind: 'email', email: user.email }),
+      kind: 'email',
+      reason,
+    });
+  }
+  if (rows.length === 0) {
+    return 0;
+  }
+  const inserted = await ctx.db
+    .insert(bannedIdentities)
+    .values(rows)
+    .onConflictDoNothing({ target: bannedIdentities.identityHash })
+    .returning({ identityHash: bannedIdentities.identityHash });
+  return inserted.length;
 }
 
 // Step 8, after the replay entry: the confirmation to the former address (D-351). No cap counter
@@ -238,18 +436,19 @@ async function sendConfirmation(ctx: JobContext, user: DeletingUser): Promise<vo
 
 /**
  * J-account.delete: deletes a user marked `deleting` so that no row and no object of theirs is
- * left (L-account-deletion). Revokes Apple refresh tokens first, deletes the rows no foreign key
- * reaches and the user's objects, reserves the handle, writes the replay entry, sends the
- * confirmation and deletes the user last, so a failure anywhere leaves a `deleting` account the
- * retry finishes. Logs counts only, never an id, address or handle.
+ * left (L-account-deletion). Revokes Apple refresh tokens first, waits a day at a time (at most 30
+ * days from the request) while a report on the user or their content is open, deletes the rows no
+ * foreign key reaches and the user's objects, reserves the handle and, for a suspended account,
+ * bans its identities, writes the replay entry, sends the confirmation, and last lowers other
+ * people's counters and deletes the user in one transaction, so a failure anywhere leaves a
+ * `deleting` account the retry finishes. Logs counts only, never an id, address or handle.
  */
 export const accountDelete: JobDefinition<'account.delete'> = {
   name: 'account.delete',
   queue: QUEUE_OPTIONS['account.delete'].queue,
   work: QUEUE_OPTIONS['account.delete'].work,
   async handle(payload, ctx) {
-    // `skipDeferral` is read by the deferral step, whose tables arrive later (D-492).
-    const { userId } = payload;
+    const { userId, skipDeferral } = payload;
     const user = await loadDeletingUser(ctx, userId);
     if (user === null) {
       return;
@@ -259,6 +458,17 @@ export const accountDelete: JobDefinition<'account.delete'> = {
     const apple = await revokeApple(ctx, userId);
     await checkpoint(ctx);
 
+    // An under-13 account skips the wait (D-492).
+    if (!skipDeferral && (await hasOpenReport(ctx, userId, user.deletionRequestedAt))) {
+      await ctx.enqueue(
+        'account.delete',
+        { userId, skipDeferral: false },
+        { startAfter: DELETION_DEFER_SECONDS },
+      );
+      ctx.log.info('account.delete.deferred', { reason: 'open_report' });
+      return;
+    }
+
     const rows = await deleteUnreferencedRows(ctx, userId, user.email);
     await checkpoint(ctx);
 
@@ -266,6 +476,7 @@ export const accountDelete: JobDefinition<'account.delete'> = {
     await checkpoint(ctx);
 
     const handleReserved = await reserveHandle(ctx, user.handle);
+    const banned = await banIdentities(ctx, userId, user);
     await checkpoint(ctx);
 
     // INV-50: `at` is the job's creation time, so a retry writes the same key and bytes.
@@ -278,8 +489,11 @@ export const accountDelete: JobDefinition<'account.delete'> = {
     await sendConfirmation(ctx, user);
     await checkpoint(ctx);
 
-    await ctx.db.transaction(async (tx) => {
+    // Step 3 runs before the cascades of step 9, in their transaction.
+    const counted = await ctx.db.transaction(async (tx) => {
+      const lowered = await lowerCounters(tx, userId);
       await tx.delete(users).where(eq(users.id, userId));
+      return lowered;
     });
 
     ctx.log.info('account.deleted', {
@@ -289,8 +503,14 @@ export const accountDelete: JobDefinition<'account.delete'> = {
       appEvents: rows.appEvents,
       rateLimits: rows.rateLimits,
       followsOfUser: rows.followsOfUser,
+      postTagsOfUser: rows.postTagsOfUser,
+      moderationFlags: rows.moderationFlags,
       objects,
       handleReserved,
+      banned,
+      likesCounted: counted.likes,
+      commentsCounted: counted.comments,
+      repostsCounted: counted.reposts,
     });
   },
 };

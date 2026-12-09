@@ -54,6 +54,23 @@ const PERSONAL_FIELDS: Partial<Record<StagedFile, readonly string[]>> = {
   officeholders: ['seat_label'],
 };
 
+/** The files whose every string, nested ones included, is scanned (D-084, D-945). */
+const ALL_STRING_FILES: ReadonlySet<StagedFile> = new Set([
+  'finance_report_deadlines',
+  'campaign_links',
+]);
+
+/** True when any string in `value`, at any depth, matches a personal-data pattern. */
+function anyStringPersonal(value: unknown): boolean {
+  if (typeof value === 'string') {
+    return looksPersonal(value);
+  }
+  if (Array.isArray(value)) {
+    return (value as unknown[]).some(anyStringPersonal);
+  }
+  return isRecord(value) && Object.values(value).some(anyStringPersonal);
+}
+
 /** The name field of each entry of a result's candidates (PIPE-loader-gates `personal_data`). */
 const CANDIDATE_NAME_FIELD = 'candidates.name';
 
@@ -109,6 +126,14 @@ function scanPersonal(
   line: number,
   row: Record<string, unknown>,
 ): void {
+  if (ALL_STRING_FILES.has(file)) {
+    for (const [field, value] of Object.entries(row)) {
+      if (anyStringPersonal(value) && report.personalData.length < REPORT_ENTRIES_KEPT) {
+        report.personalData.push({ file, line, field });
+      }
+    }
+    return;
+  }
   for (const field of PERSONAL_FIELDS[file] ?? []) {
     const value = row[field];
     if (

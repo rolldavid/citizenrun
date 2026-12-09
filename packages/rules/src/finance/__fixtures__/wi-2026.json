@@ -1,0 +1,160 @@
+{
+  "jurisdiction": "WI",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "Wis. Stat. § 11.0204: Reporting",
+      "url": "https://docs.legis.wisconsin.gov/statutes/statutes/11/ii/0204",
+      "retrievedOn": "2026-12-09",
+      "sha256": "1dba58e8311f210ff27e27d605ad8c789b99999f5eea25c878666116513c8570"
+    },
+    {
+      "id": "statute_contents",
+      "title": "Wis. Stat. § 11.0103: Contents of report; filing dates",
+      "url": "https://docs.legis.wisconsin.gov/statutes/statutes/11/i/0103",
+      "retrievedOn": "2026-12-09",
+      "sha256": "f9631264f95b418e0373bb0bc380cd938be44915ffa05db21e6bff8210605f10"
+    },
+    {
+      "id": "calendar",
+      "title": "Campaign Finance: Filing Calendar",
+      "url": "https://ethics.wi.gov/Pages/CampaignFinance/ReportPeriods.aspx",
+      "retrievedOn": "2026-12-09",
+      "sha256": "67d6bede92d4b13e23174bc0098f63f6955725003cfb847d7eb43abbd73fb9a8"
+    }
+  ],
+  "reports": [
+    {
+      "source": "calendar",
+      "label": "January Continuing 2026",
+      "state": null,
+      "rule": "wi_january_continuing_even_state",
+      "election": null,
+      "dueOn": "2026-01-15",
+      "periodEnd": "2025-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Spring Pre-Primary 2026",
+      "state": null,
+      "rule": "wi_pre_primary_state",
+      "election": {
+        "date": "2026-02-17",
+        "kind": "primary"
+      },
+      "dueOn": "2026-02-09",
+      "periodEnd": "2026-02-02",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Spring Pre-Election 2026",
+      "state": null,
+      "rule": "wi_pre_election_state",
+      "election": {
+        "date": "2026-04-07",
+        "kind": "general"
+      },
+      "dueOn": "2026-03-30",
+      "periodEnd": "2026-03-23",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "July Continuing 2026",
+      "state": null,
+      "rule": "wi_july_continuing_even_state",
+      "election": null,
+      "dueOn": "2026-07-15",
+      "periodEnd": "2026-06-30",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Fall Pre-Primary 2026",
+      "state": null,
+      "rule": "wi_pre_primary_state",
+      "election": {
+        "date": "2026-08-11",
+        "kind": "primary"
+      },
+      "dueOn": "2026-08-03",
+      "periodEnd": "2026-07-27",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "September Report 2026",
+      "state": null,
+      "rule": "wi_september_state",
+      "election": null,
+      "dueOn": "2026-09-30",
+      "periodEnd": "2026-09-23",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Fall Pre-Election 2026",
+      "state": null,
+      "rule": "wi_pre_election_state",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-26",
+      "periodEnd": "2026-10-19",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "January Continuing 2027",
+      "state": null,
+      "rule": "wi_january_continuing_odd_state",
+      "election": null,
+      "dueOn": "2027-01-15",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Spring Pre-Primary 2027",
+      "state": null,
+      "rule": "wi_pre_primary_state",
+      "election": {
+        "date": "2027-02-16",
+        "kind": "primary"
+      },
+      "dueOn": "2027-02-08",
+      "periodEnd": "2027-02-01",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Spring Pre-Election 2027",
+      "state": null,
+      "rule": "wi_pre_election_state",
+      "election": {
+        "date": "2027-04-06",
+        "kind": "general"
+      },
+      "dueOn": "2027-03-29",
+      "periodEnd": "2027-03-22",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "July Continuing 2027",
+      "state": null,
+      "rule": "wi_july_continuing_odd_state",
+      "election": null,
+      "dueOn": "2027-07-15",
+      "periodEnd": "2027-06-30",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [],
+  "conflicts": []
+}

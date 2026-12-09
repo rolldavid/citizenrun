@@ -306,6 +306,27 @@ function fallbackQualityQuery(
              limit ${limit}`;
 }
 
+/**
+ * Campaign links whose subject_key names a person that is neither staged nor live (D-945). A
+ * `filing:` key never fails here: one not yet in candidacy_filings is skipped and counted by the upsert.
+ */
+function campaignSubjectQuery(bundleId: string, peopleStaged: boolean, limit: number): SQL {
+  const staged = peopleStaged
+    ? // index: bundle_rows_key
+      sql`and not exists (select 1 from staging.bundle_rows t
+                          where t.bundle_id = ${bundleId}::uuid and t.file = 'people'
+                            and t.source_key = r.data ->> 'subject_key')`
+    : sql``;
+  // index: bundle_rows_key; people_source_key_key
+  return sql`select r.line from staging.bundle_rows r
+             where r.bundle_id = ${bundleId}::uuid and r.file = 'campaign_links'
+               and not starts_with(r.data ->> 'subject_key', 'filing:')
+               ${staged}
+               and not exists (select 1 from people p where p.source_key = r.data ->> 'subject_key')
+             order by r.line
+             limit ${limit}`;
+}
+
 async function referencesGate(
   db: Db,
   bundleId: string,
@@ -339,6 +360,13 @@ async function referencesGate(
       );
       entries.push(...found.map((line) => `district_fallbacks:${String(line)} ${field}`));
     }
+  }
+  if (files.includes('campaign_links') && entries.length < DETAIL_ENTRIES) {
+    const found = await lines(
+      db,
+      campaignSubjectQuery(bundleId, files.includes('people'), DETAIL_ENTRIES - entries.length),
+    );
+    entries.push(...found.map((line) => `campaign_links:${String(line)} subject_key`));
   }
   entries.push(
     ...report.duplicateKeys.map((ref) => `${ref.file}:${String(ref.line)} duplicate key`),

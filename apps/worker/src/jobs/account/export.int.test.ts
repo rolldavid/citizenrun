@@ -1,11 +1,15 @@
 import { HeadObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
-import { dataExports, markAccountDeleting, pushTickets, users } from '@citizenrun/db';
+import { dataExports, markAccountDeleting, posts, pushTickets, users } from '@citizenrun/db';
 import {
   captureLogs,
   getTestBucket,
   getTestDb,
   getTestObject,
+  insertBannedIdentity,
   insertDataExport,
+  insertLegalHold,
+  insertPost,
+  insertPostMedia,
   insertRecordReport,
   insertUser,
   resetStorage,
@@ -13,7 +17,7 @@ import {
 import { BRAND, EXPORT_FILE_TTL_MS, ExportFileSchema, newId } from '@citizenrun/shared';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
-import { exportKey } from '@citizenrun/shared/storage';
+import { exportKey, mediaUrl, postMediaKeys } from '@citizenrun/shared/storage';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -74,8 +78,11 @@ describe('J-account.export', () => {
     const file = ExportFileSchema.parse(JSON.parse(text ?? ''));
     expect(Object.keys(file).sort()).toEqual([
       'account',
+      'blocks',
       'bookmarks',
+      'comments',
       'consents',
+      'copyrightStrikes',
       'declarations',
       'districts',
       'fieldReportsFiled',
@@ -83,8 +90,11 @@ describe('J-account.export', () => {
       'formatVersion',
       'generatedAt',
       'issues',
+      'likes',
+      'posts',
       'recordReportsFiled',
       'repliesWritten',
+      'reportsFiled',
       'signInMethods',
     ]);
     expect(file.account.id).toBe(kind.user.id);
@@ -106,6 +116,7 @@ describe('J-account.export', () => {
     ]);
     expect(file.follows).toEqual([
       expect.objectContaining({ targetType: 'office', targetId: kind.civic.officeId }),
+      expect.objectContaining({ targetType: 'user', targetId: kind.social.friendId }),
     ]);
     expect(file.bookmarks).toEqual([expect.objectContaining({ officeId: kind.civic.officeId })]);
     expect(file.fieldReportsFiled).toEqual([
@@ -169,6 +180,206 @@ describe('J-account.export', () => {
     // The keys of a stored notification target.
     for (const key of ['threshold', 'closes_on', 'dedupe', 'office_id', 'declaration_id']) {
       expect(text).not.toContain(key);
+    }
+  });
+
+  it('holds every exported row', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const exportId = await queuedExport(kind.user.id);
+    const media = await getTestBucket('media');
+    const at = clock.now().toISOString();
+
+    expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
+
+    const file = ExportFileSchema.parse(
+      JSON.parse((await objectText(exportKey(kind.user.id, exportId))) ?? ''),
+    );
+    const [first, second] = kind.social.postIds;
+    const [firstMedia, secondMedia] = kind.social.postMediaIds;
+    const urlOf = async (postId: string, mediaId: string): Promise<string> =>
+      mediaUrl(
+        media.client,
+        media.bucket,
+        postMediaKeys(postId, mediaId, 'image').object,
+        clock.now(),
+      );
+    const expectedPosts = [
+      {
+        id: first ?? '',
+        kind: 'post',
+        caption: `Fixture caption ${marker()}`,
+        status: 'live',
+        createdAt: at,
+        repostOf: null,
+        sharedOfficeId: null,
+        tags: [{ targetType: 'office', targetId: kind.social.taggedOfficeId }],
+        mediaUrls: [await urlOf(first ?? '', firstMedia ?? '')],
+      },
+      {
+        id: second ?? '',
+        kind: 'post',
+        caption: `Fixture caption ${marker()}`,
+        status: 'live',
+        createdAt: at,
+        repostOf: null,
+        sharedOfficeId: null,
+        tags: [],
+        mediaUrls: [await urlOf(second ?? '', secondMedia ?? '')],
+      },
+      {
+        id: kind.social.repostId,
+        kind: 'repost',
+        caption: null,
+        status: 'live',
+        createdAt: at,
+        repostOf: kind.social.otherPostId,
+        sharedOfficeId: null,
+        tags: [],
+        mediaUrls: [],
+      },
+    ].sort((a, b) => a.id.localeCompare(b.id));
+    expect(file.posts).toEqual(expectedPosts);
+    expect(file.comments).toEqual([
+      {
+        id: kind.social.userCommentId,
+        postId: kind.social.otherPostId,
+        body: `Fixture comment ${marker()}`,
+        status: 'live',
+        createdAt: at,
+      },
+    ]);
+    expect(file.likes).toEqual([{ postId: kind.social.otherPostId, createdAt: at }]);
+    expect(file.blocks).toEqual([{ handle: kind.social.blockedHandle, createdAt: at }]);
+    expect(file.reportsFiled).toEqual([
+      {
+        targetType: 'post',
+        targetId: kind.social.otherPostId,
+        reason: 'spam',
+        note: `Fixture report ${marker()}`,
+        status: 'open',
+        createdAt: at,
+      },
+    ]);
+    expect(file.copyrightStrikes).toEqual([
+      { noticeRef: kind.social.noticeRef, upheldAt: at, withdrawnAt: null },
+    ]);
+  });
+
+  it('media URLs only for live and held posts not under a hold', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const db = getTestDb();
+    const [heldPost, heldUnderHold] = kind.social.postIds;
+    const [, mediaUnderHold] = kind.social.postMediaIds;
+    // A held post keeps its URLs; a live one whose medium is under an active hold has none.
+    await db
+      .update(posts)
+      .set({ status: 'held' })
+      .where(eq(posts.id, heldPost ?? ''));
+    await insertLegalHold(db, {
+      targetType: 'post_media',
+      targetId: mediaUnderHold ?? '',
+      userId: kind.user.id,
+    });
+    // A destroyed hold keeps nothing back.
+    const destroyed = await insertPost(db, { authorId: kind.user.id }, { now: clock.now() });
+    await insertPostMedia(db, { postId: destroyed.id });
+    await insertLegalHold(db, { targetType: 'post', targetId: destroyed.id, status: 'destroyed' });
+    // Removed, failed and processing posts have none.
+    for (const status of ['removed', 'failed', 'processing'] as const) {
+      const post = await insertPost(db, { authorId: kind.user.id, status }, { now: clock.now() });
+      await insertPostMedia(db, { postId: post.id });
+    }
+    const exportId = await queuedExport(kind.user.id);
+
+    expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
+
+    const file = ExportFileSchema.parse(
+      JSON.parse((await objectText(exportKey(kind.user.id, exportId))) ?? ''),
+    );
+    const urls = Object.fromEntries(file.posts.map((post) => [post.id, post.mediaUrls.length]));
+    expect(urls).toEqual(
+      expect.objectContaining({
+        [heldPost ?? '']: 1,
+        [heldUnderHold ?? '']: 0,
+        [destroyed.id]: 1,
+        [kind.social.repostId]: 0,
+      }),
+    );
+    const byStatus = file.posts
+      .filter((post) => ['removed', 'failed', 'processing'].includes(post.status))
+      .map((post) => [post.status, post.mediaUrls]);
+    expect(byStatus.sort()).toEqual([
+      ['failed', []],
+      ['processing', []],
+      ['removed', []],
+    ]);
+    expect(file.posts.find((post) => post.id === heldPost)?.status).toBe('held');
+  });
+
+  it('holds nothing marked No', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const db = getTestDb();
+    const hold = await insertLegalHold(db, {
+      targetType: 'post',
+      targetId: kind.social.postIds[0] ?? '',
+      userId: kind.user.id,
+    });
+    const ban = await insertBannedIdentity(db);
+    const exportId = await queuedExport(kind.user.id);
+
+    expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
+
+    const text = (await objectText(exportKey(kind.user.id, exportId))) ?? '';
+    expect(text.length).toBeGreaterThan(0);
+    // Moderation flags, admin actions, legal holds and bans.
+    for (const value of [
+      ...kind.social.flagIds,
+      kind.social.otherFlagId,
+      kind.civic.adminActionId,
+      hold.id,
+      ban.identityHash,
+    ]) {
+      expect(text.includes(value), 'a moderation or legal record').toBe(false);
+    }
+    for (const key of ['verdict', 'identityHash', 'objectKeys', 'userSnapshot', 'decidedBy']) {
+      expect(text).not.toContain(`"${key}"`);
+    }
+    // Another user's report about the user, their comments and their posts' content.
+    for (const value of [
+      kind.social.reportAboutId,
+      kind.social.reportAboutNote,
+      kind.social.otherReplyId,
+      kind.social.otherCommentId,
+      kind.social.blockedId,
+    ]) {
+      expect(text.includes(value), "another user's data").toBe(false);
+    }
+  });
+
+  it('the file parses with ExportFile', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const exportId = await queuedExport(kind.user.id);
+
+    expect((await runJob(accountExport, { exportId }, { clock })).outcome).toBe('completed');
+
+    const parsed: unknown = JSON.parse((await objectText(exportKey(kind.user.id, exportId))) ?? '');
+    const result = ExportFileSchema.safeParse(parsed);
+    expect(result.success).toBe(true);
+    // The written file is the parsed file: no key outside the schema, in the schema's order.
+    expect(JSON.stringify(result.data)).toBe(JSON.stringify(parsed));
+    for (const key of [
+      'posts',
+      'comments',
+      'likes',
+      'blocks',
+      'reportsFiled',
+      'copyrightStrikes',
+    ]) {
+      expect(Object.keys(result.data ?? {})).toContain(key);
     }
   });
 

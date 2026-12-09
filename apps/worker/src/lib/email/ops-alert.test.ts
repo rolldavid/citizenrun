@@ -276,6 +276,11 @@ describe('renderOpsAlert', () => {
     ).toBe(
       'The labels spend settled this month (UTC) is $4.13, at or over 80% of the monthly cap of $5.',
     );
+    // $2.15 on day 10 of 30 projects $6.45, over 80% of an $8 budget, $6.40; amounts are dollars.
+    expect(body({ line: 'ai_worker', value: 2.15, projected: 6.45, threshold: 6.4 })).toBe(
+      "The worker's AI spend this month (UTC) is $2.15, projected at $6.45 for the month, over " +
+        'the threshold of $6.40.',
+    );
   });
 
   it('every cost line has a body with its units', () => {

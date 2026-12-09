@@ -472,7 +472,7 @@ export const STANDARD_SCHEDULED_QUEUES: readonly string[] = ['score.issues'];
  * section 1.2). The same list as `AWAITING_HANDLER` in apps/worker/src/queues.int.test.ts; the
  * package that registers a handler removes its name from both.
  */
-export const AWAITING_HANDLER_QUEUES: readonly string[] = ['legal.hold'];
+export const AWAITING_HANDLER_QUEUES: readonly string[] = [];
 
 /**
  * Why the worker's queues are wrong, or null: pg-boss's own queues aside, the created queues are

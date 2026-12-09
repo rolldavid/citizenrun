@@ -22,6 +22,7 @@ import {
 import type { PgTableExtraConfigValue } from 'drizzle-orm/pg-core';
 import { tsvector } from '../types.ts';
 import { districts, jurisdictions } from './geo.ts';
+import { candidacies, people } from './people.ts';
 import { issues, officeTypes, powers } from './reference.ts';
 
 /**
@@ -608,3 +609,114 @@ export const officeScoreSnapshots = pgTable(
 
 export type OfficeScoreSnapshotRow = typeof officeScoreSnapshots.$inferSelect;
 export type NewOfficeScoreSnapshotRow = typeof officeScoreSnapshots.$inferInsert;
+
+/**
+ * The campaign-finance reports the candidates of an office level in a state file, with their due
+ * dates (T-finance_report_deadlines). Loaded from bundles; retired, never deleted. `calendar_agrees`
+ * false keeps both values (D-944).
+ */
+export const financeReportDeadlines = pgTable(
+  'finance_report_deadlines',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    state: text('state').notNull(),
+    level: text('level').notNull(),
+    officeTypeIds: text('office_type_ids').array(),
+    electionDate: date('election_date', { mode: 'string' }),
+    electionKind: text('election_kind'),
+    ruleId: text('rule_id').notNull(),
+    name: text('name').notNull(),
+    dueOn: date('due_on', { mode: 'string' }).notNull(),
+    periodStart: date('period_start', { mode: 'string' }),
+    periodEnd: date('period_end', { mode: 'string' }),
+    filedWith: text('filed_with').notNull(),
+    agencyName: text('agency_name'),
+    citation: text('citation').notNull(),
+    sourceUrl: text('source_url').notNull(),
+    quote: text('quote'),
+    calendarSourceUrl: text('calendar_source_url'),
+    calendarAgrees: boolean('calendar_agrees'),
+    fieldMeta: jsonb('field_meta').$type<Record<string, unknown>>().notNull().default({}),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    retiredAt: timestamp('retired_at', { withTimezone: true, mode: 'date' }),
+  },
+  (table) => [
+    unique('finance_report_deadlines_source_key_key').on(table.sourceKey),
+    check(
+      'finance_report_deadlines_level_check',
+      sql`${table.level} in ('federal', 'state', 'county', 'local')`,
+    ),
+    check(
+      'finance_report_deadlines_filed_with_check',
+      sql`${table.filedWith} in ('fec', 'state_agency', 'local_filing_officer')`,
+    ),
+    check('finance_report_deadlines_source_url_check', sql`${table.sourceUrl} like 'https://%'`),
+    check(
+      'finance_report_deadlines_calendar_url_check',
+      sql`${table.calendarSourceUrl} is null or ${table.calendarSourceUrl} like 'https://%'`,
+    ),
+    check(
+      'finance_report_deadlines_election_check',
+      sql`(${table.electionDate} is null) = (${table.electionKind} is null)`,
+    ),
+    index('finance_report_deadlines_state_due')
+      .on(table.state, table.dueOn)
+      .where(sql`${table.retiredAt} is null`),
+  ],
+);
+
+export type FinanceReportDeadlineRow = typeof financeReportDeadlines.$inferSelect;
+export type NewFinanceReportDeadlineRow = typeof financeReportDeadlines.$inferInsert;
+
+/**
+ * A campaign's website and its own donate and volunteer links, read on an official filing or on the
+ * campaign's own page (T-campaign_links). Loaded from bundles; retired, never deleted. Never written
+ * to people.website, donate_url or volunteer_url.
+ */
+export const campaignLinks = pgTable(
+  'campaign_links',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    personId: uuid('person_id').notNull(),
+    candidacyId: uuid('candidacy_id'),
+    kind: text('kind').notNull(),
+    url: text('url').notNull(),
+    sourceKind: text('source_kind').notNull(),
+    sourceUrl: text('source_url').notNull(),
+    reachable: boolean('reachable'),
+    fieldMeta: jsonb('field_meta').$type<Record<string, unknown>>().notNull().default({}),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    retiredAt: timestamp('retired_at', { withTimezone: true, mode: 'date' }),
+  },
+  (table) => [
+    foreignKey({
+      name: 'campaign_links_person_id_fkey',
+      columns: [table.personId],
+      foreignColumns: [people.id],
+    }),
+    foreignKey({
+      name: 'campaign_links_candidacy_id_fkey',
+      columns: [table.candidacyId],
+      foreignColumns: [candidacies.id],
+    }),
+    unique('campaign_links_source_key_key').on(table.sourceKey),
+    check('campaign_links_kind_check', sql`${table.kind} in ('website', 'donate', 'volunteer')`),
+    check(
+      'campaign_links_source_kind_check',
+      sql`${table.sourceKind} in ('fec_form1', 'state_list', 'state_finance', 'campaign_site')`,
+    ),
+    check('campaign_links_url_check', sql`${table.url} like 'https://%'`),
+    check('campaign_links_source_url_check', sql`${table.sourceUrl} like 'https://%'`),
+    index('campaign_links_person')
+      .on(table.personId)
+      .where(sql`${table.retiredAt} is null`),
+    index('campaign_links_candidacy')
+      .on(table.candidacyId)
+      .where(sql`${table.retiredAt} is null`),
+  ],
+);
+
+export type CampaignLinkRow = typeof campaignLinks.$inferSelect;
+export type NewCampaignLinkRow = typeof campaignLinks.$inferInsert;

@@ -520,6 +520,23 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 5, // J-legal.hold
     },
   },
+  'legal.destroy': {
+    queue: {
+      policy: JOB_POLICIES['legal.destroy'], // J-legal.destroy
+      retryLimit: 2, // D-238
+      retryDelay: 60, // J-legal.destroy
+      retryBackoff: true, // D-238
+      retryDelayMax: 1800, // J-legal.destroy
+      expireInSeconds: 1800, // J-legal.destroy
+      heartbeatSeconds: 60, // J-legal.destroy
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-legal.destroy
+      pollingIntervalSeconds: 5, // J-legal.destroy
+    },
+  },
   'reports.sla': {
     queue: {
       policy: JOB_POLICIES['reports.sla'], // J-reports.sla
@@ -535,6 +552,40 @@ export const QUEUE_OPTIONS: {
     work: {
       localConcurrency: 1, // J-reports.sla
       pollingIntervalSeconds: 10, // J-reports.sla
+    },
+  },
+  'ai.ledger-sync': {
+    queue: {
+      policy: JOB_POLICIES['ai.ledger-sync'], // J-ai.ledger-sync
+      retryLimit: 2, // D-238
+      retryDelay: 120, // J-ai.ledger-sync
+      retryBackoff: true, // D-238
+      retryDelayMax: 1800, // J-ai.ledger-sync
+      expireInSeconds: 300, // J-ai.ledger-sync
+      heartbeatSeconds: null, // J-ai.ledger-sync
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1, // J-ai.ledger-sync
+      pollingIntervalSeconds: 10, // J-ai.ledger-sync
+    },
+  },
+  'replay.log': {
+    queue: {
+      policy: JOB_POLICIES['replay.log'], // J-replay.log
+      retryLimit: 2, // D-238
+      retryDelay: 60, // J-replay.log
+      retryBackoff: true, // D-238
+      retryDelayMax: 1800, // J-replay.log
+      expireInSeconds: 120, // J-replay.log
+      heartbeatSeconds: null, // J-replay.log
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 2, // J-replay.log
+      pollingIntervalSeconds: 5, // J-replay.log
     },
   },
   'money.poll': {

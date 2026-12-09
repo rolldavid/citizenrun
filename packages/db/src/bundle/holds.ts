@@ -3,6 +3,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import { LOADER_COLUMNS, nameLiteral, stagedValue } from './columns.ts';
 import type { LoaderTable } from './columns.ts';
+import { rowSuppressed, suppressedValue, suppressionFieldOf } from './suppressions.ts';
 
 // The holds (PIPE-loader-hold-revert, P8-54). Evaluated on the staged rows
 // against the live tables before anything is written; `today` is a date parameter, never the
@@ -116,14 +117,26 @@ function recordedDiffers(
   return sql`(${sql.join(left, sql`, `)}) is distinct from (${sql.join(right, sql`, `)})`;
 }
 
-/** select office_id, state for every live office in the staged file with a material change (T-offices). */
+/** A staged office column as the load writes it: null when a suppression names it (PIPE-loader-suppressions). */
+function stagedOfficeValue(name: string): SQL {
+  const staged = stagedValue('so', name, columnTypeOf('offices', name));
+  return suppressionFieldOf('offices', name) === null
+    ? staged
+    : suppressedValue('offices', sql`so.source_key`, name, staged);
+}
+
+/**
+ * select office_id, state for every live office in the staged file with a material change
+ * (T-offices). A suppression is never a material change: a suppressed column compares as the null
+ * the load writes, and a '*'-suppressed staged officeholder is left out (PIPE-loader-suppressions).
+ */
 export function materialChangeQuery(bundleId: string): SQL {
   const b = sql`${bundleId}::uuid`;
   const direct = sql.join(
     MATERIAL_OFFICE_COLUMNS.map(
       (name) =>
         sql`case when o.overrides ? ${nameLiteral(name)} then false
-                 else o.${sql.identifier(name)} is distinct from ${stagedValue('so', name, columnTypeOf('offices', name))} end`,
+                 else o.${sql.identifier(name)} is distinct from ${stagedOfficeValue(name)} end`,
     ),
     sql` or `,
   );
@@ -131,7 +144,8 @@ export function materialChangeQuery(bundleId: string): SQL {
   // filing_tracks_track_key; results_pkey
   return sql`with recursive
     so as (select s.source_key, s.data from staging.bundle_rows s
-           where s.bundle_id = ${b} and s.file = 'offices'),
+           where s.bundle_id = ${b} and s.file = 'offices'
+             and not ${rowSuppressed('offices', sql`s.source_key`)}),
     pchain(person_key, cur_id, depth) as (
       select distinct h.data ->> 'person_key', coalesce(p.id, sp.id), 0
       from staging.bundle_rows h
@@ -197,6 +211,7 @@ export function materialChangeQuery(bundleId: string): SQL {
       left join officeholders l on l.source_key = h.source_key
       left join ptarget pt on pt.person_key = h.data ->> 'person_key'
       where h.bundle_id = ${b} and h.file = 'officeholders'
+        and not ${rowSuppressed('officeholders', sql`h.source_key`)}
         and (l.id is null or ${recordedDiffers(
           'officeholders',
           'l',
@@ -211,8 +226,9 @@ export function materialChangeQuery(bundleId: string): SQL {
       join offices lo on lo.source_key = so.source_key
       join officeholders l on l.office_id = lo.id
       where exists (select 1 from staging.bundle_rows x where x.bundle_id = ${b} and x.file = 'officeholders')
-        and not exists (select 1 from staging.bundle_rows h
-                        where h.bundle_id = ${b} and h.file = 'officeholders' and h.source_key = l.source_key)
+        and (not exists (select 1 from staging.bundle_rows h
+                         where h.bundle_id = ${b} and h.file = 'officeholders' and h.source_key = l.source_key)
+             or ${rowSuppressed('officeholders', sql`l.source_key`)})
       group by 1),
     new_results as (
       select r.data ->> 'office_key' as office_key

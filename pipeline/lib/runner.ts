@@ -22,6 +22,7 @@ export type StageId =
   | 's03-pay'
   | 's04-expand'
   | 's05-deadlines'
+  | 's05-finance-reports'
   | 's06-crawl'
   | 's06-extract'
   | 's07-results'
@@ -33,6 +34,7 @@ export type StageId =
   | 's07-funding'
   | 's07-registration'
   | 's08-filings'
+  | 's08-campaign-links'
   | 's09-people'
   | 's09-local'
   | 's11-lean'
@@ -142,6 +144,7 @@ const StageIdSchema = z.enum([
   's03-pay',
   's04-expand',
   's05-deadlines',
+  's05-finance-reports',
   's06-crawl',
   's06-extract',
   's07-results',
@@ -153,6 +156,7 @@ const StageIdSchema = z.enum([
   's07-funding',
   's07-registration',
   's08-filings',
+  's08-campaign-links',
   's09-people',
   's09-local',
   's11-lean',

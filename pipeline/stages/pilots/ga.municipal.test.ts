@@ -161,11 +161,22 @@ describe('Georgia municipal family', () => {
     expect(electionsOf(run, office?.slug ?? '')).toEqual([]);
   });
 
-  it('a consolidated government takes the placeholder for its governing body', () => {
-    // The unified government is a city unit of the base load; its charter was not read.
-    expect(rows(ATHENS_CLARKE)).toEqual([
-      ['Athens-Clarke County unified government', 'city-council', 1, true],
+  it('a consolidated government takes its charter mayor and commission', () => {
+    // The unified government is a city unit of the base load. Its charter elects a mayor at large
+    // (§ 3-101) and ten commissioners from districts (§§ 2-101, 6-201), all nonpartisan (§ 6-104).
+    const athens = 'Athens-Clarke County unified government';
+    const districts = [1, 10, 2, 3, 4, 5, 6, 7, 8, 9].map((n): Row => [
+      `${athens} Commissioner, District ${String(n)}`,
+      'city-council',
+      1,
+      false,
     ]);
+    expect(rows(ATHENS_CLARKE)).toEqual([...districts, [`${athens} Mayor`, 'mayor', 1, false]]);
+    const mayor = officeTitled(ATHENS_CLARKE, `${athens} Mayor`);
+    expect([mayor?.term_years, mayor?.partisan]).toEqual([4, false]);
+    // The charter gives no year of a first election (§§ 9-102, 9-105) and the capture holds no
+    // result, so no year is known: no election (D-923).
+    expect(electionsOf(run, mayor?.slug ?? '')).toEqual([]);
   });
 
   it('elections follow the schedules', () => {

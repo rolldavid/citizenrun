@@ -515,6 +515,7 @@ const OFFICE: OfficeDetail = {
   candidatesCount: 0,
   declaredRunners: [],
   declaredRunnersCount: 0,
+  financeReports: [],
   changedAt: CHECKED_AT,
   fieldMeta: {
     payAnnualCents: proof(PAY_SOURCE, 'The treasurer is paid $52,900 a year.'),
@@ -730,6 +731,7 @@ function candidacy(
     statusHistory: [{ status, on, sourceUrl: FILING_SOURCE }],
     filedOn,
     sourceUrl: FILING_SOURCE,
+    campaignLinks: [],
     fundingPointer: null,
     recordPointer: null,
   };

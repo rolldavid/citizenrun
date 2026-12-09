@@ -126,6 +126,8 @@ import { s03Pay } from './stages/s03-pay.ts';
 import type { S03PayModule } from './stages/s03-pay.ts';
 import { s04Expand } from './stages/s04-expand.ts';
 import { s05Deadlines } from './stages/s05-deadlines.ts';
+import { s05FinanceReports } from './stages/s05-finance-reports.ts';
+import { s08CampaignLinks } from './campaign/stage.ts';
 import { DERIVE_CHECK } from './stages/derive/output.ts';
 import { s10Derive } from './stages/s10-derive.ts';
 import {
@@ -207,6 +209,8 @@ export type StageCommandName =
   | 'contests'
   | 'expand'
   | 'deadlines'
+  | 'finance-reports'
+  | 'campaign-links'
   | 'people'
   | 'local-bodies'
   | 'results'
@@ -2867,6 +2871,20 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       needsFetcher: false,
       module: stages.deadlines,
     }),
+    // PIPE-finance-reports: the report deadlines, with a conditional request of each statute and
+    // calendar page; PIPE-campaign-links: the campaign websites and their own links.
+    stageCommand({
+      name: 'finance-reports',
+      states: 'ST,ST|all',
+      needsFetcher: true,
+      module: stages['finance-reports'],
+    }),
+    stageCommand({
+      name: 'campaign-links',
+      states: 'ST,ST|all',
+      needsFetcher: true,
+      module: stages['campaign-links'],
+    }),
     stageCommand({
       name: 'people',
       states: 'ST,ST|all|US',
@@ -3507,6 +3525,8 @@ export function defaultCliDeps(): CliDeps {
       contests: s03Contests,
       expand: s04Expand,
       deadlines: s05Deadlines,
+      'finance-reports': s05FinanceReports,
+      'campaign-links': s08CampaignLinks,
       people: s09People,
       'local-bodies': s09Local,
       results: s07Results,

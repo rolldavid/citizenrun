@@ -199,15 +199,17 @@ describe('buildRunPlan', () => {
     expect(row?.electionId).toBeNull();
   });
 
-  it('four reads at most', async () => {
+  it('five reads at most', async () => {
     const { declaration } = await shapeWithDeclaration('PARTY_PRIMARIES', 'party:democratic');
     testApp.resetStatementCount();
     await planOf(declaration);
-    // The office, the ballot context, the forms and loadElectionViews' one statement.
-    expect(testApp.statementCount()).toBe(4);
+    // The office, the ballot context, the forms, loadElectionViews' one statement and the
+    // selected election's report deadlines.
+    expect(testApp.statementCount()).toBe(5);
     const noElection = await shapeWithDeclaration('NO_ELECTION');
     testApp.resetStatementCount();
     await planOf(noElection.declaration);
+    // With no election selected there are no report deadlines to read.
     expect(testApp.statementCount()).toBe(3);
   });
 });
