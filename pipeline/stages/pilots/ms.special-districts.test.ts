@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { msRules } from '@citizenrun/rules/states/ms';
 import { msSpecialDistrictsPart } from '@citizenrun/rules/states/ms/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -291,5 +292,101 @@ describe('Mississippi special districts', () => {
       ['independent', '2026-05-04'],
     ]);
     expect(tracksOf(run, byKind.get('general_runoff') ?? '')).toEqual([]);
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/ms), expanded with the
+// registered Mississippi module over this family's saved units. Every expected value is written by
+// hand from the fragment's cited constitution and session law.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ms');
+const CONSTITUTION =
+  'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf';
+const YMD_PAY_ACT =
+  'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm';
+
+// An office's power rows, compared sorted by power id.
+type PowerRow = [string, number, string | null, string | null];
+
+// Art. 11, section 236: the boards fix the acreage tax rate within the limits the Legislature sets,
+// and reduce it with their other taxes; the Legislature shares the power, so relevance 2.
+const LEVY: PowerRow = [
+  'property-tax-levy',
+  2,
+  'the Legislature, by the act imposing said tax, shall authorize said levee boards to fix the annual rate of taxation per acre within the limits aforesaid, and thereby require said levee boards, whenever a reduction is made by them in their other taxes, to make a proportionate reduction in the acreage tax hereinbefore mentioned',
+  CONSTITUTION,
+];
+// Section 2, Chapter 170, Laws of 1922, as S.B. 2542 (2002) amended it: the Yazoo-Mississippi
+// Delta board alone fixes its employees' pay.
+const STAFF: PowerRow = [
+  'public-employee-bargaining',
+  3,
+  'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.',
+  YMD_PAY_ACT,
+];
+
+describe('Mississippi statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: msRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function powersOf(jurisdictionKey: string): PowerRow[][] {
+    return officesOf(merged, jurisdictionKey).map((office) =>
+      merged.expand.officePowers
+        .filter((p) => p.office_key === office.slug)
+        .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+        .sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0)),
+    );
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Each commissioner's list replaces the water-district-board default (water-supply-rates, 3),
+    // which no levee act read grants: a levee board sells no water. Five county delegations of the
+    // Mississippi Levee District, ten of the Yazoo-Mississippi Delta Levee District.
+    expect(powersOf(MISSISSIPPI_LEVEE)).toEqual([[LEVY], [LEVY], [LEVY], [LEVY], [LEVY]]);
+    expect(powersOf(YAZOO_MISSISSIPPI_DELTA_LEVEE)).toEqual(
+      Array.from({ length: 10 }, () => [LEVY, STAFF]),
+    );
+    // A placeholder of special-district-other, a type with no default, gets no power row.
+    expect(powersOf(MURPHY_BAYOU_DRAINAGE)).toEqual([[]]);
+    expect(powersOf(CULKIN_WATER)).toEqual([[]]);
+    // An appointed or landowner district has no office, so no power row.
+    for (const key of [BOVINA_FIRE, WASHINGTON_SOIL, JACKSON_HOUSING]) {
+      expect(powersOf(key), key).toEqual([]);
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // No levee commissioner's pay is written: the Yazoo-Mississippi Delta per diem ($67 for each
+    // day of official duties, at most 36 days a fiscal year) is a daily amount the pay shape cannot
+    // state, and the Mississippi Levee District's pay section was not read. So every pay and
+    // maximum column is not known yet, and no daily figure or day count is stored as pay.
+    const entries = merged.template.template.special_districts.flatMap((b) => b.offices);
+    expect(entries).toHaveLength(15);
+    expect(entries.map((e) => e.pay)).toEqual(Array.from({ length: 15 }, () => null));
+    const levee = [
+      ...officesOf(merged, MISSISSIPPI_LEVEE),
+      ...officesOf(merged, YAZOO_MISSISSIPPI_DELTA_LEVEE),
+    ];
+    expect(levee).toHaveLength(15);
+    for (const office of levee) {
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        office.title,
+      ).toEqual([null, null, null, null, null]);
+    }
   });
 });
