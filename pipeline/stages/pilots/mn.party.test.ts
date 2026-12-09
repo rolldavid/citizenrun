@@ -6,12 +6,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { mnRules } from '@citizenrun/rules/states/mn';
 import { mnPartyPart } from '@citizenrun/rules/states/mn/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -219,5 +221,88 @@ describe('Minnesota party family', () => {
       }
     }
     expect(run.deadlines.tracks).toEqual([]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder data/templates/mn, expanded with the state's
+// module over the family's saved Hennepin and Lake of the Woods counties. Chapter 202A fixes no day
+// on which a precinct officer's or a delegate's term begins, and since Laws 2023, chapter 62,
+// article 4, section 138 its only rule on who may take part is 202A.16, subd. 4. The harness counts
+// every quote as unchecked, so each eligibility row is low.
+describe('Minnesota statute pass, party', () => {
+  const SECTION_202A_16 = 'https://www.revisor.mn.gov/statutes/cite/202A.16';
+  const ONE_CAUCUS = {
+    kind: 'other',
+    value: "takes part in no other party's caucuses in the same year",
+    source_url: SECTION_202A_16,
+    quote: "No person may vote or participate at more than one party's caucuses in any one year.",
+    citation: 'Minn. Stat. 202A.16, subd. 4',
+  };
+  let merged: PilotRun;
+  let mergedScratch: string;
+
+  beforeAll(async () => {
+    mergedScratch = await mkdtemp(join(tmpdir(), 'mn-party-statute-'));
+    const templatePath = join(mergedScratch, 'mn.yaml');
+    await writeFile(
+      templatePath,
+      await readTemplateFile(join(repoRoot(), 'data', 'templates', 'mn')),
+    );
+    merged = await runPilotExpansion({
+      templatePath,
+      rules: mnRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  afterAll(async () => {
+    await rm(mergedScratch, { recursive: true, force: true });
+  });
+
+  it('party offices carry their statute fields', () => {
+    const offices = merged.template.template.party_committee.offices;
+    expect(offices.map((o) => o.key)).toEqual(['precinct-chair', 'convention-delegate']);
+    for (const office of offices) {
+      expect(office.eligibility, office.key).toEqual([ONE_CAUCUS]);
+      expect(office.job_restrictions, office.key).toEqual([]);
+      expect(office.term_start, office.key).toBeNull();
+      expect(office.term_years, office.key).toBeNull();
+    }
+    // The merged template carries the fragment's block unchanged.
+    expect(asWritten(merged.template.template.party_committee)).toEqual(
+      asWritten(fragment.template.party_committee),
+    );
+
+    const own = {
+      kind: ONE_CAUCUS.kind,
+      value: ONE_CAUCUS.value,
+      quote: ONE_CAUCUS.quote,
+      source_url: ONE_CAUCUS.source_url,
+      confidence: 'low',
+    };
+    let seen = 0;
+    for (const [geoid] of COUNTIES) {
+      for (const party of PARTIES) {
+        const key = `party:MN:${geoid}:${party}`;
+        const partyOffices = officesOf(merged, key);
+        expect(
+          partyOffices.map((o) => o.office_type_id),
+          key,
+        ).toEqual(['party-precinct-committee', 'party-precinct-committee']);
+        for (const office of partyOffices) {
+          // The entry's own row reaches every office of the family; no section of chapter 202A
+          // gives a party office an age, a residence or a voter rule.
+          expect(
+            (office.eligibility ?? []).filter((e) => e.source_url === SECTION_202A_16),
+            office.title,
+          ).toEqual([own]);
+          expect(office.term_years, office.title).toBeNull();
+          seen += 1;
+        }
+      }
+    }
+    expect(seen).toBe(8);
   });
 });
