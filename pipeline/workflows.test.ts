@@ -93,6 +93,8 @@ const WEEKDAY_STEP = 'echo "weekday=$(date -u +%u)" >> "$GITHUB_OUTPUT"';
 const MONTHLY = '13 4 1 * *';
 /** The daily pay check, before the nightly bundle at 09:07 (D-945). */
 const PAY_DAILY = '29 7 * * *';
+/** The daily finance report deadlines and campaign links, before the nightly bundle (D-945). */
+const FINANCE_DAILY = '29 8 * * *';
 const READY = "vars.RAILWAY_STAGING_READY == 'true'";
 
 function job(flow: Workflow, id: string) {
@@ -112,12 +114,13 @@ function runs(flow: Workflow, id: string): string[] {
 }
 
 describe('pipeline-base.yml', () => {
-  it('pipeline-base.yml has the four crons and no push trigger', () => {
+  it('pipeline-base.yml has the five crons and no push trigger', () => {
     expect(base.on.schedule.map((entry) => entry.cron)).toEqual([
       YEARLY,
       DAILY,
       MONTHLY,
       PAY_DAILY,
+      FINANCE_DAILY,
     ]);
     expect(Object.keys(base.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
   });
@@ -136,13 +139,14 @@ describe('pipeline-base.yml', () => {
         'registration',
         'budgets',
         'pay',
+        'finance-links',
       ],
       default: 'base',
     });
     expect(inputs.states).toMatchObject({ type: 'string', default: 'all' });
   });
 
-  it('has the eleven jobs, each with its trigger and time limit', () => {
+  it('has the twelve jobs, each with its trigger and time limit', () => {
     expect(Object.keys(base.jobs)).toEqual([
       'plan',
       'base',
@@ -155,6 +159,7 @@ describe('pipeline-base.yml', () => {
       'registration',
       'budgets',
       'pay',
+      'finance-links',
     ]);
     const expected: Record<string, [string, string, number]> = {
       plan: [YEARLY, 'base', 15],
@@ -168,6 +173,7 @@ describe('pipeline-base.yml', () => {
       registration: [MONTHLY, 'registration', 120],
       budgets: [MONTHLY, 'budgets', 300],
       pay: [PAY_DAILY, 'pay', 180],
+      'finance-links': [FINANCE_DAILY, 'finance-links', 120],
     };
     for (const [id, [cron, command, minutes]] of Object.entries(expected)) {
       expect(job(base, id).if, id).toContain(trigger(cron, command));
@@ -235,6 +241,26 @@ describe('pipeline-base.yml', () => {
       'pnpm run pipeline base --state "$STATES" --refresh budgets',
     ]);
     expect(runs(base, 'pay')).toEqual(['pnpm run pipeline pay --state "$STATES" --fetch']);
+    expect(runs(base, 'finance-links')).toEqual([
+      'pnpm run pipeline finance-reports --state "$STATES"',
+      'pnpm run pipeline campaign-links --state "$STATES"',
+    ]);
+  });
+
+  it('the finance cron runs the finance-links job and no other, with the staging condition', () => {
+    for (const [id, entry] of Object.entries(base.jobs)) {
+      const onCron = holds(entry.if, { schedule: FINANCE_DAILY, name: 'schedule', command: '' });
+      expect(onCron, id).toBe(id === 'finance-links');
+    }
+    for (const cron of [YEARLY, DAILY, MONTHLY, PAY_DAILY]) {
+      expect(
+        holds(job(base, 'finance-links').if, { schedule: cron, name: 'schedule', command: '' }),
+      ).toBe(false);
+    }
+    expect(job(base, 'finance-links').if).toContain(READY);
+    expect(job(base, 'finance-links').environment).toBe('staging');
+    // The links step runs even when the reports step failed.
+    expect(job(base, 'finance-links').steps.at(-1)?.if).toBe('${{ !cancelled() }}');
   });
 
   it('the monthly run adds registration and budgets beside coops, each with the environment coops uses', () => {
@@ -327,13 +353,15 @@ describe('pipeline-base.yml', () => {
     }
   });
 
-  it('only the people job receives FEC_API_KEY', () => {
+  it('only the people and finance-links jobs receive FEC_API_KEY', () => {
     expect(base.env).toBeUndefined();
     for (const [id, entry] of Object.entries(base.jobs)) {
       const mentions = JSON.stringify(entry).includes('FEC_API_KEY');
-      expect(mentions, id).toBe(id === 'people');
+      expect(mentions, id).toBe(id === 'people' || id === 'finance-links');
     }
     expect(job(base, 'people').env?.FEC_API_KEY).toBe('${{ secrets.FEC_API_KEY }}');
+    // Form 1's filing list through OpenFEC when the key is set (PIPE-campaign-links).
+    expect(job(base, 'finance-links').env?.FEC_API_KEY).toBe('${{ secrets.FEC_API_KEY }}');
     expect(JSON.stringify(bundle)).not.toContain('FEC_API_KEY');
   });
 });

@@ -9506,3 +9506,1196 @@
         checked_on: 2026-12-06,
       }
   notes: 'The statistics page links its voter profile and turnout statistics as PDF files (Docs/VoterProfile.pdf); no CSV, XLSX or ZIP file of counts is linked. Checked 2026-12-06.'
+
+# --- finance report rules and campaign links ---
+
+- id: az-finance-statute
+  kind: crawl_host
+  name: 'Arizona campaign finance reporting statutes'
+  publisher: 'Arizona State Legislature'
+  url: 'https://www.azleg.gov/ars/16/00927.htm'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Arizona State Legislature'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: AZ
+  notes: 'The pages the finance rules cite and the time rules they apply: https://www.azleg.gov/ars/16/00927.htm. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: az-finance-calendar
+  kind: crawl_host
+  name: 'Arizona campaign finance reporting calendar'
+  publisher: 'Citizens Clean Elections Commission'
+  url: 'https://www.azcleanelections.gov/run-for-office/campaign-finance-reporting-periods'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'Citizens Clean Elections Commission'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: AZ
+  notes: 'The calendar pages compared with the rules: https://www.azcleanelections.gov/run-for-office/campaign-finance-reporting-periods. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: de-finance-statute
+  kind: crawl_host
+  name: 'Delaware campaign finance reporting statutes'
+  publisher: 'Delaware General Assembly'
+  url: 'https://delcode.delaware.gov/title15/c080/sc04/index.html'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Delaware General Assembly'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: DE
+  notes: 'The pages the finance rules cite and the time rules they apply: https://delcode.delaware.gov/title15/c080/sc04/index.html. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: de-finance-calendar
+  kind: crawl_host
+  name: 'Delaware campaign finance reporting calendar'
+  publisher: 'Delaware Department of Elections'
+  url: 'https://elections.delaware.gov/public/calendar/pdfs/2025CampaignFinanceReportingPeriods.pdf'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'Delaware Department of Elections'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: DE
+  notes: 'The calendar pages compared with the rules: https://elections.delaware.gov/public/calendar/pdfs/2025CampaignFinanceReportingPeriods.pdf ; https://elections.delaware.gov/public/calendar/pdfs/2026CampaignFinanceReportingPeriods.pdf ; https://elections.delaware.gov/public/calendar/2027CampaignFinanceReportingPeriods.html. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: fl-finance-statute
+  kind: crawl_host
+  name: 'Florida campaign finance reporting statutes'
+  publisher: 'Florida Legislature'
+  url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0106/Sections/0106.07.html'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Florida Legislature'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: FL
+  notes: 'The pages the finance rules cite and the time rules they apply: https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0106/Sections/0106.07.html ; https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0100/Sections/0100.061.html ; https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0600-0699/0683/Sections/0683.01.html. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: fl-finance-calendar
+  kind: crawl_host
+  name: 'Florida campaign finance reporting calendar'
+  publisher: 'Florida Department of State, Division of Elections'
+  url: 'https://files.floridados.gov/media/709819/2026-reporting-dates-statewide-candidates.pdf'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'Florida Department of State, Division of Elections'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: FL
+  notes: 'The calendar pages compared with the rules: https://files.floridados.gov/media/709819/2026-reporting-dates-statewide-candidates.pdf ; https://files.floridados.gov/media/709876/2026-reporting-dates-other-than-statewide-candidates.pdf ; https://files.floridados.gov/media/711553/2027-reporting-dates-candidates-pc-eco-parties.pdf. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: ia-finance-statute
+  kind: crawl_host
+  name: 'Iowa campaign finance reporting statutes'
+  publisher: 'Iowa Legislature'
+  url: 'https://www.legis.iowa.gov/docs/code/68A.402.pdf'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Iowa Legislature'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: IA
+  notes: 'The pages the finance rules cite and the time rules they apply: https://www.legis.iowa.gov/docs/code/68A.402.pdf. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: ia-finance-calendar
+  kind: crawl_host
+  name: 'Iowa campaign finance reporting calendar'
+  publisher: 'Iowa Ethics and Campaign Disclosure Board'
+  url: 'https://ethics.iowa.gov/campaigns/campaign-reports-and-due-dates'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'Iowa Ethics and Campaign Disclosure Board'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: IA
+  notes: 'The calendar pages compared with the rules: https://ethics.iowa.gov/campaigns/campaign-reports-and-due-dates. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: id-finance-statute
+  kind: crawl_host
+  name: 'Idaho campaign finance reporting statutes'
+  publisher: 'Idaho Legislature'
+  url: 'https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH66/SECT67-6607/'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Idaho Legislature'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: ID
+  notes: 'The pages the finance rules cite and the time rules they apply: https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH66/SECT67-6607/. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: id-finance-calendar
+  kind: crawl_host
+  name: 'Idaho campaign finance reporting calendar'
+  publisher: 'Idaho Secretary of State'
+  url: 'https://archive.voteidaho.gov/download/cf_reporting_schedule_2026.pdf'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'Idaho Secretary of State'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: ID
+  notes: 'The calendar pages compared with the rules: https://archive.voteidaho.gov/download/cf_reporting_schedule_2026.pdf. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: il-finance-statute
+  kind: crawl_host
+  name: 'Illinois campaign finance reporting statutes'
+  publisher: 'Illinois General Assembly'
+  url: 'https://www.ilga.gov/Documents/legislation/ilcs/documents/001000050K9-10.htm'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Illinois General Assembly'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: IL
+  notes: 'The pages the finance rules cite and the time rules they apply: https://www.ilga.gov/Documents/legislation/ilcs/documents/001000050K9-10.htm ; https://www.ilga.gov/Documents/legislation/ilcs/documents/000500700K1.11.htm. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: il-finance-calendar
+  kind: crawl_host
+  name: 'Illinois campaign finance reporting calendar'
+  publisher: 'Illinois State Board of Elections'
+  url: 'https://www.elections.il.gov/Main/NewsDetail.aspx?ID=pFyTcYF7F08%3d'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'Illinois State Board of Elections'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: IL
+  notes: 'The calendar pages compared with the rules: https://www.elections.il.gov/Main/NewsDetail.aspx?ID=pFyTcYF7F08%3d ; https://www.elections.il.gov/Main/NewsDetail.aspx?ID=5wk8w%2fc%2b1Xs%3d. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: ks-finance-statute
+  kind: crawl_host
+  name: 'Kansas campaign finance reporting statutes'
+  publisher: 'Kansas Office of Revisor of Statutes'
+  url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_041_0048.html'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Kansas Office of Revisor of Statutes'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: KS
+  notes: 'The pages the finance rules cite and the time rules they apply: https://www.ksrevisor.gov/statutes/chapters/ch25/025_041_0048.html. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: ks-finance-calendar
+  kind: crawl_host
+  name: 'Kansas campaign finance reporting calendar'
+  publisher: 'Kansas Public Disclosure Commission'
+  url: 'https://kpdc.kansas.gov/wp-content/uploads/2025/07/CFAReportDueDates.pdf'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'Kansas Public Disclosure Commission'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: KS
+  notes: 'The calendar pages compared with the rules: https://kpdc.kansas.gov/wp-content/uploads/2025/07/CFAReportDueDates.pdf. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: la-finance-statute
+  kind: crawl_host
+  name: 'Louisiana campaign finance reporting statutes'
+  publisher: 'Louisiana State Legislature'
+  url: 'https://legis.la.gov/legis/LawPrint.aspx?d=81461'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Louisiana State Legislature'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: LA
+  notes: 'The pages the finance rules cite and the time rules they apply: https://legis.la.gov/legis/LawPrint.aspx?d=81461 ; https://legis.la.gov/legis/LawPrint.aspx?d=81446 ; https://legis.la.gov/legis/LawPrint.aspx?d=81444. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: la-finance-calendar
+  kind: crawl_host
+  name: 'Louisiana campaign finance reporting calendar'
+  publisher: 'Louisiana Board of Ethics'
+  url: 'https://ethics.la.gov/Pub/CampFinan/Sched/20260516.pdf'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'Louisiana Board of Ethics'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: LA
+  notes: 'The calendar pages compared with the rules: https://ethics.la.gov/Pub/CampFinan/Sched/20260516.pdf ; https://ethics.la.gov/Pub/CampFinan/Sched/2026partyprimary.pdf ; https://ethics.la.gov/Pub/CampFinan/Sched/20261103.pdf ; https://ethics.la.gov/Pub/CampFinan/Sched/20261103_Major.pdf. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: ma-finance-statute
+  kind: crawl_host
+  name: 'Massachusetts campaign finance reporting statutes'
+  publisher: 'Massachusetts Legislature'
+  url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter55/Section19'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Massachusetts Legislature'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: MA
+  notes: 'The pages the finance rules cite and the time rules they apply: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter55/Section18 ; https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter55/Section19. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: md-finance-statute
+  kind: crawl_host
+  name: 'Maryland campaign finance reporting statutes'
+  publisher: 'Maryland General Assembly'
+  url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=13-309&enactments=false'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Maryland General Assembly'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: MD
+  notes: 'The pages the finance rules cite and the time rules they apply: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=13-309&enactments=false. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: md-finance-calendar
+  kind: crawl_host
+  name: 'Maryland campaign finance reporting calendar'
+  publisher: 'Maryland State Board of Elections'
+  url: 'https://elections.maryland.gov/campaign_finance/reporting_schedule.html'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'Maryland State Board of Elections'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: MD
+  notes: 'The calendar pages compared with the rules: https://elections.maryland.gov/campaign_finance/reporting_schedule.html. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: me-finance-statute
+  kind: crawl_host
+  name: 'Maine campaign finance reporting statutes'
+  publisher: 'Maine Legislature'
+  url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec1017.html'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Maine Legislature'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: ME
+  notes: 'The pages the finance rules cite and the time rules they apply: https://legislature.maine.gov/statutes/21-A/title21-Asec1017.html. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: mi-finance-statute
+  kind: crawl_host
+  name: 'Michigan campaign finance reporting statutes'
+  publisher: 'Michigan Legislature'
+  url: 'https://legislature.mi.gov/Laws/MCL?objectName=mcl-169-233'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Michigan Legislature'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: MI
+  notes: 'The pages the finance rules cite and the time rules they apply: https://legislature.mi.gov/Laws/MCL?objectName=mcl-169-233 ; https://legislature.mi.gov/Laws/MCL?objectName=mcl-169-235 ; https://legislature.mi.gov/Laws/MCL?objectName=mcl-169-236. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: mn-finance-statute
+  kind: crawl_host
+  name: 'Minnesota campaign finance reporting statutes'
+  publisher: 'Minnesota Office of the Revisor of Statutes'
+  url: 'https://www.revisor.mn.gov/statutes/cite/10A.20'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Minnesota Office of the Revisor of Statutes'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: MN
+  notes: 'The pages the finance rules cite and the time rules they apply: https://www.revisor.mn.gov/statutes/cite/10A.20. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: mn-finance-calendar
+  kind: crawl_host
+  name: 'Minnesota campaign finance reporting calendar'
+  publisher: 'Minnesota Campaign Finance and Public Disclosure Board'
+  url: 'https://cfb.mn.gov/pdf/calendars/2026_senate_house_district_court.pdf'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'Minnesota Campaign Finance and Public Disclosure Board'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: MN
+  notes: 'The calendar pages compared with the rules: https://cfb.mn.gov/pdf/calendars/2026_senate_house_district_court.pdf ; https://cfb.mn.gov/pdf/calendars/2026_const_offices_appellate_court.pdf. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: mo-finance-statute
+  kind: crawl_host
+  name: 'Missouri campaign finance reporting statutes'
+  publisher: 'Missouri Revisor of Statutes'
+  url: 'https://revisor.mo.gov/main/OneSection.aspx?section=130.046'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Missouri Revisor of Statutes'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: MO
+  notes: 'The pages the finance rules cite and the time rules they apply: https://revisor.mo.gov/main/OneSection.aspx?section=130.046 ; https://revisor.mo.gov/main/OneSection.aspx?section=130.026. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: mt-finance-statute
+  kind: crawl_host
+  name: 'Montana campaign finance reporting statutes'
+  publisher: 'Montana Legislature'
+  url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0370/part_0020/section_0260/0130-0370-0020-0260.html'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Montana Legislature'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: MT
+  notes: 'The pages the finance rules cite and the time rules they apply: https://mca.legmt.gov/bills/mca/title_0130/chapter_0370/part_0020/section_0260/0130-0370-0020-0260.html ; https://mca.legmt.gov/bills/mca/title_0130/chapter_0370/part_0020/section_0280/0130-0370-0020-0280.html ; https://mca.legmt.gov/bills/mca/title_0130/chapter_0370/part_0020/section_0250/0130-0370-0020-0250.html. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: nc-finance-statute
+  kind: crawl_host
+  name: 'North Carolina campaign finance reporting statutes'
+  publisher: 'North Carolina General Assembly'
+  url: 'https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByArticle/Chapter_163/Article_22A.html'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'North Carolina General Assembly'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: NC
+  notes: 'The pages the finance rules cite and the time rules they apply: https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByArticle/Chapter_163/Article_22A.html ; https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_103/GS_103-5.html. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: nc-finance-calendar
+  kind: crawl_host
+  name: 'North Carolina campaign finance reporting calendar'
+  publisher: 'North Carolina State Board of Elections'
+  url: 'https://www.ncsbe.gov/campaign-finance/reporting-schedules/municipal-election-reporting-schedule'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'North Carolina State Board of Elections'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  hosts: [www.ncsbe.gov, s3.amazonaws.com]
+  state: NC
+  notes: 'The calendar pages compared with the rules: https://www.ncsbe.gov/campaign-finance/reporting-schedules/municipal-election-reporting-schedule ; https://s3.amazonaws.com/dl.ncsbe.gov/Campaign_Finance/2025-26-Reporting-Schedule.pdf ; https://www.ncsbe.gov/campaign-finance/reporting-schedules/state-and-county-reporting-schedule. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: nd-finance-statute
+  kind: crawl_host
+  name: 'North Dakota campaign finance reporting statutes'
+  publisher: 'North Dakota Legislative Branch'
+  url: 'https://ndlegis.gov/cencode/t16-1c08-1.pdf'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'North Dakota Legislative Branch'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: ND
+  notes: 'The pages the finance rules cite and the time rules they apply: https://ndlegis.gov/cencode/t16-1c08-1.pdf. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: nd-finance-calendar
+  kind: crawl_host
+  name: 'North Dakota campaign finance reporting calendar'
+  publisher: 'North Dakota Secretary of State'
+  url: 'https://www.sos.nd.gov/elections/campaign-finance-statement-interests/reporting-due-dates'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'North Dakota Secretary of State'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: ND
+  notes: 'The calendar pages compared with the rules: https://www.sos.nd.gov/elections/campaign-finance-statement-interests/reporting-due-dates. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: ne-finance-statute
+  kind: crawl_host
+  name: 'Nebraska campaign finance reporting statutes'
+  publisher: 'Nebraska Legislature'
+  url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=49-1459'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Nebraska Legislature'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: NE
+  notes: 'The pages the finance rules cite and the time rules they apply: https://nebraskalegislature.gov/laws/statutes.php?statute=49-1459. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: nh-finance-statute
+  kind: crawl_host
+  name: 'New Hampshire campaign finance reporting statutes'
+  publisher: 'New Hampshire General Court'
+  url: 'https://gc.nh.gov/rsa/html/LXIII/664/664-6.htm'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'New Hampshire General Court'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: NH
+  notes: 'The pages the finance rules cite and the time rules they apply: https://gc.nh.gov/rsa/html/LXIII/664/664-6.htm ; https://gc.nh.gov/rsa/html/LXIII/664/664-7.htm. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: nm-finance-statute
+  kind: crawl_host
+  name: 'New Mexico campaign finance reporting statutes'
+  publisher: 'New Mexico Compilation Commission'
+  url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'New Mexico Compilation Commission'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: NM
+  notes: 'The pages the finance rules cite and the time rules they apply: https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: nm-finance-calendar
+  kind: crawl_host
+  name: 'New Mexico campaign finance reporting calendar'
+  publisher: 'New Mexico Secretary of State'
+  url: 'https://www.sos.nm.gov/candidate-and-campaigns/how-to-become-a-candidate/campaign-finance-reporting-schedule/'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'New Mexico Secretary of State'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: NM
+  notes: 'The calendar pages compared with the rules: https://www.sos.nm.gov/candidate-and-campaigns/how-to-become-a-candidate/campaign-finance-reporting-schedule/. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: nv-finance-statute
+  kind: crawl_host
+  name: 'Nevada campaign finance reporting statutes'
+  publisher: 'Nevada Legislature'
+  url: 'https://www.leg.state.nv.us/NRS/NRS-294A.html'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Nevada Legislature'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: NV
+  notes: 'The pages the finance rules cite and the time rules they apply: https://www.leg.state.nv.us/NRS/NRS-294A.html ; https://www.leg.state.nv.us/NRS/NRS-293.html. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: oh-finance-statute
+  kind: crawl_host
+  name: 'Ohio campaign finance reporting statutes'
+  publisher: 'Ohio Legislative Service Commission'
+  url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.10'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Ohio Legislative Service Commission'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: OH
+  notes: 'The pages the finance rules cite and the time rules they apply: https://codes.ohio.gov/ohio-revised-code/section-3517.10. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: ok-finance-statute
+  kind: crawl_host
+  name: 'Oklahoma campaign finance reporting statutes'
+  publisher: 'Oklahoma Ethics Commission'
+  url: 'https://oklahoma.gov/content/dam/ok/en/ethics/documents/resources/laws/EthicsCommissionCompilationRules.pdf'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Oklahoma Ethics Commission'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: OK
+  notes: 'The pages the finance rules cite and the time rules they apply: https://oklahoma.gov/content/dam/ok/en/ethics/documents/resources/laws/EthicsCommissionCompilationRules.pdf ; https://oklahoma.gov/content/dam/ok/en/ethics/documents/events/2026/2026%20Candidate%20Reporting%20Calendar%20Election.pdf. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: pa-finance-statute
+  kind: crawl_host
+  name: 'Pennsylvania campaign finance reporting statutes'
+  publisher: 'Pennsylvania General Assembly'
+  url: 'https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?txtType=PDF&SessYr=1937&SessInd=0&ActNum=0320.'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Pennsylvania General Assembly'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: PA
+  notes: 'The pages the finance rules cite and the time rules they apply: https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?txtType=PDF&SessYr=1937&SessInd=0&ActNum=0320.. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: pa-finance-calendar
+  kind: crawl_host
+  name: 'Pennsylvania campaign finance reporting calendar'
+  publisher: 'Pennsylvania Department of State'
+  url: 'https://www.pa.gov/agencies/dos/programs/voting-and-elections/campaign-finance/reporting-dates'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'Pennsylvania Department of State'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: PA
+  notes: 'The calendar pages compared with the rules: https://www.pa.gov/agencies/dos/programs/voting-and-elections/campaign-finance/reporting-dates. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: ri-finance-statute
+  kind: crawl_host
+  name: 'Rhode Island campaign finance reporting statutes'
+  publisher: 'Rhode Island General Assembly'
+  url: 'https://webserver.rilegislature.gov/Statutes/TITLE17/17-25/17-25-11.htm'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Rhode Island General Assembly'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: RI
+  notes: 'The pages the finance rules cite and the time rules they apply: https://webserver.rilegislature.gov/Statutes/TITLE17/17-25/17-25-11.htm. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: sc-finance-statute
+  kind: crawl_host
+  name: 'South Carolina campaign finance reporting statutes'
+  publisher: 'South Carolina Legislature'
+  url: 'https://www.scstatehouse.gov/code/t08c013.php'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'South Carolina Legislature'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: SC
+  notes: 'The pages the finance rules cite and the time rules they apply: https://www.scstatehouse.gov/code/t08c013.php. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: sc-finance-calendar
+  kind: crawl_host
+  name: 'South Carolina campaign finance reporting calendar'
+  publisher: 'South Carolina State Ethics Commission'
+  url: 'https://ethics.sc.gov/campaigns'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'South Carolina State Ethics Commission'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: SC
+  notes: 'The calendar pages compared with the rules: https://ethics.sc.gov/campaigns. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: sd-finance-statute
+  kind: crawl_host
+  name: 'South Dakota campaign finance reporting statutes'
+  publisher: 'South Dakota Legislature'
+  url: 'https://sdlegislature.gov/api/Statutes/12-27-21.1.html'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'South Dakota Legislature'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: SD
+  notes: 'The pages the finance rules cite and the time rules they apply: https://sdlegislature.gov/api/Statutes/12-27-21.1.html ; https://sdlegislature.gov/api/Statutes/12-27-22.html. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: sd-finance-calendar
+  kind: crawl_host
+  name: 'South Dakota campaign finance reporting calendar'
+  publisher: 'South Dakota Secretary of State'
+  url: 'https://sdsos.gov/elections-voting/campaign-finance/important-dates.aspx'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'South Dakota Secretary of State'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: SD
+  notes: 'The calendar pages compared with the rules: https://sdsos.gov/elections-voting/campaign-finance/important-dates.aspx. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: tx-finance-statute
+  kind: crawl_host
+  name: 'Texas campaign finance reporting statutes'
+  publisher: 'Texas Legislative Council'
+  url: 'https://tcss.legis.texas.gov/resources/EL/htm/EL.254.htm'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Texas Legislative Council'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: TX
+  notes: 'The pages the finance rules cite and the time rules they apply: https://tcss.legis.texas.gov/resources/EL/htm/EL.254.htm ; https://tcss.legis.texas.gov/resources/EL/htm/EL.252.htm. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: tx-finance-calendar
+  kind: crawl_host
+  name: 'Texas campaign finance reporting calendar'
+  publisher: 'Texas Ethics Commission'
+  url: 'https://www.ethics.texas.gov/wp-content/uploads/2026/08/s26state.pdf'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'Texas Ethics Commission'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: TX
+  notes: 'The calendar pages compared with the rules: https://www.ethics.texas.gov/wp-content/uploads/2026/08/s26state.pdf ; https://www.ethics.texas.gov/wp-content/uploads/2026/11/s27state.pdf. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: ut-finance-statute
+  kind: crawl_host
+  name: 'Utah campaign finance reporting statutes'
+  publisher: 'Utah State Legislature'
+  url: 'https://le.utah.gov/xcode/Title20A/Chapter11/C20A-11_1800010118000101.pdf'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Utah State Legislature'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: UT
+  notes: 'The pages the finance rules cite and the time rules they apply: https://le.utah.gov/xcode/Title20A/Chapter11/C20A-11_1800010118000101.pdf. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: ut-finance-calendar
+  kind: crawl_host
+  name: 'Utah campaign finance reporting calendar'
+  publisher: 'Utah Lieutenant Governor'
+  url: 'https://disclosures.utah.gov/File/308'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'Utah Lieutenant Governor'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: UT
+  notes: 'The calendar pages compared with the rules: https://disclosures.utah.gov/File/308. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: va-finance-statute
+  kind: crawl_host
+  name: 'Virginia campaign finance reporting statutes'
+  publisher: 'Virginia General Assembly'
+  url: 'https://law.lis.virginia.gov/vacode/title24.2/chapter9.3/section24.2-947.6/'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Virginia General Assembly'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: VA
+  notes: 'The pages the finance rules cite and the time rules they apply: https://law.lis.virginia.gov/vacode/title24.2/chapter9.3/section24.2-947.6/ ; https://law.lis.virginia.gov/vacode/title24.2/chapter9.3/section24.2-947.8/ ; https://law.lis.virginia.gov/vacode/title24.2/chapter9.3/section24.2-947.5/ ; https://law.lis.virginia.gov/vacode/title1/chapter2.1/section1-210/. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: va-finance-calendar
+  kind: crawl_host
+  name: 'Virginia campaign finance reporting calendar'
+  publisher: 'Virginia Department of Elections'
+  url: 'https://www.elections.virginia.gov/media/formswarehouse/campaign-finance/2026/AMENDED-2026-Candidate-Reporting-Deadlines-example.pdf'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'Virginia Department of Elections'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: VA
+  notes: 'The calendar pages compared with the rules: https://www.elections.virginia.gov/media/formswarehouse/campaign-finance/2026/AMENDED-2026-Candidate-Reporting-Deadlines-example.pdf. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: vt-finance-statute
+  kind: crawl_host
+  name: 'Vermont campaign finance reporting statutes'
+  publisher: 'Vermont General Assembly'
+  url: 'https://legislature.vermont.gov/statutes/section/17/061/02964'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Vermont General Assembly'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: VT
+  notes: 'The pages the finance rules cite and the time rules they apply: https://legislature.vermont.gov/statutes/section/17/061/02964 ; https://legislature.vermont.gov/statutes/section/17/061/02963. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: vt-finance-calendar
+  kind: crawl_host
+  name: 'Vermont campaign finance reporting calendar'
+  publisher: 'Vermont Secretary of State'
+  url: 'https://outside.vermont.gov/dept/sos/Elections_Division/town_clerks_local_elections/election_procedure/elections_calendar.pdf'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'Vermont Secretary of State'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: VT
+  notes: 'The calendar pages compared with the rules: https://outside.vermont.gov/dept/sos/Elections_Division/town_clerks_local_elections/election_procedure/elections_calendar.pdf ; https://outside.vermont.gov/dept/sos/Elections_Division/campaign_finance/campaign_finance_guide.pdf. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: wa-finance-statute
+  kind: crawl_host
+  name: 'Washington campaign finance reporting statutes'
+  publisher: 'Washington State Legislature'
+  url: 'https://app.leg.wa.gov/RCW/default.aspx?cite=29B.25.090'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Washington State Legislature'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: WA
+  notes: 'The pages the finance rules cite and the time rules they apply: https://app.leg.wa.gov/RCW/default.aspx?cite=29B.25.090 ; https://app.leg.wa.gov/RCW/default.aspx?cite=29B.25.010. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: wa-finance-calendar
+  kind: crawl_host
+  name: 'Washington campaign finance reporting calendar'
+  publisher: 'Washington Public Disclosure Commission'
+  url: 'https://www.pdc.wa.gov/registration-reporting/candidates-committees/registration-reporting-basics/key-dates-2026'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'Washington Public Disclosure Commission'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: WA
+  notes: 'The calendar pages compared with the rules: https://www.pdc.wa.gov/registration-reporting/candidates-committees/registration-reporting-basics/key-dates-2026. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: wi-finance-statute
+  kind: crawl_host
+  name: 'Wisconsin campaign finance reporting statutes'
+  publisher: 'Wisconsin State Legislature'
+  url: 'https://docs.legis.wisconsin.gov/statutes/statutes/11/ii/0204'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Wisconsin State Legislature'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: WI
+  notes: 'The pages the finance rules cite and the time rules they apply: https://docs.legis.wisconsin.gov/statutes/statutes/11/ii/0204 ; https://docs.legis.wisconsin.gov/statutes/statutes/11/i/0103. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: wi-finance-calendar
+  kind: crawl_host
+  name: 'Wisconsin campaign finance reporting calendar'
+  publisher: 'Wisconsin Ethics Commission'
+  url: 'https://ethics.wi.gov/Pages/CampaignFinance/ReportPeriods.aspx'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'Wisconsin Ethics Commission'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: WI
+  notes: 'The calendar pages compared with the rules: https://ethics.wi.gov/Pages/CampaignFinance/ReportPeriods.aspx. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: wv-finance-statute
+  kind: crawl_host
+  name: 'West Virginia campaign finance reporting statutes'
+  publisher: 'West Virginia Legislature'
+  url: 'https://code.wvlegislature.gov/3-8-5/'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'West Virginia Legislature'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: WV
+  notes: 'The pages the finance rules cite and the time rules they apply: https://code.wvlegislature.gov/3-8-5/. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: wv-finance-calendar
+  kind: crawl_host
+  name: 'West Virginia campaign finance reporting calendar'
+  publisher: 'West Virginia Secretary of State'
+  url: 'https://sos.wv.gov/media/465/download?inline='
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'West Virginia Secretary of State'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: WV
+  notes: 'The calendar pages compared with the rules: https://sos.wv.gov/media/465/download?inline=. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: wy-finance-statute
+  kind: crawl_host
+  name: 'Wyoming campaign finance reporting statutes'
+  publisher: 'Wyoming Legislature'
+  url: 'https://wyoleg.gov/statutes/compress/title22.pdf'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute text, quoted with a link to the page in the citation of each report rule.'
+  licence_spdx: null
+  attribution: 'Wyoming Legislature'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: WY
+  notes: 'The pages the finance rules cite and the time rules they apply: https://wyoleg.gov/statutes/compress/title22.pdf. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: wy-finance-calendar
+  kind: crawl_host
+  name: 'Wyoming campaign finance reporting calendar'
+  publisher: 'Wyoming Secretary of State'
+  url: 'https://sos.wyo.gov/Elections/Docs/2026/2026_Election_Calendar.pdf'
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government information: the agency's published reporting dates, the second source of each report deadline, linked from the row."
+  licence_spdx: null
+  attribution: 'Wyoming Secretary of State'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: WY
+  notes: 'The calendar pages compared with the rules: https://sos.wyo.gov/Elections/Docs/2026/2026_Election_Calendar.pdf. Read through the fetcher on 2026-12-09. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: us-finance-statute
+  kind: crawl_host
+  name: '52 U.S.C. 30104, reporting requirements'
+  publisher: 'Office of the Law Revision Counsel, U.S. House of Representatives'
+  url: 'https://uscode.house.gov/us/usc/t52/s30104/'
+  terms_url: null
+  terms_read_on: null
+  basis: 'U.S. federal government work, not subject to copyright (17 U.S.C. 105).'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: 'Office of the Law Revision Counsel'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: US
+  notes: "The section the FEC's report rules cite: https://uscode.house.gov/us/usc/t52/s30104/. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded."
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: fec-reporting-dates
+  kind: crawl_host
+  name: 'FEC reporting dates'
+  publisher: 'Federal Election Commission'
+  url: 'https://www.fec.gov/help-candidates-and-committees/dates-and-deadlines/2026-reporting-dates/2026-quarterly-filers/'
+  terms_url: 'https://www.fec.gov/updates/sale-or-use-contributor-information/'
+  terms_read_on: 2026-12-05
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The pages print the Commission's report due dates and hold no contributor information."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: 'Federal Election Commission'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  state: US
+  notes: "The FEC's yearly reporting-date pages, the second source of each congressional report deadline: https://www.fec.gov/help-candidates-and-committees/dates-and-deadlines/2026-reporting-dates/2026-quarterly-filers/ ; https://www.fec.gov/help-candidates-and-committees/dates-and-deadlines/2026-reporting-dates/congressional-pre-election-reporting-dates-2026/ ; https://www.fec.gov/help-candidates-and-committees/dates-and-deadlines/2026-reporting-dates/pre-and-post-general-reports-2026/. Read through the fetcher on 2026-12-08. The daily finance-reports run makes a conditional request of each page and counts a body that differs from the one the rules fixture recorded."
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: dataset
+
+- id: campaign-links
+  kind: crawl_host
+  name: 'Campaign websites and their donate and volunteer links'
+  publisher: 'Each campaign, through its own filings and its own site'
+  url: 'https://github.com/rolldavid/citizenrun/blob/main/data/campaign-platforms.yaml'
+  terms_url: null
+  terms_read_on: null
+  basis: "A campaign website is read on the committee's FEC Statement of Organization or on a state candidate list or registration; a donate or volunteer link only on the campaign's own home page, kept on the campaign's own domain or on a platform data/campaign-platforms.yaml lists. Each home page's robots.txt is read before it, and no email, phone or address is read."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'pnpm pipeline campaign-links reads each campaign home page again when its subject is new or the daily crawl saw its host change, and otherwise once a week, and checks each newly found link once, with one HEAD, else GET.'
+  cadence: daily
+  schedule: { workflow: pipeline-base.yml, job: finance-links, cron: '29 8 * * *' }
+  fetch_class: crawl
+
+- id: platform-actblue
+  kind: crawl_host
+  name: 'ActBlue terms'
+  publisher: 'ActBlue'
+  url: 'https://www.actblue.com/legal-terms/'
+  terms_url: 'https://www.actblue.com/legal-terms/'
+  terms_read_on: 2026-12-09
+  basis: "A fundraising platform a campaign's own page may link to. The app links to the campaign's page on it; the pipeline never reads the terms host."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  link_only: true
+  notes: 'Listed in data/campaign-platforms.yaml for donate links on secure.actblue.com.'
+
+- id: platform-winred
+  kind: crawl_host
+  name: 'WinRed donor terms'
+  publisher: 'WinRed'
+  url: 'https://winred.com/terms/donor-terms'
+  terms_url: 'https://winred.com/terms/donor-terms'
+  terms_read_on: 2026-12-09
+  basis: "A fundraising platform a campaign's own page may link to. The app links to the campaign's page on it; the pipeline never reads the terms host."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  link_only: true
+  notes: 'Listed in data/campaign-platforms.yaml for donate links on secure.winred.com, a subdomain of this host, so a link there is never checked and its reachability stays unknown.'
+
+- id: platform-anedot
+  kind: crawl_host
+  name: 'Anedot terms'
+  publisher: 'Anedot'
+  url: 'https://www.anedot.com/terms'
+  terms_url: 'https://www.anedot.com/terms'
+  terms_read_on: 2026-12-09
+  basis: "A fundraising platform a campaign's own page may link to. The app links to the campaign's page on it; the pipeline never reads the terms host."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  link_only: true
+  notes: 'Listed in data/campaign-platforms.yaml for donate links on secure.anedot.com.'
+
+- id: platform-ngpvan
+  kind: crawl_host
+  name: 'NGP VAN terms of service'
+  publisher: 'NGP VAN'
+  url: 'https://www.ngpvan.com/terms-of-service/'
+  terms_url: 'https://www.ngpvan.com/terms-of-service/'
+  terms_read_on: 2026-12-09
+  basis: "A fundraising and volunteer platform a campaign's own page may link to. The app links to the campaign's form on it; the pipeline never reads the terms host."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  link_only: true
+  notes: 'Listed in data/campaign-platforms.yaml for donate and volunteer forms on secure.ngpvan.com.'
+
+- id: platform-mobilize
+  kind: crawl_host
+  name: 'Mobilize'
+  publisher: 'Mobilize'
+  url: 'https://www.mobilize.us/'
+  terms_url: null
+  terms_read_on: null
+  basis: "A volunteer platform a campaign's own page may link to. The app links to the campaign's page on it; the pipeline never reads this host."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  link_only: true
+  notes: 'Listed in data/campaign-platforms.yaml for volunteer links. The host answered its robots.txt with a challenge page and its terms path with 404 on 2026-12-09, so no terms page was read; a link on www.mobilize.us is never checked and its reachability stays unknown.'

@@ -1,11 +1,13 @@
 // Step 1 of the bundle writer: the newest complete output of every stage and state it merges.
 import {
+  BCampaignLinkSchema,
   BDistrictFallbackSchema,
   BDistrictRegistrationSchema,
   BDistrictSchema,
   BElectionSchema,
   BElectorContestSchema,
   BFilingTrackSchema,
+  BFinanceReportDeadlineSchema,
   BFormSchema,
   BGeometrySchema,
   BGivenNameAliasSchema,
@@ -21,12 +23,14 @@ import {
   PartySchema,
 } from '@citizenrun/shared';
 import type {
+  BCampaignLink,
   BDistrict,
   BDistrictFallback,
   BDistrictRegistration,
   BElection,
   BElectorContest,
   BFilingTrack,
+  BFinanceReportDeadline,
   BForm,
   BGeometry,
   BGivenNameAlias,
@@ -63,6 +67,8 @@ import type { PrintedPartyLabel } from '../lib/party.ts';
 import { readStageMeta, verifyStageOutput } from '../lib/runner.ts';
 import type { RunContext, StageId, StageMeta } from '../lib/runner.ts';
 import { LISTING_DATASET, PARSED_LISTING_FILE, readParsedListing } from '../sources/census-gus.ts';
+import { CAMPAIGN_LINKS_FILE } from '../campaign/stage.ts';
+import { S05_FINANCE_FILES } from '../stages/s05-finance-reports.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from '../stages/shared/office-ref.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import { loadStageRows, newestFailure } from '../stages/shared/stage-io.ts';
@@ -214,6 +220,16 @@ export type StateInputs = {
   };
   /** Stage 12's forms from the newest complete `s12-forms` output; none without one. */
   readonly forms?: { readonly meta: StageMeta | null; readonly forms: readonly BForm[] };
+  /** The finance-reports stage's report deadlines (B-finance_report_deadlines); none without an output. */
+  readonly financeReports?: {
+    readonly meta: StageMeta | null;
+    readonly finance_report_deadlines: readonly BFinanceReportDeadline[];
+  };
+  /** The campaign-links stage's links (B-campaign_links); none without an output. */
+  readonly campaignLinks?: {
+    readonly meta: StageMeta | null;
+    readonly campaign_links: readonly BCampaignLink[];
+  };
   /** Stage 8's carried filing sources and their facts; read only by a writer whose revision carries filings. */
   readonly filings?: StateFilings;
 };
@@ -367,6 +383,8 @@ async function readState(
   const lean = await stageReader(ctx, 's11-lean', state);
   const registration = await stageReader(ctx, 's07-registration', state);
   const forms = await stageReader(ctx, 's12-forms', state);
+  const financeReports = await stageReader(ctx, 's05-finance-reports', state);
+  const campaignLinks = await stageReader(ctx, 's08-campaign-links', state);
   const districts = await base.rows('districts', BDistrictSchema);
   const stateDistrict = districts.find((row) => row.source_key.startsWith('tiger:state:'));
   const quotes = await templates.rows(S03_FILES.quotes, QuoteRowSchema);
@@ -475,6 +493,17 @@ async function readState(
       coverage: await registration.rows('coverage', CoverageRowSchema),
     },
     forms: { meta: forms.meta, forms: await forms.rows('forms', BFormSchema) },
+    financeReports: {
+      meta: financeReports.meta,
+      finance_report_deadlines: await financeReports.rows(
+        S05_FINANCE_FILES.reports,
+        BFinanceReportDeadlineSchema,
+      ),
+    },
+    campaignLinks: {
+      meta: campaignLinks.meta,
+      campaign_links: await campaignLinks.rows(CAMPAIGN_LINKS_FILE, BCampaignLinkSchema),
+    },
   };
 }
 

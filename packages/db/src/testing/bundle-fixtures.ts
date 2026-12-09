@@ -590,8 +590,13 @@ export function zzBundle(
   const officeCount = options.offices ?? 20;
   const electionsPerOffice = options.electionsPerOffice ?? 2;
   const hashes = zzGeomHashes(options);
-  // No elector contests and no registrations: a test that needs them adds its own rows.
-  const rows: Required<Omit<FixtureRows, 'elector_contests' | 'district_registrations'>> = {
+  // No elector contests, registrations, report deadlines or campaign links: a test that needs them adds its own rows.
+  const rows: Required<
+    Omit<
+      FixtureRows,
+      'elector_contests' | 'district_registrations' | 'finance_report_deadlines' | 'campaign_links'
+    >
+  > = {
     jurisdictions: [
       jurisdiction(STATE_KEY, 'state', 'Fixture State', null),
       jurisdiction(ALDER_KEY, 'county', 'Fixture Alder County', null),

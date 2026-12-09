@@ -2,6 +2,7 @@
 // parties file's rows from the party keys those rows name (B-parties, D-944).
 import { BPartySchema } from '@citizenrun/shared';
 import type {
+  BCampaignLink,
   BDistrict,
   BDistrictFallback,
   BDistrictRegistration,
@@ -9,6 +10,7 @@ import type {
   BElectorContest,
   BFiling,
   BFilingTrack,
+  BFinanceReportDeadline,
   BForm,
   BGeometry,
   BGivenNameAlias,
@@ -52,6 +54,10 @@ export type AssembledRows = {
   forms: BForm[];
   /** Stage 7's registered voters (B-district_registrations), written from revision 11; sorted by key. */
   district_registrations?: BDistrictRegistration[];
+  /** The finance-reports stage's report deadlines (B-finance_report_deadlines), written from revision 15; sorted by key. */
+  finance_report_deadlines?: BFinanceReportDeadline[];
+  /** The campaign-links stage's links (B-campaign_links), written from revision 15; sorted by key. */
+  campaign_links?: BCampaignLink[];
 };
 
 /** The files a full bundle carries, in BundleFileNameSchema's order; a writer emits those of its revision (filesOfRevision). */
@@ -171,6 +177,8 @@ export function emptyRows(): AssembledRows {
     search_synonyms: [],
     forms: [],
     district_registrations: [],
+    finance_report_deadlines: [],
+    campaign_links: [],
   };
 }
 
@@ -191,6 +199,10 @@ export function combineRows(
   }
   const registrations = states.flatMap(({ rows }) => rows.district_registrations ?? []);
   out.district_registrations = registrations.sort((a, b) => byteOrder(a.source_key, b.source_key));
+  out.finance_report_deadlines = uniqueByKey(
+    states.flatMap(({ rows }) => rows.finance_report_deadlines ?? []),
+  );
+  out.campaign_links = uniqueByKey(states.flatMap(({ rows }) => rows.campaign_links ?? []));
   out.given_name_aliases.push(...givenNameAliases);
   out.power_phrases.push(...(national.powerPhrases ?? []));
   out.search_synonyms.push(...(national.searchSynonyms ?? []));
@@ -199,6 +211,15 @@ export function combineRows(
 
 function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+}
+
+/** One row per source key, the first kept, sorted by key: a row two states' outputs carry is written once. */
+function uniqueByKey<T extends { readonly source_key: string }>(rows: readonly T[]): T[] {
+  const byKey = new Map<string, T>();
+  for (const row of rows) {
+    if (!byKey.has(row.source_key)) byKey.set(row.source_key, row);
+  }
+  return [...byKey.values()].sort((a, b) => byteOrder(a.source_key, b.source_key));
 }
 
 type Origins = Map<string, { origin: StageId; finishedAt: string }>;
@@ -270,6 +291,9 @@ function assembleState(input: StateInputs): {
   rows.district_registrations = [...(input.registration?.district_registrations ?? [])].sort(
     (a, b) => byteOrder(a.source_key, b.source_key),
   );
+  // The state's report deadlines and campaign links, as their stages wrote them, sorted by key.
+  rows.finance_report_deadlines = uniqueByKey(input.financeReports?.finance_report_deadlines ?? []);
+  rows.campaign_links = uniqueByKey(input.campaignLinks?.campaign_links ?? []);
 
   // People: stage 2's people, plus every stage 9 person a kept stage 9 holder names (statewide
   // holders and the `roster:` people of stage 6's rosters alike).
