@@ -1755,6 +1755,186 @@ statewide:
       county_union: tuscarawas-county-court
     wikidata_position: null
     roster_url: null
+  - key: hillsboro-municipal-court-judge
+    office_type: trial-judge
+    applies_to: null
+    title: Hillsboro Municipal Court Judge
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+        quote: In the Hillsboro municipal court, one full-time judge shall be elected in 2011.
+        citation: R.C. 1901.08
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+      quote: In the Hillsboro municipal court, one full-time judge shall be elected in 2011.
+      citation: R.C. 1901.08
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 1993
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+      quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+      citation: R.C. 1901.07(A)
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+      quote: In a municipal court in which only one judge is to be elected in any one year, that judge's term commences on the first day of January after the election.
+      citation: R.C. 1901.07(A)
+    schedule: oh_municipal_general
+    track_set: oh_nonpartisan
+    partisan:
+      value: false
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+      quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+      citation: R.C. 1901.07(A)
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+        quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+        citation: R.C. 1901.20(A)(1)
+      - power: housing-court
+        relevance: 2
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+        quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+        citation: R.C. 1923.01(A)
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+      - kind: registered_voter
+        value: qualified elector of the court's territory during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+        citation: R.C. 1901.06(A)
+      - kind: residency
+        value: resident of the court's territory during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+        citation: R.C. 1901.06(A)
+      - kind: other
+        value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+        citation: R.C. 1901.06(A)
+      - kind: other
+        value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+        citation: R.C. 1901.06(A)
+    job_restrictions: []
+    district:
+      county_union: hillsboro-municipal-court
+    wikidata_position: null
+    roster_url: null
+  - key: huron-municipal-court-judge
+    office_type: trial-judge
+    applies_to: null
+    title: Huron Municipal Court Judge
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+        quote: In the Huron municipal court, one part-time judge shall be elected in 1967.
+        citation: R.C. 1901.08
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+      quote: In the Huron municipal court, one part-time judge shall be elected in 1967.
+      citation: R.C. 1901.08
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 1991
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+      quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+      citation: R.C. 1901.07(A)
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+      quote: In a municipal court in which only one judge is to be elected in any one year, that judge's term commences on the first day of January after the election.
+      citation: R.C. 1901.07(A)
+    schedule: oh_municipal_general
+    track_set: oh_nonpartisan
+    partisan:
+      value: false
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+      quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+      citation: R.C. 1901.07(A)
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+        quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+        citation: R.C. 1901.20(A)(1)
+      - power: housing-court
+        relevance: 2
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+        quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+        citation: R.C. 1923.01(A)
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+      - kind: registered_voter
+        value: qualified elector of the court's territory during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+        citation: R.C. 1901.06(A)
+      - kind: residency
+        value: resident of the court's territory during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+        citation: R.C. 1901.06(A)
+      - kind: other
+        value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+        citation: R.C. 1901.06(A)
+      - kind: other
+        value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+        citation: R.C. 1901.06(A)
+    job_restrictions: []
+    district:
+      county_union: huron-municipal-court
+    wikidata_position: null
+    roster_url: null
 county_sets:
   - id: first-appellate-district
     name: First Appellate District
@@ -2031,6 +2211,35 @@ county_sets:
     source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.02
     quote: The New Philadelphia municipal court has jurisdiction within the municipal corporation of Dover, and within Auburn, Bucks, Fairfield, Goshen, Jefferson, Warren, York, Dover, Franklin, Lawrence, Sandy, Sugarcreek, and Wayne townships in Tuscarawas county.
     citation: "R.C. 1907.01; R.C. 1901.02(B): Tuscarawas County less the New Philadelphia Municipal Court's territory"
+  - id: hillsboro-municipal-court
+    name: Hillsboro Municipal Court
+    counties:
+      - '3907109736'
+      - '3907115476'
+      - '3907118168'
+      - '3907122204'
+      - '3907126026'
+      - '3907132970'
+      - '3907137828'
+      - '3907143190'
+      - '3907148034'
+      - '3907155048'
+      - '3907159500'
+      - '3907161588'
+      - '3907169862'
+      - '3907178344'
+      - '3907181340'
+      - '3907184826'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.02
+    quote: The Hillsboro municipal court has jurisdiction within all of Highland county except within Madison township.
+    citation: 'R.C. 1901.02(A), (B), (C)(1): every township of Highland County but Madison'
+  - id: huron-municipal-court
+    name: Huron Municipal Court
+    counties:
+      - '3904337030'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.02
+    quote: The Huron municipal court has jurisdiction within all of Huron township in Erie county except within the municipal corporation of Sandusky.
+    citation: "R.C. 1901.02(A), (B), (C)(1): Huron township's county subdivision, from which Sandusky's own is apart"
 government_types:
   - key: county
     offices:

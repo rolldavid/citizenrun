@@ -207,7 +207,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await rm(scratch, { recursive: true, force: true });
-});
+}, 60_000);
 
 function only<T>(items: readonly T[]): T {
   const [item] = items;
@@ -282,9 +282,9 @@ describe('Ohio courts family', () => {
     // Every id the fragment names is the base module's or the part's, and the part's is named.
     const entries = templateOfficeEntries(fragment.template).map(({ entry }) => entry);
     const courts = entries.filter((e) => FAMILY_OFFICE_TYPES.courts.includes(e.office_type));
-    // The fragment's 22 statewide entries (14 appellate, 8 trial courts on township unions), 74 county
+    // The fragment's 24 statewide entries (14 appellate, 10 trial courts on township unions), 74 county
     // entries and 11 municipality entries; the rest is the stubbed township.
-    expect(courts).toHaveLength(107);
+    expect(courts).toHaveLength(109);
     for (const entry of courts) {
       expect(MODULE.schedules).toContain(entry.schedule);
       expect(MODULE.trackSets).toContain(entry.track_set);
@@ -618,10 +618,12 @@ describe('Ohio courts family', () => {
 });
 
 // The statute pass on the merged template (data/templates/oh/, every family's fragment), expanded with
-// the registered module over the same saved units. Expected values are written by hand from the
-// courts fragment and the Revised Code sections it cites (D-942: O-D for the term starts). Ohio puts
-// no judge to a retention vote and elects no trial court over a group of counties, so neither case
-// is written here.
+// the registered module over the same saved units and over the pass's own (Belmont and Lawrence
+// counties, Lakewood city and Lawrence County's fourteen townships). Expected values are written by
+// hand from the courts fragment and the Revised Code sections it cites (D-942: O-D for the term
+// starts). Ohio puts no judge to a retention vote (Ohio Const. art. IV, sec. 6(A)), so no retention
+// case is written; its trial courts on unions are the municipal and county courts whose territory is
+// whole townships (08 section 5.6 rule 5).
 describe('Ohio statute pass, court', () => {
   const MERGED = join(repoRoot(), 'data', 'templates', 'oh');
   const RC = 'https://codes.ohio.gov/ohio-revised-code/section-';
@@ -661,6 +663,12 @@ describe('Ohio statute pass, court', () => {
       'the supreme court shall review upon appeal the sentence of death at the same time that they review the other issues in the case.',
     source_url: `${RC}2929.05`,
   };
+  const BAIL_COUNTY = {
+    power_id: 'bail-and-sentencing',
+    relevance: 3,
+    quote: 'a county court has jurisdiction of all misdemeanor cases.',
+    source_url: `${RC}1907.02`,
+  };
   const HOUSING = {
     power_id: 'housing-court',
     relevance: 2,
@@ -669,8 +677,14 @@ describe('Ohio statute pass, court', () => {
     source_url: `${RC}1923.01`,
   };
 
+  const STATUTE_FIXTURE = join(FIXTURE, '..', 'statute', 'courts');
+  const BELMONT = 'census:132367';
+  const LAWRENCE = 'census:172261';
+  const LAKEWOOD = 'census:132415';
+
   let merged: StateTemplate;
   let statute: PilotRun;
+  let saved: PilotRun;
 
   beforeAll(async () => {
     merged = StateTemplateSchema.parse(
@@ -683,7 +697,152 @@ describe('Ohio statute pass, court', () => {
       today: TODAY,
       now: NOW,
     });
+    saved = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: ohRules,
+      units: await loadPilotUnits(STATUTE_FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
   }, 120_000);
+
+  /** The court offices of a unit in the pass's own saved units. */
+  function savedCourts(jurisdictionKey: string) {
+    return officesOf(saved, jurisdictionKey)
+      .filter((o) => COURT_TYPES.has(o.office_type_id))
+      .toSorted((a, b) => a.title.localeCompare(b.title));
+  }
+
+  /** The named court offices of a unit in the pass's own saved units, with their elections. */
+  function savedView(jurisdictionKey: string, titles: readonly string[]) {
+    return savedCourts(jurisdictionKey)
+      .filter((o) => titles.includes(o.title))
+      .map((o) => [
+        o.title,
+        o.seats,
+        o.seats_up_next,
+        o.term_years,
+        o.partisan,
+        o.district_key,
+        electionsOf(saved, o.slug).map((e) => [e.election_date, e.kind, e.party]),
+      ]);
+  }
+
+  it('trial courts sit on their county unions', () => {
+    // R.C. 1901.02(B) and (C)(1): the Ironton and Lawrence County municipal courts divide Lawrence
+    // County's fourteen townships seven and seven; each set's members are those townships' county
+    // subdivisions, so each court is a statewide office on its union (08 section 5.6 rules 5 and 12).
+    const unions = saved.expand.districts
+      .filter((d) => d.source_key.startsWith('county_union:OH:') && d.source_key.endsWith('court'))
+      .map((d) => [d.source_key, d.name, d.geometry_quality]);
+    expect(unions).toEqual([
+      ['county_union:OH:ironton-municipal-court', 'Ironton Municipal Court', 'exact'],
+      [
+        'county_union:OH:lawrence-county-municipal-court',
+        'Lawrence County Municipal Court',
+        'exact',
+      ],
+    ]);
+    const sets = new Map(merged.county_sets.map((set) => [set.id, set.counties]));
+    const ironton = sets.get('ironton-municipal-court') ?? [];
+    const lawrence = sets.get('lawrence-county-municipal-court') ?? [];
+    expect([ironton.length, lawrence.length]).toEqual([7, 7]);
+    expect([...ironton, ...lawrence].every((g) => /^39087\d{5}$/.test(g))).toBe(true);
+    expect(new Set([...ironton, ...lawrence]).size).toBe(14);
+    // The unions' members are whole townships, ten-digit county subdivision GEOIDs (08 section 5.2):
+    // Highland County's sixteen townships but Madison for the Hillsboro court, Madison alone for the
+    // county court (R.C. 1901.02(B), 1907.01); Huron township for the Huron court, whose county
+    // subdivision leaves out Sandusky as R.C. 1901.02(B) does.
+    const hillsboro = sets.get('hillsboro-municipal-court') ?? [];
+    const highland = sets.get('highland-county-court') ?? [];
+    expect([hillsboro.length, highland.length]).toEqual([16, 1]);
+    expect(new Set([...hillsboro, ...highland]).size).toBe(17);
+    expect([...hillsboro, ...highland].every((g) => /^39071\d{5}$/.test(g))).toBe(true);
+    expect(sets.get('huron-municipal-court')?.length).toBe(1);
+    const trialUnions = merged.statewide.filter(
+      (e) => e.office_type === 'trial-judge' && e.district !== null,
+    );
+    expect(trialUnions.map((e) => e.district?.county_union).sort()).toEqual(
+      [...sets.keys()].filter((id) => !id.endsWith('-appellate-district')).sort(),
+    );
+    // One judge each, elected in 1951 and 1981 and every six years after (R.C. 1901.08): 2029.
+    expect(
+      savedView('state:OH', [
+        'Ironton Municipal Court Judge',
+        'Lawrence County Municipal Court Judge',
+      ]),
+    ).toEqual([
+      [
+        'Ironton Municipal Court Judge',
+        1,
+        1,
+        6,
+        false,
+        'county_union:OH:ironton-municipal-court',
+        [['2029-11-06', 'general', null]],
+      ],
+      [
+        'Lawrence County Municipal Court Judge',
+        1,
+        1,
+        6,
+        false,
+        'county_union:OH:lawrence-county-municipal-court',
+        [['2029-11-06', 'general', null]],
+      ],
+    ]);
+    // No county court sits in Lawrence County: its two municipal courts cover it (R.C. 1907.01).
+    expect(savedCourts(LAWRENCE).map((o) => o.title)).toEqual([
+      'Lawrence County Court of Common Pleas Judge',
+      'Lawrence County Court of Common Pleas, Probate Division Judge',
+    ]);
+  });
+
+  it('county courts and the courts of one city stand on their unit', () => {
+    // Belmont County has no municipal court, so its county court district is the whole county
+    // (R.C. 1907.01): three part-time judges, one elected in 1992 and two in 1994 (R.C. 1907.11(A)),
+    // at the even years' generals with no primary (R.C. 1907.13(C)): one seat in 2028.
+    expect(savedView(BELMONT, ['Belmont County County Court Judge'])).toEqual([
+      [
+        'Belmont County County Court Judge',
+        3,
+        1,
+        6,
+        false,
+        'tiger:county:39013',
+        [['2028-11-07', 'general', null]],
+      ],
+    ]);
+    // The Lakewood Municipal Court's territory is the city (R.C. 1901.02(A)): one judge from 1955,
+    // so 2027; its filing follows the city's charter or R.C. 1901.07(B) and gives no track yet.
+    expect(savedView(LAKEWOOD, ['Lakewood Municipal Court Judge'])).toEqual([
+      [
+        'Lakewood Municipal Court Judge',
+        1,
+        1,
+        6,
+        false,
+        'tiger:place:3941664',
+        [['2027-11-02', 'general', null]],
+      ],
+    ]);
+    const lakewood = only(savedCourts(LAKEWOOD));
+    const general = only(electionsOf(saved, lakewood.slug));
+    expect(tracksOf(saved, general.source_key)).toEqual([]);
+    // The county court's general: the write-in declaration of R.C. 3513.041, 72 days before.
+    const belmont = only(
+      savedCourts(BELMONT).filter((o) => o.title === 'Belmont County County Court Judge'),
+    );
+    const belmontGeneral = only(electionsOf(saved, belmont.slug));
+    expect(tracksOf(saved, belmontGeneral.source_key).map((t) => [t.track, t.closes_on])).toEqual([
+      ['write_in', '2028-08-28'],
+    ]);
+    expect(powersOf(belmont.slug, saved)).toEqual([BAIL_COUNTY, HOUSING]);
+    const ironton = only(
+      savedCourts('state:OH').filter((o) => o.title === 'Ironton Municipal Court Judge'),
+    );
+    expect(powersOf(ironton.slug, saved)).toEqual([BAIL_MUNICIPAL, HOUSING]);
+  });
 
   function courtsOf(jurisdictionKey: string) {
     return officesOf(statute, jurisdictionKey)
@@ -695,8 +854,8 @@ describe('Ohio statute pass, court', () => {
     return only(courtsOf(jurisdictionKey).filter((o) => o.title === title)).slug;
   }
 
-  function powersOf(slug: string) {
-    return statute.expand.officePowers
+  function powersOf(slug: string, from: PilotRun = statute) {
+    return from.expand.officePowers
       .filter((p) => p.office_key === slug)
       .map((p) => ({
         power_id: p.power_id,
@@ -836,6 +995,12 @@ describe('Ohio statute pass, court', () => {
         2028,
         '2029-02-09',
       ],
+      // R.C. 1907.13(C): a county court judge's term from the first day of January after.
+      ['county-court-judge-a', { month: 1, day: 1 }, 2030, '2031-01-01'],
+      ['muskingum-county-court-judge', { month: 1, day: 1 }, 2028, '2029-01-01'],
+      ['ironton-municipal-court-judge', { month: 1, day: 1 }, 2029, '2030-01-01'],
+      ['municipal-court-judge-lakewood', { month: 1, day: 1 }, 2027, '2028-01-01'],
+      ['municipal-court-judge-findlay', { month: 1, day: 1 }, 2027, '2028-01-01'],
     ] as const) {
       const start = mergedEntry(key).term_start;
       expect(start?.value, key).toEqual({ ...value, nth_weekday: null, year_offset: 1 });
@@ -856,6 +1021,11 @@ describe('Ohio statute pass, court', () => {
       'probate-judge-cuyahoga',
       'municipal-court-judge-franklin',
       'municipal-court-judge-delaware',
+      // R.C. 1907.11(A): Belmont's and Jefferson's two 1994 judges begin on 1 and 2 January; R.C.
+      // 1901.08: Dayton's judges begin on successive days.
+      'county-court-judge-belmont',
+      'jefferson-county-court-judge',
+      'municipal-court-judge-dayton',
     ]) {
       expect(mergedEntry(key).term_start, key).toBeNull();
     }
@@ -892,6 +1062,15 @@ describe('Ohio statute pass, court', () => {
       ['other', 'R.C. 1901.06(A)'],
       ['other', 'R.C. 1901.06(A)'],
     ]);
+    expect(kinds('county-court-judge-a')).toEqual([
+      ['other', 'Ohio Const. art. IV, sec. 6(C)'],
+      ['registered_voter', 'R.C. 1907.13(A)'],
+      ['residency', 'R.C. 1907.13(A)'],
+      ['other', 'R.C. 1907.13(A)'],
+      ['other', 'R.C. 1907.13(A), (B)'],
+    ]);
+    expect(kinds('tuscarawas-county-court-judge')).toEqual(kinds('county-court-judge-a'));
+    expect(kinds('municipal-court-judge-lakewood')).toEqual(kinds('municipal-court-judge-celina'));
     expect(kinds('common-pleas-juvenile-court-judge-cuyahoga')).toEqual([
       ['other', 'Ohio Const. art. IV, sec. 6(C)'],
       ['registered_voter', 'R.C. 2153.02'],
