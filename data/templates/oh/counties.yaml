@@ -56,7 +56,42 @@ government_types:
           source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
           quote: 'for the purpose of nominating persons as candidates of political parties'
           citation: 'R.C. 3513.01(A)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-303.02'
+            quote: 'in the interest of the public health and safety, the board of county commissioners may regulate by resolution, in accordance with a comprehensive plan, the location, height, bulk, number of stories, and size of buildings and other structures, including tents, cabins, and trailer coaches, percentages of lot areas that may be occupied, set back building lines, sizes of yards, courts, and other open spaces, the density of population, the uses of buildings and other structures, including tents, cabins, and trailer coaches, and the uses of land for trade, industry, residence, recreation, or other purposes in the unincorporated territory of the county.'
+            citation: 'R.C. 303.02(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-307.37'
+            quote: 'The board of county commissioners may adopt local residential building regulations governing residential buildings as defined in section 3781.06 of the Revised Code, to be enforced within the unincorporated area of the county or within districts the board establishes in any part of the unincorporated area. No local residential building regulation shall differ from the state residential building code the board of building standards establishes pursuant to Chapter 3781. of the Revised Code unless the regulation addresses subject matter not addressed by the state residential building code or is adopted pursuant to section 3781.01 of the Revised Code.'
+            citation: 'R.C. 307.37(B)(1)(a)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5709.63'
+            quote: 'When the facility is located in an unincorporated area, the board may enter into an agreement for one or more of the following incentives: (i) Exemption for a specified number of years, not to exceed fifteen, of a specified portion, up to sixty per cent, of the assessed value of tangible personal property first used in business at a project site as a result of the agreement.'
+            citation: 'R.C. 5709.63(B)(1)(b)(i)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-307.01'
+            quote: 'A courthouse, jail, public comfort station, offices for county officers, and a county home shall be provided by the board of county commissioners when, in its judgment, any of them are needed.'
+            citation: 'R.C. 307.01(A)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5535.01'
+            quote: 'County roads include all roads which are or may be established as a part of the county system of roads as provided in sections 5541.01 to 5541.03, inclusive, of the Revised Code, which shall be known as the county highway system. Such roads shall be maintained by the board of county commissioners.'
+            citation: 'R.C. 5535.01(B)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5705.03'
+            quote: 'The taxing authority of each subdivision may levy taxes annually, subject to the limitations of sections 5705.01 to 5705.47 of the Revised Code, on the real and personal property within the subdivision for the purpose of paying the current operating expenses of the subdivision and acquiring or constructing permanent improvements.'
+            citation: "R.C. 5705.03(A); a county's taxing authority is its board of county commissioners, R.C. 5705.01(C)(1)"
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5715.02'
+            quote: 'The county treasurer, county auditor, and a member of the board of county commissioners selected by the board of county commissioners shall constitute the county board of revision, or they may provide for one or more hearing boards when they deem the creation of such to be necessary to the expeditious hearing of valuation complaints.'
+            citation: 'R.C. 5715.02'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -98,6 +133,17 @@ government_types:
           quote: 'A county auditor shall be chosen quadrennially in each county, who shall hold his office for four years'
           citation: 'R.C. 319.01'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 3
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-319.01'
+          quote: 'who shall hold his office for four years, commencing on the second Monday in March next after his election'
+          citation: 'R.C. 319.01'
         schedule: 'oh_general'
         track_set: 'oh_partisan'
         partisan:
@@ -105,7 +151,17 @@ government_types:
           source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
           quote: 'for the purpose of nominating persons as candidates of political parties'
           citation: 'R.C. 3513.01(A)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5713.01'
+            quote: "The county auditor shall be the assessor of all the real estate in the auditor's county for purposes of taxation"
+            citation: 'R.C. 5713.01(A)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5715.02'
+            quote: 'The county treasurer, county auditor, and a member of the board of county commissioners selected by the board of county commissioners shall constitute the county board of revision, or they may provide for one or more hearing boards when they deem the creation of such to be necessary to the expeditious hearing of valuation complaints.'
+            citation: 'R.C. 5715.02'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -147,6 +203,17 @@ government_types:
           quote: 'A county treasurer shall be elected quadrennially in each county, who shall hold his office for four years'
           citation: 'R.C. 321.01'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 9
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-321.01'
+          quote: 'who shall hold his office for four years from the first Monday of September next after his election'
+          citation: 'R.C. 321.01'
         schedule: 'oh_general'
         track_set: 'oh_partisan'
         partisan:
@@ -154,7 +221,17 @@ government_types:
           source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
           quote: 'for the purpose of nominating persons as candidates of political parties'
           citation: 'R.C. 3513.01(A)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-135.35'
+            quote: "The investing authority shall deposit or invest any part or all of the county's inactive moneys"
+            citation: 'R.C. 135.35(A); the investing authority is the treasurer, R.C. 135.31(C)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5715.02'
+            quote: 'The county treasurer, county auditor, and a member of the board of county commissioners selected by the board of county commissioners shall constitute the county board of revision, or they may provide for one or more hearing boards when they deem the creation of such to be necessary to the expeditious hearing of valuation complaints.'
+            citation: 'R.C. 5715.02'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -193,6 +270,17 @@ government_types:
           quote: 'There shall be elected quadrennially in each county, a prosecuting attorney, who shall hold his office for four years'
           citation: 'R.C. 309.01'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-309.01'
+          quote: 'who shall hold his office for four years, beginning on the first Monday of January next after his election'
+          citation: 'R.C. 309.01'
         schedule: 'oh_general'
         track_set: 'oh_partisan'
         partisan:
@@ -200,7 +288,12 @@ government_types:
           source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
           quote: 'for the purpose of nominating persons as candidates of political parties'
           citation: 'R.C. 3513.01(A)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-309.08'
+            quote: 'The prosecuting attorney may inquire into the commission of crimes within the county. The prosecuting attorney shall prosecute, on behalf of the state, all complaints, suits, and controversies in which the state is a party'
+            citation: 'R.C. 309.08(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -251,6 +344,17 @@ government_types:
           quote: 'shall hold office for a term of four years'
           citation: 'R.C. 311.01'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-311.01'
+          quote: "A sheriff shall hold office for a term of four years, beginning on the first Monday of January next after the sheriff's election."
+          citation: 'R.C. 311.01(A)'
         schedule: 'oh_general'
         track_set: 'oh_partisan'
         partisan:
@@ -258,7 +362,12 @@ government_types:
           source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
           quote: 'for the purpose of nominating persons as candidates of political parties'
           citation: 'R.C. 3513.01(A)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-341.01'
+            quote: 'The sheriff shall have charge of the county jail and all persons confined therein.'
+            citation: 'R.C. 341.01'
         pay: null
         pay_range: null
         benefits: null
@@ -309,6 +418,17 @@ government_types:
           quote: 'shall hold such office for a period of four years.'
           citation: 'R.C. 317.01'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-317.01'
+          quote: 'who shall assume office on the first Monday in January next after his election'
+          citation: 'R.C. 317.01'
         schedule: 'oh_general'
         track_set: 'oh_partisan'
         partisan:
@@ -358,6 +478,17 @@ government_types:
           quote: 'hold said office for a period of four years'
           citation: 'R.C. 2303.01'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-2303.01'
+          quote: 'who shall assume office on the first Monday of January next after his election'
+          citation: 'R.C. 2303.01'
         schedule: 'oh_general'
         track_set: 'oh_partisan'
         partisan:
@@ -406,6 +537,17 @@ government_types:
           quote: 'shall hold such office for four years'
           citation: 'R.C. 315.01'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-315.01'
+          quote: 'who shall assume office on the first Monday in January next after his election'
+          citation: 'R.C. 315.01'
         schedule: 'oh_general'
         track_set: 'oh_partisan'
         partisan:
@@ -459,6 +601,17 @@ government_types:
           quote: 'A coroner shall be elected quadrennially in each county, who shall hold office for a term of four years,'
           citation: 'R.C. 313.01(A)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-313.01'
+          quote: 'who shall hold office for a term of four years, beginning on the first Monday of January next after election.'
+          citation: 'R.C. 313.01(A)'
         schedule: 'oh_general'
         track_set: 'oh_partisan'
         partisan:
@@ -559,7 +712,12 @@ government_types:
           source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
           quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
           citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
+            citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
         pay: null
         pay_range: null
         benefits: null
@@ -599,7 +757,12 @@ government_types:
           source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
           quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
           citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
+            citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
         pay: null
         pay_range: null
         benefits: null
@@ -639,7 +802,12 @@ government_types:
           source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
           quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
           citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
+            citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
         pay: null
         pay_range: null
         benefits: null
@@ -679,7 +847,12 @@ government_types:
           source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
           quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
           citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
+            citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
         pay: null
         pay_range: null
         benefits: null
@@ -719,7 +892,12 @@ government_types:
           source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
           quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
           citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
+            citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
         pay: null
         pay_range: null
         benefits: null
@@ -759,7 +937,12 @@ government_types:
           source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
           quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
           citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
+            citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
         pay: null
         pay_range: null
         benefits: null
@@ -799,7 +982,12 @@ government_types:
           source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
           quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
           citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
+            citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
         pay: null
         pay_range: null
         benefits: null
@@ -839,7 +1027,12 @@ government_types:
           source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
           quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
           citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
+            citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
         pay: null
         pay_range: null
         benefits: null
@@ -879,7 +1072,12 @@ government_types:
           source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
           quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
           citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
+            citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
         pay: null
         pay_range: null
         benefits: null
@@ -919,7 +1117,12 @@ government_types:
           source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
           quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
           citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
+            citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
         pay: null
         pay_range: null
         benefits: null
@@ -959,7 +1162,12 @@ government_types:
           source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
           quote: 'That primary election shall be conducted in the manner provided by general law for primary elections for the nomination of county elected officials'
           citation: 'Cuyahoga County Charter art. XIII, sec. 13.02 (as quoted in OAG 2009-051)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ohioattorneygeneral.gov/getattachment/97606672-a99d-4e9d-bd55-314e4aeefd04/2009-051.aspx'
+            quote: 'for an elected County Council to serve as the legislative authority and taxing authority of the county.'
+            citation: 'Cuyahoga County Charter art. III, secs. 3.01, 3.09 (Ohio Attorney General Opinion 2009-051)'
         pay: null
         pay_range: null
         benefits: null
@@ -1000,6 +1208,15 @@ government_types:
           quote: 'The County Executive shall be elected at the first regular state election following the adoption of this Charter and shall hold office for a term of four years commencing on the first day of January next following such election.'
           citation: 'Summit County Charter sec. 2.01'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+          quote: 'The County Executive shall be elected at the first regular state election following the adoption of this Charter and shall hold office for a term of four years commencing on the first day of January next following such election.'
+          citation: 'Summit County Charter sec. 2.01'
         schedule: 'oh_general'
         track_set: 'oh_partisan'
         partisan:
@@ -1007,7 +1224,22 @@ government_types:
           source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
           quote: 'shall be nominated and elected in the manner provided by general law for county officers'
           citation: 'Summit County Charter sec. 2.01'
-        powers: []
+        powers:
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'To serve, in person or by his delegate, as a member of the County Board of Revision.'
+            citation: 'Summit County Charter sec. 2.03(4)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'To submit to the County Council a proposed operating budget for each fiscal year'
+            citation: 'Summit County Charter sec. 2.03(8)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'To conduct collective bargaining regarding uniform wages and compensatory benefits with any recognized employee bargaining unit'
+            citation: 'Summit County Charter sec. 2.03(11)'
         pay:
           local: true
         pay_range: null
@@ -1059,6 +1291,15 @@ government_types:
           quote: 'All elected members of County Council shall serve for four-year terms.'
           citation: 'Summit County Charter sec. 3.01.2'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+          quote: 'The term of office for all County Council members shall begin on January 1, following the election.'
+          citation: 'Summit County Charter sec. 3.01.1'
         schedule: 'oh_general'
         track_set: 'oh_partisan'
         partisan:
@@ -1066,7 +1307,22 @@ government_types:
           source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
           quote: 'It shall consist of eleven (11) members who shall be nominated and elected as provided in this Charter and in the manner provided by general law for County officers.'
           citation: 'Summit County Charter sec. 3.01.1'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'The County Council shall be the legislative authority and taxing authority of the County.'
+            citation: 'Summit County Charter sec. 3.01.1'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'To adopt and amend the annual tax budget, the operating budget and the capital improvements program and to make appropriations for the County'
+            citation: 'Summit County Charter sec. 3.03(5)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'To establish personnel procedures, job descriptions, rankings, and uniform pay ranges for all County employees of the County Fiscal officer, Clerk of the Court of Common Pleas, Medical Examiner, County Engineer, Prosecuting Attorney, Sheriff, County Council, County Executive'
+            citation: 'Summit County Charter sec. 3.03(10)'
         pay:
           local: true
         pay_range: null
@@ -1115,6 +1371,15 @@ government_types:
           quote: 'All elected members of County Council shall serve for four-year terms.'
           citation: 'Summit County Charter sec. 3.01.2'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+          quote: 'The term of office for all County Council members shall begin on January 1, following the election.'
+          citation: 'Summit County Charter sec. 3.01.1'
         schedule: 'oh_county_charter'
         track_set: 'oh_partisan'
         partisan:
@@ -1122,7 +1387,22 @@ government_types:
           source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
           quote: 'It shall consist of eleven (11) members who shall be nominated and elected as provided in this Charter and in the manner provided by general law for County officers.'
           citation: 'Summit County Charter sec. 3.01.1'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'The County Council shall be the legislative authority and taxing authority of the County.'
+            citation: 'Summit County Charter sec. 3.01.1'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'To adopt and amend the annual tax budget, the operating budget and the capital improvements program and to make appropriations for the County'
+            citation: 'Summit County Charter sec. 3.03(5)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+            quote: 'To establish personnel procedures, job descriptions, rankings, and uniform pay ranges for all County employees of the County Fiscal officer, Clerk of the Court of Common Pleas, Medical Examiner, County Engineer, Prosecuting Attorney, Sheriff, County Council, County Executive'
+            citation: 'Summit County Charter sec. 3.03(10)'
         pay:
           local: true
         pay_range: null
@@ -1184,6 +1464,15 @@ government_types:
           quote: 'The County Fiscal Officer shall be elected beginning at the general election held in the County in 2004 and shall hold office for a term of four years commencing on the first day of January next following such election.'
           citation: 'Summit County Charter sec. 4.01(2)(c)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://co.summitoh.net/files-generic/13031/file/summitcountycharter.pdf'
+          quote: 'The County Fiscal Officer shall be elected beginning at the general election held in the County in 2004 and shall hold office for a term of four years commencing on the first day of January next following such election.'
+          citation: 'Summit County Charter sec. 4.01(2)(c)'
         schedule: 'oh_general'
         track_set: 'oh_partisan'
         partisan:
