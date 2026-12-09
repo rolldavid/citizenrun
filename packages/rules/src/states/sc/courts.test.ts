@@ -15,6 +15,7 @@ import { federalHolidayCalendar, partRulesForTest } from '../../testing/part.ts'
 import type { ContestRef, OfficeRef, RulesFixture, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
+  FIRST_CONTEST_YEAR,
   isProbateYear,
   PROBATE_CYCLE,
   primaryDay,
@@ -180,6 +181,9 @@ describe('South Carolina courts part', () => {
       for (const fixtureCase of fixture.cases) {
         const office = fixtureOffice('SC', fixtureCase.office, fixtureCase.id);
         const year = Number(fixtureCase.contest.date.slice(0, 4));
+        if (year < FIRST_CONTEST_YEAR) {
+          continue;
+        }
         for (const out of rules.contests({ office, year })) {
           const kinds = rules
             .filingTracks({ office, contest: { date: out.date, kind: out.kind, party: out.party } })
@@ -395,7 +399,8 @@ describe('South Carolina courts part', () => {
         holidays,
       ),
     ).toThrow(RangeError);
-    expect(() => rules.contests({ office: probate, year: 2014 })).toThrow(RangeError);
+    // No contest before the first year a publication read names the parties.
+    expect(() => rules.contests({ office: probate, year: 2018 })).toThrow(RangeError);
     expect(
       rules.filingTracks({
         office: probate,

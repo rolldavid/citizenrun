@@ -35,11 +35,13 @@ const STATE = 'SC';
 export const SC_COURT_PROBATE = 'sc_court_probate';
 
 /**
- * The first contest date the part serves: the 2018 elections, the first under the text of S.C. Code
- * § 7-11-15 that 2018 Act No. 142 made effective on 15 March 2018, and the earliest published
- * calendar the fixtures reproduce.
+ * The first contest date whose filing tracks the part serves: the 2018 elections, the first under
+ * the text of S.C. Code § 7-11-15 that 2018 Act No. 142 made effective on 15 March 2018, and the
+ * earliest published calendar the fixtures reproduce.
  */
 export const FIRST_SERVED_DATE: IsoDate = '2018-03-15';
+/** The first year whose contests the part gives: the first year a publication read names the parties. */
+export const FIRST_CONTEST_YEAR = 2022;
 /** The year the statute reckons the judges' alternate general elections from (S.C. Code § 7-13-30). */
 export const PROBATE_CYCLE_FROM = 1958;
 /** 2026 Act No. 137 (H.3557): the new texts of §§ 7-11-15 and 7-13-40 take effect on 1 January 2027. */
@@ -120,7 +122,7 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   if (office.schedule !== SC_COURT_PROBATE) {
     throw new RangeError(`SC courts: unknown schedule ${office.schedule}`);
   }
-  if (year < yearOf(FIRST_SERVED_DATE)) {
+  if (year < FIRST_CONTEST_YEAR) {
     throw new RangeError(`SC courts: ${String(year)} is before the first year served`);
   }
   if (!isProbateYear(year)) {
