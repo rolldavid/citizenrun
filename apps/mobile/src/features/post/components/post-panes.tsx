@@ -82,6 +82,9 @@ function Panes({ vm }: { vm: ReadyPost }): JSX.Element {
   const handle = AT + author.handle;
   const actions = presentPostActions(entry);
   const pad: ViewStyle = { paddingHorizontal: layout.gutter };
+  // The row keeps a card's padding of its own, so it is given what the gutter has beyond it: its
+  // first icon stands on the line the words start at, as it does in a card.
+  const rowPad: ViewStyle = { paddingHorizontal: layout.gutter - space.cardPadding };
 
   const items = useMemo(() => commentItems(data.comments.items), [data.comments.items]);
   const renderItem = useCallback(
@@ -182,7 +185,7 @@ function Panes({ vm }: { vm: ReadyPost }): JSX.Element {
               />
             </View>
             {actions === null ? null : (
-              <View ref={actionRow} collapsable={false} style={pad}>
+              <View ref={actionRow} collapsable={false} style={rowPad}>
                 <ActionRow {...actions} />
               </View>
             )}
