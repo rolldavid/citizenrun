@@ -1,14 +1,17 @@
 // GovInfo bill status (PIPE-records-congress step 5): titles, text versions with their
-// codes and dates, the actions' recorded votes, policy area, subjects and CRS summaries. Sponsors
-// and cosponsors are never read (INV-72).
+// codes and dates, the actions' recorded votes, sponsors and cosponsors by bioguide id, policy
+// area, subjects and CRS summaries. A sponsor's name, party and state are never copied out, and
+// no sponsor reaches a model (INV-72).
 import type { Readable } from 'node:stream';
-import { congressMeasureKey } from '@citizenrun/shared/record';
-import type { CongressMeasureType } from '@citizenrun/shared/record';
+import { congressMeasureKey, congressMeasureTypeOf } from '@citizenrun/shared/record';
+import type { CongressMeasureType, MeasureType } from '@citizenrun/shared/record';
 import { load } from 'cheerio';
 import type { RunContext } from '../lib/runner.ts';
 import { parseXml } from '../lib/xml.ts';
 import { ZipEntryMissingError, openZipEntry } from '../lib/zip.ts';
+import { readZipSequential } from '../lib/zip-stream.ts';
 import { DatasetUnavailableError, datasetTempFile, ensureDatasetFile } from './dataset.ts';
+import { ensureNewestEdition } from './voteview-edition.ts';
 
 export const SOURCE_IDS = ['govinfo-billstatus', 'govinfo-bills'] as const;
 
@@ -55,6 +58,34 @@ export const BILLSTATUS_PATHS: readonly string[] = [
   'billStatus/bill/summaries/summary/text',
 ];
 
+/**
+ * The sponsor paths read beside BILLSTATUS_PATHS, verified against the saved
+ * files of the 118th and 119th Congresses: the bill's own sponsors and cosponsors, never an
+ * amendment's.
+ */
+export const BILLSTATUS_SPONSOR_PATHS: readonly string[] = [
+  'billStatus/bill/sponsors/item/bioguideId',
+  'billStatus/bill/cosponsors/item/bioguideId',
+  'billStatus/bill/cosponsors/item/sponsorshipWithdrawnDate',
+];
+
+/** The printed identifier prefix of each Congress measure type. */
+const IDENTIFIER_PREFIX: Readonly<Record<CongressMeasureType, string>> = {
+  hr: 'H.R.',
+  s: 'S.',
+  hres: 'H.Res.',
+  sres: 'S.Res.',
+  hjres: 'H.J.Res.',
+  sjres: 'S.J.Res.',
+  hconres: 'H.Con.Res.',
+  sconres: 'S.Con.Res.',
+};
+
+/** "H.J.Res. 35" for `hjres` 35. */
+export function measureIdentifier(type: CongressMeasureType, number: number): string {
+  return `${IDENTIFIER_PREFIX[type]} ${String(number)}`;
+}
+
 /** The type of the official title as introduced, in `titles`. */
 const OFFICIAL_TITLE_TYPE = 'Official Title as Introduced';
 
@@ -70,8 +101,14 @@ export type RecordedVote = {
   rollNumber: number;
   date: string;
 };
+export type BillSponsor = { bioguide: string; role: 'primary' | 'co' };
 export type BillStatus = {
   measureKey: string;
+  /** "H.R. 1834". */
+  identifier: string;
+  measureType: MeasureType;
+  /** The bill's sponsors, then its cosponsors that were not withdrawn, each person once. */
+  sponsors: readonly BillSponsor[];
   title: string;
   officialTitle: string | null;
   versions: readonly BillTextVersion[];
@@ -304,8 +341,29 @@ export function parseBillStatus(
       };
     });
 
+  const sponsors: BillSponsor[] = [];
+  const seenSponsor = new Set<string>();
+  const addSponsor = (item: unknown, role: BillSponsor['role']) => {
+    if (!isNode(item)) return;
+    if (role === 'co' && (textOf(item['sponsorshipWithdrawnDate'])?.trim() ?? '') !== '') return;
+    const bioguide = textOf(item['bioguideId'])?.trim() ?? '';
+    if (!/^[A-Z]\d{6}$/.test(bioguide) || seenSponsor.has(bioguide)) return;
+    seenSponsor.add(bioguide);
+    sponsors.push({ bioguide, role });
+  };
+  for (const item of list(isNode(bill['sponsors']) ? bill['sponsors']['item'] : undefined)) {
+    addSponsor(item, 'primary');
+  }
+  for (const item of list(isNode(bill['cosponsors']) ? bill['cosponsors']['item'] : undefined)) {
+    addSponsor(item, 'co');
+  }
+
+  const measureType = type as CongressMeasureType;
   return {
     measureKey,
+    identifier: measureIdentifier(measureType, number),
+    measureType: congressMeasureTypeOf(measureType),
+    sponsors,
     title: title.trim(),
     officialTitle: officialTitle === null ? null : officialTitle.trim(),
     versions,
@@ -385,4 +443,76 @@ export async function loadBillStatuses(
     versionsNoDate: counts.version_no_date,
   });
   return out;
+}
+
+/** The newest CRS summary's text (latest action date, then the last listed); null when none. */
+export function newestSummary(status: BillStatus): string | null {
+  let best: { date: string; text: string } | null = null;
+  for (const summary of status.summaries) {
+    if (summary.text === '') continue;
+    if (best === null || summary.date >= best.date) best = summary;
+  }
+  return best === null ? null : best.text;
+}
+
+/** One type's bill statuses for the records stage, with the edition of its zip. */
+export type BillStatusGroup = {
+  readonly statuses: ReadonlyMap<string, BillStatus>;
+  readonly edition: string | null;
+  readonly counts: BillStatusCounts;
+};
+
+/**
+ * The status files of `numbers` from one Congress and type (PIPE-records-congress step 5): the
+ * zip through PIPE-fetch (class `dataset`), conditional on the newest stored edition, to
+ * `datasets/govinfo-billstatus/<edition>/`, then only the wanted entries read front to back. A
+ * zip the source does not have gives no status; a wanted file missing from the zip, or one that
+ * fails its shape, is counted and gives no status.
+ */
+export async function loadBillStatusGroup(
+  ctx: RunContext,
+  congress: number,
+  type: CongressMeasureType,
+  numbers: ReadonlySet<number>,
+): Promise<BillStatusGroup> {
+  const dataset = 'govinfo-billstatus';
+  const counts = emptyBillStatusCounts();
+  const got = await ensureNewestEdition(ctx, {
+    dataset,
+    file: `BILLSTATUS-${String(congress)}-${type}.zip`,
+    url: billStatusZipUrl(congress, type),
+    maxBytes: BILLSTATUS_MAX_BYTES,
+  });
+  if (got.kind === 'not_found') {
+    counts.missing += numbers.size;
+    return { statuses: new Map(), edition: null, counts };
+  }
+  const wanted = new Map<string, number>();
+  for (const number of numbers) {
+    wanted.set(billStatusFileName(congress, type, number), number);
+  }
+  const stored = await ctx.bucket.getStream(got.key);
+  if (stored === null) {
+    throw new DatasetUnavailableError(dataset, 'not_stored');
+  }
+  const out = new Map<string, BillStatus>();
+  const found = new Set<number>();
+  await readZipSequential(stored.body, async (name, open) => {
+    const number = wanted.get(name.split('/').pop() ?? name);
+    if (number === undefined) {
+      return 'skip';
+    }
+    found.add(number);
+    const measureKey = congressMeasureKey(congress, type, number);
+    const xml = await readAll(open());
+    try {
+      out.set(measureKey, parseBillStatus(xml, measureKey, counts));
+    } catch (error) {
+      if (!(error instanceof BillStatusShapeError)) throw error;
+      counts.billstatus_shape += 1;
+    }
+    return found.size === wanted.size ? 'stop' : 'consume';
+  });
+  counts.missing += wanted.size - found.size;
+  return { statuses: out, edition: got.edition, counts };
 }
