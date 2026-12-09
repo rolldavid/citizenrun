@@ -38,10 +38,25 @@ government_types:
           quote: The mayor shall hold office for a term of 4 years and until the qualification of a successor.
           citation: MCA 7-4-4302
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0410/section_0070/0070-0040-0410-0070.html
+          quote: The terms of all officers elected at a municipal election are to commence on the first Monday in January after such election.
+          citation: MCA 7-4-4107(1)
         schedule: mt_muni_unanchored
         track_set: mt_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0050/part_0420/section_0060/0070-0050-0420-0060.html
+            quote: In case an ordinance or resolution does not meet the mayor's approbation, the mayor has power to return the same to the next regular meeting of the council, with all objections in writing.
+            citation: MCA 7-5-4206(1)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0320/part_0410/section_0030/0070-0320-0410-0030.html
+            quote: The mayor in all cities and towns or the manager in those cities operating under the commission-manager plan has charge of and supervision over the police department.
+            citation: MCA 7-32-4103
         pay:
           local: true
         pay_range: null
@@ -91,10 +106,55 @@ government_types:
           quote: Except as provided in subsection (2), a city council member shall hold office for a term of 4 years and until the qualification of a successor.
           citation: MCA 7-4-4402(1)
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0410/section_0070/0070-0040-0410-0070.html
+          quote: The terms of all officers elected at a municipal election are to commence on the first Monday in January after such election.
+          citation: MCA 7-4-4107(1)
         schedule: mt_muni_municipal
         track_set: mt_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://mca.legmt.gov/bills/mca/title_0760/chapter_0020/part_0030/section_0010/0760-0020-0030-0010.html
+            quote: For the purpose of promoting health, safety, morals, or the general welfare of the community, the city or town council or other legislative body of cities and incorporated towns is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures; the percentage of lot that may be occupied; the size of yards, courts, and other open spaces; the density of population; and the location and use of buildings, structures, and land for trade, industry, residence, or other purposes.
+            citation: MCA 76-2-301
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0400/section_0360/0070-0060-0400-0360.html
+            quote: 'The governing body shall fix the tax levy for each taxing jurisdiction within the county or municipality:'
+            citation: MCA 7-6-4036(1)
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://mca.legmt.gov/bills/mca/title_0150/chapter_0240/part_0140/section_0020/0150-0240-0140-0020.html
+            quote: The governing body of the affected county or the incorporated city or town must have approved by separate resolution for each project, following due notice as provided in 7-1-2121 if a county or 7-1-4127 if an incorporated city or town and a public hearing, the use of the schedule provided for in subsection (1) for its respective jurisdiction.
+            citation: MCA 15-24-1402(2)(a)
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0430/section_0040/0070-0130-0430-0040.html
+            quote: The governing body of a municipality operating a municipal water or sewer system shall fix and establish, by ordinance or resolution, and collect rates, rentals, and charges for the services, facilities, and benefits directly or indirectly afforded by the system, taking into account services provided and benefits received.
+            citation: MCA 7-13-4304(1)
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://mca.legmt.gov/bills/mca/title_0500/chapter_0600/part_0030/section_0010/0500-0600-0030-0010.html
+            quote: 'The local legislative body of a county, city, or town may adopt a building code to apply to the county, city, or town by an ordinance or resolution, as appropriate:'
+            citation: MCA 50-60-301(1)
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0140/part_0410/section_0010/0070-0140-0410-0010.html
+            quote: The city or town council has power to lay out, establish, open, alter, widen, extend, grade, pave, or otherwise improve streets, alleys, avenues, sidewalks, and public grounds and to vacate the same.
+            citation: MCA 7-14-4101(1)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0320/part_0410/section_0040/0070-0320-0410-0040.html
+            quote: In addition to the provisions herein contained, the city or town council may make any ordinances, not inconsistent with this part or any law of the state, for the government of the police department and for regulating the powers and duties of its officers and members.
+            citation: MCA 7-32-4104
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://mca.legmt.gov/bills/mca/title_0070/chapter_0050/part_0410/section_0100/0070-0050-0410-0100.html
+            quote: The city or town council has power to fix the compensation and to prescribe the duties of all employees of the city or town, subject to the limitations mentioned in this code.
+            citation: MCA 7-5-4110
         pay: null
         pay_range: null
         benefits: null

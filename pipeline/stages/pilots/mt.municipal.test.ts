@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
+import { mtRules } from '@citizenrun/rules/states/mt';
 import {
   MT_MUNI_MUNICIPAL,
   MT_MUNI_NONPARTISAN,
@@ -19,6 +20,7 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -280,5 +282,148 @@ describe('Montana municipal family', () => {
     for (const key of [KALISPELL, COLUMBIA_FALLS, LIMA]) {
       expect(electionsOf(run, officeOf(key, 'mayor').slug)).toEqual([]);
     }
+  });
+});
+
+// The statute pass (D-942): the merged template, the folder data/templates/mt/, expanded with the
+// registered module over the same saved units. Each power below is written by hand from the
+// section the fragment cites; the quote of each row is the fragment entry's own.
+const MERGED = join(repoRoot(), 'data', 'templates', 'mt');
+const MCA = 'https://mca.legmt.gov/bills/mca/';
+const VETO = `${MCA}title_0070/chapter_0050/part_0420/section_0060/0070-0050-0420-0060.html`;
+const POLICE_SUPERVISION = `${MCA}title_0070/chapter_0320/part_0410/section_0030/0070-0320-0410-0030.html`;
+const ZONING = `${MCA}title_0760/chapter_0020/part_0030/section_0010/0760-0020-0030-0010.html`;
+const TAX_LEVY = `${MCA}title_0070/chapter_0060/part_0400/section_0360/0070-0060-0400-0360.html`;
+const ABATEMENT = `${MCA}title_0150/chapter_0240/part_0140/section_0020/0150-0240-0140-0020.html`;
+const WATER_RATES = `${MCA}title_0070/chapter_0130/part_0430/section_0040/0070-0130-0430-0040.html`;
+const BUILDING_CODES = `${MCA}title_0500/chapter_0600/part_0030/section_0010/0500-0600-0030-0010.html`;
+const STREETS = `${MCA}title_0070/chapter_0140/part_0410/section_0010/0070-0140-0410-0010.html`;
+const POLICE_ORDINANCES = `${MCA}title_0070/chapter_0320/part_0410/section_0040/0070-0320-0410-0040.html`;
+const EMPLOYEES = `${MCA}title_0070/chapter_0050/part_0410/section_0100/0070-0050-0410-0100.html`;
+const TERMS = `${MCA}title_0070/chapter_0040/part_0410/section_0070/0070-0040-0410-0070.html`;
+
+type PowerRow = readonly [power: string, relevance: number, sourceUrl: string];
+
+const byPower = (a: PowerRow, b: PowerRow): number => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+
+/**
+ * The mayor shares by the veto of an ordinance or resolution (7-5-4206(1)), the council able to
+ * pass it again by two thirds, and by the charge of the police department (7-32-4103).
+ */
+const MAYOR_POWERS: readonly PowerRow[] = [
+  ['zoning-land-use', 2, VETO],
+  ['police-jail-budget', 2, POLICE_SUPERVISION],
+];
+
+/** A city or town council's powers under the general statutes (Titles 7, 15, 50 and 76). */
+const COUNCIL_POWERS: readonly PowerRow[] = [
+  ['zoning-land-use', 3, ZONING],
+  ['property-tax-levy', 3, TAX_LEVY],
+  ['tax-abatements', 3, ABATEMENT],
+  ['water-supply-rates', 3, WATER_RATES],
+  ['building-energy-codes', 2, BUILDING_CODES],
+  ['local-transport-funding', 2, STREETS],
+  ['police-jail-budget', 2, POLICE_ORDINANCES],
+  ['public-employee-bargaining', 2, EMPLOYEES],
+];
+
+describe('Montana statute pass, municipal', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: mtRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string) {
+    const found = merged.template.template.government_types
+      .filter((t) => t.key === 'municipality')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function powersOf(slug: string) {
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  function powerRows(slug: string): PowerRow[] {
+    return powersOf(slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url ?? ''])
+      .sort(byPower);
+  }
+
+  it('statute powers carry their quotes', () => {
+    const quotes = new Map(entry('mayor').powers.map((p) => [p.power, p.quote]));
+    for (const [key, title] of [
+      [KALISPELL, 'Kalispell city Mayor'],
+      [COLUMBIA_FALLS, 'Columbia Falls city Mayor'],
+      [LIMA, 'Lima town Mayor'],
+    ] as const) {
+      const slug = mergedOffice(key, title).slug;
+      expect(powerRows(slug), title).toEqual([...MAYOR_POWERS].sort(byPower));
+      for (const row of powersOf(slug)) {
+        expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+        expect(row.quote, `${title} ${row.power_id}`).toBe(quotes.get(row.power_id));
+      }
+    }
+    expect(
+      powersOf(mergedOffice(KALISPELL, 'Kalispell city Mayor').slug).find(
+        (p) => p.power_id === 'police-jail-budget',
+      )?.quote,
+    ).toBe(
+      'The mayor in all cities and towns or the manager in those cities operating under the commission-manager plan has charge of and supervision over the police department.',
+    );
+  });
+
+  it("a placeholder council keeps its entry's powers out of the expansion", () => {
+    // Every council's size is its municipality's, so the council is a placeholder (PIPE-expand
+    // step 2): its entry cites the statute's powers, and its office carries none.
+    expect(
+      entry('city-council').powers.map((p): PowerRow => [p.power, p.relevance, p.source_url]),
+    ).toEqual(COUNCIL_POWERS);
+    expect(entry('city-council').powers.find((p) => p.power === 'zoning-land-use')?.citation).toBe(
+      'MCA 76-2-301',
+    );
+    const council = mergedOffice(KALISPELL, 'Kalispell city Council');
+    expect(council.placeholder).toBe(true);
+    expect(powersOf(council.slug)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // 7-4-4107(1): "on the first Monday in January after such election".
+    const rule = { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 };
+    for (const key of ['mayor', 'city-council']) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.source_url, start?.citation], key).toEqual([
+        rule,
+        TERMS,
+        'MCA 7-4-4107(1)',
+      ]);
+    }
+    // The councils elected at the 2025 and 2027 municipal generals, and a mayor elected in 2029,
+    // begin their terms on these Mondays.
+    const council = entry('city-council').term_start?.value;
+    expect(council === undefined ? null : termStartDate(council, 2025)).toBe('2026-01-05');
+    expect(council === undefined ? null : termStartDate(council, 2027)).toBe('2028-01-03');
+    const mayor = entry('mayor').term_start?.value;
+    expect(mayor === undefined ? null : termStartDate(mayor, 2029)).toBe('2030-01-07');
   });
 });
