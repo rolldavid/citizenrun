@@ -74,8 +74,8 @@ government_types:
           - power: 'bail-and-sentencing'
             relevance: 2
             source_url: 'https://code.wvlegislature.gov/8-11-1/'
-            quote: '(b) The fines, forfeitures and confinement shall be recovered, imposed or enforced under the judgment of the mayor of the municipality or the individual lawfully exercising the mayor''s functions, or the police court judge or municipal court judge of a city, if there is one'
-            citation: 'W. Va. Code § 8-11-1(b); the mayor''s jurisdiction, § 8-10-1'
+            quote: "(b) The fines, forfeitures and confinement shall be recovered, imposed or enforced under the judgment of the mayor of the municipality or the individual lawfully exercising the mayor's functions, or the police court judge or municipal court judge of a city, if there is one"
+            citation: "W. Va. Code § 8-11-1(b); the mayor's jurisdiction, § 8-10-1"
           - power: 'public-health-programs'
             relevance: 2
             source_url: 'https://code.wvlegislature.gov/8-12-5/'
@@ -199,7 +199,7 @@ government_types:
             relevance: 2
             source_url: 'https://code.wvlegislature.gov/8-14-1/'
             quote: 'Every municipality shall have plenary power and authority to protect persons and property within the municipality and preserve law and order therein, and, for this purpose, to provide for, establish, equip and maintain a police force or department.'
-            citation: 'W. Va. Code § 8-14-1; the governing body''s ordinances, § 8-11-1(a)'
+            citation: "W. Va. Code § 8-14-1; the governing body's ordinances, § 8-11-1(a)"
           - power: 'public-health-programs'
             relevance: 2
             source_url: 'https://code.wvlegislature.gov/8-12-5/'
