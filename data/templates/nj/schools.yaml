@@ -1,0 +1,95 @@
+# New Jersey: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/nj/).
+schema_version: 1
+state: 'NJ'
+government_types:
+  # Local and regional school districts of the listing's levels 01, 02, 03 and 06. The listing's
+  # unit type code is read for general purpose units only, so school districts are told apart by
+  # level. Levels 04 (county colleges) and 05 (county vocational and special services districts)
+  # have no type here: the sections that say how their boards are chosen were not read.
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '01 - ELEMENTARY ONLY'
+      - '02 - SECONDARY ONLY'
+      - '03 - ELEMENTARY AND SECONDARY'
+      - '06 - NON-OPERATING'
+    elected:
+      value: true
+      source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/15936/16813?f=templates$fn=document-frame.htm$3.0'
+      quote: 'The board of education shall consist of nine members, or it shall consist of three, five or seven members as, and if, it has been so determined pursuant to law or shall be so determined by referendum as provided in this chapter, who shall be elected at annual school elections in the district for terms of three years except as otherwise herein provided.'
+      citation: 'N.J.S.A. 18A:12-11'
+    offices:
+      - key: 'board-of-education'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 9
+            source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/15936/16813?f=templates$fn=document-frame.htm$3.0'
+            quote: 'The board of education shall consist of nine members, or it shall consist of three, five or seven members as, and if, it has been so determined pursuant to law or shall be so determined by referendum as provided in this chapter'
+            citation: 'N.J.S.A. 18A:12-11'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/15936/16813?f=templates$fn=document-frame.htm$3.0'
+          quote: 'The board of education shall consist of nine members, or it shall consist of three, five or seven members as, and if, it has been so determined pursuant to law or shall be so determined by referendum as provided in this chapter'
+          citation: 'N.J.S.A. 18A:12-11'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/15936/16813?f=templates$fn=document-frame.htm$3.0'
+          quote: 'who shall be elected at annual school elections in the district for terms of three years except as otherwise herein provided.'
+          citation: 'N.J.S.A. 18A:12-11'
+        term_limit_terms: null
+        # The annual school election on the third Tuesday in April is the statute's default (N.J.S.A.
+        # 19:60-1(a)); a district that moved its election to November (19:60-1.1) is a local exception
+        # left to notices (D-330).
+        schedule: 'nj_school_annual'
+        track_set: 'nj_school_petition'
+        partisan:
+          value: false
+          source_url: 'https://www.nj.gov/state/dos-statutes-elections-19-60-63.shtml'
+          quote: 'No party designation shall appear on any ballot to be used in a school election.'
+          citation: 'N.J.S.A. 19:60-1(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a citizen and resident of the district for at least one year before the election'
+            source_url: 'https://pub.njleg.gov/bills/2010/PL11/72_.HTM'
+            quote: 'Each member of any board of education shall be a citizen and resident of the district, or of such constituent district of a consolidated or regional district as may be required by law, and shall have been such for at least one year immediately preceding his appointment or election'
+            citation: 'N.J.S.A. 18A:12-1 (as amended by P.L.2011, c.72)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the district'
+            source_url: 'https://pub.njleg.gov/bills/2010/PL11/72_.HTM'
+            quote: 'he shall be able to read and write, shall be registered to vote in the district'
+            citation: 'N.J.S.A. 18A:12-1 (as amended by P.L.2011, c.72)'
+          - kind: 'other'
+            value: 'able to read and write'
+            source_url: 'https://pub.njleg.gov/bills/2010/PL11/72_.HTM'
+            quote: 'he shall be able to read and write, shall be registered to vote in the district'
+            citation: 'N.J.S.A. 18A:12-1 (as amended by P.L.2011, c.72)'
+          - kind: 'other'
+            value: 'not disqualified as a voter and not convicted of a crime or offense the section lists'
+            source_url: 'https://pub.njleg.gov/bills/2010/PL11/72_.HTM'
+            quote: 'he is not disqualified as a voter pursuant to R.S.19:4-1 and has not been convicted of: any crime of the first or second degree'
+            citation: 'N.J.S.A. 18A:12-1 (as amended by P.L.2011, c.72)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/15936/16813?f=templates$fn=document-frame.htm$3.0'
+          quote: 'who shall be elected at annual school elections in the district for terms of three years except as otherwise herein provided.'
+          citation: 'N.J.S.A. 18A:12-11'
+calendar_pages:
+  - url: 'https://www.nj.gov/state/elections/election-chronological-timelines.shtml'
+    scope: 'school_district'
+    notes: 'Division of Elections chronological timelines: the annual April school board election timeline of each year, with its petition, withdrawal and election dates, and the special school election timelines.'
