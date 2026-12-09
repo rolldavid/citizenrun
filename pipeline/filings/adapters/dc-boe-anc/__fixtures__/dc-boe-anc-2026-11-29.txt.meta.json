@@ -5,7 +5,7 @@
   "contentType": "text/plain",
   "originalSha256": "dab64ece8c2ec5e8d927c59db9551ded16e9602a6caa403bd982a967d0570759",
   "transformations": [
-    "the original is the combined body of the list PDF archived on 2026-11-29 (sha256 1c0eedc9b7e83b5b436a5cf13bf42c1b06010e0eb10bfb852767d43f4d3ab2ba), its text items read with unpdf 2.2.2 by dcBoeTextLayer",
+    "the original is the combined body of the list PDF archived on 2026-11-29 (sha256 1c0eedc9b7e83b5b436a5cf13bf42c1b06010e0eb10bfb852767d43f4d3ab2ba), its text items read by dcBoeTextLayer (unpdf 2.2.2)",
     "kept the part header, the first two page markers with their title, header and footer rows",
     "kept 10 of 356 candidate rows and 2 of the districts with no candidate, in file order; the later rows come from pages 3 to 7 and sit after the page 2 header",
     "every street address and ZIP code cell overwritten with 123 Fixture St, Testville, ZZ 00000",
