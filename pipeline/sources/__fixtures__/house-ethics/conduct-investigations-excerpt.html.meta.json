@@ -1,0 +1,10 @@
+{
+  "url": "https://conduct.house.gov/reports/investigations",
+  "fetchedAt": "2026-12-09T22:54:02.302Z",
+  "sha256": "4da87618c52cd2c9419efb766b2686b944cacd77328664a4b44a35117df8f74f",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "4128bb4c01b3da0e1b1b0d36b6ff6d96b7ce3da03a22f38d712a56b1f8295fab",
+  "transformations": [
+    "removed 1 listing entry naming a person who is not a Member"
+  ]
+}

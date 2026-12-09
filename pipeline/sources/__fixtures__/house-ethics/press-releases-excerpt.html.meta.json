@@ -1,0 +1,11 @@
+{
+  "url": "https://ethics.house.gov/press-releases/",
+  "fetchedAt": "2026-12-09T22:39:14.999Z",
+  "sha256": "0bd42e1db17120fd1a6ebd2c07f74ba242ad7c9764d9c372f908306351cb5cfa",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "5c854fcaa420eda1a4917862bf84599392b08a8e9b7556562c0a0a92381ec088",
+  "transformations": [
+    "converted CRLF line endings to LF",
+    "removed 1 listing entry naming a person who is not a Member"
+  ]
+}
