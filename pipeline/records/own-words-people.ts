@@ -1,0 +1,171 @@
+// The people facts stage 13 reads from the newest published `full` bundle: the people keys, each
+// person's party, website, name and last name, and the current officeholders of a body's offices.
+// Read with the bundle's manifest, each file checked against its SHA-256 (B-people, B-officeholders,
+// B-offices). No money row and no vote is read here.
+import { createHash } from 'node:crypto';
+import { posix } from 'node:path';
+import { Readable } from 'node:stream';
+import {
+  BundleManifestSchema,
+  BundlePointerSchema,
+  IsoDateSchema,
+  SourceKeySchema,
+} from '@citizenrun/shared';
+import type { BundleManifest } from '@citizenrun/shared';
+import { z } from 'zod';
+import { bucketKeys } from '../lib/bucket.ts';
+import { readNdjsonGz } from '../lib/ndjson.ts';
+import type { RunContext } from '../lib/runner.ts';
+
+/** No `bundles/index/full.json`: a command that needs the people facts stops (`full_bundle_missing`). */
+export class FullBundleMissingError extends Error {
+  override readonly name = 'FullBundleMissingError';
+
+  constructor() {
+    super('no published full bundle');
+  }
+}
+
+/** The pointer names a manifest or a file that is absent, invalid or differs from its manifest entry. */
+export class FullBundleInvalidError extends Error {
+  override readonly name = 'FullBundleInvalidError';
+
+  constructor(what: string) {
+    super(`the published full bundle is not readable: ${what}`);
+  }
+}
+
+export type PeopleFacts = {
+  readonly fullVersion: string;
+  /** People source keys of the newest published full bundle. */
+  readonly known: ReadonlySet<string>;
+  partyOf(personKey: string): string | null;
+  websiteOf(personKey: string): string | null;
+  nameOf(personKey: string): string | null;
+  /** B-people last_name, for the dispute loop's text check. */
+  lastNameOf(personKey: string): string | null;
+  /** Person key to office key: the current officeholders of offices of these types (and state). */
+  currentOffices(body: {
+    officeTypeIds: readonly string[];
+    state: string | null;
+  }): ReadonlyMap<string, string>;
+};
+
+// Only the columns read here; the bundle's own schemas checked the rest when it was written.
+export const PersonFactsRowSchema = z.looseObject({
+  source_key: SourceKeySchema,
+  name: z.string(),
+  last_name: z.string().nullable(),
+  party: z.string().nullable(),
+  website: z.string().nullable(),
+});
+export const OfficeholderFactsRowSchema = z.looseObject({
+  person_key: SourceKeySchema,
+  office_key: z.string().min(1),
+  until: IsoDateSchema.nullable(),
+});
+export const OfficeFactsRowSchema = z.looseObject({
+  source_key: z.string().min(1),
+  office_type_id: z.string().min(1),
+  jurisdiction_key: z.string().min(1),
+});
+
+export type PersonFactsRow = z.infer<typeof PersonFactsRowSchema>;
+export type OfficeholderFactsRow = z.infer<typeof OfficeholderFactsRowSchema>;
+export type OfficeFactsRow = z.infer<typeof OfficeFactsRowSchema>;
+
+function byteOrder(a: string, b: string): number {
+  return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+}
+
+/** The people facts of one full bundle's rows (pure; readPeopleFacts reads the rows). */
+export function buildPeopleFacts(input: {
+  readonly fullVersion: string;
+  readonly people: readonly PersonFactsRow[];
+  readonly officeholders: readonly OfficeholderFactsRow[];
+  readonly offices: readonly OfficeFactsRow[];
+}): PeopleFacts {
+  const people = new Map<string, PersonFactsRow>();
+  for (const row of input.people) {
+    if (!people.has(row.source_key)) people.set(row.source_key, row);
+  }
+  const offices = new Map<string, OfficeFactsRow>();
+  for (const row of input.offices) {
+    if (!offices.has(row.source_key)) offices.set(row.source_key, row);
+  }
+  // Current holders in person-key then office-key byte order, so a person holding two offices of
+  // one body's types always gives the same office.
+  const current = input.officeholders
+    .filter((row) => row.until === null)
+    .sort((a, b) => byteOrder(a.person_key, b.person_key) || byteOrder(a.office_key, b.office_key));
+  return {
+    fullVersion: input.fullVersion,
+    known: new Set(people.keys()),
+    partyOf: (key) => people.get(key)?.party ?? null,
+    websiteOf: (key) => people.get(key)?.website ?? null,
+    nameOf: (key) => people.get(key)?.name ?? null,
+    lastNameOf: (key) => people.get(key)?.last_name ?? null,
+    currentOffices(body) {
+      const types = new Set(body.officeTypeIds);
+      const jurisdiction = body.state === null ? null : `state:${body.state}`;
+      const out = new Map<string, string>();
+      for (const holder of current) {
+        const office = offices.get(holder.office_key);
+        if (office === undefined || !types.has(office.office_type_id)) continue;
+        if (jurisdiction !== null && office.jurisdiction_key !== jurisdiction) continue;
+        if (!out.has(holder.person_key)) out.set(holder.person_key, holder.office_key);
+      }
+      return out;
+    },
+  };
+}
+
+/** A manifest path resolved against its bundle folder; it never leaves `bundles/`. */
+function bundleKey(version: string, path: string): string {
+  const key = posix.normalize(posix.join(`bundles/${version}`, path));
+  if (!key.startsWith('bundles/') || key.split('/').includes('..')) {
+    throw new FullBundleInvalidError('a manifest path leaves bundles/');
+  }
+  return key;
+}
+
+/** Every row of the manifest's files of one name, each file checked against its entry. */
+async function readRows<T>(
+  ctx: RunContext,
+  manifest: BundleManifest,
+  name: 'people' | 'officeholders' | 'offices',
+  schema: z.ZodType<T>,
+): Promise<T[]> {
+  const rows: T[] = [];
+  for (const entry of manifest.files.filter((file) => file.name === name)) {
+    const bytes = await ctx.bucket.getBytes(bundleKey(manifest.version, entry.path));
+    if (bytes === null) throw new FullBundleInvalidError(`the ${name} file is absent`);
+    if (
+      bytes.byteLength !== entry.bytes ||
+      createHash('sha256').update(bytes).digest('hex') !== entry.sha256
+    ) {
+      throw new FullBundleInvalidError(`the ${name} file differs from its manifest entry`);
+    }
+    for await (const row of readNdjsonGz(Readable.from([Buffer.from(bytes)]), schema)) {
+      rows.push(row);
+    }
+  }
+  return rows;
+}
+
+/**
+ * The people facts of the full bundle `bundles/index/full.json` names. FullBundleMissingError when
+ * the pointer is absent; FullBundleInvalidError when its manifest or a file cannot be read.
+ */
+export async function readPeopleFacts(ctx: RunContext): Promise<PeopleFacts> {
+  const pointer = await ctx.bucket.readIndexFile(bucketKeys.pointer('full'), BundlePointerSchema);
+  if (pointer === null) throw new FullBundleMissingError();
+  const manifest = await ctx.bucket.getJson(pointer.manifest, BundleManifestSchema);
+  if (manifest === null) throw new FullBundleInvalidError('the manifest is absent');
+  return buildPeopleFacts({
+    fullVersion: manifest.version,
+    people: await readRows(ctx, manifest, 'people', PersonFactsRowSchema),
+    officeholders: await readRows(ctx, manifest, 'officeholders', OfficeholderFactsRowSchema),
+    offices: await readRows(ctx, manifest, 'offices', OfficeFactsRowSchema),
+  });
+}
