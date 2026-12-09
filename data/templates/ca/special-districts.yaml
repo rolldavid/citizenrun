@@ -51,6 +51,17 @@ special_districts:
           quote: Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant to this part, is four years or until his or her successor qualifies and takes office.
           citation: Cal. Elections Code § 10507
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: fri
+            year_offset: 0
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10554
+          quote: Elective officers, elected or appointed pursuant to this part, take office at noon on the first Friday in December next following the general district election.
+          citation: Cal. Elections Code § 10554
         schedule: ca_udel_odd
         track_set: ca_local_nonpartisan
         partisan:
@@ -58,7 +69,12 @@ special_districts:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=31025
+            quote: The district shall fix and through the general manager collect the water rates.
+            citation: Cal. Water Code § 31025
         pay:
           local: true
         pay_range: null
@@ -118,6 +134,17 @@ special_districts:
           quote: Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant to this part, is four years or until his or her successor qualifies and takes office.
           citation: Cal. Elections Code § 10507
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: fri
+            year_offset: 0
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=71253
+          quote: Except for the directors elected at a formation election, directors elected to office shall take office at noon on the first Friday in December succeeding their election.
+          citation: Cal. Water Code § 71253
         schedule: ca_udel_odd
         track_set: ca_local_nonpartisan
         partisan:
@@ -125,7 +152,12 @@ special_districts:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=71614
+            quote: A district may fix the rates at which water shall be sold. Different rates may be established for different classes or conditions of service, but rates shall be uniform throughout the district for like classes and conditions of service.
+            citation: Cal. Water Code § 71614
         pay:
           local: true
         pay_range: null
@@ -184,6 +216,17 @@ special_districts:
           quote: Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant to this part, is four years or until his or her successor qualifies and takes office.
           citation: Cal. Elections Code § 10507
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: fri
+            year_offset: 0
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=21101
+          quote: officers elected at a general district election take office at noon on the first Friday in December next following the general district election.
+          citation: Cal. Water Code § 21101
         schedule: ca_udel_odd
         track_set: ca_local_nonpartisan
         partisan:
@@ -191,7 +234,12 @@ special_districts:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WAT&sectionNum=22252
+            quote: When any charges for the use of water are fixed by a district the water for the use of which the charges have been fixed shall be distributed equitably as determined by the board among those offering to make the required payment.
+            citation: Cal. Water Code § 22252
         pay:
           local: true
         pay_range: null
@@ -271,6 +319,17 @@ special_districts:
           quote: The elective officers of a local hospital district shall be a board of hospital directors consisting of five members, each of whom shall be a registered voter residing in the district and whose term shall be four years, with the exception of the first board.
           citation: Cal. Health and Safety Code § 32100
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: fri
+            year_offset: 0
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10554
+          quote: Elective officers, elected or appointed pursuant to this part, take office at noon on the first Friday in December next following the general district election.
+          citation: Cal. Elections Code § 10554
         schedule: ca_udel_odd
         track_set: ca_local_nonpartisan
         partisan:
@@ -278,7 +337,17 @@ special_districts:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: public-hospital-governance
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=32125
+            quote: The board of directors shall be responsible for the operation of all health care facilities owned or leased by the district, according to the best interests of the public health and shall make and enforce all rules, regulations and bylaws necessary for the administration, government, protection and maintenance of health care facilities under their management and all property belonging thereto and may prescribe the terms upon which patients may be admitted thereto.
+            citation: Cal. Health and Safety Code § 32125(a)
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=32121
+            quote: to determine the number of, and appoint, all officers and employees and to fix their compensation. The officers and employees shall hold their offices or positions at the pleasure of the boards of directors.
+            citation: Cal. Health and Safety Code § 32121(h)
         pay:
           local: true
         pay_range: null
@@ -342,6 +411,17 @@ special_districts:
           quote: Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant to this part, is four years or until his or her successor qualifies and takes office.
           citation: Cal. Elections Code § 10507
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: fri
+            year_offset: 0
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=61042
+          quote: Directors shall take office at noon on the first Friday in December following their election.
+          citation: Cal. Government Code § 61042(a)
         schedule: ca_udel_odd
         track_set: ca_local_nonpartisan
         partisan:
@@ -461,6 +541,17 @@ special_districts:
           quote: Except as to those members of the board who are elected at the election on formation, the term of office of each member of the board is four years and each holds office until the election and qualification of his successors or his resignation or termination of residence within the district.
           citation: Cal. Health and Safety Code § 6482
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: fri
+            year_offset: 0
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10554
+          quote: Elective officers, elected or appointed pursuant to this part, take office at noon on the first Friday in December next following the general district election.
+          citation: Cal. Elections Code § 10554
         schedule: ca_udel_odd
         track_set: ca_local_nonpartisan
         partisan:
@@ -545,6 +636,15 @@ special_districts:
           quote: Thereafter, at each biennial general election, a number of directors corresponding to the number whose terms of office expire shall be elected for the term of four years.
           citation: Cal. Public Utilities Code § 11862
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11863
+          quote: The terms of directors elected after the formation election shall commence on the first day of January next following their election.
+          citation: Cal. Public Utilities Code § 11863
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
         partisan:
@@ -552,7 +652,17 @@ special_districts:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=12809
+            quote: The rates and charges for commodities or service furnished by a district shall be fixed by the board.
+            citation: Cal. Public Utilities Code § 12809
+          - power: large-load-contracts
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=12809
+            quote: The rates and charges for commodities or service furnished by a district shall be fixed by the board.
+            citation: Cal. Public Utilities Code § 12809
         pay:
           local: true
         pay_range: null
@@ -590,6 +700,15 @@ special_districts:
           quote: Thereafter, at each biennial general election, a number of directors corresponding to the number whose terms of office expire shall be elected for the term of four years.
           citation: Cal. Public Utilities Code § 11862
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11863
+          quote: The terms of directors elected after the formation election shall commence on the first day of January next following their election.
+          citation: Cal. Public Utilities Code § 11863
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
         partisan:
@@ -597,7 +716,17 @@ special_districts:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=12809
+            quote: The rates and charges for commodities or service furnished by a district shall be fixed by the board.
+            citation: Cal. Public Utilities Code § 12809
+          - power: large-load-contracts
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=12809
+            quote: The rates and charges for commodities or service furnished by a district shall be fixed by the board.
+            citation: Cal. Public Utilities Code § 12809
         pay:
           local: true
         pay_range: null
@@ -658,6 +787,15 @@ special_districts:
           quote: Thereafter, at each biennial general election, a number of directors corresponding to the number whose terms of office expire shall be elected for the term of four years.
           citation: Cal. Public Utilities Code § 11862
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=11863
+          quote: The terms of directors elected after the formation election shall commence on the first day of January next following their election.
+          citation: Cal. Public Utilities Code § 11863
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
         partisan:
@@ -665,7 +803,12 @@ special_districts:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=12809
+            quote: The rates and charges for commodities or service furnished by a district shall be fixed by the board.
+            citation: Cal. Public Utilities Code § 12809
         pay:
           local: true
         pay_range: null
@@ -725,6 +868,17 @@ special_districts:
           quote: Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant to this part, is four years or until his or her successor qualifies and takes office.
           citation: Cal. Elections Code § 10507
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: fri
+            year_offset: 0
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10554
+          quote: Elective officers, elected or appointed pursuant to this part, take office at noon on the first Friday in December next following the general district election.
+          citation: Cal. Elections Code § 10554
         schedule: ca_udel_odd
         track_set: ca_local_nonpartisan
         partisan:
@@ -732,7 +886,27 @@ special_districts:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=16467
+            quote: So far as possible the board shall fix such charges for commodities or service furnished by any revenue producing utility as will pay all of the expenses of the government of the district, or such portion as the board determines justly apportionable to such utility.
+            citation: Cal. Public Utilities Code § 16467
+          - power: large-load-contracts
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=16467
+            quote: So far as possible the board shall fix such charges for commodities or service furnished by any revenue producing utility as will pay all of the expenses of the government of the district, or such portion as the board determines justly apportionable to such utility.
+            citation: Cal. Public Utilities Code § 16467
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=16467
+            quote: So far as possible the board shall fix such charges for commodities or service furnished by any revenue producing utility as will pay all of the expenses of the government of the district, or such portion as the board determines justly apportionable to such utility.
+            citation: Cal. Public Utilities Code § 16467
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=16192
+            quote: The board shall fix the hours of labor or service required of all employees of the district, and their compensation, and shall employ all necessary employees or may by ordinance provide for their employment by the several officers of the district.
+            citation: Cal. Public Utilities Code § 16192
         pay:
           local: true
         pay_range: null
@@ -786,6 +960,17 @@ special_districts:
           quote: Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant to this part, is four years or until his or her successor qualifies and takes office.
           citation: Cal. Elections Code § 10507
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: fri
+            year_offset: 0
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10554
+          quote: Elective officers, elected or appointed pursuant to this part, take office at noon on the first Friday in December next following the general district election.
+          citation: Cal. Elections Code § 10554
         schedule: ca_udel_odd
         track_set: ca_local_nonpartisan
         partisan:
@@ -795,7 +980,12 @@ special_districts:
           citation: Cal. Const. art. II, § 6(a)
         powers: []
         pay:
-          local: true
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=MVC&sectionNum=1197
+          quote: Members shall serve without compensation, but shall be entitled to actual and necessary expenses incurred in the performance of duties.
+          citation: Cal. Military and Veterans Code § 1197
         pay_range: null
         benefits: null
         eligibility: []
@@ -845,6 +1035,17 @@ special_districts:
           quote: Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant to this part, is four years or until his or her successor qualifies and takes office.
           citation: Cal. Elections Code § 10507
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: fri
+            year_offset: 0
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10554
+          quote: Elective officers, elected or appointed pursuant to this part, take office at noon on the first Friday in December next following the general district election.
+          citation: Cal. Elections Code § 10554
         schedule: ca_udel_odd
         track_set: ca_local_nonpartisan
         partisan:
@@ -852,9 +1053,24 @@ special_districts:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=20071
+            quote: The district board shall determine the number of employees, if any, necessary for the proper care and protection of the life and property of residents in the district.
+            citation: Cal. Health and Safety Code § 20071(a)
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=20071
+            quote: Except as provided in subdivision (c), the district board shall appoint all district employees and prescribe their duties and compensation.
+            citation: Cal. Health and Safety Code § 20071(b)
         pay:
-          local: true
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HSC&sectionNum=20069
+          quote: Every commissioner shall serve without compensation.
+          citation: Cal. Health and Safety Code § 20069
         pay_range: null
         benefits: null
         eligibility: []
@@ -912,7 +1128,12 @@ special_districts:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=HNC&sectionNum=6061
+            quote: The board shall fix the compensation or salary of all subordinate officers or employees of the district.
+            citation: Cal. Harbors and Navigation Code § 6061
         pay:
           local: true
         pay_range: null
@@ -964,6 +1185,17 @@ special_districts:
           quote: Except as otherwise provided in this part, the term of office of each elective officer, elected or appointed pursuant to this part, is four years or until his or her successor qualifies and takes office.
           citation: Cal. Elections Code § 10507
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: fri
+            year_offset: 0
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10554
+          quote: Elective officers, elected or appointed pursuant to this part, take office at noon on the first Friday in December next following the general district election.
+          citation: Cal. Elections Code § 10554
         schedule: ca_udel_odd
         track_set: ca_local_nonpartisan
         partisan:
@@ -971,7 +1203,12 @@ special_districts:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=22439
+            quote: full power to employ and discharge all employees and assistants at pleasure, prescribe their duties, and, subject to the approval of the board, to fix their compensation.
+            citation: Cal. Public Utilities Code § 22439(b)
         pay:
           local: true
         pay_range: null
@@ -1023,6 +1260,17 @@ special_districts:
           quote: The term of office of the elected directors shall be four years, except that the term of office of the first elected board shall be either two years or four years.
           citation: Cal. Public Utilities Code § 28748.2
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: fri
+            year_offset: 0
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=10554
+          quote: Elective officers, elected or appointed pursuant to this part, take office at noon on the first Friday in December next following the general district election.
+          citation: Cal. Elections Code § 10554
         schedule: ca_local_general
         track_set: ca_local_nonpartisan
         partisan:
@@ -1030,7 +1278,17 @@ special_districts:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: transit-service-fares
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=29038
+            quote: The rates and charges for service furnished pursuant to this part shall be fixed by a two-thirds vote of the board and shall be reasonable.
+            citation: Cal. Public Utilities Code § 29038
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=28812
+            quote: The compensation of all district officers and employees, except as otherwise provided in this part, shall be fixed by ordinance or resolution of the directors.
+            citation: Cal. Public Utilities Code § 28812
         pay:
           local: true
         pay_range: null
@@ -1089,7 +1347,12 @@ special_districts:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: transit-service-fares
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=25807
+            quote: The rates and charges for service furnished pursuant to this part shall be fixed by the board and shall be reasonable.
+            citation: Cal. Public Utilities Code § 25807
         pay:
           local: true
         pay_range: null
