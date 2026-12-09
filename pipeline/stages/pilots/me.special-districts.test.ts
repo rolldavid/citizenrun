@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { meRules } from '@citizenrun/rules/states/me';
 import { meSpecialDistrictsPart } from '@citizenrun/rules/states/me/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
@@ -22,6 +23,7 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-12-04';
 const NOW = new Date('2026-12-04T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'me', 'special-districts.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'me');
 const FIXTURE = join(
   repoRoot(),
   'pipeline',
@@ -218,5 +220,103 @@ describe('ME special-districts fragment', () => {
     for (const slug of keys) {
       expect(electionsOf(run, slug), slug).toEqual([]);
     }
+  });
+});
+
+// The statute pass on the merged template (D-942): the supervisors' powers from 12 M.R.S. 6 and
+// their compensation left to each board by 12 M.R.S. 102(1). No section of chapter 1 fixes when a
+// supervisor's term begins, so no term-start case is written.
+describe('Maine statute pass, special-district', () => {
+  const SOIL_WATER_POWER = {
+    power: 'soil-water-conservation',
+    relevance: 3,
+    source_url: 'https://legislature.maine.gov/statutes/12/title12sec6.html',
+    quote:
+      'To develop comprehensive plans for the conservation of soil resources, for the control and prevention of soil erosion, and for flood prevention or the conservation, development, utilization and disposal of water within the district',
+    citation: '12 M.R.S. 6(6)',
+  };
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: meRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function supervisorsEntry() {
+    const block = merged.template.template.special_districts.find(
+      (b) => b.key === 'soil-and-water-conservation-district',
+    );
+    const entry = block?.offices.find((o) => o.key === 'swcd-supervisors');
+    if (entry === undefined) {
+      throw new Error('no swcd-supervisors entry in the merged template');
+    }
+    return entry;
+  }
+
+  function supervisors(jurisdictionKey: string) {
+    const found = officesOf(merged, jurisdictionKey).filter(
+      (o) => o.office_type_id === 'soil-water-conservation-board',
+    );
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one supervisor board, got ${String(found.length)}`);
+    }
+    return office;
+  }
+
+  it('statute powers carry their quotes', () => {
+    expect(supervisorsEntry().powers).toEqual([SOIL_WATER_POWER]);
+    for (const key of [CUMBERLAND_SWCD, WASHINGTON_SWCD]) {
+      const board = supervisors(key);
+      expect(
+        merged.expand.officePowers
+          .filter((p) => p.office_key === board.slug)
+          .map((p) => [p.power_id, p.relevance, p.quote, p.source_url]),
+        key,
+      ).toEqual([
+        [
+          SOIL_WATER_POWER.power,
+          SOIL_WATER_POWER.relevance,
+          SOIL_WATER_POWER.quote,
+          SOIL_WATER_POWER.source_url,
+        ],
+      ]);
+    }
+  });
+
+  it('a placeholder district carries no powers', () => {
+    // A charter district and a unit no block classifies take the placeholder office: no statute
+    // was read for its board, so it has neither a statute's powers nor the national defaults.
+    for (const key of [YARMOUTH_WATER, ECOMAINE]) {
+      const [office] = officesOf(merged, key);
+      expect(office?.placeholder, key).toBe(true);
+      expect(
+        merged.expand.officePowers.filter((p) => p.office_key === office?.slug),
+        key,
+      ).toEqual([]);
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // "As determined by the board, and to the extent funds are available for this purpose, a
+    // supervisor may receive reasonable compensation" (12 M.R.S. 102(1)): each board sets the pay,
+    // with no statutory amount and no maximum, so neither a pay nor a ceiling is stored.
+    expect(supervisorsEntry().pay).toEqual({ local: true });
+    expect(supervisorsEntry().term_start).toBeNull();
+    const board = supervisors(CUMBERLAND_SWCD);
+    expect([
+      board.pay_kind,
+      board.pay_amount_cents,
+      board.pay_period,
+      board.pay_annual_cents,
+      board.pay_max_cents,
+      board.pay_max_period,
+      board.pay_max_annual_cents,
+    ]).toEqual([null, null, null, null, null, null, null]);
   });
 });
