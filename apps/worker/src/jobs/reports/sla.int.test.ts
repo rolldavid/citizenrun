@@ -102,6 +102,18 @@ describe('J-reports.sla hourly', () => {
     await run('hourly');
     expect(await peekQueue('notify.event')).toEqual([]);
   });
+
+  it('a record removal request raises no removal alert', async () => {
+    await insertUser(getTestDb(), { role: 'admin' });
+    await insertRemovalRequest('record', at(HOUR_MS));
+    await insertRemovalRequest('record', at(-HOUR_MS));
+    // A request of another kind beside them still gets its reminder.
+    const photo = await insertRemovalRequest('photo', at(HOUR_MS));
+    await run('hourly');
+    expect((await peekQueue('notify.event')).map((job) => job.singletonKey)).toEqual([
+      `removal_due:${photo}:2h`,
+    ]);
+  });
 });
 
 describe('J-reports.sla digest', () => {

@@ -120,6 +120,9 @@ export const RATE_LIMIT_POLICIES = {
   'record.report': [
     { subject: 'user', action: 'record_report', limit: 5, window: '1m', store: 'db' },
   ],
+  'record.reply': [
+    { subject: 'user', action: 'record_reply', limit: 20, window: '1h', store: 'db' },
+  ],
   // E-USR-01, E-USR-02, E-POST-02, E-CMT-01, E-CMT-04
   'social.publicRead': [
     { subject: 'user', action: 'pub_read', limit: 300, window: '1m', store: 'db' },

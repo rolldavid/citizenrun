@@ -31,6 +31,13 @@ const CASES: ReadonlyArray<[string, RouteClass]> = [
   ['/committees/C99999901', 'record_page'],
   ['/how-we-count', 'record_page'],
   ['/corrections', 'record_page'],
+  ['/c/fixture-person/record', 'record_page'],
+  ['/c/fixture-person/record/housing', 'record_page'],
+  ['/measures/hr-6500-119', 'record_page'],
+  ['/c/abc', 'public'],
+  ['/measures', 'unknown'],
+  ['/measures/a/b', 'unknown'],
+  ['/c/fixture-person/record/housing/votes', 'unknown'],
 ];
 
 describe('routeClassOf', () => {
@@ -55,8 +62,8 @@ describe('routeClassOf', () => {
       '',
       '//example.org',
       '/office/a/run/x',
-      '/measures/x',
-      '/c/fixture-person/record',
+      '/measures',
+      '/c/fixture-person/record/a/b',
       '/committees',
       '/c/fixture-person/funding/x',
     ]) {
@@ -74,7 +81,10 @@ describe('routeClassOf', () => {
   it('the record pages stand beside the person page', () => {
     expect(routeClassOf('/c/abc')).toBe('public');
     expect(routeClassOf('/c/abc/funding?cycle=2024')).toBe('record_page');
-    expect(routeClassOf('/measures/x')).toBe('unknown');
+    expect(routeClassOf('/c/abc/record?vote=x&family=y')).toBe('record_page');
+    expect(routeClassOf('/c/abc/record/housing')).toBe('record_page');
+    expect(routeClassOf('/measures/x')).toBe('record_page');
+    expect(routeClassOf('/measures')).toBe('unknown');
   });
 
   it('one trailing slash is ignored', () => {
@@ -99,7 +109,15 @@ describe('routeClassOf', () => {
     ]);
     const patterns = Object.fromEntries(ROUTE_CLASSES.map((row) => [row.routeClass, row.patterns]));
     expect(patterns).toEqual({
-      record_page: ['/c/:slug/funding', '/committees/:fecId', '/how-we-count', '/corrections'],
+      record_page: [
+        '/c/:slug/funding',
+        '/c/:slug/record',
+        '/c/:slug/record/:issueId',
+        '/committees/:fecId',
+        '/measures/:slug',
+        '/how-we-count',
+        '/corrections',
+      ],
       public: ['/', '/office/:slug', '/c/:slug', '/u/:handle', '/p/:id'],
       auth: ['/welcome', '/sign-in'],
       onboarding: [

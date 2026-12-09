@@ -6,6 +6,9 @@ import { describe, expect, it } from 'vitest';
 import * as schema from './schema/index.ts';
 import * as partitioned from './schema/partitioned.ts';
 import * as records from './records.ts';
+import * as disputeTables from './schema/disputes.ts';
+import * as moneyTables from './schema/money.ts';
+import * as recordTables from './schema/records.ts';
 
 // CTL-23: the public data inventory names every table, storage location and outside host.
 
@@ -109,6 +112,11 @@ function schemaTableNames(): string[] {
     ...Object.values(schema),
     ...Object.values(partitioned),
     ...Object.values(records),
+    // The records entry gives two read functions the names of their tables, so its schema files
+    // are read too.
+    ...Object.values(moneyTables),
+    ...Object.values(disputeTables),
+    ...Object.values(recordTables),
   ]) {
     if (is(value, PgTable)) {
       names.add(getTableName(value));

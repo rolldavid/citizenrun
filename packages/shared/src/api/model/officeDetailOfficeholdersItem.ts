@@ -3,6 +3,7 @@
  */
 import type { OfficeDetailOfficeholdersItemFieldMeta } from './officeDetailOfficeholdersItemFieldMeta.ts';
 import type { OfficeDetailOfficeholdersItemFundingPointer } from './officeDetailOfficeholdersItemFundingPointer.ts';
+import type { OfficeDetailOfficeholdersItemRecordPointer } from './officeDetailOfficeholdersItemRecordPointer.ts';
 import type { PartyLabel } from './partyLabel.ts';
 import type { PersonSummary } from './personSummary.ts';
 
@@ -37,6 +38,8 @@ export type OfficeDetailOfficeholdersItem = {
   cashAsOf: string | null;
   /** @nullable */
   cashSourceUrl: string | null;
+  /** @nullable */
+  recordPointer: OfficeDetailOfficeholdersItemRecordPointer;
   /** @nullable */
   fundingPointer: OfficeDetailOfficeholdersItemFundingPointer;
 };

@@ -1,15 +1,26 @@
 import type { DonorEntityRow } from '@citizenrun/db/records';
 import {
+  FIXTURE_RECORD_ISSUE_ID,
   insertCandidacy,
   insertElection,
+  insertEntityTopicLink,
+  insertIssueFamily,
   insertMoneyComparison,
   insertOffice,
+  insertRecordBody,
 } from '@citizenrun/db/testing';
-import { CandidacyViewPageSchema, OfficeDetailSchema, PersonMoneySchema } from '@citizenrun/shared';
-import type { PersonMoney } from '@citizenrun/shared';
+import {
+  CandidacyViewPageSchema,
+  OfficeDetailSchema,
+  PersonMoneySchema,
+  PersonRecordSchema,
+} from '@citizenrun/shared';
+import type { PersonMoney, RecordTopic } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
+import { resetRecordContextCache } from '../records/context.ts';
+import { turnRecordSwitches } from '../records/testing/record-fixture.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { earlyInMinute, keysOf, okBody } from './testing/routes.ts';
 import {
@@ -41,6 +52,7 @@ type Side = {
   personId: string;
   tokens: Array<[string, string]>;
   cycleId: string;
+  giver: DonorEntityRow;
 };
 
 function refOf(row: DonorEntityRow) {
@@ -125,6 +137,7 @@ async function race() {
     sides.push({
       personId: person.person.id,
       cycleId: person.cycle.id,
+      giver,
       tokens: [
         [person.person.id, '<person id>'],
         [person.person.sourceKey, '<person key>'],
@@ -225,6 +238,98 @@ describe('TEST-money-equal', () => {
       expect(text).not.toContain('democratic');
       expect(text).not.toContain('republican');
       expect(keysOf(money).has('party')).toBe(false);
+    }
+  });
+});
+
+// TEST-money-equal, topic lines in a race (INV-76, CTL-112): each side's giving committee is listed
+// on one topic, the topic lines are published and the House body is listed, so both candidates'
+// Record sections carry a topic line for the same topic.
+
+describe('TEST-money-equal, topic lines', () => {
+  const ISSUE = FIXTURE_RECORD_ISSUE_ID;
+
+  /** The race, with each side's committee placed on ISSUE and the topic lines published. */
+  async function topicRace() {
+    const db = testApp.deps.db;
+    const built = await race();
+    await insertRecordBody(db, {
+      congress: 'us-house',
+      stage: 'listed',
+      listedOn: '2026-06-01',
+      asOf: '2026-11-01',
+    });
+    await insertIssueFamily(db, { issueId: ISSUE, issueTopicName: 'Fixture topic' });
+    for (const side of built.sides) {
+      const placement = await insertEntityTopicLink(db, {
+        entity: { id: side.giver.id, sourceKey: side.giver.sourceKey },
+        issueId: ISSUE,
+        status: 'listed',
+      });
+      side.tokens.push([placement.sourceKey, '<placement>'], [side.giver.sourceKey, '<giver key>']);
+      await db.execute(
+        sql`update money_person_cycles set candidate_ids_checked = true where id = ${side.cycleId}::uuid`,
+      );
+    }
+    await db.execute(sql`update money_scopes set topic_lines_live = true where scope = 'federal'`);
+    await turnRecordSwitches(db, testApp.deps.clock, {
+      records: true,
+      topicLines: true,
+      funding: true,
+    });
+    resetRecordContextCache();
+    return built;
+  }
+
+  async function topicsOf(side: Side): Promise<RecordTopic[]> {
+    const record = PersonRecordSchema.parse(
+      await okBody(await testApp.request.get(`/v1/people/${side.personId}/record`)),
+    );
+    return record.topics;
+  }
+
+  function topicOf(topics: readonly RecordTopic[]): RecordTopic {
+    const topic = topics.find((each) => each.issueId === ISSUE);
+    if (topic === undefined) {
+      throw new Error('no topic line on the fixture issue');
+    }
+    return topic;
+  }
+
+  it('both candidates get the same topic line kind, templates and positions', async () => {
+    const { sides } = await topicRace();
+    const [a, b] = sides;
+    if (a === undefined || b === undefined) throw new Error('two sides');
+    const topicsA = await topicsOf(a);
+    const topicsB = await topicsOf(b);
+    const lineA = topicOf(topicsA).moneyLine;
+    expect(lineA.status).toBe('names');
+    expect(lineA.committees).toHaveLength(1);
+    expect(placeholders(topicsA, a)).toEqual(placeholders(topicsB, b));
+  });
+
+  it('a race pending for one is pending on both topic lines', async () => {
+    const { sides } = await topicRace();
+    const [a, b] = sides;
+    if (a === undefined || b === undefined) throw new Error('two sides');
+    await testApp.deps.db.execute(
+      sql`update money_person_cycles set coverage = 'race_pending' where id = ${b.cycleId}::uuid`,
+    );
+    const topicsA = await topicsOf(a);
+    const topicsB = await topicsOf(b);
+    expect(topicOf(topicsA).moneyLine.status).toBe('race_pending');
+    expect(topicOf(topicsB).moneyLine.status).toBe('race_pending');
+    expect(placeholders(topicsA, a)).toEqual(placeholders(topicsB, b));
+  });
+
+  it('no topic line names a party', async () => {
+    const { sides } = await topicRace();
+    for (const side of sides) {
+      const topics = await topicsOf(side);
+      const text = JSON.stringify(topics).toLowerCase();
+      expect(text).not.toContain('democratic');
+      expect(text).not.toContain('republican');
+      expect(keysOf(topics).has('party')).toBe(false);
     }
   });
 });

@@ -27,13 +27,16 @@ import {
 import type { MoneyChanges } from '@citizenrun/shared/funding';
 import { fundingShown, itemUrl, line } from '@citizenrun/shared/record';
 import type { RenderedLine } from '@citizenrun/shared/record';
+import { topicListsPublished } from '../records/context.ts';
 import { committeeCorrectionItems } from '../records/correction-items.ts';
 import { loadMoneyChanges } from './changes.ts';
 import { asFilerStatus } from './rows.ts';
 import type { FundingReadContext } from './rows.ts';
+import { committeeTopics, listedOnATopic } from './topics.ts';
 
-// E-FND-03: the page of a committee that has one (rule M, L-39). Facts about the
-// committee only: no field lists recipients, ranks people, carries a vote or names a lobbyist.
+// E-FND-03: the page of a committee that has one (rule M, or listed on a topic while the topic
+// lists are published; L-39). Facts about the committee only: no field lists recipients, ranks
+// people, carries a vote or names a lobbyist.
 
 const FEDERAL = 'federal';
 /** A funder fact names a funder at 10% of receipts or more (L-money-lines). */
@@ -45,16 +48,23 @@ const MIX_COMMITTEE_TYPES: ReadonlySet<string> = new Set(['O', 'V', 'W']);
 const MIX_MIN_CONTRIBUTORS = 5;
 const BULK_STATUSES = ['complete', 'lagging', 'over_itemised'] as const;
 
-/** The committee with a page for an FEC id, or null: no such committee, retired, or not rule M. */
+/**
+ * The committee with a page for an FEC id, or null: no such committee, retired, or neither rule M
+ * nor, while the topic lists are published, listed on a topic (L-39).
+ */
 export async function committeeWithPage(
   tx: Db | Tx,
   fecId: string,
+  topicListsShown: boolean,
 ): Promise<DonorEntityRow | null> {
   const entity = await entityByFecId(tx, fecId);
-  if (entity?.retiredAt !== null || entity.isMajor !== true) {
+  if (entity?.retiredAt !== null) {
     return null;
   }
-  return entity;
+  if (entity.isMajor === true) {
+    return entity;
+  }
+  return topicListsShown && (await listedOnATopic(tx, entity.id)) ? entity : null;
 }
 
 function hostOf(url: string | null): string | null {
@@ -242,18 +252,19 @@ export async function buildCommitteeDetail(
   if (!fundingShown(ctx, FEDERAL)) {
     return 'not_found';
   }
-  const entity = await committeeWithPage(tx, fecId);
+  const entity = await committeeWithPage(tx, fecId, topicListsPublished(ctx));
   if (entity === null) {
     return 'not_found';
   }
   const name = entity.displayName ?? entity.nameAsFiled;
   const cycles = ctx.moneyScopes.get(FEDERAL)?.loadedCycles ?? [];
-  const [links, filers, reach, totals, changeLog] = await Promise.all([
+  const [links, filers, reach, totals, changeLog, topics] = await Promise.all([
     entityLinksFrom(tx, entity.id),
     filersFor(tx, [entity.id], cycles),
     entityReachRows(tx, entity.id),
     entityReceiptTotals(tx, entity.id),
     committeeCorrectionItems(tx, ctx, entity.id),
+    committeeTopics(tx, ctx, { id: entity.id, fecId }),
   ]);
   const changes = await loadMoneyChanges(tx, {
     rowKeys: totals.map((r) => r.key),
@@ -310,7 +321,7 @@ export async function buildCommitteeDetail(
         ? { name: entity.connectedOrgName, source: entity.connectedOrgSource }
         : null,
     reportTarget: { targetType: 'entity_platform', targetKey: entity.sourceKey },
-    topics: [],
+    topics,
     facts,
     reported: byPeriod.map((f) => ({
       cycle: f.cycle,

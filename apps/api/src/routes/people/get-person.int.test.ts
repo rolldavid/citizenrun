@@ -26,6 +26,11 @@ import {
   insertFederalScope,
   turnFundingOn,
 } from '../../services/funding/testing/worked-examples.ts';
+import { resetRecordContextCache } from '../../services/records/context.ts';
+import {
+  insertRecordFixture,
+  turnRecordSwitches,
+} from '../../services/records/testing/record-fixture.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -452,5 +457,34 @@ describe('GET /v1/people/:idOrSlug funding', () => {
     await turnFundingOn(testApp);
     expect((await detailOf(person.slug)).funding).toEqual({ cycle: 2026 });
     expect((await detailOf(uncovered.slug)).funding).toEqual({ cycle: null });
+  });
+});
+
+describe('GET /v1/people/:idOrSlug record', () => {
+  it("record appears on a person's detail when on and is null when off", async () => {
+    resetRecordContextCache();
+    const f = await insertRecordFixture(testApp.deps.db);
+    expect((await detailOf(f.member.slug)).record).toBeNull();
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, {
+      records: true,
+      directions: ['US'],
+    });
+    expect((await detailOf(f.member.slug)).record).toEqual({
+      coverage: 'covered',
+      countedVotes: 6,
+      topicsWithCounts: 1,
+    });
+    expect((await detailOf(f.candidate.slug)).record).toEqual({
+      coverage: 'no_covered_office',
+      countedVotes: null,
+      topicsWithCounts: null,
+    });
+    // A person with no record scope has no Record section.
+    const { person } = await holder();
+    expect((await detailOf(person.slug)).record).toBeNull();
+    // The person's funding key sits beside it, null while Funding is off.
+    expect((await detailOf(f.member.slug)).funding).toBeNull();
+    await turnRecordSwitches(testApp.deps.db, testApp.fakes.clock, { records: false });
+    expect((await detailOf(f.member.slug)).record).toBeNull();
   });
 });

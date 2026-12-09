@@ -18,6 +18,7 @@ import {
   pageSchema,
   sourcedSchema,
 } from './common.ts';
+import { PersonRecordCoverageSchema } from './record-coverage.ts';
 import { UserSummarySchema } from './users.ts';
 
 // The civic shapes. Response schemas send every key, with null for a value not known and [] for a list
@@ -298,8 +299,20 @@ export type CandidacyView = z.infer<typeof CandidacyViewSchema>;
  */
 const FundingPointerSchema = z.object({ cycle: z.number().int().nullable() }).nullable();
 
-/** A candidacy as an office page lists it: with the Funding pointer every listed person shares (PC12C-13). */
+/**
+ * The one record line of a person listed on an office page: non-null only when the person's current
+ * body is shown `directed`; `issuesCounted` is null when the viewer has no issue picks (PC12C-12).
+ */
+const RecordPointerSchema = z
+  .object({
+    countedVotes: z.number().int().min(0),
+    issuesCounted: z.number().int().min(0).nullable(),
+  })
+  .nullable();
+
+/** A candidacy as an office page lists it: with the two pointers of every listed person (PC12C-13). */
 export const OfficeCandidateViewSchema = CandidacyViewSchema.extend({
+  recordPointer: RecordPointerSchema,
   fundingPointer: FundingPointerSchema,
 }).meta({ id: 'OfficeCandidateView' });
 
@@ -779,6 +792,7 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
       cashOnHandCents: nullableInt,
       cashAsOf: nullableDate,
       cashSourceUrl: nullableText,
+      recordPointer: RecordPointerSchema,
       fundingPointer: FundingPointerSchema,
     }),
   ),
@@ -876,8 +890,8 @@ export type SearchResult = z.infer<typeof SearchResultSchema>;
 /** The keys of OfficeDetail that hold user-written or user-identifying content (D-480). */
 export const OFFICE_USER_CONTENT_KEYS = ['declaredRunners', 'declaredRunnersCount'] as const;
 
-/** The item keys of OfficeDetail's listed people that the Funding feature adds (D-575). */
-export const OFFICE_RECORD_KEYS = ['fundingPointer'] as const;
+/** The item keys of OfficeDetail's listed people that the Record and Funding features add (D-575). */
+export const OFFICE_RECORD_KEYS = ['recordPointer', 'fundingPointer'] as const;
 
 /** A page of offices, as the viewer's bookmarks are listed (E-OFF-11). */
 export const OfficeSummaryPageSchema = pageSchema(OfficeSummarySchema, 'OfficeSummaryPage');
@@ -1110,6 +1124,18 @@ export const PersonDetailSchema = PersonSummarySchema.extend({
     }),
   ),
   candidacies: z.array(CandidacyViewSchema),
+  /**
+   * The person's Record: null when the section does not show; the counts are null unless the
+   * person's current body is shown `directed` (counted roll calls, and issues with a family of three
+   * or more counted votes, after holds).
+   */
+  record: z
+    .object({
+      coverage: PersonRecordCoverageSchema,
+      countedVotes: z.number().int().min(0).nullable(),
+      topicsWithCounts: z.number().int().min(0).nullable(),
+    })
+    .nullable(),
   /** The person's Funding: the default period when it is covered; null while Funding does not show. */
   funding: FundingPointerSchema,
   // The owner's UserSummary arrives with claims; until then no profile is claimed in a response.
@@ -1133,8 +1159,8 @@ export type PersonDetail = z.infer<typeof PersonDetailSchema>;
 /** The keys of PersonDetail that hold user-identifying content (D-480). */
 export const PERSON_USER_CONTENT_KEYS = ['claimedBy'] as const;
 
-/** The keys of PersonDetail that the Funding feature adds (D-575). */
-export const PERSON_RECORD_KEYS = ['funding'] as const;
+/** The keys of PersonDetail that the Record and Funding features add (D-575). */
+export const PERSON_RECORD_KEYS = ['record', 'funding'] as const;
 
 // ---------------------------------------------------------------------------------------------------
 // Field reports

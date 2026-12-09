@@ -1,9 +1,12 @@
 import { activeHoldsFor, activeOverridesFor } from '@citizenrun/db/records';
 import {
+  insertDonorEntity,
   insertElection,
+  insertEntityTopicLink,
   insertRateCounter,
   insertRecordReport,
   insertUser,
+  setRecordScopeRule,
 } from '@citizenrun/db/testing';
 import { RecordReportCreatedSchema, newId } from '@citizenrun/shared';
 import type { MoneyTargetType, RecordReportCreated, RecordReportReason } from '@citizenrun/shared';
@@ -12,7 +15,9 @@ import {
   disputeDue,
   findForbiddenKeys,
   fundingNoneKey,
+  memberVoteKey,
   reasonsFor,
+  topicLineKey,
 } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -22,13 +27,20 @@ import {
   turnFundingOn,
 } from '../../services/funding/testing/worked-examples.ts';
 import type { WorkedExamples } from '../../services/funding/testing/worked-examples.ts';
+import { resetRecordContextCache } from '../../services/records/context.ts';
+import { loadRecordChanges } from '../../services/records/read-changes.ts';
+import {
+  insertRecordFixture,
+  turnRecordSwitches,
+} from '../../services/records/testing/record-fixture.ts';
+import type { RecordFixture } from '../../services/records/testing/record-fixture.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
 
 // E-REC-05: TEST-api-REC and the API rows of TEST-record-disputes for
-// POST /v1/record-reports on the five money targets.
+// POST /v1/record-reports on the five money targets and the six record targets.
 
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
@@ -667,5 +679,513 @@ describe('POST /v1/record-reports', () => {
       }),
     );
     expect(await jobCount()).toBe(before);
+  });
+});
+
+/** The body's official pages: an allowed host for a vote, a label and a claim. */
+const CLERK_SOURCE = 'https://clerk.house.gov/Votes/2025101';
+/** A page of the quote's own site (the fixture quote's source host). */
+const QUOTE_SOURCE = 'https://fixture.example.test/statement';
+/** A committee that has a page: rule M's independent spending in 2026. */
+const MAJOR = {
+  isMajor: true,
+  majorChannel: 'independent',
+  majorCycle: 2026,
+  majorAmountCents: 100000000,
+} as const;
+
+describe('POST /v1/record-reports on record targets', () => {
+  let f: RecordFixture;
+  let placementKey: string;
+
+  beforeEach(async () => {
+    f = await insertRecordFixture(testApp.deps.db);
+    const committee = await insertDonorEntity(testApp.deps.db, {
+      ...MAJOR,
+      fecCommitteeId: 'C99000777',
+    });
+    await insertEntityTopicLink(testApp.deps.db, {
+      entity: committee,
+      issueId: f.issueId,
+      basis: 'own_statement',
+      term: null,
+      quote: 'Fixture own words',
+      quoteUrl: 'https://committee.example.test/about',
+      quoteReadOn: '2026-10-01',
+      savedCopySha256: 'a'.repeat(64),
+    });
+    placementKey = `${committee.sourceKey}|${f.issueId}`;
+    await testApp.deps.db.execute(
+      sql`update money_scopes set topic_lines_live = true where scope = 'federal'`,
+    );
+    await turnAll();
+  });
+
+  /** Every switch on, the `US` lists and directions on, and the caches emptied. */
+  async function turnAll(s: { records?: boolean; topicLines?: boolean } = {}): Promise<void> {
+    await turnRecordSwitches(testApp.deps.db, testApp.deps.clock, {
+      records: s.records ?? true,
+      topicLines: s.topicLines ?? true,
+      funding: true,
+      lists: { US: 'on' },
+      directions: ['US'],
+    });
+    resetRecordContextCache();
+  }
+
+  function measure(index: number) {
+    const found = f.measures[index];
+    if (found === undefined) {
+      throw new Error('no such fixture measure');
+    }
+    return found;
+  }
+
+  function recordTargets() {
+    return {
+      member_vote: {
+        targetType: 'member_vote',
+        targetKey: memberVoteKey({ rollCallKey: measure(0).rollCallKey, personKey: f.member.key }),
+      },
+      measure_label: { targetType: 'measure_label', targetKey: measure(1).key },
+      claim: { targetType: 'claim', targetKey: f.claimKeys.member },
+      person_quote: { targetType: 'person_quote', targetKey: f.quoteKey },
+      topic_line: { targetType: 'topic_line', targetKey: topicLineKey(f.member.key, f.issueId) },
+      entity_topic_link: { targetType: 'entity_topic_link', targetKey: placementKey },
+    } as const;
+  }
+
+  async function measureHolds(measureKey: string): Promise<HoldDbRow[]> {
+    return holdsOn({ targetType: 'measure_label', targetKey: measureKey });
+  }
+
+  async function rollCallId(key: string): Promise<string> {
+    const [row] = await testApp.deps.db.execute<{ id: string }>(
+      sql`select id from roll_calls where source_key = ${key}`,
+      'objects',
+    );
+    if (row === undefined) {
+      throw new Error('no such fixture roll call');
+    }
+    return row.id;
+  }
+
+  async function measureIdOf(reportId: string): Promise<string | null> {
+    const [row] = await testApp.deps.db.execute<{ measure_id: string | null }>(
+      sql`select measure_id from record_reports where id = ${reportId}::uuid`,
+      'objects',
+    );
+    return row?.measure_id ?? null;
+  }
+
+  /** A report on the measure, rejected `days` ago, that cited `sourceUrl`. */
+  async function rejectedReport(measureIndex: number, sourceUrl: string, days: number) {
+    const m = measure(measureIndex);
+    const now = testApp.deps.clock.now().getTime();
+    await insertRecordReport(testApp.deps.db, {
+      targetType: 'measure_label',
+      targetKey: m.key,
+      targetId: m.id,
+      measureId: m.id,
+      sourceUrl,
+      sourceHost: 'clerk.house.gov',
+      status: 'rejected',
+      decidedAt: new Date(now - days * DAY_MS),
+      createdAt: new Date(now - (days + 1) * DAY_MS),
+    });
+  }
+
+  it('each record target with each reason it takes and an allowed host', async () => {
+    const sources: Record<string, string> = {
+      member_vote: CLERK_SOURCE,
+      measure_label: 'https://www.congress.gov/bill/119th-congress/house-bill/1',
+      claim: CLERK_SOURCE,
+      person_quote: QUOTE_SOURCE,
+      topic_line: FEC_SOURCE,
+      entity_topic_link: FEC_SOURCE,
+    };
+    const expectedHeld: Record<string, boolean[]> = {
+      member_vote: [true, true],
+      measure_label: [true, true],
+      claim: [true],
+      person_quote: [true, false],
+      topic_line: [true, true],
+      entity_topic_link: [true],
+    };
+    for (const [type, target] of Object.entries(recordTargets())) {
+      const reasons = reasonsFor(target.targetType);
+      const extra = type === 'claim' ? { measureKey: measure(2).key } : {};
+      const held: boolean[] = [];
+      for (const reason of reasons) {
+        const answer = await created(
+          await report(target, reason, { sourceUrl: sources[type], ...extra }),
+        );
+        held.push(answer.held);
+      }
+      expect(held, type).toEqual(expectedHeld[type]);
+      const rows = await reportsOn(target);
+      expect(
+        rows.map((row) => row.reason),
+        type,
+      ).toEqual([...reasons]);
+      expect(
+        rows.every((row) => row.status === 'open' && row.channel === 'app'),
+        type,
+      ).toBe(true);
+    }
+    // A claim report without a measure of its evidence waits in the queue.
+    const claimAlone = await created(
+      await report(recordTargets().claim, 'wrong_value', { sourceUrl: CLERK_SOURCE }),
+    );
+    expect(claimAlone.held).toBe(false);
+    // One hold on each item; a label and a claim naming a measure hold the measure.
+    const t = recordTargets();
+    expect(await holdsOn(t.member_vote)).toHaveLength(1);
+    expect(await measureHolds(measure(1).key)).toHaveLength(1);
+    expect(await measureHolds(measure(2).key)).toHaveLength(1);
+    expect(await holdsOn(t.claim)).toEqual([]);
+    expect(await holdsOn(t.person_quote)).toHaveLength(1);
+    expect(await holdsOn(t.topic_line)).toEqual([
+      expect.objectContaining({ target_id: null, person_id: f.member.id }),
+    ]);
+    expect(await holdsOn(t.entity_topic_link)).toHaveLength(1);
+  });
+
+  it('a member vote report and its hold carry the roll call and the voter', async () => {
+    const target = recordTargets().member_vote;
+    const answer = await created(await report(target, 'wrong_value', { sourceUrl: CLERK_SOURCE }));
+    const rollCall = await rollCallId(measure(0).rollCallKey);
+    expect(await reportsOn(target)).toEqual([
+      expect.objectContaining({
+        id: answer.id,
+        target_id: rollCall,
+        person_id: f.member.id,
+        source_host: 'clerk.house.gov',
+      }),
+    ]);
+    expect(await measureIdOf(answer.id)).toBe(measure(0).id);
+    expect(await holdsOn(target)).toEqual([
+      expect.objectContaining({
+        report_id: answer.id,
+        target_id: rollCall,
+        person_id: f.member.id,
+        status: 'active',
+        placed_by: 'report',
+      }),
+    ]);
+  });
+
+  it('each record target with a host not allowed is 422 source_not_official', async () => {
+    const refused: Record<string, string> = {
+      member_vote: 'https://voteview.com/rollcall/RH1190101',
+      measure_label: 'https://voteview.com/rollcall/RH1190101',
+      claim: 'https://voteview.com/rollcall/RH1190101',
+      person_quote: 'https://news.example.org/fixture-story',
+      topic_line: 'https://docquery.fec.gov.example.com/cgi-bin/x',
+      entity_topic_link: 'https://docquery.fec.gov.example.com/cgi-bin/x',
+    };
+    for (const [type, target] of Object.entries(recordTargets())) {
+      const [reason] = reasonsFor(target.targetType);
+      if (reason === undefined) {
+        throw new Error(type);
+      }
+      const extra = type === 'claim' ? { measureKey: measure(2).key } : {};
+      const refusal = await expectEnvelope(
+        await report(target, reason, { sourceUrl: refused[type], ...extra }),
+        'source_not_official',
+      );
+      expect(refusal, type).toMatchObject({ error: { fields: { sourceUrl: 'not_allowed' } } });
+      expect(await reportsOn(target), type).toEqual([]);
+      expect(await holdsOn(target), type).toEqual([]);
+    }
+    expect(await measureHolds(measure(1).key)).toEqual([]);
+    expect(await measureHolds(measure(2).key)).toEqual([]);
+  });
+
+  it('a measure key on a vote is 400 fields.measureKey', async () => {
+    const target = recordTargets().member_vote;
+    expect(
+      await invalidFields(
+        await report(target, 'wrong_value', {
+          sourceUrl: CLERK_SOURCE,
+          measureKey: measure(0).key,
+        }),
+      ),
+    ).toEqual(['measureKey']);
+    expect(
+      await invalidFields(
+        await report(recordTargets().measure_label, 'wrong_value', {
+          sourceUrl: CLERK_SOURCE,
+          measureKey: measure(1).key,
+        }),
+      ),
+    ).toEqual(['measureKey']);
+    expect(await reportsOn(target)).toEqual([]);
+  });
+
+  it('a claim report naming a measure outside its evidence queues and holds nothing', async () => {
+    const target = recordTargets().claim;
+    // The reversing measure: the member cast no counted vote on it.
+    const outside = measure(6).key;
+    const answer = await created(
+      await report(target, 'wrong_value', { sourceUrl: CLERK_SOURCE, measureKey: outside }),
+    );
+    expect(answer.held).toBe(false);
+    expect(await holdsOn(target)).toEqual([]);
+    expect(await measureHolds(outside)).toEqual([]);
+    expect(await reportsOn(target)).toEqual([
+      expect.objectContaining({ status: 'open', person_id: f.member.id }),
+    ]);
+    expect(await measureIdOf(answer.id)).toBeNull();
+  });
+
+  it('a second report on a held measure joins and creates no second hold', async () => {
+    const m = measure(1);
+    const label = await created(
+      await report(recordTargets().measure_label, 'wrong_value', { sourceUrl: CLERK_SOURCE }),
+    );
+    expect(label.held).toBe(true);
+    const claim = await created(
+      await report(recordTargets().claim, 'wrong_value', {
+        sourceUrl: CLERK_SOURCE,
+        measureKey: m.key,
+      }),
+    );
+    expect(claim.held).toBe(true);
+    const holds = await measureHolds(m.key);
+    expect(holds).toHaveLength(1);
+    expect(holds[0]?.report_id).toBe(label.id);
+    expect(await measureIdOf(claim.id)).toBe(m.id);
+  });
+
+  it('two concurrent reports on one measure create one hold', async () => {
+    const m = measure(3);
+    const a = await user();
+    const b = await user();
+    const answers = await Promise.all([
+      post({
+        auth: a.auth,
+        body: body({ targetType: 'measure_label', targetKey: m.key }, 'wrong_value', {
+          sourceUrl: CLERK_SOURCE,
+        }),
+      }),
+      post({
+        auth: b.auth,
+        body: body(recordTargets().claim, 'wrong_value', {
+          sourceUrl: CLERK_SOURCE,
+          measureKey: m.key,
+        }),
+      }),
+    ]);
+    for (const response of answers) {
+      expect((await created(response)).held).toBe(true);
+    }
+    const holds = await measureHolds(m.key);
+    expect(holds).toEqual([
+      expect.objectContaining({ target_type: 'measure_label', status: 'active' }),
+    ]);
+    const [all] = await testApp.deps.db.execute<{ n: number }>(
+      sql`select count(*)::int as n from record_holds where measure_id = ${m.id}::uuid`,
+      'objects',
+    );
+    expect(all?.n).toBe(1);
+  });
+
+  it('a measure rejected 29 days ago with the same page is 409, with a different page it is held, and 31 days ago it is held', async () => {
+    const samePage = 'https://clerk.house.gov/Votes/2025104';
+    await rejectedReport(4, samePage, 29);
+    const label = { targetType: 'measure_label', targetKey: measure(4).key };
+    // The guard compares pages with the fragment and a trailing slash dropped.
+    const guarded = await expectEnvelope(
+      await report(label, 'wrong_value', { sourceUrl: `${samePage}/#roll` }),
+      'measure_recently_reviewed',
+    );
+    expect(guarded).toMatchObject({ error: { fields: { sourceUrl: 'not_allowed' } } });
+    expect(JSON.stringify(guarded)).not.toContain('clerk.house.gov');
+    await expectEnvelope(
+      await report(recordTargets().claim, 'wrong_value', {
+        sourceUrl: samePage,
+        measureKey: measure(4).key,
+      }),
+      'measure_recently_reviewed',
+    );
+    expect(await measureHolds(measure(4).key)).toEqual([]);
+    expect((await reportsOn(label)).filter((row) => row.status === 'open')).toEqual([]);
+
+    const other = await created(
+      await report(label, 'wrong_value', { sourceUrl: 'https://clerk.house.gov/Votes/2025999' }),
+    );
+    expect(other.held).toBe(true);
+    expect(await measureHolds(measure(4).key)).toHaveLength(1);
+
+    await rejectedReport(5, samePage, 31);
+    const older = await created(
+      await report({ targetType: 'measure_label', targetKey: measure(5).key }, 'wrong_value', {
+        sourceUrl: samePage,
+      }),
+    );
+    expect(older.held).toBe(true);
+  });
+
+  it('the error order puts 409 before the daily limit', async () => {
+    const samePage = 'https://clerk.house.gov/Votes/2025104';
+    await rejectedReport(4, samePage, 29);
+    const { userId, auth } = await user();
+    const now = testApp.deps.clock.now();
+    for (let i = 0; i < REPORTS_PER_DAY; i += 1) {
+      await insertRecordReport(testApp.deps.db, {
+        reporterId: userId,
+        createdAt: new Date(now.getTime() - (2 + i) * HOUR_MS),
+      });
+    }
+    const label = { targetType: 'measure_label', targetKey: measure(4).key };
+    await expectEnvelope(
+      await post({ auth, body: body(label, 'wrong_value', { sourceUrl: samePage }) }),
+      'measure_recently_reviewed',
+    );
+    // The same user's report that passes the guard meets the limit.
+    await expectEnvelope(
+      await post({
+        auth,
+        body: body(label, 'wrong_value', { sourceUrl: 'https://clerk.house.gov/Votes/2025999' }),
+      }),
+      'daily_limit_reached',
+    );
+  });
+
+  it('records off is 404 for a vote', async () => {
+    const target = recordTargets().member_vote;
+    await turnAll({ records: false });
+    await expectEnvelope(
+      await report(target, 'wrong_value', { sourceUrl: CLERK_SOURCE }),
+      'not_found',
+    );
+    expect(await reportsOn(target)).toEqual([]);
+    await turnAll();
+    await created(await report(target, 'wrong_value', { sourceUrl: CLERK_SOURCE }));
+  });
+
+  it('topic lines off is 404 for a topic line', async () => {
+    const target = recordTargets().topic_line;
+    await turnAll({ topicLines: false });
+    await expectEnvelope(await report(target, 'missing', { sourceUrl: FEC_SOURCE }), 'not_found');
+    await expectEnvelope(
+      await report(recordTargets().entity_topic_link, 'wrong_placement', {
+        sourceUrl: FEC_SOURCE,
+      }),
+      'not_found',
+    );
+    expect(await reportsOn(target)).toEqual([]);
+    // The rest of the record still takes reports.
+    await created(
+      await report(recordTargets().member_vote, 'wrong_value', { sourceUrl: CLERK_SOURCE }),
+    );
+  });
+
+  it('a quote of a scope whose lists is off is 404', async () => {
+    const target = recordTargets().person_quote;
+    // Directions go off before lists (record_scope_rules_order_check).
+    await setRecordScopeRule(testApp.deps.db, 'US', { lists: 'off', directions: 'off' });
+    testApp.deps.clock.advance(30 * SECOND_MS);
+    resetRecordContextCache();
+    await expectEnvelope(
+      await report(target, 'not_theirs', { sourceUrl: QUOTE_SOURCE }),
+      'not_found',
+    );
+    expect(await reportsOn(target)).toEqual([]);
+  });
+
+  it('switch off is 404 with the body of a key that names nothing', async () => {
+    const unknown = await report(
+      { targetType: 'member_vote', targetKey: `${measure(6).rollCallKey}|${f.member.key}` },
+      'wrong_value',
+      { sourceUrl: CLERK_SOURCE },
+    );
+    expect(unknown.status).toBe(404);
+    const unknownText = await unknown.text();
+    await turnAll({ records: false });
+    const off = await report(recordTargets().member_vote, 'wrong_value', {
+      sourceUrl: CLERK_SOURCE,
+    });
+    expect(off.status).toBe(404);
+    expect(await off.text()).toBe(unknownText);
+  });
+
+  it('the hold hides the vote at once', async () => {
+    const target = recordTargets().member_vote;
+    const keys = {
+      measureKeys: [measure(0).key],
+      memberVoteKeys: [target.targetKey],
+      claimKeys: [],
+      personKeys: [],
+      quoteKeys: [],
+    };
+    expect((await loadRecordChanges(testApp.deps.db, keys)).heldMemberVotes.size).toBe(0);
+    await created(await report(target, 'wrong_person', { sourceUrl: CLERK_SOURCE }));
+    const changes = await loadRecordChanges(testApp.deps.db, keys);
+    expect(changes.heldMemberVotes.has(target.targetKey)).toBe(true);
+    expect(changes.heldMeasures.size).toBe(0);
+    // A label report holds the measure for every member at once.
+    await created(
+      await report({ targetType: 'measure_label', targetKey: measure(0).key }, 'wrong_value', {
+        sourceUrl: CLERK_SOURCE,
+      }),
+    );
+    const after = await loadRecordChanges(testApp.deps.db, keys);
+    expect(after.heldMeasures.has(measure(0).key)).toBe(true);
+  });
+
+  it('a marker in the note and the measure key appears in no log line and no job row', async () => {
+    const digits = String(Date.now()).slice(-9);
+    const markerKey = `congress:119:hr:${digits}`;
+    const marker = `fixture-marker-${newId()}`;
+    const before = await jobCount();
+    const answer = await created(
+      await report(recordTargets().claim, 'wrong_value', {
+        sourceUrl: `https://clerk.house.gov/${marker}/`,
+        measureKey: markerKey,
+        note: `Note ${marker}`,
+      }),
+    );
+    expect(answer.held).toBe(false);
+    await expectEnvelope(
+      await report(recordTargets().claim, 'wrong_value', {
+        sourceUrl: `https://${marker}.example.org/`,
+        measureKey: markerKey,
+        note: `Note ${marker}`,
+      }),
+      'source_not_official',
+    );
+    expect(testApp.logs.length).toBeGreaterThan(0);
+    for (const line of testApp.logs) {
+      expect(line.raw).not.toContain(marker);
+      expect(line.raw).not.toContain(markerKey);
+    }
+    const [jobs] = await testApp.deps.db.execute<{ n: number }>(
+      sql`select count(*)::int as n from pgboss.job
+          where data::text like ${`%${marker}%`} or data::text like ${`%${markerKey}%`}`,
+      'objects',
+    );
+    expect(jobs?.n).toBe(0);
+    expect(await jobCount()).toBe(before);
+  });
+
+  it('the outbound fetch fake records no call', async () => {
+    const sources: Record<string, string> = {
+      member_vote: CLERK_SOURCE,
+      measure_label: CLERK_SOURCE,
+      claim: CLERK_SOURCE,
+      person_quote: QUOTE_SOURCE,
+      topic_line: FEC_SOURCE,
+      entity_topic_link: FEC_SOURCE,
+    };
+    for (const [type, target] of Object.entries(recordTargets())) {
+      const [reason] = reasonsFor(target.targetType);
+      if (reason === undefined) {
+        throw new Error(type);
+      }
+      await created(await report(target, reason, { sourceUrl: sources[type] }));
+    }
+    expect(testApp.fakes.outbound.calls).toEqual([]);
   });
 });

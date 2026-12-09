@@ -6,10 +6,12 @@ import { fundingShown } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { applyRaceRule } from '../funding/race.ts';
+import { shownCountsOf } from '../people/record-keys.ts';
+import { recordSectionsOf } from '../records/section-gate.ts';
 
-// The one Funding pointer of an office page (CTL-112): the same object for every person listed on
-// the office page and on every page of its candidates. The only file of the office service that
-// reads the feature's tables and logic (CTL-109).
+// The two pointers of an office page: the one Funding pointer every person listed shares
+// (CTL-112), and each person's Record pointer (PC12C-12). With the person keys, the only files of
+// the office and person services that read the feature's tables and logic (CTL-109).
 
 /** The people an office page lists: its current officeholders and every candidate not withdrawn in its upcoming elections. */
 async function listedPeople(tx: Db | Tx, officeId: string, today: string): Promise<string[]> {
@@ -67,4 +69,49 @@ export async function officeFundingPointer(
   const shared = new Set(personIds.map((id) => coveredDefault(byPerson.get(id) ?? [])));
   const [only] = shared;
   return { cycle: shared.size === 1 && only !== undefined ? only : null };
+}
+
+export type RecordPointerValue = { countedVotes: number; issuesCounted: number | null };
+
+/** The viewer's picked issues; none for a logged-out viewer, with no statement. */
+async function viewerPicks(tx: Db | Tx, viewerId: string | null): Promise<Set<string>> {
+  if (viewerId === null) {
+    return new Set();
+  }
+  // index: user_issues_pkey
+  const rows = await tx.execute<{ issue_id: string }>(
+    sql`select issue_id from user_issues where user_id = ${viewerId}::uuid`,
+    'objects',
+  );
+  return new Set(rows.map((row) => row.issue_id));
+}
+
+/**
+ * Each listed person's Record pointer, by person id (every id given has an entry). Non-null only
+ * for a person whose current seat body is shown `directed`: the distinct roll calls counted, and
+ * the number of the viewer's picked issues on which the person has a counted family, null when the
+ * viewer has no pick. A fixed number of statements whatever the number of people.
+ */
+export async function officeRecordPointers(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  input: { personIds: readonly string[]; viewerId: string | null },
+): Promise<Map<string, RecordPointerValue | null>> {
+  const pointers = new Map<string, RecordPointerValue | null>(
+    input.personIds.map((id) => [id, null]),
+  );
+  const sections = await recordSectionsOf(tx, ctx, input.personIds);
+  const counts = await shownCountsOf(tx, ctx, sections);
+  if (counts.size === 0) {
+    return pointers;
+  }
+  const picks = await viewerPicks(tx, input.viewerId);
+  for (const [personId, shown] of counts) {
+    const issuesCounted =
+      picks.size === 0
+        ? null
+        : [...picks].filter((issueId) => (shown.issueCounts.get(issueId) ?? 0) >= 1).length;
+    pointers.set(personId, { countedVotes: shown.countedVotes, issuesCounted });
+  }
+  return pointers;
 }

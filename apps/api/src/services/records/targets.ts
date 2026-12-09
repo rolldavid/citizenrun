@@ -1,37 +1,52 @@
 import type { Db, Tx } from '@citizenrun/db';
-import { activeOverridesFor } from '@citizenrun/db/records';
+import { activeOverridesFor, claimsWithEvidence, recordBodies } from '@citizenrun/db/records';
 import type { ActiveOverrideRow, TargetRef } from '@citizenrun/db/records';
 import { MONEY_TARGET_TYPES } from '@citizenrun/shared';
-import type { MoneyTargetType } from '@citizenrun/shared';
+import type { MoneyTargetType, RecordTargetType } from '@citizenrun/shared';
 import {
   parseEntityKey,
   parseEntityLinkKey,
   parseFinanceLinkKey,
   parseMoneyRowKey,
+  parseTopicLinkKey,
 } from '@citizenrun/shared/funding';
 import {
   allowedHostsFor,
+  bodyStageShown,
+  claimKey,
   fundingNoneKey,
   fundingShown,
   itemUrl,
+  memberVoteKey,
+  ownWordsShown,
+  parseClaimKey,
   parseFundingNoneKey,
   parseItemUrl,
+  parseMeasureKey,
+  parseMemberVoteKey,
+  parsePersonQuoteKey,
+  parseTopicLineKey,
+  topicLineKey,
+  topicLinesShown,
 } from '@citizenrun/shared/record';
-import type { HostPattern, RecordContext } from '@citizenrun/shared/record';
+import type { HostPattern, ParsedItemUrl, RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { resolvePerson } from '../people/resolve-person.ts';
 import { spendingPeopleOfEntity } from './clock-elections.ts';
+import { topicListsPublished } from './context.ts';
+import { recordScopeOf } from './record-scope.ts';
+import { recordSectionsOf } from './section-gate.ts';
 
-// The one resolver of a money dispute target, shared by the report route, the /support form, the
-// admin routes and the change log (PC12C-14, PC12C-55). Holds never hide an item here, so a
-// second report can join one; only a withdraw or set_platform override removes it.
+// The one resolver of a dispute target, shared by the report route, the /support form, the admin
+// routes and the change log (PC12C-14, PC12C-55). Holds never hide an item here, so a second report
+// can join one; only an override that takes the item off every page removes it.
 
-export type ResolvedMoneyTarget = {
-  targetType: MoneyTargetType;
+export type ResolvedTarget = {
+  targetType: RecordTargetType;
   targetKey: string;
-  /** The row's uuid; null for funding_none. */
+  /** The row's uuid: a member vote's roll call; null for funding_none and topic_line. */
   targetId: string | null;
-  /** Set when exactly one person is concerned. */
+  /** Set when exactly one person is concerned (a member vote's voter). */
   personId: string | null;
   /** Every person the item sits on, in people.source_key order. */
   personIds: string[];
@@ -42,14 +57,68 @@ export type ResolvedMoneyTarget = {
   cycle: number | null;
   /** The key resolves to a stored row. */
   exists: boolean;
-  /** Funding shows, the row exists and a page can carry it. */
+  /** The item's switch, scope and body show it, the row exists and a page can carry it. */
   shows: boolean;
   allowedHosts: HostPattern[];
   /** Whose elections set the dispute clock. */
   clockPersonIds: string[];
   /** The item's link; null when exists is false or the page it sits on is not known. */
   itemUrl: string | null;
+  issueId: string | null;
+  measureId: string | null;
+  measureKey: string | null;
+  measureSlug: string | null;
+  measureIdentifier: string | null;
+  bodyId: string | null;
+  /** A claim's distinct evidence measure keys; `[]` otherwise. */
+  evidenceMeasureKeys: string[];
+  /** A measure label's clock: the elections of its body's offices. */
+  clockBodyId: string | null;
 };
+
+/** Milestone 14's name of the resolved target, kept for its callers. */
+export type ResolvedMoneyTarget = ResolvedTarget;
+
+type RecordOnlyField =
+  | 'issueId'
+  | 'measureId'
+  | 'measureKey'
+  | 'measureSlug'
+  | 'measureIdentifier'
+  | 'bodyId'
+  | 'evidenceMeasureKeys'
+  | 'clockBodyId';
+
+/** A money target as the money resolvers build it, before the record fields are added. */
+type MoneyPart = Omit<ResolvedTarget, RecordOnlyField | 'targetType'> & {
+  targetType: MoneyTargetType;
+};
+
+const NO_RECORD_FIELDS: Pick<ResolvedTarget, RecordOnlyField> = {
+  issueId: null,
+  measureId: null,
+  measureKey: null,
+  measureSlug: null,
+  measureIdentifier: null,
+  bodyId: null,
+  evidenceMeasureKeys: [],
+  clockBodyId: null,
+};
+
+const RECORD_TARGET_TYPES = [
+  'member_vote',
+  'measure_label',
+  'claim',
+  'person_quote',
+  'topic_line',
+  'entity_topic_link',
+] as const;
+type RecordOnlyTargetType = (typeof RECORD_TARGET_TYPES)[number];
+const RECORD_TARGET_SET: ReadonlySet<string> = new Set(RECORD_TARGET_TYPES);
+
+function isRecordTargetType(value: string): value is RecordOnlyTargetType {
+  return RECORD_TARGET_SET.has(value);
+}
 
 const FEDERAL = 'federal';
 const NO_HOST_FACTS = { bodyHosts: [], stateMoneyHosts: [], personSiteHosts: [], entityHosts: [] };
@@ -60,7 +129,7 @@ function isMoneyTargetType(value: string): value is MoneyTargetType {
 }
 
 /** What every target type resolves to when its key names no stored row. */
-function missing(targetType: MoneyTargetType, targetKey: string): ResolvedMoneyTarget {
+function missing(targetType: MoneyTargetType, targetKey: string): MoneyPart {
   return {
     targetType,
     targetKey,
@@ -138,11 +207,7 @@ type PersonLinkRow = {
   slug: string;
 };
 
-async function resolveMoneyRow(
-  tx: Db | Tx,
-  shown: boolean,
-  targetKey: string,
-): Promise<ResolvedMoneyTarget> {
+async function resolveMoneyRow(tx: Db | Tx, shown: boolean, targetKey: string): Promise<MoneyPart> {
   if (parseMoneyRowKey(targetKey) === null) {
     return missing('money_row', targetKey);
   }
@@ -237,7 +302,7 @@ async function committeeTarget(
   target: { targetType: 'entity_link' | 'entity_platform'; targetKey: string },
   entity: EntityDbRow,
   extra: { targetId: string; cycle: number | null; hidden: boolean },
-): Promise<ResolvedMoneyTarget> {
+): Promise<MoneyPart> {
   const entityHosts = await entityHostsOf(tx, entity.entity_id);
   const clockPersonIds = await spendingPeopleOfEntity(tx, entity.entity_id);
   return {
@@ -261,7 +326,7 @@ async function resolveEntityLink(
   tx: Db | Tx,
   shown: boolean,
   targetKey: string,
-): Promise<ResolvedMoneyTarget> {
+): Promise<MoneyPart> {
   if (parseEntityLinkKey(targetKey) === null) {
     return missing('entity_link', targetKey);
   }
@@ -291,7 +356,7 @@ async function resolveEntityPlatform(
   tx: Db | Tx,
   shown: boolean,
   targetKey: string,
-): Promise<ResolvedMoneyTarget> {
+): Promise<MoneyPart> {
   if (parseEntityKey(targetKey) === null) {
     return missing('entity_platform', targetKey);
   }
@@ -318,7 +383,7 @@ async function resolveFinanceLink(
   tx: Db | Tx,
   shown: boolean,
   targetKey: string,
-): Promise<ResolvedMoneyTarget> {
+): Promise<MoneyPart> {
   if (parseFinanceLinkKey(targetKey) === null) {
     return missing('finance_link', targetKey);
   }
@@ -356,7 +421,7 @@ async function resolveFundingNone(
   tx: Db | Tx,
   shown: boolean,
   targetKey: string,
-): Promise<ResolvedMoneyTarget> {
+): Promise<MoneyPart> {
   const parts = parseFundingNoneKey(targetKey);
   // A state scope prints no "none".
   if (parts === null || parts.scope !== FEDERAL) {
@@ -392,55 +457,664 @@ async function resolveFundingNone(
   };
 }
 
+/** The money part of a money target with the record fields empty. */
+function asResolved(part: MoneyPart): ResolvedTarget {
+  return { ...NO_RECORD_FIELDS, ...part };
+}
+
+async function resolveMoneyPart(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  targetType: MoneyTargetType,
+  targetKey: string,
+): Promise<MoneyPart> {
+  const shown = fundingShown(ctx, FEDERAL);
+  switch (targetType) {
+    case 'money_row':
+      return resolveMoneyRow(tx, shown, targetKey);
+    case 'entity_link':
+      return resolveEntityLink(tx, shown, targetKey);
+    case 'entity_platform':
+      return resolveEntityPlatform(tx, shown, targetKey);
+    case 'finance_link':
+      return resolveFinanceLink(tx, shown, targetKey);
+    case 'funding_none':
+      return resolveFundingNone(tx, shown, targetKey);
+  }
+}
+
 /** A money target by its key; null for a target type that is not a money target (the caller answers 404). */
 export async function resolveMoneyTarget(
   tx: Db | Tx,
   ctx: RecordContext,
   target: { targetType: string; targetKey: string },
-): Promise<ResolvedMoneyTarget | null> {
+): Promise<ResolvedTarget | null> {
   if (!isMoneyTargetType(target.targetType)) {
     return null;
   }
-  const shown = fundingShown(ctx, FEDERAL);
+  return asResolved(await resolveMoneyPart(tx, ctx, target.targetType, target.targetKey));
+}
+
+// ---------------------------------------------------------------------------------------------------
+// The record targets (L-record-hold's table).
+
+/** What a record target resolves to when its key names no stored row. */
+function recordMissing(targetType: RecordOnlyTargetType, targetKey: string): ResolvedTarget {
+  return {
+    ...NO_RECORD_FIELDS,
+    targetType,
+    targetKey,
+    targetId: null,
+    personId: null,
+    personIds: [],
+    personSlug: null,
+    entityId: null,
+    committeeFecId: null,
+    cycle: null,
+    exists: false,
+    shows: false,
+    allowedHosts: allowedHostsFor(targetType, NO_HOST_FACTS),
+    clockPersonIds: [],
+    itemUrl: null,
+  };
+}
+
+/** The item link of a record target, or null when the page it sits on is not known. */
+function recordLink(target: {
+  targetType: RecordOnlyTargetType;
+  targetKey: string;
+  personSlug: string | null;
+  committeeFecId: string | null;
+  issueId: string | null;
+  measureSlug: string | null;
+}): string | null {
+  try {
+    return itemUrl(target);
+  } catch {
+    return null;
+  }
+}
+
+function hostsOf(urls: ReadonlyArray<string | null>): string[] {
+  return urls.flatMap((url) => {
+    const host = url === null ? null : hostOf(url);
+    return host === null ? [] : [host];
+  });
+}
+
+type BodyStageDbRow = {
+  id: string;
+  scope: string;
+  stage: 'off' | 'listed' | 'directed';
+  audit_status: string;
+  official_hosts: string[];
+  retired: boolean;
+};
+
+/** The stage a body is shown at; a retired or missing body is shown `off`. */
+function shownStage(
+  ctx: RecordContext,
+  body: BodyStageDbRow | undefined,
+): 'off' | 'listed' | 'directed' {
+  if (body === undefined || body.retired) {
+    return 'off';
+  }
+  return bodyStageShown(ctx, {
+    scope: body.scope,
+    stage: body.stage,
+    auditStatus: body.audit_status,
+  });
+}
+
+type LabelDbRow = { issue_id: string; status: string; method: string };
+
+/** A measure's labels, first issue first by issues.sort. */
+async function labelsOf(tx: Db | Tx, measureId: string | null): Promise<LabelDbRow[]> {
+  if (measureId === null) {
+    return [];
+  }
+  // index: measure_labels_measure
+  return tx.execute<LabelDbRow>(
+    sql`select l.issue_id, l.status, l.method
+        from measure_labels l
+        join issues i on i.id = l.issue_id
+        where l.measure_id = ${measureId}::uuid
+        order by i.sort, l.source_key`,
+    'objects',
+  );
+}
+
+async function sectionShows(tx: Db | Tx, ctx: RecordContext, personId: string): Promise<boolean> {
+  return (await recordSectionsOf(tx, ctx, [personId])).has(personId);
+}
+
+type MemberVoteDbRow = {
+  roll_call_id: string;
+  body_id: string;
+  measure_id: string | null;
+  measure_key: string | null;
+  measure_slug: string | null;
+  identifier: string | null;
+  person_id: string;
+  person_slug: string;
+  voted: boolean;
+} & Omit<BodyStageDbRow, 'id'>;
+
+async function resolveMemberVote(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  targetKey: string,
+): Promise<ResolvedTarget> {
+  const parts = parseMemberVoteKey(targetKey);
+  if (parts === null) {
+    return recordMissing('member_vote', targetKey);
+  }
+  // index: roll_calls_source_key_key, people_source_key_key, member_votes primary key
+  const [row] = await tx.execute<MemberVoteDbRow>(
+    sql`select rc.id as roll_call_id, rc.body_id, rc.measure_id, m.source_key as measure_key,
+               m.slug as measure_slug, m.identifier, p.id as person_id, p.slug as person_slug,
+               exists (select 1 from member_votes mv
+                       where mv.roll_call_id = rc.id and mv.person_id = p.id) as voted,
+               b.scope, b.stage, b.audit_status, b.official_hosts,
+               b.retired_at is not null as retired
+        from roll_calls rc
+        join people p on p.source_key = ${parts.personKey}
+        join record_bodies b on b.id = rc.body_id
+        left join measures m on m.id = rc.measure_id
+        where rc.source_key = ${parts.rollCallKey}`,
+    'objects',
+  );
+  if (row === undefined || !row.voted) {
+    return recordMissing('member_vote', targetKey);
+  }
+  const labels = await labelsOf(tx, row.measure_id);
+  const issueId = labels[0]?.issue_id ?? null;
+  const labelled = labels.some(
+    (label) => label.status !== 'withdrawn' && label.method !== 'title_only',
+  );
+  const shows =
+    shownStage(ctx, { ...row, id: row.body_id }) !== 'off' &&
+    labelled &&
+    (await sectionShows(tx, ctx, row.person_id));
+  return {
+    targetType: 'member_vote',
+    targetKey,
+    targetId: row.roll_call_id,
+    personId: row.person_id,
+    personIds: [row.person_id],
+    personSlug: row.person_slug,
+    entityId: null,
+    committeeFecId: null,
+    cycle: null,
+    exists: true,
+    shows,
+    allowedHosts: allowedHostsFor('member_vote', {
+      ...NO_HOST_FACTS,
+      bodyHosts: row.official_hosts,
+    }),
+    clockPersonIds: [row.person_id],
+    itemUrl: recordLink({
+      targetType: 'member_vote',
+      targetKey,
+      personSlug: row.person_slug,
+      committeeFecId: null,
+      issueId,
+      measureSlug: null,
+    }),
+    issueId,
+    measureId: row.measure_id,
+    measureKey: row.measure_key,
+    measureSlug: row.measure_slug,
+    measureIdentifier: row.identifier,
+    bodyId: row.body_id,
+    evidenceMeasureKeys: [],
+    clockBodyId: null,
+  };
+}
+
+type MeasureDbRow = {
+  id: string;
+  slug: string;
+  identifier: string;
+  retired: boolean;
+  body_id: string | null;
+};
+
+async function resolveMeasureLabel(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  targetKey: string,
+): Promise<ResolvedTarget> {
+  if (parseMeasureKey(targetKey) === null) {
+    return recordMissing('measure_label', targetKey);
+  }
+  // The measure's body is its own, else its newest roll call's.
+  // index: measures_source_key_key, roll_calls_measure
+  const [measure] = await tx.execute<MeasureDbRow>(
+    sql`select m.id, m.slug, m.identifier, m.retired_at is not null as retired,
+               coalesce(m.body_id,
+                        (select rc.body_id from roll_calls rc where rc.measure_id = m.id
+                         order by rc.vote_date desc, rc.id desc limit 1)) as body_id
+        from measures m
+        where m.source_key = ${targetKey}`,
+    'objects',
+  );
+  if (measure === undefined || measure.retired) {
+    return recordMissing('measure_label', targetKey);
+  }
+  // The measure's body first, then every body with a roll call on it.
+  // index: record_bodies_pkey, roll_calls_measure
+  const bodies = await tx.execute<BodyStageDbRow>(
+    sql`select b.id, b.scope, b.stage, b.audit_status, b.official_hosts,
+               b.retired_at is not null as retired
+        from record_bodies b
+        where b.id = ${measure.body_id}::uuid
+           or b.id in (select rc.body_id from roll_calls rc where rc.measure_id = ${measure.id}::uuid)
+        order by (b.id = ${measure.body_id}::uuid) is true desc, b.sort, b.source_key`,
+    'objects',
+  );
+  const body = bodies.find((row) => row.id === measure.body_id);
+  const labels = await labelsOf(tx, measure.id);
+  const issueId = labels[0]?.issue_id ?? null;
+  const shows =
+    shownStage(ctx, body) !== 'off' && labels.some((label) => label.status !== 'withdrawn');
+  return {
+    targetType: 'measure_label',
+    targetKey,
+    targetId: measure.id,
+    personId: null,
+    personIds: [],
+    personSlug: null,
+    entityId: null,
+    committeeFecId: null,
+    cycle: null,
+    exists: true,
+    shows,
+    allowedHosts: allowedHostsFor('measure_label', {
+      ...NO_HOST_FACTS,
+      bodyHosts: bodies.flatMap((row) => row.official_hosts),
+    }),
+    clockPersonIds: [],
+    itemUrl: recordLink({
+      targetType: 'measure_label',
+      targetKey,
+      personSlug: null,
+      committeeFecId: null,
+      issueId: null,
+      measureSlug: measure.slug,
+    }),
+    issueId,
+    measureId: measure.id,
+    measureKey: targetKey,
+    measureSlug: measure.slug,
+    measureIdentifier: measure.identifier,
+    bodyId: measure.body_id,
+    evidenceMeasureKeys: [],
+    clockBodyId: measure.body_id,
+  };
+}
+
+async function resolveClaim(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  targetKey: string,
+): Promise<ResolvedTarget> {
+  if (parseClaimKey(targetKey) === null) {
+    return recordMissing('claim', targetKey);
+  }
+  // index: position_claims_source_key_key, people_pkey
+  const [row] = await tx.execute<{ person_id: string; body_id: string; slug: string }>(
+    sql`select pc.person_id, pc.body_id, p.slug
+        from position_claims pc
+        join people p on p.id = pc.person_id
+        where pc.source_key = ${targetKey}`,
+    'objects',
+  );
+  if (row === undefined) {
+    return recordMissing('claim', targetKey);
+  }
+  const claims = await claimsWithEvidence(tx, {
+    personIds: [row.person_id],
+    bodyIds: [row.body_id],
+  });
+  const claim = claims.find((found) => found.sourceKey === targetKey);
+  if (claim === undefined) {
+    return recordMissing('claim', targetKey);
+  }
+  const [body] = await recordBodies(tx, { ids: [row.body_id] });
+  const evidenceMeasureKeys = [
+    ...new Set(
+      claim.evidence.flatMap((item) => (item.measureKey === null ? [] : [item.measureKey])),
+    ),
+  ];
+  const directed = body !== undefined && bodyStageShown(ctx, body) === 'directed';
+  const shows = directed && (await sectionShows(tx, ctx, row.person_id));
+  return {
+    targetType: 'claim',
+    targetKey,
+    targetId: claim.id,
+    personId: row.person_id,
+    personIds: [row.person_id],
+    personSlug: row.slug,
+    entityId: null,
+    committeeFecId: null,
+    cycle: null,
+    exists: true,
+    shows,
+    allowedHosts: allowedHostsFor('claim', {
+      ...NO_HOST_FACTS,
+      bodyHosts: body?.officialHosts ?? [],
+    }),
+    clockPersonIds: [row.person_id],
+    itemUrl: recordLink({
+      targetType: 'claim',
+      targetKey,
+      personSlug: row.slug,
+      committeeFecId: null,
+      issueId: claim.issueId,
+      measureSlug: null,
+    }),
+    issueId: claim.issueId,
+    measureId: null,
+    measureKey: null,
+    measureSlug: null,
+    measureIdentifier: null,
+    bodyId: row.body_id,
+    evidenceMeasureKeys,
+    clockBodyId: null,
+  };
+}
+
+async function resolvePersonQuote(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  targetKey: string,
+): Promise<ResolvedTarget> {
+  if (parsePersonQuoteKey(targetKey) === null) {
+    return recordMissing('person_quote', targetKey);
+  }
+  // index: person_quotes_source_key_key, people_pkey
+  const [row] = await tx.execute<{
+    id: string;
+    person_id: string;
+    issue_id: string;
+    page_date: string | null;
+    source_url: string;
+    slug: string;
+    website: string | null;
+  }>(
+    sql`select q.id, q.person_id, q.issue_id, q.page_date::text as page_date, q.source_url,
+               p.slug, p.website
+        from person_quotes q
+        join people p on p.id = q.person_id
+        where q.source_key = ${targetKey}`,
+    'objects',
+  );
+  if (row === undefined || row.page_date === null) {
+    return recordMissing('person_quote', targetKey);
+  }
+  const target = { targetType: 'person_quote' as const, targetKey };
+  const scope = await recordScopeOf(tx, row.person_id);
+  const shows =
+    ownWordsShown(ctx, scope?.scope ?? null) &&
+    !withdrawn(await activeOverridesFor(tx, [target]), target);
+  return {
+    ...NO_RECORD_FIELDS,
+    ...target,
+    targetId: row.id,
+    personId: row.person_id,
+    personIds: [row.person_id],
+    personSlug: row.slug,
+    entityId: null,
+    committeeFecId: null,
+    cycle: null,
+    exists: true,
+    shows,
+    allowedHosts: allowedHostsFor('person_quote', {
+      ...NO_HOST_FACTS,
+      personSiteHosts: hostsOf([row.website, row.source_url]),
+    }),
+    clockPersonIds: [row.person_id],
+    itemUrl: recordLink({
+      ...target,
+      personSlug: row.slug,
+      committeeFecId: null,
+      issueId: row.issue_id,
+      measureSlug: null,
+    }),
+    issueId: row.issue_id,
+  };
+}
+
+async function resolveTopicLine(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  targetKey: string,
+): Promise<ResolvedTarget> {
+  const parts = parseTopicLineKey(targetKey);
+  if (parts === null) {
+    return recordMissing('topic_line', targetKey);
+  }
+  // index: people_source_key_key, issues_pkey
+  const [row] = await tx.execute<{ id: string; slug: string; issue_found: boolean }>(
+    sql`select p.id, p.slug,
+               exists (select 1 from issues i where i.id = ${parts.issueId}) as issue_found
+        from people p
+        where p.source_key = ${parts.personKey}`,
+    'objects',
+  );
+  if (row === undefined || !row.issue_found) {
+    return recordMissing('topic_line', targetKey);
+  }
+  const section = (await recordSectionsOf(tx, ctx, [row.id])).get(row.id);
+  const shows = section !== undefined && topicLinesShown(ctx, section.scope.scope, FEDERAL);
+  return {
+    ...NO_RECORD_FIELDS,
+    targetType: 'topic_line',
+    targetKey,
+    targetId: null,
+    personId: row.id,
+    personIds: [row.id],
+    personSlug: row.slug,
+    entityId: null,
+    committeeFecId: null,
+    cycle: null,
+    exists: true,
+    shows,
+    allowedHosts: allowedHostsFor('topic_line', NO_HOST_FACTS),
+    clockPersonIds: [row.id],
+    itemUrl: recordLink({
+      targetType: 'topic_line',
+      targetKey,
+      personSlug: row.slug,
+      committeeFecId: null,
+      issueId: parts.issueId,
+      measureSlug: null,
+    }),
+    issueId: parts.issueId,
+  };
+}
+
+async function resolveEntityTopicLink(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  targetKey: string,
+): Promise<ResolvedTarget> {
+  const parts = parseTopicLinkKey(targetKey);
+  if (parts === null) {
+    return recordMissing('entity_topic_link', targetKey);
+  }
+  // index: donor_entities_source_key_key, entity_topic_links_entity_issue_key
+  const [row] = await tx.execute<{
+    id: string;
+    status: string;
+    issue_id: string;
+    entity_id: string;
+    fec_committee_id: string | null;
+  }>(
+    sql`select t.id, t.status, t.issue_id, e.id as entity_id, e.fec_committee_id
+        from donor_entities e
+        join entity_topic_links t on t.entity_id = e.id and t.issue_id = ${parts.issueId}
+        where e.source_key = ${parts.entityKey}`,
+    'objects',
+  );
+  if (row === undefined) {
+    return recordMissing('entity_topic_link', targetKey);
+  }
+  const target = { targetType: 'entity_topic_link' as const, targetKey };
+  // The committee's own quoted pages: its topic links' quotes, then its facts' pages.
+  // index: entity_topic_links_entity_issue_key (entity prefix)
+  const quotes = await tx.execute<{ quote_url: string }>(
+    sql`select quote_url from entity_topic_links
+        where entity_id = ${row.entity_id}::uuid and quote_url is not null
+        order by source_key`,
+    'objects',
+  );
+  const entityHosts = [
+    ...hostsOf(quotes.map((quote) => quote.quote_url)),
+    ...(await entityHostsOf(tx, row.entity_id)),
+  ];
+  const clockPersonIds = await spendingPeopleOfEntity(tx, row.entity_id);
+  const shows =
+    row.status === 'listed' &&
+    topicListsPublished(ctx) &&
+    !withdrawn(await activeOverridesFor(tx, [target]), target);
+  return {
+    ...NO_RECORD_FIELDS,
+    ...target,
+    targetId: row.id,
+    personId: null,
+    personIds: [],
+    personSlug: null,
+    entityId: row.entity_id,
+    committeeFecId: row.fec_committee_id,
+    cycle: null,
+    exists: true,
+    shows,
+    allowedHosts: allowedHostsFor('entity_topic_link', { ...NO_HOST_FACTS, entityHosts }),
+    clockPersonIds,
+    itemUrl: recordLink({
+      ...target,
+      personSlug: null,
+      committeeFecId: row.fec_committee_id,
+      issueId: row.issue_id,
+      measureSlug: null,
+    }),
+    issueId: row.issue_id,
+  };
+}
+
+/** A record target by its key; null for a target type that is not a record target. */
+export async function resolveRecordTarget(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  target: { targetType: string; targetKey: string },
+): Promise<ResolvedTarget | null> {
+  if (!isRecordTargetType(target.targetType)) {
+    return null;
+  }
   switch (target.targetType) {
-    case 'money_row':
-      return resolveMoneyRow(tx, shown, target.targetKey);
-    case 'entity_link':
-      return resolveEntityLink(tx, shown, target.targetKey);
-    case 'entity_platform':
-      return resolveEntityPlatform(tx, shown, target.targetKey);
-    case 'finance_link':
-      return resolveFinanceLink(tx, shown, target.targetKey);
-    case 'funding_none':
-      return resolveFundingNone(tx, shown, target.targetKey);
+    case 'member_vote':
+      return resolveMemberVote(tx, ctx, target.targetKey);
+    case 'measure_label':
+      return resolveMeasureLabel(tx, ctx, target.targetKey);
+    case 'claim':
+      return resolveClaim(tx, ctx, target.targetKey);
+    case 'person_quote':
+      return resolvePersonQuote(tx, ctx, target.targetKey);
+    case 'topic_line':
+      return resolveTopicLine(tx, ctx, target.targetKey);
+    case 'entity_topic_link':
+      return resolveEntityTopicLink(tx, ctx, target.targetKey);
+  }
+}
+
+/** Money types to resolveMoneyTarget, record types to resolveRecordTarget; null for an unknown type. */
+export async function resolveTarget(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  target: { targetType: string; targetKey: string },
+): Promise<ResolvedTarget | null> {
+  return isMoneyTargetType(target.targetType)
+    ? resolveMoneyTarget(tx, ctx, target)
+    : resolveRecordTarget(tx, ctx, target);
+}
+
+/** The key a person-scoped link names once its person key is known; null when it cannot hold it. */
+async function personScopedKey(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  parsed: ParsedItemUrl,
+  personKey: string,
+): Promise<string | null> {
+  try {
+    if (parsed.targetType === 'funding_none') {
+      return parsed.none === null
+        ? null
+        : fundingNoneKey(personKey, FEDERAL, parsed.none.cycle, parsed.none.line);
+    }
+    if (parsed.targetType === 'member_vote') {
+      return parsed.rollCallKey === null
+        ? null
+        : memberVoteKey({ rollCallKey: parsed.rollCallKey, personKey });
+    }
+    if (parsed.targetType === 'topic_line') {
+      return parsed.issueId === null ? null : topicLineKey(personKey, parsed.issueId);
+    }
+    if (parsed.targetType === 'claim') {
+      if (parsed.familyId === null || parsed.bodyKey === null) {
+        return null;
+      }
+      const base = { personKey, bodyKey: parsed.bodyKey, familyId: parsed.familyId };
+      const votes = claimKey({ ...base, kind: 'votes' });
+      const found = await resolveRecordTarget(tx, ctx, { targetType: 'claim', targetKey: votes });
+      // The path carries no kind: the votes claim, else the sponsorship claim.
+      return found?.exists === true ? votes : claimKey({ ...base, kind: 'sponsorship' });
+    }
+    // The link carries the whole key: a money row, a finance link, a quote.
+    return parsed.targetKey;
+  } catch {
+    return null; // a person key the target's key cannot hold
   }
 }
 
 /**
- * The money target an item link names, or null unless the link parses on the public origin and
- * its key belongs to the path's subject: a row or link of that person, a fact of that committee.
- * The link is read as text and never fetched.
+ * The target an item link names, or null unless the link parses on the public origin and its key
+ * belongs to the path's subject: a person-scoped key of that person, a fact or placement of that
+ * committee. The link is read as text and never fetched (INV-88).
  */
 export async function resolveItemUrl(
   tx: Db | Tx,
   ctx: RecordContext,
   url: string,
   publicOrigin: string,
-): Promise<ResolvedMoneyTarget | null> {
+): Promise<ResolvedTarget | null> {
   const parsed = parseItemUrl(url, publicOrigin);
-  // A record link is not a money target: the money kind answers it as an unknown link.
-  if (parsed === null || !isMoneyTargetType(parsed.targetType)) {
+  if (parsed === null) {
     return null;
   }
   if (parsed.committeeFecId !== null) {
     if (parsed.targetKey === null) {
       return null;
     }
-    const resolved = await resolveMoneyTarget(tx, ctx, {
+    const resolved = await resolveTarget(tx, ctx, {
       targetType: parsed.targetType,
       targetKey: parsed.targetKey,
     });
     return resolved !== null && resolved.committeeFecId === parsed.committeeFecId ? resolved : null;
+  }
+  if (parsed.measureSlug !== null) {
+    // index: measures_slug_key
+    const [measure] = await tx.execute<{ source_key: string }>(
+      sql`select source_key from measures where slug = ${parsed.measureSlug}`,
+      'objects',
+    );
+    return measure === undefined
+      ? null
+      : resolveRecordTarget(tx, ctx, {
+          targetType: 'measure_label',
+          targetKey: measure.source_key,
+        });
   }
   if (parsed.personSlug === null) {
     return null;
@@ -449,28 +1123,18 @@ export async function resolveItemUrl(
   if (person === null) {
     return null;
   }
-  let targetKey = parsed.targetKey;
-  if (parsed.none !== null) {
-    // index: people_pkey
-    const [row] = await tx.execute<{ source_key: string }>(
-      sql`select source_key from people where id = ${person.id}::uuid`,
-      'objects',
-    );
-    if (row === undefined) {
-      return null;
-    }
-    try {
-      targetKey = fundingNoneKey(row.source_key, FEDERAL, parsed.none.cycle, parsed.none.line);
-    } catch {
-      return null; // a person key no "none" key can hold
-    }
+  // index: people_pkey
+  const [row] = await tx.execute<{ source_key: string }>(
+    sql`select source_key from people where id = ${person.id}::uuid`,
+    'objects',
+  );
+  if (row === undefined) {
+    return null;
   }
+  const targetKey = await personScopedKey(tx, ctx, parsed, row.source_key);
   if (targetKey === null) {
     return null;
   }
-  const resolved = await resolveMoneyTarget(tx, ctx, {
-    targetType: parsed.targetType,
-    targetKey,
-  });
+  const resolved = await resolveTarget(tx, ctx, { targetType: parsed.targetType, targetKey });
   return resolved !== null && resolved.personIds.includes(person.id) ? resolved : null;
 }

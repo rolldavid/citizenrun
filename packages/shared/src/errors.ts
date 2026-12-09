@@ -62,6 +62,7 @@ export const ERROR_CODES = {
   not_in_results: { status: 422, message: 'The office was not shown by this search.' },
   account_too_new: { status: 422, message: 'The account is too new for this action.' },
   link_invalid: { status: 422, message: 'The link is not a safe https link.' },
+  candidate_tools_off: { status: 403, message: 'Candidate tools are off in this state.' },
   email_required: { status: 422, message: 'An email address is required for this setting.' },
   push_not_supported: {
     status: 422,
@@ -76,6 +77,11 @@ export const ERROR_CODES = {
     message: 'The ballot line is not available for this office.',
   },
   source_not_official: { status: 422, message: 'The cited link is not on an allowed host.' },
+  measure_recently_reviewed: {
+    status: 409,
+    message:
+      'A report on this measure was rejected in the last 30 days with the same official page.',
+  },
   already_decided: { status: 409, message: 'The item was already decided.' },
   already_held: { status: 409, message: 'A legal hold exists for this item.' },
   already_active: { status: 409, message: 'The version is already active.' },

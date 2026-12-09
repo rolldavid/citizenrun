@@ -5,6 +5,7 @@ import {
   baseMoneyRows,
   insertMoneySurfaceFixture,
   insertRecordOverride,
+  insertRecordSurfaceFixture,
   insertUser,
 } from '@citizenrun/db/testing';
 import type { MoneySurfaceFixture } from '@citizenrun/db/testing';
@@ -127,6 +128,33 @@ describe('TEST-money-privacy', () => {
     });
     expect(created.status).toBe(201);
     expect(findForbiddenKeys(await created.json())).toEqual([]);
+  });
+
+  it('no record response holds a forbidden key', async () => {
+    const record = await insertRecordSurfaceFixture(app.deps.db);
+    resetRecordContextCache();
+    app.deps.clock.advance(FLAG_CACHE_MS);
+    const holder = record.holderId;
+    const reads = [
+      `/v1/people/${holder}/record`,
+      `/v1/people/${holder}/record/${record.issueId}/votes`,
+      `/v1/people/${holder}/record/${record.issueId}/votes?group=larger`,
+      `/v1/measures/${record.measureSlug}`,
+      '/v1/rubric',
+      '/v1/records/coverage',
+      '/v1/records/coverage?scope=US',
+      `/v1/people/${holder}/quotes`,
+      '/v1/corrections',
+      `/v1/money/topics/${record.issueId}`,
+      `/v1/people/${holder}`,
+      `/v1/offices/${record.officeSlug}`,
+    ];
+    for (const path of reads) {
+      const response = await app.request.get(path);
+      const text = await response.text();
+      expect(response.status, `${path}: ${text.slice(0, 200)}`).toBe(200);
+      expect(findForbiddenKeys(JSON.parse(text)), path).toEqual([]);
+    }
   });
 
   it('no earmarked count under five is ever sent', async () => {

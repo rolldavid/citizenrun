@@ -240,6 +240,7 @@ describe('the queue registry', () => {
       'data-ops.digest': ['stately', 300, 3600, 300, null],
       'records.poll': ['singleton', 60, 900, 300, null],
       'records.load': ['singleton', 300, 3600, 14400, 60],
+      'record-notices.send': ['singleton', 300, 3600, 3600, 60],
     };
     const boss = await startBoss();
     // ops.dead last: the other queues name it as their dead letter.
@@ -2328,5 +2329,55 @@ describe('the records queues and schedule', () => {
         await boss.unschedule(entry.queue, entry.key);
       }
     }
+  });
+});
+
+describe('the notice queue', () => {
+  it('record-notices.send is registered with its options and has no schedule', async () => {
+    const registry = QUEUE_REGISTRY.filter(
+      (definition) => definition.name === 'record-notices.send',
+    );
+    expect(registry).toHaveLength(1);
+    expect(SCHEDULE_REGISTRY.some((entry) => entry.queue === 'record-notices.send')).toBe(false);
+
+    const boss = await startBoss();
+    await boss.deleteQueue('record-notices.send');
+    const workOptions = new Map<string, unknown>();
+    const record = (name: string, options: unknown): Promise<string> => {
+      workOptions.set(name, options);
+      return Promise.resolve(`fixture-worker-${name}`);
+    };
+    vi.spyOn(boss, 'work').mockImplementation(record);
+    await registerQueues(boss, await runtimeFor(boss), registry);
+
+    // Written out, not read from QUEUE_OPTIONS, so a changed value fails here.
+    const queue = await boss.getQueue('record-notices.send');
+    expect({
+      policy: queue?.policy,
+      retryLimit: queue?.retryLimit,
+      retryBackoff: queue?.retryBackoff,
+      retryDelay: queue?.retryDelay,
+      retryDelayMax: queue?.retryDelayMax,
+      expireInSeconds: queue?.expireInSeconds,
+      heartbeatSeconds: queue?.heartbeatSeconds ?? null,
+      deleteAfterSeconds: queue?.deleteAfterSeconds,
+      deadLetter: queue?.deadLetter,
+    }).toEqual({
+      policy: 'singleton',
+      retryLimit: 2,
+      retryBackoff: true,
+      retryDelay: 300,
+      retryDelayMax: 3600,
+      expireInSeconds: 3600,
+      heartbeatSeconds: 60,
+      deleteAfterSeconds: 86400,
+      deadLetter: 'ops.dead',
+    });
+    expect(workOptions.get('record-notices.send')).toEqual({
+      batchSize: 1,
+      includeMetadata: true,
+      localConcurrency: 1,
+      pollingIntervalSeconds: 10,
+    });
   });
 });

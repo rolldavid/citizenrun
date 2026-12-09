@@ -104,9 +104,17 @@ export {
 } from './tile-world.ts';
 export {
   FEATURE_TABLES,
+  RECORDS_LIVE_MARKER,
   captureStatements,
+  isRecordsLiveStatement,
   statementsNamingFeatureTables,
 } from './statement-capture.ts';
+export {
+  RECORD_MARKER,
+  clearRecordTables,
+  insertRecordSurfaceFixture,
+} from './record-surface-fixture.ts';
+export type { RecordSurfaceFixture } from './record-surface-fixture.ts';
 export {
   MONEY_MARKER_CENTS,
   MONEY_MARKER_NAME,

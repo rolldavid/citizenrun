@@ -5,9 +5,22 @@ import { registerRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv, RouteContext } from '../../router.ts';
 import { createRecordReportHandler, createRecordReportRoute } from './create-record-report.ts';
 import { listCorrectionsHandler, listCorrectionsRoute } from './list-corrections.ts';
+import { measureRoutes } from './measure-routes.ts';
+import { personRecordRoutes } from './person-record-routes.ts';
+import { replyRoutes } from './reply-routes.ts';
 
-/** The paths of the record routes, as the router matches them. */
-const RECORD_PATHS = ['/record-reports', '/corrections'] as const;
+/** The paths of the record routes, as the router matches them, the sub-routers' included. */
+const RECORD_PATHS = [
+  '/record-reports',
+  '/corrections',
+  '/people/:id/record',
+  '/people/:id/record/*',
+  '/people/:id/quotes',
+  '/people/:id/replies/*',
+  '/measures/*',
+  '/rubric',
+  '/records/*',
+] as const;
 
 /**
  * No record response is held in any cache, success or error, so a sourced dispute hides its item
@@ -33,4 +46,7 @@ export function registerRecordRoutes(
   }
   registerRoute(router, createRecordReportRoute, createRecordReportHandler(deps), ctx);
   registerRoute(router, listCorrectionsRoute, listCorrectionsHandler(deps), ctx);
+  router.route('/', personRecordRoutes(deps, ctx));
+  router.route('/', measureRoutes(deps, ctx));
+  router.route('/', replyRoutes(deps, ctx));
 }

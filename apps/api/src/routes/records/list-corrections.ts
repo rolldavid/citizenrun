@@ -28,7 +28,7 @@ export const listCorrectionsRoute = defineRoute({
       content: { 'application/json': { schema: CorrectionsPageSchema } },
     },
     400: { description: 'The request or the cursor is not valid.', content: ERROR_RESPONSE },
-    404: { description: 'Funding is off.', content: ERROR_RESPONSE },
+    404: { description: 'Funding and the Record are both off.', content: ERROR_RESPONSE },
     426: { description: 'The build is too old.', content: ERROR_RESPONSE },
     429: { description: 'Too many requests.', content: ERROR_RESPONSE },
   },

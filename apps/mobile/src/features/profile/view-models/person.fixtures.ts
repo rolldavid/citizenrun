@@ -90,6 +90,7 @@ const CAROL_WYNN: PersonDetail = {
   tools: { claims: false, links: false, help: false },
   help: null,
   funding: null,
+  record: null,
   viewer: {
     following: false,
     isOwner: false,

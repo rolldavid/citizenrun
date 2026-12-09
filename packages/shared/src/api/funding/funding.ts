@@ -22,10 +22,12 @@ import type {
   CommitteeDetail,
   ErrorEnvelope,
   GetPersonMoneyParams,
+  GetTopicMoneyListParams,
   ListPersonMoneyRowsParams,
   MoneyMethod,
   MoneyRowPage,
   PersonMoney,
+  TopicMoneyList,
 } from '../model';
 
 import { apiFetch } from '../../http/mutator.ts';
@@ -267,6 +269,598 @@ export function useGetMoneyMethod<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getGetMoneyMethodQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetTopicMoneyListUrl = (
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: GetTopicMoneyListParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/money/topics/${issueId}?${stringifiedParams}`
+    : `/v1/money/topics/${issueId}`;
+};
+
+export const getTopicMoneyList = async (
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: GetTopicMoneyListParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<TopicMoneyList> => {
+  return apiFetch<TopicMoneyList>(getGetTopicMoneyListUrl(issueId, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetTopicMoneyListInfiniteQueryKey = (
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: GetTopicMoneyListParams,
+) => {
+  return ['infinite', `/v1/money/topics/${issueId}`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetTopicMoneyListQueryKey = (
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: GetTopicMoneyListParams,
+) => {
+  return [`/v1/money/topics/${issueId}`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetTopicMoneyListInfiniteQueryOptions = <
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof getTopicMoneyList>>,
+    GetTopicMoneyListParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: GetTopicMoneyListParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getTopicMoneyList>>,
+        TError,
+        TData,
+        QueryKey,
+        GetTopicMoneyListParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetTopicMoneyListInfiniteQueryKey(issueId, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getTopicMoneyList>>,
+    QueryKey,
+    GetTopicMoneyListParams['cursor']
+  > = ({ signal, pageParam }) =>
+    getTopicMoneyList(
+      issueId,
+      { ...params, ...(pageParam != null ? { cursor: pageParam } : {}) },
+      { signal, ...requestOptions },
+    );
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: issueId !== null && issueId !== undefined,
+    ...queryOptions,
+  } as UseInfiniteQueryOptions<
+    Awaited<ReturnType<typeof getTopicMoneyList>>,
+    TError,
+    TData,
+    QueryKey,
+    GetTopicMoneyListParams['cursor']
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetTopicMoneyListInfiniteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getTopicMoneyList>>
+>;
+export type GetTopicMoneyListInfiniteQueryError = ErrorType<ErrorEnvelope>;
+
+export function useGetTopicMoneyListInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof getTopicMoneyList>>,
+    GetTopicMoneyListParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params: undefined | GetTopicMoneyListParams,
+  options: {
+    query: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getTopicMoneyList>>,
+        TError,
+        TData,
+        QueryKey,
+        GetTopicMoneyListParams['cursor']
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTopicMoneyList>>,
+          TError,
+          Awaited<ReturnType<typeof getTopicMoneyList>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetTopicMoneyListInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof getTopicMoneyList>>,
+    GetTopicMoneyListParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: GetTopicMoneyListParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getTopicMoneyList>>,
+        TError,
+        TData,
+        QueryKey,
+        GetTopicMoneyListParams['cursor']
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTopicMoneyList>>,
+          TError,
+          Awaited<ReturnType<typeof getTopicMoneyList>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetTopicMoneyListInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof getTopicMoneyList>>,
+    GetTopicMoneyListParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: GetTopicMoneyListParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getTopicMoneyList>>,
+        TError,
+        TData,
+        QueryKey,
+        GetTopicMoneyListParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetTopicMoneyListInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof getTopicMoneyList>>,
+    GetTopicMoneyListParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: GetTopicMoneyListParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof getTopicMoneyList>>,
+        TError,
+        TData,
+        QueryKey,
+        GetTopicMoneyListParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetTopicMoneyListInfiniteQueryOptions(issueId, params, options);
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetTopicMoneyListQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTopicMoneyList>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: GetTopicMoneyListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTopicMoneyList>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetTopicMoneyListQueryKey(issueId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getTopicMoneyList>>> = ({ signal }) =>
+    getTopicMoneyList(issueId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: issueId !== null && issueId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getTopicMoneyList>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetTopicMoneyListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getTopicMoneyList>>
+>;
+export type GetTopicMoneyListQueryError = ErrorType<ErrorEnvelope>;
+
+export function useGetTopicMoneyList<
+  TData = Awaited<ReturnType<typeof getTopicMoneyList>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params: undefined | GetTopicMoneyListParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTopicMoneyList>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTopicMoneyList>>,
+          TError,
+          Awaited<ReturnType<typeof getTopicMoneyList>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetTopicMoneyList<
+  TData = Awaited<ReturnType<typeof getTopicMoneyList>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: GetTopicMoneyListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTopicMoneyList>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTopicMoneyList>>,
+          TError,
+          Awaited<ReturnType<typeof getTopicMoneyList>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetTopicMoneyList<
+  TData = Awaited<ReturnType<typeof getTopicMoneyList>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: GetTopicMoneyListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTopicMoneyList>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetTopicMoneyList<
+  TData = Awaited<ReturnType<typeof getTopicMoneyList>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  issueId:
+    | 'rent-housing'
+    | 'utility-bills'
+    | 'data-centers-ai'
+    | 'climate'
+    | 'corporate-subsidies'
+    | 'property-taxes'
+    | 'wages-workers'
+    | 'policing-justice'
+    | 'healthcare'
+    | 'medicare-for-all'
+    | 'schools'
+    | 'water-land'
+    | 'transit'
+    | 'voting-access'
+    | 'money-in-politics'
+    | 'nominations'
+    | 'public-money'
+    | 'defund-israel'
+    | 'foreign-wars',
+  params?: GetTopicMoneyListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTopicMoneyList>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetTopicMoneyListQueryOptions(issueId, params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;
