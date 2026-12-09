@@ -800,9 +800,9 @@ government_types:
         powers:
           - power: 'public-employee-bargaining'
             relevance: 2
-            source_url: 'https://www.bsbmt.gov/27/Government'
-            quote: 'The Chief Executive informs the Council of Commissioners of the state of governmental affairs; recommends measures to improve governmental operations and conditions within the city-county; appoints Citizen Boards & Committees; approves or vetoes all Council Bills (which may be overridden by a 2/3 vote); calls special Council meetings; negotiates collective bargaining agreements; and presents and prepares financial reports.'
-            citation: 'Butte-Silver Bow, Government page'
+            source_url: 'https://www.bsbmt.gov/127/Chief-Executive'
+            quote: 'The Chief Executive is the elected leader of the executive branch of local government. The office functions as the CEO of the consolidated city-county, with responsibilities that include: Enforcing state and local laws within Butte-Silver Bow. Informing the Council of Commissioners about governmental affairs and recommending measures to improve operations. Appointing citizen boards and commissions to involve residents in governance. Calling special council meetings when urgent matters arise. Negotiating collective bargaining agreements with employee unions.'
+            citation: 'Butte-Silver Bow, Chief Executive page'
         pay: null
         pay_range: null
         benefits: null
