@@ -18,6 +18,7 @@ import type { LoaderTable } from './columns.ts';
 import type { PhotoPlacement } from './copy-assets.ts';
 import { materialChangeQuery } from './holds.ts';
 import { refreshPowerSearch } from './power-search.ts';
+import { rowSuppressed, suppressedValue, suppressionFieldOf } from './suppressions.ts';
 import type { FullFile } from './tables.ts';
 
 // The upsert of PIPE-loader (P8-53), run in one transaction. Each table's statement
@@ -105,21 +106,26 @@ function upsertWithChanges(bound: Bound, spec: UpsertSpec): SQL {
     from up left join prior on ${keyMatch(table, 'prior', 'up')}`;
 }
 
-/** Retires the live rows of a full file that the staged file lacks, one `retire` change each (A4). */
+/**
+ * Retires the live rows of a full file that the staged file lacks, one `retire` change each (A4).
+ * `suppressed`, a condition on `t`, makes a staged row read as absent (PIPE-loader-suppressions).
+ */
 function retireWithChanges(
   bound: Bound,
   table:
     'jurisdictions' | 'districts' | 'district_registrations' | 'offices' | 'elections' | 'people',
   extra: SQL = sql``,
+  suppressed: SQL = sql`false`,
 ): SQL {
   const alsoSet = table === 'offices' ? sql`, updated_at = ${bound.now}` : sql``;
   // index: bundle_rows_key
   return sql`with gone as (
       update ${id(table)} t set retired_at = ${bound.now}${alsoSet}
       where t.retired_at is null
-        and not exists (select 1 from staging.bundle_rows s
-                        where s.bundle_id = ${bound.b} and s.file = ${nameLiteral(table)}
-                          and s.source_key = t.source_key)
+        and (not exists (select 1 from staging.bundle_rows s
+                         where s.bundle_id = ${bound.b} and s.file = ${nameLiteral(table)}
+                           and s.source_key = t.source_key)
+             or ${suppressed})
         ${extra}
       returning t.id)
     insert into bundle_changes (bundle_id, table_name, row_key, op, before)
@@ -158,6 +164,24 @@ function stagedColumns(
     items.push(sql`${value} as ${id(name)}`);
   }
   return list(items);
+}
+
+/**
+ * `refs` with every column a suppression may name (SUPPRESSION_PAIRS) written null when its row,
+ * keyed by `keyExpr`, is suppressed; a column not in `refs` takes the staged field of its name.
+ */
+function suppressedRefs(
+  table: 'people' | 'offices',
+  keyExpr: SQL,
+  refs: Readonly<Record<string, SQL>>,
+): Record<string, SQL> {
+  const out: Record<string, SQL> = { ...refs };
+  for (const { name, type } of LOADER_COLUMNS[table]) {
+    if (suppressionFieldOf(table, name) !== null) {
+      out[name] = suppressedValue(table, keyExpr, name, refs[name] ?? stagedValue('s', name, type));
+    }
+  }
+  return out;
 }
 
 function overrideKept(name: string): SQL {
@@ -263,20 +287,22 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
   const { b, now } = bound;
   const columns = ['id', ...loaderColumnNames('offices'), 'updated_at'];
   // index: bundle_rows_key; jurisdictions_source_key_key; districts_source_key_key
+  // A suppressed column is written null and compared as null (PIPE-loader-suppressions).
   const source = sql`select s.id, ${stagedColumns(
     'offices',
-    {
+    suppressedRefs('offices', sql`s.source_key`, {
       jurisdiction_id: sql`j.id`,
       district_id: sql`d.id`,
       state: sql`j.state`,
       changed_at: now,
-    },
+    }),
     { updated_at: now },
   )}
     from staging.bundle_rows s
     join jurisdictions j on j.source_key = s.data ->> 'jurisdiction_key'
     join districts d on d.source_key = s.data ->> 'district_key'
-    where s.bundle_id = ${b} and s.file = 'offices'`;
+    where s.bundle_id = ${b} and s.file = 'offices'
+      and not ${rowSuppressed('offices', sql`s.source_key`)}`;
   // index: load_changed_offices_pkey
   const material = sql`exists (select 1 from load_changed_offices c where c.office_id = t.id)`;
   await run(
@@ -294,7 +320,10 @@ async function officesStep(tx: Tx, bound: Bound): Promise<void> {
       orWhere: material,
     }),
   );
-  await run(tx, retireWithChanges(bound, 'offices'));
+  await run(
+    tx,
+    retireWithChanges(bound, 'offices', sql``, rowSuppressed('offices', sql`t.source_key`)),
+  );
 }
 
 /** The offices whose children a full child file replaces: staged, retired by this load, or named by a staged child row. */
@@ -454,6 +483,7 @@ async function personTargetsStep(tx: Tx, bound: Bound): Promise<void> {
     sql`insert into load_person_targets (person_key, target_id, depth)
       with recursive keys(person_key, start_id) as (
         select s.source_key, s.id from staging.bundle_rows s where s.bundle_id = ${b} and s.file = 'people'
+          and not ${rowSuppressed('people', sql`s.source_key`)}
         union
         select p.source_key, p.id
         from staging.bundle_rows s join people p on p.source_key = s.data ->> 'person_key'
@@ -517,13 +547,16 @@ async function peopleStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<voi
   const merged = sql`(tg.target_id <> s.id)`;
   const photo = (field: string): SQL =>
     sql`case when jsonb_typeof(s.data -> 'photo') = 'object' then s.data -> 'photo' ->> ${nameLiteral(field)} end`;
+  const key = sql`case when ${merged} then sv.source_key else s.source_key end`;
   // A merged-away person writes to its survivor, keeping the survivor's own identity columns; one
-  // staged row per target, the survivor's own row first (T-people).
+  // staged row per target, the survivor's own row first (T-people). A '*'-suppressed person has
+  // no target, so it is neither written nor un-retired; a suppressed photo or website is written
+  // null (PIPE-loader-suppressions).
   // index: bundle_rows_key; load_person_targets_pkey; people_pkey
   const source = sql`select distinct on (tg.target_id) tg.target_id as id, ${stagedColumns(
     'people',
-    {
-      source_key: sql`case when ${merged} then sv.source_key else s.source_key end`,
+    suppressedRefs('people', key, {
+      source_key: key,
       slug: sql`case when ${merged} then sv.slug else s.data ->> 'slug' end`,
       origin: sql`case when ${merged} then sv.origin else nullif(s.data -> 'origin', 'null'::jsonb) end`,
       retired_at: sql`case when ${merged} then sv.retired_at end`,
@@ -533,7 +566,7 @@ async function peopleStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<voi
       photo_credit: photo('credit_text'),
       photo_license: photo('license'),
       photo_source_url: photo('source_url'),
-    },
+    }),
   )}
     from staging.bundle_rows s
     join load_person_targets tg on tg.person_key = s.source_key
@@ -554,7 +587,7 @@ async function peopleStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<voi
     }),
   );
   // Only people the bundle created are retired by absence, never a merged row or a survivor a
-  // staged person writes to (PIPE-loader).
+  // staged person writes to (PIPE-loader); a '*'-suppressed person reads as absent.
   await run(
     tx,
     retireWithChanges(
@@ -562,6 +595,7 @@ async function peopleStep(tx: Tx, bound: Bound, ctx: UpsertContext): Promise<voi
       'people',
       sql`and t.origin ->> 'created_by' = 'bundle' and t.merged_into is null
           and not exists (select 1 from load_person_targets g where g.target_id = t.id)`,
+      rowSuppressed('people', sql`t.source_key`),
     ),
   );
 }
@@ -627,7 +661,8 @@ async function officeholdersStep(tx: Tx, bound: Bound): Promise<void> {
     from staging.bundle_rows s
     join offices o on o.source_key = s.data ->> 'office_key'
     join load_person_targets tg on tg.person_key = s.data ->> 'person_key'
-    where s.bundle_id = ${b} and s.file = 'officeholders'`;
+    where s.bundle_id = ${b} and s.file = 'officeholders'
+      and not ${rowSuppressed('officeholders', sql`s.source_key`)}`;
   await run(
     tx,
     upsertWithChanges(bound, {
@@ -636,6 +671,7 @@ async function officeholdersStep(tx: Tx, bound: Bound): Promise<void> {
       columns: ['id', ...loaderColumnNames('officeholders')],
     }),
   );
+  // A '*'-suppressed holder reads as absent from the file, so a live one is deleted.
   // index: officeholders_office; bundle_rows_key
   await run(
     tx,
@@ -645,8 +681,9 @@ async function officeholdersStep(tx: Tx, bound: Bound): Promise<void> {
       'h',
       sql`delete from officeholders h using par
           where h.office_id = par.id
-            and not exists (select 1 from staging.bundle_rows s
-                            where s.bundle_id = ${b} and s.file = 'officeholders' and s.source_key = h.source_key)`,
+            and (not exists (select 1 from staging.bundle_rows s
+                             where s.bundle_id = ${b} and s.file = 'officeholders' and s.source_key = h.source_key)
+                 or ${rowSuppressed('officeholders', sql`h.source_key`)})`,
       sql`par as (${officeParents(bound, 'officeholders')}),`,
     ),
   );
