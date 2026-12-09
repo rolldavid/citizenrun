@@ -132,9 +132,9 @@ government_types:
           district_count: null
           label_pattern: null
         body_size:
-          value: 9
+          value: 1
           source_url: 'https://www.scstatehouse.gov/sess124_2021-2022/bills/910.htm'
-          quote: 'The governing body of the School District of Berkeley County shall be a nine-member board known as the Berkeley County Board of Education.'
+          quote: 'One member shall be elected from the county at large.'
           citation: 'Act 518 of 1982, § 1, as amended by Act 251 of 2022'
         stagger:
           - group: 'A'
