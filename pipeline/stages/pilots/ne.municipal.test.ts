@@ -313,9 +313,10 @@ describe('Nebraska statute pass, municipal', () => {
       expectPowers(OMAHA, `Omaha city City Council, District ${String(n)}`, 'omaha-city-council', [
         ['zoning-land-use', 3, law('14-402')],
         ['building-energy-codes', 3, law('18-132')],
-        ['utility-rates', 3, law('14-106')],
+        ['utility-rates', 2, law('14-106')],
         ['tax-abatements', 2, law('18-2116')],
         ['public-health-programs', 2, law('14-103')],
+        ['police-jail-budget', 2, law('14-601')],
         ['local-transport-funding', 2, law('14-385')],
         ['property-tax-levy', 2, law('14-102')],
         ['public-employee-bargaining', 3, law('14-215')],

@@ -118,7 +118,7 @@ government_types:
             quote: '(1) The city council of any city or board of trustees of any village may adopt by ordinance the conditions, provisions, limitations, and terms of a plumbing code, an electrical code, a fire prevention code, a building or construction code, and any other standard code which contains rules and regulations printed as a code in book, pamphlet, or electronic form, by reference to such code, or portions thereof, alone, without setting forth in the ordinance the conditions, provisions, limitations, and terms of such code.'
             citation: Neb. Rev. Stat. 18-132(1)
           - power: utility-rates
-            relevance: 3
+            relevance: 2
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-106
             quote: 'The city council of a city of the metropolitan class shall have the power to regulate and provide for the lighting of streets, laying down gas and other pipes, and erection of lampposts, electric towers, or other apparatus; to regulate the sale and use of gas and electric lights; to fix and determine from time to time the price of gas, the charge of electric lights and power, and the rents of gas meters within the city, when not furnished by public authority, and regulate the inspection of such gas meters;'
             citation: Neb. Rev. Stat. 14-106
@@ -132,6 +132,11 @@ government_types:
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-103
             quote: 'The city council may create a board of health in cases of a general epidemic or may cooperate with the boards of health provided by the laws of this state.'
             citation: Neb. Rev. Stat. 14-103
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-601
+            quote: 'The city council of a city of the metropolitan class shall have the power and the duty to appoint a chief of police and all other members of the police force to the extent that funds may be available to pay their salaries and as may be necessary to protect citizens and property and maintain peace and good order.'
+            citation: Neb. Rev. Stat. 14-601
           - power: local-transport-funding
             relevance: 2
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=14-385
