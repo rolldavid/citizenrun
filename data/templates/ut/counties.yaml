@@ -57,7 +57,7 @@ government_types:
               weekday: 'mon'
             year_offset: 1
           source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
-          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          quote: "an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer's election and until a successor is elected or appointed and qualified"
           citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
@@ -196,12 +196,12 @@ government_types:
           - power: 'police-jail-budget'
             relevance: 2
             source_url: 'https://le.utah.gov/xcode/Title17/Chapter65/C17-65-S302_2025110620251206.html'
-            quote: 'if the county executive is an elected county executive, exercise a power of veto over the county legislative body''s legislative enactments, which are defined as county ordinances and budget appropriations, and include an item veto upon budget appropriations, in the manner provided by the optional plan of county government;'
+            quote: "if the county executive is an elected county executive, exercise a power of veto over the county legislative body's legislative enactments, which are defined as county ordinances and budget appropriations, and include an item veto upon budget appropriations, in the manner provided by the optional plan of county government;"
             citation: 'Utah Code 17-65-302(12)'
           - power: 'public-employee-bargaining'
             relevance: 2
             source_url: 'https://le.utah.gov/xcode/Title17/Chapter65/C17-65-S302_2025110620251206.html'
-            quote: 'except as otherwise delegated by statute to another county officer, supervise and direct the county''s centralized budgeting, accounting, personnel management, purchasing, and other service functions;'
+            quote: "except as otherwise delegated by statute to another county officer, supervise and direct the county's centralized budgeting, accounting, personnel management, purchasing, and other service functions;"
             citation: 'Utah Code 17-65-302(8)'
         pay:
           local: true
@@ -265,7 +265,7 @@ government_types:
               weekday: 'mon'
             year_offset: 1
           source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
-          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          quote: "an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer's election and until a successor is elected or appointed and qualified"
           citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
@@ -350,7 +350,7 @@ government_types:
               weekday: 'mon'
             year_offset: 1
           source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
-          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          quote: "an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer's election and until a successor is elected or appointed and qualified"
           citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
@@ -435,7 +435,7 @@ government_types:
               weekday: 'mon'
             year_offset: 1
           source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
-          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          quote: "an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer's election and until a successor is elected or appointed and qualified"
           citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
@@ -517,7 +517,7 @@ government_types:
               weekday: 'mon'
             year_offset: 1
           source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
-          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          quote: "an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer's election and until a successor is elected or appointed and qualified"
           citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
@@ -589,7 +589,7 @@ government_types:
               weekday: 'mon'
             year_offset: 1
           source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
-          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          quote: "an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer's election and until a successor is elected or appointed and qualified"
           citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
@@ -666,7 +666,7 @@ government_types:
               weekday: 'mon'
             year_offset: 1
           source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
-          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          quote: "an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer's election and until a successor is elected or appointed and qualified"
           citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
@@ -738,7 +738,7 @@ government_types:
               weekday: 'mon'
             year_offset: 1
           source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
-          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          quote: "an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer's election and until a successor is elected or appointed and qualified"
           citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
@@ -815,7 +815,7 @@ government_types:
               weekday: 'mon'
             year_offset: 1
           source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
-          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          quote: "an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer's election and until a successor is elected or appointed and qualified"
           citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
@@ -887,7 +887,7 @@ government_types:
               weekday: 'mon'
             year_offset: 1
           source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
-          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          quote: "an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer's election and until a successor is elected or appointed and qualified"
           citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
