@@ -1,0 +1,2325 @@
+# Nevada: cities (the municipal fragment, D-950). Nevada has no township government; its
+# municipal corporations are cities, incorporated under the general law (NRS chapter 266) or by a
+# special charter the Legislature enacts. Carson City, the consolidated municipality, is a city
+# unit of the listing.
+schema_version: 1
+state: NV
+government_types:
+  - key: city
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.leg.state.nv.us/NRS/NRS-293C.html
+      quote: 'A general city election must be held in each city of population categories one and two on the first Tuesday after the first Monday in November of the first even-numbered year after incorporation, and at each successive interval of 2 years, at which time there must be elected the elective city officers, the offices of which are required next to be filled by election.'
+      citation: 'NRS 293C.140(1)'
+    offices:
+      - key: mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?!(Boulder City|Caliente|Carlin|Elko|Henderson|Las Vegas|Mesquite|North Las Vegas|Reno|Sparks|Wells|Yerington) city$|Carson City$).* city$'
+          population_min: 5000
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/NRS/NRS-266.html
+            quote: 'The chief executive of a city shall be the mayor.'
+            citation: 'NRS 266.165'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: nv_muni_unanchored
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'bona fide resident of the city for at least 1 year before the election'
+            source_url: https://www.leg.state.nv.us/NRS/NRS-266.html
+            quote: 'Qualified electors within their respective cities and shall have been actually bona fide residents for a period of at least 1 year next preceding their election; and'
+            citation: 'NRS 266.170(1)'
+          - kind: registered_voter
+            value: 'registered to vote in the city'
+            source_url: https://www.leg.state.nv.us/NRS/NRS-266.html
+            quote: 'Registered to vote in their respective cities.'
+            citation: 'NRS 266.170(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mayor-population-category-three
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?!(Boulder City|Caliente|Carlin|Elko|Henderson|Las Vegas|Mesquite|North Las Vegas|Reno|Sparks|Wells|Yerington) city$|Carson City$).* city$'
+          population_min: null
+          population_max: 4999
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/NRS/NRS-293C.html
+            quote: 'There must be one mayor and three or five council members, as the city council shall provide by ordinance, for each city of population category three.'
+            citation: 'NRS 293C.145(2)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293C.html
+          quote: 'The terms of office of the mayor and the council members are 4 years, which terms must be staggered.'
+          citation: 'NRS 293C.145(2)'
+        term_limit_terms: null
+        schedule: nv_muni_unanchored
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: 'bona fide resident of the city for at least 1 year before the election'
+            source_url: https://www.leg.state.nv.us/NRS/NRS-266.html
+            quote: 'Qualified electors within their respective cities and shall have been actually bona fide residents for a period of at least 1 year next preceding their election; and'
+            citation: 'NRS 266.170(1)'
+          - kind: registered_voter
+            value: 'registered to vote in the city'
+            source_url: https://www.leg.state.nv.us/NRS/NRS-266.html
+            quote: 'Registered to vote in their respective cities.'
+            citation: 'NRS 266.170(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: las-vegas-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Las Vegas city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html
+            quote: 'The elective officers of the City consist of: (a) A Mayor. (b) One Council Member from each ward. (c) Municipal Judges.'
+            citation: 'Las Vegas City Charter § 1.140(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html
+          quote: 'Except as otherwise provided in sections 5.020 and 5.140, the terms of office of the Mayor and Council Members are 4 years.'
+          citation: 'Las Vegas City Charter § 1.140(2)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: las-vegas-council-ward-1
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Las Vegas city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html
+            quote: 'The City must be divided into six wards upon the approval of the voters.'
+            citation: 'Las Vegas City Charter § 1.130(1)'
+          label_pattern: 'Ward 1'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html
+          quote: 'Except as otherwise provided in sections 5.020 and 5.140, the terms of office of the Mayor and Council Members are 4 years.'
+          citation: 'Las Vegas City Charter § 1.140(2)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: las-vegas-council-ward-2
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Las Vegas city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html
+            quote: 'The City must be divided into six wards upon the approval of the voters.'
+            citation: 'Las Vegas City Charter § 1.130(1)'
+          label_pattern: 'Ward 2'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html
+          quote: 'Except as otherwise provided in sections 5.020 and 5.140, the terms of office of the Mayor and Council Members are 4 years.'
+          citation: 'Las Vegas City Charter § 1.140(2)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: las-vegas-council-ward-3
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Las Vegas city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html
+            quote: 'The City must be divided into six wards upon the approval of the voters.'
+            citation: 'Las Vegas City Charter § 1.130(1)'
+          label_pattern: 'Ward 3'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html
+          quote: 'Except as otherwise provided in sections 5.020 and 5.140, the terms of office of the Mayor and Council Members are 4 years.'
+          citation: 'Las Vegas City Charter § 1.140(2)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: las-vegas-council-ward-4
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Las Vegas city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html
+            quote: 'The City must be divided into six wards upon the approval of the voters.'
+            citation: 'Las Vegas City Charter § 1.130(1)'
+          label_pattern: 'Ward 4'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html
+          quote: 'Except as otherwise provided in sections 5.020 and 5.140, the terms of office of the Mayor and Council Members are 4 years.'
+          citation: 'Las Vegas City Charter § 1.140(2)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: las-vegas-council-ward-5
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Las Vegas city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html
+            quote: 'The City must be divided into six wards upon the approval of the voters.'
+            citation: 'Las Vegas City Charter § 1.130(1)'
+          label_pattern: 'Ward 5'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html
+          quote: 'Except as otherwise provided in sections 5.020 and 5.140, the terms of office of the Mayor and Council Members are 4 years.'
+          citation: 'Las Vegas City Charter § 1.140(2)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: las-vegas-council-ward-6
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Las Vegas city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html
+            quote: 'The City must be divided into six wards upon the approval of the voters.'
+            citation: 'Las Vegas City Charter § 1.130(1)'
+          label_pattern: 'Ward 6'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyLasVegasCC.html
+          quote: 'Except as otherwise provided in sections 5.020 and 5.140, the terms of office of the Mayor and Council Members are 4 years.'
+          citation: 'Las Vegas City Charter § 1.140(2)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: henderson-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Henderson city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyHCC.html
+            quote: 'The elective officers of the City consist of: (a) A Mayor. (b) One Council Member from each ward. (c) Municipal Judges.'
+            citation: 'Henderson City Charter § 1.060(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyHCC.html
+          quote: 'All Council Members, including the Mayor, except as otherwise provided in sections 5.020 and 5.120, shall serve for terms of 4 years.'
+          citation: 'Henderson City Charter § 2.010(4)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: henderson-council-ward-1
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Henderson city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyHCC.html
+            quote: 'The City must be divided into four wards, which must be as nearly equal in population as can be conveniently provided, and the territory comprising each ward must be contiguous.'
+            citation: 'Henderson City Charter § 1.040(1)'
+          label_pattern: 'Ward 1'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyHCC.html
+          quote: 'All Council Members, including the Mayor, except as otherwise provided in sections 5.020 and 5.120, shall serve for terms of 4 years.'
+          citation: 'Henderson City Charter § 2.010(4)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: henderson-council-ward-2
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Henderson city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyHCC.html
+            quote: 'The City must be divided into four wards, which must be as nearly equal in population as can be conveniently provided, and the territory comprising each ward must be contiguous.'
+            citation: 'Henderson City Charter § 1.040(1)'
+          label_pattern: 'Ward 2'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyHCC.html
+          quote: 'All Council Members, including the Mayor, except as otherwise provided in sections 5.020 and 5.120, shall serve for terms of 4 years.'
+          citation: 'Henderson City Charter § 2.010(4)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: henderson-council-ward-3
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Henderson city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyHCC.html
+            quote: 'The City must be divided into four wards, which must be as nearly equal in population as can be conveniently provided, and the territory comprising each ward must be contiguous.'
+            citation: 'Henderson City Charter § 1.040(1)'
+          label_pattern: 'Ward 3'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyHCC.html
+          quote: 'All Council Members, including the Mayor, except as otherwise provided in sections 5.020 and 5.120, shall serve for terms of 4 years.'
+          citation: 'Henderson City Charter § 2.010(4)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: henderson-council-ward-4
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Henderson city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyHCC.html
+            quote: 'The City must be divided into four wards, which must be as nearly equal in population as can be conveniently provided, and the territory comprising each ward must be contiguous.'
+            citation: 'Henderson City Charter § 1.040(1)'
+          label_pattern: 'Ward 4'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyHCC.html
+          quote: 'All Council Members, including the Mayor, except as otherwise provided in sections 5.020 and 5.120, shall serve for terms of 4 years.'
+          citation: 'Henderson City Charter § 2.010(4)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: north-las-vegas-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^North Las Vegas city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyNLVCC.html
+            quote: 'The elective officers of the City consist of: (a) A Mayor. (b) One Council Member from each ward.'
+            citation: 'North Las Vegas City Charter § 1.050(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyNLVCC.html
+          quote: 'The Mayor must be voted upon by the registered voters of the City at large, and except as otherwise provided in sections 5.010 and 5.100, his or her term of office is 4 years.'
+          citation: 'North Las Vegas City Charter § 2.010(6)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: north-las-vegas-council-ward-1
+        office_type: city-council
+        applies_to:
+          name_pattern: '^North Las Vegas city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyNLVCC.html
+            quote: 'The City must be divided into four wards which must be as nearly equal in population as practicable, and each of which must be composed entirely of contiguous territory.'
+            citation: 'North Las Vegas City Charter § 1.045(1)'
+          label_pattern: 'Ward 1'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyNLVCC.html
+          quote: 'Each Council Member must be voted upon only by the registered voters of the ward that he or she seeks to represent, and except as otherwise provided in sections 5.010 and 5.100, his or her term of office is 4 years.'
+          citation: 'North Las Vegas City Charter § 2.010(5)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: north-las-vegas-council-ward-2
+        office_type: city-council
+        applies_to:
+          name_pattern: '^North Las Vegas city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyNLVCC.html
+            quote: 'The City must be divided into four wards which must be as nearly equal in population as practicable, and each of which must be composed entirely of contiguous territory.'
+            citation: 'North Las Vegas City Charter § 1.045(1)'
+          label_pattern: 'Ward 2'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyNLVCC.html
+          quote: 'Each Council Member must be voted upon only by the registered voters of the ward that he or she seeks to represent, and except as otherwise provided in sections 5.010 and 5.100, his or her term of office is 4 years.'
+          citation: 'North Las Vegas City Charter § 2.010(5)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: north-las-vegas-council-ward-3
+        office_type: city-council
+        applies_to:
+          name_pattern: '^North Las Vegas city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyNLVCC.html
+            quote: 'The City must be divided into four wards which must be as nearly equal in population as practicable, and each of which must be composed entirely of contiguous territory.'
+            citation: 'North Las Vegas City Charter § 1.045(1)'
+          label_pattern: 'Ward 3'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyNLVCC.html
+          quote: 'Each Council Member must be voted upon only by the registered voters of the ward that he or she seeks to represent, and except as otherwise provided in sections 5.010 and 5.100, his or her term of office is 4 years.'
+          citation: 'North Las Vegas City Charter § 2.010(5)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: north-las-vegas-council-ward-4
+        office_type: city-council
+        applies_to:
+          name_pattern: '^North Las Vegas city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyNLVCC.html
+            quote: 'The City must be divided into four wards which must be as nearly equal in population as practicable, and each of which must be composed entirely of contiguous territory.'
+            citation: 'North Las Vegas City Charter § 1.045(1)'
+          label_pattern: 'Ward 4'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyNLVCC.html
+          quote: 'Each Council Member must be voted upon only by the registered voters of the ward that he or she seeks to represent, and except as otherwise provided in sections 5.010 and 5.100, his or her term of office is 4 years.'
+          citation: 'North Las Vegas City Charter § 2.010(5)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: reno-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Reno city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyRCC.html
+            quote: 'The elective officers of the City consist of: (a) A Mayor. (b) Six Council Members. (c) One Municipal Judge and as many additional judges as the City Council deems necessary. (d) A City Attorney.'
+            citation: 'Reno City Charter § 1.060(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyRCC.html
+          quote: 'The Mayor represents the City at large and one Council Member represents each ward. The Mayor and Council Members serve for terms of 4 years.'
+          citation: 'Reno City Charter § 2.010(3)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: reno-council-ward-1
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Reno city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyRCC.html
+            quote: 'The City must be divided into six wards, which must be as nearly equal in population as can be conveniently provided.'
+            citation: 'Reno City Charter § 1.050(1)'
+          label_pattern: 'Ward 1'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyRCC.html
+          quote: 'The Mayor represents the City at large and one Council Member represents each ward. The Mayor and Council Members serve for terms of 4 years.'
+          citation: 'Reno City Charter § 2.010(3)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: reno-council-ward-2
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Reno city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyRCC.html
+            quote: 'The City must be divided into six wards, which must be as nearly equal in population as can be conveniently provided.'
+            citation: 'Reno City Charter § 1.050(1)'
+          label_pattern: 'Ward 2'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyRCC.html
+          quote: 'The Mayor represents the City at large and one Council Member represents each ward. The Mayor and Council Members serve for terms of 4 years.'
+          citation: 'Reno City Charter § 2.010(3)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: reno-council-ward-3
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Reno city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyRCC.html
+            quote: 'The City must be divided into six wards, which must be as nearly equal in population as can be conveniently provided.'
+            citation: 'Reno City Charter § 1.050(1)'
+          label_pattern: 'Ward 3'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyRCC.html
+          quote: 'The Mayor represents the City at large and one Council Member represents each ward. The Mayor and Council Members serve for terms of 4 years.'
+          citation: 'Reno City Charter § 2.010(3)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: reno-council-ward-4
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Reno city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyRCC.html
+            quote: 'The City must be divided into six wards, which must be as nearly equal in population as can be conveniently provided.'
+            citation: 'Reno City Charter § 1.050(1)'
+          label_pattern: 'Ward 4'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyRCC.html
+          quote: 'The Mayor represents the City at large and one Council Member represents each ward. The Mayor and Council Members serve for terms of 4 years.'
+          citation: 'Reno City Charter § 2.010(3)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: reno-council-ward-5
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Reno city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyRCC.html
+            quote: 'The City must be divided into six wards, which must be as nearly equal in population as can be conveniently provided.'
+            citation: 'Reno City Charter § 1.050(1)'
+          label_pattern: 'Ward 5'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyRCC.html
+          quote: 'The Mayor represents the City at large and one Council Member represents each ward. The Mayor and Council Members serve for terms of 4 years.'
+          citation: 'Reno City Charter § 2.010(3)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: reno-council-ward-6
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Reno city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyRCC.html
+            quote: 'The City must be divided into six wards, which must be as nearly equal in population as can be conveniently provided.'
+            citation: 'Reno City Charter § 1.050(1)'
+          label_pattern: 'Ward 6'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyRCC.html
+          quote: 'The Mayor represents the City at large and one Council Member represents each ward. The Mayor and Council Members serve for terms of 4 years.'
+          citation: 'Reno City Charter § 2.010(3)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: reno-city-attorney
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Reno city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Attorney'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyRCC.html
+            quote: 'The elective officers of the City consist of: (a) A Mayor. (b) Six Council Members. (c) One Municipal Judge and as many additional judges as the City Council deems necessary. (d) A City Attorney.'
+            citation: 'Reno City Charter § 1.060(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyRCC.html
+          quote: 'Once elected, he or she shall hold office for a term of 4 years and until his or her successor is duly elected and qualified.'
+          citation: 'Reno City Charter § 3.060(1)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: 'a licensed member of the State Bar of Nevada'
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyRCC.html
+            quote: 'The City Attorney must be a duly licensed member of the State Bar of Nevada, a qualified elector within the City and registered to vote in the City.'
+            citation: 'Reno City Charter § 3.060(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: sparks-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Sparks city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
+            quote: 'The elective officers of the City consist of: (a) A Mayor. (b) Five members of the Council. (c) A City Attorney.'
+            citation: 'Sparks City Charter § 1.060(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
+          quote: 'On the Tuesday after the first Monday in November 2006, and at each successive interval of 4 years, there must be elected, at the general election, Council Members to represent the second and fourth wards and a Mayor, all of whom hold office for a term of 4 years and until their successors have been elected and qualified.'
+          citation: 'Sparks City Charter § 5.010(2)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: sparks-council-ward-1
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Sparks city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
+            quote: 'The City must be divided into five wards, each of which must be as nearly equal in population as can be conveniently provided, and the territory comprising each ward must be contiguous.'
+            citation: 'Sparks City Charter § 1.040(1)'
+          label_pattern: 'Ward 1'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
+          quote: 'On the Tuesday after the first Monday in November 2004, and at each successive interval of 4 years, there must be elected, at the general election, Council Members to represent the first, third and fifth wards and a City Attorney, all of whom hold office for a term of 4 years and until their successors have been elected and qualified.'
+          citation: 'Sparks City Charter § 5.010(1)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: sparks-council-ward-2
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Sparks city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
+            quote: 'The City must be divided into five wards, each of which must be as nearly equal in population as can be conveniently provided, and the territory comprising each ward must be contiguous.'
+            citation: 'Sparks City Charter § 1.040(1)'
+          label_pattern: 'Ward 2'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
+          quote: 'On the Tuesday after the first Monday in November 2006, and at each successive interval of 4 years, there must be elected, at the general election, Council Members to represent the second and fourth wards and a Mayor, all of whom hold office for a term of 4 years and until their successors have been elected and qualified.'
+          citation: 'Sparks City Charter § 5.010(2)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: sparks-council-ward-3
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Sparks city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
+            quote: 'The City must be divided into five wards, each of which must be as nearly equal in population as can be conveniently provided, and the territory comprising each ward must be contiguous.'
+            citation: 'Sparks City Charter § 1.040(1)'
+          label_pattern: 'Ward 3'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
+          quote: 'On the Tuesday after the first Monday in November 2004, and at each successive interval of 4 years, there must be elected, at the general election, Council Members to represent the first, third and fifth wards and a City Attorney, all of whom hold office for a term of 4 years and until their successors have been elected and qualified.'
+          citation: 'Sparks City Charter § 5.010(1)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: sparks-council-ward-4
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Sparks city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
+            quote: 'The City must be divided into five wards, each of which must be as nearly equal in population as can be conveniently provided, and the territory comprising each ward must be contiguous.'
+            citation: 'Sparks City Charter § 1.040(1)'
+          label_pattern: 'Ward 4'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
+          quote: 'On the Tuesday after the first Monday in November 2006, and at each successive interval of 4 years, there must be elected, at the general election, Council Members to represent the second and fourth wards and a Mayor, all of whom hold office for a term of 4 years and until their successors have been elected and qualified.'
+          citation: 'Sparks City Charter § 5.010(2)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: sparks-council-ward-5
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Sparks city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
+            quote: 'The City must be divided into five wards, each of which must be as nearly equal in population as can be conveniently provided, and the territory comprising each ward must be contiguous.'
+            citation: 'Sparks City Charter § 1.040(1)'
+          label_pattern: 'Ward 5'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
+          quote: 'On the Tuesday after the first Monday in November 2004, and at each successive interval of 4 years, there must be elected, at the general election, Council Members to represent the first, third and fifth wards and a City Attorney, all of whom hold office for a term of 4 years and until their successors have been elected and qualified.'
+          citation: 'Sparks City Charter § 5.010(1)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: sparks-city-attorney
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Sparks city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Attorney'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
+            quote: 'The elective officers of the City consist of: (a) A Mayor. (b) Five members of the Council. (c) A City Attorney.'
+            citation: 'Sparks City Charter § 1.060(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
+          quote: 'On the Tuesday after the first Monday in November 2004, and at each successive interval of 4 years, there must be elected, at the general election, Council Members to represent the first, third and fifth wards and a City Attorney, all of whom hold office for a term of 4 years and until their successors have been elected and qualified.'
+          citation: 'Sparks City Charter § 5.010(1)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: 'a licensed member of the State Bar of Nevada'
+            source_url: https://www.leg.state.nv.us/CityCharters/CtySCC.html
+            quote: 'The City Attorney must be a licensed member of the State Bar of Nevada.'
+            citation: 'Sparks City Charter § 1.060(4)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: boulder-city-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Boulder City city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyBCC.html
+            quote: 'Except as otherwise provided in section 96, the City Council shall have four Council Members and a Mayor elected from the City at large in the manner provided in Article IX.'
+            citation: 'Boulder City Charter § 4(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyBCC.html
+          quote: 'On the first Tuesday after the first Monday in November 2022, and at each successive interval of 4 years, there must be elected by the qualified voters of the City, at a general municipal election to be held for that purpose, a Mayor and two Council Members who shall hold office for a period of 4 years and until their successors have been elected and qualified.'
+          citation: 'Boulder City Charter § 96(2)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: boulder-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Boulder City city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyBCC.html
+            quote: 'Except as otherwise provided in section 96, the City Council shall have four Council Members and a Mayor elected from the City at large in the manner provided in Article IX.'
+            citation: 'Boulder City Charter § 4(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyBCC.html
+          quote: 'All full terms of office in the City Council are 4 years, and Council Members must be elected at large without regard to precinct residency.'
+          citation: 'Boulder City Charter § 96(4)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyBCC.html
+          quote: 'On the first Tuesday after the first Monday in November 2024, and at each successive interval of 4 years, there must be elected by the qualified voters of the City, at a general municipal election to be held for that purpose, two Council Members who shall hold office for a period of 4 years and until their successors have been elected and qualified.'
+          citation: 'Boulder City Charter § 96(3)'
+      - key: carson-city-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Carson City$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyCCCC.html
+            quote: 'The legislative power of Carson City is vested in a Board of Supervisors consisting of five Supervisors, including the Mayor.'
+            citation: 'Carson City Charter § 2.010(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyCCCC.html
+          quote: 'All Supervisors, including the Mayor, must be voted upon by the registered voters of Carson City at large and shall serve for terms of 4 years.'
+          citation: 'Carson City Charter § 2.010(4)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyCCCC.html
+          quote: 'The offices of Carson City which are required to be filled by election are hereby designated nonpartisan offices.'
+          citation: 'Carson City Charter § 5.005'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: carson-city-board-of-supervisors
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Carson City$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyCCCC.html
+            quote: 'The legislative power of Carson City is vested in a Board of Supervisors consisting of five Supervisors, including the Mayor.'
+            citation: 'Carson City Charter § 2.010(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyCCCC.html
+          quote: 'All Supervisors, including the Mayor, must be voted upon by the registered voters of Carson City at large and shall serve for terms of 4 years.'
+          citation: 'Carson City Charter § 2.010(4)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyCCCC.html
+          quote: 'The offices of Carson City which are required to be filled by election are hereby designated nonpartisan offices.'
+          citation: 'Carson City Charter § 5.005'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyCCCC.html
+          quote: 'A general election must be held in Carson City on the first Tuesday after the first Monday in November 1970, and on the same day every 2 years thereafter, at which time there must be elected such officers, the offices of which are required next to be filled by election.'
+          citation: 'Carson City Charter § 5.020(1)'
+      - key: elko-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Elko city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyECC.html
+            quote: 'The elective officers of the City consist of: (a) A Mayor. (b) Four members of the City Council.'
+            citation: 'Elko City Charter § 1.050(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyECC.html
+          quote: 'On the first Tuesday after the first Monday in November 2014, and at each successive interval of 4 years thereafter, there must be elected by the qualified voters of the City, at a general election to be held for that purpose, a Mayor and two members of the City Council, all of whom hold office for a period of 4 years and until their successors have been elected and qualified.'
+          citation: 'Elko City Charter § 5.010(4)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: elko-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Elko city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyECC.html
+            quote: 'The elective officers of the City consist of: (a) A Mayor. (b) Four members of the City Council.'
+            citation: 'Elko City Charter § 1.050(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyECC.html
+          quote: 'All members of the City Council must be voted upon by the registered voters of the City at large and, except as otherwise provided in section 5.010, shall serve for terms of 4 years.'
+          citation: 'Elko City Charter § 2.010(3)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyECC.html
+          quote: 'On the first Tuesday after the first Monday in November 2012, and at each successive interval of 4 years thereafter, there must be elected by the qualified voters of the City, at a general election to be held for that purpose, two members of the City Council, both of whom hold office for a period of 4 years and until their successors have been elected and qualified.'
+          citation: 'Elko City Charter § 5.010(3)'
+      - key: mesquite-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Mesquite city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
+            quote: 'The elective officers of the City consist of: 1. A Mayor; 2. Five Council members; and 3. Such other officers as provided by this Charter.'
+            citation: 'Mesquite City Charter § 1.050'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
+          quote: 'Must be voted upon by the registered voters of the City at large and shall serve for a term of 4 years.'
+          citation: 'Mesquite City Charter § 3.010(6)(a)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mesquite-council-seat-1
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Mesquite city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, Seat 1'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
+            quote: 'Candidates for City Council must be elected at large and by seat. Each Council seat must be consecutively numbered 1 through 5.'
+            citation: 'Mesquite City Charter § 5.010(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
+          quote: 'All Council members must be voted upon by the registered voters of the City at large and shall serve for terms of 4 years.'
+          citation: 'Mesquite City Charter § 2.010(4)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mesquite-council-seat-2
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Mesquite city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, Seat 2'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
+            quote: 'Candidates for City Council must be elected at large and by seat. Each Council seat must be consecutively numbered 1 through 5.'
+            citation: 'Mesquite City Charter § 5.010(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
+          quote: 'All Council members must be voted upon by the registered voters of the City at large and shall serve for terms of 4 years.'
+          citation: 'Mesquite City Charter § 2.010(4)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mesquite-council-seat-3
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Mesquite city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, Seat 3'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
+            quote: 'Candidates for City Council must be elected at large and by seat. Each Council seat must be consecutively numbered 1 through 5.'
+            citation: 'Mesquite City Charter § 5.010(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
+          quote: 'All Council members must be voted upon by the registered voters of the City at large and shall serve for terms of 4 years.'
+          citation: 'Mesquite City Charter § 2.010(4)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mesquite-council-seat-4
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Mesquite city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, Seat 4'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
+            quote: 'Candidates for City Council must be elected at large and by seat. Each Council seat must be consecutively numbered 1 through 5.'
+            citation: 'Mesquite City Charter § 5.010(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
+          quote: 'All Council members must be voted upon by the registered voters of the City at large and shall serve for terms of 4 years.'
+          citation: 'Mesquite City Charter § 2.010(4)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mesquite-council-seat-5
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Mesquite city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, Seat 5'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
+            quote: 'Candidates for City Council must be elected at large and by seat. Each Council seat must be consecutively numbered 1 through 5.'
+            citation: 'Mesquite City Charter § 5.010(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
+          quote: 'All Council members must be voted upon by the registered voters of the City at large and shall serve for terms of 4 years.'
+          citation: 'Mesquite City Charter § 2.010(4)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: caliente-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Caliente city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyCalCC.html
+            quote: 'The elective officers of the City consist of: (a) A Mayor. (b) Four Council Members.'
+            citation: 'Caliente City Charter § 1.050(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyCalCC.html
+          quote: 'On the first Tuesday after the first Monday in November 2022, and at each successive interval of 4 years, there must be elected by the qualified voters of the City, at a general municipal election to be held for that purpose, a Mayor and two Council Members, who shall hold office for a period of 4 years and until their successors have been elected and qualified.'
+          citation: 'Caliente City Charter § 5.010(2)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: caliente-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Caliente city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyCalCC.html
+            quote: 'The elective officers of the City consist of: (a) A Mayor. (b) Four Council Members.'
+            citation: 'Caliente City Charter § 1.050(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyCalCC.html
+          quote: 'All Council Members, including the Mayor, must be voted upon by the registered voters of the City at large and shall serve for terms of 4 years except as otherwise provided in sections 5.010 and 5.120.'
+          citation: 'Caliente City Charter § 2.010(3)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyCalCC.html
+          quote: 'On the first Tuesday after the first Monday in November 2024, and at each successive interval of 4 years, there must be elected by the qualified voters of the City, at a general municipal election to be held for that purpose, two Council Members who shall hold office for a period of 4 years and until their successors have been elected and qualified.'
+          citation: 'Caliente City Charter § 5.010(3)'
+      - key: carlin-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Carlin city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyCarCC.html
+            quote: 'The elective officers of the City consist of: (a) A Mayor. (b) Four Council Members.'
+            citation: 'Carlin City Charter § 1.050(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyCarCC.html
+          quote: 'On the Tuesday after the first Monday in November 2010, and at each successive interval of 4 years thereafter, there must be elected by the qualified voters of the City, at a general election to be held for that purpose, a Mayor and two Council Members, all of whom hold office for a period of 4 years and until their successors have been elected and qualified.'
+          citation: 'Carlin City Charter § 5.010(4)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: carlin-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Carlin city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyCarCC.html
+            quote: 'The elective officers of the City consist of: (a) A Mayor. (b) Four Council Members.'
+            citation: 'Carlin City Charter § 1.050(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyCarCC.html
+          quote: 'All Council Members, including the Mayor, must be voted upon by the registered voters of the City at large and, except as otherwise provided in section 5.010, shall serve for terms of 4 years.'
+          citation: 'Carlin City Charter § 2.010(3)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyCarCC.html
+          quote: 'On the Tuesday after the first Monday in November 2008, and at each successive interval of 4 years thereafter, there must be elected by the qualified voters of the City, at a general election to be held for that purpose, two Council Members, both of whom hold office for a period of 4 years and until their successors have been elected and qualified.'
+          citation: 'Carlin City Charter § 5.010(3)'
+      - key: wells-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Wells city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyWCC.html
+            quote: 'The elective officers of the City consist of: (a) A Mayor. (b) Four Council Members.'
+            citation: 'Wells City Charter § 1.050(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyWCC.html
+          quote: 'On the Tuesday after the first Monday in November 2010, and at each successive interval of 4 years thereafter, there must be elected by the qualified voters of the City, at a general election to be held for that purpose, a Mayor and one Council Member, both of whom hold office for a period of 4 years and until their successors have been elected and qualified.'
+          citation: 'Wells City Charter § 5.010(3)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: wells-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Wells city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyWCC.html
+            quote: 'The elective officers of the City consist of: (a) A Mayor. (b) Four Council Members.'
+            citation: 'Wells City Charter § 1.050(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyWCC.html
+          quote: 'All Council Members, including the Mayor, must be voted upon by the registered voters of the City at large and, except as otherwise provided in section 5.010, shall serve for terms of 4 years.'
+          citation: 'Wells City Charter § 2.010(3)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyWCC.html
+          quote: 'On the Tuesday after the first Monday in November 2012, and at each successive interval of 4 years thereafter, there must be elected by the qualified voters of the City, at a general election to be held for that purpose, three Council Members, all of whom hold office for a period of 4 years and until their successors have been elected and qualified.'
+          citation: 'Wells City Charter § 5.010(4)'
+      - key: yerington-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Yerington city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyYCC.html
+            quote: 'The elective officers of the City consist of: (a) A Mayor. (b) Four Council Members.'
+            citation: 'Yerington City Charter § 1.050(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyYCC.html
+          quote: 'On the first Tuesday after the first Monday in November 2024, and at each successive interval of 4 years, there must be elected by the qualified voters of the City, at a general municipal election to be held for that purpose, a Mayor and two Council Members who shall hold office for a period of 4 years and until their successors have been elected and qualified.'
+          citation: 'Yerington City Charter § 5.010(3)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: yerington-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Yerington city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.leg.state.nv.us/CityCharters/CtyYCC.html
+            quote: 'The elective officers of the City consist of: (a) A Mayor. (b) Four Council Members.'
+            citation: 'Yerington City Charter § 1.050(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyYCC.html
+          quote: 'All Council Members must be voted upon by the registered voters of the City at large and, except as otherwise provided in sections 5.010 and 5.110, shall serve for terms of 4 years.'
+          citation: 'Yerington City Charter § 2.010(3)'
+        term_limit_terms: null
+        schedule: nv_muni_charter
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.leg.state.nv.us/CityCharters/CtyYCC.html
+          quote: 'On the first Tuesday after the first Monday in November 2022, and at each successive interval of 4 years, there must be elected by the qualified voters of the City, at a general municipal election to be held for that purpose, two Council Members, who shall hold office for a period of 4 years and until their successors have been elected and qualified.'
+          citation: 'Yerington City Charter § 5.010(2)'
+      - key: city-council
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: nv_muni_general_law
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+calendar_pages:
+  - url: https://reno.gov/government/departments/city-clerk/elections/2026-election.php
+    scope: city
+    notes: "The Reno City Clerk's election page: the seats up, the judicial and non-judicial filing periods and the primary and general election days."

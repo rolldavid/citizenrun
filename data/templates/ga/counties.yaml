@@ -1,0 +1,799 @@
+schema_version: 1
+state: 'GA'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://www.fultoncountyga.gov/inside-fulton-county/fulton-county-departments/registration-and-elections/candidate-information'
+    scope: 'county'
+    notes: 'Fulton County Registration and Elections: candidate information, with each qualifying period and qualifying fee'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: 'county officers not elected pursuant to Code Section 21-2-139 shall be elected in the November election next preceding the expiration of the term of office.'
+      citation: 'O.C.G.A. § 21-2-9(a)'
+    offices:
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+            citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+          quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+          citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+          quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+          citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+        term_limit_terms: null
+        schedule: 'ga_county_partisan'
+        track_set: 'ga_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://rockdalecountyga.gov/wp-content/uploads/2024/01/ROCKDALE-QUALIFYING-INFORMATION-2024-rev-12_7_23.pdf'
+          quote: 'PARTISAN OFFICES County Commission Chairman and County Commissioner Post 1 Chief Magistrate Judge and Judge of Probate Court Clerk of Superior Court; Tax Commissioner; Sheriff and Coroner'
+          citation: 'Rockdale County Board of Elections, 2024 qualifying information: partisan offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clerk-of-superior-court'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!Clayton County$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk of Superior Court'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+            citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+          quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+          citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+          quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+          citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+        term_limit_terms: null
+        schedule: 'ga_county_partisan'
+        track_set: 'ga_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://rockdalecountyga.gov/wp-content/uploads/2024/01/ROCKDALE-QUALIFYING-INFORMATION-2024-rev-12_7_23.pdf'
+          quote: 'PARTISAN OFFICES County Commission Chairman and County Commissioner Post 1 Chief Magistrate Judge and Judge of Probate Court Clerk of Superior Court; Tax Commissioner; Sheriff and Coroner'
+          citation: 'Rockdale County Board of Elections, 2024 qualifying information: partisan offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clayton-clerk-of-superior-court'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Clayton County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk of Superior Court'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+            citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+          quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+          citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+          quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+          citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+        term_limit_terms: null
+        schedule: 'ga_county_clec'
+        track_set: 'ga_county_clec'
+        partisan:
+          value: true
+          source_url: 'https://www.claytoncountyga.gov/wp-content/uploads/2024/01/QUALIFYING-INFORMATION-2024.pdf'
+          quote: 'PARTISAN OFFICES SOUGHT Judge, Probate Court Clerk of Superior Court Sheriff Tax Commissioner Chief Magistrate Judge Solicitor General County Commission, Chair County Commission, District 2 & 3 Board of Education, District 2, 3, 5, 6 & 7 Surveyor'
+          citation: 'Clayton County Board of Elections & Registration, 2024 Qualifying Information Guide: partisan offices sought'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'tax-commissioner'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(?!Clayton County$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Tax Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+            citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+          quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+          citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+          quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+          citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+        term_limit_terms: null
+        schedule: 'ga_county_partisan'
+        track_set: 'ga_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://rockdalecountyga.gov/wp-content/uploads/2024/01/ROCKDALE-QUALIFYING-INFORMATION-2024-rev-12_7_23.pdf'
+          quote: 'PARTISAN OFFICES County Commission Chairman and County Commissioner Post 1 Chief Magistrate Judge and Judge of Probate Court Clerk of Superior Court; Tax Commissioner; Sheriff and Coroner'
+          citation: 'Rockdale County Board of Elections, 2024 qualifying information: partisan offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clayton-tax-commissioner'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^Clayton County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Tax Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+            citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+          quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+          citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+          quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+          citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+        term_limit_terms: null
+        schedule: 'ga_county_clec'
+        track_set: 'ga_county_clec'
+        partisan:
+          value: true
+          source_url: 'https://www.claytoncountyga.gov/wp-content/uploads/2024/01/QUALIFYING-INFORMATION-2024.pdf'
+          quote: 'PARTISAN OFFICES SOUGHT Judge, Probate Court Clerk of Superior Court Sheriff Tax Commissioner Chief Magistrate Judge Solicitor General County Commission, Chair County Commission, District 2 & 3 Board of Education, District 2, 3, 5, 6 & 7 Surveyor'
+          citation: 'Clayton County Board of Elections & Registration, 2024 Qualifying Information Guide: partisan offices sought'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coroner'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(?!Clayton County$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://rockdalecountyga.gov/wp-content/uploads/2024/01/ROCKDALE-QUALIFYING-INFORMATION-2024-rev-12_7_23.pdf'
+            quote: 'PARTISAN OFFICES County Commission Chairman and County Commissioner Post 1 Chief Magistrate Judge and Judge of Probate Court Clerk of Superior Court; Tax Commissioner; Sheriff and Coroner'
+            citation: 'Rockdale County Board of Elections, 2024 qualifying information: partisan offices'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://rockdalecountyga.gov/wp-content/uploads/2024/01/ROCKDALE-QUALIFYING-INFORMATION-2024-rev-12_7_23.pdf'
+          quote: 'PARTISAN OFFICES County Commission Chairman and County Commissioner Post 1 Chief Magistrate Judge and Judge of Probate Court Clerk of Superior Court; Tax Commissioner; Sheriff and Coroner'
+          citation: 'Rockdale County Board of Elections, 2024 qualifying information: partisan offices'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ga_county_partisan'
+        track_set: 'ga_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://rockdalecountyga.gov/wp-content/uploads/2024/01/ROCKDALE-QUALIFYING-INFORMATION-2024-rev-12_7_23.pdf'
+          quote: 'PARTISAN OFFICES County Commission Chairman and County Commissioner Post 1 Chief Magistrate Judge and Judge of Probate Court Clerk of Superior Court; Tax Commissioner; Sheriff and Coroner'
+          citation: 'Rockdale County Board of Elections, 2024 qualifying information: partisan offices'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'fulton-commission-chairman'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Fulton County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners, Chairman'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://fultoncountyga.gov/Inside-Fulton-County/About-Fulton-County/Governance'
+            quote: 'Fulton County is governed by a 7-member Board of Commissioners. Six commissioners are elected by geographic district and one is elected countywide as the chairman.'
+            citation: 'Fulton County, Governance'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://fultoncountyga.gov/Inside-Fulton-County/About-Fulton-County/Governance'
+          quote: 'Fulton County is governed by a 7-member Board of Commissioners. Six commissioners are elected by geographic district and one is elected countywide as the chairman.'
+          citation: 'Fulton County, Governance'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://fultoncountyga.gov/Inside-Fulton-County/About-Fulton-County/Governance'
+          quote: 'Members are part-time and serve four-year terms.'
+          citation: 'Fulton County, Governance'
+        term_limit_terms: null
+        schedule: 'ga_county_partisan'
+        track_set: 'ga_county_partisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '25'
+            source_url: 'https://fultoncountyga.gov/Inside-Fulton-County/About-Fulton-County/Governance'
+            quote: 'Candidates for the Board of Commissioners must be at least 25 years old and residents of Fulton County.'
+            citation: 'Fulton County, Governance'
+          - kind: 'residency'
+            value: 'resident of Fulton County'
+            source_url: 'https://fultoncountyga.gov/Inside-Fulton-County/About-Fulton-County/Governance'
+            quote: 'Candidates for the Board of Commissioners must be at least 25 years old and residents of Fulton County.'
+            citation: 'Fulton County, Governance'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'fulton-commission-districts'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Fulton County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Commissioners, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 6
+            source_url: 'https://fultoncountyga.gov/Inside-Fulton-County/About-Fulton-County/Governance'
+            quote: 'Fulton County is governed by a 7-member Board of Commissioners. Six commissioners are elected by geographic district and one is elected countywide as the chairman.'
+            citation: 'Fulton County, Governance'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://fultoncountyga.gov/Inside-Fulton-County/About-Fulton-County/Governance'
+          quote: 'Fulton County is governed by a 7-member Board of Commissioners. Six commissioners are elected by geographic district and one is elected countywide as the chairman.'
+          citation: 'Fulton County, Governance'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://fultoncountyga.gov/Inside-Fulton-County/About-Fulton-County/Governance'
+          quote: 'Members are part-time and serve four-year terms.'
+          citation: 'Fulton County, Governance'
+        term_limit_terms: null
+        schedule: 'ga_county_partisan'
+        track_set: 'ga_county_partisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '25'
+            source_url: 'https://fultoncountyga.gov/Inside-Fulton-County/About-Fulton-County/Governance'
+            quote: 'Candidates for the Board of Commissioners must be at least 25 years old and residents of Fulton County.'
+            citation: 'Fulton County, Governance'
+          - kind: 'residency'
+            value: 'resident of Fulton County'
+            source_url: 'https://fultoncountyga.gov/Inside-Fulton-County/About-Fulton-County/Governance'
+            quote: 'Candidates for the Board of Commissioners must be at least 25 years old and residents of Fulton County.'
+            citation: 'Fulton County, Governance'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-placeholder'
+        office_type: 'county-commission'
+        applies_to: null
+        title: '{jurisdiction} Governing Authority'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ga_county_partisan'
+        track_set: 'ga_county_partisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'dekalb-chief-executive-officer'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^DeKalb County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Chief Executive Officer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://law.georgia.gov/opinions/2000-3'
+            quote: 'The voters of the county at large elect the CEO to a four-year term of office.'
+            citation: 'Op. Att’y Gen. 2000-3, citing 1981 Ga. Laws 4304, sec. 5'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://law.georgia.gov/opinions/2000-3'
+          quote: 'The voters of the county at large elect the CEO to a four-year term of office.'
+          citation: 'Op. Att’y Gen. 2000-3, citing 1981 Ga. Laws 4304, sec. 5'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://law.georgia.gov/opinions/2000-3'
+          quote: 'The voters of the county at large elect the CEO to a four-year term of office.'
+          citation: 'Op. Att’y Gen. 2000-3, citing 1981 Ga. Laws 4304, sec. 5'
+        term_limit_terms: null
+        schedule: 'ga_county_partisan'
+        track_set: 'ga_county_partisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clayton-solicitor-general'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Clayton County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Solicitor-General'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.claytoncountyga.gov/wp-content/uploads/2024/01/QUALIFYING-INFORMATION-2024.pdf'
+            quote: 'Solicitor General $5,030.27'
+            citation: 'Clayton County Board of Elections & Registration, 2024 Qualifying Information Guide: qualifying fees'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.claytoncountyga.gov/wp-content/uploads/2024/01/QUALIFYING-INFORMATION-2024.pdf'
+          quote: 'Solicitor General $5,030.27'
+          citation: 'Clayton County Board of Elections & Registration, 2024 Qualifying Information Guide: qualifying fees'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ga_county_clec'
+        track_set: 'ga_county_clec'
+        partisan:
+          value: true
+          source_url: 'https://www.claytoncountyga.gov/wp-content/uploads/2024/01/QUALIFYING-INFORMATION-2024.pdf'
+          quote: 'PARTISAN OFFICES SOUGHT Judge, Probate Court Clerk of Superior Court Sheriff Tax Commissioner Chief Magistrate Judge Solicitor General County Commission, Chair County Commission, District 2 & 3 Board of Education, District 2, 3, 5, 6 & 7 Surveyor'
+          citation: 'Clayton County Board of Elections & Registration, 2024 Qualifying Information Guide: partisan offices sought'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cobb-solicitor-general'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Cobb County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Solicitor-General'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://assets.cobbcounty.gov/files/2026-02/Qualifying%20Notice_Final.pdf'
+            quote: 'Solicitor General $6,853.87'
+            citation: 'Cobb County Board of Elections and Registration, qualifying notice of February 6, 2026'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://assets.cobbcounty.gov/files/2026-02/Qualifying%20Notice_Final.pdf'
+          quote: 'Solicitor General $6,853.87'
+          citation: 'Cobb County Board of Elections and Registration, qualifying notice of February 6, 2026'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ga_county_partisan'
+        track_set: 'ga_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://assets.cobbcounty.gov/files/2026-02/Qualifying%20Notice_Final.pdf'
+          quote: 'Candidates for the following PARTISAN offices must qualify with their county political party and pay the set qualifying fee.'
+          citation: 'Cobb County Board of Elections and Registration, qualifying notice of February 6, 2026'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clayton-surveyor'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Clayton County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Surveyor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.claytoncountyga.gov/wp-content/uploads/2024/01/QUALIFYING-INFORMATION-2024.pdf'
+            quote: 'Surveyor $35.00'
+            citation: 'Clayton County Board of Elections & Registration, 2024 Qualifying Information Guide: qualifying fees'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.claytoncountyga.gov/wp-content/uploads/2024/01/QUALIFYING-INFORMATION-2024.pdf'
+          quote: 'Surveyor $35.00'
+          citation: 'Clayton County Board of Elections & Registration, 2024 Qualifying Information Guide: qualifying fees'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ga_county_clec'
+        track_set: 'ga_county_clec'
+        partisan:
+          value: true
+          source_url: 'https://www.claytoncountyga.gov/wp-content/uploads/2024/01/QUALIFYING-INFORMATION-2024.pdf'
+          quote: 'PARTISAN OFFICES SOUGHT Judge, Probate Court Clerk of Superior Court Sheriff Tax Commissioner Chief Magistrate Judge Solicitor General County Commission, Chair County Commission, District 2 & 3 Board of Education, District 2, 3, 5, 6 & 7 Surveyor'
+          citation: 'Clayton County Board of Elections & Registration, 2024 Qualifying Information Guide: partisan offices sought'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cobb-surveyor'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Cobb County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Surveyor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://assets.cobbcounty.gov/files/2026-02/Qualifying%20Notice_Final.pdf'
+            quote: 'Surveyor $15.00'
+            citation: 'Cobb County Board of Elections and Registration, qualifying notice of February 6, 2026'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://assets.cobbcounty.gov/files/2026-02/Qualifying%20Notice_Final.pdf'
+          quote: 'Surveyor $15.00'
+          citation: 'Cobb County Board of Elections and Registration, qualifying notice of February 6, 2026'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ga_county_partisan'
+        track_set: 'ga_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://assets.cobbcounty.gov/files/2026-02/Qualifying%20Notice_Final.pdf'
+          quote: 'Candidates for the following PARTISAN offices must qualify with their county political party and pay the set qualifying fee.'
+          citation: 'Cobb County Board of Elections and Registration, qualifying notice of February 6, 2026'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'municipality'
+    offices:
+      - key: 'consolidated-sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^(Athens-Clarke|Augusta-Richmond|Cusseta-Chattahoochee|Georgetown-Quitman|Webster) County (unified|consolidated) government|^(Columbus city|Macon-Bibb County)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+            citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+          quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+          citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+          quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+          citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+        term_limit_terms: null
+        schedule: 'ga_county_partisan'
+        track_set: 'ga_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://rockdalecountyga.gov/wp-content/uploads/2024/01/ROCKDALE-QUALIFYING-INFORMATION-2024-rev-12_7_23.pdf'
+          quote: 'PARTISAN OFFICES County Commission Chairman and County Commissioner Post 1 Chief Magistrate Judge and Judge of Probate Court Clerk of Superior Court; Tax Commissioner; Sheriff and Coroner'
+          citation: 'Rockdale County Board of Elections, 2024 qualifying information: partisan offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'consolidated-clerk-of-superior-court'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Athens-Clarke|Augusta-Richmond|Cusseta-Chattahoochee|Georgetown-Quitman|Webster) County (unified|consolidated) government|^(Columbus city|Macon-Bibb County)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk of Superior Court'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+            citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+          quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+          citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+          quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+          citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+        term_limit_terms: null
+        schedule: 'ga_county_partisan'
+        track_set: 'ga_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://rockdalecountyga.gov/wp-content/uploads/2024/01/ROCKDALE-QUALIFYING-INFORMATION-2024-rev-12_7_23.pdf'
+          quote: 'PARTISAN OFFICES County Commission Chairman and County Commissioner Post 1 Chief Magistrate Judge and Judge of Probate Court Clerk of Superior Court; Tax Commissioner; Sheriff and Coroner'
+          citation: 'Rockdale County Board of Elections, 2024 qualifying information: partisan offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'consolidated-tax-commissioner'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(Athens-Clarke|Augusta-Richmond|Cusseta-Chattahoochee|Georgetown-Quitman|Webster) County (unified|consolidated) government|^(Columbus city|Macon-Bibb County)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Tax Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+            citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+          quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+          citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+          quote: 'The clerk of the superior court, judge of the probate court, sheriff, tax receiver, tax collector, and tax commissioner, where such office has replaced the tax receiver and tax collector, shall be elected by the qualified voters of their respective counties for terms of four years'
+          citation: 'Ga. Const. art. IX, § I, ¶ III(a)'
+        term_limit_terms: null
+        schedule: 'ga_county_partisan'
+        track_set: 'ga_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://rockdalecountyga.gov/wp-content/uploads/2024/01/ROCKDALE-QUALIFYING-INFORMATION-2024-rev-12_7_23.pdf'
+          quote: 'PARTISAN OFFICES County Commission Chairman and County Commissioner Post 1 Chief Magistrate Judge and Judge of Probate Court Clerk of Superior Court; Tax Commissioner; Sheriff and Coroner'
+          citation: 'Rockdale County Board of Elections, 2024 qualifying information: partisan offices'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

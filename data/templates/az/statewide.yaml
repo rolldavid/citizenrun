@@ -1,0 +1,618 @@
+schema_version: 1
+state: 'AZ'
+parties_with_primaries:
+  - 'democratic'
+  - 'green'
+  - 'libertarian'
+  - 'no_labels'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Arizona'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.azleg.gov/const/5/1.htm'
+        quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+        citation: 'Ariz. Const. art. 5, sec. 1(A)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.azleg.gov/const/5/1.htm'
+      quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+      citation: 'Ariz. Const. art. 5, sec. 1(A)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://www.azleg.gov/const/5/1.htm'
+      quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+      citation: 'Ariz. Const. art. 5, sec. 1(A)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.azleg.gov/const/5/1.htm'
+      quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+      citation: 'Ariz. Const. art. 5, sec. 1(A)'
+    schedule: 'az_state_executive'
+    track_set: 'az_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.azleg.gov/const/7/10.htm'
+      quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
+      citation: 'Ariz. Const. art. 7, sec. 10'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.azleg.gov/const/5/2.htm'
+        quote: 'No person shall be eligible to any of the offices mentioned in section 1 of this article except a person of the age of not less than twenty-five years, who shall have been for ten years next preceding his election a citizen of the United States, and for five years next preceding his election a citizen of Arizona.'
+        citation: 'Ariz. Const. art. 5, sec. 2'
+      - kind: 'other'
+        value: 'United States citizen for the ten years before the election'
+        source_url: 'https://www.azleg.gov/const/5/2.htm'
+        quote: 'No person shall be eligible to any of the offices mentioned in section 1 of this article except a person of the age of not less than twenty-five years, who shall have been for ten years next preceding his election a citizen of the United States, and for five years next preceding his election a citizen of Arizona.'
+        citation: 'Ariz. Const. art. 5, sec. 2'
+      - kind: 'residency'
+        value: 'citizen of Arizona for the five years before the election'
+        source_url: 'https://www.azleg.gov/const/5/2.htm'
+        quote: 'No person shall be eligible to any of the offices mentioned in section 1 of this article except a person of the age of not less than twenty-five years, who shall have been for ten years next preceding his election a citizen of the United States, and for five years next preceding his election a citizen of Arizona.'
+        citation: 'Ariz. Const. art. 5, sec. 2'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Arizona'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.azleg.gov/const/5/1.htm'
+        quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+        citation: 'Ariz. Const. art. 5, sec. 1(A)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.azleg.gov/const/5/1.htm'
+      quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+      citation: 'Ariz. Const. art. 5, sec. 1(A)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://www.azleg.gov/const/5/1.htm'
+      quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+      citation: 'Ariz. Const. art. 5, sec. 1(A)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.azleg.gov/const/5/1.htm'
+      quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+      citation: 'Ariz. Const. art. 5, sec. 1(A)'
+    schedule: 'az_state_executive'
+    track_set: 'az_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.azleg.gov/const/7/10.htm'
+      quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
+      citation: 'Ariz. Const. art. 7, sec. 10'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.azleg.gov/const/5/2.htm'
+        quote: 'No person shall be eligible to any of the offices mentioned in section 1 of this article except a person of the age of not less than twenty-five years, who shall have been for ten years next preceding his election a citizen of the United States, and for five years next preceding his election a citizen of Arizona.'
+        citation: 'Ariz. Const. art. 5, sec. 2'
+      - kind: 'other'
+        value: 'United States citizen for the ten years before the election'
+        source_url: 'https://www.azleg.gov/const/5/2.htm'
+        quote: 'No person shall be eligible to any of the offices mentioned in section 1 of this article except a person of the age of not less than twenty-five years, who shall have been for ten years next preceding his election a citizen of the United States, and for five years next preceding his election a citizen of Arizona.'
+        citation: 'Ariz. Const. art. 5, sec. 2'
+      - kind: 'residency'
+        value: 'citizen of Arizona for the five years before the election'
+        source_url: 'https://www.azleg.gov/const/5/2.htm'
+        quote: 'No person shall be eligible to any of the offices mentioned in section 1 of this article except a person of the age of not less than twenty-five years, who shall have been for ten years next preceding his election a citizen of the United States, and for five years next preceding his election a citizen of Arizona.'
+        citation: 'Ariz. Const. art. 5, sec. 2'
+      - kind: 'other'
+        value: "named by the governor nominee and elected jointly on the governor's ticket, not at the primary"
+        source_url: 'https://www.azleg.gov/const/5/1.htm'
+        quote: 'each nominee for the office of governor shall name a lieutenant governor nominee and shall run on a ticket as a joint candidate in the general election with that nominee for the office of lieutenant governor.'
+        citation: 'Ariz. Const. art. 5, sec. 1(C)'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q115549231'
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Arizona Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.azleg.gov/const/5/1.htm'
+        quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+        citation: 'Ariz. Const. art. 5, sec. 1(A)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.azleg.gov/const/5/1.htm'
+      quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+      citation: 'Ariz. Const. art. 5, sec. 1(A)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://www.azleg.gov/const/5/1.htm'
+      quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+      citation: 'Ariz. Const. art. 5, sec. 1(A)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.azleg.gov/const/5/1.htm'
+      quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+      citation: 'Ariz. Const. art. 5, sec. 1(A)'
+    schedule: 'az_state_executive'
+    track_set: 'az_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.azleg.gov/const/7/10.htm'
+      quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
+      citation: 'Ariz. Const. art. 7, sec. 10'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.azleg.gov/const/5/2.htm'
+        quote: 'No person shall be eligible to any of the offices mentioned in section 1 of this article except a person of the age of not less than twenty-five years, who shall have been for ten years next preceding his election a citizen of the United States, and for five years next preceding his election a citizen of Arizona.'
+        citation: 'Ariz. Const. art. 5, sec. 2'
+      - kind: 'other'
+        value: 'United States citizen for the ten years before the election'
+        source_url: 'https://www.azleg.gov/const/5/2.htm'
+        quote: 'No person shall be eligible to any of the offices mentioned in section 1 of this article except a person of the age of not less than twenty-five years, who shall have been for ten years next preceding his election a citizen of the United States, and for five years next preceding his election a citizen of Arizona.'
+        citation: 'Ariz. Const. art. 5, sec. 2'
+      - kind: 'residency'
+        value: 'citizen of Arizona for the five years before the election'
+        source_url: 'https://www.azleg.gov/const/5/2.htm'
+        quote: 'No person shall be eligible to any of the offices mentioned in section 1 of this article except a person of the age of not less than twenty-five years, who shall have been for ten years next preceding his election a citizen of the United States, and for five years next preceding his election a citizen of Arizona.'
+        citation: 'Ariz. Const. art. 5, sec. 2'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Arizona Attorney General'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.azleg.gov/const/5/1.htm'
+        quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+        citation: 'Ariz. Const. art. 5, sec. 1(A)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.azleg.gov/const/5/1.htm'
+      quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+      citation: 'Ariz. Const. art. 5, sec. 1(A)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://www.azleg.gov/const/5/1.htm'
+      quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+      citation: 'Ariz. Const. art. 5, sec. 1(A)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.azleg.gov/const/5/1.htm'
+      quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+      citation: 'Ariz. Const. art. 5, sec. 1(A)'
+    schedule: 'az_state_executive'
+    track_set: 'az_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.azleg.gov/const/7/10.htm'
+      quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
+      citation: 'Ariz. Const. art. 7, sec. 10'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.azleg.gov/const/5/2.htm'
+        quote: 'No person shall be eligible to any of the offices mentioned in section 1 of this article except a person of the age of not less than twenty-five years, who shall have been for ten years next preceding his election a citizen of the United States, and for five years next preceding his election a citizen of Arizona.'
+        citation: 'Ariz. Const. art. 5, sec. 2'
+      - kind: 'other'
+        value: 'United States citizen for the ten years before the election'
+        source_url: 'https://www.azleg.gov/const/5/2.htm'
+        quote: 'No person shall be eligible to any of the offices mentioned in section 1 of this article except a person of the age of not less than twenty-five years, who shall have been for ten years next preceding his election a citizen of the United States, and for five years next preceding his election a citizen of Arizona.'
+        citation: 'Ariz. Const. art. 5, sec. 2'
+      - kind: 'residency'
+        value: 'citizen of Arizona for the five years before the election'
+        source_url: 'https://www.azleg.gov/const/5/2.htm'
+        quote: 'No person shall be eligible to any of the offices mentioned in section 1 of this article except a person of the age of not less than twenty-five years, who shall have been for ten years next preceding his election a citizen of the United States, and for five years next preceding his election a citizen of Arizona.'
+        citation: 'Ariz. Const. art. 5, sec. 2'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Arizona State Treasurer'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.azleg.gov/const/5/1.htm'
+        quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+        citation: 'Ariz. Const. art. 5, sec. 1(A)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.azleg.gov/const/5/1.htm'
+      quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+      citation: 'Ariz. Const. art. 5, sec. 1(A)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://www.azleg.gov/const/5/1.htm'
+      quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+      citation: 'Ariz. Const. art. 5, sec. 1(A)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.azleg.gov/const/5/1.htm'
+      quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+      citation: 'Ariz. Const. art. 5, sec. 1(A)'
+    schedule: 'az_state_executive'
+    track_set: 'az_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.azleg.gov/const/7/10.htm'
+      quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
+      citation: 'Ariz. Const. art. 7, sec. 10'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.azleg.gov/const/5/2.htm'
+        quote: 'No person shall be eligible to any of the offices mentioned in section 1 of this article except a person of the age of not less than twenty-five years, who shall have been for ten years next preceding his election a citizen of the United States, and for five years next preceding his election a citizen of Arizona.'
+        citation: 'Ariz. Const. art. 5, sec. 2'
+      - kind: 'other'
+        value: 'United States citizen for the ten years before the election'
+        source_url: 'https://www.azleg.gov/const/5/2.htm'
+        quote: 'No person shall be eligible to any of the offices mentioned in section 1 of this article except a person of the age of not less than twenty-five years, who shall have been for ten years next preceding his election a citizen of the United States, and for five years next preceding his election a citizen of Arizona.'
+        citation: 'Ariz. Const. art. 5, sec. 2'
+      - kind: 'residency'
+        value: 'citizen of Arizona for the five years before the election'
+        source_url: 'https://www.azleg.gov/const/5/2.htm'
+        quote: 'No person shall be eligible to any of the offices mentioned in section 1 of this article except a person of the age of not less than twenty-five years, who shall have been for ten years next preceding his election a citizen of the United States, and for five years next preceding his election a citizen of Arizona.'
+        citation: 'Ariz. Const. art. 5, sec. 2'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q7603593'
+    roster_url: null
+  - key: 'state-mine-inspector'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Arizona State Mine Inspector'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.azleg.gov/const/19/0.htm'
+        quote: 'The office of mine inspector is hereby established.'
+        citation: 'Ariz. Const. art. 19'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.azleg.gov/const/19/0.htm'
+      quote: 'The office of mine inspector is hereby established.'
+      citation: 'Ariz. Const. art. 19'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://www.azleg.gov/const/19/0.htm'
+      quote: 'Said successor and all subsequent incumbents of said office shall be elected at general elections, and shall serve for four years.'
+      citation: 'Ariz. Const. art. 19'
+    term_limit_terms: null
+    term_start: null
+    schedule: 'az_state_executive'
+    track_set: 'az_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.azleg.gov/const/7/10.htm'
+      quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
+      citation: 'Ariz. Const. art. 7, sec. 10'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.azleg.gov/ars/27/00121.htm'
+        quote: 'The state mine inspector shall be a resident of this state at least two years before election, be at least thirty years of age and have been practically engaged in and acquainted with mines and mining in this state.'
+        citation: 'A.R.S. 27-121(A)'
+      - kind: 'residency'
+        value: 'resident of Arizona for the two years before the election'
+        source_url: 'https://www.azleg.gov/ars/27/00121.htm'
+        quote: 'The state mine inspector shall be a resident of this state at least two years before election, be at least thirty years of age and have been practically engaged in and acquainted with mines and mining in this state.'
+        citation: 'A.R.S. 27-121(A)'
+      - kind: 'other'
+        value: 'practically engaged in and acquainted with mines and mining in Arizona'
+        source_url: 'https://www.azleg.gov/ars/27/00121.htm'
+        quote: 'The state mine inspector shall be a resident of this state at least two years before election, be at least thirty years of age and have been practically engaged in and acquainted with mines and mining in this state.'
+        citation: 'A.R.S. 27-121(A)'
+      - kind: 'other'
+        value: 'at least eight years of operational or management experience at a mine, four or more of them in Arizona'
+        source_url: 'https://www.azleg.gov/ars/27/00121.htm'
+        quote: "The state mine inspector shall have at least eight years' experience, four or more of which have been in this state, consisting of direct operational or management experience with mining operations at a mine"
+        citation: 'A.R.S. 27-121(A)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not serve while an employee, director or officer of a mining, milling or smelting company'
+        source_url: 'https://www.azleg.gov/ars/27/00121.htm'
+        quote: 'A person may not be the state mine inspector or a deputy inspector while serving as an employee, director or officer of a mining, milling or smelting company.'
+        citation: 'A.R.S. 27-121(D)'
+    district: null
+    wikidata_position: 'Q140132119'
+    roster_url: null
+  - key: 'corporation-commission'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Arizona Corporation Commissioner'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://www.azleg.gov/const/15/1.htm'
+        quote: 'A corporation commission is hereby created to be composed of five persons who shall be elected at the general election, and whose term of office shall be four years, and who shall maintain their chief office at the state capital.'
+        citation: 'Ariz. Const. art. 15, sec. 1(B)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: 'https://www.azleg.gov/const/15/1.htm'
+      quote: 'A corporation commission is hereby created to be composed of five persons who shall be elected at the general election, and whose term of office shall be four years, and who shall maintain their chief office at the state capital.'
+      citation: 'Ariz. Const. art. 15, sec. 1(B)'
+    stagger:
+      - group: 'A'
+        seats: 2
+        every: 4
+        first: 2026
+      - group: 'B'
+        seats: 3
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.azleg.gov/const/15/1.htm'
+      quote: 'A corporation commission is hereby created to be composed of five persons who shall be elected at the general election, and whose term of office shall be four years, and who shall maintain their chief office at the state capital.'
+      citation: 'Ariz. Const. art. 15, sec. 1(B)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.azleg.gov/const/15/1.htm'
+      quote: 'No member of the corporation commission shall hold that office for more than two consecutive terms.'
+      citation: 'Ariz. Const. art. 15, sec. 1(A)'
+    term_start: null
+    schedule: 'az_corp_comm'
+    track_set: 'az_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.azleg.gov/const/7/10.htm'
+      quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
+      citation: 'Ariz. Const. art. 7, sec. 10'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be employed by, hold an official relation to, own stocks or bonds of, or be pecuniarily interested in a corporation the commission regulates'
+        source_url: 'https://www.azleg.gov/ars/40/00101.htm'
+        quote: 'a person in the employ of, or holding an official relation to a corporation or person subject to regulation by the commission, or a person owning stocks or bonds of a corporation subject to regulation, or a person who is pecuniarily interested therein, shall not be elected, appointed to, or hold the office of commissioner'
+        citation: 'A.R.S. 40-101'
+    district: null
+    wikidata_position: 'Q140132182'
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'Arizona State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2026
+    term_years:
+      value: 2
+      source_url: 'https://www.azleg.gov/const/4/21.p2.htm'
+      quote: 'The terms of office of the members of succeeding legislatures shall be two years.'
+      citation: 'Ariz. Const. art. 4, pt. 2, sec. 21'
+    term_limit_terms:
+      value: 4
+      source_url: 'https://www.azleg.gov/const/4/21.p2.htm'
+      quote: 'No state senator shall serve more than four consecutive terms in that office, nor shall any state representative serve more than four consecutive terms in that office.'
+      citation: 'Ariz. Const. art. 4, pt. 2, sec. 21'
+    partisan:
+      value: true
+      source_url: 'https://www.azleg.gov/const/7/10.htm'
+      quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
+      citation: 'Ariz. Const. art. 7, sec. 10'
+    pay: null
+    schedule: 'az_legislature'
+    track_set: 'az_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.azleg.gov/const/4/2.p2.htm'
+        quote: 'No person shall be a member of the Legislature unless he shall be a citizen of the United States at the time of his election, nor unless he shall be at least twenty-five years of age, and shall have been a resident of Arizona at least three years and of the county from which he is elected at least one year before his election.'
+        citation: 'Ariz. Const. art. 4, pt. 2, sec. 2'
+      - kind: 'other'
+        value: 'United States citizen at the time of the election'
+        source_url: 'https://www.azleg.gov/const/4/2.p2.htm'
+        quote: 'No person shall be a member of the Legislature unless he shall be a citizen of the United States at the time of his election, nor unless he shall be at least twenty-five years of age, and shall have been a resident of Arizona at least three years and of the county from which he is elected at least one year before his election.'
+        citation: 'Ariz. Const. art. 4, pt. 2, sec. 2'
+      - kind: 'residency'
+        value: 'resident of Arizona for three years and of the county for one year before the election'
+        source_url: 'https://www.azleg.gov/const/4/2.p2.htm'
+        quote: 'No person shall be a member of the Legislature unless he shall be a citizen of the United States at the time of his election, nor unless he shall be at least twenty-five years of age, and shall have been a resident of Arizona at least three years and of the county from which he is elected at least one year before his election.'
+        citation: 'Ariz. Const. art. 4, pt. 2, sec. 2'
+    job_restrictions: []
+  - office_type: 'state-house'
+    title: 'Arizona State Representative, District {label}'
+    seats_per_district:
+      count:
+        value: 2
+        source_url: 'https://www.azleg.gov/const/4/1.p2.htm'
+        quote: 'The house of representatives shall be composed of two members elected from each of the thirty legislative districts established pursuant to this section.'
+        citation: 'Ariz. Const. art. 4, pt. 2, sec. 1(1)'
+      arrangement: 'together'
+      position_label_pattern: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2026
+    term_years:
+      value: 2
+      source_url: 'https://www.azleg.gov/const/4/21.p2.htm'
+      quote: 'The terms of office of the members of succeeding legislatures shall be two years.'
+      citation: 'Ariz. Const. art. 4, pt. 2, sec. 21'
+    term_limit_terms:
+      value: 4
+      source_url: 'https://www.azleg.gov/const/4/21.p2.htm'
+      quote: 'No state senator shall serve more than four consecutive terms in that office, nor shall any state representative serve more than four consecutive terms in that office.'
+      citation: 'Ariz. Const. art. 4, pt. 2, sec. 21'
+    partisan:
+      value: true
+      source_url: 'https://www.azleg.gov/const/7/10.htm'
+      quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
+      citation: 'Ariz. Const. art. 7, sec. 10'
+    pay: null
+    schedule: 'az_legislature'
+    track_set: 'az_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.azleg.gov/const/4/2.p2.htm'
+        quote: 'No person shall be a member of the Legislature unless he shall be a citizen of the United States at the time of his election, nor unless he shall be at least twenty-five years of age, and shall have been a resident of Arizona at least three years and of the county from which he is elected at least one year before his election.'
+        citation: 'Ariz. Const. art. 4, pt. 2, sec. 2'
+      - kind: 'other'
+        value: 'United States citizen at the time of the election'
+        source_url: 'https://www.azleg.gov/const/4/2.p2.htm'
+        quote: 'No person shall be a member of the Legislature unless he shall be a citizen of the United States at the time of his election, nor unless he shall be at least twenty-five years of age, and shall have been a resident of Arizona at least three years and of the county from which he is elected at least one year before his election.'
+        citation: 'Ariz. Const. art. 4, pt. 2, sec. 2'
+      - kind: 'residency'
+        value: 'resident of Arizona for three years and of the county for one year before the election'
+        source_url: 'https://www.azleg.gov/const/4/2.p2.htm'
+        quote: 'No person shall be a member of the Legislature unless he shall be a citizen of the United States at the time of his election, nor unless he shall be at least twenty-five years of age, and shall have been a resident of Arizona at least three years and of the county from which he is elected at least one year before his election.'
+        citation: 'Ariz. Const. art. 4, pt. 2, sec. 2'
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://www.azleg.gov/const/7/10.htm'
+      quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
+      citation: 'Ariz. Const. art. 7, sec. 10'
+    schedule: 'az_federal'
+    track_set: 'az_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://www.azleg.gov/const/7/10.htm'
+      quote: 'The Legislature shall enact a direct primary election law, which shall provide for the nomination of candidates for all elective State, county, and city offices, including candidates for United States Senator and for Representative in Congress.'
+      citation: 'Ariz. Const. art. 7, sec. 10'
+    schedule: 'az_federal'
+    track_set: 'az_partisan'
+eligibility_common:
+  - kind: 'registered_voter'
+    value: 'qualified elector of the political division in which elected'
+    source_url: 'https://www.azleg.gov/const/7/15.htm'
+    quote: 'Every person elected or appointed to any elective office of trust or profit under the authority of the state, or any political division or any municipality thereof, shall be a qualified elector of the political division or municipality in which such person shall be elected.'
+    citation: 'Ariz. Const. art. 7, sec. 15'

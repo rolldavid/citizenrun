@@ -1,0 +1,109 @@
+# South Carolina: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# Title 7, Chapter 9 puts no party office on a public ballot. Each certified party holds a county
+# convention in every county (S.C. Code § 7-9-70), which elects the county chairman, the county
+# vice-chairman and a member of the state committee from the county (§ 7-9-80); the state committee
+# members serve two years (§ 7-9-90). The selection is the party's own meeting, and no office has an
+# election or a filing (D-318). The sections on precinct clubs and on the county committee's members
+# (§§ 7-9-30 to 7-9-60) were repealed by 2010 Act No. 245, section 6, so the code names no precinct
+# seat. The block holds two offices: the chairman and the state committee member.
+schema_version: 1
+state: SC
+party_committee:
+  selection:
+    value: party_meeting
+    source_url: https://www.scstatehouse.gov/code/t07c009.php
+    quote: When organized, it shall elect a permanent president, a secretary and treasurer. It shall also elect the county chairman, the county vice-chairman and a member of the state committee from the county
+    citation: S.C. Code § 7-9-80
+  unit: county
+  seats_rule:
+    value: the county convention of each party in each county elects one county chairman, one county vice-chairman and one member of the state committee from the county
+    source_url: https://www.scstatehouse.gov/code/t07c009.php
+    quote: It shall also elect the county chairman, the county vice-chairman and a member of the state committee from the county
+    citation: S.C. Code § 7-9-80
+  # The code gives the state committee members a term (§ 7-9-90, on that office) and gives none for
+  # the county officers.
+  term_years: null
+  # The certified parties the State Election Commission lists (Certified Political Parties of South
+  # Carolina, read 2026-12-08). Every certified party organizes by county conventions (§ 7-9-10), so
+  # each has these offices in every county.
+  parties:
+    - alliance
+    - constitution
+    - democratic
+    - forward
+    - green
+    - libertarian
+    - republican
+    - united_citizens
+    - workers
+  offices:
+    - key: county-chairman
+      office_type: party-committee
+      applies_to: null
+      title: '{jurisdiction} Chairman'
+      seats:
+        arrangement: at_large
+        count:
+          value: 1
+          source_url: https://www.scstatehouse.gov/code/t07c009.php
+          quote: It shall also elect the county chairman, the county vice-chairman and a member of the state committee from the county
+          citation: S.C. Code § 7-9-80
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: sc_party_county_convention
+      track_set: sc_party_no_filing
+      partisan:
+        value: true
+        source_url: https://www.scstatehouse.gov/code/t07c001.php
+        quote: '"County chairman" means the chairman of the county executive committee of a political party.'
+        citation: S.C. Code § 7-1-20(11)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+    - key: state-committee-member
+      office_type: party-committee
+      applies_to: null
+      title: '{jurisdiction} State Committee Member'
+      seats:
+        arrangement: at_large
+        count:
+          value: 1
+          source_url: https://www.scstatehouse.gov/code/t07c009.php
+          quote: The state committee is composed of one member from each county, elected by the county conventions
+          citation: S.C. Code § 7-9-90
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: https://www.scstatehouse.gov/code/t07c009.php
+        quote: The members of the state committee shall continue in office for two years from the time of their election, and until their successors are elected.
+        citation: S.C. Code § 7-9-90
+      term_limit_terms: null
+      schedule: sc_party_county_convention
+      track_set: sc_party_no_filing
+      partisan:
+        value: true
+        source_url: https://www.scstatehouse.gov/code/t07c001.php
+        quote: '"State committee" means the state executive committee of a political party.'
+        citation: S.C. Code § 7-1-20(8)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null

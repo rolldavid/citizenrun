@@ -1,0 +1,664 @@
+# Arizona: cities and towns (the municipal fragment, D-950). Arizona has no township government.
+schema_version: 1
+state: AZ
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.azleg.gov/ars/9/00231.htm
+      quote: The successors shall be elected by qualified electors residing in the town at an election held for that purpose on the third Tuesday in May following, and on the third Tuesday in May each two years thereafter, pursuant to section 16-204.
+      citation: A.R.S. § 9-231(A)
+    offices:
+      - key: phoenix-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Phoenix city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.phoenix.gov/cityclerk/elections
+            quote: The Mayor is elected at-large by voters residing in Phoenix. The Mayor is elected for a 4-year term and may serve up to two consecutive terms.
+            citation: City of Phoenix City Clerk, Mayor and Council Terms
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.phoenix.gov/cityclerk/elections
+          quote: The Mayor is elected at-large by voters residing in Phoenix. The Mayor is elected for a 4-year term and may serve up to two consecutive terms.
+          citation: City of Phoenix City Clerk, Mayor and Council Terms
+        term_limit_terms:
+          value: 2
+          source_url: https://www.phoenix.gov/cityclerk/elections
+          quote: The Mayor is elected at-large by voters residing in Phoenix. The Mayor is elected for a 4-year term and may serve up to two consecutive terms.
+          citation: City of Phoenix City Clerk, Mayor and Council Terms
+        schedule: az_muni_local
+        track_set: az_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.azleg.gov/ars/9/00821-01.htm
+          quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
+          citation: A.R.S. § 9-821.01(B)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: phoenix-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Phoenix city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://www.phoenix.gov/cityclerk/elections
+            quote: There are 8 Council Members. Each Council Member is elected by voters residing in their corresponding districts. Council Members are elected for a 4-year term and may serve up to three consecutive terms.
+            citation: City of Phoenix City Clerk, Mayor and Council Terms
+          label_pattern: District {n}
+        body_size:
+          value: 8
+          source_url: https://www.phoenix.gov/cityclerk/elections
+          quote: There are 8 Council Members. Each Council Member is elected by voters residing in their corresponding districts. Council Members are elected for a 4-year term and may serve up to three consecutive terms.
+          citation: City of Phoenix City Clerk, Mayor and Council Terms
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.phoenix.gov/cityclerk/elections
+          quote: There are 8 Council Members. Each Council Member is elected by voters residing in their corresponding districts. Council Members are elected for a 4-year term and may serve up to three consecutive terms.
+          citation: City of Phoenix City Clerk, Mayor and Council Terms
+        term_limit_terms:
+          value: 3
+          source_url: https://www.phoenix.gov/cityclerk/elections
+          quote: There are 8 Council Members. Each Council Member is elected by voters residing in their corresponding districts. Council Members are elected for a 4-year term and may serve up to three consecutive terms.
+          citation: City of Phoenix City Clerk, Mayor and Council Terms
+        schedule: az_muni_local
+        track_set: az_muni_charter
+        partisan:
+          value: false
+          source_url: https://www.azleg.gov/ars/9/00821-01.htm
+          quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
+          citation: A.R.S. § 9-821.01(B)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: tucson-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Tucson city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.tucsonaz.gov/Departments/Clerks/Elections/About-City-of-Tucson-Elections
+            quote: Council Members are nominated by the ward they wish to represent in the primary election and are elected to the city council at-large in the general election. The Mayor is elected by the voters at-large.
+            citation: City of Tucson City Clerk, How the Mayor and Council are Elected
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.tucsonaz.gov/Departments/Clerks/Elections/About-City-of-Tucson-Elections
+          quote: Elections occur every two years, and the Mayor and Council Members serve four-year terms. There are no term limits for these elected officials.
+          citation: City of Tucson City Clerk, How the Mayor and Council are Elected
+        term_limit_terms: null
+        schedule: az_muni_local
+        track_set: az_muni_charter
+        partisan:
+          value: true
+          source_url: https://www.tucsonaz.gov/Departments/Clerks/Elections/About-City-of-Tucson-Elections
+          quote: The City of Tucson conducts regularly scheduled partisan elections. These Primary and General Elections are held every odd numbered year.
+          citation: City of Tucson City Clerk, About City of Tucson Elections
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: tucson-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Tucson city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://www.tucsonaz.gov/Departments/Clerks/Elections/About-City-of-Tucson-Elections
+            quote: The Mayor and Council Members for Wards 1, 2, and 4 are elected in the same year, while Council Members for Wards 3, 5, and 6 elect their Council Members in the same year.
+            citation: City of Tucson City Clerk, How the Mayor and Council are Elected
+          label_pattern: Ward {n}
+        body_size:
+          value: 6
+          source_url: https://www.tucsonaz.gov/Departments/Clerks/Elections/About-City-of-Tucson-Elections
+          quote: The Mayor and Council Members for Wards 1, 2, and 4 are elected in the same year, while Council Members for Wards 3, 5, and 6 elect their Council Members in the same year.
+          citation: City of Tucson City Clerk, How the Mayor and Council are Elected
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.tucsonaz.gov/Departments/Clerks/Elections/About-City-of-Tucson-Elections
+          quote: Elections occur every two years, and the Mayor and Council Members serve four-year terms. There are no term limits for these elected officials.
+          citation: City of Tucson City Clerk, How the Mayor and Council are Elected
+        term_limit_terms: null
+        schedule: az_muni_local
+        track_set: az_muni_charter
+        partisan:
+          value: true
+          source_url: https://www.tucsonaz.gov/Departments/Clerks/Elections/About-City-of-Tucson-Elections
+          quote: The City of Tucson conducts regularly scheduled partisan elections. These Primary and General Elections are held every odd numbered year.
+          citation: City of Tucson City Clerk, About City of Tucson Elections
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mesa-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Mesa city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.mesaaz.gov/Government/City-Clerk/Elections
+            quote: The Mayor is elected at-large and Councilmembers are elected from six (6) geographic districts.
+            citation: City of Mesa City Clerk, Elections
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: az_muni_unanchored
+        track_set: az_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.azleg.gov/ars/9/00821-01.htm
+          quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
+          citation: A.R.S. § 9-821.01(B)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mesa-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Mesa city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://www.mesaaz.gov/Government/City-Clerk/Elections
+            quote: The Mayor is elected at-large and Councilmembers are elected from six (6) geographic districts.
+            citation: City of Mesa City Clerk, Elections
+          label_pattern: District {n}
+        body_size:
+          value: 6
+          source_url: https://www.mesaaz.gov/Government/City-Clerk/Elections
+          quote: The Mayor is elected at-large and Councilmembers are elected from six (6) geographic districts.
+          citation: City of Mesa City Clerk, Elections
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: az_muni_unanchored
+        track_set: az_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.azleg.gov/ars/9/00821-01.htm
+          quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
+          citation: A.R.S. § 9-821.01(B)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: glendale-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Glendale city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.glendaleaz.gov/Government/City-Council/City-Council-101
+            quote: Legislative authority is vested in a seven-member City Council consisting of a Mayor elected at large, and six Council members elected based upon a system of geographic districts.
+            citation: City of Glendale, City Council 101
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.glendaleaz.gov/Government/City-Council/City-Council-101
+          quote: Council members serve a term of four years on a staggered basis and the Mayor is elected for a four-year term.
+          citation: City of Glendale, City Council 101
+        term_limit_terms: null
+        schedule: az_muni_unanchored
+        track_set: az_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.azleg.gov/ars/9/00821-01.htm
+          quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
+          citation: A.R.S. § 9-821.01(B)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: glendale-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Glendale city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://www.glendaleaz.gov/Government/City-Council/City-Council-101
+            quote: Legislative authority is vested in a seven-member City Council consisting of a Mayor elected at large, and six Council members elected based upon a system of geographic districts.
+            citation: City of Glendale, City Council 101
+          label_pattern: District {n}
+        body_size:
+          value: 6
+          source_url: https://www.glendaleaz.gov/Government/City-Council/City-Council-101
+          quote: Legislative authority is vested in a seven-member City Council consisting of a Mayor elected at large, and six Council members elected based upon a system of geographic districts.
+          citation: City of Glendale, City Council 101
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.glendaleaz.gov/Government/City-Council/City-Council-101
+          quote: Council members serve a term of four years on a staggered basis and the Mayor is elected for a four-year term.
+          citation: City of Glendale, City Council 101
+        term_limit_terms: null
+        schedule: az_muni_unanchored
+        track_set: az_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.azleg.gov/ars/9/00821-01.htm
+          quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
+          citation: A.R.S. § 9-821.01(B)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: scottsdale-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Scottsdale city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.scottsdaleaz.gov/docs/default-source/scottsdaleaz/elections/candidate-handbook.pdf?sfvrsn=ac3e4cc7_1
+            quote: The Council consists of a Mayor and six Councilmembers elected from the city at large to serve four-year terms.
+            citation: City of Scottsdale 2026 Primary and General Elections candidate handbook, City Council
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.scottsdaleaz.gov/docs/default-source/scottsdaleaz/elections/candidate-handbook.pdf?sfvrsn=ac3e4cc7_1
+          quote: The Council consists of a Mayor and six Councilmembers elected from the city at large to serve four-year terms.
+          citation: City of Scottsdale 2026 Primary and General Elections candidate handbook, City Council
+        term_limit_terms:
+          value: 3
+          source_url: https://www.scottsdaleaz.gov/docs/default-source/scottsdaleaz/elections/candidate-handbook.pdf?sfvrsn=ac3e4cc7_1
+          quote: Neither the Mayor nor any member of Council may serve more than three consecutive elected terms.
+          citation: City of Scottsdale 2026 Primary and General Elections candidate handbook, City Council
+        schedule: az_muni_presidential_majority
+        track_set: az_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.azleg.gov/ars/9/00821-01.htm
+          quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
+          citation: A.R.S. § 9-821.01(B)
+        powers: []
+        pay:
+          kind: salary
+          amount_cents: 524200
+          period: month
+          source_url: https://www.scottsdaleaz.gov/docs/default-source/scottsdaleaz/elections/candidate-handbook.pdf?sfvrsn=ac3e4cc7_1
+          quote: The current monthly salary for the Mayor is $5,242.
+          citation: City of Scottsdale 2026 Primary and General Elections candidate handbook, Offices to be Filled, Induction, Salaries
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: scottsdale-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Scottsdale city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://www.scottsdaleaz.gov/docs/default-source/scottsdaleaz/elections/candidate-handbook.pdf?sfvrsn=ac3e4cc7_1
+            quote: The Council consists of a Mayor and six Councilmembers elected from the city at large to serve four-year terms.
+            citation: City of Scottsdale 2026 Primary and General Elections candidate handbook, City Council
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://www.scottsdaleaz.gov/docs/default-source/scottsdaleaz/elections/candidate-handbook.pdf?sfvrsn=ac3e4cc7_1
+          quote: The Council consists of a Mayor and six Councilmembers elected from the city at large to serve four-year terms.
+          citation: City of Scottsdale 2026 Primary and General Elections candidate handbook, City Council
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2026
+          - group: B
+            seats: 3
+            every: 4
+            first: 2028
+        term_years:
+          value: 4
+          source_url: https://www.scottsdaleaz.gov/docs/default-source/scottsdaleaz/elections/candidate-handbook.pdf?sfvrsn=ac3e4cc7_1
+          quote: The Council consists of a Mayor and six Councilmembers elected from the city at large to serve four-year terms.
+          citation: City of Scottsdale 2026 Primary and General Elections candidate handbook, City Council
+        term_limit_terms:
+          value: 3
+          source_url: https://www.scottsdaleaz.gov/docs/default-source/scottsdaleaz/elections/candidate-handbook.pdf?sfvrsn=ac3e4cc7_1
+          quote: Neither the Mayor nor any member of Council may serve more than three consecutive elected terms.
+          citation: City of Scottsdale 2026 Primary and General Elections candidate handbook, City Council
+        schedule: az_muni_even_majority
+        track_set: az_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.azleg.gov/ars/9/00821-01.htm
+          quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
+          citation: A.R.S. § 9-821.01(B)
+        powers: []
+        pay:
+          kind: salary
+          amount_cents: 318900
+          period: month
+          source_url: https://www.scottsdaleaz.gov/docs/default-source/scottsdaleaz/elections/candidate-handbook.pdf?sfvrsn=ac3e4cc7_1
+          quote: The current monthly salary for Councilmembers is $3,189.
+          citation: City of Scottsdale 2026 Primary and General Elections candidate handbook, Offices to be Filled, Induction, Salaries
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-council-five
+        office_type: city-council
+        applies_to:
+          name_pattern: ' town$'
+          population_min: null
+          population_max: 1500
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.azleg.gov/ars/9/00231.htm
+            quote: The common council of every town shall consist of five members if the population is fifteen hundred persons or less, or seven members if the population exceeds fifteen hundred persons at the time of incorporation.
+            citation: A.R.S. § 9-231(B)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.azleg.gov/ars/9/00231.htm
+          quote: The common council of every town shall consist of five members if the population is fifteen hundred persons or less, or seven members if the population exceeds fifteen hundred persons at the time of incorporation.
+          citation: A.R.S. § 9-231(B)
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.azleg.gov/ars/9/00232.htm
+          quote: Every member of the council shall hold the office for the term of two years, except the members of the council first appointed, and before entering on the duties of the office, the member shall take and subscribe the oath of office.
+          citation: A.R.S. § 9-232(B)
+        term_limit_terms: null
+        schedule: az_muni_even
+        track_set: az_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.azleg.gov/ars/9/00821-01.htm
+          quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
+          citation: A.R.S. § 9-821.01(B)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.azleg.gov/ars/9/00232.htm
+            quote: A person shall not be a member of a city or town council unless, at the time of the election, the person is eighteen years old, is a qualified elector residing within the city or town and has resided in the city or town for at least one year next preceding the election
+            citation: A.R.S. § 9-232(A)
+          - kind: residency
+            value: resided in the town for at least one year next preceding the election
+            source_url: https://www.azleg.gov/ars/9/00232.htm
+            quote: A person shall not be a member of a city or town council unless, at the time of the election, the person is eighteen years old, is a qualified elector residing within the city or town and has resided in the city or town for at least one year next preceding the election
+            citation: A.R.S. § 9-232(A)
+          - kind: registered_voter
+            value: qualified elector residing within the town
+            source_url: https://www.azleg.gov/ars/9/00232.htm
+            quote: A person shall not be a member of a city or town council unless, at the time of the election, the person is eighteen years old, is a qualified elector residing within the city or town and has resided in the city or town for at least one year next preceding the election
+            citation: A.R.S. § 9-232(A)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-council-seven
+        office_type: city-council
+        applies_to:
+          name_pattern: ' town$'
+          population_min: 1501
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.azleg.gov/ars/9/00231.htm
+            quote: The common council of every town shall consist of five members if the population is fifteen hundred persons or less, or seven members if the population exceeds fifteen hundred persons at the time of incorporation.
+            citation: A.R.S. § 9-231(B)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.azleg.gov/ars/9/00231.htm
+          quote: The common council of every town shall consist of five members if the population is fifteen hundred persons or less, or seven members if the population exceeds fifteen hundred persons at the time of incorporation.
+          citation: A.R.S. § 9-231(B)
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.azleg.gov/ars/9/00232.htm
+          quote: Every member of the council shall hold the office for the term of two years, except the members of the council first appointed, and before entering on the duties of the office, the member shall take and subscribe the oath of office.
+          citation: A.R.S. § 9-232(B)
+        term_limit_terms: null
+        schedule: az_muni_even
+        track_set: az_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.azleg.gov/ars/9/00821-01.htm
+          quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
+          citation: A.R.S. § 9-821.01(B)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.azleg.gov/ars/9/00232.htm
+            quote: A person shall not be a member of a city or town council unless, at the time of the election, the person is eighteen years old, is a qualified elector residing within the city or town and has resided in the city or town for at least one year next preceding the election
+            citation: A.R.S. § 9-232(A)
+          - kind: residency
+            value: resided in the town for at least one year next preceding the election
+            source_url: https://www.azleg.gov/ars/9/00232.htm
+            quote: A person shall not be a member of a city or town council unless, at the time of the election, the person is eighteen years old, is a qualified elector residing within the city or town and has resided in the city or town for at least one year next preceding the election
+            citation: A.R.S. § 9-232(A)
+          - kind: registered_voter
+            value: qualified elector residing within the town
+            source_url: https://www.azleg.gov/ars/9/00232.htm
+            quote: A person shall not be a member of a city or town council unless, at the time of the election, the person is eighteen years old, is a qualified elector residing within the city or town and has resided in the city or town for at least one year next preceding the election
+            citation: A.R.S. § 9-232(A)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?!(Phoenix city|Tucson city|Mesa city|Glendale city|Scottsdale city)$).* city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.azleg.gov/ars/9/00271.htm
+            quote: Seven councilmen elected at large by the qualified electors residing in the city at the regular election which would have been held had the change not been made.
+            citation: A.R.S. § 9-271(B)(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.azleg.gov/ars/9/00271.htm
+          quote: Seven councilmen elected at large by the qualified electors residing in the city at the regular election which would have been held had the change not been made.
+          citation: A.R.S. § 9-271(B)(1)
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.azleg.gov/ars/9/00232.htm
+          quote: Every member of the council shall hold the office for the term of two years, except the members of the council first appointed, and before entering on the duties of the office, the member shall take and subscribe the oath of office.
+          citation: A.R.S. § 9-232(B)
+        term_limit_terms: null
+        schedule: az_muni_even
+        track_set: az_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.azleg.gov/ars/9/00821-01.htm
+          quote: Notwithstanding any other law, a city or town shall not hold any election on candidates for which there is any indication on the ballot of the source of the candidacy or of the support of the candidate.
+          citation: A.R.S. § 9-821.01(B)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://www.azleg.gov/ars/9/00232.htm
+            quote: A person shall not be a member of a city or town council unless, at the time of the election, the person is eighteen years old, is a qualified elector residing within the city or town and has resided in the city or town for at least one year next preceding the election
+            citation: A.R.S. § 9-232(A)
+          - kind: residency
+            value: resided in the city for at least one year next preceding the election
+            source_url: https://www.azleg.gov/ars/9/00232.htm
+            quote: A person shall not be a member of a city or town council unless, at the time of the election, the person is eighteen years old, is a qualified elector residing within the city or town and has resided in the city or town for at least one year next preceding the election
+            citation: A.R.S. § 9-232(A)
+          - kind: registered_voter
+            value: qualified elector residing within the city
+            source_url: https://www.azleg.gov/ars/9/00232.htm
+            quote: A person shall not be a member of a city or town council unless, at the time of the election, the person is eighteen years old, is a qualified elector residing within the city or town and has resided in the city or town for at least one year next preceding the election
+            citation: A.R.S. § 9-232(A)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+calendar_pages:
+  - url: https://www.maranaaz.gov/Departments/Town-Clerk/Elections/Candidate-Information
+    scope: city
+    notes: The Town of Marana's candidate page, with each election's nomination filing period and important dates.
+  - url: https://www.mesaaz.gov/Government/City-Clerk/Elections
+    scope: city
+    notes: The City of Mesa's elections page, with its upcoming primary and general election dates and the seats up.
+  - url: https://www.phoenix.gov/cityclerk/elections
+    scope: city
+    notes: The City of Phoenix City Clerk's elections page, with the regular election and runoff schedule.
+  - url: https://www.tucsonaz.gov/Departments/Clerks/Elections/About-City-of-Tucson-Elections
+    scope: city
+    notes: The City of Tucson City Clerk's page, with the odd-year election and the wards up.

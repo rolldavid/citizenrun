@@ -1,0 +1,25 @@
+{
+  "state": "SC",
+  "counties": [
+    "45019",
+    "45079"
+  ],
+  "captured_at": "2026-12-09T00:49:56.093Z",
+  "stage1_finished_at": "2026-12-06T18:19:52.249Z",
+  "stage2_finished_at": "2026-12-04T11:39:11.396Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 179
+  },
+  "transformations": [
+    "Kept the state's own jurisdiction and district and, of the counties 45019, 45079, only these units:",
+    "census:174889, census:174894, census:174890, census:174959, with their districts, fallbacks and geometry.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "state": "IA",
+  "counties": [
+    "19153",
+    "19103"
+  ],
+  "captured_at": "2026-12-08T17:20:21.713Z",
+  "stage1_finished_at": "2026-12-06T18:18:23.049Z",
+  "stage2_finished_at": "2026-12-04T11:38:06.846Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 64,
+    "districts": 64,
+    "district_fallbacks": 20,
+    "geometry": 64,
+    "listing": 63,
+    "known_refs": 156
+  },
+  "transformations": [
+    "Kept the rows of the counties 19153, 19103 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "state": "IA",
+  "counties": [
+    "19013",
+    "19083",
+    "19113",
+    "19153"
+  ],
+  "captured_at": "2026-12-08T16:16:00.464Z",
+  "stage1_finished_at": "2026-12-06T18:18:23.049Z",
+  "stage2_finished_at": "2026-12-04T11:38:06.846Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 6,
+    "districts": 9,
+    "district_fallbacks": 3,
+    "geometry": 9,
+    "listing": 5,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 19013, 19083, 19113, 19153 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut to the state and 5 school district units chosen by PID6; no stage 2 office ref."
+  ]
+}

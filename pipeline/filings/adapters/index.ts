@@ -7,6 +7,8 @@ import type { FilingAdapter } from '../types.ts';
 import { caSos } from './ca-sos/adapter.ts';
 import { coSos } from './co-sos/adapter.ts';
 import { coTracerCandidates } from './co-tracer-candidates/adapter.ts';
+import { dcBoeAnc } from './dc-boe-anc/adapter.ts';
+import { dcBoeGeneral } from './dc-boe-general/adapter.ts';
 import { fecAdapter } from './fec/adapter.ts';
 import { fecF2Adapter } from './fec-f2/adapter.ts';
 import { laSos } from './la-sos/adapter.ts';
@@ -23,12 +25,15 @@ import { utLtgov } from './ut-ltgov/adapter.ts';
 import { vaElections } from './va-elections/adapter.ts';
 import { waFinance } from './wa-finance/adapter.ts';
 import { waSos } from './wa-sos/adapter.ts';
+import { wvSos } from './wv-sos/adapter.ts';
 
 /** The adapters with code of their own. */
 export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   caSos,
   coSos,
   coTracerCandidates,
+  dcBoeAnc,
+  dcBoeGeneral,
   fecAdapter,
   fecF2Adapter,
   laSos,
@@ -42,6 +47,7 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   vaElections,
   waFinance,
   waSos,
+  wvSos,
 ];
 
 /** The adapters that read a campaign-finance agency's candidate registrations (`finance_registration`). */

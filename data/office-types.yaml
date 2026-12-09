@@ -19,6 +19,8 @@
       'us house',
       'u.s. house',
       'united states house of representatives',
+      'us house of representatives',
+      'delegate to the house of representatives',
     ]
 - id: us-president
   name: 'President of the United States'
@@ -52,6 +54,9 @@
       'board of equalization member',
       'auditor of state',
       'auditor of public accounts',
+      'clerk of the supreme court',
+      'lt. governor',
+      'auditor general',
     ]
 - id: attorney-general
   name: 'State attorney general'
@@ -91,6 +96,7 @@
       'state assembly',
       'state assembly member',
       'state house',
+      'state house of representatives',
     ]
 - id: utility-commission
   name: 'Public utility or public service commissioner'
@@ -129,7 +135,12 @@
   illustration: state-education-board
   electorate: public
   aliases:
-    ['state board of education', 'superintendent of public instruction', 'state school board']
+    [
+      'state board of education',
+      'superintendent of public instruction',
+      'state school board',
+      'state superintendent of public instruction',
+    ]
 - id: university-regent
   name: 'Elected university regent, trustee or governor'
   level: state
@@ -149,6 +160,9 @@
       'chief justice supreme court',
       'justice of the supreme court',
       'judge of the court of appeals',
+      'supreme court chief justice',
+      'supreme court',
+      'court of appeals',
     ]
 - id: county-commission
   name: 'County commissioner, supervisor or council member'
@@ -217,6 +231,14 @@
       'justice of the peace',
       'judge of the district court',
       'judge of the juvenile court',
+      'circuit court judge',
+      'family court judge',
+      'district court judge',
+      'district court',
+      'county court',
+      'associate county court',
+      'juvenile court',
+      'probate court',
     ]
 - id: justice-of-the-peace
   name: 'Justice of the peace (justice court, elected by precinct)'
@@ -247,7 +269,14 @@
   level: local
   illustration: city-council
   electorate: public
-  aliases: ['city council', 'town council', 'council member']
+  aliases:
+    [
+      'city council',
+      'town council',
+      'council member',
+      'advisory neighborhood commissioner',
+      'advisory neighborhood commission',
+    ]
 - id: township-board
   name: 'Township supervisor or trustee'
   level: local

@@ -1,0 +1,25 @@
+{
+  "state": "NV",
+  "counties": [
+    "32003",
+    "32009",
+    "32031"
+  ],
+  "captured_at": "2026-12-08T23:59:04.703Z",
+  "stage1_finished_at": "2026-12-06T18:19:06.991Z",
+  "stage2_finished_at": "2026-12-04T11:38:54.992Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 4,
+    "districts": 4,
+    "district_fallbacks": 0,
+    "geometry": 4,
+    "listing": 3,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 3 units chosen by PID6 in the counties 32003, 32009, 32031.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the school board, State Board and Regents offices read none."
+  ]
+}

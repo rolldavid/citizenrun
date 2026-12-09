@@ -1,0 +1,300 @@
+schema_version: 1
+state: 'NV'
+special_districts:
+  - key: 'general-improvement-district-water'
+    enabling_statute:
+      value: 'NRS chapter 318 (general improvement districts)'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec095'
+      quote: 'There must be held simultaneously with the first general election in the county after the creation of the district and simultaneously with every general election thereafter an election to be known as the biennial election of the district.'
+      citation: 'NRS 318.095(1)'
+    elected:
+      value: true
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec095'
+      quote: 'The office of trustee is a nonpartisan office. The general election laws of this State govern the candidacy, nominations and election of a member of the board.'
+      citation: 'NRS 318.095(2)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '80 - SEWERAGE'
+      name_patterns: ['\bgeneral improvement district\b']
+    offices:
+      - key: 'general-improvement-district-water-trustees'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec080'
+            quote: 'it shall appoint five persons to serve as the first board of trustees of the district and shall specify therein the terms of office to the first Monday in January next following the respective election dates provided in NRS 318.095.'
+            citation: 'NRS 318.080(3)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec080'
+          quote: 'it shall appoint five persons to serve as the first board of trustees of the district and shall specify therein the terms of office to the first Monday in January next following the respective election dates provided in NRS 318.095.'
+          citation: 'NRS 318.080(3)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec095'
+          quote: 'At the second biennial election and each fourth year thereafter, there must be so elected three qualified electors as members of the board to serve for terms of 4 years.'
+          citation: 'NRS 318.095(3)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday: { n: 1, weekday: 'mon' }
+            year_offset: 1
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec090'
+          quote: 'Each term of office of 4 years terminates on the first Monday in January next following the general election at which a successor in office is elected, as provided in NRS 318.083 or 318.095.'
+          citation: 'NRS 318.090(6)'
+        retention: null
+        schedule: 'nv_district_biennial'
+        track_set: 'nv_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec095'
+          quote: 'The office of trustee is a nonpartisan office.'
+          citation: 'NRS 318.095(2)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered to vote in the district'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec095'
+            quote: 'A candidate for the office of trustee must be a registered voter in the district.'
+            citation: 'NRS 318.095(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec095'
+          quote: 'Except as otherwise provided in NRS 318.083, at the first biennial election in any district organized or reorganized and operating under this chapter and each fourth year thereafter, there must be elected by the qualified electors of the district two qualified electors as members of the board to serve for terms of 4 years.'
+          citation: 'NRS 318.095(3)'
+  - key: 'irrigation-district'
+    enabling_statute:
+      value: 'NRS chapter 539 (irrigation districts)'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-539.html#NRS539Sec115'
+      quote: 'The regular elections of irrigation districts shall be held on the first Tuesday after the first Monday in April of the second calendar year after the completion of the organization thereof, and on the same day biennially thereafter, or as to districts organized prior to July 1, 1919, biennially after the first regular election therein.'
+      citation: 'NRS 539.115'
+    elected:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-539.html#NRS539Sec123'
+      quote: 'Any person 18 years of age or older, whether a resident of the district or not, who is or has declared his or her intention to become a citizen of the United States is an “elector” for the purposes of this chapter and is entitled to vote at any election held pursuant to this chapter if the following conditions as to ownership of land are met:'
+      citation: 'NRS 539.123(1)'
+    classifier:
+      function_names: ['59 - OTHER NATURAL RESOURCES', '64 - IRRIGATION']
+      name_patterns: ['\birrigation district\b']
+    offices: []
+  - key: 'water-conservancy-district'
+    enabling_statute:
+      value: 'NRS chapter 541 (water conservancy districts)'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-541.html#NRS541Sec100'
+      quote: 'Within 60 days after the entry of the decree incorporating the district, the Governor shall appoint a board of directors therefor in accordance with the petition.'
+      citation: 'NRS 541.100(1)'
+    elected:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-541.html#NRS541Sec100'
+      quote: 'Within 60 days after the entry of the decree incorporating the district, the Governor shall appoint a board of directors therefor in accordance with the petition.'
+      citation: 'NRS 541.100(1)'
+    classifier:
+      function_names: ['63 - FLOOD CONTROL', '64 - IRRIGATION']
+      name_patterns: ['\bwater conservancy district\b']
+    offices: []
+  - key: 'conservation-district'
+    enabling_statute:
+      value: 'NRS chapter 548 (conservation districts)'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-548.html#NRS548Sec280'
+      quote: 'Each district shall be governed by a board consisting of five supervisors elected at large and one or more appointed supervisors, as provided in this chapter.'
+      citation: 'NRS 548.280'
+    elected:
+      value: true
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-548.html#NRS548Sec285'
+      quote: 'The county clerk of the county in which a conservation district is situated, or the county clerk’s designee, shall conduct a biennial nonpartisan election for the replacement of any supervisors whose terms are about to expire and shall pay all costs of that election from county funds.'
+      citation: 'NRS 548.285(1)'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '64 - IRRIGATION'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns: ['\bconservation district\b']
+    offices:
+      - key: 'conservation-district-supervisors'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-548.html#NRS548Sec280'
+            quote: 'Each district shall be governed by a board consisting of five supervisors elected at large and one or more appointed supervisors, as provided in this chapter.'
+            citation: 'NRS 548.280'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-548.html#NRS548Sec275'
+          quote: 'After that election, supervisors shall be elected for terms of 4 years.'
+          citation: 'NRS 548.275(3)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday: { n: 1, weekday: 'mon' }
+            year_offset: 1
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-548.html#NRS548Sec290'
+          quote: 'Elected supervisors shall take office on the 1st Monday in January following their election.'
+          citation: 'NRS 548.290(2)'
+        retention: null
+        schedule: 'nv_district_conservation'
+        track_set: 'nv_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-548.html#NRS548Sec285'
+          quote: 'The county clerk of the county in which a conservation district is situated, or the county clerk’s designee, shall conduct a biennial nonpartisan election for the replacement of any supervisors whose terms are about to expire and shall pay all costs of that election from county funds.'
+          citation: 'NRS 548.285(1)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-548.html#NRS548Sec310'
+          quote: 'A supervisor shall receive no compensation for his or her services, but the supervisor shall be entitled to expenses, including traveling expenses, necessarily incurred in the discharge of the supervisor’s duties, not to exceed amounts provided by law for county officials.'
+          citation: 'NRS 548.310'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-548.html#NRS548Sec285'
+          quote: 'The county clerk of the county in which a conservation district is situated, or the county clerk’s designee, shall conduct a biennial nonpartisan election for the replacement of any supervisors whose terms are about to expire and shall pay all costs of that election from county funds.'
+          citation: 'NRS 548.285(1)'
+  - key: 'general-improvement-district'
+    enabling_statute:
+      value: 'NRS chapter 318 (general improvement districts)'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec095'
+      quote: 'There must be held simultaneously with the first general election in the county after the creation of the district and simultaneously with every general election thereafter an election to be known as the biennial election of the district.'
+      citation: 'NRS 318.095(1)'
+    elected:
+      value: true
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec095'
+      quote: 'The office of trustee is a nonpartisan office. The general election laws of this State govern the candidacy, nominations and election of a member of the board.'
+      citation: 'NRS 318.095(2)'
+    classifier:
+      function_names:
+        - '03 - MISCELLANEOUS COMMERCIAL ACTIVITIES'
+        - '44 - HIGHWAYS'
+        - '61 - PARKS AND RECREATION'
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns: ['\bgeneral improvement district\b']
+    offices:
+      - key: 'general-improvement-district-trustees'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec080'
+            quote: 'it shall appoint five persons to serve as the first board of trustees of the district and shall specify therein the terms of office to the first Monday in January next following the respective election dates provided in NRS 318.095.'
+            citation: 'NRS 318.080(3)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec080'
+          quote: 'it shall appoint five persons to serve as the first board of trustees of the district and shall specify therein the terms of office to the first Monday in January next following the respective election dates provided in NRS 318.095.'
+          citation: 'NRS 318.080(3)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec095'
+          quote: 'At the second biennial election and each fourth year thereafter, there must be so elected three qualified electors as members of the board to serve for terms of 4 years.'
+          citation: 'NRS 318.095(3)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday: { n: 1, weekday: 'mon' }
+            year_offset: 1
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec090'
+          quote: 'Each term of office of 4 years terminates on the first Monday in January next following the general election at which a successor in office is elected, as provided in NRS 318.083 or 318.095.'
+          citation: 'NRS 318.090(6)'
+        retention: null
+        schedule: 'nv_district_biennial'
+        track_set: 'nv_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec095'
+          quote: 'The office of trustee is a nonpartisan office.'
+          citation: 'NRS 318.095(2)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered to vote in the district'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec095'
+            quote: 'A candidate for the office of trustee must be a registered voter in the district.'
+            citation: 'NRS 318.095(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-318.html#NRS318Sec095'
+          quote: 'Except as otherwise provided in NRS 318.083, at the first biennial election in any district organized or reorganized and operating under this chapter and each fourth year thereafter, there must be elected by the qualified electors of the district two qualified electors as members of the board to serve for terms of 4 years.'
+          citation: 'NRS 318.095(3)'
+  - key: 'library-district'
+    enabling_statute:
+      value: 'NRS chapter 379 (public libraries)'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-379.html#NRS379Sec022'
+      quote: 'After ordering the creation of a county library district and the establishment of a public library therein as provided in NRS 379.021, the board of county commissioners shall appoint five competent persons who are residents of the county library district to serve as district library trustees.'
+      citation: 'NRS 379.022(1)'
+    elected:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-379.html#NRS379Sec022'
+      quote: 'After ordering the creation of a county library district and the establishment of a public library therein as provided in NRS 379.021, the board of county commissioners shall appoint five competent persons who are residents of the county library district to serve as district library trustees.'
+      citation: 'NRS 379.022(1)'
+    classifier:
+      function_names: ['52 - LIBRARIES']
+      name_patterns: ['\blibrary district\b']
+    offices: []
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'NRS chapter 315 (housing authorities)'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-315.html#NRS315Sec370'
+      quote: 'Upon the adoption of a resolution declaring the need for an authority, the chief executive of the city or the governing body of the town or county, as the case may be, shall thereupon appoint five persons to serve as commissioners of the authority.'
+      citation: 'NRS 315.370(1)'
+    elected:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-315.html#NRS315Sec370'
+      quote: 'Upon the adoption of a resolution declaring the need for an authority, the chief executive of the city or the governing body of the town or county, as the case may be, shall thereupon appoint five persons to serve as commissioners of the authority.'
+      citation: 'NRS 315.370(1)'
+    classifier:
+      function_names: ['50 - HOUSING AND COMMUNITY DEVELOPMENT']
+      name_patterns: ['\bhousing authority\b']
+    offices: []

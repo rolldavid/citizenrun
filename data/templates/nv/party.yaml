@@ -1,0 +1,95 @@
+# Nevada: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# Chapter 293 of the Nevada Revised Statutes puts no party office on a public ballot. It names a
+# major political party's central committee as "the county or the state authority" of the party
+# (NRS 293.033) and the precinct meeting as a meeting of the state or county central committee held
+# to elect delegates and alternates for a state or county convention (NRS 293.168(2)); no section
+# says how the central committee's members are chosen, or counts them or the delegates. The
+# selection is the party's own meeting, and the offices have no election and no filing (D-318), so
+# both entries hold no count. The family adds no calendar page.
+schema_version: 1
+state: NV
+party_committee:
+  selection:
+    value: party_meeting
+    source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+    quote: 'As used in this section, “precinct meeting” means a meeting of the state or central committee of a major political party held to elect delegates and alternates for a state or county convention of a major political party.'
+    citation: NRS 293.168(2)
+  unit: county
+  seats_rule:
+    value: the delegates and alternates to the county or state convention that each party's precinct meetings elect; the code sets no number
+    source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+    quote: 'As used in this section, “precinct meeting” means a meeting of the state or central committee of a major political party held to elect delegates and alternates for a state or county convention of a major political party.'
+    citation: NRS 293.168(2)
+  term_years: null
+  # D-318's fallback, one office per county party per major party: the Clark County Election
+  # Department's party affiliation page lists the Democratic and Republican parties as the major
+  # political parties (NRS 293.128 sets how a party qualifies as one).
+  parties:
+    - democratic
+    - republican
+  offices:
+    # Delegates and alternates to the party's county or state convention, elected at its precinct
+    # meetings (NRS 293.168(2)); no count is written.
+    - key: convention-delegate
+      office_type: party-precinct-committee
+      applies_to: null
+      title: '{jurisdiction} Delegate to the County or State Convention'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: nv_party_meeting
+      track_set: nv_party_no_filing
+      partisan:
+        value: true
+        source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+        quote: 'As used in this section, “precinct meeting” means a meeting of the state or central committee of a major political party held to elect delegates and alternates for a state or county convention of a major political party.'
+        citation: NRS 293.168(2)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
+    # Members of the county central committee, the county authority of a major political party
+    # (NRS 293.033), which designates the candidate who fills a vacancy in a party nomination for a
+    # county office (NRS 293.165(1)); the code neither counts nor selects them, so no count is written.
+    - key: county-central-committee-member
+      office_type: party-committee
+      applies_to: null
+      title: '{jurisdiction} Central Committee Member'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: nv_party_meeting
+      track_set: nv_party_no_filing
+      partisan:
+        value: true
+        source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+        quote: '“Central committee” means the county or the state authority of a major political party.'
+        citation: NRS 293.033
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

@@ -1,0 +1,532 @@
+schema_version: 1
+state: 'NV'
+calendar_pages:
+  - url: 'https://www.nvsos.gov/elections/election-information/2026-election-information'
+    scope: 'state'
+    notes: 'Secretary of State: the election information page of the 2026 cycle'
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Nevada'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-223.html'
+        quote: 'The Governor shall be chosen at the general election of 1866, and every 4th year thereafter, and shall hold office for the term of 4 years from the time of his or her installment and until his or her successor shall be qualified.'
+        citation: 'NRS 223.020(2)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-223.html'
+      quote: 'The Governor shall be chosen at the general election of 1866, and every 4th year thereafter, and shall hold office for the term of 4 years from the time of his or her installment and until his or her successor shall be qualified.'
+      citation: 'NRS 223.020(2)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+      quote: 'The Governor shall be elected by the qualified electors at the time and places of voting for members of the Legislature, and shall hold his office for Four Years from the time of his installation, and until his successor shall be qualified.'
+      citation: 'Nev. Const. art. 5, § 2'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+      quote: 'nor shall any person be elected to the Office of Governor more than twice'
+      citation: 'Nev. Const. art. 5, § 3'
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-223.html'
+      quote: 'The Governor shall take and subscribe to the official oath before the Chief Justice or one of the associate justices of the Supreme Court on the 1st Monday of January next succeeding his or her election.'
+      citation: 'NRS 223.030'
+    schedule: 'nv_executive'
+    track_set: 'nv_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Candidates for partisan office of a major political party and candidates for nonpartisan office must be nominated at the primary election.'
+      citation: 'NRS 293.175(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-223.html'
+        quote: 'Has attained the age of 25 years at the time of such election;'
+        citation: 'NRS 223.010(1)'
+      - kind: 'residency'
+        value: 'citizen resident of Nevada for the 2 years before the election'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-223.html'
+        quote: 'Is a qualified elector and has been a citizen resident of this State for 2 years next preceding the election;'
+        citation: 'NRS 223.010(2)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in Nevada'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-223.html'
+        quote: 'Is registered to vote in this State'
+        citation: 'NRS 223.010(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Nevada'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-224.html'
+        quote: 'The Lieutenant Governor shall be chosen at the general election of 1866, and every 4th year thereafter, and shall hold office for the term of 4 years from the time of his or her installment and until his or her successor shall be qualified.'
+        citation: 'NRS 224.020(2)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-224.html'
+      quote: 'The Lieutenant Governor shall be chosen at the general election of 1866, and every 4th year thereafter, and shall hold office for the term of 4 years from the time of his or her installment and until his or her successor shall be qualified.'
+      citation: 'NRS 224.020(2)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+      quote: 'A Lieutenant Governor shall be elected at the same time and places and in the same manner as the Governor and his term of Office, and his eligibility, shall also be the same.'
+      citation: 'Nev. Const. art. 5, § 17'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-224.html'
+      quote: 'The Lieutenant Governor shall take and subscribe to the official oath before the Chief Justice or one of the associate justices of the Supreme Court on the 1st Monday of January next succeeding his or her election.'
+      citation: 'NRS 224.030'
+    schedule: 'nv_executive'
+    track_set: 'nv_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Candidates for partisan office of a major political party and candidates for nonpartisan office must be nominated at the primary election.'
+      citation: 'NRS 293.175(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-224.html'
+        quote: 'Has attained the age of 25 years at the time of such election;'
+        citation: 'NRS 224.010(1)'
+      - kind: 'residency'
+        value: 'citizen resident of Nevada for the 2 years before the election'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-224.html'
+        quote: 'Is a qualified elector and has been a citizen resident of this State for 2 years next preceding the election;'
+        citation: 'NRS 224.010(2)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in Nevada'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-224.html'
+        quote: 'Is registered to vote in this State'
+        citation: 'NRS 224.010(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Nevada Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-225.html'
+        quote: 'The Secretary of State shall be chosen at the general election of 1866, and every 4th year thereafter, and shall hold office for the term of 4 years from the time of his or her installment and until his or her successor shall be qualified.'
+        citation: 'NRS 225.020(2)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-225.html'
+      quote: 'The Secretary of State shall be chosen at the general election of 1866, and every 4th year thereafter, and shall hold office for the term of 4 years from the time of his or her installment and until his or her successor shall be qualified.'
+      citation: 'NRS 225.020(2)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+      quote: 'A Secretary of State, a Treasurer, a Controller, and an Attorney General, shall be elected at the same time and places, and in the same manner as the Governor. The term of office of each shall be the same as is prescribed for the Governor.'
+      citation: 'Nev. Const. art. 5, § 19(1)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+      quote: 'Any elector shall be eligible to any of these offices, but no person may be elected to any of them more than twice, or more than once if he has previously held the office by election or appointment.'
+      citation: 'Nev. Const. art. 5, § 19(2)'
+    term_start: null
+    schedule: 'nv_executive'
+    track_set: 'nv_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Candidates for partisan office of a major political party and candidates for nonpartisan office must be nominated at the primary election.'
+      citation: 'NRS 293.175(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-225.html'
+        quote: 'Has attained the age of 25 years at the time of such election;'
+        citation: 'NRS 225.010(1)'
+      - kind: 'residency'
+        value: 'citizen resident of Nevada for the 2 years before the election'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-225.html'
+        quote: 'Is a qualified elector and has been a citizen resident of this State for 2 years next preceding the election;'
+        citation: 'NRS 225.010(2)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in Nevada'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-225.html'
+        quote: 'Is registered to vote in this State'
+        citation: 'NRS 225.010(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Nevada State Treasurer'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-226.html'
+        quote: 'The State Treasurer shall be chosen at the general election of 1866, and every 4th year thereafter, and shall hold office for the term of 4 years from the time of his or her installment and until his or her successor shall be qualified.'
+        citation: 'NRS 226.020(2)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-226.html'
+      quote: 'The State Treasurer shall be chosen at the general election of 1866, and every 4th year thereafter, and shall hold office for the term of 4 years from the time of his or her installment and until his or her successor shall be qualified.'
+      citation: 'NRS 226.020(2)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+      quote: 'A Secretary of State, a Treasurer, a Controller, and an Attorney General, shall be elected at the same time and places, and in the same manner as the Governor. The term of office of each shall be the same as is prescribed for the Governor.'
+      citation: 'Nev. Const. art. 5, § 19(1)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+      quote: 'Any elector shall be eligible to any of these offices, but no person may be elected to any of them more than twice, or more than once if he has previously held the office by election or appointment.'
+      citation: 'Nev. Const. art. 5, § 19(2)'
+    term_start: null
+    schedule: 'nv_executive'
+    track_set: 'nv_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Candidates for partisan office of a major political party and candidates for nonpartisan office must be nominated at the primary election.'
+      citation: 'NRS 293.175(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-226.html'
+        quote: 'Has attained the age of 25 years at the time of such election;'
+        citation: 'NRS 226.010(1)'
+      - kind: 'residency'
+        value: 'citizen resident of Nevada for the 2 years before the election'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-226.html'
+        quote: 'Is a qualified elector and has been a citizen resident of this State for 2 years next preceding the election;'
+        citation: 'NRS 226.010(2)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in Nevada'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-226.html'
+        quote: 'Is registered to vote in this State'
+        citation: 'NRS 226.010(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q16948016'
+    roster_url: null
+  - key: 'state-controller'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Nevada State Controller'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-227.html'
+        quote: 'The State Controller shall be chosen at the general election of 1866, and every 4th year thereafter, and shall hold office for the term of 4 years from the time of his or her installment and until his or her successor shall be qualified.'
+        citation: 'NRS 227.020(2)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-227.html'
+      quote: 'The State Controller shall be chosen at the general election of 1866, and every 4th year thereafter, and shall hold office for the term of 4 years from the time of his or her installment and until his or her successor shall be qualified.'
+      citation: 'NRS 227.020(2)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+      quote: 'A Secretary of State, a Treasurer, a Controller, and an Attorney General, shall be elected at the same time and places, and in the same manner as the Governor. The term of office of each shall be the same as is prescribed for the Governor.'
+      citation: 'Nev. Const. art. 5, § 19(1)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+      quote: 'Any elector shall be eligible to any of these offices, but no person may be elected to any of them more than twice, or more than once if he has previously held the office by election or appointment.'
+      citation: 'Nev. Const. art. 5, § 19(2)'
+    term_start: null
+    schedule: 'nv_executive'
+    track_set: 'nv_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Candidates for partisan office of a major political party and candidates for nonpartisan office must be nominated at the primary election.'
+      citation: 'NRS 293.175(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-227.html'
+        quote: 'Has attained the age of 25 years at the time of such election;'
+        citation: 'NRS 227.010(1)'
+      - kind: 'residency'
+        value: 'citizen resident of Nevada for the 2 years before the election'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-227.html'
+        quote: 'Is a qualified elector and has been a citizen resident of this State for 2 years next preceding the election;'
+        citation: 'NRS 227.010(2)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in Nevada'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-227.html'
+        quote: 'Is registered to vote in this State'
+        citation: 'NRS 227.010(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q16908466'
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Nevada'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-228.html'
+        quote: 'The Attorney General shall be chosen at the general election of 1866, and every 4th year thereafter, and shall hold office for the term of 4 years from the time of his or her installment and until his or her successor shall be qualified.'
+        citation: 'NRS 228.020(2)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-228.html'
+      quote: 'The Attorney General shall be chosen at the general election of 1866, and every 4th year thereafter, and shall hold office for the term of 4 years from the time of his or her installment and until his or her successor shall be qualified.'
+      citation: 'NRS 228.020(2)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+      quote: 'A Secretary of State, a Treasurer, a Controller, and an Attorney General, shall be elected at the same time and places, and in the same manner as the Governor. The term of office of each shall be the same as is prescribed for the Governor.'
+      citation: 'Nev. Const. art. 5, § 19(1)'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+      quote: 'Any elector shall be eligible to any of these offices, but no person may be elected to any of them more than twice, or more than once if he has previously held the office by election or appointment.'
+      citation: 'Nev. Const. art. 5, § 19(2)'
+    term_start: null
+    schedule: 'nv_executive'
+    track_set: 'nv_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Candidates for partisan office of a major political party and candidates for nonpartisan office must be nominated at the primary election.'
+      citation: 'NRS 293.175(2)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-228.html'
+        quote: 'Has attained the age of 30 years at the time of such election;'
+        citation: 'NRS 228.010(1)'
+      - kind: 'residency'
+        value: 'citizen resident of Nevada for the 3 years before the election'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-228.html'
+        quote: 'Is a qualified elector and has been a citizen resident of this State for 3 years next preceding the election;'
+        citation: 'NRS 228.010(2)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in Nevada'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-228.html'
+        quote: 'Is registered to vote in this State'
+        citation: 'NRS 228.010(3)'
+      - kind: 'other'
+        value: 'member of the State Bar of Nevada in good standing'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-228.html'
+        quote: 'Is a member of the State Bar of Nevada in good standing.'
+        citation: 'NRS 228.010(4)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: ['2', '8', '9', '10', '12', '13', '14', '16', '17', '20', '21']
+        every: 4
+        first: 2022
+      - group: 'B'
+        districts: ['1', '3', '4', '5', '6', '7', '11', '15', '18', '19']
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+      quote: 'Senators shall be chosen at the same time and places as members of the Assembly by the qualified electors of their respective districts, and their term of Office shall be four years from the day next after their election.'
+      citation: 'Nev. Const. art. 4, § 4(1)'
+    term_limit_terms:
+      value: 3
+      source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+      quote: 'No person may be elected or appointed as a Senator who has served in that Office, or at the expiration of his current term if he is so serving will have served, 12 years or more, from any district of this State.'
+      citation: 'Nev. Const. art. 4, § 4(2)'
+    term_start: null
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Candidates for partisan office of a major political party and candidates for nonpartisan office must be nominated at the primary election.'
+      citation: 'NRS 293.175(2)'
+    pay: null
+    schedule: 'nv_legislature'
+    track_set: 'nv_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-218A.html'
+        quote: 'At the time of election or appointment, has attained the age of 21 years;'
+        citation: 'NRS 218A.200(3)'
+      - kind: 'residency'
+        value: 'citizen resident of Nevada for the year before the election'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-218A.html'
+        quote: 'Has been an actual, as opposed to constructive, citizen resident of this State for 1 year next preceding the person’s election or appointment;'
+        citation: 'NRS 218A.200(2)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-218A.html'
+        quote: 'Is registered to vote in the district the office represents; and'
+        citation: 'NRS 218A.200(4)'
+    job_restrictions: []
+  - office_type: 'state-house'
+    title: 'Member of the Assembly, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+      quote: 'The members of the Assembly shall be chosen biennially by the qualified electors of their respective districts, on the Tuesday next after the first Monday in November and their term of Office shall be two years from the day next after their election.'
+      citation: 'Nev. Const. art. 4, § 3(1)'
+    term_limit_terms:
+      value: 6
+      source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+      quote: 'No person may be elected or appointed as a member of the Assembly who has served in that Office, or at the expiration of his current term if he is so serving will have served, 12 years or more, from any district of this State.'
+      citation: 'Nev. Const. art. 4, § 3(2)'
+    term_start: null
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Candidates for partisan office of a major political party and candidates for nonpartisan office must be nominated at the primary election.'
+      citation: 'NRS 293.175(2)'
+    pay: null
+    schedule: 'nv_legislature'
+    track_set: 'nv_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-218A.html'
+        quote: 'At the time of election or appointment, has attained the age of 21 years;'
+        citation: 'NRS 218A.200(3)'
+      - kind: 'residency'
+        value: 'citizen resident of Nevada for the year before the election'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-218A.html'
+        quote: 'Has been an actual, as opposed to constructive, citizen resident of this State for 1 year next preceding the person’s election or appointment;'
+        citation: 'NRS 218A.200(2)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-218A.html'
+        quote: 'Is registered to vote in the district the office represents; and'
+        citation: 'NRS 218A.200(4)'
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Candidates for partisan office of a major political party and candidates for nonpartisan office must be nominated at the primary election.'
+      citation: 'NRS 293.175(2)'
+    schedule: 'nv_federal'
+    track_set: 'nv_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Candidates for partisan office of a major political party and candidates for nonpartisan office must be nominated at the primary election.'
+      citation: 'NRS 293.175(2)'
+    schedule: 'nv_federal'
+    track_set: 'nv_partisan'
+eligibility_common:
+  - kind: 'other'
+    value: 'qualified elector of Nevada'
+    source_url: 'https://www.leg.state.nv.us/Const/NvConst.html'
+    quote: 'No person shall be eligible to any office who is not a qualified elector under this Constitution.'
+    citation: 'Nev. Const. art. 15, § 3(1)'
+  - kind: 'residency'
+    value: 'actually resided in the area of the office, and registered to vote there, for the 30 days before the close of filing'
+    source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+    quote: 'In addition to any other requirement provided by law, no person may be a candidate for any office unless, for at least the 30 days immediately preceding the date of the close of filing of declarations of candidacy for the office which the person seeks, the person has:'
+    citation: 'NRS 293.1755(1)'

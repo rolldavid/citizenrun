@@ -1,0 +1,209 @@
+schema_version: 1
+state: GA
+calendar_pages:
+  - url: https://fultoncountyga.gov/inside-fulton-county/fulton-county-departments/registration-and-elections/candidate-information
+    scope: city
+    notes: Fulton County Registration and Elections' candidate page, which conducts the municipal elections of its cities and posts their qualified candidates with the sample ballots.
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf
+      quote: 'All general municipal elections to fill municipal offices shall be held on the Tuesday next following the first Monday in November in each odd-numbered year.'
+      citation: 'O.C.G.A. § 21-2-9(c)'
+    offices:
+      - key: atlanta-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Atlanta city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx
+            quote: 'For Mayor For City Council President'
+            citation: 'Fulton County Registration and Elections, composite ballot, municipal general election of November 2, 2021'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ga_muni_general
+        track_set: ga_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: atlanta-council-president
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Atlanta city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council President'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx
+            quote: 'For Mayor For City Council President'
+            citation: 'Fulton County Registration and Elections, composite ballot, municipal general election of November 2, 2021'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ga_muni_general
+        track_set: ga_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: atlanta-council-post-1
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Atlanta city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council Member, Post 1 At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx
+            quote: 'For City Council Member Post 1 At Large'
+            citation: 'Fulton County Registration and Elections, composite ballot, municipal general election of November 2, 2021'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ga_muni_general
+        track_set: ga_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: atlanta-council-post-2
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Atlanta city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council Member, Post 2 At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx
+            quote: 'For City Council Member Post 2 At Large'
+            citation: 'Fulton County Registration and Elections, composite ballot, municipal general election of November 2, 2021'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ga_muni_general
+        track_set: ga_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: atlanta-council-post-3
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Atlanta city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council Member, Post 3 At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx
+            quote: 'For City Council Member Post 3 At Large'
+            citation: 'Fulton County Registration and Elections, composite ballot, municipal general election of November 2, 2021'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ga_muni_general
+        track_set: ga_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: atlanta-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Atlanta city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 12
+            source_url: https://www.fultoncountyga.gov/-/media/Departments/Registration-and-Elections/Sample-Ballot/2021-Sample-ballots/02-November-2021-composite-ballot_v2.ashx
+            quote: 'For City Council Member District 12'
+            citation: 'Fulton County Registration and Elections, composite ballot, municipal general election of November 2, 2021'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ga_muni_general
+        track_set: ga_muni_nonpartisan
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
