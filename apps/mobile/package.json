@@ -102,6 +102,7 @@
         "expo-splash-screen",
         "expo-status-bar",
         "expo-updates",
+        "react-native",
         "react-native-screens"
       ]
     }
