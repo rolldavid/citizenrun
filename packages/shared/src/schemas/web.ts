@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import { CommitteeDetailSchema, MoneyMethodSchema, PersonMoneySchema } from './funding.ts';
-import { CorrectionsPageSchema } from './record.ts';
+import {
+  CorrectionsPageSchema,
+  MeasureDetailSchema,
+  PersonRecordSchema,
+  RecordVoteRowPageSchema,
+  RubricSchema,
+} from './record.ts';
 
 /** The liveness answer of `GET /healthz` (E-WEB-01). */
 export const HealthzResponseSchema = z
@@ -47,7 +53,7 @@ export const PublicPageMetaSchema = z
 export type PublicPageMeta = z.infer<typeof PublicPageMetaSchema>;
 
 /**
- * The JSON in `#os-page-data` of a record page (E-RWEB-01 to E-RWEB-04, D-949): the exact
+ * The JSON in `#os-page-data` of a record page (E-RWEB-01 to E-RWEB-07, D-949): the exact
  * logged-out body of the `/v1` read the screen makes, under the switches, holds and overrides in
  * force. These are the record-page members of the public pages' data union.
  */
@@ -72,7 +78,8 @@ export const RecordPageDataSchema = z
       route: z.literal('how_we_count'),
       params: z.object({}),
       mode: z.literal('placeholder'),
-      data: z.object({ money: MoneyMethodSchema }),
+      // Each part is null while its switch is off (E-RWEB-03).
+      data: z.object({ money: MoneyMethodSchema.nullable(), rubric: RubricSchema.nullable() }),
     }),
     z.object({
       v: z.literal(1),
@@ -80,6 +87,27 @@ export const RecordPageDataSchema = z
       params: z.object({}),
       mode: z.literal('placeholder'),
       data: CorrectionsPageSchema,
+    }),
+    z.object({
+      v: z.literal(1),
+      route: z.literal('person_record'),
+      params: z.object({ slug: z.string() }),
+      mode: z.literal('placeholder'),
+      data: PersonRecordSchema,
+    }),
+    z.object({
+      v: z.literal(1),
+      route: z.literal('person_record_issue'),
+      params: z.object({ slug: z.string(), issueId: z.string() }),
+      mode: z.literal('placeholder'),
+      data: RecordVoteRowPageSchema,
+    }),
+    z.object({
+      v: z.literal(1),
+      route: z.literal('measure'),
+      params: z.object({ slug: z.string() }),
+      mode: z.literal('placeholder'),
+      data: MeasureDetailSchema,
     }),
   ])
   .meta({ id: 'RecordPageData' });

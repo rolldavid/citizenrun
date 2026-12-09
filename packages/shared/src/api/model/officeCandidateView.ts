@@ -5,6 +5,7 @@ import type { CampaignLinkView } from './campaignLinkView.ts';
 import type { CandidacyStatus } from './candidacyStatus.ts';
 import type { ElectionKind } from './electionKind.ts';
 import type { OfficeCandidateViewFundingPointer } from './officeCandidateViewFundingPointer.ts';
+import type { OfficeCandidateViewRecordPointer } from './officeCandidateViewRecordPointer.ts';
 import type { OfficeCandidateViewStatusHistoryItem } from './officeCandidateViewStatusHistoryItem.ts';
 import type { OfficeRef } from './officeRef.ts';
 import type { PartyLabel } from './partyLabel.ts';
@@ -33,6 +34,8 @@ export interface OfficeCandidateView {
   /** @nullable */
   sourceUrl: string | null;
   campaignLinks: CampaignLinkView[];
+  /** @nullable */
+  recordPointer: OfficeCandidateViewRecordPointer;
   /** @nullable */
   fundingPointer: OfficeCandidateViewFundingPointer;
 }

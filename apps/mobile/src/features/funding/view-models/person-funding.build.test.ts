@@ -73,6 +73,7 @@ const CAROL: PersonDetail = {
   tools: { claims: false, links: false, help: false },
   help: null,
   funding: { cycle: 2026 },
+  record: null,
   viewer: {
     following: false,
     isOwner: false,

@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'AZ'
+name: 'Arizona'
+rules_module: 'az'
+notes: null

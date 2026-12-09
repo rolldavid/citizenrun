@@ -46,6 +46,14 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Federal Election Commission: https://www.fec.gov/
 - Federal Election Commission: https://www.fec.gov/
 - Federal Election Commission: https://www.fec.gov/
+- Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/
+- Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/
+- Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/
+- Office of the Clerk, U.S. House of Representatives: https://clerk.house.gov/
+- U.S. Senate: https://www.senate.gov/
+- U.S. Government Publishing Office, GovInfo: https://www.govinfo.gov/
+- U.S. Government Publishing Office, GovInfo: https://www.govinfo.gov/
+- Open States: https://data.openstates.org/
 - Voting and Election Science Team, 2020, "2020 Precinct-Level Election Results", https://doi.org/10.7910/DVN/K7760H, Harvard Dataverse, V49; CC BY 4.0: https://doi.org/
 - MIT Election Data and Science Lab, 2018, "County Presidential Election Returns 2000-2024", https://doi.org/10.7910/DVN/VOQCHQ, Harvard Dataverse, V20: https://doi.org/
 - Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/

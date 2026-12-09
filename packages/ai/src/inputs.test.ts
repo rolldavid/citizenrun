@@ -1,6 +1,7 @@
-// TEST-records-ai-inputs (INV-72): a label or screen request is built only from a measure's own
-// words; no field of its inputs can hold a person's vote, party, tally or sponsor.
-import { describe, expect, it } from 'vitest';
+// TEST-records-ai-inputs (INV-72): a label, screen or own-words request is built only from a
+// measure's own words or a page's own text; no field of its inputs can hold a person's vote,
+// party, tally, sponsor or name.
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import { AI_MODEL } from './config.ts';
 import {
   LabelMeasureInputSchema,
@@ -11,15 +12,18 @@ import {
   toLabelMeasureInput,
   toScreenItemInput,
 } from './labels.ts';
+import type { LabelMeasureInput, ScreenItemInput } from './labels.ts';
 import { toMessageParams } from './messages.ts';
+import { OwnWordsInputSchema, buildOwnWordsRequest, toOwnWordsInput } from './own-words.ts';
+import type { OwnWordsInput } from './own-words.ts';
 import { LABEL_RULES_V1 } from './prompts/label-v1.ts';
 import { SCREEN_RULES_V1 } from './prompts/screen-v1.ts';
 
-const MARKER = 'MARKER-7f3a';
-const PERSON_KEY = /vote|party|tally|sponsor|member|yea|nay|person/i;
+const MARKER = 'MARKER-7f3c';
+const PERSON_KEY = /vote|party|tally|sponsor|member|yea|nay|person|voter|name/i;
 
-/** A made-up measure row holding the six fields and the facts no request may carry. */
-const FIXTURE_MEASURE: Readonly<Record<string, unknown>> = {
+/** A made-up measure version and page, beside the facts about people no request may carry. */
+const FIXTURE_CONTEXT: Readonly<Record<string, unknown>> = {
   body: 'us-house',
   identifier: 'H.R. 1834',
   title: 'Fixture Aid Act',
@@ -28,44 +32,58 @@ const FIXTURE_MEASURE: Readonly<Record<string, unknown>> = {
   text: 'SEC. 1. No funds may be used for fixture assistance.',
   subjects: ['Fixture subject'],
   excerpt: 'SEC. 1. No funds may be used.',
+  pageUrl: 'https://fixture.example.test/issues',
+  retrieved: '2026-11-20',
   sponsor: MARKER,
   cosponsors: [MARKER],
   yea: MARKER,
   nay: MARKER,
+  tallies: { yea: MARKER, nay: MARKER },
   party_tallies: { fixture: MARKER },
-  member_votes: [{ name: MARKER, vote: MARKER }],
+  voter_names: [MARKER],
+  member_votes: [{ name: MARKER, vote: MARKER, party: MARKER }],
+  party: MARKER,
+  name: MARKER,
 };
 
-describe('label inputs', () => {
-  it('a label input has only the six fields', () => {
-    expect(Object.keys(LabelMeasureInputSchema.shape).sort()).toEqual(
-      ['basis', 'body', 'identifier', 'text', 'title', 'versionCode'].sort(),
-    );
-    expect(Object.keys(ScreenItemInputSchema.shape).sort()).toEqual(
-      ['body', 'excerpt', 'identifier', 'n', 'subjects', 'title'].sort(),
-    );
-    for (const key of [
+describe('label and own-words inputs', () => {
+  it('input types hold no person field', () => {
+    expectTypeOf<keyof LabelMeasureInput>().toEqualTypeOf<
+      'body' | 'identifier' | 'title' | 'versionCode' | 'basis' | 'text'
+    >();
+    expectTypeOf<keyof ScreenItemInput>().toEqualTypeOf<
+      'n' | 'body' | 'identifier' | 'title' | 'subjects' | 'excerpt'
+    >();
+    expectTypeOf<keyof OwnWordsInput>().toEqualTypeOf<'pageUrl' | 'retrieved' | 'text'>();
+    const keys = [
       ...Object.keys(LabelMeasureInputSchema.shape),
       ...Object.keys(ScreenItemInputSchema.shape),
-    ]) {
+      ...Object.keys(OwnWordsInputSchema.shape),
+    ];
+    expect(Object.keys(OwnWordsInputSchema.shape).sort()).toEqual(['pageUrl', 'retrieved', 'text']);
+    for (const key of keys) {
       expect(key).not.toMatch(PERSON_KEY);
     }
   });
 
   it("the strict schemas refuse a person's facts", () => {
-    const measure = toLabelMeasureInput(FIXTURE_MEASURE);
+    const measure = toLabelMeasureInput(FIXTURE_CONTEXT);
     expect(() =>
       LabelMeasureInputSchema.parse({ ...measure, sponsor: 'Fixture Person' }),
     ).toThrow();
-    const screenItem = toScreenItemInput(FIXTURE_MEASURE, 1);
+    const screenItem = toScreenItemInput(FIXTURE_CONTEXT, 1);
     expect(() => ScreenItemInputSchema.parse({ ...screenItem, yea: 1 })).toThrow();
+    const page = toOwnWordsInput(FIXTURE_CONTEXT);
+    expect(() => OwnWordsInputSchema.parse({ ...page, party: 'Fixture' })).toThrow();
   });
 
   it('no marker reaches a request', () => {
-    const measure = toLabelMeasureInput(FIXTURE_MEASURE);
-    const screenItem = toScreenItemInput(FIXTURE_MEASURE, 1);
-    expect(JSON.stringify(measure)).not.toContain(MARKER);
-    expect(JSON.stringify(screenItem)).not.toContain(MARKER);
+    const measure = toLabelMeasureInput(FIXTURE_CONTEXT);
+    const screenItem = toScreenItemInput(FIXTURE_CONTEXT, 1);
+    const page = toOwnWordsInput(FIXTURE_CONTEXT);
+    for (const input of [measure, screenItem, page]) {
+      expect(JSON.stringify(input)).not.toContain(MARKER);
+    }
     const vocabulary = {
       issues: ['defund-israel'],
       families: ['defund-israel.military-aid-israel'],
@@ -75,7 +93,9 @@ describe('label inputs', () => {
       buildLabelARequest(measure, LABEL_RULES_V1, vocabulary, { maxTokens: 2500, cache: true }),
       buildLabelBRequest(measure, LABEL_RULES_V1, { maxTokens: 2500, cache: false }),
       buildIssueScreenRequest([screenItem], SCREEN_RULES_V1, vocabulary.issues),
+      buildOwnWordsRequest(page, [{ id: 'defund-israel', name: 'Fixture issue name' }]),
     ];
+    expect(requests).toHaveLength(4);
     for (const request of requests) {
       expect(JSON.stringify(toMessageParams(AI_MODEL, request))).not.toContain(MARKER);
     }

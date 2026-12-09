@@ -5,6 +5,7 @@ import {
   SESSION_ABSOLUTE_MAX_MS,
   uuidFloor,
 } from '@citizenrun/shared';
+import { NoticeRunIdSchema } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
@@ -74,6 +75,8 @@ export const RECORD_HOLD_KEEP_YEARS = 1; // J-cleanup.retention N32
 export const RECORD_OVERRIDE_KEEP_YEARS = 1; // J-cleanup.retention N33
 /** Record-report export folders are kept ninety days after their date. */
 export const RECORD_REPORT_EXPORTS_KEEP_DAYS = 90; // J-cleanup.retention N34
+/** Days a notice run's private contact list is kept after its run id's time. */
+export const NOTICE_LISTS_KEEP_DAYS = 90; // J-cleanup.retention N35
 /** An owner upload never completed loses its media object and is marked abandoned after a day. */
 export const OWNER_UPLOAD_ABANDON_MS = 24 * HOUR_MS; // T-data_owner_uploads
 /** A pipeline run record is kept 400 days after it started. */
@@ -86,10 +89,13 @@ const MANIFEST_MAX_BYTES = 10_000_000; // J-cleanup.retention N9
 const BUNDLES_PREFIX = 'bundles/';
 const FIELD_REPORTS_PREFIX = 'field-reports/';
 const RECORD_REPORTS_PREFIX = 'record-reports/';
+// The private contact lists of notice runs, one folder per kind (N35); only this rule lists there.
+const NOTICE_LIST_FOLDERS = ['notices-private/body_go_live/', 'notices-private/committee_listed/'];
+const NOTICE_LIST_NAME = /^(.+)\.ndjson\.gz$/;
 // A bundle folder's name (B-manifest "Version"); `index`, a `sample-` version and anything else
 // never match, so they are never deleted.
 const BUNDLE_VERSION =
-  /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z-(full|filings|geometry|money)$/;
+  /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z-(full|filings|geometry|money|records)$/;
 // A geometry file an earlier geometry version holds, as a geometry manifest names it (B-geometry).
 const EARLIER_GEOMETRY_PATH = /^\.\.\/(\d{8}T\d{6}Z-geometry)\/geometry\/[A-Z]{2}\.ndjson\.gz$/;
 const EXPORT_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -128,6 +134,7 @@ export type RetentionRuleId =
   | 'N32'
   | 'N33'
   | 'N34'
+  | 'N35'
   | 'N36'
   | 'N37';
 
@@ -966,6 +973,48 @@ const N34: RetentionRule = {
     deleteOldExportFolders(ctx, now, RECORD_REPORTS_PREFIX, RECORD_REPORT_EXPORTS_KEEP_DAYS),
 };
 
+// The instant a notice list's run id names (`YYYYMMDDTHHMMSSZ`, UTC), or null for a file name that
+// is no list of a run.
+function noticeListTime(name: string): number | null {
+  const runId = NOTICE_LIST_NAME.exec(name)?.[1];
+  if (runId === undefined || !NoticeRunIdSchema.safeParse(runId).success) {
+    return null;
+  }
+  const iso = `${runId.slice(0, 4)}-${runId.slice(4, 6)}-${runId.slice(6, 8)}T${runId.slice(9, 11)}:${runId.slice(11, 13)}:${runId.slice(13, 15)}.000Z`;
+  const at = Date.parse(iso);
+  return Number.isNaN(at) || new Date(at).toISOString() !== iso ? null : at;
+}
+
+// J-cleanup.retention N35: a notice run's contact list 90 days after its run. A key that names no
+// run is left in place and counted; the log carries counts only.
+const N35: RetentionRule = {
+  id: 'N35',
+  scope: 'nightly',
+  tables: [],
+  run: async (ctx, now) => {
+    const cutoff = now.getTime() - NOTICE_LISTS_KEEP_DAYS * DAY_MS;
+    const old: string[] = [];
+    let unparsed = 0;
+    for (const folder of NOTICE_LIST_FOLDERS) {
+      for await (const item of listKeys(ctx.storage.data, folder, ctx.signal)) {
+        const at = noticeListTime(item.key.slice(folder.length));
+        if (at === null) {
+          unparsed += 1;
+        } else if (at < cutoff) {
+          old.push(item.key);
+        }
+      }
+    }
+    if (unparsed > 0) {
+      ctx.log.warn('retention.notice_list_unparsed', { count: unparsed });
+    }
+    return deleteKeys(ctx.storage.data, old, {
+      signal: ctx.signal,
+      afterBatch: () => ctx.touch(),
+    });
+  },
+};
+
 // T-data_owner_uploads: an upload never completed within a day is abandoned; its media object is
 // deleted first, then the row is marked, re-checked so one completed since the select is kept.
 const H10: RetentionRule = {
@@ -1074,6 +1123,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   N32,
   N33,
   N34,
+  N35,
   N36,
   N37,
 ];

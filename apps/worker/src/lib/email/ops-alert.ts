@@ -46,7 +46,8 @@ type CostLineBody =
   | 'bodySigninCeiling'
   | 'bodyGeocoding'
   | 'bodyGeocodingDay'
-  | 'bodyTileBuilds';
+  | 'bodyTileBuilds'
+  | 'bodyLabels';
 type DataDigestKey =
   | 'subject'
   | 'intro'
@@ -163,6 +164,10 @@ const dollars: NumberFormat = (cents) => {
   }).format(whole / 100);
 };
 
+// Micro-USD read as whole cents, then as dollars (D-852): 10,000 micro-USD make a cent.
+const MICRO_USD_PER_CENT = 10_000; // OPS-alert-labels-spend
+const microDollars: NumberFormat = (micro) => dollars(Math.round(micro / MICRO_USD_PER_CENT));
+
 // The line's numbers in the units its body names; a value that is not a number is kept as it is.
 function inUnits(
   replace: AlertReplace,
@@ -181,7 +186,7 @@ function inUnits(
 /**
  * A cost line's body, with each number in its unit (D-852): `storage` in gigabytes and dollars a
  * month, `upload_growth` in gigabytes, the email lines in emails, the geocoding lines in requests,
- * `tile_builds` in tiles. A line with no body of its own
+ * `tile_builds` in tiles, `labels` in dollars from micro-USD. A line with no body of its own
  * reads the numbers as they were sent.
  */
 function costLineBody(replace: AlertReplace, t: Translate): string {
@@ -226,6 +231,11 @@ function costLineBody(replace: AlertReplace, t: Translate): string {
       return t(
         'notifications:opsAlert.costProjection.bodyTileBuilds',
         inUnits(replace, { value: count, projected: count, threshold: count }),
+      );
+    case 'labels':
+      return t(
+        'notifications:opsAlert.costProjection.bodyLabels',
+        inUnits(replace, { value: microDollars, projected: microDollars, threshold: microDollars }),
       );
     default:
       return t('notifications:opsAlert.costProjection.body', alertOptions(replace));

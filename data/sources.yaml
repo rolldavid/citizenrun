@@ -2002,7 +2002,7 @@
   terms_read_on: 2026-11-30
   basis: Roll-call votes of the U.S. Congress are public records. Voteview states no licence and asks to be cited.
   licence_spdx: null
-  attribution: 'Lewis, Jeffrey B., Keith Poole, Howard Rosenthal, Adam Boche, Aaron Rudkin, and Luke Sonnet (2026). Voteview: Congressional Roll-Call Votes Database. https://voteview.com/'
+  attribution: 'Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database'
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: 'Verified on 2026-11-30 for the 118th and 119th Congresses: comma-separated, one header line, the same header in both files. Only congress, chamber, rollnumber, date, session, clerk_rollnumber, yea_count, nay_count, bill_number, vote_result, vote_desc and vote_question are read. The data page asks that the dataset be cited as the attribution line gives and says the data is updated live as new votes are taken. robots.txt of voteview.com answered 404 (no rules).'
@@ -2027,7 +2027,6 @@
     - vote_desc
     - vote_question
     - dtl_desc
-  credit: false
   cadence: daily
   schedule:
     none: 'Read by the records pipeline, whose workflow is not yet in place.'
@@ -2041,7 +2040,7 @@
   terms_read_on: 2026-11-30
   basis: Roll-call votes of the U.S. Congress are public records. Voteview states no licence and asks to be cited.
   licence_spdx: null
-  attribution: 'Lewis, Jeffrey B., Keith Poole, Howard Rosenthal, Adam Boche, Aaron Rudkin, and Luke Sonnet (2026). Voteview: Congressional Roll-Call Votes Database. https://voteview.com/'
+  attribution: 'Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database'
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: 'Verified on 2026-11-30 for the 118th and 119th Congresses: comma-separated, one header line, the same header in both files. Only congress, chamber, rollnumber, icpsr and cast_code are read. The data page asks that the dataset be cited as the attribution line gives and says the data is updated live as new votes are taken. robots.txt of voteview.com answered 404 (no rules).'
@@ -2053,7 +2052,6 @@
     - icpsr
     - cast_code
     - prob
-  credit: false
   cadence: daily
   schedule:
     none: 'Read by the records pipeline, whose workflow is not yet in place.'
@@ -2067,7 +2065,7 @@
   terms_read_on: 2026-11-30
   basis: Roll-call votes of the U.S. Congress are public records. Voteview states no licence and asks to be cited.
   licence_spdx: null
-  attribution: 'Lewis, Jeffrey B., Keith Poole, Howard Rosenthal, Adam Boche, Aaron Rudkin, and Luke Sonnet (2026). Voteview: Congressional Roll-Call Votes Database. https://voteview.com/'
+  attribution: 'Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database'
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: 'Verified on 2026-11-30 for the 118th and 119th Congresses: comma-separated, one header line, the same header in both files. Only congress, chamber, icpsr and bioguide_id are read; no name or party column is read. The data page asks that the dataset be cited as the attribution line gives and says the data is updated live as new votes are taken. robots.txt of voteview.com answered 404 (no rules).'
@@ -2095,7 +2093,55 @@
     - conditional
     - nokken_poole_dim1
     - nokken_poole_dim2
-  credit: false
+  cadence: daily
+  schedule:
+    none: 'Read by the records pipeline, whose workflow is not yet in place.'
+
+- id: house-clerk-votes
+  kind: dataset
+  name: House roll-call votes (XML)
+  publisher: Office of the Clerk, U.S. House of Representatives
+  url: https://clerk.house.gov/evs/<year>/roll<NNN>.xml
+  terms_url: https://www.house.gov/terms-of-use
+  terms_read_on: 2026-12-09
+  basis: U.S. government work, public domain (17 U.S.C. 105)
+  licence_spdx: null
+  attribution: Office of the Clerk, U.S. House of Representatives
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: 'HTTP 503 from a local run on 2026-12-09 ("The service is unavailable.", no challenge page, robots.txt answered the same); not tried from CI yet. The site notice of clerk.house.gov could not be read for the same reason; the terms given are those of www.house.gov, which say government-produced materials on that site are not copyright protected.'
+  fetch_class: adapter
+  cadence: daily
+  schedule:
+    none: 'Read by the records pipeline, whose workflow is not yet in place.'
+
+- id: senate-lis-votes
+  kind: dataset
+  name: Senate roll-call votes (XML)
+  publisher: U.S. Senate
+  url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote<congress><session>/vote_<congress>_<session>_<NNNNN>.xml
+  terms_url: https://www.senate.gov/usage/internetpolicy.htm
+  terms_read_on: 2026-12-09
+  basis: U.S. government work, public domain
+  licence_spdx: null
+  attribution: U.S. Senate
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: 'HTTP 200 with the XML file from a local run on 2026-12-09 (roll call 279 of the 119th Congress, second session); not tried from CI yet. robots.txt of www.senate.gov allows the file. The fields are the element paths read, each present in that file; the terms page is the usage policy the site links from every page.'
+  fetch_class: adapter
+  fields:
+    - roll_call_vote/congress
+    - roll_call_vote/session
+    - roll_call_vote/vote_number
+    - roll_call_vote/vote_date
+    - roll_call_vote/question
+    - roll_call_vote/vote_question_text
+    - roll_call_vote/vote_result
+    - roll_call_vote/document/document_type
+    - roll_call_vote/document/document_number
+    - roll_call_vote/count
+    - roll_call_vote/members/member/lis_member_id
+    - roll_call_vote/members/member/vote_cast
   cadence: daily
   schedule:
     none: 'Read by the records pipeline, whose workflow is not yet in place.'
@@ -2109,7 +2155,7 @@
   terms_read_on: 2026-11-30
   basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
   licence_spdx: LicenseRef-PD-USGov
-  attribution: null
+  attribution: 'U.S. Government Publishing Office, GovInfo'
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: "Verified on 2026-11-30 against nine files of the 118th and 119th Congresses (schema version 3.0.0): one zip per Congress and measure type holds BILLSTATUS-<congress><type><number>.xml, and each file is also served alone under the same folder with the same bytes. The fields are the element paths read; sponsors and cosponsors are not read. A recorded vote takes its action's date, because the vote's own date is a UTC instant. The enrolled bill's text version carries an empty date. The policies page states 17 U.S.C. 105 and asks that customary credit be given to the agency. robots.txt of www.govinfo.gov disallows only site paths such as /search/ and /app/search/; /bulkdata/ is allowed."
@@ -2134,7 +2180,6 @@
     - billStatus/bill/summaries/summary/actionDate
     - billStatus/bill/summaries/summary/versionCode
     - billStatus/bill/summaries/summary/text
-  credit: false
   cadence: daily
   schedule:
     none: 'Read by the records pipeline, whose workflow is not yet in place.'
@@ -2148,13 +2193,12 @@
   terms_read_on: 2026-11-30
   basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
   licence_spdx: LicenseRef-PD-USGov
-  attribution: null
+  attribution: 'U.S. Government Publishing Office, GovInfo'
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: "Verified on 2026-11-30 against three bill texts of the 119th Congress: one XML file per text version, in the folder of the session of the version's date. The text read is the element text of the whole document but its metadata block, with a line break before each structural element. robots.txt of www.govinfo.gov allows /bulkdata/."
   fetch_class: dataset
   fields: ['BILLS XML: legis-body, resolution-body']
-  credit: false
   cadence: daily
   schedule:
     none: 'Read by the records pipeline, whose workflow is not yet in place.'
@@ -2183,8 +2227,7 @@
     - 'opencivicdata_voteevent: id, motion_text, motion_classification, start_date, result, organization_id, legislative_session_id, bill_id'
     - 'opencivicdata_votecount: id, option, value, vote_event_id'
     - 'opencivicdata_searchablebill: id, bill_id, raw_text'
-  credit: false
-  cadence: daily
+  cadence: monthly
   schedule:
     none: 'Read by the records pipeline, whose workflow is not yet in place.'
 
@@ -2854,7 +2897,7 @@
   robots_checked_on: 2026-12-05
   ci_status: unknown
   hosts: [webapi.legistar.com]
-  notes: "Read through the fetcher on 2026-12-05: robots.txt answered 404 (no rules); the home page says only that the API exposes Legistar data over HTTPS; the Help page lists the endpoints and states no terms; the Examples page says replies are limited to 1000 rows, to be paged with OData $top and $skip and filtered, that GET items are limited to those marked public and available for view on InSite, and that some clients require an API token, for which the client's own token policy applies. A token client is recorded and never read further (D-331 rule 2); no token is used. Key paths read: Bodies (BodyId, BodyName, BodyActiveFlag); Bodies/<id>/OfficeRecords (OfficeRecordId, OfficeRecordPersonId, OfficeRecordFullName, OfficeRecordTitle, OfficeRecordMemberType, OfficeRecordStartDate, OfficeRecordEndDate, OfficeRecordLastModifiedUtc); Persons (PersonId, PersonFirstName, PersonLastName, PersonFullName; no contact field); Events (EventId, EventBodyId, EventBodyName, EventDate, EventTime, EventComment, EventLastModifiedUtc). Office records and events are read daily by last-modified filters, bodies weekly on Mondays. Budget: the daily local bodies run, started at 03:17 UTC, spends at most 700 requests on the host; one other process a UTC day (from milestone 16 the Saturday records-local run, a discovery run or an intake) spends at most 1,200, so together they stay under the host's 2,000 (D-770)."
+  notes: "Read through the fetcher on 2026-12-05: robots.txt answered 404 (no rules); the home page says only that the API exposes Legistar data over HTTPS; the Help page lists the endpoints and states no terms; the Examples page says replies are limited to 1000 rows, to be paged with OData $top and $skip and filtered, that GET items are limited to those marked public and available for view on InSite, and that some clients require an API token, for which the client's own token policy applies. A token client is recorded and never read further (D-331 rule 2); no token is used. Key paths read: Bodies (BodyId, BodyName, BodyActiveFlag); Bodies/<id>/OfficeRecords (OfficeRecordId, OfficeRecordPersonId, OfficeRecordFullName, OfficeRecordTitle, OfficeRecordMemberType, OfficeRecordStartDate, OfficeRecordEndDate, OfficeRecordLastModifiedUtc); Persons (PersonId, PersonFirstName, PersonLastName, PersonFullName; no contact field); Events (EventId, EventBodyId, EventBodyName, EventDate, EventTime, EventComment, EventLastModifiedUtc). Office records and events are read daily by last-modified filters, bodies weekly on Mondays. Budget: the daily local bodies run, started at 03:17 UTC, spends at most 700 requests on the host; one other process a UTC day (the Saturday records-local run once it is scheduled, a discovery run or an intake) spends at most 1,200, so together they stay under the host's 2,000 (D-770)."
   fetch_class: api
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
@@ -3376,6 +3419,8 @@
   name: Candidate Database
   publisher: Pennsylvania Department of State
   url: https://www.pavoterservices.pa.gov/ElectionInfo/ElectionInfo.aspx
+  adapter: none
+  reason: blocked
   terms_url: https://www.pa.gov/privacy-policy
   terms_read_on: '2026-11-29'
   basis: public records, terms do not restrict automated access or reuse
@@ -3383,10 +3428,10 @@
   attribution: Pennsylvania Department of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: 'An ASP.NET search page: an election is chosen from a select, then a Basic or Advanced Search is run; no export control seen. Covers the general, municipal, presidential and special elections the select lists, offices not stated. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200, the search page itself; www.pavoterservices.pa.gov/robots.txt 404.'
+  notes: 'An ASP.NET search page: an election is chosen from a select (general, municipal and presidential elections from 1987, and special elections), then a Basic or Advanced Search is run; the Advanced Search offers Office, District, Party and Election selects. Class (b), and (c) for local offices, which file with the county boards of elections. On 2026-12-08 (UTC) the one load of the Advanced Search page (BasicSearch.aspx?PID=AS) by the pipeline browser session from the owner machine was answered with an Incapsula "Request unsuccessful" interstitial (an iframe to /_Incapsula_Resource) in place of the form; nothing was selected or searched and no further request was made (D-331). No column or personal-data column of the results was seen. www.pavoterservices.pa.gov/robots.txt answered 404 on 2026-11-29.'
   cadence: hourly_in_filing_window
   schedule:
-    none: 'No snapshot recipe fits this search page and no filing adapter reads it yet.'
+    none: 'No filing adapter reads it: the host answered a challenge (adapter none, reason blocked); a copy the owner saves in a browser is the way back (OI-local-fetches).'
 
 - id: ky-sos
   kind: adapter
@@ -4931,6 +4976,55 @@
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
+- id: mt-butte-silver-bow-commissioner-districts
+  kind: crawl_host
+  name: 'Butte-Silver Bow commissioner district boundaries'
+  publisher: 'Butte-Silver Bow'
+  url: https://services.arcgis.com/fx7Bgf8S8sf5BcNs/arcgis/rest/services/Commissioner_Districts/FeatureServer/0
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves on its own GIS portal; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'Butte-Silver Bow'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "The commissioner district layer of Butte-Silver Bow's own GIS account, read as GeoJSON by the base load. No licence or terms stated on the layer or its item on 2026-12-08."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: pa-philadelphia-council-districts
+  kind: crawl_host
+  name: 'Philadelphia council district boundaries'
+  publisher: 'City of Philadelphia'
+  url: https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Council_Districts_2024/FeatureServer/0
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves on its own GIS portal; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'City of Philadelphia'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  notes: "The ward layer of Philadelphia's ten council districts as drawn in 2024 (item Council_Districts_2024 of the City's open-data organisation, maps.phl.data), read as GeoJSON by the base load. Ten features whose district field holds 1 to 10. A direct request for services.arcgis.com/robots.txt answered 403 with a challenge page on 2026-12-08; the layer's own query answered 200 before it."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: dc-washington-wards
+  kind: crawl_host
+  name: 'District of Columbia ward boundaries (Wards from 2022)'
+  publisher: 'District of Columbia Office of Planning'
+  url: https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Administrative_Other_Boundaries_WebMercator/MapServer/53
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the District government serves on its own GIS portal; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'District of Columbia Office of Planning'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  notes: "The ward layer of the District's eight election wards, read as GeoJSON by the base load for the ward State Board of Education seats. Found through the ArcGIS Online search API (item c5cd8b40fb784548a6680aead5f919ed, owner DCGISopendata); the layer's copyright text names the Office of Planning. robots.txt of maps2.dcgis.dc.gov answered 404 (every path allowed)."
+  hosts: [maps2.dcgis.dc.gov]
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
 - id: ak-elections
   kind: crawl_host
   name: 'Candidates'
@@ -5113,10 +5207,10 @@
   attribution: 'Colorado Secretary of State'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: 'HTML table with an XLSX version linked as Excel version (XLSX). Covers the state ballot content certified to the counties for the primary election. Updated as certified to the counties, with a last-updated line on the page. Columns: Candidate name, Office, District, Party, Write in?. Personal-data columns: none seen. Class (a), and (c) for local offices. Seen 2026-11-29: 200, with a last-updated line of June 29, 2026.'
+  notes: "HTML table with an XLSX version linked as Excel version (XLSX). Covers the state ballot content certified to the counties for the primary election. Columns: Candidate name, Office, District, Party, Write in?. Personal-data columns: none seen. The page is the second part of the co-sos adapter, read only from the owner's saved copy (D-989); the host is never requested."
   cadence: hourly_in_filing_window
   schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+    none: 'Read as a part of the co-sos adapter from owner-saved copies; the host is never requested.'
 
 - id: ct-sos
   kind: crawl_host
@@ -5136,36 +5230,68 @@
     none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: dc-boe-general
-  kind: crawl_host
+  kind: adapter
   name: 'General Election Candidates in Ballot Order'
   publisher: 'District of Columbia Board of Elections'
   url: https://dcboe.org/elections/2026-elections
-  terms_url: null
-  terms_read_on: '2026-11-29'
-  basis: 'public records, no terms published'
+  terms_url: https://dcboe.org/elections/2026-elections
+  terms_read_on: 2026-12-08
+  basis: 'Public records of the Board of Elections; the Board publishes no terms of use: the footer of its pages links only Search, Site Map, Accessibility, Submit Feedback and Best Viewed, and no terms, privacy or disclaimer page.'
   licence_spdx: null
   attribution: 'District of Columbia Board of Elections'
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: 2026-12-08
   ci_status: unknown
-  notes: 'PDF per election, linked from the elections page of the year; this file is the November 3, 2026 general election list in ballot order. Covers the offices on the general election ballot other than the Advisory Neighborhood Commissions. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a). Seen 2026-11-29: the elections page answered with its content; robots.txt answered 404.'
+  state: DC
+  robots_decisions:
+    - {
+        url: 'https://dcboe.org/elections/2026-elections',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-08,
+      }
+    - {
+        url: 'https://dcboe.org/getContentAsset/1029b813-fb27-4055-9218-fbe40360aacb/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2026-General-CANDIDATES-07152026.pdf?language=en',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-08,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-04 }
+  notes: "Adapter class single_file: one PDF per election, linked from the elections page of the year; this file is the November 3, 2026 general election list in ballot order, every office on the ballot but the Advisory Neighborhood Commissions. Read from the PDF's text items with their positions, since the plain text layer runs the name and contact person cells together. The list carries each candidate's contact person, street address, ZIP code, phone and email, and a pick-up date; all are dropped at parse. Each election's list is a new file, so the snapshot entry's URL and the adapter's list URL change together. robots.txt of dcboe.org answered 404 (every path allowed)."
+  hosts: [dcboe.org]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: dc-boe-anc
-  kind: crawl_host
+  kind: adapter
   name: 'Advisory Neighborhood Commission (ANC) Candidates in Ballot Order'
   publisher: 'District of Columbia Board of Elections'
   url: https://dcboe.org/elections/2026-elections
-  terms_url: null
-  terms_read_on: '2026-11-29'
-  basis: 'public records, no terms published'
+  terms_url: https://dcboe.org/elections/2026-elections
+  terms_read_on: 2026-12-08
+  basis: 'Public records of the Board of Elections; the Board publishes no terms of use: the footer of its pages links only Search, Site Map, Accessibility, Submit Feedback and Best Viewed, and no terms, privacy or disclaimer page.'
   licence_spdx: null
   attribution: 'District of Columbia Board of Elections'
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: 2026-12-08
   ci_status: unknown
-  notes: 'PDF per election, linked from the elections page of the year; this file is the November 3, 2026 general election list of Advisory Neighborhood Commission candidates in ballot order. Covers Advisory Neighborhood Commissioners. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (a). Seen 2026-11-29: the elections page answered with its content; robots.txt answered 404.'
+  state: DC
+  robots_decisions:
+    - {
+        url: 'https://dcboe.org/elections/2026-elections',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-08,
+      }
+    - {
+        url: 'https://dcboe.org/getContentAsset/5532a17e-37dc-4d52-a54b-a6ce21fdbe4b/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2026-General-CANDIDATES-07162026.pdf?language=en',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-08,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-04 }
+  notes: "Adapter class single_file: one PDF per election, linked from the elections page of the year; this file is the November 3, 2026 general election list of Advisory Neighborhood Commission candidates in ballot order, one row per single member district. Read from the PDF's text items with their positions. The list carries each candidate's street address, ZIP code, phone and email, and a pick-up date; all are dropped at parse. Each election's list is a new file, so the snapshot entry's URL and the adapter's list URL change together. robots.txt of dcboe.org answered 404 (every path allowed)."
+  hosts: [dcboe.org]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: de-elections-general
   kind: crawl_host
@@ -5232,21 +5358,24 @@
   schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: hi-elections
-  kind: crawl_host
+  kind: adapter
   name: 'Candidate Report'
   publisher: 'State of Hawaii Office of Elections'
   url: https://olvr.hawaii.gov/Controls/CandidateFiling.aspx?elid=94
+  adapter: none
+  reason: terms
   terms_url: https://portal.ehawaii.gov/page/terms-of-use/
-  terms_read_on: '2026-11-29'
-  basis: 'terms forbid automated collection or reuse'
+  terms_read_on: '2026-12-07'
+  basis: 'Terms forbid automated collection: the State of Hawaii Terms of Use, linked from the Office of Elections footer, say "You specifically agree not to access, or attempt to access, or allow any employee, agent or contractor to access or attempt to access any of the Services through any automated means (including, but not limited to, use of scripts, web crawlers or screen scrapers)".'
   licence_spdx: null
   attribution: 'State of Hawaii Office of Elections'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: 'HTML grid of a WebForms page, 28 pages of rows reached by postback paging, with no export control; an election select offers the 2026, 2024 and 2022 reports. Covers the candidates who filed nomination papers; offices beyond U.S. Representative not seen. Updated with changes to candidate status and contact information. Columns: Contests, Party, Ballot Name, Legal Name, Mailing Address, Phone, Email, Website, Issued, Filed, Status. Personal-data columns: Mailing Address, Phone, Email. Class (b). Seen 2026-11-29: 200, last updated November 14, 2026; robots.txt answered 404.'
+  state: HI
+  notes: 'No adapter (D-331 terms rule, D-982): the State of Hawaii Terms of Use, read on 2026-11-29 and again on 2026-12-07, cover every official State of Hawaii web site, "including but not necessarily limited to pages with web addresses that contain hawaii.gov or eHawaii.gov", and forbid access through any automated means; data/crawl-registries/terms-decisions.yaml refuses olvr.hawaii.gov. An HTML grid of a WebForms page, 28 pages of rows reached only by postback paging, with no export control (class (b), recipe_unfit); an election select offers the 2026, 2024 and 2022 reports. Covers the candidates who filed nomination papers with the Office of Elections or a County Elections Division. Columns: Contests, Party, Ballot Name, Legal Name, Mailing Address, Phone, Email, Website, Issued, Filed, Status. Personal-data columns: Mailing Address, Phone, Email. robots.txt answered 404 on 2026-11-29. No copy exists under raw/filings/HI/ (checked 2026-12-08). Read again only from a copy the owner saves in a browser or once the Office of Elections grants written permission (the terms direct permission requests to the agency; OI-local-fetches). Hawaii''s candidates are reported as partial.'
   cadence: hourly_in_filing_window
   schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+    none: 'The State terms forbid automated collection; no snapshot entry or filing adapter reads this list.'
 
 - id: ia-sos
   kind: crawl_host
@@ -5857,7 +5986,7 @@
   schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: wv-sos
-  kind: crawl_host
+  kind: adapter
   name: 2026 General Candidate Listing
   publisher: West Virginia Secretary of State
   url: https://candidates.wvsos.gov/
@@ -5866,12 +5995,27 @@
   basis: public records, terms do not restrict automated access or reuse
   licence_spdx: null
   attribution: West Virginia Secretary of State
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: '2026-12-08'
   ci_status: unknown
-  notes: 'A single-page script application; its list and controls were not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for local offices. Seen 2026-11-29: robots.txt 404 and the HTML shell 200 to one automated client; a TLS certificate verification error to two others.'
+  state: WV
+  robots_decisions:
+    - {
+        url: 'https://candidates.wvsos.gov/',
+        decision: absent,
+        rule: null,
+        checked_on: '2026-11-29',
+      }
+    - {
+        url: 'https://wv-ems-candidate-cms-prd.tgstg.net/api/candidate',
+        decision: allowed,
+        rule: null,
+        checked_on: '2026-12-08',
+      }
+  list_format: csv_export
+  notes: "Adapter class form_driven, federal and state offices only: the listing at candidates.wvsos.gov is drawn by script from wv-ems-candidate-cms-prd.tgstg.net and opens on the current election (its filter bar names the year and type) with the office type FEDERAL/STATEWIDE/STATE RACE. The fetch reads the filter bar and presses each tab, Regular Candidates and Write-In Candidates, and its Export control in the fetch layer's browser session; the two CSV exports are combined into one body. Columns: Name, Legal Name, Party, County, Race, District/Circuit, Division, Magisterial, City, State, Residence County, MailingAddress, Filing Date, CampaignPhoneNumber, Email. Personal-data columns: City, State, Residence County, MailingAddress, CampaignPhoneNumber, Email, kept in the raw body and never parsed. No status column and no withdrawal mark. County, municipal and primary lists sit behind filter controls the session does not reach. robots.txt answered 404 to curl on 2026-11-29; Node cannot verify the host's TLS chain (no intermediate sent), so the fetcher records it unavailable, while Chromium completes the chain; read 2026-12-08 with no challenge."
+  hosts: [candidates.wvsos.gov, wv-ems-candidate-cms-prd.tgstg.net]
   cadence: hourly_in_filing_window
-  schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: wy-sos
   kind: crawl_host
@@ -7194,6 +7338,651 @@
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
+- id: mt-code
+  kind: crawl_host
+  name: 'Montana Code Annotated and Constitution'
+  publisher: 'Montana Legislature'
+  url: https://mca.legmt.gov/bills/mca/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, the constitution and session laws, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Montana Legislature'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the Montana Code Annotated sections and Constitution articles the Montana template and rules module cite (2025 and 2023 editions), and the session laws and holdover-senator map on archive.legmt.gov. robots.txt of mca.legmt.gov answered 404 on 2026-12-07. Terms page not read.'
+  hosts: [mca.legmt.gov, archive.legmt.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mt-courts
+  kind: crawl_host
+  name: 'Montana Judicial Branch'
+  publisher: 'Montana Judicial Branch'
+  url: https://courts.mt.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: rosters and official pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Montana Judicial Branch'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Serves the Clerk of the Supreme Court and court pages the Montana template cites. robots.txt not read. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mt-psc
+  kind: crawl_host
+  name: 'Montana Public Service Commission'
+  publisher: 'Montana Public Service Commission'
+  url: https://psc.mt.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: rosters and official pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Montana Public Service Commission'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Serves the commission roster the Montana template cites. robots.txt not read. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mt-csi
+  kind: crawl_host
+  name: 'Montana Commissioner of Securities and Insurance'
+  publisher: 'Office of the Montana State Auditor, Commissioner of Securities and Insurance'
+  url: https://csimt.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: rosters and official pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Office of the Montana State Auditor'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Serves the State Auditor page the Montana template cites. robots.txt not read. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mt-opi
+  kind: crawl_host
+  name: 'Montana Office of Public Instruction'
+  publisher: 'Montana Office of Public Instruction'
+  url: https://opi.mt.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: rosters, school election calendars and official pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Montana Office of Public Instruction'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Serves the Superintendent of Public Instruction page and the school election calendars the Montana template and rules fixtures cite. robots.txt not read. Terms page not read.'
+  hosts: [opi.mt.gov, opifiles.mt.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mt-sos-results
+  kind: crawl_host
+  name: 'Montana election results'
+  publisher: 'Montana Secretary of State'
+  url: https://electionresults.mt.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: official election results, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Montana Secretary of State'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Serves the official results pages the Montana template cites for election years. robots.txt not read. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mt-copp
+  kind: crawl_host
+  name: 'Montana Commissioner of Political Practices forms'
+  publisher: 'Montana Commissioner of Political Practices'
+  url: https://politicalpractices.mt.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: official candidate forms, linked to their source.'
+  licence_spdx: null
+  attribution: 'Montana Commissioner of Political Practices'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Serves the Statement of Candidate forms (C-1 and C-1A) data/forms/mt.yaml lists. On 2026-12-08 every request, robots.txt included, ended in a network error: the host sends an incomplete certificate chain, so the forms are link only until they are seeded (OI-local-fetches) or the missing intermediate is added to the fetcher. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mt-sos-forms
+  kind: crawl_host
+  name: 'Montana Secretary of State candidate forms'
+  publisher: 'Montana Secretary of State'
+  url: https://sosmt.gov/wp-content/uploads/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: official candidate forms, linked to their source.'
+  licence_spdx: null
+  attribution: 'Montana Secretary of State'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "The Secretary of State's write-in declaration and independent, minor party and indigent petition that data/forms/mt.yaml lists. Not read: sosmt.gov answered the first request of the forms run with 403 on 2026-12-08 (and robots.txt with 403 on 2026-12-06), so each form is link only until the owner seeds it (OI-local-fetches). Terms not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mt-beaverhead-county
+  kind: crawl_host
+  name: 'Beaverhead County, Montana'
+  publisher: 'Beaverhead County, Montana'
+  url: https://beaverheadcountymt.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, calendars, notices and forms, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Beaverhead County, Montana'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "Serves the Secretary of State's election calendars and the county's candidate filing notices that the Montana rules fixtures cite. robots.txt not read. Terms page not read."
+  hosts: [beaverheadcountymt.gov, beaverheadcounty.org]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mt-yellowstone-county
+  kind: crawl_host
+  name: 'Yellowstone County, Montana elections'
+  publisher: 'Yellowstone County, Montana'
+  url: https://www.yellowstonecountymt.gov/elections/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, calendars, notices and forms, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Yellowstone County, Montana'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the candidate filing pages and filing notices the Montana rules fixtures cite. robots.txt (200) has a Googlebot group and named disallows, none on the paths read (2026-12-07). Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mt-butte-silver-bow
+  kind: crawl_host
+  name: 'Butte-Silver Bow'
+  publisher: 'Butte-Silver Bow'
+  url: https://www.bsbmt.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: official pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Butte-Silver Bow'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "Serves the consolidated government's pages the Montana template cites for its chief executive and Council of Commissioners. robots.txt not read. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mt-lake-county
+  kind: crawl_host
+  name: 'Lake County, Montana'
+  publisher: 'Lake County, Montana'
+  url: https://www.lakemt.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, calendars, notices and forms, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Lake County, Montana'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Serves the special-district election calendars the Montana rules fixtures cite. robots.txt not read. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mt-sweet-grass-county
+  kind: crawl_host
+  name: 'Sweet Grass County, Montana'
+  publisher: 'Sweet Grass County, Montana'
+  url: https://sgcountymt.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, calendars, notices and forms, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Sweet Grass County, Montana'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Serves the school and county superintendent filing notices the Montana rules fixtures cite. robots.txt not read. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mt-flathead-county
+  kind: crawl_host
+  name: 'Flathead County, Montana elections'
+  publisher: 'Flathead County, Montana'
+  url: https://flatheadcounty.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, calendars, notices and forms, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Flathead County, Montana'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Serves the municipal candidate filing page the Montana rules fixtures cite. robots.txt not read. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mt-big-horn-county
+  kind: crawl_host
+  name: 'Big Horn County, Montana'
+  publisher: 'Big Horn County, Montana'
+  url: https://www.bighorncountymt.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, calendars, notices and forms, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Big Horn County, Montana'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "Serves the Secretary of State's 2022 offices, qualifications and fees document the Montana rules fixtures cite. robots.txt not read. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mt-lincoln-county
+  kind: crawl_host
+  name: 'Lincoln County, Montana'
+  publisher: 'Lincoln County, Montana'
+  url: https://lincolncountymt.us/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, calendars, notices and forms, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Lincoln County, Montana'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Serves the 2022 filing notice the Montana party rules fixtures cite. robots.txt not read. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mt-jefferson-county
+  kind: crawl_host
+  name: 'Jefferson County, Montana'
+  publisher: 'Jefferson County, Montana'
+  url: https://jeffersoncounty-mt.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, calendars, notices and forms, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Jefferson County, Montana'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "Serves the Secretary of State's 2024 primary and general election calendar the Montana rules fixtures cite. robots.txt not read. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mt-cascade-county
+  kind: crawl_host
+  name: 'Cascade County, Montana'
+  publisher: 'Cascade County, Montana'
+  url: https://cascadecountymt.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, calendars, notices and forms, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Cascade County, Montana'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Serves the school election page the Montana rules fixtures cite. robots.txt not read. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: co-dola-special-districts
+  kind: crawl_host
+  name: 'Colorado Special District Mapping Project'
+  publisher: 'Colorado Department of Local Affairs'
+  url: https://gis.dola.colorado.gov/CO_SpecialDistrict
+  terms_url: null
+  terms_read_on: '2026-12-08'
+  basis: 'Published by the state government itself; the page states a disclaimer and no condition on use or reuse.'
+  licence_spdx: null
+  attribution: 'Colorado Department of Local Affairs'
+  robots_checked_on: '2026-12-08'
+  ci_status: unknown
+  notes: 'The Department of Local Affairs boundary layers of special districts, one ZIP per district kind (metropolitan, park and recreation, fire protection, hospital and ambulance, water and sanitation, library, school, soil conservation, cemetery) and dlall.zip for all, at https://storage.googleapis.com/co-publicdata/dl<kind>.zip. dlall.zip (16,108,410 bytes, read 2026-12-08) holds a shapefile of 3,825 districts with columns gid, lgid, source, lgname, lgtypeid, lgstatusid, abbrev_nam, mail_addre, alt_addres, mail_city, mail_state, mail_zip, url, prev_name; the mailing-address columns are the districts'' own and are not read. Disclaimer: "This data should not be considered an authoritative source of information." Recorded as a second source only: no pipeline element turns its layer into districts, so special districts stay county_approx (D-321). robots.txt (200): User-agent: * with an empty Disallow.'
+  hosts: [gis.dola.colorado.gov]
+  cadence: yearly
+  schedule:
+    none: 'Recorded as a second source; no pipeline element reads the registry yet.'
+
+- id: pa-dos-forms
+  kind: crawl_host
+  name: Pennsylvania candidate and campaign finance forms
+  publisher: Pennsylvania Department of State
+  url: https://www.pa.gov/
+  terms_url: https://www.pa.gov/privacy-policy
+  terms_read_on: '2026-11-29'
+  basis: "Public records; the Commonwealth's privacy policy, read for the pa-dos row, states no terms that restrict automated access or reuse. The forms are fetched for the forms list (D-334)."
+  licence_spdx: null
+  attribution: Pennsylvania Department of State
+  robots_checked_on: '2026-12-08'
+  ci_status: unknown
+  notes: 'The host of the nomination paper, candidate affidavit and declaration, DSEB-500 and DSEB-501 forms and the State Ethics Commission statement of financial interests (data/forms/pa.yaml). robots.txt (200) has one User-agent * group whose Disallow lines (a form page, archived election directives, election statistics) do not match the forms paths. The Department campaign finance full exports (one zip a year, files filer, contrib, expense, debt and receipt) give a beginning cash balance per report and no ending balance, so no finance adapter reads them (D-324).'
+  cadence: weekly
+  schedule:
+    by_hand: 'Read by pnpm pipeline forms --state PA, which the weekly crawl workflow runs once GitHub Actions runs the pipeline.'
+
+- id: dc-code
+  kind: crawl_host
+  name: 'Code of the District of Columbia'
+  publisher: 'Council of the District of Columbia'
+  url: https://code.dccouncil.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Council of the District of Columbia'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the D.C. Code sections and District laws that the District of Columbia template and rules module cite. robots.txt of code.dccouncil.gov (200) allows every path for every user agent but /_* and disallows named AI crawlers, not this product token. Each page''s footer reads "The codes and laws on this website are in the public domain. Please do not scrape. Instead, bulk download the HTML or XML."; the template grounding reads one page per cited section at the policy''s pace. Terms page not read.'
+  hosts: [code.dccouncil.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: dc-oanc
+  kind: crawl_host
+  name: 'Office of Advisory Neighborhood Commissions'
+  publisher: 'Office of Advisory Neighborhood Commissions'
+  url: https://oanc.dc.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Office of Advisory Neighborhood Commissions'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: "Serves the commission profile pages (anc-profile/anc-<id>) whose single member district ids the District of Columbia template cites for each commission's district count. robots.txt of oanc.dc.gov (200) disallows administrative and system paths only. Terms page not read."
+  hosts: [oanc.dc.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: dc-council
+  kind: crawl_host
+  name: 'Council of the District of Columbia'
+  publisher: 'Council of the District of Columbia'
+  url: https://dccouncil.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Council of the District of Columbia'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: "Serves the Council members page the District of Columbia template cites as the Council's roster. robots.txt of dccouncil.gov answered 200. Terms page not read."
+  hosts: [dccouncil.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: dc-oag
+  kind: crawl_host
+  name: 'Office of the Attorney General for the District of Columbia'
+  publisher: 'Office of the Attorney General for the District of Columbia'
+  url: https://oag.dc.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Office of the Attorney General for the District of Columbia'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: "Serves the Attorney General's office page the District of Columbia template cites. robots.txt of oag.dc.gov answered 200. Terms page not read."
+  hosts: [oag.dc.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: dc-dcrb
+  kind: crawl_host
+  name: 'District of Columbia Retirement Board'
+  publisher: 'District of Columbia Retirement Board'
+  url: https://dcrb.dc.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'District of Columbia Retirement Board'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the Board of Trustees page the District of Columbia template cites as the roster of the member-elected trustees. robots.txt of dcrb.dc.gov answered 200. Terms page not read.'
+  hosts: [dcrb.dc.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: dc-sboe
+  kind: crawl_host
+  name: 'District of Columbia State Board of Education'
+  publisher: 'District of Columbia State Board of Education'
+  url: https://sboe.dc.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'District of Columbia State Board of Education'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the State Board of Education page the District of Columbia template cites. robots.txt of sboe.dc.gov answered 200. Terms page not read.'
+  hosts: [sboe.dc.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: dc-mayor
+  kind: crawl_host
+  name: 'Office of the Mayor of the District of Columbia'
+  publisher: 'Executive Office of the Mayor'
+  url: https://mayor.dc.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Executive Office of the Mayor'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  notes: "Serves the Mayor's page the District of Columbia template cites. robots.txt of mayor.dc.gov (200) has one group for every user agent. The site's footer links the District's terms page (https://dc.gov/page/terms-and-conditions-use), not read for this row."
+  hosts: [mayor.dc.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: dc-boe-results
+  kind: crawl_host
+  name: 'District of Columbia Board of Elections election results'
+  publisher: 'District of Columbia Board of Elections'
+  url: https://electionresults.dcboe.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'District of Columbia Board of Elections'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: "Serves the certified results reports (Downloads/Reports/<date>_Primary_Election_Certified_Results.pdf) that the District of Columbia rules module and its fixtures cite for which party elected which committee offices. robots.txt of electionresults.dcboe.org answered 200 with the site's HTML shell, no robots file. Terms page not read."
+  hosts: [electionresults.dcboe.org]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: dc-ocf
+  kind: crawl_host
+  name: 'District of Columbia Office of Campaign Finance'
+  publisher: 'District of Columbia Office of Campaign Finance'
+  url: https://ocf.dc.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public records; the Office publishes its registration statements as downloadable forms. Its statement of candidacy and statement of organization are fetched for the forms list (D-334).'
+  licence_spdx: null
+  attribution: 'District of Columbia Office of Campaign Finance'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  notes: "The host of the Statement of Candidacy (OCF Form 15) and Statement of Organization (OCF Form 14) of data/forms/dc.yaml. robots.txt of ocf.dc.gov (200) has one group for every user agent that disallows system paths only. The site's footer links the District's terms page (https://dc.gov/page/terms-and-conditions-use). The Office's contribution and report data are search applications with no bulk download of report balances, so no finance adapter reads it (D-324)."
+  hosts: [ocf.dc.gov]
+  cadence: weekly
+  schedule:
+    by_hand: 'Read by pnpm pipeline forms --state DC, which the weekly crawl workflow runs once GitHub Actions runs the pipeline.'
+
+- id: hi-hrs
+  kind: crawl_host
+  name: 'Hawaii Revised Statutes'
+  publisher: 'Hawaii State Legislature'
+  url: https://data.capitol.hawaii.gov/hrscurrent/
+  terms_url: https://portal.ehawaii.gov/page/terms-of-use/
+  terms_read_on: 2026-12-07
+  basis: 'Link only: the State of Hawaii Terms of Use cover pages whose addresses contain hawaii.gov and forbid access through any automated means.'
+  licence_spdx: null
+  attribution: 'Hawaii State Legislature'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the Hawaii Revised Statutes sections the Hawaii template and rules module cite (hrscurrent and hrsarchive). robots.txt (200): User-Agent: * with Allow: /. The State of Hawaii Terms of Use (https://portal.ehawaii.gov/page/terms-of-use/) apply to "pages with web addresses that contain hawaii.gov" and say "You specifically agree not to access, or attempt to access, or allow any employee, agent or contractor to access or attempt to access any of the Services through any automated means (including, but not limited to, use of scripts, web crawlers or screen scrapers)", so the pipeline does not fetch the host; its pages ground from copies the owner saves (D-990). The www.capitol.hawaii.gov host answered a Cloudflare challenge on 2026-11-29.'
+  hosts: [data.capitol.hawaii.gov, www.capitol.hawaii.gov]
+  link_only: true
+
+- id: hi-lrb
+  kind: crawl_host
+  name: 'Constitution of the State of Hawaii'
+  publisher: 'Legislative Reference Bureau, State of Hawaii'
+  url: https://lrb.hawaii.gov/constitution/
+  terms_url: https://portal.ehawaii.gov/page/terms-of-use/
+  terms_read_on: 2026-12-07
+  basis: 'Link only: the State of Hawaii Terms of Use cover pages whose addresses contain hawaii.gov and forbid access through any automated means.'
+  licence_spdx: null
+  attribution: 'Legislative Reference Bureau, State of Hawaii'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the Constitution articles the Hawaii template cites. robots.txt (200): User-agent: * disallows only /wp-admin/. The State of Hawaii Terms of Use forbid access through any automated means to pages whose addresses contain hawaii.gov, so the pipeline does not fetch the host; its pages ground from copies the owner saves (D-990).'
+  hosts: [lrb.hawaii.gov]
+  link_only: true
+
+- id: hi-dhrd
+  kind: crawl_host
+  name: 'State of Hawaii holidays'
+  publisher: 'State of Hawaii Department of Human Resources Development'
+  url: https://dhrd.hawaii.gov/
+  terms_url: https://portal.ehawaii.gov/page/terms-of-use/
+  terms_read_on: 2026-12-07
+  basis: 'Link only: the State of Hawaii Terms of Use cover pages whose addresses contain hawaii.gov and forbid access through any automated means.'
+  licence_spdx: null
+  attribution: 'State of Hawaii Department of Human Resources Development'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the State holidays list the Hawaii rules module cites. The State of Hawaii Terms of Use forbid access through any automated means to pages whose addresses contain hawaii.gov, so the pipeline does not fetch the host.'
+  hosts: [dhrd.hawaii.gov]
+  link_only: true
+
+- id: hi-ers
+  kind: crawl_host
+  name: 'Employees Retirement System Board of Trustees'
+  publisher: 'Employees Retirement System of the State of Hawaii'
+  url: https://ers.ehawaii.gov/resources/board-of-trustees/ers-board-of-trustees
+  terms_url: https://portal.ehawaii.gov/page/terms-of-use/
+  terms_read_on: 2026-12-07
+  basis: 'Link only: the State of Hawaii Terms of Use cover pages whose addresses contain eHawaii.gov and forbid access through any automated means.'
+  licence_spdx: null
+  attribution: 'Employees Retirement System of the State of Hawaii'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Serves the board page the Hawaii template cites for the member trustees. robots.txt not read. The State of Hawaii Terms of Use forbid access through any automated means to pages whose addresses contain eHawaii.gov, so the pipeline does not fetch the host.'
+  hosts: [ers.ehawaii.gov]
+  link_only: true
+
+- id: hi-csc
+  kind: crawl_host
+  name: 'Campaign Spending Commission forms and data'
+  publisher: 'State of Hawaii Campaign Spending Commission'
+  url: https://ags.hawaii.gov/campaign/cc/cc-forms-2/
+  terms_url: https://portal.ehawaii.gov/page/terms-of-use/
+  terms_read_on: 2026-12-07
+  basis: 'Link only: the State of Hawaii Terms of Use, linked from the Commission footer, cover pages whose addresses contain hawaii.gov and forbid access through any automated means.'
+  licence_spdx: null
+  attribution: 'State of Hawaii Campaign Spending Commission'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  notes: 'The candidate committee forms data/forms/hi.yaml lists (Electronic Filing Form, Affidavit To Voluntarily Agree With Campaign Expenditure Limits, Statement Of Intent To Seek Public Funds) and the Commission data sets on hicscdata.hawaii.gov (contributions, expenditures, other receipts, loans, unpaid expenditures, durable assets, affidavits and statements of intent; no report summary or ending cash balance). robots.txt allowed the form paths on 2026-12-08. The State of Hawaii Terms of Use forbid access through any automated means to pages whose addresses contain hawaii.gov, so the forms are link only until the owner seeds them.'
+  hosts: [ags.hawaii.gov, hicscdata.hawaii.gov]
+  link_only: true
+
+- id: hi-honolulu
+  kind: crawl_host
+  name: 'City and County of Honolulu charter and elections pages'
+  publisher: 'City and County of Honolulu'
+  url: https://www.honolulu.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City and County of Honolulu'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the Revised Charter of Honolulu and the city clerk pages the Hawaii template and rules module cite. robots.txt (200): the * group disallows only /autodiscover/ and event paths. Terms page not read.'
+  hosts: [www.honolulu.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: hi-maui-county
+  kind: crawl_host
+  name: 'County of Maui charter and elections pages'
+  publisher: 'County of Maui'
+  url: https://www.mauicounty.us/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'County of Maui'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the Charter of the County of Maui and the County Clerk elections pages (mauicountyvotes.gov) the Hawaii template and rules module cite. robots.txt (200) on both hosts. Terms pages not read.'
+  hosts: [www.mauicounty.us, mauicountyvotes.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: hi-kauai-county
+  kind: crawl_host
+  name: 'County of Kauai charter and elections pages'
+  publisher: 'County of Kauai'
+  url: https://www.kauai.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'County of Kauai'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the Charter of the County of Kauai and the County Clerk elections pages the Hawaii template and rules module cite. robots.txt (200). Terms page not read.'
+  hosts: [www.kauai.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: hi-judiciary
+  kind: crawl_host
+  name: 'Hawaii State Judiciary court pages'
+  publisher: 'Hawaii State Judiciary'
+  url: https://www.courts.state.hi.us/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: court pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Hawaii State Judiciary'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the court page the Hawaii template cites. robots.txt (200): User-agent: * disallows only /wp-admin/. The page bodies load by script, so their text is not in the HTML. Terms page not read; the host is not under hawaii.gov.'
+  hosts: [www.courts.state.hi.us]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: hi-oha
+  kind: crawl_host
+  name: 'Office of Hawaiian Affairs Board of Trustees'
+  publisher: 'Office of Hawaiian Affairs'
+  url: https://www.oha.org/about/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the board roster page, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Office of Hawaiian Affairs'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Serves the trustees roster page the Hawaii template cites (D-965). Read only with the research tool on 2026-12-07; robots.txt and the terms page not read.'
+  hosts: [www.oha.org]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: ca-gcc
   kind: adapter
   name: 'Government Compensation in California, raw exports'
@@ -7335,7 +8124,7 @@
   ci_status: unknown
   notes: "Serves the General Assembly's own pages the Colorado statute pay file may cite, among them Legislative Council Staff's 'Salaries for Legislators, Statewide Elected Officials, and County Officers' (https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county), which links the memo 'Salaries for Elected County Offices for terms beginning in 2026 and 2027' as a PDF. The Colorado Revised Statutes themselves are not on this host: https://leg.colorado.gov/laws/colorado-revised-statutes links only the statutes hosted by LexisNexis, whose page (advance.lexis.com, opened once on 2026-12-06) sets a browser fingerprint cookie by script before it shows anything, so it was not read further and the statute pages wait for copies saved by hand (OI-local-fetches). Robots: leg.colorado.gov (200) disallows administrative paths and file downloads such as /bill_files/*/download, and allows the rest; content.leg.colorado.gov (200) is a Drupal file whose disallowed paths are administrative."
   state: CO
-  hosts: [leg.colorado.gov, content.leg.colorado.gov]
+  hosts: [leg.colorado.gov, content.leg.colorado.gov, olls.info]
   robots_decisions:
     - url: 'https://leg.colorado.gov/laws/colorado-revised-statutes'
       decision: allowed
@@ -7345,6 +8134,10 @@
       decision: allowed
       rule: null
       checked_on: 2026-12-06
+    - url: 'https://olls.info/crs/crs2026-title-01.htm'
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-07
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
 

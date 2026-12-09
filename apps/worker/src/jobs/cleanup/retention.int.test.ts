@@ -50,7 +50,7 @@ import {
 import { BUNDLE_SCHEMA_VERSION, BundleManifestSchema, newId } from '@citizenrun/shared';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { deleteKeys } from '../../lib/bucket-ops.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
 import { RETENTION_RULES, cleanupRetention } from './retention.ts';
@@ -93,6 +93,7 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   N32: 'N32 record holds a year after their release',
   N33: 'N33 record overrides a year after their retirement',
   N34: 'N34 record-report exports after ninety days',
+  N35: 'N35 deletes a list 91 days old and keeps one 89 days old',
   H10: 'H10 owner uploads never completed are abandoned after a day, with their objects',
   N36: 'N36 pipeline run records after 400 days',
   N37: 'N37 ops snapshots after thirty days',
@@ -955,9 +956,8 @@ describe('J-cleanup.retention', () => {
     const loaded31 = daysAgo(31, 'money');
     const held45 = daysAgo(45, 'money');
     const recent10 = daysAgo(10, 'money');
-    const records40 = daysAgo(40, 'records');
     const kindManifest = new TextEncoder().encode('{"fixture":"kind manifest"}');
-    for (const version of [loaded40, loaded35, loaded31, held45, recent10, records40]) {
+    for (const version of [loaded40, loaded35, loaded31, held45, recent10]) {
       await putBundleFolder(version, kindManifest);
     }
     await putDataObject('bundles/index/money.json');
@@ -983,12 +983,77 @@ describe('J-cleanup.retention', () => {
     await runScope('nightly', clock);
 
     expect(await bundleVersionsLeft()).toEqual(
-      [loaded35, loaded31, held45, recent10, records40, 'index'].sort(),
+      [loaded35, loaded31, held45, recent10, 'index'].sort(),
     );
     expect(await getTestObject('data', 'bundles/index/money.json')).not.toBeNull();
     // The data file and the manifest of the one folder deleted.
     expect(await listTestKeys('data', `bundles/${loaded40}/`)).toEqual([]);
     expect(ruleRows()['N9']).toBe(2);
+  });
+
+  it('N9 deletes a records folder 31 days old and keeps the two newest loaded and a held one', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const daysAgo = (days: number): string => versionAt(shift(now, -days * DAY_MS), 'records');
+
+    const loaded50 = daysAgo(50);
+    const loaded45 = daysAgo(45);
+    const loaded40 = daysAgo(40);
+    const held60 = daysAgo(60);
+    const loading55 = daysAgo(55);
+    const old31 = daysAgo(31);
+    const recent29 = daysAgo(29);
+    const kindManifest = new TextEncoder().encode('{"fixture":"kind manifest"}');
+    for (const version of [loaded50, loaded45, loaded40, held60, loading55, old31, recent29]) {
+      await putBundleFolder(version, kindManifest);
+    }
+    await putDataObject('bundles/index/records.json');
+    for (const [version, days] of [
+      [loaded50, 50],
+      [loaded45, 45],
+      [loaded40, 40],
+    ] as const) {
+      await insertDataBundle(getTestDb(), {
+        version,
+        kind: 'records',
+        status: 'loaded',
+        loadedAt: shift(now, -days * DAY_MS),
+      });
+    }
+    await insertDataBundle(getTestDb(), {
+      version: held60,
+      kind: 'records',
+      status: 'held',
+      loadedAt: null,
+    });
+    await insertDataBundle(getTestDb(), {
+      version: loading55,
+      kind: 'records',
+      status: 'loading',
+      loadedAt: null,
+    });
+    await runScope('nightly', clock);
+
+    expect(await bundleVersionsLeft()).toEqual(
+      [loaded45, loaded40, held60, loading55, recent29, 'index'].sort(),
+    );
+    expect(await getTestObject('data', 'bundles/index/records.json')).not.toBeNull();
+    // Two folders of two objects each: the oldest loaded one and the 31-day-old one with no row.
+    expect(ruleRows()['N9']).toBe(4);
+  });
+
+  it('N9 never deletes records.json', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const old = versionAt(shift(now, -400 * DAY_MS), 'records');
+    await putBundleFolder(old, null);
+    await putDataObject('bundles/index/records.json');
+    await putDataObject('bundles/index/money.json');
+    await runScope('nightly', clock);
+    expect(await listTestKeys('data', 'bundles/')).toEqual(
+      ['bundles/index/money.json', 'bundles/index/records.json'].sort(),
+    );
+    expect(ruleRows()['N9']).toBe(1);
   });
 
   it('N9 keeps every geometry folder when a kept manifest is unreadable', async () => {
@@ -1195,6 +1260,74 @@ describe('J-cleanup.retention', () => {
     );
     expect(ruleRows()['N34']).toBe(1);
     expect(ruleRows()['N11']).toBe(1);
+  });
+
+  it(RULE_CASES.N35, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    // A list run id `YYYYMMDDTHHMMSSZ` at `days` days before now.
+    const listKey = (kind: string, days: number): string =>
+      `notices-private/${kind}/${versionAt(shift(now, -days * DAY_MS), 'records').slice(0, 16)}.ndjson.gz`;
+    const gone = [listKey('body_go_live', 91), listKey('committee_listed', 120)];
+    const kept = [listKey('body_go_live', 89), listKey('committee_listed', 89)];
+    for (const key of [...gone, ...kept]) {
+      await putDataObject(key);
+    }
+    await runScope('nightly', clock);
+    expect(await listTestKeys('data', 'notices-private/')).toEqual([...kept].sort());
+    expect(ruleRows()['N35']).toBe(2);
+  });
+
+  it('N35 deletes in groups of at most 1,000 keys', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const base = shift(now, -200 * DAY_MS);
+    const keys: string[] = [];
+    for (let index = 0; index < 1001; index += 1) {
+      const runId = versionAt(shift(base, -index * 1000), 'records').slice(0, 16);
+      keys.push(`notices-private/committee_listed/${runId}.ndjson.gz`);
+    }
+    for (const key of keys) {
+      await putDataObject(key);
+    }
+    const data = await getTestBucket('data');
+    const send = vi.spyOn(data.client, 'send');
+    try {
+      await runJob(cleanupRetention, { scope: 'nightly' }, { clock, storage: { data } });
+      const batches = send.mock.calls
+        .map(([command]) => command.input as { Delete?: { Objects?: unknown[] } })
+        .filter((input) => input.Delete !== undefined)
+        .map((input) => input.Delete?.Objects?.length ?? 0);
+      expect(batches.filter((size) => size > 0)).toEqual([1000, 1]);
+    } finally {
+      send.mockRestore();
+    }
+    expect(await listTestKeys('data', 'notices-private/')).toEqual([]);
+    expect(ruleRows()['N35']).toBe(1001);
+  }, 120_000);
+
+  it('N35 leaves a key that is not a run id', async () => {
+    const clock = new FakeClock();
+    const odd = [
+      'notices-private/body_go_live/not-a-run.ndjson.gz',
+      'notices-private/body_go_live/20200101T000000Z.json',
+      'notices-private/committee_listed/20201301T000000Z.ndjson.gz',
+    ];
+    for (const key of odd) {
+      await putDataObject(key);
+    }
+    // A list under no kind's folder is never listed by the rule.
+    await putDataObject('notices-private/other/20200101T000000Z.ndjson.gz');
+    await runScope('nightly', clock);
+    expect(await listTestKeys('data', 'notices-private/')).toEqual(
+      [...odd, 'notices-private/other/20200101T000000Z.ndjson.gz'].sort(),
+    );
+    expect(ruleRows()['N35']).toBe(0);
+    expect(
+      captureLogs()
+        .lines.filter((line) => line.parsed.event === 'retention.notice_list_unparsed')
+        .map((line) => line.parsed.count),
+    ).toEqual([3]);
   });
 
   it(RULE_CASES.N13, async () => {
@@ -1604,6 +1737,10 @@ describe('J-cleanup.retention', () => {
     await insertRecordOverride(getTestDb(), { targetKey: fixture('override') });
     await putDataObject(`record-reports/${isoDay(shift(now, -100 * DAY_MS))}/x.ndjson.gz`);
     await putDataObject(`record-reports/${isoDay(now)}/x.ndjson.gz`);
+    const noticeList = (days: number): string =>
+      `notices-private/body_go_live/${versionAt(shift(now, -days * DAY_MS), 'records').slice(0, 16)}.ndjson.gz`;
+    await putDataObject(noticeList(100));
+    await putDataObject(noticeList(1));
     await insertOwnerUploadRow(shift(now, -2 * DAY_MS));
     await insertOwnerUploadRow(now);
     await insertDataOpsRun(shift(now, -401 * DAY_MS));
@@ -1671,6 +1808,7 @@ describe('J-cleanup.retention', () => {
       'N32',
       'N33',
       'N34',
+      'N35',
       'N36',
       'N37',
     ]);

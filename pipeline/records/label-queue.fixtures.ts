@@ -1,21 +1,26 @@
-// Test fixtures of the label flow: a made-up measure, its stored text, a resolver building the three
-// call kinds from it, and queue entries. Nothing here is a real measure or person.
+// Test fixtures of the label flow: a made-up measure and page, their stored texts, a resolver
+// building the four call kinds from them, a rubric with a family for every fixture issue, and
+// queue entries. Nothing here is a real measure, page or person.
 import {
   LABEL_RULES_V1,
   SCREEN_RULES_V1,
   buildIssueScreenRequest,
   buildLabelARequest,
   buildLabelBRequest,
+  buildOwnWordsRequest,
   estimateTokens,
+  ownWordsFixedBlock,
 } from '@citizenrun/ai';
-import type { LabelMeasureInput, ScreenItemInput } from '@citizenrun/ai';
+import type { IssueLine, LabelMeasureInput, ScreenItemInput } from '@citizenrun/ai';
 import { storeText, textSha256 } from '../crawlers/text-store.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import type { RubricFile } from '../lib/data-files-records.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { fixtureContext } from '../extract/queue.fixtures.ts';
 import type { LabelQueueEntry } from './label-queue-entry.ts';
 import { labelMaxTokens } from './label-queue.ts';
 import type { LabelResolver, LabelSubmitDeps } from './label-queue.ts';
+import type { RubricGateInputs } from './rubric.ts';
 
 export const QUOTE_DIRECTION =
   'No funds made available by this Act may be used for military assistance to Israel.';
@@ -39,6 +44,54 @@ export const FIXTURE_VOCABULARY: LabelSubmitDeps['vocabulary'] = {
 };
 export const LABEL_FIXED_BLOCK = `${LABEL_RULES_V1}\n\nFixture rubric block.`;
 export const SCREEN_FIXED_BLOCK = `${SCREEN_RULES_V1}\n\nclimate: Fixture scope.`;
+/** The own-words issue lines of the fixture issues. */
+export const FIXTURE_ISSUE_LINES: readonly IssueLine[] = [
+  { id: 'defund-israel', name: 'Fixture issue one' },
+  { id: 'climate', name: 'Fixture issue two' },
+];
+export const FIXTURE_PAGE_URL = 'https://fixture.example.test/on-the-issues';
+
+/** A rubric file of `issue` holding the given family names (none: an empty family list). */
+export function fixtureRubricFile(issue: string, names: readonly string[]): RubricFile {
+  return {
+    // A fixture issue id may be outside the 19; the rubric gate reads only the map's keys.
+    issue: issue as RubricFile['issue'],
+    version: '2026.1',
+    topic_name: `Fixture topic ${issue}`,
+    topic_name_es: null,
+    families: names.map((name, i) => ({
+      id: `${issue}.${name}`,
+      topic_name: `Fixture family ${name}`,
+      effect_phrase: `change fixture ${name}`,
+      reverse_phrase: `undo fixture ${name}`,
+      outcome_name: `fixture ${name}`,
+      topic_name_es: null,
+      effect_phrase_es: null,
+      reverse_phrase_es: null,
+      outcome_name_es: null,
+      exclusions: [],
+      country: null,
+      audit_full: false,
+      sort: i + 1,
+      version: '2026.1',
+      examples: { counted: [], not_counted: [] },
+    })),
+    money: {
+      subject: `Fixture subject ${issue}`,
+      scan_terms: [],
+      exclusions: [],
+      approved_on: null,
+    },
+  };
+}
+
+/** The rubric gate's inputs with a family for every fixture issue: the gate is open. */
+export const FIXTURE_RUBRIC: RubricGateInputs = {
+  issueIds: FIXTURE_VOCABULARY.issues,
+  files: new Map(
+    FIXTURE_VOCABULARY.issues.map((issue) => [issue, fixtureRubricFile(issue, ['fixture-family'])]),
+  ),
+};
 
 /** A made-up federal measure version; `text` is the stored text. */
 export function fixtureMeasure(overrides: Partial<LabelMeasureInput> = {}): LabelMeasureInput {
@@ -59,13 +112,15 @@ export function labelEntry(
   textSha: string,
   overrides: Partial<LabelQueueEntry> = {},
 ): LabelQueueEntry {
+  const page = kind === 'own_words';
   return {
     kind,
     text_sha256: textSha,
-    body: 'us-house',
-    version_key: kind === 'issue_screen' ? null : `us-house:fixture-${textSha.slice(0, 8)}:ih`,
+    body: page ? null : 'us-house',
+    version_key:
+      kind === 'issue_screen' || page ? null : `us-house:fixture-${textSha.slice(0, 8)}:ih`,
     items: null,
-    page_url: null,
+    page_url: page ? FIXTURE_PAGE_URL : null,
     last_vote_on: '2026-10-01',
     est_input_tokens: 1000,
     attempt: 1,
@@ -78,6 +133,14 @@ export function labelEntry(
 export class FixtureLabels {
   readonly measures = new Map<string, LabelMeasureInput>();
   readonly screens = new Map<string, readonly ScreenItemInput[]>();
+  readonly pages = new Map<string, string>();
+
+  /** Stores a page's text under `cache/text/` and returns its hash. */
+  async addPage(bucket: DataBucket, text: string): Promise<string> {
+    const sha = await storeText(bucket, text);
+    this.pages.set(sha, text);
+    return sha;
+  }
 
   /** Stores the measure's text under `cache/text/` and returns its hash. */
   async addMeasure(bucket: DataBucket, measure: LabelMeasureInput): Promise<string> {
@@ -94,6 +157,17 @@ export class FixtureLabels {
   }
 
   readonly resolve: LabelResolver = (entry, cache) => {
+    if (entry.kind === 'own_words') {
+      const text = this.pages.get(entry.text_sha256);
+      if (text === undefined || entry.page_url === null) return Promise.resolve(null);
+      return Promise.resolve({
+        request: buildOwnWordsRequest(
+          { pageUrl: entry.page_url, retrieved: entry.enqueued_at.slice(0, 10), text },
+          FIXTURE_ISSUE_LINES,
+        ),
+        fixedTokens: estimateTokens(ownWordsFixedBlock(FIXTURE_ISSUE_LINES).length),
+      });
+    }
     if (entry.kind === 'issue_screen') {
       const items = this.screens.get(entry.text_sha256);
       if (items === undefined) return Promise.resolve(null);
@@ -142,6 +216,7 @@ export function submitDeps(
     vocabulary: FIXTURE_VOCABULARY,
     select: (sorted) => sorted,
     workflow: 'ai-submit',
+    rubric: () => Promise.resolve(FIXTURE_RUBRIC),
     ...overrides,
   };
 }

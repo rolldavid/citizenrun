@@ -1,10 +1,24 @@
-import { ROLL_CALL_KINDS } from '@citizenrun/shared/record';
-import type { RollCallKind } from '@citizenrun/shared/record';
+import { readFile, readdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { MotionRuleRowSchema } from '@citizenrun/shared/kinds';
+import { ROLL_CALL_KINDS, congressMeasureKey } from '@citizenrun/shared/record';
+import type {
+  CongressMeasureType,
+  FastTrackStatute,
+  RollCallKind,
+} from '@citizenrun/shared/record';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { MotionRulesFileSchema, loadMotionRules } from '../lib/data-files-records.ts';
+import { parseBillStatus } from '../sources/govinfo.ts';
 import type { BillStatus } from '../sources/govinfo.ts';
 import type { VoteviewRollCall } from '../sources/voteview.ts';
+import { fixturesDir } from './motion-rules.fixtures.ts';
+import { classifiedRow, ingestRow, mapRow } from './motion-rules.rows.fixtures.ts';
 import {
+  classifyRollCalls,
+  contestOf,
+  decideRollCalls,
+  motionRuleSummary,
   classifyRollCall,
   compileMotionRules,
   decideMeasure,
@@ -30,7 +44,15 @@ function committed(body: string): CompiledMotionRules {
 }
 
 function input(partial: Partial<MotionInput>): MotionInput {
-  return { question: '', measureType: null, measureTitle: null, procedure: [], ...partial };
+  const question = partial.question ?? '';
+  return {
+    question,
+    motionText: question,
+    measureType: null,
+    measureTitle: null,
+    procedure: [],
+    ...partial,
+  };
 }
 
 /** A made-up Voteview roll call (fixture values). */
@@ -52,6 +74,38 @@ function rollCall(partial: Partial<VoteviewRollCall>): VoteviewRollCall {
     measureKey: 'congress:119:sjres:1',
     ...partial,
   };
+}
+
+/** The statute each Senate fixture measure is under, from the inventory; null for none. */
+const STATUTE_OF_FIXTURE: Readonly<Record<string, FastTrackStatute | null>> = Object.fromEntries([
+  ...[59, 83, 90, 98, 104, 114, 116, 118, 123, 163, 172, 180, 181, 184, 185].map((n) => [
+    `congress:119:sjres:${String(n)}`,
+    'war_powers',
+  ]),
+  ...[26, 32, 33, 34, 41, 53, 54, 138].map((n) => [`congress:119:sjres:${String(n)}`, 'aeca_36b']),
+  ...[
+    12, 60, 69, 76, 84, 86, 89, 91, 95, 99, 103, 107, 130, 132, 139, 141, 187, 188, 190, 196, 197,
+    198, 199,
+  ].map((n) => [`congress:119:sjres:${String(n)}`, 'cra']),
+  ...[195, 616, 852, 377, 412, 532, 690, 817].map((n) => [`congress:119:sres:${String(n)}`, null]),
+  ...[6, 9, 2806].map((n) => [`congress:119:s:${String(n)}`, null]),
+]);
+
+/** The title of every saved bill status of a body's fixtures, by measure key. */
+async function fixtureTitles(body: string): Promise<ReadonlyMap<string, string>> {
+  const dir = join(fixturesDir(body), 'measures');
+  const out = new Map<string, string>();
+  for (const name of await readdir(dir)) {
+    const match = /^BILLSTATUS-(\d+)([a-z]+)(\d+)\.xml$/.exec(name);
+    if (match === null) continue;
+    const key = congressMeasureKey(
+      Number(match[1]),
+      match[2] as CongressMeasureType,
+      Number(match[3]),
+    );
+    out.set(key, parseBillStatus(await readFile(join(dir, name), 'utf8'), key).title);
+  }
+  return out;
 }
 
 const S_J_RES_41_TITLE =
@@ -77,30 +131,24 @@ describe('classifyRollCall', () => {
 
   it('every key of a match must hold', () => {
     const house = committed('us-house');
-    // The question is right for a special rule but the measure is a bill, so the next rule decides.
+    // The motion is right for a special rule but the measure is a bill, so the next rule decides.
+    const motionText =
+      'On Agreeing to the Resolution: Providing for consideration of the bill (H.R. 1) to fixture';
     const asBill = classifyRollCall(
       house,
-      input({
-        question: 'On Agreeing to the Resolution',
-        measureType: 'bill',
-        procedure: ['Providing for consideration of the bill (H.R. 1) to fixture'],
-      }),
+      input({ question: 'On Agreeing to the Resolution', motionText, measureType: 'bill' }),
     );
     expect(asBill.ruleId).not.toBe('house-special-rule');
     const asRule = classifyRollCall(
       house,
-      input({
-        question: 'On Agreeing to the Resolution',
-        measureType: 'resolution',
-        procedure: ['Providing for consideration of the bill (H.R. 1) to fixture'],
-      }),
+      input({ question: 'On Agreeing to the Resolution', motionText, measureType: 'resolution' }),
     );
     expect(asRule).toEqual({
       kind: 'special_rule',
       fastTrackStatute: null,
       ruleId: 'house-special-rule',
     });
-    // Without the procedure value, the same question on a simple resolution is its passage.
+    // Without the description, the same question on a simple resolution is its passage.
     expect(
       classifyRollCall(
         house,
@@ -162,6 +210,7 @@ describe('classifyRollCall', () => {
     const motion = motionInputFromOpenStates(vote, bill);
     expect(motion).toEqual({
       question: 'Fixture motion',
+      motionText: 'Fixture motion',
       measureType: 'bill',
       measureTitle: 'Fixture bill',
       procedure: ['committee-passage', 'reading-2'],
@@ -194,6 +243,7 @@ describe('classifyRollCall', () => {
     const bill = { officialTitle: S_J_RES_41_TITLE, title: 'Short fixture title' } as BillStatus;
     expect(motionInputFromVoteview(rollCall({ voteDesc: 'Fixture purpose' }), bill)).toEqual({
       question: 'On the Joint Resolution',
+      motionText: 'On the Joint Resolution: Fixture purpose',
       measureType: 'joint_resolution',
       measureTitle: S_J_RES_41_TITLE,
       procedure: ['Fixture purpose'],
@@ -304,5 +354,381 @@ describe('decideMeasure', () => {
     ]);
     expect(out.get('p')).toEqual({ isDecidingVote: true, twoDecidingKinds: false });
     expect(out.get('d')).toEqual({ isDecidingVote: false, twoDecidingKinds: false });
+  });
+});
+
+// --- The records method over ingest rows ---
+
+describe('classifyRollCalls', () => {
+  it('first match wins: a special rule above the resolution rule', () => {
+    const house = files?.get('us-house') ?? null;
+    const [rule, resolution] = classifyRollCalls(house, [
+      ingestRow({
+        question: 'On Agreeing to the Resolution',
+        motion_text:
+          'On Agreeing to the Resolution: Providing for consideration of the bill (H.R. 1) to fixture',
+        measure_key: 'congress:119:hres:1',
+        measure_type: 'resolution',
+      }),
+      ingestRow({
+        source_key: 'house:119:1:2',
+        question: 'On Agreeing to the Resolution',
+        motion_text: 'On Agreeing to the Resolution: Expressing a fixture view',
+        measure_key: 'congress:119:hres:2',
+        measure_type: 'resolution',
+      }),
+    ]);
+    expect(rule).toMatchObject({
+      kind: 'special_rule',
+      yes_relation: 'none',
+      rule_id: 'house-special-rule',
+    });
+    expect(resolution).toMatchObject({
+      kind: 'passage',
+      yes_relation: 'for_measure',
+      rule_id: 'house-agree-resolution',
+    });
+  });
+
+  it('the en bloc nominations resolution sits above the Senate resolution rule', () => {
+    const senate = files?.get('us-senate') ?? null;
+    const [enBloc, plain] = classifyRollCalls(senate, [
+      ingestRow({
+        source_key: 'senate:119:1:1',
+        body_key: 'us-senate',
+        question: 'On the Resolution',
+        motion_text:
+          'On the Resolution: An executive resolution authorizing the en bloc consideration in Executive Session of certain nominations on the Executive Calendar.',
+        measure_key: 'congress:119:sres:1',
+        measure_type: 'resolution',
+      }),
+      ingestRow({
+        source_key: 'senate:119:1:2',
+        body_key: 'us-senate',
+        question: 'On the Resolution',
+        motion_text: 'On the Resolution: A resolution designating a fixture week.',
+        measure_key: 'congress:119:sres:2',
+        measure_type: 'resolution',
+      }),
+    ]);
+    expect(enBloc?.kind).toBe('nomination');
+    expect(plain?.kind).toBe('passage');
+  });
+
+  it("statute patterns: each statute's pattern matches its fixture titles and no other's", async () => {
+    const senate = files?.get('us-senate');
+    if (senate === undefined) throw new Error('no us-senate rule file');
+    const statutes = Object.entries(senate.statutes ?? {}).map(([code, patterns]) => ({
+      code,
+      patterns: (patterns ?? []).map((pattern) => new RegExp(pattern, 'iu')),
+    }));
+    const titles = await fixtureTitles('us-senate');
+    for (const [measure, statute] of Object.entries(STATUTE_OF_FIXTURE)) {
+      const title = titles.get(measure);
+      expect(title, measure).toBeDefined();
+      const matched = statutes
+        .filter(({ patterns }) => patterns.some((p) => p.test(title ?? '')))
+        .map(({ code }) => code);
+      expect(matched, measure).toEqual(statute === null ? [] : [statute]);
+    }
+  }, 60_000);
+
+  it('nea unit case: a fixture discharge on a national emergency is fast_track under nea', () => {
+    const senate = files?.get('us-senate') ?? null;
+    const [row] = classifyRollCalls(senate, [
+      ingestRow({
+        source_key: 'senate:119:1:1',
+        body_key: 'us-senate',
+        question: 'On the Motion to Discharge',
+        motion_text: 'On the Motion to Discharge: Fixture',
+        measure_key: 'congress:119:sjres:1',
+        measure_type: 'joint_resolution',
+        measure_title:
+          'A joint resolution terminating the national emergency declared with respect to a Fixture.',
+      }),
+    ]);
+    expect(row).toMatchObject({
+      kind: 'fast_track',
+      fast_track_statute: 'nea',
+      yes_relation: 'for_measure',
+      rule_id: 'senate-discharge-nea',
+    });
+  });
+
+  it('discharge without a statute is procedure', () => {
+    const senate = files?.get('us-senate') ?? null;
+    const [row] = classifyRollCalls(senate, [
+      ingestRow({
+        source_key: 'senate:119:1:1',
+        body_key: 'us-senate',
+        question: 'On the Motion to Discharge',
+        motion_text: 'On the Motion to Discharge: A resolution requesting a fixture report.',
+        measure_key: 'congress:119:sres:1',
+        measure_type: 'resolution',
+        measure_title:
+          'A resolution requesting information on a fixture country pursuant to section 502B(c) of the Foreign Assistance Act of 1961.',
+      }),
+    ]);
+    expect(row).toMatchObject({
+      kind: 'procedure',
+      fast_track_statute: null,
+      rule_id: 'senate-discharge',
+    });
+  });
+
+  it('table an amendment is amendment, table a measure is killing', () => {
+    const senate = files?.get('us-senate') ?? null;
+    const house = files?.get('us-house') ?? null;
+    const senateKinds = classifyRollCalls(
+      senate,
+      [
+        'On the Motion to Table: To improve the bill.',
+        'On the Motion to Table: In the nature of a substitute.',
+        'On the Motion to Table S.Amdt. 12 to H.R. 1',
+        'On the Motion to Table: A bill to make a fixture appropriation.',
+      ].map((motion, i) =>
+        ingestRow({
+          source_key: `senate:119:1:${String(i + 1)}`,
+          body_key: 'us-senate',
+          question: 'On the Motion to Table',
+          motion_text: motion,
+        }),
+      ),
+    ).map((row) => row.kind);
+    expect(senateKinds).toEqual(['amendment', 'amendment', 'amendment', 'killing']);
+    const houseKinds = classifyRollCalls(house, [
+      ingestRow({
+        question: 'On Motion to Table the Amendment',
+        motion_text: 'On Motion to Table the Amendment',
+      }),
+      ingestRow({
+        source_key: 'house:119:1:2',
+        question: 'On Motion to Table',
+        motion_text: 'On Motion to Table: Censuring a fixture member',
+      }),
+      ingestRow({
+        source_key: 'house:119:1:3',
+        question: 'On Motion to Table the Motion to Reconsider',
+        motion_text: 'On Motion to Table the Motion to Reconsider',
+      }),
+    ]).map((row) => [row.kind, row.yes_relation]);
+    expect(houseKinds).toEqual([
+      ['amendment', 'none'],
+      ['killing', 'stopped_measure'],
+      ['procedure', 'none'],
+    ]);
+  });
+
+  it('no rule file classifies unknown', () => {
+    const [row] = classifyRollCalls(null, [ingestRow()]);
+    expect(row).toMatchObject({
+      kind: 'unknown',
+      yes_relation: 'none',
+      rule_id: null,
+      fast_track_statute: null,
+    });
+  });
+
+  it('procedure matches one element', () => {
+    const file = MotionRulesFileSchema.parse({
+      body: 'wa-house',
+      version: '2026.1',
+      rules: [
+        { id: 'committee', match: { procedure: '^committee-' }, kind: 'committee' },
+        {
+          id: 'special',
+          match: { procedure: '^Providing for (the )?consideration' },
+          kind: 'special_rule',
+        },
+      ],
+      default: 'unknown',
+    });
+    const [committee, special, none] = classifyRollCalls(file, [
+      ingestRow({ procedure: ['passage', 'committee-passage'] }),
+      ingestRow({ procedure: ['providing for consideration of the bill (H.R. 1)'] }),
+      ingestRow({ procedure: [] }),
+    ]);
+    expect(committee?.kind).toBe('committee');
+    expect(special?.kind).toBe('special_rule');
+    expect(none?.kind).toBe('unknown');
+    // Tested against each value, never the values joined.
+    const [joined] = classifyRollCalls(file, [
+      ingestRow({ procedure: ['passage,committee-passage'] }),
+    ]);
+    expect(joined?.kind).toBe('unknown');
+  });
+});
+
+describe('contestOf: contest arithmetic', () => {
+  it.each([
+    [211, 213, 'contested'],
+    [412, 10, 'lopsided'],
+    [50, 50, 'contested'],
+    [100, 0, 'unanimous'],
+    [90, 10, 'contested'],
+    [91, 10, 'lopsided'],
+  ] as const)('%i-%i is %s', (yes, no, contest) => {
+    expect(contestOf(yes, no)).toBe(contest);
+    expect(classifyRollCalls(null, [ingestRow({ yes_count: yes, no_count: no })])[0]?.contest).toBe(
+      contest,
+    );
+  });
+});
+
+describe('decideRollCalls', () => {
+  it('deciding vote: of two passage votes the earlier is not_deciding', () => {
+    const rows = decideRollCalls(
+      [
+        classifiedRow({ source_key: 'house:119:1:1', vote_date: '2025-03-01' }),
+        classifiedRow({ source_key: 'house:119:1:9', vote_date: '2025-06-01', roll_number: '9' }),
+      ],
+      [
+        mapRow('house:119:1:1', 'congress:119:hr:1@eh'),
+        mapRow('house:119:1:9', 'congress:119:hr:1@enr'),
+      ],
+    );
+    expect(rows.map((r) => r.not_counted_reason)).toEqual(['not_deciding', null]);
+    expect(rows.map((r) => r.version_key)).toEqual([
+      'congress:119:hr:1@eh',
+      'congress:119:hr:1@enr',
+    ]);
+  });
+
+  it('deciding vote: the last fast_track decides when there is no passage', () => {
+    const rows = decideRollCalls(
+      [
+        classifiedRow({
+          source_key: 'senate:119:1:1',
+          body_key: 'us-senate',
+          kind: 'fast_track',
+          fast_track_statute: 'war_powers',
+          vote_date: '2025-03-01',
+        }),
+        classifiedRow({
+          source_key: 'senate:119:1:5',
+          body_key: 'us-senate',
+          kind: 'fast_track',
+          fast_track_statute: 'war_powers',
+          vote_date: '2025-04-01',
+          roll_number: '5',
+        }),
+      ],
+      [
+        mapRow('senate:119:1:1', 'congress:119:hr:1@ih'),
+        mapRow('senate:119:1:5', 'congress:119:hr:1@ih'),
+      ],
+    );
+    expect(rows.map((r) => r.not_counted_reason)).toEqual(['not_deciding', null]);
+  });
+
+  it('deciding vote: a fast_track and a killing roll call read two_deciding_kinds', () => {
+    const rows = decideRollCalls(
+      [
+        classifiedRow({
+          source_key: 'senate:119:2:5',
+          body_key: 'us-senate',
+          kind: 'fast_track',
+          fast_track_statute: 'war_powers',
+          vote_date: '2026-01-08',
+          yes_count: 52,
+          no_count: 47,
+        }),
+        classifiedRow({
+          source_key: 'senate:119:2:9',
+          body_key: 'us-senate',
+          kind: 'killing',
+          vote_date: '2026-01-14',
+          yes_count: 50,
+          no_count: 50,
+        }),
+      ],
+      [
+        mapRow('senate:119:2:5', 'congress:119:hr:1@is'),
+        mapRow('senate:119:2:9', 'congress:119:hr:1@is'),
+      ],
+    );
+    expect(rows.map((r) => r.not_counted_reason)).toEqual(['two_deciding_kinds', 'motion_kind']);
+  });
+
+  it('reason order', () => {
+    const rows = decideRollCalls(
+      [
+        // Not deciding and uncontested: not_deciding first.
+        classifiedRow({
+          source_key: 'house:119:1:1',
+          vote_date: '2025-03-01',
+          yes_count: 400,
+          no_count: 2,
+        }),
+        classifiedRow({ source_key: 'house:119:1:2', vote_date: '2025-04-01', roll_number: '2' }),
+        // A contested deciding passage with no version: no_version.
+        classifiedRow({ source_key: 'house:119:1:3', measure_key: 'congress:119:hr:3' }),
+        // A contested deciding passage tied to a version whose map row reads text_changed.
+        classifiedRow({ source_key: 'house:119:1:4', measure_key: 'congress:119:hr:4' }),
+      ],
+      [
+        mapRow('house:119:1:1', 'congress:119:hr:1@eh'),
+        mapRow('house:119:1:2', 'congress:119:hr:1@eh'),
+        mapRow('house:119:1:3', null, 'no_version', 'congress:119:hr:3'),
+        mapRow('house:119:1:4', 'congress:119:hr:4@eh', 'text_changed', 'congress:119:hr:4'),
+      ],
+    );
+    expect(rows.map((r) => r.not_counted_reason)).toEqual([
+      'not_deciding',
+      null,
+      'no_version',
+      'text_changed',
+    ]);
+  });
+
+  it('awaiting_text stored as no_version', () => {
+    const [row] = decideRollCalls(
+      [classifiedRow()],
+      [mapRow('house:119:1:1', null, 'awaiting_text')],
+    );
+    expect(row).toMatchObject({ version_key: null, not_counted_reason: 'no_version' });
+  });
+
+  it('a roll call with no measure reads motion_kind, or no_version for a passage kind', () => {
+    const rows = decideRollCalls(
+      [
+        classifiedRow({ measure_key: null, measure_type: null, kind: 'procedure' }),
+        classifiedRow({ source_key: 'house:119:1:2', measure_key: null, measure_type: null }),
+      ],
+      [],
+    );
+    expect(rows.map((r) => [r.not_counted_reason, r.version_key])).toEqual([
+      ['motion_kind', null],
+      ['no_version', null],
+    ]);
+  });
+});
+
+describe('motionRuleSummary', () => {
+  it.each(['us-house', 'us-senate', 'wa-house'])(
+    'rows of %s parse with MotionRuleRowSchema',
+    (body) => {
+      const file = files?.get(body);
+      if (file === undefined) throw new Error(`no rule file for ${body}`);
+      const summary = motionRuleSummary(file);
+      expect(summary.version).toBe(file.version);
+      for (const row of summary.rows) {
+        expect(MotionRuleRowSchema.safeParse(row).success).toBe(true);
+        expect(row.counted).toBe(row.kind === 'passage' || row.kind === 'fast_track');
+        expect(row.fast_track_statute !== null).toBe(row.kind === 'fast_track');
+      }
+      expect(summary.rows.some((row) => row.kind === 'unknown')).toBe(true);
+    },
+  );
+
+  it("names each statute of the Senate's fast-track kind once", () => {
+    const file = files?.get('us-senate');
+    if (file === undefined) throw new Error('no us-senate rule file');
+    const statutes = motionRuleSummary(file)
+      .rows.filter((row) => row.kind === 'fast_track')
+      .map((row) => row.fast_track_statute);
+    expect(statutes).toEqual(['aeca_36b', 'war_powers', 'nea', 'cra']);
+    const passage = motionRuleSummary(file).rows.find((row) => row.kind === 'passage');
+    expect(passage?.examples).toContain('On the Joint Resolution');
   });
 });

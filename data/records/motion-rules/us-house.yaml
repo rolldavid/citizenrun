@@ -1,27 +1,26 @@
 # DATA-records-motion-rules
 # Patterns never use named groups.
 body: us-house
-version: '2026.1'
+version: '2026.2'
 rules:
   - id: house-special-rule
     match:
-      question: On Agreeing to the Resolution
-      procedure: '^Providing for (the )?consideration'
+      question_pattern: '^On Agreeing to the Resolution(, as Amended)?: (Providi?ng for (the |further )?consideration|Providing for (the )?disposition of|Relating to (the )?consideration of|Providing that section \d+ of House Resolution|Waiving a requirement of clause)'
       measure_types: [resolution]
     kind: special_rule
+  - id: house-agree-resolution
+    match:
+      question_pattern: '^On Agreeing to the (Concurrent )?Resolution'
+      measure_types: [resolution, concurrent_resolution]
+    kind: passage
   - id: house-passage
-    match: { question_pattern: '^On Passage' }
+    match: { question: On Passage }
     kind: passage
   - id: house-suspend-pass
     match: { question_pattern: '^On Motion to Suspend the Rules and (Pass|Agree)' }
     kind: passage
   - id: house-suspend-concur
     match: { question_pattern: '^On Motion to Suspend the Rules and Concur' }
-    kind: passage
-  - id: house-agree-resolution
-    match:
-      question_pattern: '^On Agreeing to the (Concurrent )?Resolution'
-      measure_types: [resolution, concurrent_resolution]
     kind: passage
   - id: house-concur
     match: { question_pattern: '^On (Motion to )?Concur' }
@@ -30,13 +29,16 @@ rules:
     match: { question_pattern: '^On Agreeing to the Conference Report' }
     kind: passage
   - id: house-veto-override
-    match: { question_pattern: '(Objections of the President|^On Overriding the Veto)' }
+    match: { question_pattern: '^(Passage, Objections of the President|On Overriding the Veto)' }
     kind: passage
   - id: house-table-reconsider
-    match: { question_pattern: '^On Motion to Table the Motion to Reconsider' }
+    match: { question_pattern: '^(On Motion to Table the Motion|Table Motion to Reconsider)' }
     kind: procedure
+  - id: house-table-amendment
+    match: { question_pattern: '^On Motion to Table the Amendment' }
+    kind: amendment
   - id: house-table
-    match: { question_pattern: '^On Motion to Table' }
+    match: { question: On Motion to Table }
     kind: killing
   - id: house-recommit
     match: { question_pattern: '^On Motion to Recommit' }
@@ -47,10 +49,43 @@ rules:
   - id: house-amendment
     match: { question_pattern: '^On Agreeing to the Amendment' }
     kind: amendment
+  - id: house-retain-division
+    match: { question_pattern: '^On Retaining Divisions?\b' }
+    kind: amendment
   - id: house-adjourn
     match: { question_pattern: '^On Motion to Adjourn' }
     kind: procedure
   - id: house-journal
     match: { question_pattern: '^On Approving the Journal' }
+    kind: procedure
+  - id: house-question-of-consideration
+    match: { question_pattern: '^On Consideration of the Resolution' }
+    kind: procedure
+  - id: house-reconsider
+    match: { question_pattern: '^On Motion to Reconsider' }
+    kind: procedure
+  - id: house-commit
+    match: { question_pattern: '^On Motion to Commit' }
+    kind: procedure
+  - id: house-instruct-conferees
+    match: { question_pattern: '^On Motion to Instruct Conferees' }
+    kind: procedure
+  - id: house-refer
+    match: { question_pattern: '^On Motion to Refer' }
+    kind: procedure
+  - id: house-discharge
+    match: { question_pattern: '^On Motion to Discharge' }
+    kind: procedure
+  - id: house-go-to-conference
+    match: { question_pattern: '^On Motion to go to Conference' }
+    kind: procedure
+  - id: house-close-conference
+    match: { question_pattern: '^On Closing Portions of the Conference' }
+    kind: procedure
+  - id: house-quorum-call
+    match: { question_pattern: '^(On )?Quorum Call' }
+    kind: procedure
+  - id: house-speaker
+    match: { question: Election of the Speaker }
     kind: procedure
 default: unknown

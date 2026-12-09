@@ -106,3 +106,62 @@ describe('the money import boundary', () => {
     },
   );
 });
+
+// TEST-records-no-ranking, the import rule (CTL-109, 12c 13.2, D-591 item 1): the record logic
+// (`@citizenrun/shared/record`) and the feature's tables and SQL are refused from every ranking,
+// feed, search, suggestion, score, tile, sitemap, training, moderation, preview and card path, and
+// from the office, admin, feed, Explore and search features of the app.
+
+const RECORD =
+  "import { personClaimsKey } from '@citizenrun/shared/record';\nexport { personClaimsKey };";
+
+/** One file in each folder of 13.2's forbidden list. */
+const RECORD_REFUSED = [...REFUSED, 'apps/mobile/src/features/admin/view-models/use-admin.ts'];
+
+/** The named record readers. */
+const RECORD_ALLOWED = [
+  'apps/api/src/services/records/record-scope.ts',
+  'apps/api/src/services/records/web-status.ts',
+  'apps/worker/src/jobs/records/record-notices-send.ts',
+];
+
+describe('the record import boundary', () => {
+  it.each(RECORD_REFUSED)('both record entries are refused from %s', (file) => {
+    expect(reports(file, DB)).toContain(DB_RULE);
+    expect(reports(file, RECORD)).toContain(SHARED_RULE);
+  });
+
+  it.each(RECORD_ALLOWED)('both record entries are allowed from %s', (file) => {
+    expect(reports(file, DB)).not.toContain(DB_RULE);
+    expect(reports(file, RECORD)).not.toContain(SHARED_RULE);
+  });
+
+  it('the office summary SQL reads the card statement and nothing else of the feature', () => {
+    const file = 'packages/db/src/sql/civic.ts';
+    const surface =
+      "import { recordsLiveOfficeIds } from './record-surface.ts';\nexport { recordsLiveOfficeIds };";
+    const records = "import { bodyOfficesSql } from './records.ts';\nexport { bodyOfficesSql };";
+    expect(reports(file, surface)).toEqual([]);
+    expect(reports(file, records).length).toBeGreaterThan(0);
+  });
+
+  it('the record logic is open to the record feature and the presenters, closed to the office feature', () => {
+    for (const file of [
+      'apps/mobile/src/features/record/view-models/use-record.ts',
+      'apps/mobile/src/ui/present/present-record.ts',
+    ]) {
+      expect(reports(file, RECORD), file).not.toContain(SHARED_RULE);
+    }
+    expect(reports('apps/mobile/src/features/office/view-models/use-office.ts', RECORD)).toContain(
+      SHARED_RULE,
+    );
+  });
+
+  it.each(RECORD_REFUSED.map((file) => file.replace(/\.ts$/, '.test.ts')))(
+    'both record entries are allowed in a test file: %s',
+    (file) => {
+      expect(reports(file, DB)).not.toContain(DB_RULE);
+      expect(reports(file, RECORD)).not.toContain(SHARED_RULE);
+    },
+  );
+});

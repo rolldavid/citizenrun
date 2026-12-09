@@ -1,0 +1,41 @@
+form_id: wv-pre-candidacy-registration
+sha256: a0704cb74910523d1c2d0713d06b09f1286fa3d517da80dff50fdb81e3e0b0e4
+flatten: true
+rows_per_sheet: null
+never_fill:
+  # The pre-candidate's and the treasurer's dates beside their signatures.
+  - signature date 4
+  - signature date 5
+fields:
+  - {
+      pdf_name: Office,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Section 2, office sought.',
+    }
+  - {
+      pdf_name: District,
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'Section 2, district or division.',
+    }
+  - {
+      pdf_name: Political Party,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'Section 1, political party.',
+    }
+  - {
+      pdf_name: Precandidate Street Address,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'Section 3, residential address (not a post office box).',
+    }

@@ -20,6 +20,9 @@ export const RECORD_HOST_CLASSES: Readonly<Record<string, FetchClass>> = {
   'voteview.com': 'dataset',
   'www.govinfo.gov': 'dataset',
   'data.openstates.org': 'dataset',
+  // Roll-call XML files of the House Clerk and the Senate are adapter class.
+  'clerk.house.gov': 'adapter',
+  'www.senate.gov': 'adapter',
   'www.fec.gov': 'dataset',
   'docquery.fec.gov': 'adapter',
   'efilingapps.fec.gov': 'api',

@@ -1,0 +1,2424 @@
+[
+ {
+  "pid6": "100258",
+  "unit_name": "GANADO FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04001",
+  "active": true
+ },
+ {
+  "pid6": "100261",
+  "unit_name": "PIRTLEVILLE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "100262",
+  "unit_name": "SAN SIMON FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "100263",
+  "unit_name": "NORTHERN COCHISE HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "100266",
+  "unit_name": "FOREST LAKES FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "100267",
+  "unit_name": "HELLSGATE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04007",
+  "active": true
+ },
+ {
+  "pid6": "100268",
+  "unit_name": "HOUSTON MESA FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04007",
+  "active": true
+ },
+ {
+  "pid6": "100269",
+  "unit_name": "CENTRAL JACKSON HEIGHTS FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04009",
+  "active": true
+ },
+ {
+  "pid6": "100270",
+  "unit_name": "DUNCAN VALLEY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04011",
+  "active": true
+ },
+ {
+  "pid6": "100271",
+  "unit_name": "MARICOPA COUNTY ELECTRICAL DISTRICT 7",
+  "function_name": "92 - ELECTRIC POWER UTILITY",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "100272",
+  "unit_name": "QUEEN CREEK IRRIGATION AND DRAINAGE DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "100273",
+  "unit_name": "DAISY MOUNTAIN FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "100274",
+  "unit_name": "RIO VERDE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "100275",
+  "unit_name": "ELECTRICAL DISTRICT 8",
+  "function_name": "92 - ELECTRIC POWER UTILITY",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "100276",
+  "unit_name": "HARQUAHALA VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "100278",
+  "unit_name": "SUNBURST FARMS IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "100280",
+  "unit_name": "TOPOCK-GOLDEN SHORES SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "100281",
+  "unit_name": "BULLHEAD PEST ABATEMENT DISTRICT",
+  "function_name": "32 - HEALTH",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "100283",
+  "unit_name": "YUCCA FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "100284",
+  "unit_name": "HEBER-OVERGAARD SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04017",
+  "active": true
+ },
+ {
+  "pid6": "100285",
+  "unit_name": "JOSEPH CITY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04017",
+  "active": true
+ },
+ {
+  "pid6": "100286",
+  "unit_name": "PINETOP-LAKESIDE SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04017",
+  "active": true
+ },
+ {
+  "pid6": "100288",
+  "unit_name": "CORTARO-MARANA IRRIGATION DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "100289",
+  "unit_name": "TUCSON COUNTRY CLUB ESTATES FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "100290",
+  "unit_name": "PINAL ELECTRIC DISTRICT 6",
+  "function_name": "92 - ELECTRIC POWER UTILITY",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "100291",
+  "unit_name": "CENTRAL ARIZONA IRRIGATION AND DRAINAGE DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "100294",
+  "unit_name": "CROWN KING FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "100295",
+  "unit_name": "CONGRESS FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "100297",
+  "unit_name": "UNIT B IRRIGATION DRAINAGE DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04027",
+  "active": true
+ },
+ {
+  "pid6": "100298",
+  "unit_name": "HILLANDER \"C\" IRRIGATION DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "04027",
+  "active": true
+ },
+ {
+  "pid6": "100300",
+  "unit_name": "CIBOLA VALLEY IRRIGATION AND DRAINAGE DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "04012",
+  "active": true
+ },
+ {
+  "pid6": "100301",
+  "unit_name": "PARKER FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04012",
+  "active": true
+ },
+ {
+  "pid6": "122757",
+  "unit_name": "NORTHERN APACHE COUNTY SPECIAL HEALTH CARE DISTRICT",
+  "function_name": "32 - HEALTH",
+  "county_geoid": "04001",
+  "active": true
+ },
+ {
+  "pid6": "122758",
+  "unit_name": "ALPINE SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04001",
+  "active": true
+ },
+ {
+  "pid6": "122759",
+  "unit_name": "CHRISTOPHER-KOHLS FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04007",
+  "active": true
+ },
+ {
+  "pid6": "122761",
+  "unit_name": "PLEASANT VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04007",
+  "active": true
+ },
+ {
+  "pid6": "122763",
+  "unit_name": "GILA VALLEY IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04009",
+  "active": true
+ },
+ {
+  "pid6": "122764",
+  "unit_name": "FRANKLIN IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04011",
+  "active": true
+ },
+ {
+  "pid6": "122765",
+  "unit_name": "EAST MORNINGSIDE IRRIGATION WATER DELIVERY DISTRICT 8",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "122766",
+  "unit_name": "MARICOPA COUNTY MUNICIPAL WATER CONSERVATION DISTRICT 1",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "122767",
+  "unit_name": "ROOSEVELT IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "122768",
+  "unit_name": "ST JOHNS IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "122769",
+  "unit_name": "BERRIDGE MANOR IRRIGATION WATER DELIVERY DISTRICT 38",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "122770",
+  "unit_name": "QUEEN CREEK IRRIGATION WATER DELIVERY DISTRICT 32",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "122771",
+  "unit_name": "WOOLSEY FLOOD PROTECTION DISTRICT",
+  "function_name": "63 - FLOOD CONTROL",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "122772",
+  "unit_name": "AGUILA RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "122773",
+  "unit_name": "OCOTILLO WATER CONSERVATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "122774",
+  "unit_name": "WESTERN MEADOWS IRRIGATION DISTRICT",
+  "function_name": "92 - ELECTRIC POWER UTILITY",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "122775",
+  "unit_name": "RANCHOS JARDINES IRRIGATION WATER DELIVERY DISTRICT 34",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "122778",
+  "unit_name": "MADISON PARK IRRIGATION WATER DELIVERY DISTRICT 22",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "122779",
+  "unit_name": "RANCHO-GRANDE-LANDERWOOD IRRIGATION WATER DELIVERY DISTRICT 24",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "122780",
+  "unit_name": "MOHAVE WATER CONSERVATION DISTRICT",
+  "function_name": "63 - FLOOD CONTROL",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "122782",
+  "unit_name": "GOLDEN SHORES FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "122783",
+  "unit_name": "OATMAN VOLUNTEER FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "122784",
+  "unit_name": "MOHAVE VALLEY IRRIGATION AND DRAINAGE DISTRICT",
+  "function_name": "97 - NATURAL RESOURCES AND WATER SUPPLY",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "122785",
+  "unit_name": "MCLAWS ROAD FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04017",
+  "active": true
+ },
+ {
+  "pid6": "122786",
+  "unit_name": "TIMBERLAND SPECIAL ROAD DISTRICT 1",
+  "function_name": "44 - HIGHWAYS",
+  "county_geoid": "04017",
+  "active": true
+ },
+ {
+  "pid6": "122787",
+  "unit_name": "HEBER-OVERGAARD FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04017",
+  "active": true
+ },
+ {
+  "pid6": "122788",
+  "unit_name": "NAVAPACHE HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "04017",
+  "active": true
+ },
+ {
+  "pid6": "122791",
+  "unit_name": "GREEN VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "122792",
+  "unit_name": "SABINO VISTA FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "122794",
+  "unit_name": "SAN CARLOS IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "122796",
+  "unit_name": "ARIZONA CITY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "122797",
+  "unit_name": "DUDLEYVILLE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "122798",
+  "unit_name": "MAMMOTH FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "122800",
+  "unit_name": "MAGMA FLOOD CONTROL DISTRICT",
+  "function_name": "63 - FLOOD CONTROL",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "122801",
+  "unit_name": "HOHOKAM IRRIGATION AND DRAINAGE DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "122802",
+  "unit_name": "RIO RICO FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04023",
+  "active": true
+ },
+ {
+  "pid6": "122803",
+  "unit_name": "CREEKSIDE SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "122805",
+  "unit_name": "CHINO VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "122806",
+  "unit_name": "YARNELL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "122807",
+  "unit_name": "NORTH GILA VALLEY IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04027",
+  "active": true
+ },
+ {
+  "pid6": "122808",
+  "unit_name": "YUMA COUNTY HOSPITAL DISTRICT 1",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "04027",
+  "active": true
+ },
+ {
+  "pid6": "122812",
+  "unit_name": "QUARTZSITE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04012",
+  "active": true
+ },
+ {
+  "pid6": "137167",
+  "unit_name": "WHITE MOUNTAIN COMMUNITIES SPECIAL HEALTH CARE DISTRICT",
+  "function_name": "32 - HEALTH",
+  "county_geoid": "04001",
+  "active": true
+ },
+ {
+  "pid6": "137168",
+  "unit_name": "SAN JOSE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "137169",
+  "unit_name": "MORMON LAKE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "137170",
+  "unit_name": "BLUE RIDGE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "137172",
+  "unit_name": "CIRCLE CITY-MORRISTOWN FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "137173",
+  "unit_name": "REGIONAL INTERGOVERNMENTAL PUBLIC TRANSPORTATION AUTHORITY",
+  "function_name": "94 - PUBLIC MASS TRANSIT UTILITY",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "137180",
+  "unit_name": "BUCKSKIN FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04012",
+  "active": true
+ },
+ {
+  "pid6": "141316",
+  "unit_name": "ALPINE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04001",
+  "active": true
+ },
+ {
+  "pid6": "141317",
+  "unit_name": "GREER FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04001",
+  "active": true
+ },
+ {
+  "pid6": "141318",
+  "unit_name": "PUERCO VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04001",
+  "active": true
+ },
+ {
+  "pid6": "141320",
+  "unit_name": "CONCHO FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04001",
+  "active": true
+ },
+ {
+  "pid6": "141321",
+  "unit_name": "ST DAVID FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "141322",
+  "unit_name": "ELFRIDA FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "141323",
+  "unit_name": "NACO FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "141324",
+  "unit_name": "PALOMINAS FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "141325",
+  "unit_name": "POMERENE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "141326",
+  "unit_name": "SUNNYSIDE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "141327",
+  "unit_name": "SUNSITES-PEARCE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "141328",
+  "unit_name": "SAN PEDRO VALLEY HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "141329",
+  "unit_name": "VANAR FLOOD CONTROL DISTRICT",
+  "function_name": "63 - FLOOD CONTROL",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "141330",
+  "unit_name": "ST DAVID FLOOD CONTROL DISTRICT",
+  "function_name": "63 - FLOOD CONTROL",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "141331",
+  "unit_name": "NACO SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "141332",
+  "unit_name": "SHERWOOD FOREST ESTATES FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "141333",
+  "unit_name": "WOODS FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "141334",
+  "unit_name": "PINEWOOD SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "141336",
+  "unit_name": "GREENHAVEN FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "141337",
+  "unit_name": "TUSAYAN SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "141339",
+  "unit_name": "SEDONA FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "141341",
+  "unit_name": "EAST VERDE PARK FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04007",
+  "active": true
+ },
+ {
+  "pid6": "141342",
+  "unit_name": "TONTO BASIN FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04007",
+  "active": true
+ },
+ {
+  "pid6": "141343",
+  "unit_name": "TRI-CITY REGIONAL SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04007",
+  "active": true
+ },
+ {
+  "pid6": "141345",
+  "unit_name": "PINE-STRAWBERRY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04007",
+  "active": true
+ },
+ {
+  "pid6": "141346",
+  "unit_name": "TRI-CITY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04007",
+  "active": true
+ },
+ {
+  "pid6": "141347",
+  "unit_name": "WATER WHEEL FIRE & MEDICAL DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04007",
+  "active": true
+ },
+ {
+  "pid6": "141348",
+  "unit_name": "GREEN VALLEY WATER",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04007",
+  "active": true
+ },
+ {
+  "pid6": "141350",
+  "unit_name": "PIMA RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04009",
+  "active": true
+ },
+ {
+  "pid6": "141351",
+  "unit_name": "MT GRAHAM HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "04009",
+  "active": true
+ },
+ {
+  "pid6": "141352",
+  "unit_name": "CHANDLER HEIGHTS CITRUS IRRIGATION DISTRICT",
+  "function_name": "97 - NATURAL RESOURCES AND WATER SUPPLY",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141353",
+  "unit_name": "HOFFMAN TERRACE IRRIGATION AND WATER DELIVERY DISTRICT 3",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141354",
+  "unit_name": "LE ROY VISTA IRRIGATION WATER DELIVERY DISTRICT 12",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141355",
+  "unit_name": "LOS OLIVOS IRRIGATION WATER DELIVERY DISTRICT 1",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141357",
+  "unit_name": "NEW STATE IRRIGATION AND DRAINAGE DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": false
+ },
+ {
+  "pid6": "141359",
+  "unit_name": "ROOSEVELT WATER CONSERVATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141360",
+  "unit_name": "SALT RIVER PROJECT AGRICULTURAL IMPROVEMENT & POWER DISTRICT",
+  "function_name": "92 - ELECTRIC POWER UTILITY",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141362",
+  "unit_name": "TRES PALMAS IRRIGATION WATER DELIVERY DISTRICT 6",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141363",
+  "unit_name": "WOODLEA IRRIGATION WATER DELIVERY DISTRICT 2",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141367",
+  "unit_name": "TANNER GROVES IRRIGATION WATER DELIVERY DISTRICT 37",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141368",
+  "unit_name": "BROADLAND RANCHES GREENFIELD IRRIGATION WATER DELIVERY DIST 39",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141369",
+  "unit_name": "THE GROVES AT SUPERSTITION RANCH IRRIGATION WATER DELIV DIST 40",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141370",
+  "unit_name": "THE GROVES OF HERMOSA VISTA IRRIGATION WATER DELIVERY DIST 41",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141371",
+  "unit_name": "ADAMAN IRRIGATION WATER DELIVERY DISTRICT 36",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141373",
+  "unit_name": "LA MAR IRRIGATION WATER DELIVERY DISTRICT 30",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141374",
+  "unit_name": "NORTH COUNTY FIRE & MEDICAL DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141377",
+  "unit_name": "TURNEY TRACT IRRIGATION WATER DELIVERY DISTRICT 15",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141378",
+  "unit_name": "TONOPAH IRRIGATION DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141379",
+  "unit_name": "CITRUS GARDENS IRRIGATION WATER DELIVERY DISTRICT 33",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141382",
+  "unit_name": "BUCKEYE VALLEY RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141383",
+  "unit_name": "LAVEEN FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141384",
+  "unit_name": "SUN CITY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141385",
+  "unit_name": "WICKENBURG RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141387",
+  "unit_name": "CUATRO PALMAS IRRIGATION WATER DELIVERY DISTRICT 26",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141388",
+  "unit_name": "HARQUAHALA VALLEY IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141389",
+  "unit_name": "SAN TAN IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141390",
+  "unit_name": "MCMICKEN IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141392",
+  "unit_name": "OLIVEWOOD ESTATES WATER DELIVERY DISTRICT 29",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141393",
+  "unit_name": "WINDSOR SQUARE IRRIGATION WATER DELIVERY DISTRICT 27",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "141394",
+  "unit_name": "GOLDEN SHORES WATER CONSERVATION DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "141396",
+  "unit_name": "BEAVER DAM-LITTLEFIELD FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "141397",
+  "unit_name": "MOHAVE COUNTY HOSPITAL DISTRICT 1",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "141399",
+  "unit_name": "COLORADO CITY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "141400",
+  "unit_name": "FORT MOJAVE-MESA FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "141401",
+  "unit_name": "MOHAVE VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "141403",
+  "unit_name": "WOODRUFF IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04017",
+  "active": true
+ },
+ {
+  "pid6": "141404",
+  "unit_name": "WHITE MOUNTAIN LAKES SPECIAL ROAD DISTRICT 2",
+  "function_name": "44 - HIGHWAYS",
+  "county_geoid": "04017",
+  "active": true
+ },
+ {
+  "pid6": "141405",
+  "unit_name": "JOSEPH CITY SANITARY DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "04017",
+  "active": true
+ },
+ {
+  "pid6": "141406",
+  "unit_name": "SUN VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04017",
+  "active": true
+ },
+ {
+  "pid6": "141407",
+  "unit_name": "SILVER CREEK FLOOD CONTROL DISTRICT",
+  "function_name": "63 - FLOOD CONTROL",
+  "county_geoid": "04017",
+  "active": true
+ },
+ {
+  "pid6": "141411",
+  "unit_name": "CLAY SPRINGS-PINEDALE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04017",
+  "active": true
+ },
+ {
+  "pid6": "141413",
+  "unit_name": "PINETOP FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04017",
+  "active": true
+ },
+ {
+  "pid6": "141415",
+  "unit_name": "WOODRUFF FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04017",
+  "active": true
+ },
+ {
+  "pid6": "141416",
+  "unit_name": "FLOWING WELLS IRRIGATION DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "141419",
+  "unit_name": "NORTHWEST FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "141420",
+  "unit_name": "AVRA VALLEY IRRIGATION AND DRAINAGE DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "141421",
+  "unit_name": "AVRA VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "141423",
+  "unit_name": "DREXEL HEIGHTS FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "141424",
+  "unit_name": "PICTURE ROCKS FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "141425",
+  "unit_name": "SILVERBELL IRRIGATION DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "141427",
+  "unit_name": "PINAL COUNTY ELECTRICAL DISTRICT 2",
+  "function_name": "92 - ELECTRIC POWER UTILITY",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "141428",
+  "unit_name": "PINAL COUNTY ELECTRICAL DISTRICT 4",
+  "function_name": "92 - ELECTRIC POWER UTILITY",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "141429",
+  "unit_name": "QUEEN VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "141430",
+  "unit_name": "QUEEN VALLEY SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "141432",
+  "unit_name": "ORACLE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "141433",
+  "unit_name": "FLORENCE AREA FLOOD CONTROL DISTRICT",
+  "function_name": "63 - FLOOD CONTROL",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "141434",
+  "unit_name": "MARICOPA STANFIELD IRRIGATION AND DRAINAGE DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "141435",
+  "unit_name": "NEW MAGMA IRRIGATION AND DRAINAGE DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "141436",
+  "unit_name": "STANFIELD FLOOD CONTROL DISTRICT",
+  "function_name": "51 - DRAINAGE",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "141438",
+  "unit_name": "THUNDERBIRD IRRIGATION WATER DELIVERY DISTRICT 1",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "141439",
+  "unit_name": "THUNDERBIRD IRRIGATION WATER DELIVERY DISTRICT 2",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "141440",
+  "unit_name": "NOGALES SUBURBAN FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04023",
+  "active": true
+ },
+ {
+  "pid6": "141441",
+  "unit_name": "TUBAC FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04023",
+  "active": true
+ },
+ {
+  "pid6": "141442",
+  "unit_name": "CHINO VALLEY IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "141443",
+  "unit_name": "ICR SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "141448",
+  "unit_name": "COPPER CANYON FIRE AND MEDICAL DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "141449",
+  "unit_name": "CENTRAL YAVAPAI FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "141450",
+  "unit_name": "GROOM CREEK FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "141451",
+  "unit_name": "MAYER FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "141453",
+  "unit_name": "WELLTON MOHAWK IRRIGATION DRAINAGE DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "04027",
+  "active": true
+ },
+ {
+  "pid6": "141454",
+  "unit_name": "YUMA IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04027",
+  "active": true
+ },
+ {
+  "pid6": "141455",
+  "unit_name": "YUMA MESA IRRIGATION AND DRAINAGE DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04027",
+  "active": true
+ },
+ {
+  "pid6": "141456",
+  "unit_name": "YUMA COUNTY PEST ABATEMENT DISTRICT",
+  "function_name": "32 - HEALTH",
+  "county_geoid": "04027",
+  "active": true
+ },
+ {
+  "pid6": "141463",
+  "unit_name": "YUMA COUNTY CITRUS PEST CONTROL DISTRICT",
+  "function_name": "59 - OTHER NATURAL RESOURCES",
+  "county_geoid": "04027",
+  "active": true
+ },
+ {
+  "pid6": "141466",
+  "unit_name": "LA PAZ COUNTY HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "04012",
+  "active": true
+ },
+ {
+  "pid6": "141467",
+  "unit_name": "MCMULLEN VALLEY WATER CONSERVATION AND DRAINAGE DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04012",
+  "active": true
+ },
+ {
+  "pid6": "141468",
+  "unit_name": "BUCKSKIN SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04012",
+  "active": true
+ },
+ {
+  "pid6": "141469",
+  "unit_name": "MCMULLEN VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04012",
+  "active": true
+ },
+ {
+  "pid6": "183867",
+  "unit_name": "FRY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "183871",
+  "unit_name": "HIGHLANDS FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "183872",
+  "unit_name": "PEEPLES VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "184345",
+  "unit_name": "ST DAVID IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "184349",
+  "unit_name": "FOUNTAIN HILLS SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "184350",
+  "unit_name": "LITTLE COLORADO FLOOD CONTROL DISTRICT",
+  "function_name": "63 - FLOOD CONTROL",
+  "county_geoid": "04017",
+  "active": true
+ },
+ {
+  "pid6": "184351",
+  "unit_name": "STANFIELD FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "184352",
+  "unit_name": "ASH FORK FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "189588",
+  "unit_name": "FORT THOMAS FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04009",
+  "active": true
+ },
+ {
+  "pid6": "189589",
+  "unit_name": "AGUILA IRRIGATION DISTRICT",
+  "function_name": "92 - ELECTRIC POWER UTILITY",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "189593",
+  "unit_name": "MIDWAY FLOOD CONTROL DISTRICT",
+  "function_name": "63 - FLOOD CONTROL",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "189594",
+  "unit_name": "VERDE VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "189595",
+  "unit_name": "EHRENBERG FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04012",
+  "active": true
+ },
+ {
+  "pid6": "191940",
+  "unit_name": "HYDER VALLEY IRRIGATION WATER DELIVERY DISTRICT 35",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "192359",
+  "unit_name": "SAFFORD RURAL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04009",
+  "active": true
+ },
+ {
+  "pid6": "192360",
+  "unit_name": "MYRTLE PARK IRRIGATION WATER DELIVERY DISTRICT 10",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "192361",
+  "unit_name": "HARQUAHALA VALLEY POWER DISTRICT",
+  "function_name": "92 - ELECTRIC POWER UTILITY",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "192362",
+  "unit_name": "ROSE LANE IRRIGATION WATER DELIVERY DISTRICT 28",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "192364",
+  "unit_name": "PINION PINE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "192366",
+  "unit_name": "ORACLE SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "194425",
+  "unit_name": "KAIBAB ESTATES WEST FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "194446",
+  "unit_name": "BOWIE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "195015",
+  "unit_name": "ELOY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "195017",
+  "unit_name": "SUPERSTITION FIRE & MEDICAL DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "195019",
+  "unit_name": "GREENE RESERVOIR FLOOD CONTROL DISTRICT",
+  "function_name": "63 - FLOOD CONTROL",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "195025",
+  "unit_name": "THUNDERBIRD IRRIGATION WATER DELIVERY DISTRICT 3",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "195317",
+  "unit_name": "HIDDEN VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "195337",
+  "unit_name": "CAMELVIEW IRRIGATION WATER DISTRICT 44",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "195409",
+  "unit_name": "PISTACHIO PASS IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "195413",
+  "unit_name": "FLAGSTAFF RANCH FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "195414",
+  "unit_name": "TUSAYAN FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "195416",
+  "unit_name": "WESTWOOD ESTATES FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "195426",
+  "unit_name": "ROUND VALLEY-OXBOW ESTATES FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04007",
+  "active": true
+ },
+ {
+  "pid6": "196588",
+  "unit_name": "PINAL COUNTY WATER AUGMENTATION AUTHORITY",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "197157",
+  "unit_name": "SUMMIT FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "198286",
+  "unit_name": "PHOENIX-MESA GATEWAY AIRPORT AUTHORITY",
+  "function_name": "01 - AIR TRANSPORTATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "201333",
+  "unit_name": "WHETSTONE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "201334",
+  "unit_name": "BUCKEYE WATER CONSERVATION AND DRAINAGE DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "201335",
+  "unit_name": "GOLDEN VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "201336",
+  "unit_name": "GOLDER RANCH FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "201337",
+  "unit_name": "ARIZONA CITY SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "203934",
+  "unit_name": "LITTLE COLORADO SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04001",
+  "active": true
+ },
+ {
+  "pid6": "203935",
+  "unit_name": "PAGE HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "203936",
+  "unit_name": "GISELA VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04007",
+  "active": true
+ },
+ {
+  "pid6": "203938",
+  "unit_name": "BULLHEAD CITY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "203941",
+  "unit_name": "RINCON VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "205788",
+  "unit_name": "JUNIPINE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "205789",
+  "unit_name": "WILLIAMS HOSPITAL DISTRICT",
+  "function_name": "32 - HEALTH",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "205790",
+  "unit_name": "PINEWOOD FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "205791",
+  "unit_name": "LAKE MOHAVE RANCHOS FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "205792",
+  "unit_name": "DESERT HILLS FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "205794",
+  "unit_name": "PINE LAKE FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "205795",
+  "unit_name": "AJO-LUKEVILLE HEALTH SERVICES DISTRICT",
+  "function_name": "32 - HEALTH",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "205796",
+  "unit_name": "THREE POINTS FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "205797",
+  "unit_name": "WHY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "205798",
+  "unit_name": "CORONA DE TUCSON FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "205799",
+  "unit_name": "MT LEMMON FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "205802",
+  "unit_name": "SELIGMAN FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "205803",
+  "unit_name": "CENTRAL YAVAPAI HOSPITAL DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "212253",
+  "unit_name": "PAPAGO BUTTE IRRIGATION WATER DELIVERY DISTRICT 4",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "212254",
+  "unit_name": "PINAL COUNTY ELECTRICAL DISTRICT 3",
+  "function_name": "92 - ELECTRIC POWER UTILITY",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "212255",
+  "unit_name": "CENTRAL ARIZONA WATER CONSERVATION DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "214860",
+  "unit_name": "THUNDERBIRD FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "214891",
+  "unit_name": "PIMA COUNTY REGIONAL TRANSPORTATION AUTHORITY",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "216109",
+  "unit_name": "MARICOPA COUNTY SPECIAL HEALTH CARE DISTRICT",
+  "function_name": "40 - HOSPITALS",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "219586",
+  "unit_name": "ASH FORK SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "219588",
+  "unit_name": "WILLIAMSON VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "220651",
+  "unit_name": "NORTHERN ARIZONA INTERGOVERNMENTAL PUBLIC TRANSPORTATION AUTHORITY",
+  "function_name": "94 - PUBLIC MASS TRANSIT UTILITY",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "220652",
+  "unit_name": "MOHAVE COUNTY WATER AUTHORITY",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "220663",
+  "unit_name": "VERNON FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04001",
+  "active": true
+ },
+ {
+  "pid6": "220664",
+  "unit_name": "TANQUE VERDE VALLEY FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "220665",
+  "unit_name": "SAN MANUEL FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "220668",
+  "unit_name": "PONDEROSA FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "220670",
+  "unit_name": "BOUSE VOLUNTEER FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04012",
+  "active": true
+ },
+ {
+  "pid6": "220671",
+  "unit_name": "GOLDFIELD RANCH FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "220676",
+  "unit_name": "CRYSTAL BEACH WATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "220681",
+  "unit_name": "SONOITA-ELGIN FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "221481",
+  "unit_name": "VALLEY METRO RAIL INC.",
+  "function_name": "94 - PUBLIC MASS TRANSIT UTILITY",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "224343",
+  "unit_name": "MESCAL-J6 FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04003",
+  "active": true
+ },
+ {
+  "pid6": "224345",
+  "unit_name": "CHANDLER (MARICOPA) COUNTY ISLAND FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "224346",
+  "unit_name": "GILBERT (MARICOPA) COUNTY ISLAND FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "224347",
+  "unit_name": "TEMPE (MARICOPA) COUNTY ISLAND FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "224348",
+  "unit_name": "SCOTTSDALE (MARICOPA) COUNTY ISLAND FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "224349",
+  "unit_name": "PALOMA IRRIGATION AND DRAINAGE DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "224350",
+  "unit_name": "NORTHERN ARIZONA CONSOLIDATED FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04015",
+  "active": true
+ },
+ {
+  "pid6": "239905",
+  "unit_name": "LOCKETT RANCHES FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04005",
+  "active": true
+ },
+ {
+  "pid6": "239907",
+  "unit_name": "CIRCLE G #47 IWDD",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "239908",
+  "unit_name": "CLEARWATER HILLS FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "239909",
+  "unit_name": "COLLEGE PARK #53 IWDD",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "239910",
+  "unit_name": "LONG MANOR #52 IWDD",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "239911",
+  "unit_name": "LONGHORN RANCH #51 IWDD",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "239912",
+  "unit_name": "MCDOWELL HOMES #7 IWDD",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "239913",
+  "unit_name": "MORRISON RANCH #49 IWDD",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "239915",
+  "unit_name": "PUERTO CUATRO #46 IWDD",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "239916",
+  "unit_name": "SUMMER MESA IWDD #50 IWDD",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "239917",
+  "unit_name": "SUN VIEW ESTATES I #55 IWDD",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "239918",
+  "unit_name": "SUN VIEW ESTATES II #54 IWDD",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "239919",
+  "unit_name": "THOROUGHBRED FARMS #43 IWDD",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "239920",
+  "unit_name": "WHITCOMB'S ROUNDUP RANCHOS #42 IWDD",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "239921",
+  "unit_name": "ARIVACA FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "239922",
+  "unit_name": "SELIGMAN SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "244835",
+  "unit_name": "TIMBER MESA FIRE AND MEDICAL DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04017",
+  "active": true
+ },
+ {
+  "pid6": "245342",
+  "unit_name": "CENTRAL ARIZONA FIRE AND MEDICAL AUTHORITY",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04025",
+  "active": true
+ },
+ {
+  "pid6": "245799",
+  "unit_name": "RANCHO DEL MONTE #58 IWDD",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "245800",
+  "unit_name": "SPECTRUM IRRIGATION WATER DELIVERY DISTRICT #48",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "245801",
+  "unit_name": "YAPLE PARK IRRIGATION WATER DELIVERY DISTRICT #56",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "245802",
+  "unit_name": "QUEEN CREEK COUNTY ISLAND FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "245803",
+  "unit_name": "DESERT VISTA SANITARY DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "245804",
+  "unit_name": "MARKHAM IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04009",
+  "active": true
+ },
+ {
+  "pid6": "245806",
+  "unit_name": "PINAL RURAL FIRE/RESCUE AND MEDICAL DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04021",
+  "active": true
+ },
+ {
+  "pid6": "248759",
+  "unit_name": "ARIZONA FIRE & MEDICAL AUTHORITY",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "249070",
+  "unit_name": "CAHAVA SPRINGS REVITALIZATION DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "249224",
+  "unit_name": "ARDEN ESTATES IRRIGATION WATER DELIVERY DISTRICT 74",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "249225",
+  "unit_name": "DUKE MANOR IRRIGATION WATER DELIVERY DISTRICT 61",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "249226",
+  "unit_name": "HOFFMANTOWN I & II IRRIGATION WATER DELIVERY DISTRICT 62",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "249227",
+  "unit_name": "MAYFAIR MANOR IRRIGATION WATER DELIVERY DISTRICT 64",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "249228",
+  "unit_name": "POMELO PARK IRRIGATION WATER DELIVERY DISTRICT 59",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "249229",
+  "unit_name": "WHITE FENCE FARMS I IRRIGATION WATER DELIVERY DISTRICT 60",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "249536",
+  "unit_name": "SOUTHWEST PUBLIC POWER AGENCY",
+  "function_name": "92 - ELECTRIC POWER UTILITY",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "250209",
+  "unit_name": "COLLEGE PARK WEST IWDD 68",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "250210",
+  "unit_name": "COUNTRY CLUB ESTATES IWDD 72",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "250211",
+  "unit_name": "EAST COUNTRY CLUB DR IWDD 66",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "250212",
+  "unit_name": "FRASER FIELDS IWDD 76",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "250213",
+  "unit_name": "HACIENDA GRANADA IWDD 71",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "250214",
+  "unit_name": "LACELESTA IWDD 73",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "250215",
+  "unit_name": "MADISON GROVES IWDD 63",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "250216",
+  "unit_name": "NANCY KAY IWDD 77",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "250218",
+  "unit_name": "ORANGE VALLEY ESTATES IWDD 67",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "250219",
+  "unit_name": "ORCHID PARK IWDD 69",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "250220",
+  "unit_name": "RANCHO VENTURA IWDD 65",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "250221",
+  "unit_name": "VENTURA MANOR IWDD 70",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "251330",
+  "unit_name": "ARCADIA CORNERS IWDD 81",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "251331",
+  "unit_name": "OCOTILLO ESTATES IWDD 80",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "251332",
+  "unit_name": "MESA LINDA IWDD 79",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "251333",
+  "unit_name": "EVERGREEN IWDD 78",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "251395",
+  "unit_name": "SOUTH COUNTY FIRE & MEDICAL DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "251411",
+  "unit_name": "RIO NUEVO MULTIPURPOSE FACILITIES DISTRICT",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "04019",
+  "active": true
+ },
+ {
+  "pid6": "251915",
+  "unit_name": "TEMPLE ANNEX IWDD 82",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "251916",
+  "unit_name": "DEL MONTE ESTATES IWDD 83",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "251917",
+  "unit_name": "TERRELL TERRACE IWDD 84",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "251918",
+  "unit_name": "TONKA VISTA IWDD 85",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "251919",
+  "unit_name": "TERRACE VIEW TRAIL IWDD 86",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "251920",
+  "unit_name": "FILLMORE PLACE IWDD 87",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "251921",
+  "unit_name": "DON JO ACRES IWDD 88",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "251922",
+  "unit_name": "JANET ROSE IWDD 89",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "251923",
+  "unit_name": "GROVE PARK ESTATES IWDD 90",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "251924",
+  "unit_name": "SHERWOOD MESA IWDD 91",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "253278",
+  "unit_name": "WOODLAND TERRACE IWDD 92",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "253279",
+  "unit_name": "AMBERWOOD ESTATES IWDD 93",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "253280",
+  "unit_name": "BEVERLY PARK IWDD 94",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "253281",
+  "unit_name": "WRIGLEY TERRACE-TANGERINE PARK IWDD 95",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "253282",
+  "unit_name": "HACIENDA DEL CAMPO IWDD 96",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "253283",
+  "unit_name": "LAS PALMARITAS IWDD 97",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "253284",
+  "unit_name": "OSBORN EAST ESTATES IWDD 98",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "253285",
+  "unit_name": "PALATIAL GARDENS IWDD 99",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "253286",
+  "unit_name": "TOLSUN FARMS I IWDD 100",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ },
+ {
+  "pid6": "253287",
+  "unit_name": "TOLSUN FARMS II IWDD 101",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "04013",
+  "active": true
+ }
+]

@@ -265,11 +265,22 @@ describe('renderOpsAlert', () => {
     expect(body({ line: 'tile_builds', value: 50_001, projected: 50_001, threshold: 50_000 })).toBe(
       '50,001 map tiles were built yesterday (UTC), over the threshold of 50,000 tiles a day.',
     );
+    // 4,000,000 micro-USD is 400 cents; 4,004,999 rounds to 400 cents and 5,000,000 is the $5 cap.
+    expect(
+      body({ line: 'labels', value: 4_004_999, projected: 4_004_999, threshold: 5_000_000 }),
+    ).toBe(
+      'The labels spend settled this month (UTC) is $4, at or over 80% of the monthly cap of $5.',
+    );
+    expect(
+      body({ line: 'labels', value: 4_125_000, projected: 4_125_000, threshold: 5_000_000 }),
+    ).toBe(
+      'The labels spend settled this month (UTC) is $4.13, at or over 80% of the monthly cap of $5.',
+    );
   });
 
   it('every cost line has a body with its units', () => {
-    // The job's lines, and the API's same-day sign-in alert.
-    const lines = [...COST_LINES.map((line) => line.line), 'signin_ceiling'];
+    // The job's lines, the API's same-day sign-in alert and the labels line of J-ai.ledger-sync.
+    const lines = [...COST_LINES.map((line) => line.line), 'signin_ceiling', 'labels'];
     for (const line of lines) {
       const { text } = renderOpsAlert(
         {

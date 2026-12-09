@@ -1,0 +1,101 @@
+# Pennsylvania's official candidate forms (PIPE-forms, D-334): the Department of State's nomination paper
+# forms for the offices filed with the Secretary of the Commonwealth, its campaign finance registration
+# forms, and the State Ethics Commission's statement of financial interests. A party candidate's
+# nomination petition is had from the Department's candidate database, whose host answered a challenge,
+# so it is not listed; county boards of elections issue the petitions and papers of the offices filed
+# with them.
+- id: pa-nomination-paper
+  kind: petition
+  title: Nomination Paper
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - state-treasurer
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.pa.gov/content/dam/copapwp-pagov/en/dos/programs/voting-and-elections/running-for-office/2026/nomination-papers-2026/pb%20nomination%20paper%202026%20final.pdf
+  field_map: null
+- id: pa-candidates-affidavit-nomination-paper
+  kind: declaration
+  title: Candidate's Affidavit
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - state-treasurer
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.pa.gov/content/dam/copapwp-pagov/en/dos/programs/voting-and-elections/running-for-office/2025/nomination-papers-2025/pb%20candidate%20affidavit%20final%202025.pdf
+  field_map: null
+- id: pa-candidates-declaration-nomination-paper
+  kind: declaration
+  title: Candidate's Declaration
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - state-treasurer
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.pa.gov/content/dam/copapwp-pagov/en/dos/programs/voting-and-elections/running-for-office/2025/nomination-papers-2025/unsworn-declaration-for-candidate-evergreen%20%281%29.pdf
+  field_map: null
+- id: pa-political-committee-registration
+  kind: finance_registration
+  title: Political Committee Registration Statement (DSEB-500)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/campaign-finance/dseb_500.pdf
+  field_map: data/forms/pa/pa-political-committee-registration.fieldmap.yaml
+- id: pa-candidate-committee-authorization
+  kind: finance_registration
+  title: Authorization for a Political Committee to Receive Funds on Behalf of a Candidate (DSEB-501)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.pa.gov/content/dam/copapwp-pagov/en/dos/resources/voting-and-elections/campaign-finance/Candidate-Authorization-for-PAC.pdf
+  field_map: data/forms/pa/pa-candidate-committee-authorization.fieldmap.yaml
+- id: pa-statement-of-financial-interests
+  kind: other
+  title: Statement of Financial Interests
+  office_types:
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - state-treasurer
+    - state-senate
+    - state-house
+    - county-commission
+    - sheriff
+    - district-attorney
+    - county-treasurer
+    - county-row-other
+    - mayor
+    - city-council
+    - township-board
+    - city-officer
+    - township-officer
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.pa.gov/content/dam/copapwp-pagov/en/ethic/documents/siteassets/forms-library/final_sfi%2001-26%20fillable%20pdf.pdf
+  field_map: null

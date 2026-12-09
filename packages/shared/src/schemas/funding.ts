@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ISSUE_IDS } from '../design/issues.ts';
 import { InstantSchema, pageSchema } from './common.ts';
 import {
   CorrectionItemSchema,
@@ -361,6 +362,34 @@ export const MoneyMethodSchema = z
   .meta({ id: 'MoneyMethod' });
 export type MoneyMethod = z.infer<typeof MoneyMethodSchema>;
 
+/** One topic's list of committees (E-FND-05): the listed committees in FEC id order with their basis. */
+export const TopicMoneyListSchema = z
+  .object({
+    issueId: z.string(),
+    topicName: z.string(),
+    subject: z.string(),
+    scanTerms: z.array(z.string()),
+    exclusions: z.array(z.string()),
+    counts: z.object({ queued: CountSchema, listed: CountSchema, rejected: CountSchema }),
+    live: z.boolean(),
+    items: z.array(
+      z.object({
+        key: z.string(),
+        fecId: z.string(),
+        name: z.string(),
+        basis: TopicBasisSchema,
+        line: RenderedLineSchema,
+        reviewedOn: DateSchema,
+        underReview: z.boolean(),
+        itemUrl: z.string(),
+        reportTarget: ReportTargetSchema,
+      }),
+    ),
+    nextCursor: z.string().max(512).nullable(),
+  })
+  .meta({ id: 'TopicMoneyList' });
+export type TopicMoneyList = z.infer<typeof TopicMoneyListSchema>;
+
 // Request schemas. In a query string a list is one comma-separated parameter; unknown parameters
 // are dropped.
 
@@ -413,3 +442,17 @@ export type PersonMoneyRowsQuery = z.infer<typeof PersonMoneyRowsQuerySchema>;
 
 export const CommitteeParamsSchema = z.object({ fecId: z.string().regex(/^C\d{8}$/) });
 export type CommitteeParams = z.infer<typeof CommitteeParamsSchema>;
+
+const TOPIC_LIMIT_MAX = 50;
+const TOPIC_LIMIT_DEFAULT = 50;
+
+/** The path of `GET /v1/money/topics/:issueId` (E-FND-05). */
+export const TopicMoneyListParamsSchema = z.object({ issueId: z.enum(ISSUE_IDS) });
+export type TopicMoneyListParams = z.infer<typeof TopicMoneyListParamsSchema>;
+
+/** The query of `GET /v1/money/topics/:issueId` (E-FND-05). */
+export const TopicMoneyListQuerySchema = z.object({
+  cursor: z.string().max(512).optional(),
+  limit: z.coerce.number().int().min(1).max(TOPIC_LIMIT_MAX).default(TOPIC_LIMIT_DEFAULT),
+});
+export type TopicMoneyListQuery = z.infer<typeof TopicMoneyListQuerySchema>;

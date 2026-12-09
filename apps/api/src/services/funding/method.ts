@@ -19,9 +19,11 @@ import {
 } from '@citizenrun/shared/funding';
 import { fundingShown, line } from '@citizenrun/shared/record';
 import type { FundingReadContext } from './rows.ts';
+import { methodTopics } from './topics.ts';
 
 // E-FND-04: the money part of /how-we-count: rule M, the thresholds, the platforms, the committees
-// by status in every period and the committees not shown. No figure by recipients' party exists.
+// by status in every period, the committees not shown and, while the topic lists are published,
+// every topic's list with its aggregates. No per-committee figure by recipients' party exists.
 
 const FEDERAL = 'federal';
 const LINES = ['line23', 'spending'] as const;
@@ -79,11 +81,12 @@ export async function buildMoneyMethod(
   if (!fundingShown(ctx, FEDERAL)) {
     return 'not_found';
   }
-  const [scope, platformRows, counts, loaded] = await Promise.all([
+  const [scope, platformRows, counts, loaded, topics] = await Promise.all([
     federalScope(tx),
     platforms(tx),
     filerStatusCounts(tx),
     newestMoneyBundle(tx),
+    methodTopics(tx, ctx),
   ]);
   const ruleM = scope === null ? null : ruleMOf(scope.ruleM, scope.cycles);
   if (ruleM === null) {
@@ -117,7 +120,7 @@ export async function buildMoneyMethod(
         line: line('money.not_shown_item', { committee: f.name, differenceBp: difference }),
       };
     }),
-    topics: null,
+    topics,
     loaded,
   };
 }

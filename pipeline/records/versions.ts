@@ -1,9 +1,19 @@
-// Which text a roll call was on, and which text is labelled (PIPE-version-match rules 1, 4, 5 and
-// 6). Pure: no clock, network or bucket.
-import { textVersionCode } from '@citizenrun/shared/record';
+// Which text a roll call was on, and which text is labelled (PIPE-version-match rules 1 to 7).
+// Pure: no clock, network or bucket; `today` is an input.
+import { createHash } from 'node:crypto';
+import { parseMeasureKey, textVersionCode } from '@citizenrun/shared/record';
 import type { CongressMeasureType, RollCallKind, TextBasis } from '@citizenrun/shared/record';
 import type { BillTextVersion } from '../sources/govinfo.ts';
 import type { DumpRow } from '../sources/openstates-dump/tables.ts';
+import type {
+  ClassifiedRollCall,
+  DatedVersion,
+  TextToLabel,
+  TextToLabelInput,
+  TextUnit,
+  VersionMapRow,
+  VersionRow,
+} from './types.ts';
 
 export type PassageSubtype = 'passage' | 'concurrence' | 'conference_report' | 'veto_override';
 
@@ -337,5 +347,213 @@ export function stateLabelText(t: {
     basis: 'title',
     parts: [{ text: t.title, heading: null, quoteSource: 'title' }],
     codeMixed,
+  };
+}
+
+// --- Rules 2, 3 and 7, and rule 5's units ---
+
+/** Rule 2: a roll call this many days old or less with no version of the right code awaits its text. */
+export const AWAITING_TEXT_DAYS = 30;
+
+/** Rule 3: words of a version note that mark the text the vote passed, not a later text. */
+export const PASSED_TEXT_NOTE_WORDS = [
+  'enrolled',
+  'chaptered',
+  'passed legislature',
+  'session law',
+] as const;
+
+/** True when the note, without regard to case, holds one of the passed-text words; never for null. */
+export function isPassedTextNote(note: string | null): boolean {
+  if (note === null) return false;
+  const lower = note.toLowerCase();
+  return PASSED_TEXT_NOTE_WORDS.some((word) => lower.includes(word));
+}
+
+/**
+ * The date of the latest version whose text differs from a text voted on: the latest date among
+ * the versions whose note is not a passed-text note; null when every version has one.
+ */
+export function textChangedOn(dated: readonly DatedVersion[]): string | null {
+  let latest: string | null = null;
+  for (const version of dated) {
+    if (isPassedTextNote(version.note)) continue;
+    if (latest === null || version.date > latest) latest = version.date;
+  }
+  return latest;
+}
+
+function daysFrom(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}
+
+function mapRow(
+  rollCall: ClassifiedRollCall,
+  version: VersionRow | null,
+  reason: VersionMapRow['reason'],
+): VersionMapRow {
+  return {
+    roll_call_key: rollCall.source_key,
+    measure_key: rollCall.measure_key,
+    version_key: version?.source_key ?? null,
+    text_basis: version?.text_basis ?? null,
+    text_sha256: version?.text_sha256 ?? null,
+    division_text_sha256: version?.division_text_sha256 ?? [],
+    full_text_sha256: version?.full_text_sha256 ?? null,
+    raw_sha256: version?.raw_sha256 ?? null,
+    reason,
+  };
+}
+
+/** The kinds rule 1 ties to a version. */
+const TIED_KINDS: ReadonlySet<RollCallKind> = new Set(['passage', 'fast_track', 'killing']);
+
+/**
+ * Rules 1 to 4 and 7: one version-map row per roll call. Congress ties the version the action
+ * produced (rule 1); with none of the right code, a roll call 30 days old or less on `today` is
+ * `awaiting_text` (rule 2), an older one `no_version` (rule 4). A state ties every roll call on a
+ * bill with dated versions to the bill's one version, with `text_changed` for a vote dated before
+ * the latest version that is not a passed-text version (rule 3); with no dated versions,
+ * `no_version`. The text fields are the tied version row's, filled by the stage once the text is
+ * read.
+ */
+export function tieVersions(
+  tier: 'congress' | 'state',
+  rollCalls: readonly ClassifiedRollCall[],
+  versions: readonly VersionRow[],
+  today: string,
+): VersionMapRow[] {
+  const byMeasure = new Map<string, VersionRow[]>();
+  for (const version of versions) {
+    const list = byMeasure.get(version.measure_key) ?? [];
+    list.push(version);
+    byMeasure.set(version.measure_key, list);
+  }
+  return rollCalls.map((rollCall) => {
+    if (rollCall.measure_key === null) {
+      return mapRow(rollCall, null, 'no_version');
+    }
+    const own = byMeasure.get(rollCall.measure_key) ?? [];
+    if (tier === 'state') {
+      const version = own[0] ?? null;
+      if (version === null || version.dated_versions.length === 0) {
+        return mapRow(rollCall, null, 'no_version');
+      }
+      const changed = textChangedOn(version.dated_versions);
+      return mapRow(
+        rollCall,
+        version,
+        changed !== null && rollCall.vote_date < changed ? 'text_changed' : null,
+      );
+    }
+    const measure = parseMeasureKey(rollCall.measure_key);
+    let tied: VersionRow | null = null;
+    if (measure?.source === 'congress') {
+      const tie = tieCongressVersion({
+        congress: measure.congress,
+        type: measure.type,
+        rollCallChamber: rollCall.body_key === 'us-senate' ? 'senate' : 'house',
+        kind: rollCall.kind,
+        question: rollCall.question,
+        date: rollCall.vote_date,
+        versions: own.map((row) => ({ code: row.version_code, date: row.version_date, label: '' })),
+      });
+      tied = 'code' in tie ? (own.find((row) => row.version_code === tie.code) ?? null) : null;
+    }
+    if (tied !== null) {
+      return mapRow(rollCall, tied, null);
+    }
+    const fresh =
+      TIED_KINDS.has(rollCall.kind) && daysFrom(rollCall.vote_date, today) <= AWAITING_TEXT_DAYS;
+    return mapRow(rollCall, null, fresh ? 'awaiting_text' : 'no_version');
+  });
+}
+
+const QUOTE_MAX = 600;
+
+function sha256Text(text: string): string {
+  return createHash('sha256').update(text, 'utf8').digest('hex');
+}
+
+/** The first line of `text` that makes the code half mixed, trimmed and cut to 600 characters. */
+function firstMixedLine(text: string | null, summary: boolean): string | null {
+  if (text === null) return null;
+  const lines = text.split('\n');
+  const division = summary ? /\bdivision [a-z]{1,3}\b\s*[—–-]/iu : TEXT_DIVISION;
+  const title = summary ? /\btitle [ivxlcdm]+\b\s*[—–-]/iu : TEXT_TITLE;
+  const found = lines.find(
+    (line) => division.test(line) || title.test(line) || RESCISSION.test(line),
+  );
+  if (found === undefined) return null;
+  return Array.from(found.trim()).slice(0, QUOTE_MAX).join('');
+}
+
+/** Rule 6's quote: the first matching line of the text, else of the summary or abstract. */
+function codeHalfQuote(summary: string | null, text: string | null): string | null {
+  return firstMixedLine(text, false) ?? firstMixedLine(summary, true);
+}
+
+/** The text split at its `DIVISION` lines, as the bill text converter gives its divisions. */
+function textDivisions(text: string): { heading: string; text: string }[] {
+  const divisions: { heading: string; lines: string[] }[] = [];
+  for (const line of text.split('\n')) {
+    if (TEXT_DIVISION.test(line)) {
+      divisions.push({ heading: line.trim(), lines: [line] });
+    } else {
+      divisions.at(-1)?.lines.push(line);
+    }
+  }
+  return divisions.map((d) => ({ heading: d.heading, text: d.lines.join('\n') }));
+}
+
+function units(parts: readonly LabelPart[]): TextUnit[] {
+  return parts.map((part) => ({
+    text: part.text,
+    sha256: sha256Text(part.text),
+    division: part.heading,
+  }));
+}
+
+/**
+ * Rule 5 and rule 6: the text sent to the label call. Congress: the voted text whole under 55,000
+ * estimated tokens, else a larger bill split by its divisions, the CRS summary's division headings,
+ * its title headings or not at all, each unit cut under the limit (`capped`, mixed). States: the
+ * abstract, else the text cut to 20,000 code points (`whole` or `capped`), else the title with no
+ * unit. Text is NFC; each unit's hash is of its UTF-8 text.
+ */
+export function textToLabel(input: TextToLabelInput): TextToLabel {
+  if (input.tier === 'congress') {
+    const text = input.text.normalize('NFC');
+    const summary = input.crsSummary === null ? null : input.crsSummary.normalize('NFC');
+    const titleHeadings = new Set(
+      text.split('\n').flatMap((line) => TEXT_TITLE.exec(line)?.[1] ?? []),
+    ).size;
+    const label = congressLabelText(
+      { text, divisions: textDivisions(text), titleHeadings, summaryText: summary, title: '' },
+      input.labelBlockChars,
+    );
+    const quote =
+      codeHalfQuote(summary, text) ??
+      (label.basis === 'capped'
+        ? (label.parts.find((p) => p.heading !== null)?.heading ?? null)
+        : null);
+    return {
+      basis: label.basis,
+      units: units(label.parts),
+      codeHalf: { mixed: label.codeMixed, quote: label.codeMixed ? quote : null },
+      unitsFromSummary: label.parts.some((part) => part.quoteSource === 'summary'),
+    };
+  }
+  const abstract = input.abstract === null ? null : input.abstract.normalize('NFC');
+  const rawText = input.rawText === null ? null : input.rawText.normalize('NFC');
+  const label = stateLabelText({ abstract, rawText, title: input.title.normalize('NFC') });
+  return {
+    basis: label.basis,
+    units: label.basis === 'title' ? [] : units(label.parts),
+    codeHalf: {
+      mixed: label.codeMixed,
+      quote: label.codeMixed ? codeHalfQuote(abstract, rawText) : null,
+    },
+    unitsFromSummary: false,
   };
 }

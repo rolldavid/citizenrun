@@ -1,0 +1,30 @@
+#PART	https://dcboe.org/getContentAsset/5532a17e-37dc-4d52-a54b-a6ce21fdbe4b/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2026-General-CANDIDATES-07162026.pdf?language=en	Advisory Neighborhood Commission (ANC) Candidates in Ballot Order
+#PAGE	1
+257 List of Advisory Neighborhood Commissioner Candidates
+346 November 3, 2026
+349 General Election
+483 Date of Pick-
+14 ANC-SMD	123 Name	272 Address	376 Zip	430 Phone	534 Filing Date	641 Email Address
+500 up
+22 1A01	55 Jaspal S. Bhatia	212 123 Fixture St, Testville, ZZ 00000	372 123 Fixture St, Testville, ZZ 00000	419 555-0100	493 7/28/26	540 7/31/26	619 fixture@example.test
+22 1A02
+22 1A04	55 Jeremy S. Sherman	212 123 Fixture St, Testville, ZZ 00000	372 123 Fixture St, Testville, ZZ 00000	419 555-0100	495 7/6/26	542 8/4/26	624 fixture@example.test
+22 1A04	55 John Henderson	212 123 Fixture St, Testville, ZZ 00000	372 123 Fixture St, Testville, ZZ 00000	419 555-0100	493 7/14/26	542 8/3/26	630 fixture@example.test
+22 1A07	55 Shane D. McCarthy	212 123 Fixture St, Testville, ZZ 00000	372 123 Fixture St, Testville, ZZ 00000	419 555-0100	493 7/21/26	540 7/28/26	624 fixture@example.test
+22 1D03	55 Erika Núñez	212 123 Fixture St, Testville, ZZ 00000	372 123 Fixture St, Testville, ZZ 00000	419 555-0100	493 7/17/26	542 8/5/26	625 fixture@example.test
+365 10/14/2026
+370 9:26 AM
+372 Page 1
+#PAGE	2
+257 List of Advisory Neighborhood Commissioner Candidates
+346 November 3, 2026
+349 General Election
+483 Date of Pick-
+14 ANC-SMD	123 Name	272 Address	376 Zip	430 Phone	534 Date Filed	641 Email Address
+500 up
+19 3/4G01	55 Lisa R. Gore	212 123 Fixture St, Testville, ZZ 00000	372 123 Fixture St, Testville, ZZ 00000	419 555-0100	495 7/8/26	540 7/16/26	619 fixture@example.test
+22 4B10	55 James D. Gaston III	212 123 Fixture St, Testville, ZZ 00000	372 123 Fixture St, Testville, ZZ 00000	419 555-0100	495 7/7/26	540 7/13/26	622 fixture@example.test
+22 4C04	55 Monica E. Arrington	212 123 Fixture St, Testville, ZZ 00000	372 123 Fixture St, Testville, ZZ 00000	419 555-0100	493 7/21/26	540 7/30/26	599 fixture@example.test
+22 6D08	55 Rhonda Natalie Hamilton	212 123 Fixture St, Testville, ZZ 00000	371 123 Fixture St, Testville, ZZ 00000	419 555-0100	492 7/29/26	540 8//5/26	619 fixture@example.test
+20 6/8F01
+20 6/8F02	55 Antonio Rossi	212 123 Fixture St, Testville, ZZ 00000	372 123 Fixture St, Testville, ZZ 00000	419 555-0100	495 8/3/26	542 8/5/26	618 fixture@example.test

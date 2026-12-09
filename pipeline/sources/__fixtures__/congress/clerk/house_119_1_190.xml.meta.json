@@ -1,0 +1,10 @@
+{
+  "url": "https://clerk.house.gov/evs/2025/roll190.xml",
+  "fetchedAt": "2026-12-09T04:30:20.151Z",
+  "sha256": "88b448373d8430d8535b6c9bebddf6c983bdcfa040dac7568a90ebd3b6aeb3b9",
+  "contentType": "application/xml; charset=UTF-8",
+  "originalSha256": "6222452a344969c3d565e60d7d9b492584b9a9d403d56798a7b4901427a28e90",
+  "transformations": [
+    "CRLF line endings written as LF, as the repository stores text files with LF"
+  ]
+}

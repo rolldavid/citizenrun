@@ -2,7 +2,12 @@
 // prompt's rubric, and the version rule that decides which measures are labelled again (5.5).
 // The phrase scan runs in RubricFileSchema at every load; this module does not repeat it.
 import type { LabelVocabulary, RubricForPrompt } from '@citizenrun/ai';
+import { BIssueFamilySchema } from '@citizenrun/shared/kinds';
+import type { BIssueFamily } from '@citizenrun/shared/kinds';
+import { loadIssues } from '../lib/data-files.ts';
+import { loadRubricFiles } from '../lib/data-files-records.ts';
 import type { RubricFile } from '../lib/data-files-records.ts';
+import { dataDir } from '../lib/paths.ts';
 import type { LabelQueueEntry } from './label-queue-entry.ts';
 
 export type RubricFamily = {
@@ -232,4 +237,70 @@ export function relabelEntries(
       attempt: 1,
       enqueued_at: now,
     }));
+}
+
+/** Every family's version by family id (PIPE-rubric step 4). */
+export function familyVersionMap(
+  files: ReadonlyMap<string, RubricFile>,
+): ReadonlyMap<string, string> {
+  const versions = new Map<string, string>();
+  for (const file of files.values()) {
+    for (const family of file.families) versions.set(family.id, family.version);
+  }
+  return versions;
+}
+
+/**
+ * One `issue_families` row per family, issues by id and families by `sort`; `audit_full` and the
+ * examples are not loaded (PC12A-11).
+ */
+export function issueFamilyRows(files: ReadonlyMap<string, RubricFile>): BIssueFamily[] {
+  const rows: BIssueFamily[] = [];
+  const issues = [...files.values()].sort((a, b) => byCodeUnits(a.issue, b.issue));
+  for (const file of issues) {
+    const families = [...file.families].sort((a, b) => a.sort - b.sort);
+    for (const family of families) {
+      rows.push(
+        BIssueFamilySchema.parse({
+          source_key: family.id,
+          issue_id: file.issue,
+          topic_name: family.topic_name,
+          issue_topic_name: file.topic_name,
+          effect_phrase: family.effect_phrase,
+          reverse_phrase: family.reverse_phrase,
+          outcome_name: family.outcome_name,
+          exclusions: [...family.exclusions],
+          country: family.country,
+          sort: family.sort,
+          version: family.version,
+          topic_name_es: family.topic_name_es,
+          issue_topic_name_es: file.topic_name_es,
+          effect_phrase_es: family.effect_phrase_es,
+          reverse_phrase_es: family.reverse_phrase_es,
+          outcome_name_es: family.outcome_name_es,
+        }),
+      );
+    }
+  }
+  return rows;
+}
+
+/** The issue ids, in the order given, with no rubric file or a file with no family (D-784). */
+export function rubricMissingIssues(
+  issueIds: readonly string[],
+  files: ReadonlyMap<string, RubricFile>,
+): string[] {
+  return issueIds.filter((issue) => (files.get(issue)?.families.length ?? 0) === 0);
+}
+
+/** The rubric gate's inputs: the issue ids of data/issues.yaml in `sort` order and the rubric files. */
+export type RubricGateInputs = {
+  readonly issueIds: readonly string[];
+  readonly files: ReadonlyMap<string, RubricFile>;
+};
+
+/** Reads the rubric gate's inputs as the label block's loaders read them. */
+export async function loadRubricGateInputs(dir: string = dataDir()): Promise<RubricGateInputs> {
+  const issues = [...(await loadIssues(dir))].sort((a, b) => a.sort - b.sort);
+  return { issueIds: issues.map((issue) => issue.id), files: await loadRubricFiles(dir) };
 }

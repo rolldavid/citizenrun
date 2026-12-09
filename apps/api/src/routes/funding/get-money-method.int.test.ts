@@ -21,6 +21,14 @@ import {
   viewerAuth,
 } from '../../services/funding/testing/routes.ts';
 import {
+  insertTopicFixture,
+  LIST_ISSUE,
+  LIST_TOPIC_NAME,
+  publishTopicLists,
+  SHORT_ISSUE,
+  SHORT_TOPIC_NAME,
+} from '../../services/funding/testing/topics.ts';
+import {
   insertWorkedExamples,
   turnFundingOn,
 } from '../../services/funding/testing/worked-examples.ts';
@@ -240,5 +248,76 @@ describe('GET /v1/money/method', () => {
       version: 'money-fixture-1',
       loadedAt: '2026-11-01T08:00:00.000Z',
     });
+  });
+});
+
+describe('GET /v1/money/method topics', () => {
+  it("the method lists every topic's subject, scan terms, exclusions and counts while published and null before", async () => {
+    await insertTopicFixture(testApp.deps.db, w);
+    await turnFundingOn(testApp);
+    expect((await method()).topics).toBeNull();
+    await publishTopicLists(testApp);
+    expect((await method()).topics).toEqual([
+      {
+        issueId: SHORT_ISSUE,
+        topicName: SHORT_TOPIC_NAME,
+        subject: 'Fixture subject of the short list',
+        scanTerms: ['FIXTURE'],
+        exclusions: [],
+        queued: 0,
+        listed: 1,
+        rejected: 0,
+        equalTreatment: { committeesListed: 1, peopleNamedByParty: [] },
+      },
+      {
+        issueId: LIST_ISSUE,
+        topicName: LIST_TOPIC_NAME,
+        subject: 'Fixture subject of the long list',
+        scanTerms: ['ISRAEL', 'PRO-ISRAEL'],
+        exclusions: ['FIXTURE EXCLUDED'],
+        queued: 1,
+        listed: 4,
+        rejected: 1,
+        equalTreatment: {
+          committeesListed: 4,
+          peopleNamedByParty: [
+            { party: 'democratic', count: 2 },
+            { party: 'none', count: 0 },
+            { party: 'republican', count: 3 },
+          ],
+        },
+      },
+    ]);
+    await testApp.deps.db.execute(
+      sql`update app_flags set enabled = false where key = 'topic_lines_on'`,
+    );
+    await turnFundingOn(testApp);
+    expect((await method()).topics).toBeNull();
+  });
+
+  it('equal treatment is aggregates per topic only', async () => {
+    const f = await insertTopicFixture(testApp.deps.db, w);
+    await publishTopicLists(testApp);
+    const body = await method();
+    const committeeIds = [
+      w.committees.aipac,
+      w.committees.norpac,
+      w.committees.udp,
+      w.committees.jstreet,
+      f.committees.noPage,
+    ].flatMap((c) => [c.id, c.sourceKey, c.fecCommitteeId ?? '']);
+    for (const topic of body.topics ?? []) {
+      const allowed = new Set(['committeesListed', 'peopleNamedByParty', 'party', 'count']);
+      expect([...keysOf(topic.equalTreatment)].filter((key) => !allowed.has(key))).toEqual([]);
+      const text = JSON.stringify(topic.equalTreatment);
+      for (const id of committeeIds) {
+        expect(text).not.toContain(id);
+      }
+    }
+    // No key of the topics names a committee.
+    const topicKeys = keysOf(body.topics);
+    for (const forbidden of ['committee', 'committeeId', 'fecId', 'key', 'recipients']) {
+      expect(topicKeys.has(forbidden)).toBe(false);
+    }
   });
 });
