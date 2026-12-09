@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { coRules } from '@citizenrun/rules/states/co';
 import { coHolidays } from '@citizenrun/rules/states/co/holidays';
 import { coSpecialDistrictsPart } from '@citizenrun/rules/states/co/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -377,5 +378,181 @@ describe('Colorado special districts', () => {
     const slugs = new Set([RTD, HOUSING].flatMap((key) => officesOf(run, key).map((o) => o.slug)));
     expect(slugs.size).toBe(16);
     expect(run.expand.elections.filter((e) => slugs.has(e.office_key))).toEqual([]);
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/co), expanded with the
+// registered Colorado module over this family's saved units. Every expected value is written by
+// hand from the fragment's cited sections of the Colorado Revised Statutes, title 32.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'co');
+const CRS32 = 'https://olls.info/crs/crs2026-title-32.htm';
+
+type PowerRow = [string, number, string | null, string | null];
+
+/** 32-1-1101 (1)(a): every Special District Act board levies the district's property tax. */
+const LEVY: PowerRow = [
+  'property-tax-levy',
+  3,
+  'For and on behalf of the special district, the board has the following powers: (a) To levy and collect ad valorem taxes on and against all taxable property within the special district',
+  CRS32,
+];
+/** 32-1-1001 (1)(e): and invests the district's money. */
+const INVEST: PowerRow = [
+  'public-fund-investment',
+  3,
+  'to invest any moneys of the special district in accordance with part 6 of article 75 of title 24, C.R.S.',
+  CRS32,
+];
+/** 32-1-1001 (1)(j)(I): a water district's board fixes the rates of the water it furnishes. */
+const RATES: PowerRow = [
+  'water-supply-rates',
+  3,
+  'To fix and from time to time to increase or decrease fees, rates, tolls, penalties, or charges for services, programs, or facilities furnished by the special district',
+  CRS32,
+];
+
+const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  [FIRE]: [
+    LEVY,
+    [
+      'building-energy-codes',
+      2,
+      "To adopt and enforce fire codes, as the board deems necessary, but no such code shall apply within any municipality or the unincorporated portion of any county unless the governing body of the municipality or county, as the case may be, adopts a resolution stating that the code or specific portions thereof shall be applicable within the fire protection district's boundaries",
+      CRS32,
+    ],
+    INVEST,
+  ],
+  [WATER_SANITATION]: [RATES, LEVY, INVEST],
+  [WATER]: [RATES, LEVY, INVEST],
+  [SANITATION]: [LEVY, INVEST],
+  [HEALTH]: [
+    [
+      'public-hospital-governance',
+      3,
+      'To establish, maintain, or operate, directly or indirectly through lease to or from other parties or other arrangement, public hospitals, convalescent centers, nursing care facilities, intermediate care facilities, emergency facilities, community clinics, or other facilities providing health and personal care services',
+      CRS32,
+    ],
+    LEVY,
+    INVEST,
+  ],
+  [METRO]: [LEVY, INVEST],
+  [PARK]: [LEVY, INVEST],
+  [AMBULANCE]: [LEVY, INVEST],
+};
+
+/** 32-9-119 (1)(m), 32-9-120 (2) and 32-9-119 (1)(o): the transit district's board. */
+const RTD_POWERS: readonly PowerRow[] = [
+  [
+    'transit-service-fares',
+    3,
+    'To fix and from time to time increase or decrease the revenues for services and facilities provided by the district',
+    CRS32,
+  ],
+  [
+    'property-tax-levy',
+    3,
+    'Annually, the board shall determine the amount of money necessary to be raised by taxation for the coming year and shall fix a rate of levy, subject to the provisions of subsection (1) of this section',
+    CRS32,
+  ],
+  [
+    'public-fund-investment',
+    3,
+    "To invest any surplus money in the district's treasury, including moneys in a sinking or reserve fund established for the purpose of retiring any district securities, not required for immediate necessities of the district in securities meeting the investment requirements established in part 6 of article 75 of title 24, C.R.S.",
+    CRS32,
+  ],
+];
+
+describe('Colorado statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: coRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function onlyOffice(jurisdictionKey: string) {
+    const found = officesOf(merged, jurisdictionKey);
+    expect(found, jurisdictionKey).toHaveLength(1);
+    const [office] = found;
+    if (office === undefined) {
+      throw new Error(`no office for ${jurisdictionKey}`);
+    }
+    return office;
+  }
+
+  /** The office's power rows, in power id order (the order the expansion writes them). */
+  function powersOf(slug: string): PowerRow[] {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url]);
+  }
+
+  function byPower(rows: readonly PowerRow[]): PowerRow[] {
+    return [...rows].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  }
+
+  it('statute powers carry their quotes', () => {
+    for (const [key, expected] of Object.entries(STATUTE_POWERS)) {
+      expect(powersOf(onlyOffice(key).slug), key).toEqual(byPower(expected));
+    }
+    const directors = officesOf(merged, RTD);
+    expect(directors).toHaveLength(15);
+    for (const director of directors) {
+      expect(powersOf(director.slug), director.title).toEqual(byPower(RTD_POWERS));
+    }
+    // A sanitation district supplies no water (32-1-103 (18)): its statute list replaces the water
+    // board type's default of water supply rates, which title 32 does not give it.
+    expect(
+      powersOf(onlyOffice(SANITATION).slug).filter(([power]) => power === 'water-supply-rates'),
+    ).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The unclassified district's placeholder board has no template powers, and its type
+    // (special-district-other) has no national default: no power row at all.
+    const placeholder = onlyOffice(HOUSING);
+    expect(placeholder.placeholder).toBe(true);
+    expect(powersOf(placeholder.slug)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // A district director's term begins within thirty days of the certified result or at the
+    // board's next meeting (1-13.5-112 (1)), and article 9 fixes no day for the transit directors
+    // elected before 2028: no fixed day, so no entry of this family has a term start.
+    const entries = merged.template.template.special_districts.flatMap((b) => b.offices);
+    expect(entries.map((e) => [e.key, e.term_start])).toEqual(entries.map((e) => [e.key, null]));
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 32-9-117 (2): each transit director elected from 2008 until before 2028 receives $12,000 a
+    // year, paid monthly.
+    for (const director of officesOf(merged, RTD)) {
+      expect(
+        [
+          director.pay_kind,
+          director.pay_amount_cents,
+          director.pay_period,
+          director.pay_annual_cents,
+          director.pay_max_cents,
+        ],
+        director.title,
+      ).toEqual(['stipend', 1200000, 'year', 1200000, null]);
+    }
+    // 32-1-902 (3)(a)(II): a title 32 board sets its directors' pay up to $2,400 a year at no more
+    // than $100 a meeting. The pay stays the board's own (no amount) and the cap is the entry's
+    // range; the statute maximum itself is joined from the state's statute pay file in stage 4.
+    for (const key of [FIRE, WATER_SANITATION, WATER, SANITATION, HEALTH, METRO, PARK, AMBULANCE]) {
+      const office = onlyOffice(key);
+      const ref = merged.expand.officeRefs.find((r) => r.slug === office.slug);
+      expect(
+        [office.pay_kind, office.pay_amount_cents, office.pay_annual_cents, ref?.pay_range],
+        key,
+      ).toEqual([null, null, null, { min_cents: 0, max_cents: 240000 }]);
+    }
   });
 });

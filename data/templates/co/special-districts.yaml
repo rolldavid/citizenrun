@@ -53,7 +53,22 @@ special_districts:
           source_url: 'https://olls.info/crs/crs2026-title-01.htm'
           quote: 'This article applies only to nonpartisan elections not coordinated by county clerk and recorders that are conducted by a local government'
           citation: 'C.R.S. 1-13.5-102(1)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'For and on behalf of the special district, the board has the following powers: (a) To levy and collect ad valorem taxes on and against all taxable property within the special district'
+            citation: 'C.R.S. 32-1-1101(1)(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: "To adopt and enforce fire codes, as the board deems necessary, but no such code shall apply within any municipality or the unincorporated portion of any county unless the governing body of the municipality or county, as the case may be, adopts a resolution stating that the code or specific portions thereof shall be applicable within the fire protection district's boundaries"
+            citation: 'C.R.S. 32-1-1002(1)(d)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'to invest any moneys of the special district in accordance with part 6 of article 75 of title 24, C.R.S.'
+            citation: 'C.R.S. 32-1-1001(1)(e)'
         pay:
           local: true
         pay_range:
@@ -135,7 +150,22 @@ special_districts:
           source_url: 'https://olls.info/crs/crs2026-title-01.htm'
           quote: 'This article applies only to nonpartisan elections not coordinated by county clerk and recorders that are conducted by a local government'
           citation: 'C.R.S. 1-13.5-102(1)'
-        powers: []
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'To fix and from time to time to increase or decrease fees, rates, tolls, penalties, or charges for services, programs, or facilities furnished by the special district'
+            citation: 'C.R.S. 32-1-1001(1)(j)(I)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'For and on behalf of the special district, the board has the following powers: (a) To levy and collect ad valorem taxes on and against all taxable property within the special district'
+            citation: 'C.R.S. 32-1-1101(1)(a)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'to invest any moneys of the special district in accordance with part 6 of article 75 of title 24, C.R.S.'
+            citation: 'C.R.S. 32-1-1001(1)(e)'
         pay:
           local: true
         pay_range:
@@ -216,7 +246,22 @@ special_districts:
           source_url: 'https://olls.info/crs/crs2026-title-01.htm'
           quote: 'This article applies only to nonpartisan elections not coordinated by county clerk and recorders that are conducted by a local government'
           citation: 'C.R.S. 1-13.5-102(1)'
-        powers: []
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'To fix and from time to time to increase or decrease fees, rates, tolls, penalties, or charges for services, programs, or facilities furnished by the special district'
+            citation: 'C.R.S. 32-1-1001(1)(j)(I)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'For and on behalf of the special district, the board has the following powers: (a) To levy and collect ad valorem taxes on and against all taxable property within the special district'
+            citation: 'C.R.S. 32-1-1101(1)(a)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'to invest any moneys of the special district in accordance with part 6 of article 75 of title 24, C.R.S.'
+            citation: 'C.R.S. 32-1-1001(1)(e)'
         pay:
           local: true
         pay_range:
@@ -297,7 +342,17 @@ special_districts:
           source_url: 'https://olls.info/crs/crs2026-title-01.htm'
           quote: 'This article applies only to nonpartisan elections not coordinated by county clerk and recorders that are conducted by a local government'
           citation: 'C.R.S. 1-13.5-102(1)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'For and on behalf of the special district, the board has the following powers: (a) To levy and collect ad valorem taxes on and against all taxable property within the special district'
+            citation: 'C.R.S. 32-1-1101(1)(a)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'to invest any moneys of the special district in accordance with part 6 of article 75 of title 24, C.R.S.'
+            citation: 'C.R.S. 32-1-1001(1)(e)'
         pay:
           local: true
         pay_range:
@@ -403,7 +458,22 @@ special_districts:
           source_url: 'https://olls.info/crs/crs2026-title-01.htm'
           quote: 'This article applies only to nonpartisan elections not coordinated by county clerk and recorders that are conducted by a local government'
           citation: 'C.R.S. 1-13.5-102(1)'
-        powers: []
+        powers:
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'To establish, maintain, or operate, directly or indirectly through lease to or from other parties or other arrangement, public hospitals, convalescent centers, nursing care facilities, intermediate care facilities, emergency facilities, community clinics, or other facilities providing health and personal care services'
+            citation: 'C.R.S. 32-1-1003(1)(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'For and on behalf of the special district, the board has the following powers: (a) To levy and collect ad valorem taxes on and against all taxable property within the special district'
+            citation: 'C.R.S. 32-1-1101(1)(a)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'to invest any moneys of the special district in accordance with part 6 of article 75 of title 24, C.R.S.'
+            citation: 'C.R.S. 32-1-1001(1)(e)'
         pay:
           local: true
         pay_range:
@@ -513,7 +583,17 @@ special_districts:
           source_url: 'https://olls.info/crs/crs2026-title-01.htm'
           quote: 'This article applies only to nonpartisan elections not coordinated by county clerk and recorders that are conducted by a local government'
           citation: 'C.R.S. 1-13.5-102(1)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'For and on behalf of the special district, the board has the following powers: (a) To levy and collect ad valorem taxes on and against all taxable property within the special district'
+            citation: 'C.R.S. 32-1-1101(1)(a)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'to invest any moneys of the special district in accordance with part 6 of article 75 of title 24, C.R.S.'
+            citation: 'C.R.S. 32-1-1001(1)(e)'
         pay:
           local: true
         pay_range:
@@ -594,7 +674,17 @@ special_districts:
           source_url: 'https://olls.info/crs/crs2026-title-01.htm'
           quote: 'This article applies only to nonpartisan elections not coordinated by county clerk and recorders that are conducted by a local government'
           citation: 'C.R.S. 1-13.5-102(1)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'For and on behalf of the special district, the board has the following powers: (a) To levy and collect ad valorem taxes on and against all taxable property within the special district'
+            citation: 'C.R.S. 32-1-1101(1)(a)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'to invest any moneys of the special district in accordance with part 6 of article 75 of title 24, C.R.S.'
+            citation: 'C.R.S. 32-1-1001(1)(e)'
         pay:
           local: true
         pay_range:
@@ -708,7 +798,17 @@ special_districts:
           source_url: 'https://olls.info/crs/crs2026-title-01.htm'
           quote: 'This article applies only to nonpartisan elections not coordinated by county clerk and recorders that are conducted by a local government'
           citation: 'C.R.S. 1-13.5-102(1)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'For and on behalf of the special district, the board has the following powers: (a) To levy and collect ad valorem taxes on and against all taxable property within the special district'
+            citation: 'C.R.S. 32-1-1101(1)(a)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'to invest any moneys of the special district in accordance with part 6 of article 75 of title 24, C.R.S.'
+            citation: 'C.R.S. 32-1-1001(1)(e)'
         pay:
           local: true
         pay_range:
@@ -799,8 +899,29 @@ special_districts:
         schedule: 'co_district_rtd'
         track_set: 'co_district_rtd_petition'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'transit-service-fares'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'To fix and from time to time increase or decrease the revenues for services and facilities provided by the district'
+            citation: 'C.R.S. 32-9-119(1)(m)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: 'Annually, the board shall determine the amount of money necessary to be raised by taxation for the coming year and shall fix a rate of levy, subject to the provisions of subsection (1) of this section'
+            citation: 'C.R.S. 32-9-120(2)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+            quote: "To invest any surplus money in the district's treasury, including moneys in a sinking or reserve fund established for the purpose of retiring any district securities, not required for immediate necessities of the district in securities meeting the investment requirements established in part 6 of article 75 of title 24, C.R.S."
+            citation: 'C.R.S. 32-9-119(1)(o)'
+        pay:
+          kind: 'stipend'
+          amount_cents: 1200000
+          period: 'year'
+          source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+          quote: 'Effective January 1, 2009, each director elected at the 2008 general election or at any general election occurring after 2008 but before 2028 and each director appointed to fill a vacancy for an unexpired term of a director elected at the 2008 general election or at any general election occurring after 2008 but before 2028 shall receive a sum of twelve thousand dollars per annum, payable at the rate of one thousand dollars per month.'
+          citation: 'C.R.S. 32-9-117(2)'
         pay_range: null
         benefits: null
         eligibility:
