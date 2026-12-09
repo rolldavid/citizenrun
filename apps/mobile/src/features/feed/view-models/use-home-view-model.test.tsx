@@ -1,10 +1,16 @@
-import type { Me, OfficeDetail, OfficeListPage, OfficeSummary } from '@citizenrun/shared';
-import { getGetOfficeQueryKey, getListOfficesInfiniteQueryKey } from '@citizenrun/shared/api';
+import { newId } from '@citizenrun/shared';
+import type { Me, OfficeDetail, OfficeListPage, OfficeSummary, PostView } from '@citizenrun/shared';
+import {
+  getGetOfficeQueryKey,
+  getGetPostQueryKey,
+  getListOfficesInfiniteQueryKey,
+} from '@citizenrun/shared/api';
 import type { InfiniteData } from '@tanstack/react-query';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { officeFixtures } from '@/features/office';
+import { postUpload } from '@/features/post';
 import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
@@ -15,7 +21,9 @@ import {
   fixtureOfficeSummary,
 } from '@/lib/view-models/__fixtures__/civic';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { fixturePost } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
+import { storage } from '@/platform/storage';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply, StubRoute } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
@@ -95,6 +103,8 @@ beforeEach(() => {
 
 afterEach(() => {
   unsubscribe();
+  postUpload.resetForTests();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
@@ -384,5 +394,205 @@ describe('useHomeViewModel', () => {
     expect(after?.pages[1]).toBe(before?.pages[1]);
     // The office left alone on the patched page is the same object too.
     expect(after?.pages[0]?.items[1]).toBe(before?.pages[0]?.items[1]);
+  });
+});
+
+describe('useHomeViewModel, the new posts', () => {
+  const NOW = new Date('2027-03-01T12:00:00.000Z');
+  const TICKET = {
+    uploadId: '01890000-0000-7000-8000-000000000990',
+    key: 'incoming/fixture',
+    method: 'POST',
+    url: 'https://bucket.example.test/upload',
+    fields: {},
+    headers: {},
+    maxBytes: 20_000_000,
+    expiresAt: '2999-01-01T00:00:00.000Z',
+  };
+
+  function ownPost(id: string, status: PostView['status']): PostView {
+    return fixturePost({ id, status, viewer: { liked: false, reposted: false, isAuthor: true } });
+  }
+
+  function uploadRoutes(options: { ticket?: StubReply; read?: (path: string) => StubReply } = {}) {
+    const routes: StubRoute[] = [
+      listRoute(json(200, THREE)),
+      { method: 'POST', path: '/v1/uploads', reply: options.ticket ?? json(201, TICKET) },
+      {
+        method: 'POST',
+        path: '/v1/posts',
+        reply: (request) => json(201, ownPost((request.body as { id: string }).id, 'processing')), // parsed JSON
+      },
+    ];
+    for (const id of postUpload.recentPostIds()) {
+      const path = `/v1/posts/${id}`;
+      routes.push({
+        method: 'GET',
+        path,
+        reply: options.read?.(path) ?? json(200, ownPost(id, 'live')),
+      });
+      routes.push({ method: 'DELETE', path, reply: { kind: 'empty', status: 204 } });
+    }
+    stub.use(routes);
+  }
+
+  function startPost(): string {
+    const postId = newId();
+    postUpload.start(
+      {
+        postId,
+        caption: null,
+        tags: [],
+        media: {
+          kind: 'photos',
+          files: [
+            {
+              kind: 'photo',
+              contentType: 'image/jpeg',
+              size: 100,
+              width: 1080,
+              height: 1350,
+              durationMs: null,
+              previewUri: 'blob:fixture',
+            },
+          ],
+        },
+        picked: [],
+      },
+      queryClient.get(),
+    );
+    return postId;
+  }
+
+  beforeEach(() => {
+    // A frozen clock: a post the upload writes after Home mounts is written in the same instant.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    postUpload.resetForTests();
+  });
+
+  it('a new post appears first and stays processing until refreshed', async () => {
+    uploadRoutes();
+    const hook = await loaded(fixtureMe({ id: fixturePost().author.id, location: WITH_PLACE }));
+    expect(dataOf(hook.result.current).ownPosts).toEqual([]);
+
+    const postId = startPost();
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).ownPosts.map((entry) => entry.post.id)).toEqual([postId]);
+    });
+    const [entry] = dataOf(hook.result.current).ownPosts;
+    expect(entry?.post.status).toBe('processing');
+    expect(entry?.href).toBe(`/p/${postId}`);
+    expect(requests('GET', `/v1/posts/${postId}`)).toHaveLength(0);
+
+    uploadRoutes();
+    act(() => {
+      dataOf(hook.result.current).onRefresh();
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).ownPosts[0]?.post.status).toBe('live');
+    });
+    expect(requests('GET', `/v1/posts/${postId}`)).toHaveLength(1);
+
+    act(() => {
+      dataOf(hook.result.current).ownPosts[0]?.onOpenComments();
+    });
+    expect(routerCalls).toEqual([{ op: 'push', path: `/p/${postId}` }]);
+  });
+
+  it('the upload row follows the controller', async () => {
+    uploadRoutes({ ticket: { kind: 'hang' } });
+    const hook = await loaded();
+    expect(dataOf(hook.result.current).upload).toBeNull();
+    act(() => {
+      startPost();
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).upload).toMatchObject({
+        status: 'uploading',
+        current: 1,
+        total: 1,
+      });
+    });
+  });
+
+  it('the upload row shows a refusal until it is discarded', async () => {
+    uploadRoutes({ ticket: apiError(429, 'daily_limit_reached') });
+    const hook = await loaded();
+    act(() => {
+      startPost();
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).upload).toMatchObject({
+        status: 'failed',
+        failure: 'daily_limit_reached',
+        onRetry: null,
+      });
+    });
+    const failed = dataOf(hook.result.current).upload;
+    act(() => {
+      if (failed?.status === 'failed') failed.onDiscard();
+    });
+    expect(dataOf(hook.result.current).upload).toBeNull();
+  });
+
+  it('postedSeq rises after a post', async () => {
+    uploadRoutes();
+    const hook = await loaded();
+    expect(dataOf(hook.result.current).postedSeq).toBe(0);
+    startPost();
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).postedSeq).toBe(1);
+    });
+    expect(dataOf(hook.result.current).upload).toBeNull();
+  });
+
+  it('a deleted own post leaves the list', async () => {
+    uploadRoutes();
+    const hook = await loaded(fixtureMe({ id: fixturePost().author.id, location: WITH_PLACE }));
+    const postId = startPost();
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).ownPosts).toHaveLength(1);
+    });
+    uploadRoutes();
+    act(() => {
+      dataOf(hook.result.current).ownPosts[0]?.menu.onDelete?.();
+    });
+    expect(dataOf(hook.result.current).confirmDelete).toMatchObject({
+      kind: 'post',
+      status: 'idle',
+    });
+    expect(requests('DELETE', `/v1/posts/${postId}`)).toHaveLength(0);
+    act(() => {
+      dataOf(hook.result.current).confirmDelete?.onConfirm();
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).ownPosts).toEqual([]);
+    });
+    expect(dataOf(hook.result.current).confirmDelete).toBeNull();
+    expect(requests('DELETE', `/v1/posts/${postId}`)).toHaveLength(1);
+    // Home stays open.
+    expect(routerCalls).toEqual([]);
+  });
+
+  it("a failed post's retry opens Create with its caption", async () => {
+    uploadRoutes();
+    const hook = await loaded(fixtureMe({ id: fixturePost().author.id, location: WITH_PLACE }));
+    const postId = startPost();
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).ownPosts).toHaveLength(1);
+    });
+    queryClient.get().setQueryData(getGetPostQueryKey(postId), {
+      ...ownPost(postId, 'failed'),
+      caption: 'A fixture caption to post again',
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).ownPosts[0]?.post.status).toBe('failed');
+    });
+    act(() => {
+      dataOf(hook.result.current).onRetryMedia(postId);
+    });
+    expect(storage.get('draft:post')?.text).toBe('A fixture caption to post again');
+    expect(routerCalls).toEqual([{ op: 'push', path: '/create' }]);
   });
 });

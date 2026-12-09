@@ -3,8 +3,33 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import {
+  FIXTURE_AMES_ID,
+  fixturePost,
+  fixtureShareMenu,
+} from '@/lib/view-models/__fixtures__/social';
 
-import { buildHomeOffices, homeScopeOf, officeEntryOf, pagedStatusOf } from './home.build';
+import {
+  buildHomeOffices,
+  homeScopeOf,
+  officeEntryOf,
+  ownPostEntries,
+  pagedStatusOf,
+} from './home.build';
+import type { HomeSocial } from './home.build';
+
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+
+const NO_SOCIAL: HomeSocial = {
+  upload: null,
+  ownPosts: [],
+  postedSeq: 0,
+  shareMenu: fixtureShareMenu(),
+  confirmDelete: null,
+  notice: null,
+  onRetryMedia: () => undefined,
+};
 
 const SET_LOCATION = {
   isSet: true,
@@ -46,7 +71,7 @@ function build(pages: OfficeListPage[], me = fixtureMe({ location: SET_LOCATION 
     onRetryMore: () => undefined,
     onRefresh: () => undefined,
   });
-  return { data, toggles: t };
+  return { data: { ...data, ...NO_SOCIAL }, toggles: t };
 }
 
 describe('the Home builder', () => {
@@ -142,5 +167,64 @@ describe('the Home builder', () => {
     expect(t.setBookmarked).toHaveBeenCalledTimes(1);
     expect(t.setBookmarked).toHaveBeenCalledWith(bookmarked.id, false);
     expect(t.setFollowing).toHaveBeenCalledTimes(1);
+  });
+
+  it('carries the upload row and the new posts', () => {
+    const own = ownPostEntries([fixturePost()], {
+      viewerId: FIXTURE_AMES_ID,
+      onToggleLike: vi.fn(),
+      onOpenComments: vi.fn(),
+      onShare: vi.fn(),
+      onDelete: vi.fn(),
+    });
+    const social: HomeSocial = {
+      ...NO_SOCIAL,
+      upload: { status: 'preparing', fraction: 0.4 },
+      ownPosts: own,
+      postedSeq: 2,
+    };
+    const base = buildHomeOffices({
+      me: fixtureMe(),
+      pages: [page([office(1)])],
+      status: 'end',
+      toggles: toggles(),
+      run: vi.fn(),
+      onEndReached: () => undefined,
+      onRetryMore: () => undefined,
+      onRefresh: () => undefined,
+    });
+    const data = { ...base, ...social };
+    expect(data.offices).toBe(base.offices);
+    expect(data.upload).toEqual({ status: 'preparing', fraction: 0.4 });
+    expect(data.ownPosts).toBe(own);
+    expect(data.postedSeq).toBe(2);
+    expect(data.offices.items).toHaveLength(1);
+  });
+
+  it("gives the author's new post Share while live, and Delete", () => {
+    const ctx = {
+      viewerId: FIXTURE_AMES_ID,
+      onToggleLike: vi.fn(),
+      onOpenComments: vi.fn(),
+      onShare: vi.fn(),
+      onDelete: vi.fn(),
+    };
+    const live = fixturePost();
+    const processing = fixturePost({
+      id: '01890000-0000-7000-8000-000000000712',
+      status: 'processing',
+    });
+    const [liveEntry, processingEntry] = ownPostEntries([live, processing], ctx);
+    expect(liveEntry?.href).toBe(`/p/${live.id}`);
+    expect(liveEntry?.menu.onReport).toBeNull();
+    expect(liveEntry?.menu.onBlock).toBeNull();
+    liveEntry?.menu.onShare?.();
+    expect(ctx.onShare).toHaveBeenCalledWith(live);
+    liveEntry?.menu.onDelete?.();
+    expect(ctx.onDelete).toHaveBeenCalledWith(live);
+    expect(processingEntry?.menu.onShare).toBeNull();
+    expect(processingEntry?.menu.onDelete).not.toBeNull();
+    processingEntry?.onOpenComments();
+    expect(ctx.onOpenComments).toHaveBeenCalledWith(processing.id);
   });
 });
