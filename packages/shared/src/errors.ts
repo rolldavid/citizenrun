@@ -62,6 +62,7 @@ export const ERROR_CODES = {
   not_in_results: { status: 422, message: 'The office was not shown by this search.' },
   account_too_new: { status: 422, message: 'The account is too new for this action.' },
   link_invalid: { status: 422, message: 'The link is not a safe https link.' },
+  candidate_tools_off: { status: 403, message: 'Candidate tools are off in this state.' },
   email_required: { status: 422, message: 'An email address is required for this setting.' },
   push_not_supported: {
     status: 422,

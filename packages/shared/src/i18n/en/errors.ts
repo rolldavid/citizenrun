@@ -61,6 +61,7 @@ export const errors = {
   not_in_results: "That office wasn't in these results.",
   account_too_new: 'New accounts can do this after their first 24 hours.',
   link_invalid: 'Use a full link that starts with https:// and names a website.',
+  candidate_tools_off: "Candidate tools aren't available in this state right now.",
   email_required: 'Add an email address to your account first.',
   push_not_supported: 'Push alerts work in the phone app.',
   office_not_runnable: "You can't start a run for this office.",

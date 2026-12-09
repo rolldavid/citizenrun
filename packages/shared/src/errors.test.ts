@@ -74,6 +74,7 @@ const CIVIC_CODE_STATUSES: Record<string, number> = {
   not_in_results: 422,
   account_too_new: 422,
   link_invalid: 422,
+  candidate_tools_off: 403,
 };
 
 // The codes the run and notification routes answer with, and their statuses.
@@ -482,7 +483,7 @@ describe('error registry', () => {
     );
     expect(registered).toEqual(CIVIC_CODE_STATUSES);
     expect(Object.values(CIVIC_CODE_STATUSES)).toEqual([
-      422, 422, 422, 503, 422, 422, 422, 422, 422,
+      422, 422, 422, 503, 422, 422, 422, 422, 422, 403,
     ]);
   });
 
@@ -493,6 +494,9 @@ describe('error registry', () => {
   });
 
   it('the civic codes have their catalog text', () => {
+    expect(errors.candidate_tools_off).toBe(
+      "Candidate tools aren't available in this state right now.",
+    );
     expect(errors.address_not_found).toBe(
       'We could not find that address. Check it, or use your location.',
     );

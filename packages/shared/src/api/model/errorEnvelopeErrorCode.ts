@@ -62,6 +62,7 @@ export const ErrorEnvelopeErrorCode = {
   not_in_results: 'not_in_results',
   account_too_new: 'account_too_new',
   link_invalid: 'link_invalid',
+  candidate_tools_off: 'candidate_tools_off',
   email_required: 'email_required',
   push_not_supported: 'push_not_supported',
   office_not_runnable: 'office_not_runnable',
