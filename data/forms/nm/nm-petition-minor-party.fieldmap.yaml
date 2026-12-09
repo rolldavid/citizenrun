@@ -1,0 +1,43 @@
+form_id: nm-petition-minor-party
+sha256: 6879ff0032cea367268d829b499777bcdcc5b9943938f26e4376f5d9f5b063b7
+flatten: true
+rows_per_sheet: null
+# The form has no signature, oath, notary or office-use field: each signer's line is printed, not a
+# field. Its five fields are the nomination's blanks at the top of the sheet.
+never_fill: []
+fields:
+  # The "(candidate's name)" blank; the file names the field after a signer's column.
+  - {
+      pdf_name: name printed as registered,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  # The "(candidate's address as registered)" blank.
+  - {
+      pdf_name: address as registered,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: Minor Party,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: office sought including district division or position number if applicable,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  # "candidates county of residence" has no source and is left for the candidate.
