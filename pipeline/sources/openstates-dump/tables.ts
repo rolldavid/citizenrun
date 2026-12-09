@@ -471,6 +471,19 @@ export function decodeCopyLine(
 }
 
 /**
+ * A kept row with each value copied out of the decoded text it was cut from. A field cut from a
+ * line is a slice that keeps the whole decoded chunk alive, so a few kept rows of a large table
+ * would otherwise hold most of the table in memory.
+ */
+function detachRow(row: DumpRow): DumpRow {
+  const out: Record<string, string | null> = {};
+  for (const [column, value] of Object.entries(row)) {
+    out[column] = value === null ? null : Buffer.from(value, 'utf8').toString('utf8');
+  }
+  return out;
+}
+
+/**
  * The lines of a UTF-8 byte stream without their newlines, up to a `\.` line when `endMarker` is
  * true. Only the line being read is held.
  */
@@ -573,7 +586,7 @@ export async function* decodeTable(
     lineNumber += 1;
     const row = decodeCopyLine(line, columns, wanted, lineNumber);
     if (keep(row)) {
-      yield row;
+      yield detachRow(row);
     }
   }
 }
@@ -605,7 +618,7 @@ export async function* decodeRestoredTable(
     lineNumber += 1;
     const row = decodeCopyLine(line, columns, wanted, lineNumber);
     if (keep(row)) {
-      yield row;
+      yield detachRow(row);
     }
   }
   if (columns === null) {

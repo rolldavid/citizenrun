@@ -333,13 +333,16 @@ export async function extractStates(
 /**
  * `opencivicdata_searchablebill` streamed once: the `raw_text` of each bill of `billIds` whose
  * row is not an error, the first such row of a bill; every other row is dropped as it passes.
+ * Each text is handed to `digest` as it is read and only the digest is kept, so no bill's whole
+ * text is held past its row.
  */
-export async function readSelectedTexts(
+export async function readSelectedTexts<T>(
   tables: DumpTables,
   billIds: ReadonlySet<string>,
+  digest: (billId: string, text: string) => T,
   log: Logger,
-): Promise<{ texts: ReadonlyMap<string, string>; read: TableRead | null }> {
-  const texts = new Map<string, string>();
+): Promise<{ texts: ReadonlyMap<string, T>; read: TableRead | null }> {
+  const texts = new Map<string, T>();
   if (billIds.size === 0) {
     return { texts, read: null };
   }
@@ -349,7 +352,7 @@ export async function readSelectedTexts(
     (row) => {
       const id = row['bill_id'] ?? '';
       const text = row['raw_text'] ?? '';
-      if (!texts.has(id) && text !== '') texts.set(id, text);
+      if (!texts.has(id) && text !== '') texts.set(id, digest(id, text));
     },
   );
   log.info('records.openstates_table', {

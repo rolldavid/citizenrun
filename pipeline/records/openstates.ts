@@ -33,7 +33,7 @@ import {
   sha256Of,
   sponsorRows,
 } from './openstates-build.ts';
-import type { Counts, PartyLookup } from './openstates-build.ts';
+import type { Counts, PartyLookup, RawBill } from './openstates-build.ts';
 import { extractStates, readSelectedTexts } from './openstates-extract.ts';
 import type { DumpExtract, StateExtract } from './openstates-extract.ts';
 import {
@@ -60,6 +60,7 @@ import type {
   RecordsMethod,
   RollCallRow,
   SelectionRow,
+  TextToLabel,
   VersionMapRow,
   VersionRow,
 } from './types.ts';
@@ -296,12 +297,40 @@ function byKey<T>(key: (row: T) => string): (a: T, b: T) => number {
   };
 }
 
+/** What a selected bill's text gives its version row: the version code, its length and the label text. */
+type BillText = {
+  readonly code: string;
+  readonly fullChars: number | null;
+  readonly label: TextToLabel;
+};
+
+/**
+ * A bill's version code, text length and label text from its raw text (none when the dump has
+ * no text), its abstract and its title. Called as each text is read, so only this is kept.
+ */
+function billText(method: RecordsMethod, bill: RawBill, raw: string | null): BillText {
+  const abstract = billAbstract(bill.abstracts);
+  const title = cleanText(bill.title ?? '');
+  const rawText = raw === null || raw === '' ? null : raw.normalize('NFC');
+  const code =
+    rawText !== null
+      ? textVersionCode(sha256Of(rawText))
+      : abstract !== null
+        ? textVersionCode(sha256Of(abstract))
+        : 'title';
+  return {
+    code,
+    fullChars: rawText === null ? null : codePoints(rawText),
+    label: method.textToLabel({ tier: 'state', abstract, rawText, title }),
+  };
+}
+
 function phaseTwo(
   method: RecordsMethod,
   one: PhaseOne,
   bodies: readonly RecordsBodyEntry[],
   ctx: {
-    readonly texts: ReadonlyMap<string, string>;
+    readonly texts: ReadonlyMap<string, BillText | null>;
     readonly extract: DumpExtract;
     readonly peopleKeys: ReadonlySet<string> | null;
     readonly checkedAt: string;
@@ -381,15 +410,7 @@ function phaseTwo(
 
     if (!one.selectedBills.has(billId)) continue;
     // The selected bill's one version and the text sent to the label call.
-    const raw = ctx.texts.get(billId);
-    const rawText = raw === undefined || raw === '' ? null : raw.normalize('NFC');
-    const code =
-      rawText !== null
-        ? textVersionCode(sha256Of(rawText))
-        : abstract !== null
-          ? textVersionCode(sha256Of(abstract))
-          : 'title';
-    const label = method.textToLabel({ tier: 'state', abstract, rawText, title });
+    const { code, fullChars, label } = ctx.texts.get(billId) ?? billText(method, bill, null);
     const unitShas = label.units.map((unit) => {
       const sha = sha256Of(unit.text);
       if (sha !== unit.sha256) {
@@ -408,7 +429,7 @@ function phaseTwo(
       source_url: null,
       raw_sha256: null,
       full_text_sha256: null,
-      full_text_chars: rawText === null ? null : codePoints(rawText),
+      full_text_chars: fullChars,
       text_basis: label.basis,
       text_sha256: unitShas[0] ?? null,
       text_chars: first === undefined ? null : codePoints(first.text),
@@ -597,9 +618,26 @@ async function prepareRun(
 
   const wanted = new Set<string>();
   for (const one of ones.values()) for (const id of one.selectedBills) wanted.add(id);
-  let texts: ReadonlyMap<string, string>;
+  const wantedBills = new Map<string, RawBill>();
+  for (const one of ones.values()) {
+    for (const id of one.selectedBills) {
+      const bill = one.state.bills.get(id);
+      if (bill !== undefined) wantedBills.set(id, bill);
+    }
+  }
+  let texts: ReadonlyMap<string, BillText | null>;
   try {
-    texts = (await readSelectedTexts(tables, wanted, ctx.log)).texts;
+    texts = (
+      await readSelectedTexts(
+        tables,
+        wanted,
+        (id, raw) => {
+          const bill = wantedBills.get(id);
+          return bill === undefined ? null : billText(method, bill, raw);
+        },
+        ctx.log,
+      )
+    ).texts;
   } catch (error) {
     for (const [state, outcome] of failAll([...ones.keys()], error, transport)) {
       outcomes.set(state, outcome);
