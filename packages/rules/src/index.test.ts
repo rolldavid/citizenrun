@@ -114,6 +114,13 @@ import { nePartyPart } from './states/ne/party.ts';
 import { neSchoolsPart } from './states/ne/schools.ts';
 import { neSpecialDistrictsPart } from './states/ne/special-districts.ts';
 import { neStatewidePart } from './states/ne/statewide.ts';
+import { njCountiesPart } from './states/nj/counties.ts';
+import { njCourtsPart } from './states/nj/courts.ts';
+import { njMunicipalPart } from './states/nj/municipal.ts';
+import { njPartyPart } from './states/nj/party.ts';
+import { njSchoolsPart } from './states/nj/schools.ts';
+import { njSpecialDistrictsPart } from './states/nj/special-districts.ts';
+import { njStatewidePart } from './states/nj/statewide.ts';
 import { nmCountiesPart } from './states/nm/counties.ts';
 import { nmCourtsPart } from './states/nm/courts.ts';
 import { nmMunicipalPart } from './states/nm/municipal.ts';
@@ -188,7 +195,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(33);
+      expect(STATE_MODULES.size).toBe(34);
     });
   });
 
@@ -223,6 +230,7 @@ describe('@citizenrun/rules', () => {
         'MT',
         'NC',
         'NE',
+        'NJ',
         'NM',
         'NV',
         'NY',
@@ -986,6 +994,48 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('sc_senate');
       expect(rules?.trackSets).toContain('sc_partisan');
+    });
+  });
+
+  it('rulesFor returns NJ', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('NJ');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('NJ');
+      expect(STATE_MODULES.get('NJ')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...njStatewidePart.schedules,
+        ...njCountiesPart.schedules,
+        ...njMunicipalPart.schedules,
+        ...njSchoolsPart.schedules,
+        ...njSpecialDistrictsPart.schedules,
+        ...njCourtsPart.schedules,
+        ...njPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...njStatewidePart.trackSets,
+        ...njCountiesPart.trackSets,
+        ...njMunicipalPart.trackSets,
+        ...njSchoolsPart.trackSets,
+        ...njSpecialDistrictsPart.trackSets,
+        ...njCourtsPart.trackSets,
+        ...njPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('nj_senate');
+      expect(rules?.trackSets).toContain('nj_partisan');
+    });
+  });
+
+  it("rulesFor returns the wave's modules", async () => {
+    await eachZone(() => {
+      for (const state of ['GA', 'IA', 'NV', 'AZ', 'SC', 'NJ']) {
+        const rules = entry.rulesFor(state);
+        expect(rules, state).not.toBeNull();
+        expect(rules?.state).toBe(state);
+        expect(rules?.schedules.length ?? 0, state).toBeGreaterThan(0);
+        expect(rules?.trackSets.length ?? 0, state).toBeGreaterThan(0);
+      }
     });
   });
 
