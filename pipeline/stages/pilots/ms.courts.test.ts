@@ -8,14 +8,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { msRules } from '@citizenrun/rules/states/ms';
 import { msCourtsPart } from '@citizenrun/rules/states/ms/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -525,5 +527,222 @@ describe('Mississippi courts family', () => {
     expect(trackView(justice, '2027-11-02')).toEqual([
       ['nonpartisan', '2027-01-04', '2027-02-01', 'the circuit clerk of the county'],
     ]);
+  });
+});
+
+// The statute pass on the merged template (data/templates/ms) with the state's composed rules, over
+// the same captured counties. Every expected value is written by hand from the fragment and the
+// sections it cites: Miss. Const. art. VI, § 156; Miss. Code Ann. §§ 9-3-9, 9-4-5, 9-5-1, 9-7-1,
+// 9-9-5, 9-9-21, 11-51-77 and 23-15-991. Mississippi has no retention election: every judge stands
+// in a contested nonpartisan election (§§ 23-15-974 to 23-15-985).
+describe('Mississippi statute pass, court', () => {
+  const TEMPLATE_DIR = join(repoRoot(), 'data', 'templates', 'ms');
+  const BILLS = 'https://billstatus.ls.state.ms.us/documents/';
+  const CONSTITUTION =
+    'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf';
+  let statute: PilotRun;
+
+  beforeAll(async () => {
+    statute = await runPilotExpansion({
+      templatePath: TEMPLATE_DIR,
+      rules: msRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function courtEntries() {
+    const { template } = statute.template;
+    return [
+      ...template.statewide,
+      ...(template.government_types.find((g) => g.key === 'county')?.offices ?? []),
+    ].filter((e) => FAMILY_OFFICE_TYPES.courts.includes(e.office_type));
+  }
+
+  function entry(key: string) {
+    const found = courtEntries().find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function slugOf(jurisdiction: string, title: string): string {
+    return only(officesOf(statute, jurisdiction).filter((o) => o.title === title)).slug;
+  }
+
+  const powerRows = (jurisdiction: string, title: string) =>
+    statute.expand.officePowers.filter((p) => p.office_key === slugOf(jurisdiction, title));
+
+  const powersView = (jurisdiction: string, title: string) =>
+    powerRows(jurisdiction, title).map((p) => [p.power_id, p.relevance, p.source_url]);
+
+  const CIRCUIT_FIRST_TITLE = 'Judge of the First Circuit Court District';
+  const HARRISON_COURT = 'Judge of the County Court of Harrison County';
+
+  it('statute powers carry their quotes', () => {
+    // § 9-3-9: the Supreme Court hears utility rate cases; the Public Service Commission sets rates.
+    expect(powersView('state:MS', SUPREME('First'))).toEqual([
+      ['utility-rates', 2, `${BILLS}2026/html/HB/1700-1799/HB1749PS.htm`],
+    ]);
+    // § 11-51-77(1) and Const. § 156: assessment appeals from the board of supervisors, and the
+    // criminal docket.
+    expect(powersView('state:MS', CIRCUIT_FIRST_TITLE)).toEqual([
+      ['assessment-appeals', 2, `${BILLS}2019/html/SB/2600-2699/SB2634IN.htm`],
+      ['bail-and-sentencing', 3, CONSTITUTION],
+    ]);
+    // § 9-9-21(1): the criminal matters a circuit judge assigns, and unlawful entry and detainer
+    // exclusively.
+    for (const [key, name] of [
+      [DESOTO, 'DeSoto'],
+      [HARRISON, 'Harrison'],
+      [HINDS, 'Hinds'],
+      [LEE, 'Lee'],
+    ] as const) {
+      expect(powersView(key, `Judge of the County Court of ${name} County`), name).toEqual([
+        ['bail-and-sentencing', 2, `${BILLS}2026/html/HB/1600-1699/HB1668IN.htm`],
+        ['housing-court', 3, `${BILLS}2026/html/HB/1600-1699/HB1668IN.htm`],
+      ]);
+    }
+    // Each row's quote is the entry's own, word for word (rows come sorted by power id).
+    for (const [key, jurisdiction, title] of [
+      ['supreme-court-justice-district-1', 'state:MS', SUPREME('First')],
+      ['circuit-judge-district-1', 'state:MS', CIRCUIT_FIRST_TITLE],
+      ['county-court-judge-harrison', HARRISON, HARRISON_COURT],
+    ] as const) {
+      const own = entry(key)
+        .powers.map((p) => [p.power, p.quote, p.source_url])
+        .sort((a, b) => ((a[0] ?? '') < (b[0] ?? '') ? -1 : 1));
+      expect(
+        powerRows(jurisdiction, title).map((p) => [p.power_id, p.quote, p.source_url]),
+        key,
+      ).toEqual(own);
+    }
+    expect(
+      powerRows(HARRISON, HARRISON_COURT).find((p) => p.power_id === 'housing-court')?.quote,
+    ).toBe(
+      'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // A chancellor's entry gives no powers (Const. § 159 grants equity, divorce, estates and minors'
+    // business, which no power id names), so the trial-judge defaults stand, unquoted.
+    expect(entry('chancellor-district-1').powers).toEqual([]);
+    expect(
+      powerRows('state:MS', 'Chancellor of the First Chancery Court District').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.quote,
+      ]),
+    ).toEqual(
+      [...(defaults.get('trial-judge') ?? new Map<string, number>())].map(([id, relevance]) => [
+        id,
+        relevance,
+        null,
+      ]),
+    );
+    // A circuit court's list replaces those defaults: housing-court is not carried, and every row
+    // is quoted.
+    const circuit = powerRows('state:MS', CIRCUIT_FIRST_TITLE);
+    expect(circuit.map((p) => p.power_id)).not.toContain('housing-court');
+    expect(circuit.every((p) => p.quote !== null)).toBe(true);
+    // The Court of Appeals' entries give none, and their type has no national default.
+    expect(defaults.get('state-appellate-judge')).toBeUndefined();
+    expect(entry('court-of-appeals-judge-district-1').powers).toEqual([]);
+    expect(
+      powerRows('state:MS', 'Judge of the Court of Appeals of Mississippi, First District'),
+    ).toEqual([]);
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // DeSoto (28033) is in the Seventeenth Chancery Court District, Harrison (28047) in the Eighth
+    // and Lee (28081) in the First; Lee is also in the First Circuit Court District.
+    const cases = [
+      [
+        '28033',
+        'court-chancery-district-',
+        'Chancellor of the Seventeenth Chancery Court District',
+        2,
+      ],
+      ['28047', 'court-chancery-district-', 'Chancellor of the Eighth Chancery Court District', 4],
+      ['28081', 'court-chancery-district-', 'Chancellor of the First Chancery Court District', 4],
+      ['28081', 'court-circuit-district-', CIRCUIT_FIRST_TITLE, 4],
+    ] as const;
+    for (const [geoid, prefix, title, seats] of cases) {
+      const set = only(
+        statute.template.template.county_sets.filter(
+          (s) => s.id.startsWith(prefix) && s.counties.includes(geoid),
+        ),
+      );
+      const union = `county_union:MS:${set.id}`;
+      const offices = officesOf(statute, 'state:MS').filter((o) => o.district_key === union);
+      expect(
+        offices.map((o) => [o.title, o.office_type_id, o.seats, o.term_years, o.district_key]),
+        `${geoid} ${prefix}`,
+      ).toEqual([[title, 'trial-judge', seats, 4, union]]);
+    }
+  });
+
+  it('courts of one county are county offices', () => {
+    // § 9-9-14: three county judges for Harrison County, elected countywide.
+    const court = only(officesOf(statute, HARRISON).filter((o) => o.title === HARRISON_COURT));
+    expect([court.office_type_id, court.seats, court.term_years, court.district_key]).toEqual([
+      'trial-judge',
+      3,
+      4,
+      'tiger:county:28047',
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    const FIRST_MONDAY = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    const JANUARY_FIRST = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const cases = [
+      [
+        'supreme-court-justice-district-1',
+        FIRST_MONDAY,
+        'Miss. Code Ann. § 23-15-991',
+        '2027-01-04',
+      ],
+      [
+        'court-of-appeals-judge-district-1',
+        FIRST_MONDAY,
+        'Miss. Code Ann. § 9-4-5(2)(c)',
+        '2027-01-04',
+      ],
+      ['circuit-judge-district-1', JANUARY_FIRST, 'Miss. Code Ann. § 9-7-1', '2027-01-01'],
+      ['chancellor-district-1', JANUARY_FIRST, 'Miss. Code Ann. § 9-5-1', '2027-01-01'],
+      ['county-court-judge-harrison', JANUARY_FIRST, 'Miss. Code Ann. § 9-9-5(1)', '2027-01-01'],
+    ] as const;
+    for (const [key, value, citation, start2026] of cases) {
+      const rule = entry(key).term_start;
+      expect([rule?.value, rule?.citation], key).toEqual([value, citation]);
+      expect(rule === null ? null : termStartDate(rule.value, 2026), key).toBe(start2026);
+    }
+    // The first Monday of January 2029 is January 1.
+    const supreme = entry('supreme-court-justice-district-2').term_start;
+    expect(supreme === null ? null : termStartDate(supreme.value, 2028)).toBe('2029-01-01');
+    // Every court entry but the justice courts' has one: no section read fixes when a justice court
+    // judge's term begins.
+    expect(
+      courtEntries()
+        .filter((e) => e.term_start === null)
+        .map((e) => e.key),
+    ).toEqual(['justice-court-judge']);
+  });
+
+  it('no court has a retention election', () => {
+    for (const e of courtEntries()) {
+      expect('retention' in e ? e.retention : null, e.key).toBeNull();
+    }
+    expect(statute.expand.elections.filter((e) => e.kind === 'retention')).toEqual([]);
   });
 });
