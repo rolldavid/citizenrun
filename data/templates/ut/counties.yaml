@@ -48,6 +48,17 @@ government_types:
           quote: 'the term of office of each county commission member is four years;'
           citation: 'Utah Code 17-62-201(4)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
         partisan:
@@ -55,7 +66,42 @@ government_types:
           source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
           quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
           citation: 'Utah Code 20A-1-201.5(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter79/C17-79-S501_2026050620260506.html'
+            quote: 'Only a legislative body, as the body authorized to weigh policy considerations, may enact a land use regulation.'
+            citation: 'Utah Code 17-79-501(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://le.utah.gov/xcode/Title59/Chapter2/C59-2-S909_1800010118000101.html'
+            quote: 'The county legislative body of each county shall adopt a proposed or, if the tax rate is not more than the certified tax rate, a final tax rate on the taxable property of the county before June 22 to provide funds for county purposes.'
+            citation: 'Utah Code 59-2-909'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter63/C17-63-S305_2025110620251206.html'
+            quote: 'On or before the last day of each fiscal period, the governing body by resolution shall adopt the final budget.'
+            citation: 'Utah Code 17-63-305(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter77/C17-77-S301_2025110620251206.html'
+            quote: 'In each county other than a county described in Subsection (1)(a)(ii) or (iii), the county legislative body is the local mental health authority.'
+            citation: 'Utah Code 17-77-301(1)(a)(i)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title72/Chapter3/C72-3-S103_1800010118000101.html'
+            quote: 'The county legislative body may expend funds allocated to each county from the Transportation Fund under rules made by the department.'
+            citation: 'Utah Code 72-3-103(6)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter64/C17-64-S407_2025110620251206.html'
+            quote: 'The legislative body shall perform the duties as a county board of equalization that are provided by law.'
+            citation: 'Utah Code 17-64-407'
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter64/C17-64-S406_2025110620251206.html'
+            quote: 'All county hospitals are under the jurisdiction of the legislative body.'
+            citation: 'Utah Code 17-64-406(1)'
         pay:
           local: true
         pay_range: null
@@ -146,7 +192,17 @@ government_types:
           source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
           quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
           citation: 'Utah Code 20A-1-201.5(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter65/C17-65-S302_2025110620251206.html'
+            quote: 'if the county executive is an elected county executive, exercise a power of veto over the county legislative body''s legislative enactments, which are defined as county ordinances and budget appropriations, and include an item veto upon budget appropriations, in the manner provided by the optional plan of county government;'
+            citation: 'Utah Code 17-65-302(12)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter65/C17-65-S302_2025110620251206.html'
+            quote: 'except as otherwise delegated by statute to another county officer, supervise and direct the county''s centralized budgeting, accounting, personnel management, purchasing, and other service functions;'
+            citation: 'Utah Code 17-65-302(8)'
         pay:
           local: true
         pay_range: null
@@ -200,6 +256,17 @@ government_types:
           quote: 'each elected county officer shall be elected at the regular general election every four years in accordance with Section 20A-1-201, except as otherwise provided in this title;'
           citation: 'Utah Code 17-66-202(1)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
         partisan:
@@ -207,7 +274,12 @@ government_types:
           source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
           quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
           citation: 'Utah Code 20A-1-201.5(1)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://le.utah.gov/xcode/Title59/Chapter2/C59-2-S301_1800010118000101.html'
+            quote: 'The county assessor shall assess all property located within the county which is not required by law to be assessed by the commission.'
+            citation: 'Utah Code 59-2-301'
         pay:
           local: true
         pay_range: null
@@ -269,6 +341,17 @@ government_types:
           quote: 'each elected county officer shall be elected at the regular general election every four years in accordance with Section 20A-1-201, except as otherwise provided in this title;'
           citation: 'Utah Code 17-66-202(1)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
         partisan:
@@ -276,7 +359,12 @@ government_types:
           source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
           quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
           citation: 'Utah Code 20A-1-201.5(1)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter68/C17-68-S501_2025110620251206.html'
+            quote: 'conduct, on behalf of the state, all prosecutions for a public offense committed within a county or prosecution district;'
+            citation: 'Utah Code 17-68-501(1)'
         pay:
           local: true
         pay_range: null
@@ -338,6 +426,17 @@ government_types:
           quote: 'each elected county officer shall be elected at the regular general election every four years in accordance with Section 20A-1-201, except as otherwise provided in this title;'
           citation: 'Utah Code 17-66-202(1)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
         partisan:
@@ -345,7 +444,12 @@ government_types:
           source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
           quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
           citation: 'Utah Code 20A-1-201.5(1)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter68/C17-68-S501_2025110620251206.html'
+            quote: 'conduct, on behalf of the state, all prosecutions for a public offense committed within a county or prosecution district;'
+            citation: 'Utah Code 17-68-501(1)'
         pay:
           local: true
         pay_range: null
@@ -404,6 +508,17 @@ government_types:
           quote: 'each elected county officer shall be elected at the regular general election every four years in accordance with Section 20A-1-201, except as otherwise provided in this title;'
           citation: 'Utah Code 17-66-202(1)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
         partisan:
@@ -465,6 +580,17 @@ government_types:
           quote: 'each elected county officer shall be elected at the regular general election every four years in accordance with Section 20A-1-201, except as otherwise provided in this title;'
           citation: 'Utah Code 17-66-202(1)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
         partisan:
@@ -472,7 +598,12 @@ government_types:
           source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
           quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
           citation: 'Utah Code 20A-1-201.5(1)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 3
+            source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S102_2026050620260506.html'
+            quote: 'the county clerk for: (i) a county ballot and election;'
+            citation: 'Utah Code 20A-1-102(27)(b)(i)'
         pay:
           local: true
         pay_range: null
@@ -526,6 +657,17 @@ government_types:
           quote: 'each elected county officer shall be elected at the regular general election every four years in accordance with Section 20A-1-201, except as otherwise provided in this title;'
           citation: 'Utah Code 17-66-202(1)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
         partisan:
@@ -587,6 +729,17 @@ government_types:
           quote: 'each elected county officer shall be elected at the regular general election every four years in accordance with Section 20A-1-201, except as otherwise provided in this title;'
           citation: 'Utah Code 17-66-202(1)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
         partisan:
@@ -594,7 +747,12 @@ government_types:
           source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
           quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
           citation: 'Utah Code 20A-1-201.5(1)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter72/C17-72-S301_2026050620260506.html'
+            quote: 'take charge of and keep the county jail and prisoners in the county jail'
+            citation: 'Utah Code 17-72-301(1)(g)'
         pay:
           local: true
         pay_range: null
@@ -648,6 +806,17 @@ government_types:
           quote: 'each elected county officer shall be elected at the regular general election every four years in accordance with Section 20A-1-201, except as otherwise provided in this title;'
           citation: 'Utah Code 17-66-202(1)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
         partisan:
@@ -709,6 +878,17 @@ government_types:
           quote: 'each elected county officer shall be elected at the regular general election every four years in accordance with Section 20A-1-201, except as otherwise provided in this title;'
           citation: 'Utah Code 17-66-202(1)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://le.utah.gov/xcode/Title17/Chapter66/C17-66-S202_2025110620251206.html'
+          quote: 'an elected officer shall hold office for the term for which the officer is elected, beginning at noon on the first Monday in January following the officer''s election and until a successor is elected or appointed and qualified'
+          citation: 'Utah Code 17-66-202(1)(c)'
         schedule: 'ut_county_partisan'
         track_set: 'ut_county_partisan'
         partisan:
@@ -716,7 +896,12 @@ government_types:
           source_url: 'https://le.utah.gov/xcode/Title20A/Chapter1/C20A-1-S201.5_2024050220240621.html'
           quote: 'The regular primary election shall be held throughout the state on the fourth Tuesday of June of each even numbered year as provided in Section 20A-9-403, 20A-9-407, or 20A-9-408, as applicable, to nominate persons for national, state, school board, and county offices.'
           citation: 'Utah Code 20A-1-201.5(1)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title17/Chapter74/C17-74-S301_2026050620260506.html'
+            quote: 'deposit and invest all money received under Title 51, Chapter 7, State Money Management Act'
+            citation: 'Utah Code 17-74-301(2)'
         pay:
           local: true
         pay_range: null
