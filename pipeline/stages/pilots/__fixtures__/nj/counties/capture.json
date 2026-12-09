@@ -1,0 +1,26 @@
+{
+  "state": "NJ",
+  "counties": [
+    "34003",
+    "34013",
+    "34017",
+    "34033"
+  ],
+  "captured_at": "2026-12-09T02:00:51.445Z",
+  "stage1_finished_at": "2026-12-06T18:19:12.653Z",
+  "stage2_finished_at": "2026-12-04T11:38:50.534Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 34003, 34013, 34017, 34033 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut to the state and the four county units with their districts; no stage 2 office ref."
+  ]
+}
