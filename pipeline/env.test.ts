@@ -2,7 +2,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { EnvError, LABELS_BUDGET_MAX_USD, PipelineEnvSchema, loadEnv } from './env.ts';
+import { aiCommands } from './extract/commands.ts';
+import { fixtureContext } from './extract/queue.fixtures.ts';
+import { parseArgs } from './lib/args.ts';
 import { captureLogger } from './testing/capture-log.ts';
+import { FakeAi } from './testing/fakes/ai.ts';
+import { createMemoryBucket } from './testing/memory-bucket.ts';
 
 const BASE: Readonly<Record<string, string>> = {
   DATA_BUCKET: 'fixture-bucket',
@@ -396,5 +401,64 @@ describe('loadEnv', () => {
       const message = envErrorMessage(() => loadEnv({ ...BASE, GITHUB_RUN_ATTEMPT: value }, log));
       expect(message).toContain('GITHUB_RUN_ATTEMPT');
     }
+  });
+});
+
+// The label, screen and own-words call kinds share the labels queue and its one submit,
+// `ai-submit --kind label` (PIPE-ai-label).
+describe('the labels sub-cap in regular use', () => {
+  function labelSubmit() {
+    const submit = aiCommands({ aiFor: () => new FakeAi() }).find((c) => c.name === 'ai-submit');
+    if (submit === undefined) throw new Error('no ai-submit command');
+    return submit;
+  }
+
+  it('the local example holds AI_LABELS_BUDGET_USD=5 and DATA_BUCKET=data', () => {
+    const example = readExample();
+    expect(example['AI_LABELS_BUDGET_USD']).toBe('5');
+    expect(example['DATA_BUCKET']).toBe('data');
+    expect(loadEnv(example, captureLogger().log).AI_LABELS_BUDGET_USD).toBe(5);
+  });
+
+  it('a value above 15 or below 0 is refused naming the variable and not the value', () => {
+    const { log, lines } = captureLogger();
+    for (const value of ['15.5', '-0.5', '-5']) {
+      const message = envErrorMessage(() => loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: value }, log));
+      expect(message).toContain('AI_LABELS_BUDGET_USD');
+      expect(message).not.toContain(value);
+    }
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('15.5');
+  });
+
+  it('a label submit with the key set and AI_LABELS_BUDGET_USD unset fails at start with env.invalid', async () => {
+    const bucket = createMemoryBucket();
+    const { log, lines } = captureLogger();
+    const ctx = fixtureContext(bucket, { log });
+    expect(ctx.env.ANTHROPIC_API_KEY).not.toBeNull();
+    expect(ctx.env.AI_LABELS_BUDGET_USD).toBeNull();
+    lines.length = 0;
+    const code = await labelSubmit().run(ctx, parseArgs(['ai-submit', '--kind', 'label']), null);
+    expect(code).toBe(2);
+    expect(lines.map((line) => line.parsed)).toContainEqual(
+      expect.objectContaining({ event: 'env.invalid', variables: ['AI_LABELS_BUDGET_USD'] }),
+    );
+    expect(bucket.keys()).toEqual([]);
+  });
+
+  it('with the key unset a label submit skips with no_key and exits 0', async () => {
+    const bucket = createMemoryBucket();
+    const { log, lines } = captureLogger();
+    const base = fixtureContext(bucket, { log });
+    const ctx = {
+      ...base,
+      env: { ...base.env, ANTHROPIC_API_KEY: null, AI_LABELS_BUDGET_USD: null },
+    };
+    lines.length = 0;
+    const code = await labelSubmit().run(ctx, parseArgs(['ai-submit', '--kind', 'label']), null);
+    expect(code).toBe(0);
+    expect(lines.map((line) => line.parsed)).toEqual([
+      expect.objectContaining({ event: 'ai.skipped', reason: 'no_key' }),
+    ]);
+    expect(bucket.keys()).toEqual([]);
   });
 });

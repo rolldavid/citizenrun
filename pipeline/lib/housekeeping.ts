@@ -1,12 +1,26 @@
 import type { Logger } from '@citizenrun/shared';
-import { BMoneyScopeSchema, KindManifestSchema, KindPointerSchema } from '@citizenrun/shared/kinds';
+import {
+  BMoneyScopeSchema,
+  KindManifestSchema,
+  KindPointerSchema,
+  Sha256Schema,
+} from '@citizenrun/shared/kinds';
 import { z } from 'zod';
-import { BucketJsonError, MONEY_PREFIXES, bucketKeyParts, bucketKeys } from './bucket.ts';
+import {
+  BucketJsonError,
+  MONEY_PREFIXES,
+  RECORDS_PREFIXES,
+  bucketKeyParts,
+  bucketKeys,
+  recordsStateKey,
+  versionMapPrefix,
+} from './bucket.ts';
 import type { DataBucket, ObjectInfo } from './bucket.ts';
 import { loadFundingFiles } from './data-files-funding.ts';
 import type { FundingFiles } from './data-files-funding.ts';
-import { readNdjsonGz } from './ndjson.ts';
+import { NdjsonLineError, readNdjsonGz } from './ndjson.ts';
 import { repoRoot } from './paths.ts';
+import type { RunContext } from './runner.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Raw snapshots and unreferenced cache objects are kept 400 days (D-327). */
@@ -49,6 +63,10 @@ const FILINGS_REPORT_KEY = /^reports\/filings\/(\d{4}-\d{2}-\d{2})\/[A-Za-z0-9-]
 const PAGE_KEEP_DAYS = 400;
 const MONEY_POINTER = `${bucketKeys.bundlesIndexPrefix()}money.json`;
 const TXN_CYCLE = /^funding-private\/txn\/(\d{4})\//;
+/** The owner's equal-treatment figures are kept 400 days by LastModified (12a section 13). */
+const EQUAL_TREATMENT_DAYS = 400;
+const VERSION_MAP_FILE = /^pipeline-state\/records\/version-map\/[a-z]{2}-[a-z]+\.ndjson\.gz$/;
+const FINDINGS_HASH = /^labels\/findings\/([0-9a-f]{64})\//;
 const PAGE_HASH = /^funding-private\/pages\/[^/]+\/([0-9a-f]{64})\.(html|json)$/;
 
 /** `pipeline-state/funding/pages-named.json`: each saved page's key and the last day a decision named it. */
@@ -75,6 +93,7 @@ export type HousekeepingReport = {
   readonly opsSnapshots: number;
   readonly fundingTxn: number;
   readonly fundingPages: number;
+  readonly equalTreatment: number;
 };
 
 /** A delete that would reach a prefix housekeeping never touches. */
@@ -102,6 +121,153 @@ const PROTECTED_PREFIXES: readonly string[] = [
   MONEY_PREFIXES.recordReports,
   MONEY_PREFIXES.recordOverrides,
 ];
+
+/**
+ * The four hash fields of a records version-map row (`VersionMapRowSchema`'s names), read by name
+ * so this module imports nothing of the records stages. Not strict: a row's other fields are
+ * ignored. A row without one of the four fails, so a renamed field never lets a kept text go.
+ */
+export const VersionMapRefsSchema = z.object({
+  text_sha256: Sha256Schema.nullable(),
+  division_text_sha256: z.array(Sha256Schema),
+  full_text_sha256: Sha256Schema.nullable(),
+  raw_sha256: Sha256Schema.nullable(),
+});
+
+/** The text hash of one line of `pipeline-state/records/own-words-pages.ndjson.gz`. */
+export const OwnWordsPageRefsSchema = z.object({ text_sha256: Sha256Schema });
+
+/** The cache objects the records feature still needs, whatever their age. */
+export type RecordsKeep = {
+  readonly textKeys: ReadonlySet<string>;
+  readonly rawHashes: ReadonlySet<string>;
+};
+
+/** A records state row that fails its schema: names the object key and the zod issue paths. */
+export class HousekeepingRowError extends Error {
+  override readonly name = 'HousekeepingRowError';
+  readonly objectKey: string;
+  readonly line: number;
+  readonly paths: readonly string[];
+
+  constructor(objectKey: string, line: number, paths: readonly string[]) {
+    super(
+      `${objectKey} line ${String(line)} is not a valid row (${paths.length === 0 ? 'not JSON' : paths.join(', ')})`,
+    );
+    this.objectKey = objectKey;
+    this.line = line;
+    this.paths = paths;
+  }
+}
+
+/** Reads every row of a gzip NDJSON object with `schema`; throws HousekeepingRowError on the first bad one. */
+async function readRows<T>(
+  bucket: DataBucket,
+  key: string,
+  schema: z.ZodType<T>,
+  onRow: (row: T) => void,
+): Promise<boolean> {
+  const found = await bucket.getStream(key);
+  if (found === null) {
+    return false;
+  }
+  let line = 0;
+  try {
+    for await (const value of readNdjsonGz(found.body, z.unknown())) {
+      line += 1;
+      const parsed = schema.safeParse(value);
+      if (!parsed.success) {
+        throw new HousekeepingRowError(
+          key,
+          line,
+          parsed.error.issues.map((issue) => issue.path.map(String).join('.') || '(row)'),
+        );
+      }
+      onRow(parsed.data);
+    }
+  } catch (error) {
+    if (error instanceof NdjsonLineError) {
+      throw new HousekeepingRowError(key, error.lineNumber, []);
+    }
+    throw error;
+  }
+  return true;
+}
+
+/**
+ * The cache objects the records feature references (PIPE-housekeeping's dated paragraph):
+ * `cache/text/<sha>.txt.gz` for every `text_sha256`, `division_text_sha256` entry and
+ * `full_text_sha256` of every version-map row, for every hash folder under `labels/findings/`, and
+ * for every row of `own-words-pages.ndjson.gz` when it exists; and every version-map row's
+ * `raw_sha256`. Logs counts only.
+ */
+export async function recordsKeepSet(
+  ctx: Pick<RunContext, 'bucket' | 'log'>,
+): Promise<RecordsKeep> {
+  const textKeys = new Set<string>();
+  const rawHashes = new Set<string>();
+  const addText = (sha: string | null): void => {
+    if (sha !== null) textKeys.add(bucketKeys.textCache(sha));
+  };
+  let versionMaps = 0;
+  let versionMapRows = 0;
+  for (const info of await listAll(ctx.bucket, versionMapPrefix())) {
+    if (!VERSION_MAP_FILE.test(info.key)) {
+      continue;
+    }
+    versionMaps += 1;
+    await readRows(ctx.bucket, info.key, VersionMapRefsSchema, (row) => {
+      versionMapRows += 1;
+      addText(row.text_sha256);
+      for (const sha of row.division_text_sha256) addText(sha);
+      addText(row.full_text_sha256);
+      if (row.raw_sha256 !== null) rawHashes.add(row.raw_sha256);
+    });
+  }
+  let findingTexts = 0;
+  const seenFindings = new Set<string>();
+  for (const info of await listAll(ctx.bucket, RECORDS_PREFIXES.findings)) {
+    const sha = FINDINGS_HASH.exec(info.key)?.[1];
+    if (sha !== undefined && !seenFindings.has(sha)) {
+      seenFindings.add(sha);
+      findingTexts += 1;
+      addText(sha);
+    }
+  }
+  let ownWordsPages = 0;
+  await readRows(
+    ctx.bucket,
+    recordsStateKey('own-words-pages.ndjson.gz'),
+    OwnWordsPageRefsSchema,
+    (row) => {
+      ownWordsPages += 1;
+      addText(row.text_sha256);
+    },
+  );
+  ctx.log.info('housekeeping.records_keep', {
+    versionMaps,
+    versionMapRows,
+    findingTexts,
+    ownWordsPages,
+    textKeys: textKeys.size,
+    rawHashes: rawHashes.size,
+  });
+  return { textKeys, rawHashes };
+}
+
+/** True for a `cache/text/` key in the keep set, or a `cache/raw/` key whose file name before its first `.` is a kept hash. */
+export function isKept(key: string, keep: RecordsKeep): boolean {
+  if (key.startsWith(bucketKeys.textCachePrefix())) {
+    return keep.textKeys.has(key);
+  }
+  const rawPrefix = bucketKeys.rawCachePrefix();
+  if (key.startsWith(rawPrefix)) {
+    const file = key.slice(rawPrefix.length);
+    const dot = file.indexOf('.');
+    return keep.rawHashes.has(dot === -1 ? file : file.slice(0, dot));
+  }
+  return false;
+}
 
 const PageIndexRowSchema = z.looseObject({
   raw_sha256: z.string().nullable().optional(),
@@ -292,7 +458,9 @@ function expiredPages(
  * folder included; `raw/fec-filings/` objects whose LastModified is more than 7 days before `now`;
  * `funding-private/txn/` objects of a cycle not in `money_scopes.cycles` of the last published
  * `money` bundle (none without one); `funding-private/pages/` copies no decision names, 400 days
- * after their last naming, which `pipeline-state/funding/pages-named.json` records; the daily
+ * after their last naming, which `pipeline-state/funding/pages-named.json` records;
+ * `funding-private/equal-treatment/` files more than 400 days old by LastModified; never a
+ * `cache/` object the records keep set holds (`recordsKeepSet`), whatever its age; the daily
  * crawl's `pipeline-state/crawl/plan/` objects more than 30 days old and its
  * `pipeline-state/changes/` and `reports/crawl/` objects more than 400 days old, by their key's date
  * (PIPE-bucket-layout); the filings runs' `pipeline-state/filings/runs/` records more than 30 days
@@ -312,6 +480,9 @@ export async function housekeeping(
 ): Promise<HousekeepingReport> {
   const todayText = now.toISOString().slice(0, 10);
   const today = utcDay(todayText);
+  // The records keep set is read first: a version-map row that fails its schema stops the run
+  // before anything is deleted.
+  const keep = await recordsKeepSet({ bucket, log });
 
   const rawFilings = (await listAll(bucket, bucketKeys.rawFilingsPrefix()))
     .filter((info) => {
@@ -335,7 +506,7 @@ export async function housekeeping(
   const cache = oldCache
     .filter((info) => {
       const hash = bucketKeyParts.cacheHash(info.key);
-      return hash !== null && !referenced.has(hash);
+      return hash !== null && !referenced.has(hash) && !isKept(info.key, keep);
     })
     .map((info) => info.key);
 
@@ -396,6 +567,10 @@ export async function housekeeping(
             return cycle !== undefined && !cycles.has(Number(cycle));
           })
           .map((info) => info.key);
+
+  const equalTreatment = (await listAll(bucket, RECORDS_PREFIXES.equalTreatment))
+    .filter((info) => now.getTime() - info.lastModified.getTime() > EQUAL_TREATMENT_DAYS * DAY_MS)
+    .map((info) => info.key);
 
   const pageObjects = await listAll(bucket, MONEY_PREFIXES.pages);
   const namedKey = bucketKeys.fundingStateKey('pages-named.json');
@@ -464,6 +639,7 @@ export async function housekeeping(
     ...aiLedger,
     ...fundingTxn,
     ...fundingPages,
+    ...equalTreatment,
   ];
   if (doomed.some((key) => PROTECTED_PREFIXES.some((prefix) => key.startsWith(prefix)))) {
     throw new HousekeepingGuardError();
@@ -494,6 +670,7 @@ export async function housekeeping(
   for (const [prefix, deleted] of [
     [MONEY_PREFIXES.txn, fundingTxn.length],
     [MONEY_PREFIXES.pages, fundingPages.length],
+    [RECORDS_PREFIXES.equalTreatment, equalTreatment.length],
   ] as const) {
     log.info('housekeeping.deleted', { prefix, deleted });
   }
@@ -515,6 +692,7 @@ export async function housekeeping(
     opsSnapshots: opsSnapshots.length,
     fundingTxn: fundingTxn.length,
     fundingPages: fundingPages.length,
+    equalTreatment: equalTreatment.length,
   };
   log.info('housekeeping.done', { ...report });
   return report;
