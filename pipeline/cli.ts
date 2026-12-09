@@ -23,6 +23,7 @@ import { crawlRegistry } from './crawl/registry-read.ts';
 import { CRAWL_CATEGORIES, loadCrawlRegistries } from './crawl/registry-schema.ts';
 import type { CrawlCategory } from './crawl/registry-schema.ts';
 import { SHARD_BUDGET_MINUTES, gatherSizingInput, sizeCrawl } from './crawl/sizing.ts';
+import { groupByHost, stagesNotRun, templateHosts } from './bundle/stage-plan.ts';
 import { defaultBundleDeps, runBundle } from './bundle/writer.ts';
 import type { BundleDeps, BundleRunResult } from './bundle/writer.ts';
 import {
@@ -177,7 +178,7 @@ import {
 import { federalCycles } from './money/links.ts';
 import { discover, discoveryDeps } from './pay/discover.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
-import { defaultTemplatesDir } from './templates/load.ts';
+import { defaultTemplatesDir, listTemplateFiles } from './templates/load.ts';
 import { emptyRegroundCounts, regroundStates } from './templates/reground.ts';
 import type { RegroundCounts } from './templates/reground.ts';
 
@@ -545,7 +546,9 @@ function deriveCommand(module: StageModule): Command {
   };
 }
 
-const BUNDLE_USAGE = 'bundle [--kind full|geometry] [--state <ST,ST|all>] [--dry-run]';
+const BUNDLE_USAGE =
+  'bundle [--kind full|geometry] [--state <ST,ST|all>] [--plan-out <path> | --stages-ran <run id>] [--dry-run]';
+const STAGES_RAN = 'stages-ran';
 
 function bundleCommand(deps: CliDeps): Command {
   return {
@@ -555,16 +558,49 @@ function bundleCommand(deps: CliDeps): Command {
     needsFetcher: () => true,
     async run(ctx, args) {
       const kind = args.flags.get('kind') ?? 'full';
+      const planOut = args.flags.get(PLAN_OUT);
+      const stagesRan = args.flags.get(STAGES_RAN);
       if (
-        [...args.flags.keys()].some((flag) => flag !== 'kind') ||
-        (kind !== 'full' && kind !== 'geometry')
+        [...args.flags.keys()].some(
+          (flag) => flag !== 'kind' && flag !== PLAN_OUT && flag !== STAGES_RAN,
+        ) ||
+        (kind !== 'full' && kind !== 'geometry') ||
+        (planOut !== undefined && stagesRan !== undefined) ||
+        ((planOut !== undefined || stagesRan !== undefined) && kind !== 'full') ||
+        planOut === '' ||
+        (stagesRan !== undefined && !/^\d{1,20}$/.test(stagesRan))
       ) {
         console.error(`usage: pnpm run pipeline ${BUNDLE_USAGE}`);
         return 2;
       }
+      const wanted = args.states ?? 'all';
+      // D-1006: the states of stages 3 to 5, grouped so that no two groups name a common host.
+      const templateFiles = async () => {
+        const files = await listTemplateFiles(defaultTemplatesDir());
+        return wanted === 'all' ? files : files.filter((file) => wanted.includes(file.state));
+      };
+      if (planOut !== undefined) {
+        const groups = groupByHost(await templateHosts(await templateFiles()));
+        const path = isAbsolute(planOut) ? planOut : resolve(repoRoot(), planOut);
+        mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(path, `${JSON.stringify({ groups: groups.map((g) => g.join(',')) })}\n`);
+        console.log(
+          `groups=${String(groups.length)} states=${String(groups.reduce((n, g) => n + g.length, 0))}`,
+        );
+        return 0;
+      }
+      // With --stages-ran, the matrix of that workflow run ran stages 3 to 5; the bundle reruns none.
+      if (stagesRan !== undefined) {
+        const states = (await templateFiles()).map((file) => file.state);
+        const missing = await stagesNotRun(ctx.bucket, states, stagesRan);
+        if (missing.length > 0) {
+          ctx.log.error('bundle.stages_not_run', { missing, missingCount: missing.length });
+          return 1;
+        }
+      }
       const result = await deps.runBundle(
         ctx,
-        { kind, dryRun: args.dryRun, states: args.states ?? 'all' },
+        { kind, dryRun: args.dryRun, states: stagesRan === undefined ? wanted : [] },
         deps.bundleDeps(),
       );
       ctx.log.info('bundle.result', {

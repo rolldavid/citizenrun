@@ -284,7 +284,9 @@ describe('the command line', () => {
       expect(help).toContain(`  ${name}`);
     }
     expect(help).toContain('templates --check');
-    expect(help).toContain('bundle [--kind full|geometry] [--state <ST,ST|all>] [--dry-run]');
+    expect(help).toContain(
+      'bundle [--kind full|geometry] [--state <ST,ST|all>] [--plan-out <path> | --stages-ran <run id>] [--dry-run]',
+    );
     expect(help).toContain('--plan-out <path>');
   });
 
