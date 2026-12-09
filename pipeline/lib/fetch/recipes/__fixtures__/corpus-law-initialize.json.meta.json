@@ -1,0 +1,11 @@
+{
+  "url": "https://corpuslaw.us/api/mcp",
+  "method": "POST",
+  "fetchedAt": "2026-12-09T19:47:58.000Z",
+  "sha256": "f372831ac0b844e7d76edc8ae308235a44eb4a9432b47db1c0b5ef614927d464",
+  "contentType": "application/json",
+  "originalSha256": "c5beba3d3bce9507da402ea2a68372477743a678234fceaa276073e79fbca5c6",
+  "transformations": [
+    "the answer to initialize; removed the result's instructions text"
+  ]
+}

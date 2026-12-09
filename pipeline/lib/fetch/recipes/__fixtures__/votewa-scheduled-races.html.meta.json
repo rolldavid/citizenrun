@@ -1,0 +1,13 @@
+{
+  "url": "https://voter.votewa.gov/ScheduledRaces.aspx",
+  "method": "GET",
+  "fetchedAt": "2026-12-09T19:50:24.000Z",
+  "sha256": "6e543d3628c87bc0f407ab7d7c55c344c628542764ee4e71cbe9fae51a1e9124",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "d1341607cca48ba8fc4677be4706b395958302b71708dd9ec24a80a76993f77a",
+  "transformations": [
+    "kept the form element's start tag, its 26 input elements and its 3 select elements with their options, in page order, with their attribute values unchanged",
+    "dropped everything else: the head, scripts, the grid table, the page text and the closing markup outside the form",
+    "CRLF line ends converted to LF"
+  ]
+}

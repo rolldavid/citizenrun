@@ -1,0 +1,11 @@
+{
+  "url": "https://archive.org/wayback/available?url=sos.nh.gov/elections&timestamp=20261101",
+  "method": "GET",
+  "fetchedAt": "2026-12-09T19:49:44.000Z",
+  "sha256": "86089a73643e44974ea3dfa6c8ae6833c0e2fd1335279cbc7d9b6e258e8f8c38",
+  "contentType": "application/json",
+  "originalSha256": "86089a73643e44974ea3dfa6c8ae6833c0e2fd1335279cbc7d9b6e258e8f8c38",
+  "transformations": [
+    "none"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "url": "https://cfsapi.sos.nh.gov/api/ExportPublicData/GetExportPublicDownloadData",
+  "method": "POST",
+  "fetchedAt": "2026-12-09T19:51:08.000Z",
+  "sha256": "efc48123345251470612a45c3823eb0ce4f557220d5552501833edf9a9f1ea42",
+  "contentType": "text/html",
+  "originalSha256": "efc48123345251470612a45c3823eb0ce4f557220d5552501833edf9a9f1ea42",
+  "transformations": [
+    "none: the whole body of a 403 answer"
+  ]
+}
