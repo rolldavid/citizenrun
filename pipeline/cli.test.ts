@@ -9,7 +9,7 @@ import type { SampleOptions } from './bundle/sample.ts';
 import { defaultBundleDeps, runBundle } from './bundle/writer.ts';
 import type { BundleRunResult } from './bundle/writer.ts';
 import { commandNames, defaultCliDeps, main } from './cli.ts';
-import type { BundleOptions, CliDeps } from './cli.ts';
+import type { BundleOptions, CliDeps, CollectLocalArgs } from './cli.ts';
 import { loadEnv } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
 import { phrasesDraftCommand } from './extract/phrases-draft.ts';
@@ -233,6 +233,7 @@ describe('the command line', () => {
         'reachability',
         'browser-probe',
         'fetch',
+        'collect-local',
         'housekeeping',
         'home-copy',
         'datasets seed',
@@ -1394,6 +1395,112 @@ describe('browser-probe', () => {
         browser: 'skipped:terms',
       }),
     ]);
+  });
+});
+
+describe('collect-local', () => {
+  // The data files are checked by their own tests; skipping the check keeps each call quick.
+  const quick = { validateDataFiles: () => Promise.resolve() };
+
+  /** A fetcher that refuses every request; the recorded run never makes one. */
+  const refusingFetcher = {
+    fetch: () => Promise.reject(new Error('no request is made')),
+    download: () => Promise.reject(new Error('no request is made')),
+    isForbidden: () => false,
+    userAgent: 'fixture-agent',
+    close: () => Promise.resolve(),
+  } as unknown as PipelineFetcher;
+
+  /** The deps with a run that records what each command handed it. */
+  function recordingDeps(env: Readonly<Record<string, string>> = FIXTURE_ENV) {
+    const calls: CollectLocalArgs[] = [];
+    const fetchers: PipelineFetcher[] = [];
+    const made = fixtureDeps({
+      ...quick,
+      loadEnv: (envLog) => loadEnv(env, envLog),
+      makeFetcher: () => Promise.resolve(refusingFetcher),
+      collectLocal: (_ctx, local, fetcher) => {
+        calls.push(local);
+        fetchers.push(fetcher);
+        return Promise.resolve(0);
+      },
+    });
+    return { ...made, calls, fetchers };
+  }
+
+  it('is registered with its options, and fetch --hosts blocked stays as its alias', async () => {
+    const { deps } = fixtureDeps(quick);
+    expect(await main(['--help'], deps)).toBe(0);
+    const help = printed.join('\n');
+    expect(help).toContain('  collect-local [--state <ST>] [--item <id>] [--source <id>]');
+    expect(help).toContain('  fetch --hosts blocked [--state <ST>]');
+  });
+
+  it('fetch --hosts blocked runs the same code as collect-local', async () => {
+    bucketCalls.memory = true;
+    const { deps, calls, fetchers } = recordingDeps();
+    expect(await main(['fetch', '--hosts', 'blocked', '--state', 'NC'], deps)).toBe(0);
+    expect(await main(['collect-local', '--state', 'NC'], deps)).toBe(0);
+    expect(await main(['fetch', '--hosts', 'blocked'], deps)).toBe(0);
+    expect(await main(['collect-local'], deps)).toBe(0);
+    expect(await main(['fetch', '--hosts', 'blocked', '--state', 'all'], deps)).toBe(0);
+    expect(calls).toEqual([
+      { state: 'NC', item: null, source: null },
+      { state: 'NC', item: null, source: null },
+      { state: null, item: null, source: null },
+      { state: null, item: null, source: null },
+      { state: null, item: null, source: null },
+    ]);
+    expect(fetchers.every((fetcher) => fetcher === refusingFetcher)).toBe(true);
+  });
+
+  it('hands on --item and --source', async () => {
+    bucketCalls.memory = true;
+    const { deps, calls } = recordingDeps();
+    expect(await main(['collect-local', '--item', 'zz-fixture-item'], deps)).toBe(0);
+    expect(
+      await main(['collect-local', '--source', 'zz-fixture-source', '--state', 'OH'], deps),
+    ).toBe(0);
+    expect(calls).toEqual([
+      { state: null, item: 'zz-fixture-item', source: null },
+      { state: 'OH', item: null, source: 'zz-fixture-source' },
+    ]);
+  });
+
+  it('a usage error exits 2 before the environment is read', async () => {
+    const { deps, calls } = recordingDeps();
+    const strict = {
+      ...deps,
+      loadEnv: () => {
+        throw new Error('a usage error reads no environment');
+      },
+      makeFetcher: () => Promise.reject(new Error('a usage error makes no fetcher')),
+    };
+    for (const argv of [
+      ['collect-local', '--item', 'zz-a', '--source', 'zz-b'],
+      ['collect-local', '--item', 'Not_An_Id'],
+      ['collect-local', '--state', 'all'],
+      ['collect-local', '--state', 'NC,WA'],
+      ['collect-local', '--dry-run'],
+      ['collect-local', '--hosts', 'blocked'],
+      ['fetch'],
+      ['fetch', '--hosts', 'all'],
+      ['fetch', '--hosts', 'blocked', '--item', 'zz-a'],
+      ['fetch', '--hosts', 'blocked', '--state', 'NC,WA'],
+    ]) {
+      expect(await main(argv, strict), argv.join(' ')).toBe(2);
+    }
+    expect(calls).toEqual([]);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('in CI both names exit 2 with collect_local.ci_refused and run nothing', async () => {
+    bucketCalls.memory = true;
+    const { deps, calls, lines } = recordingDeps({ ...FIXTURE_ENV, CI: 'true' });
+    expect(await main(['collect-local'], deps)).toBe(2);
+    expect(await main(['fetch', '--hosts', 'blocked'], deps)).toBe(2);
+    expect(calls).toEqual([]);
+    expect(events(lines, 'collect_local.ci_refused')).toHaveLength(2);
   });
 });
 
