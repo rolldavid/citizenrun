@@ -100,6 +100,16 @@ import { runLocalFetch } from './lib/local-fetch.ts';
 import { dataDir, repoRoot } from './lib/paths.ts';
 import { PIPELINE_STATES } from './lib/states.ts';
 import { ReachabilityReportSchema, probeReachability } from './lib/reachability.ts';
+import { createLoader, openProbeBrowser } from './spike/browser-probe/load.ts';
+import type { PageLoader } from './spike/browser-probe/load.ts';
+import {
+  captureUrl,
+  parseHosts,
+  probeHosts,
+  readHostModes,
+  registerHosts,
+  targetsForHosts,
+} from './spike/browser-probe/probe.ts';
 import type { ReachabilityTarget } from './lib/reachability.ts';
 import {
   buildRunRecord,
@@ -2555,6 +2565,137 @@ async function recordsAndSpikeLabelSource(ctx: RunContext): ReturnType<LabelComm
   };
 }
 
+const FROM_REGISTER = 'from-register';
+const BROWSER_PROBE_USAGE =
+  'browser-probe (--hosts <h,h> | --from-register) [--capture <url> [--local-out <dir>]] [--out <path>]';
+
+type BrowserProbeArgs =
+  | { readonly mode: 'hosts'; readonly hosts: readonly string[]; readonly out: string | null }
+  | { readonly mode: 'register'; readonly out: string | null }
+  | { readonly mode: 'capture'; readonly url: string; readonly localOut: string | null };
+
+/**
+ * The probe's arguments: `--hosts` or `--from-register`, with `--out`; or `--capture <url>` alone,
+ * with `--local-out`. Null for anything else.
+ */
+function browserProbeArgs(args: ParsedArgs): BrowserProbeArgs | null {
+  const allowed = new Set(['hosts', FROM_REGISTER, 'capture', 'local-out', 'out']);
+  if (args.states !== null || args.dryRun || [...args.flags.keys()].some((f) => !allowed.has(f))) {
+    return null;
+  }
+  const hosts = args.flags.get('hosts');
+  const fromRegister = args.flags.get(FROM_REGISTER);
+  const capture = args.flags.get('capture');
+  const localOut = args.flags.get('local-out') ?? null;
+  const out = args.flags.get('out') ?? null;
+  if (fromRegister !== undefined && fromRegister !== SWITCH_ON) {
+    return null;
+  }
+  const modes = [hosts, fromRegister, capture].filter((value) => value !== undefined);
+  if (modes.length !== 1) {
+    return null;
+  }
+  if (capture !== undefined) {
+    if (out !== null || !SafeUrlSchema.safeParse(capture).success) {
+      return null;
+    }
+    return { mode: 'capture', url: capture, localOut };
+  }
+  if (localOut !== null) {
+    return null;
+  }
+  if (hosts !== undefined) {
+    const parsed = parseHosts(hosts);
+    return parsed === null ? null : { mode: 'hosts', hosts: parsed, out };
+  }
+  return { mode: 'register', out };
+}
+
+/**
+ * `browser-probe` (D-1005): per host, what the plain client and an honest headless browser get. A
+ * capture renders one page into a scratch folder for a fixture, or into `fixtures-capture/` in a run.
+ */
+function browserProbeCommand(): Command {
+  return {
+    name: 'browser-probe',
+    usage: BROWSER_PROBE_USAGE,
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      if (browserProbeArgs(args) === null) {
+        console.error(`usage: pnpm run pipeline ${BROWSER_PROBE_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args, fetcher) {
+      const parsed = browserProbeArgs(args);
+      if (parsed === null) {
+        console.error(`usage: pnpm run pipeline ${BROWSER_PROBE_USAGE}`);
+        return 2;
+      }
+      const live = requireFetcher(fetcher);
+      const browser: { opened: Promise<PageLoader> | null } = { opened: null };
+      const loader = (): Promise<PageLoader> => {
+        browser.opened ??= openProbeBrowser(live.userAgent).then((opened) =>
+          createLoader(opened, live, ctx.log),
+        );
+        return browser.opened;
+      };
+      try {
+        if (parsed.mode === 'capture') {
+          const captured = await captureUrl(
+            {
+              loader: await loader(),
+              bucket: ctx.bucket,
+              runId: ctx.runId,
+              localOut: parsed.localOut,
+            },
+            parsed.url,
+          );
+          if (captured.kind === 'not_saved') {
+            console.error(`browser-probe --capture: ${captured.result}`);
+            return 1;
+          }
+          console.log(
+            `browser-probe --capture: sha256=${captured.sha256} bytes=${String(captured.bytes)} saved=${captured.where}`,
+          );
+          return 0;
+        }
+        const sources = await loadSources();
+        const hosts =
+          parsed.mode === 'hosts'
+            ? parsed.hosts
+            : registerHosts(sources, await readHostModes(ctx.bucket));
+        const report = await probeHosts(
+          {
+            fetcher: live,
+            bucket: ctx.bucket,
+            log: ctx.log,
+            loader,
+            date: ctx.today,
+            isCi: ctx.isCi,
+          },
+          targetsForHosts(hosts, sources, (host) => live.isForbidden(host)),
+        );
+        const json = `${JSON.stringify(report, null, 2)}\n`;
+        process.stdout.write(json);
+        if (parsed.out !== null) {
+          writeFileSync(parsed.out, json);
+        }
+        return 0;
+      } finally {
+        if (browser.opened !== null) {
+          try {
+            await (await browser.opened).close();
+          } catch {
+            // A browser that failed to open has nothing to close.
+          }
+        }
+      }
+    },
+  };
+}
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
@@ -2849,6 +2990,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
         return 0;
       },
     },
+    browserProbeCommand(),
     wavesCommand,
     freshnessCommand,
     contestsMeasureCommand,
@@ -3435,7 +3577,8 @@ export async function main(
   const fetchSwitch = merge === null ? null : takeSwitch(merge.argv, FETCH_SWITCH);
   const noPublish = fetchSwitch === null ? null : takeSwitch(fetchSwitch.argv, NO_PUBLISH);
   const hourlySwitch = noPublish === null ? null : takeSwitch(noPublish.argv, HOURLY);
-  const replayState = hourlySwitch === null ? null : takeReplayState(hourlySwitch.argv);
+  const fromRegister = hourlySwitch === null ? null : takeSwitch(hourlySwitch.argv, FROM_REGISTER);
+  const replayState = fromRegister === null ? null : takeReplayState(fromRegister.argv);
   if (
     help === null ||
     check === null ||
@@ -3453,6 +3596,7 @@ export async function main(
     fetchSwitch === null ||
     noPublish === null ||
     hourlySwitch === null ||
+    fromRegister === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -3495,6 +3639,7 @@ export async function main(
       [fetchSwitch.on, FETCH_SWITCH],
       [noPublish.on, NO_PUBLISH],
       [hourlySwitch.on, HOURLY],
+      [fromRegister.on, FROM_REGISTER],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

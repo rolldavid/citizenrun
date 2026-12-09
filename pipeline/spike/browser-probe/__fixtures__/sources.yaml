@@ -1,0 +1,104 @@
+# Register rows for the browser probe's tests. Every host is under the reserved `.example` name;
+# no row describes a real source.
+- id: fixture-terms
+  kind: adapter
+  name: Fixture source whose terms forbid automated collection
+  publisher: Fixture publisher
+  url: https://terms.example/list
+  terms_url: https://terms.example/terms
+  terms_read_on: '2026-12-01'
+  basis: Fixture row.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: '2026-12-01'
+  ci_status: blocked
+  notes: null
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: '2026-12-01'
+  owner_item: fixture-terms-item
+- id: fixture-link-only
+  kind: adapter
+  name: Fixture source the app only links to
+  publisher: Fixture publisher
+  url: https://linked.example/
+  terms_url: null
+  terms_read_on: null
+  basis: Fixture row.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: blocked
+  notes: null
+  link_only: true
+- id: fixture-blocked
+  kind: adapter
+  name: Fixture source the runner found blocked
+  publisher: Fixture publisher
+  url: https://blocked.example/candidates/list
+  terms_url: https://blocked.example/terms
+  terms_read_on: '2026-12-01'
+  basis: Fixture row.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: '2026-12-01'
+  ci_status: blocked
+  notes: null
+- id: fixture-rendered
+  kind: adapter
+  name: Fixture source whose page needs scripts
+  publisher: Fixture publisher
+  url: https://rendered.example/app
+  terms_url: https://rendered.example/terms
+  terms_read_on: '2026-12-01'
+  basis: Fixture row.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: '2026-12-01'
+  ci_status: reachable
+  notes: null
+  mode: browser
+  mode_reason: script_rendered
+  mode_checked_on: '2026-12-01'
+- id: fixture-refused
+  kind: adapter
+  name: Fixture source that refused the plain client
+  publisher: Fixture publisher
+  url: https://refused.example/data
+  terms_url: https://refused.example/terms
+  terms_read_on: '2026-12-01'
+  basis: Fixture row.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: '2026-12-01'
+  ci_status: unknown
+  notes: null
+  mode: browser
+  mode_reason: refused_plain_client
+  mode_checked_on: '2026-12-01'
+- id: fixture-recorded
+  kind: adapter
+  name: Fixture source whose host a run recorded as challenged
+  publisher: Fixture publisher
+  url: https://recorded.example/page
+  terms_url: https://recorded.example/terms
+  terms_read_on: '2026-12-01'
+  basis: Fixture row.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: '2026-12-01'
+  ci_status: reachable
+  notes: null
+- id: fixture-plain
+  kind: adapter
+  name: Fixture source the plain client reads
+  publisher: Fixture publisher
+  url: https://plain.example/list.csv
+  terms_url: https://plain.example/terms
+  terms_read_on: '2026-12-01'
+  basis: Fixture row.
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: '2026-12-01'
+  ci_status: reachable
+  notes: null

@@ -231,6 +231,7 @@ describe('the command line', () => {
         'spike-labels',
         'spike-fec-selftest',
         'reachability',
+        'browser-probe',
         'fetch',
         'housekeeping',
         'home-copy',
@@ -1289,6 +1290,110 @@ describe('legistar-discover', () => {
     expect(events(lines, 'cli.done')).toEqual([expect.objectContaining({ exitCode: 1 })]);
     // A folder that holds no run has nothing to resume.
     expect(await main(['legistar-discover', '--out', out, '--resume'], deps)).toBe(2);
+  });
+});
+
+describe('browser-probe', () => {
+  // The data files are checked by their own tests; skipping the check keeps each call quick.
+  const quick = { validateDataFiles: () => Promise.resolve() };
+
+  /** A fetcher that holds no host forbidden and refuses every request. */
+  function refusingFetcher(): { fetcher: PipelineFetcher; requests: string[] } {
+    const requests: string[] = [];
+    const refuse = (req: FetchRequest) => {
+      requests.push(req.url);
+      return Promise.reject(new Error('no request is made'));
+    };
+    const fetcher = {
+      fetch: refuse,
+      download: refuse,
+      isForbidden: () => false,
+      userAgent: 'fixture-agent',
+      close: () => Promise.resolve(),
+    } as unknown as PipelineFetcher;
+    return { fetcher, requests };
+  }
+
+  it('is registered with its options', async () => {
+    const { deps } = fixtureDeps(quick);
+    expect(await main(['--help'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain(
+      '  browser-probe (--hosts <h,h> | --from-register) [--capture <url> [--local-out <dir>]] [--out <path>]',
+    );
+  });
+
+  it('a usage error exits 2 before the environment is read', async () => {
+    const { deps } = fixtureDeps({
+      ...quick,
+      loadEnv: () => {
+        throw new Error('a usage error reads no environment');
+      },
+      makeFetcher: () => Promise.reject(new Error('a usage error makes no fetcher')),
+    });
+    const out = join(dir, 'probe.json');
+    for (const argv of [
+      ['browser-probe'],
+      ['browser-probe', '--out', out],
+      ['browser-probe', '--hosts', 'a.example', '--from-register'],
+      ['browser-probe', '--hosts', 'a.example/path'],
+      ['browser-probe', '--hosts', 'https://a.example'],
+      ['browser-probe', '--from-register=yes'],
+      ['browser-probe', '--from-register', '--from-register'],
+      ['browser-probe', '--from-register', 'a.example'],
+      ['browser-probe', '--hosts', 'a.example', '--state', 'NC'],
+      ['browser-probe', '--hosts', 'a.example', '--dry-run'],
+      ['browser-probe', '--hosts', 'a.example', '--local-out', dir],
+      ['browser-probe', '--hosts', 'a.example', '--capture', 'https://a.example/'],
+      ['browser-probe', '--capture', 'http://a.example/'],
+      ['browser-probe', '--capture', 'not a url'],
+      ['browser-probe', '--capture', 'https://a.example/', '--out', out],
+      ['browser-probe', '--from-register', '--kind', 'full'],
+    ]) {
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+    expect(existsSync(out)).toBe(false);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('a host whose register row is link_only is skipped:terms with no request and no browser', async () => {
+    bucketCalls.memory = true;
+    const refusing = refusingFetcher();
+    const { deps, lines } = fixtureDeps({
+      ...quick,
+      makeFetcher: () => Promise.resolve(refusing.fetcher),
+    });
+    const out = join(dir, 'probe.json');
+    vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+    expect(
+      await main(['browser-probe', '--hosts', 'WWW.OpenSecrets.org', '--out', out], deps),
+    ).toBe(0);
+    expect(refusing.requests).toEqual([]);
+    const report = JSON.parse(await readFile(out, 'utf8')) as {
+      runner: boolean;
+      hosts: unknown[];
+    };
+    expect(report.runner).toBe(false);
+    expect(report.hosts).toEqual([
+      {
+        host: 'www.opensecrets.org',
+        http: 'skipped:terms',
+        browser: 'skipped:terms',
+        text_chars: null,
+        has_form: null,
+        has_table: null,
+      },
+    ]);
+    const [bucket] = bucketCalls.made;
+    expect(bucket?.keys().filter((key) => key.startsWith('pipeline-state/browser/probe/'))).toEqual(
+      [expect.stringMatching(/^pipeline-state\/browser\/probe\/\d{4}-\d{2}-\d{2}\.json$/)],
+    );
+    expect(events(lines, 'browser_probe.host')).toEqual([
+      expect.objectContaining({
+        host: 'www.opensecrets.org',
+        http: 'skipped:terms',
+        browser: 'skipped:terms',
+      }),
+    ]);
   });
 });
 
