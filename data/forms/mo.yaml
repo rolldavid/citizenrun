@@ -1,0 +1,115 @@
+# Missouri's official candidate forms (PIPE-forms, D-334): the Secretary of State's 2026 forms for
+# independent candidates and write-in candidates of the offices filed with the Secretary of State
+# (statewide, congressional, legislative and circuit judge offices, RSMo 115.353), and the Missouri
+# Ethics Commission's Statement of Committee Organization, which registers a candidate committee for a
+# state or local office (federal candidates register with the FEC). A party primary candidate's
+# declaration of candidacy is filed in person in the office of the election official (RSMo 115.355)
+# and its form is not posted, so it has no entry; county and local offices file with the county
+# election authority or the political subdivision on their own forms. The Secretary of State's
+# forms have no fillable fields. The Commission's statement has them, but filling its five pages
+# took over a second in a local run, too slow for the fill test's time limit, so it stays link only.
+- id: mo-independent-candidate-petition
+  kind: petition
+  title: Independent Candidate Petition
+  office_types:
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - us-senate
+    - us-house
+    - state-senate
+    - state-house
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.mo.gov/CMSImages/ElectionCandidates/2026FilingDocuments/IndependentCandidatePetition.pdf
+  field_map: null
+- id: mo-independent-candidate-declaration-non-federal
+  kind: declaration
+  title: Candidate Declaration Form
+  office_types:
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - state-senate
+    - state-house
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.mo.gov/CMSImages/ElectionCandidates/2026FilingDocuments/IndependentCandidateDeclaration-Non-federal.pdf
+  field_map: null
+- id: mo-independent-candidate-declaration-federal
+  kind: declaration
+  title: Candidate Declaration Form (Federal Office)
+  office_types:
+    - us-senate
+    - us-house
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.mo.gov/CMSImages/ElectionCandidates/2026FilingDocuments/IndependentCandidateDeclaration-Federal.pdf
+  field_map: null
+- id: mo-write-in-declaration-of-intent-non-federal
+  kind: declaration
+  title: Declaration of Intent Write-In Candidate
+  office_types:
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - state-senate
+    - state-house
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.sos.mo.gov/CMSImages/ElectionCandidates/2026FilingDocuments/Write-inCandidateDeclarationofIntent-Non-federal.pdf
+  field_map: null
+- id: mo-write-in-declaration-of-intent-federal
+  kind: declaration
+  title: Declaration of Intent Write-In Candidate (Federal Office)
+  office_types:
+    - us-senate
+    - us-house
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.sos.mo.gov/CMSImages/ElectionCandidates/2026FilingDocuments/Write-inCandidateDeclarationofIntent-Federal.pdf
+  field_map: null
+- id: mo-committee-registration
+  kind: finance_registration
+  title: Statement of Committee Organization And Electronic Filing Agreement
+  office_types:
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+    - county-executive
+    - county-commission
+    - county-clerk
+    - county-assessor
+    - county-treasurer
+    - county-row-other
+    - sheriff
+    - district-attorney
+    - mayor
+    - city-council
+    - city-officer
+    - township-board
+    - township-officer
+    - school-board
+    - community-college-board
+    - hospital-district-board
+    - water-district-board
+    - special-district-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.mec.mo.gov/WebDocs/PDF/Fillable/CampaignFinance/CO1.pdf
+  field_map: null
