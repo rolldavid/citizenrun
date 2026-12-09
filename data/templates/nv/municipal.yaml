@@ -1555,8 +1555,7 @@ government_types:
           quote: 'The offices of Carson City which are required to be filled by election are hereby designated nonpartisan offices.'
           citation: 'Carson City Charter § 5.005'
         powers: []
-        pay:
-          local: true
+        pay: null
         pay_range: null
         benefits: null
         eligibility: []
@@ -1596,8 +1595,7 @@ government_types:
           quote: 'The offices of Carson City which are required to be filled by election are hereby designated nonpartisan offices.'
           citation: 'Carson City Charter § 5.005'
         powers: []
-        pay:
-          local: true
+        pay: null
         pay_range: null
         benefits: null
         eligibility: []
