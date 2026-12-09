@@ -3807,11 +3807,27 @@
   basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Maine Legislature, Office of the Revisor of Statutes'
-  robots_checked_on: 2026-12-05
+  robots_checked_on: 2026-12-08
   ci_status: unknown
-  notes: 'Serves Title 21-A, section 802 (presidential electors by congressional district). The statute pages link a Maine Law and Disclaimer page (https://legislature.maine.gov/ros/LawsOfMaine/) that renders only by script, so no terms text was read. robots.txt of legislature.maine.gov disallows bill search and LawMakerWeb paths only.'
+  notes: "Serves Title 21-A, section 802 (presidential electors by congressional district), and the Maine Revised Statutes and the Constitution of Maine (https://legislature.maine.gov/doc/10674 and the 2024 compilation under /ros/LawsOfMaine/, the same host) that the Maine template cites: the statewide offices' and the chambers' powers, pay and qualifications (the Constitution; Titles 2, 4, 5, 20-A, 21-A, 24-A, 26 and 35-A); the county offices (Title 30-A sections 151, 171, 251, 283, 401, 706, 739, 751 and 1501, Title 23 section 2051, Title 33 section 602, Title 36 section 844); the towns and plantations (Title 30-A sections 2524 to 2526, 2601, 2671, 4301, 5603, 5706, 7004 and 7007, Title 36 sections 703, 708, 709, 756 and 841, Title 21-A sections 503-A, 505 and 631-A, Title 23 section 2701); the school boards (Title 20-A sections 1051, 1310, 1489, 1703 and 13201) and the statute pay file data/pay/statutes/me.yaml (Title 20-A sections 1251 and 1471); the soil and water conservation districts (Title 12 sections 6 and 101); the judges of probate (Title 4 section 301); and the party committees (Title 21-A sections 1, 311, 315, 321 and 322). The statute pages link a Maine Law and Disclaimer page (https://legislature.maine.gov/ros/LawsOfMaine/) that renders only by script, so no terms text was read. robots.txt of legislature.maine.gov disallows bill search and LawMakerWeb paths only (read 2026-12-08)."
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
+
+- id: me-courts
+  kind: crawl_host
+  name: 'Maine Judicial Branch'
+  publisher: 'State of Maine Judicial Branch'
+  url: https://www.courts.maine.gov/courts/find-a-court.html
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'State of Maine Judicial Branch'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  notes: "The Judicial Branch's court list, read for the Maine courts family: it lists the state courts, whose judges the Governor appoints, and no probate court (the probate courts are county courts), so the template cites nothing here. robots.txt answered 404 on 2026-12-08 (every path allowed). No terms page found (no terms link on the court pages read)."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: ne-statutes
   kind: crawl_host
@@ -3825,9 +3841,42 @@
   attribution: 'Nebraska Legislature'
   robots_checked_on: 2026-12-05
   ci_status: unknown
-  notes: 'Serves section 32-1038 (presidential electors at large and by congressional district). The disclaimer asks readers to confirm content against the printed official publication; the footer reads Copyright Nebraska Legislature, all rights reserved, so statutes are quoted with a link and not republished. robots.txt of nebraskalegislature.gov disallows three search paths and asks for a crawl delay of 3 seconds.'
+  notes: "Serves section 32-1038 (presidential electors at large and by congressional district), and the statute and constitution pages the Nebraska template cites (statutes.php and articles.php): the statewide offices' powers (Neb. Const. arts. III, IV and VII; Rev. Stat. chapters 32, 57, 66, 70, 72, 77 and 84) and the Legislature's qualifications (art. III, secs. 8 and 9); the county offices' powers (chapters 23, 32, 39, 71 and 77); the city, village and township powers (chapters 14 to 19, 23 and 39); the school boards, the State Board of Education, the community college boards and the Regents (chapters 79 and 85; art. VII, sec. 3); the special-district boards (chapters 3, 14, 23, 32, 35 and 39); the courts (art. V, secs. 2, 9 and 21; chapter 24, 25-21,219, chapters 43 and 48); the county convention delegates (32-707); the general term start (art. XVII, sec. 5); and the statute pay file data/pay/statutes/ne.yaml (2-3218, 35-506). The disclaimer asks readers to confirm content against the printed official publication; the footer reads Copyright Nebraska Legislature, all rights reserved, so statutes are quoted with a link and not republished. robots.txt of nebraskalegislature.gov disallows three search paths and asks for a crawl delay of 3 seconds."
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
+
+- id: ne-courts
+  kind: crawl_host
+  name: 'Nebraska Judicial Branch court pages'
+  publisher: 'Nebraska Supreme Court'
+  url: https://supremecourt.nebraska.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: official pages of the Nebraska courts, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Nebraska Judicial Branch'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "Serves the roster pages the Nebraska template cites (Supreme Court justices, Court of Appeals, district, county and separate juvenile court judges) and the separate juvenile courts' county list; the district pages (directories/district-map/district-1 to -12) are the second source of the judicial districts' counties. robots.txt is the stock Drupal file and disallows no path read. No terms page found; the footer links the State of Nebraska privacy policy."
+  hosts: [supremecourt.nebraska.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ne-workers-comp-court
+  kind: crawl_host
+  name: "Nebraska Workers' Compensation Court website"
+  publisher: "Nebraska Workers' Compensation Court"
+  url: https://www.newcc.gov/
+  terms_url: https://www.newcc.gov/home/website-disclaimer
+  terms_read_on: 2026-12-09
+  basis: 'Public government records: the court states its website information is public information and may be copied or distributed without permission.'
+  licence_spdx: null
+  attribution: "Nebraska Workers' Compensation Court"
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: 'Serves the Judges of the Court page, the roster_url of the compensation court entry and the second source of its six judgeships. robots.txt answers 404 (every path allowed).'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: tn-cic-code
   kind: crawl_host
@@ -4583,9 +4632,9 @@
   basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Ohio Legislative Service Commission'
-  robots_checked_on: 2026-12-04
+  robots_checked_on: 2026-12-09
   ci_status: unknown
-  notes: 'Serves the Revised Code sections and the Constitution that the Ohio template and rules module cite. robots.txt (200) is the one line "User-agent: * Disallow: /", read as disallowing every path; the statutes were read with a person''s web reading tool. Terms page not read.'
+  notes: 'Serves the Revised Code sections and the Constitution that the Ohio template and rules module cite: the statute pass cites the powers, eligibility and term starts of the statewide, county, municipal, township, school, special-district and court offices, the courts'' territories and judgeships, and the party committee''s eligibility. robots.txt read on 2026-12-04 as the one line "User-agent: * Disallow: /"; the pipeline''s fetcher read it as allowing the cited pages on 2026-12-08 and 2026-12-09 and grounded the template''s quotes there. Terms page not read.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -4648,9 +4697,9 @@
   basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Summit County'
-  robots_checked_on: 2026-12-04
+  robots_checked_on: 2026-12-09
   ci_status: unknown
-  notes: 'Serves the Summit County Charter that the Ohio template cites. robots.txt (200) disallows /cgi-bin/ only. Terms page not read.'
+  notes: "Serves the Summit County Charter that the Ohio template cites (the executive's and council's powers and the term starts of the executive, council and fiscal officer). robots.txt (200) disallows /cgi-bin/ only. Terms page not read."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -4664,9 +4713,9 @@
   basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Ohio Attorney General'
-  robots_checked_on: 2026-12-04
+  robots_checked_on: 2026-12-09
   ci_status: unknown
-  notes: 'Serves the formal opinion (OAG 2009-051) the Ohio template quotes for the Cuyahoga County charter. robots.txt answers 404 (every path allowed). Terms page not read.'
+  notes: "Serves the formal opinion (OAG 2009-051) the Ohio template quotes for the Cuyahoga County charter and the council's taxing authority. robots.txt answers 404 (every path allowed). Terms page not read."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -4778,9 +4827,9 @@
   basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'City of Toledo'
-  robots_checked_on: null
+  robots_checked_on: 2026-12-08
   ci_status: unknown
-  notes: "Serves the council composition and terms that the Ohio template cites for Toledo. Read with a person's web reading tool; robots.txt and terms not read."
+  notes: "Serves the council composition and terms that the Ohio template cites for Toledo, and the City Council page cited for the council's power to fix officers' and employees' pay. robots.txt answered 404 on 2026-12-08 (every path allowed). Terms page not read."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -6458,6 +6507,55 @@
   schedule:
     by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
 
+- id: wv-leg
+  kind: crawl_host
+  name: 'West Virginia Code and Constitution'
+  publisher: 'West Virginia Legislature'
+  url: https://code.wvlegislature.gov/
+  terms_url: https://www.wvlegislature.gov/termsofuse.cfm
+  terms_read_on: 2026-12-09
+  basis: 'Public government records: the West Virginia Code and the West Virginia Constitution, quoted with a link to the page. The Legislature''s Web Site Terms of Use & Disclaimer makes its information available "to provide immediate access to public information" and sets no limit on automated reading.'
+  licence_spdx: null
+  attribution: 'West Virginia Legislature'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: 'Serves the West Virginia Code (code.wvlegislature.gov, robots.txt disallows only /wp-admin/), the Constitution (www.wvlegislature.gov/WVCODE/WV_CON.cfm, whose robots.txt disallows /WVCODE/ for every agent; recorded, not limiting, D-982) and the enrolled acts of the Greater Huntington Park and Recreation District (www.wvlegislature.gov/Bill_Status/bills_text.cfm, 2011 HB 3004 and 2022 HB 4301) that the West Virginia template and rules module cite: the executive, legislative, county, municipal, school, conservation district, park district, court and party committee sections.'
+  hosts: [code.wvlegislature.gov, www.wvlegislature.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wv-courts
+  kind: crawl_host
+  name: 'West Virginia Judiciary court pages'
+  publisher: 'Supreme Court of Appeals of West Virginia'
+  url: https://www.courtswv.gov/
+  terms_url: https://www.courtswv.gov/terms-use
+  terms_read_on: 2026-12-09
+  basis: 'Public government records: official pages of the West Virginia courts, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'West Virginia Judiciary'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: 'Serves the Supreme Court of Appeals and Intermediate Court of Appeals roster pages the West Virginia template cites, and the judicial circuit and family court circuit maps and the dated judge and magistrate name maps read as the second source of the circuits, their counties and their judgeship counts. robots.txt disallows only Drupal system paths (/core/, /profiles/, /admin/, /search/, /user/ and the like), none of them read. Terms of Use read 2026-12-09: a security notice prohibits circumventing security features or interfering with the system; nothing restricts automated reading or reuse.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: wv-wvca
+  kind: crawl_host
+  name: 'West Virginia Conservation Agency'
+  publisher: 'West Virginia Conservation Agency'
+  url: https://wvca.us/
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government records: the state agency's pages on conservation district supervisors and the counties of each district, quoted with a link to the page."
+  licence_spdx: null
+  attribution: 'West Virginia Conservation Agency'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the supervisor page (https://wvca.us/distSupervisor.cfm: supervisors per county, Berkeley three and Kanawha five) and the 14 district pages (https://wvca.us/district/<id>.cfm) that the West Virginia special-district template cites. robots.txt (200) has no rule covering those paths. The home page links no terms, disclaimer or privacy page (read 2026-12-09); its footer reads "All Rights Reserved" and says nothing of automated reading.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: wy-sos-parties
   kind: crawl_host
   name: Wyoming political party information
@@ -6770,6 +6868,56 @@
   schedule:
     by_hand: 'Read by pnpm pipeline forms --state MN, which the weekly crawl workflow runs once GitHub Actions runs the pipeline.'
 
+- id: mn-leg
+  kind: crawl_host
+  name: 'Minnesota Statutes and Constitution'
+  publisher: 'Minnesota Office of the Revisor of Statutes'
+  url: https://www.revisor.mn.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the statutes and the constitution, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Minnesota Office of the Revisor of Statutes'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  notes: 'Serves the Minnesota Statutes and the Minnesota Constitution that the Minnesota template cites: the statewide offices (powers, terms, term starts, eligibility, pension trustee pay: the Constitution; chapters 8, 9, 11A, 45, 93, 127A, 175, 177, 201, 204D, 216A, 352, 353, 354); the county offices (chapters 145A, 163, 179A, 201, 204D, 274, 275, 326B, 382, 385, 387, 388, 394, 469, 641); the cities and towns (chapters 118A, 164, 179A, 204B, 205, 275, 326B, 365 to 367, 394, 412, 429, 444, 462, 469); the school boards (chapters 123B, 128D, 179A, 205A, 469); the soil and water conservation districts and the Three Rivers Park District (chapters 103C, 383B, 398); the courts (the Constitution, art. VI; chapters 2, 204B, 244, 278, 480A, 504B, 609); the precinct caucus offices (chapter 202A); and the statute pay file data/pay/statutes/mn.yaml (103C.315). The host links no terms page (the statute pages and /statutes/info read 2026-12-08); /statutes/info names the online statutes as an official publication. robots.txt (User-agent * disallows /alpha/, /beta/ and three search and status paths) allowed every page fetched.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mn-courts
+  kind: crawl_host
+  name: 'Minnesota Judicial Branch reports on the Legislative Reference Library'
+  publisher: 'Minnesota Legislative Reference Library'
+  url: https://www.leg.mn.gov/
+  terms_url: https://www.leg.mn.gov/leg/about.aspx
+  terms_read_on: 2026-12-08
+  basis: "Public government records: the Judicial Branch's reports to the Legislature, quoted with a link to the page."
+  licence_spdx: null
+  attribution: 'Minnesota Legislative Reference Library'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  notes: 'Serves the Minnesota Judicial Branch''s FY 2026-27 budget narratives (/docs/2025/Mandated/250098/) that the Minnesota courts template cites for the Court of Appeals'' judgeship count, and the mandated report /docs/2025/Mandated/250609.pdf that the statewide fragment cites for the chambers'' pay. robots.txt allows /docs/. The site''s policies page encourages linking "provided the source of the information is clearly identified". The Judicial Branch''s own host, mncourts.gov, answered a Cloudflare challenge on 2026-12-04 and 2026-12-08 and is not cited.'
+  hosts: [www.leg.mn.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mn-city-pages
+  kind: crawl_host
+  name: 'Minnesota city government pages'
+  publisher: 'Cities of Minneapolis, Saint Paul and New Hope'
+  url: https://www.minneapolismn.gov/government/charter-and-code-of-ordinances/government-structure/roles-mayor-and-council/
+  hosts: [www.minneapolismn.gov, www.stpaul.gov, www.newhopemn.gov]
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government information, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of Minneapolis; City of Saint Paul; City of New Hope'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  notes: "The cities' own pages on their councils, mayors and charters that the Minnesota municipal fragment cites for seats, terms and powers. Terms of use not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: me-sos-files
   kind: crawl_host
   name: 'Maine Department of the Secretary of State published files'
@@ -6828,9 +6976,9 @@
   basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'South Dakota Legislative Research Council'
-  robots_checked_on: 2026-12-06
+  robots_checked_on: 2026-12-09
   ci_status: unknown
-  notes: 'Serves the codified laws, constitution sections and administrative rules that the South Dakota template and rules module cite, read from the statute service under /api/Statutes/ (the /Statutes/ pages need scripts). robots.txt of sdlegislature.gov (200) disallows only /pdfviewer, /PDFViewer and four browser files for every user agent; robots.txt of mylrc.sdlegislature.gov (200) disallows nothing. Terms page not read.'
+  notes: 'Serves the codified laws, constitution sections and administrative rules that the South Dakota template and rules module cite, read from the statute service under /api/Statutes/ (the /Statutes/ pages need scripts): the statewide offices and the chambers (the Constitution; Titles 1, 2, 3, 4, 5, 12 and 49), the county offices (Titles 4, 7, 10, 11, 12, 23, 28 and 31), the municipalities and townships (Titles 3, 8, 9, 10, 11 and 31), the school boards (Titles 3, 10 and 13), the special districts (Titles 31, 34A, 38, 40, 46A and 49) and the statute pay file data/pay/statutes/sd.yaml (Title 34), the courts (Titles 16 and 21; the rules module also cites the Constitution, art. V) and the precinct committee members and state convention delegates (Title 12: SDCL 12-5-2, 12-5-4, 12-5-13, 12-6-3.2 and 12-6-6). robots.txt of sdlegislature.gov (200) disallows only /pdfviewer, /PDFViewer and four browser files for every user agent; robots.txt of mylrc.sdlegislature.gov (200) disallows nothing. Terms page not read.'
   hosts: [sdlegislature.gov, mylrc.sdlegislature.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -6862,9 +7010,27 @@
   basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'City of Sioux Falls'
-  robots_checked_on: 2026-12-06
+  robots_checked_on: 2026-12-09
   ci_status: unknown
-  notes: "Serves the city election handbook whose charter and ordinance text the South Dakota template's Sioux Falls council and mayor entries cite. robots.txt (200) has a User-agent * group whose Disallow lines name news, recreation and gallery pages, none under /files/. Terms page not read."
+  notes: "Serves the city election handbook whose charter and ordinance text the South Dakota template's Sioux Falls council and mayor entries cite, and /government/about and /government/council/about-the-council, which the mayor's powers quote (the veto). robots.txt (200) has a User-agent * group whose Disallow lines name news, recreation and gallery pages, none under /files/; it allowed every path the statute pass read (fetcher, 2026-12-09). Terms page not read."
+  hosts: [www.siouxfalls.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: sd-courts
+  kind: crawl_host
+  name: 'South Dakota Unified Judicial System court pages'
+  publisher: 'South Dakota Unified Judicial System'
+  url: https://ujs.sd.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: official pages of the South Dakota courts, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'South Dakota Unified Judicial System'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  notes: 'Serves the Supreme Court page and the seven circuit contacts pages that the South Dakota courts template cites as roster pages, and the circuit pages whose county lists check SDCL 16-5-1.2. robots.txt (200) is User-agent * with Allow /. Terms page not read.'
+  hosts: [ujs.sd.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -6880,7 +7046,7 @@
   attribution: 'Mississippi Secretary of State'
   robots_checked_on: '2026-12-04'
   ci_status: unknown
-  notes: "Serves the candidate qualifying guides, election calendars, the constitution, the political party pamphlet and the candidate forms that the Mississippi template, rules module, fixtures and data/forms/ms.yaml cite. robots.txt (200) has no group for the product token and no rule matching /content/ or /sites/default/files/. The documents under those paths answered 200; the HTML pages answered automated requests with a Cloudflare challenge on 2026-11-29 and the bare host a 403 on 2026-12-04, so the forms wait for the owner's seed (OI-local-fetches). Terms page not read."
+  notes: "Serves the candidate qualifying guides, election calendars, the constitution (both prints: /sites/default/files/publications/ and /content/documents/ed_pubs/pubs/), the 2026 Campaign Finance Guide (its reprint of 23-15-815), the political party pamphlet and the candidate forms that the Mississippi template, rules module, fixtures and data/forms/ms.yaml cite. robots.txt (200) has no group for the product token and no rule matching /content/ or /sites/default/files/. The documents under those paths answered 200; the HTML pages answered automated requests with a Cloudflare challenge on 2026-11-29 and the bare host a 403 on 2026-12-04, so the forms wait for the owner's seed (OI-local-fetches). Terms page not read."
   hosts: [www.sos.ms.gov, sos.ms.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -6895,9 +7061,9 @@
   basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Mississippi Legislature'
-  robots_checked_on: '2026-12-04'
+  robots_checked_on: '2026-12-08'
   ci_status: unknown
-  notes: 'Serves the session laws (the code sections as last amended) that the Mississippi template, rules module and fixtures quote. robots.txt answers 404 (every path allowed). Terms page not read.'
+  notes: 'Serves the session laws (the code sections as last amended, or as a later bill prints them in force) that the Mississippi template, rules module and fixtures quote, and the code-section lookups and measure lists that date each print. Cited for the statewide offices: 23-15-193 and 23-15-297 (2025 HB 291, 2022 SB 2358, HTML printings), 23-15-211 (2026 HB 21), 27-105-33 (2024 SB 2226), 25-11-15 and 25-11-121 (2024 HB 1590), 77-3-5 and 77-3-11 (2025 HB 943); for the county offices: 17-1-3, 19-3-41, 19-5-9, 19-25-13, 19-25-69, 23-15-153, 23-15-213, 23-15-231, 27-31-101, 27-35-50 and 27-35-89; for the municipal offices: 17-1-3, 21-3-5, 21-3-15, 21-19-25, 21-33-45, 21-35-5 and 27-31-101; for the school boards: 37-7-301, 37-57-104, 37-6-13, 37-5-7 and 37-7-207; for the Yazoo-Mississippi Delta levee board: Section 2, Chapter 170, Laws of 1922 (2002 SB 2542); for the courts: 9-3-9, 9-4-5, 9-5-1, 9-7-1, 9-9-5, 9-9-21, 11-51-77 and 23-15-991; for the county executive committees: 23-15-1054 (2017 HB 467) and 23-15-263 (2019 SB 2394). robots.txt answers 404 (every path allowed). Terms page not read.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -7055,10 +7221,27 @@
   basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Utah State Legislature'
-  robots_checked_on: 2026-12-04
+  robots_checked_on: 2026-12-09
   ci_status: unknown
-  notes: 'Serves the Utah Code sections and Constitution articles the Utah template and rules module cite (the versioned files under /xcode/). robots.txt (200): User-agent: * disallows /templates/, /includes/ and some /lfa/, /DynaBill/ and /av/ paths only; /xcode/ is allowed. The section pages load their text by script, so the versioned files are cited. Terms page not read.'
+  notes: 'Serves the Utah Code sections and Constitution articles the Utah template and rules module cite (the versioned files under /xcode/). The statute pass cites, among them, Constitution art. VI, secs. 3 to 7 and art. VII, secs. 1 and 8; Utah Code Title 10 (municipal powers and term start), Title 17 (county powers and term start), Titles 20A (elections, retention), 40, 49, 53E, 53F, 53G, 54, 59, 67, 72, 17C, 78A and 78B. robots.txt (200): User-agent: * disallows /templates/, /includes/ and some /lfa/, /DynaBill/ and /av/ paths only; /xcode/ is allowed. The section pages load their text by script, so the versioned files are cited. Terms page not read.'
   hosts: [le.utah.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ut-courts
+  kind: crawl_host
+  name: 'Utah State Courts court pages'
+  publisher: 'Utah State Courts'
+  url: https://www.utcourts.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: official pages of the Utah courts, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Utah State Courts'
+  robots_checked_on: 2026-12-08
+  ci_status: unknown
+  notes: "Serves the judges' roster pages the Utah template cites (roster_url of the Supreme Court, the Court of Appeals, the Business and Chancery Court and the eight district and juvenile courts) and the list of counties within the judicial districts. robots.txt (200): User-agent: * disallows paths matching *minutes*, *judgesbios*, *committees* and some others; the roster paths (judges-bios) and the district list are not matched. No terms page found; the privacy policy (/en/about/administration/privacy-policy.html) states no limit on reading the site."
+  hosts: [www.utcourts.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -7091,8 +7274,25 @@
   attribution: 'Tennessee General Assembly'
   robots_checked_on: '2026-12-04'
   ci_status: unknown
-  notes: 'Serves the bills, adopted amendments, public chapters and Code Commission reenactment volumes that the Tennessee template and rules module cite. robots.txt (200 on 2026-12-04) allows named search and archive crawlers and then reads User-agent: * Disallow: /; robots.txt alone forbids no fetch (D-982), and the templates run of 2026-12-07 read the cited pages with 200. Terms page not read.'
+  notes: 'Serves the bills, adopted amendments, public chapters and Code Commission reenactment volumes that the Tennessee template and rules module cite. The statute pass cites, among them, the House Legislative Manual text of the constitution (art. II, art. III, sec. 18, art. VII, secs. 1 and 5) and the Code Commission code bill volumes 1 of 2017, 2023, 2025 and 2026 and volume 2 of 2025 (Titles 5, 6, 7, 13, 41 and 49). robots.txt (200 on 2026-12-04) allows named search and archive crawlers and then reads User-agent: * Disallow: /; robots.txt alone forbids no fetch (D-982), and the templates run of 2026-12-09 read the cited pages with 200. Terms page not read.'
   hosts: [www.capitol.tn.gov, capitol.tn.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: tn-mtas
+  kind: crawl_host
+  name: 'University of Tennessee Municipal Technical Advisory Service charters and codes'
+  publisher: 'University of Tennessee Municipal Technical Advisory Service'
+  url: https://www.mtas.tennessee.edu/charters-codes/charters
+  terms_url: https://www.mtas.tennessee.edu/disclaimer
+  terms_read_on: '2026-12-09'
+  basis: 'Public government records: the city charters and municipal codes the service compiles and publishes for Tennessee cities, quoted with a link to the page (D-993 item 2).'
+  licence_spdx: null
+  attribution: 'University of Tennessee Municipal Technical Advisory Service'
+  robots_checked_on: '2026-12-09'
+  ci_status: unknown
+  notes: "Serves the private-act and home-rule charters the Tennessee municipal template cites (Bartlett, Millington, East Ridge) and the charter pages naming each city's charter type. robots.txt (200 on 2026-12-09) blocks one named crawler and allows the rest; the disclaimer page states no limit on automated reading. The templates run of 2026-12-09 read the cited PDFs with 200."
+  hosts: [www.mtas.tennessee.edu]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -7343,14 +7543,14 @@
   name: 'Montana Code Annotated and Constitution'
   publisher: 'Montana Legislature'
   url: https://mca.legmt.gov/bills/mca/
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://mt.gov/discover/disclaimer
+  terms_read_on: 2026-12-09
   basis: 'Public government records: statutes, the constitution and session laws, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Montana Legislature'
-  robots_checked_on: 2026-12-07
+  robots_checked_on: 2026-12-09
   ci_status: unknown
-  notes: 'Serves the Montana Code Annotated sections and Constitution articles the Montana template and rules module cite (2025 and 2023 editions), and the session laws and holdover-senator map on archive.legmt.gov. robots.txt of mca.legmt.gov answered 404 on 2026-12-07. Terms page not read.'
+  notes: "Serves the Montana Code Annotated sections and Constitution articles the Montana template and rules module cite (2025 and 2023 editions), and the session laws and holdover-senator map on archive.legmt.gov. The statute pass cites here the powers of the statewide officers and commission (Const. arts. VI, X; MCA 2-15, 13-1, 13-37, 33-16, 69-3, 69-8), the county commission and officers (Titles 7, 13, 15, 50, 76), the mayor and council (Titles 7, 15, 50, 76), the school, college and state superintendent (Const. art. X; Title 20), the fire, water and sewer and conservation boards (Titles 7, 76) and the courts (Title 3; 70-27-101); the term starts (5-2-102, Const. art. VI sec. 1, 69-1-105, 3-2-401, 7-4-4107, 20-3-202, 7-13-2234); the district boards pay sections (7-13-2273, 76-15-313) and the statute pay file data/pay/statutes/mt.yaml; and the precinct committee representatives (13-38-201, 13-38-202). robots.txt of mca.legmt.gov answered 404 on 2026-12-07 and 2026-12-09. The Legislature's site links its disclaimer to the state portal's page (accessibility and web standards, no restriction on reading or quoting); each MCA page notes that the printed version prevails over the Internet version."
   hosts: [mca.legmt.gov, archive.legmt.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -7365,9 +7565,10 @@
   basis: 'Public government records: rosters and official pages, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Montana Judicial Branch'
-  robots_checked_on: null
+  robots_checked_on: 2026-12-09
   ci_status: unknown
-  notes: 'Serves the Clerk of the Supreme Court and court pages the Montana template cites. robots.txt not read. Terms page not read.'
+  notes: 'Serves the Clerk of the Supreme Court and court pages the Montana template cites, the Supreme Court justices page and the 22 Court Locator district pages the courts template cites as roster pages, and the District Courts page whose county list and judge count check MCA 3-5-101 and 3-5-102. robots.txt answered 404 on 2026-12-09 (the server returns its not-found page), so every path is allowed. Terms page not read.'
+  hosts: [courts.mt.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -7664,6 +7865,39 @@
   schedule:
     by_hand: 'Read by pnpm pipeline forms --state PA, which the weekly crawl workflow runs once GitHub Actions runs the pipeline.'
 
+- id: pa-leg
+  kind: crawl_host
+  name: 'Pennsylvania Consolidated and Unconsolidated Statutes and Constitution'
+  publisher: 'Pennsylvania General Assembly'
+  url: https://www.palegis.us/
+  terms_url: https://www.palegis.us/privacy-policy
+  terms_read_on: 2026-12-09
+  basis: "Public government records: the Pennsylvania Constitution and the Consolidated and Unconsolidated Statutes, quoted with a link to the page. The General Assembly's site publishes no terms of use; its privacy policy covers text and email subscriptions and sets no limit on automated reading."
+  licence_spdx: null
+  attribution: 'Pennsylvania General Assembly'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: 'Serves the Constitution and the statutes that the Pennsylvania template, rules module and statute pay file cite, on the former host www.legis.state.pa.us (whole-title pages under /WU01/LI/LI/CT/HTM/ and unconsolidated acts under /WU01/LI/LI/US/HTM/<year>/0/<act>..HTM; robots.txt allows /WU01/LI/, disallows only script, search and cfdocs paths and asks a Crawl-delay of 5 seconds) and its successor www.palegis.us (view-statute pages; robots.txt has no * group). Cited: the Constitution (art. V among others); the Election Code; the Administrative Code; the Fiscal Code; the Commonwealth Attorneys Act; Titles 8, 11, 16, 24, 42 (chapters 5, 7, 9, 11, 15, 31 and 97), 44 (section 7111), 53 (chapters 55 and 56), 61, 66, 71 and 74 (chapter 17) of the Consolidated Statutes; the Second Class Township Code (1933 Act 69, and data/pay/statutes/pa.yaml under 53 P.S. 65606(a)); 1937 Act 320, 1945 Act 394, 1968 Act 247 (the Municipalities Planning Code) and 1977 Act 76; the Public School Code of 1949; the County Pension Law; the Local Economic Revitalization Tax Assistance Act; the Housing Authorities, Urban Redevelopment and Economic Development Financing laws; and the Landlord and Tenant Act of 1951.'
+  hosts: [www.legis.state.pa.us, www.palegis.us]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: pa-courts
+  kind: crawl_host
+  name: 'Unified Judicial System of Pennsylvania court pages'
+  publisher: 'Administrative Office of Pennsylvania Courts'
+  url: https://www.pacourts.us/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: official pages of the Pennsylvania courts, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Unified Judicial System of Pennsylvania'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: 'Serves the court roster pages the Pennsylvania courts template names as roster_url (the Supreme, Superior and Commonwealth Court judges, the common pleas judges, the Philadelphia Municipal Court judges) and the Courts of Common Pleas page read as a second source for the number of judicial districts. The roster pages draw their lists with a script. robots.txt answered 404 on 2026-12-09 (every path allowed). No terms page is linked from the site footer; terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: dc-code
   kind: crawl_host
   name: 'Code of the District of Columbia'
@@ -7671,12 +7905,12 @@
   url: https://code.dccouncil.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public government records: statutes, charters, election calendars and official notices, quoted with a link to the page.'
+  basis: 'Public government records: the District of Columbia Official Code and the Home Rule Act as codified, quoted with a link to the section. Each page states: "The codes and laws on this website are in the public domain."'
   licence_spdx: null
   attribution: 'Council of the District of Columbia'
-  robots_checked_on: 2026-12-07
+  robots_checked_on: 2026-12-09
   ci_status: unknown
-  notes: 'Serves the D.C. Code sections and District laws that the District of Columbia template and rules module cite. robots.txt of code.dccouncil.gov (200) allows every path for every user agent but /_* and disallows named AI crawlers, not this product token. Each page''s footer reads "The codes and laws on this website are in the public domain. Please do not scrape. Instead, bulk download the HTML or XML."; the template grounding reads one page per cited section at the policy''s pace. Terms page not read.'
+  notes: 'Serves the D.C. Official Code sections and District laws that the District of Columbia template and rules module cite (Titles 1, 6, 9, 23, 28, 32, 34, 38, 42 and 47; the WMATA Compact at 9-1107.01). robots.txt of code.dccouncil.gov (200): User-Agent * Allow /, with Content-signal search=yes, ai-train=no, and Disallow /_* for every agent; it disallows named AI crawlers, not this product token. Each page''s footer reads "The codes and laws on this website are in the public domain. Please do not scrape. Instead, bulk download the HTML or XML."; the template cites single section pages, fetched once a day with conditional requests at the policy''s pace. Terms page not found.'
   hosts: [code.dccouncil.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -7903,14 +8137,14 @@
   name: 'City and County of Honolulu charter and elections pages'
   publisher: 'City and County of Honolulu'
   url: https://www.honolulu.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public government records: charters, election calendars and official notices, quoted with a link to the page.'
+  terms_url: https://www.honolulu.gov/policy
+  terms_read_on: 2026-12-09
+  basis: 'Public government records quoted with a link to the page. The city site policy: "anyone may view, copy or distribute information found here without obligation to the City, unless otherwise stated on particular materials".'
   licence_spdx: null
   attribution: 'City and County of Honolulu'
-  robots_checked_on: 2026-12-07
+  robots_checked_on: 2026-12-09
   ci_status: unknown
-  notes: 'Serves the Revised Charter of Honolulu and the city clerk pages the Hawaii template and rules module cite. robots.txt (200): the * group disallows only /autodiscover/ and event paths. Terms page not read.'
+  notes: 'Serves the Revised Charter of Honolulu (the 2025 edition, https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf: the prosecuting attorney, the mayor and the council), the Neighborhood Plan and the city clerk pages that the Hawaii template and rules module cite. robots.txt (200): it refuses some named crawlers, the product token is not named, and the * group disallows only /autodiscover/ and event paths; /cor/ is allowed.'
   hosts: [www.honolulu.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -7925,9 +8159,9 @@
   basis: 'Public government records: charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'County of Maui'
-  robots_checked_on: 2026-12-07
+  robots_checked_on: 2026-12-09
   ci_status: unknown
-  notes: 'Serves the Charter of the County of Maui and the County Clerk elections pages (mauicountyvotes.gov) the Hawaii template and rules module cite. robots.txt (200) on both hosts. Terms pages not read.'
+  notes: 'Serves the Charter of the County of Maui (the January 1, 2025 edition, https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf: the council, mayor and term-start values) and the County Clerk elections pages (mauicountyvotes.gov) the Hawaii template and rules module cite. robots.txt (200) on both hosts; www.mauicounty.us disallows only /wp-admin/. Terms pages not read.'
   hosts: [www.mauicounty.us, mauicountyvotes.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -7942,9 +8176,9 @@
   basis: 'Public government records: charters, election calendars and official notices, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'County of Kauai'
-  robots_checked_on: 2026-12-07
+  robots_checked_on: 2026-12-09
   ci_status: unknown
-  notes: 'Serves the Charter of the County of Kauai and the County Clerk elections pages the Hawaii template and rules module cite. robots.txt (200). Terms page not read.'
+  notes: 'Serves the Charter of the County of Kauai (the 2022 codified charter, https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf: the council, mayor and prosecuting attorney) and the County Clerk elections pages the Hawaii template and rules module cite. robots.txt (200) does not disallow /files/. Terms page not read.'
   hosts: [www.kauai.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -8122,7 +8356,7 @@
   attribution: 'Colorado General Assembly'
   robots_checked_on: 2026-12-06
   ci_status: unknown
-  notes: "Serves the General Assembly's own pages the Colorado statute pay file may cite, among them Legislative Council Staff's 'Salaries for Legislators, Statewide Elected Officials, and County Officers' (https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county), which links the memo 'Salaries for Elected County Offices for terms beginning in 2026 and 2027' as a PDF. The Colorado Revised Statutes themselves are not on this host: https://leg.colorado.gov/laws/colorado-revised-statutes links only the statutes hosted by LexisNexis, whose page (advance.lexis.com, opened once on 2026-12-06) sets a browser fingerprint cookie by script before it shows anything, so it was not read further and the statute pages wait for copies saved by hand (OI-local-fetches). Robots: leg.colorado.gov (200) disallows administrative paths and file downloads such as /bill_files/*/download, and allows the rest; content.leg.colorado.gov (200) is a Drupal file whose disallowed paths are administrative."
+  notes: "Serves the General Assembly's own pages the Colorado statute pay file may cite, among them Legislative Council Staff's 'Salaries for Legislators, Statewide Elected Officials, and County Officers' (https://content.leg.colorado.gov/agencies/legislative-council-staff/salaries-legislators-statewide-elected-officials-and-county), which links the memo 'Salaries for Elected County Offices for terms beginning in 2026 and 2027' as a PDF. The Colorado Revised Statutes themselves are not on this host: https://leg.colorado.gov/laws/colorado-revised-statutes links only the statutes hosted by LexisNexis, whose page (advance.lexis.com, opened once on 2026-12-06) sets a browser fingerprint cookie by script before it shows anything, so it was not read further and the statute pages wait for copies saved by hand (OI-local-fetches). Robots: leg.colorado.gov (200) disallows administrative paths and file downloads such as /bill_files/*/download, and allows the rest; content.leg.colorado.gov (200) is a Drupal file whose disallowed paths are administrative. The Office of Legislative Legal Services publishes the Colorado Revised Statutes 2026 on olls.info (its home page redirects to content.leg.colorado.gov): one file a title (https://olls.info/crs/crs2026-title-NN.pdf and .htm, the Constitution as title 00) and https://olls.info/crs-archive/CRS-2026-*.htm, which the Colorado template, rules module and statute pay file cite; the counties fragment cites the office's 2024 title PDFs on content.leg.colorado.gov (1-1-110 to 43-2-119). Robots of olls.info (200): User-agent * disallows /crs-archive/ only, recorded and not limiting (D-982)."
   state: CO
   hosts: [leg.colorado.gov, content.leg.colorado.gov, olls.info]
   robots_decisions:
@@ -8138,8 +8372,88 @@
       decision: allowed
       rule: null
       checked_on: 2026-12-07
+    - url: 'https://olls.info/crs/crs2026-title-00.pdf'
+      decision: allowed
+      rule: null
+      checked_on: 2026-12-09
+    - url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      decision: disallowed
+      rule: 'Disallow: /crs-archive/'
+      checked_on: 2026-12-09
+    - url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+      decision: disallowed
+      rule: 'Disallow: /crs-archive/'
+      checked_on: 2026-12-09
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: co-denver
+  kind: crawl_host
+  name: 'City and County of Denver'
+  publisher: 'City and County of Denver'
+  url: https://www.denvergov.org/
+  terms_url: https://www.denvergov.org/Terms-of-Use
+  terms_read_on: 2026-12-09
+  basis: "Public government records quoted with a link to the page. The Terms of Use copyright notice reserves distribution, mirroring and re-use of the site's text and graphics and says nothing of automated reading; the templates quote the charter's own sentences, which are law, with a link, and keep no copy of a page."
+  licence_spdx: null
+  attribution: 'City and County of Denver'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "Serves the city charter (https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf, the city's copy dated 7/21/2020, which still places the general election in May; §§ 1.2.11, 2.2.1, 2.6.1, 3.2.1, 3.2.4, 3.2.9, 3.3.5, 4.1.1, 4.1.5, 7.4.1, 8.1.2, 8.2.5 and 10.1.2), the Elections Division's 2027 municipal candidate information packet and the How City Government Works page, which the Colorado template cites for Denver's charter offices: the mayor's and council's powers, the Clerk and Recorder's election powers, the county court, the offices' counts, terms, term starts and qualifications. Robots: disallows /404, accessibility documents and similar paths; the charter path is allowed."
+  state: CO
+  hosts: [www.denvergov.org]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: co-lakewood
+  kind: crawl_host
+  name: 'City of Lakewood'
+  publisher: 'City of Lakewood'
+  url: https://www.lakewoodco.gov/
+  terms_url: https://www.lakewoodco.gov/Site-Footer/Footer-Widgets/Digital-Privacy-Policy
+  terms_read_on: 2026-12-09
+  basis: "The charter is the city's law, quoted with a link to its page. The site's privacy policy sets no condition on reading or quoting public pages."
+  licence_spdx: null
+  attribution: 'City of Lakewood'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: 'The Colorado municipal template cites the Lakewood charter (https://www.lakewoodco.gov/files/assets/public/v/1/city-clerks-office/pdfs/municipal-code/charter.pdf, §§ 2.1 to 2.3, 2.6) and the City Council and Elections pages. Robots: a long list of disallowed site paths, none under /files/assets/ or the council pages.'
+  state: CO
+  hosts: [www.lakewoodco.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: co-courts
+  kind: crawl_host
+  name: 'Colorado Judicial Branch court pages'
+  publisher: 'Colorado Judicial Branch'
+  url: https://www.coloradojudicial.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: official pages of the Colorado courts, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Colorado Judicial Branch'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "Serves the Supreme Court page (the justices' count, cited by the Colorado courts template), the Court of Appeals judges page (roster) and the Trial Courts by District list the courts family read as the second source of the judicial districts' counties. robots.txt is Drupal's default and allows every path the template names. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: co-denver-county-court
+  kind: crawl_host
+  name: 'Denver County Court'
+  publisher: 'County Court of the City and County of Denver'
+  url: https://www.denvercountycourt.org/
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government records: the court's own pages, quoted with a link to the page."
+  licence_spdx: null
+  attribution: 'Denver County Court'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "Serves the home page (the court's judgeship count) and the Judicial Officers page (roster) that the Colorado courts template cites for the Denver County Court. robots.txt disallows nothing. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
 - id: in-iga
   kind: crawl_host
@@ -8162,6 +8476,54 @@
       checked_on: 2026-12-06
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: in-agencies
+  kind: crawl_host
+  name: 'Indiana state agency guidance (State Board of Accounts, Department of Local Government Finance)'
+  publisher: 'Indiana State Board of Accounts; Indiana Department of Local Government Finance'
+  url: https://www.in.gov/sboa/
+  terms_url: https://www.in.gov/core/terms_of_use.html
+  terms_read_on: 2026-11-29
+  basis: 'Link only: the in.gov terms forbid automated collection or reuse, as recorded for the in-sos row; public government guidance quoting the Indiana Code, cited with a link.'
+  licence_spdx: null
+  attribution: 'Indiana State Board of Accounts; Indiana Department of Local Government Finance'
+  robots_checked_on: 2026-11-29
+  ci_status: unknown
+  notes: "Cited by the Indiana templates, in place of the Indiana Code whose host iga.in.gov serves a script shell: for the county officers' powers, /sboa/political-subdivisions/counties/sheriff, /sboa/political-subdivisions/counties/treasurer/, /sboa/WebReports/B38184.pdf, /sboa/files/Byrns_Payroll_2025-Spring-Auditors_Part-1-Virtual.pdf, /sboa/files/Rogers_Appropriations_2018.pdf and /dlgf/files/2024-presentations/240124-Wood-Presentation-Assessor-Responsibilities.pdf; for the township, city and town offices' powers and term starts, the township manual chapters (/sboa/files/TWPCH-02-2021.pdf, TWPCH-04-2021.pdf, TWPCH-05-2021.pdf, Township-Manual-Chapter-2.pdf, Township-Manual-Chapter-6.pdf) and two training decks (/sboa/files/Caldwell-2020-Regional-4-NEO-Salary-Ordinance.pdf, /sboa/files/SBOA-Clerk-Treasurers-and-Town-Councils.pdf). robots.txt of www.in.gov has no Disallow line. The pipeline does not fetch the host; its pages ground from copies the owner saves (D-990)."
+  state: IN
+  link_only: true
+
+- id: in-election-division
+  kind: crawl_host
+  name: 'Election Division calendars, candidate guides and legislation summaries'
+  publisher: 'Indiana Election Division'
+  url: https://www.in.gov/sos/elections/
+  terms_url: https://www.in.gov/core/terms_of_use.html
+  terms_read_on: 2026-11-29
+  basis: 'Link only: the in.gov terms forbid automated collection or reuse, as recorded for the in-sos row.'
+  licence_spdx: null
+  attribution: 'Indiana Election Division'
+  robots_checked_on: 2026-11-29
+  ci_status: unknown
+  notes: "The Election Administrator's calendars and manual, Candidate Guides and legislation summaries the Indiana template and rules module cite in place of the unreadable Indiana Code: school boards (the 2026 calendar's January 1, 2027 term start, the 2026 Candidate Guide, the 2025 summary); the Secretary of State's audit rules (the 2026 Election Administrator's Manual, IC 3-12-13-7); the legislators' and town judges' qualifications (the 2024 and 2026 Candidate Guides, https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf); the judges' retention statements (the 2022, 2024 and 2026 calendars). The candidate lists on the same host are the in-sos row. The pipeline does not fetch the host; its pages ground from copies the owner saves (D-990)."
+  state: IN
+  link_only: true
+
+- id: in-courts
+  kind: crawl_host
+  name: 'Indiana Judicial Branch court pages'
+  publisher: 'Indiana Supreme Court, Office of Judicial Administration'
+  url: https://www.in.gov/courts/
+  terms_url: https://www.in.gov/core/terms_of_use.html
+  terms_read_on: 2026-11-29
+  basis: 'Link only: the in.gov terms forbid automated collection or reuse, as recorded for the in-sos row; official court pages quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Indiana Judicial Branch'
+  robots_checked_on: 2026-11-29
+  ci_status: unknown
+  notes: "Serves the court pages the Indiana courts template cites: the structure chart (https://www.in.gov/courts/files/in-court-structure-chart.txt) and the Small Claims Manual (https://www.in.gov/courts/files/small-claims-manual.pdf) for the trial, city and town judges' powers, the Supreme Court's and the Tax Court's about pages (/courts/supreme/about, /courts/tax/about), the retention page and the court directory (/courts/files/court-directory.pdf); and the Center Township Small Claims Court's page (https://www.in.gov/townships/center49/small-claims-court/about-the-court/) for the Marion County small claims judges. robots.txt of www.in.gov has no Disallow line. The pipeline does not fetch the host; its pages ground from copies the owner saves (D-990)."
+  state: IN
+  link_only: true
 
 - id: socrata-pay-datacambridgemagov-ixg8-tyau
   kind: dataset

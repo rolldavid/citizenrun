@@ -1,0 +1,67 @@
+# Statute pay file for Montana (PIPE-pay, D-942). Each entry is read on its official page and its
+# quotes are grounded by the pay stage; a maximum is never pay (D-317).
+schema_version: 1
+state: 'MT'
+entries:
+  - key: 'mt-county-water-sewer-district-maximum-500'
+    office_types: ['water-district-board']
+    applies_to:
+      jurisdiction_kind: 'special_district'
+      special_district_functions: null
+      name_pattern: '^(?!.*(maintenance|resort area|authority)).*\b(water|sewer)\b.*\b(district|distict|dist|dt)\b'
+      population_min: null
+      population_max: 500
+    pay: null
+    pay_max:
+      amount_cents: 6000
+      period: 'month'
+      annual_cap_cents: null
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0220/section_0730/0070-0130-0220-0730.html'
+      quote: '(a) $60 in districts with a population of no more than 500 persons;'
+      citation: 'MCA 7-13-2273(2)(a)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'A larger monthly salary proposed by the board president stands when the district voters approve it (7-13-2273(3)).'
+
+  - key: 'mt-county-water-sewer-district-maximum-5000'
+    office_types: ['water-district-board']
+    applies_to:
+      jurisdiction_kind: 'special_district'
+      special_district_functions: null
+      name_pattern: '^(?!.*(maintenance|resort area|authority)).*\b(water|sewer)\b.*\b(district|distict|dist|dt)\b'
+      population_min: 501
+      population_max: 5000
+    pay: null
+    pay_max:
+      amount_cents: 8000
+      period: 'month'
+      annual_cap_cents: null
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0220/section_0730/0070-0130-0220-0730.html'
+      quote: '(b) $80 in districts with a population that exceeds 500 but is no more than 5,000 persons;'
+      citation: 'MCA 7-13-2273(2)(b)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'A larger monthly salary proposed by the board president stands when the district voters approve it (7-13-2273(3)).'
+
+  - key: 'mt-county-water-sewer-district-maximum-over-5000'
+    office_types: ['water-district-board']
+    applies_to:
+      jurisdiction_kind: 'special_district'
+      special_district_functions: null
+      name_pattern: '^(?!.*(maintenance|resort area|authority)).*\b(water|sewer)\b.*\b(district|distict|dist|dt)\b'
+      population_min: 5001
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 10000
+      period: 'month'
+      annual_cap_cents: null
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0220/section_0730/0070-0130-0220-0730.html'
+      quote: '(c) $100 in districts with a population of more than 5,000 persons.'
+      citation: 'MCA 7-13-2273(2)(c)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'A larger monthly salary proposed by the board president stands when the district voters approve it (7-13-2273(3)).'
