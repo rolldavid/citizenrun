@@ -1,6 +1,5 @@
 {
   "url": "https://corpuslaw.us/api/mcp",
-  "method": "POST",
   "fetchedAt": "2026-12-09T19:48:14.000Z",
   "sha256": "183eb1f0a2590e82337774d48619cbfcfaf45024ca6547787e3f0bc0fb19b903",
   "contentType": "application/json",

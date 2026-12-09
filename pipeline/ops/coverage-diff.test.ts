@@ -21,7 +21,7 @@ import type { CoverageDiffRow } from './coverage-diff.ts';
 import { NOW } from './__fixtures__/zz-inputs.ts';
 
 function fixtureReport(name: 'before' | 'after'): CoverageStats {
-  const path = join(import.meta.dirname, '__fixtures__', 'coverage-diff', `${name}.json`);
+  const path = join(import.meta.dirname, '__fixtures__', 'coverage-diff', `zz-${name}.json`);
   return CoverageStatsSchema.parse(JSON.parse(readFileSync(path, 'utf8')));
 }
 

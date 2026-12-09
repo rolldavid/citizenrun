@@ -1,9 +1,8 @@
 {
   "url": "https://campaignfinanceapi.ohiosos.gov/api/PublicRole/GetPublicMenus",
-  "method": "GET",
-  "fetchedAt": "2026-12-09T20:12:00Z",
+  "fetchedAt": "2026-12-09T20:12:00.000Z",
   "sha256": "b1771fb8b7c9f81787218e67431af7356447b04ae3c4c2391feabbcac263a855",
-  "contentType": null,
+  "contentType": "application/octet-stream",
   "originalSha256": "b1771fb8b7c9f81787218e67431af7356447b04ae3c4c2391feabbcac263a855",
   "transformations": [
     "none: the whole body of the 401 answer the menu endpoint gave the pipeline's user agent from a plain HTTP client, under the host lock"

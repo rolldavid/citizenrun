@@ -24,7 +24,10 @@ import {
   targetsForHosts,
 } from './probe.ts';
 
-const FIXTURES = await readFile(join(import.meta.dirname, '__fixtures__', 'sources.yaml'), 'utf8');
+const FIXTURES = await readFile(
+  join(import.meta.dirname, '__fixtures__', 'zz-sources.yaml'),
+  'utf8',
+);
 const SOURCES: readonly SourceEntry[] = z.array(SourceEntrySchema).parse(parse(FIXTURES));
 
 const INCAPSULA_BODY =

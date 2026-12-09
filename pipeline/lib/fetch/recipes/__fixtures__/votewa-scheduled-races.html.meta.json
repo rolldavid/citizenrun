@@ -1,6 +1,5 @@
 {
   "url": "https://voter.votewa.gov/ScheduledRaces.aspx",
-  "method": "GET",
   "fetchedAt": "2026-12-09T19:50:24.000Z",
   "sha256": "6e543d3628c87bc0f407ab7d7c55c344c628542764ee4e71cbe9fae51a1e9124",
   "contentType": "text/html; charset=utf-8",

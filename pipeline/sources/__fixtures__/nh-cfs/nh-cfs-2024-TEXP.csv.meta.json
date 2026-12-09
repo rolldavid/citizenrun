@@ -1,7 +1,6 @@
 {
   "url": "https://cfsapi.sos.nh.gov/api/ExportPublicData/GetExportPublicDownloadData",
-  "method": "POST",
-  "fetchedAt": "2026-12-09T16:52:44Z",
+  "fetchedAt": "2026-12-09T16:52:44.000Z",
   "sha256": "80f5ab45787aa99c1f2f9fe262477d4ecd4762b26d0a6baa5d10aaae35d88a31",
   "contentType": "text/csv",
   "originalSha256": "1f534bdd5b34547f1475a43c4d1a5ec8c94e8c0f1fb2feb3ffb02a5b8b09fb0f",
