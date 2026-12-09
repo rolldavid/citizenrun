@@ -239,6 +239,10 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] Push credentials rejected',
       body: "The push service rejected the app's credentials. Check the APNs key and the FCM key in EAS.",
     },
+    legalHoldExpiring: {
+      subject: '[{{appName}} {{env}}] A legal hold reached its end date',
+      body: 'Legal hold {{holdId}} reached its 365-day end date. Decide in the admin legal screen whether to destroy it.',
+    },
     moderationDigest: {
       subject: '[{{appName}} {{env}}] Moderation queue',
       body: 'Open reports: {{reports}}. Held media: {{heldMedia}}. Held text: {{heldText}}. Pending claims: {{claims}}. Unmatched filings: {{filings}}. Field reports: {{fieldReports}}. Removal requests: {{removals}}. Pending links: {{links}}. Record reports: {{recordReports}}. Overdue record reports: {{recordReportsOverdue}}. Active record holds: {{recordHolds}}.',

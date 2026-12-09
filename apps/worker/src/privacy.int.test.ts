@@ -1772,11 +1772,14 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     noPermanentPath: 'a scheduled scan has no subject that can vanish',
   },
   'legal.hold': { covered: false, reason: 'no handler is registered yet' },
+  'legal.destroy': { covered: false, reason: 'no handler is registered yet' },
   'reports.sla': {
     covered: true,
     run: reportsSlaPaths,
     noPermanentPath: 'a scheduled scan has no subject that can vanish; a failed send is retried',
   },
+  'ai.ledger-sync': { covered: false, reason: 'no handler is registered yet' },
+  'replay.log': { covered: false, reason: 'no handler is registered yet' },
   'money.poll': {
     covered: false,
     reason: `${EMPTY_PAYLOAD}; it reads the money pointer and bundle rows only`,

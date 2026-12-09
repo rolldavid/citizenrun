@@ -158,7 +158,15 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
     targetId: SAMPLE_ID,
     adminId: null,
   },
+  'legal.destroy': { holdId: SAMPLE_ID, adminId: SAMPLE_ID },
   'reports.sla': { scope: 'digest' },
+  'ai.ledger-sync': {},
+  'replay.log': {
+    kind: 'user_suspended',
+    targetId: SAMPLE_ID,
+    adminActionId: null,
+    reason: 'under_18',
+  },
   'money.poll': {},
   'money.load': { bundleId: SAMPLE_ID, mode: 'reload' },
   'record-reports.export': {},
@@ -631,8 +639,8 @@ describe('the job list', () => {
   });
 
   it('the names the media jobs send before their handlers take ids only', () => {
-    // In the job list's order: the moderation names, then legal.hold, before the dispute clock's
-    // reports.sla.
+    // In the job list's order: the moderation names, then the legal holds, the moderation clock,
+    // the AI ledger and the replay log.
     expect(JOB_NAMES.slice(JOB_NAMES.indexOf('notify.deadlines'))).toEqual([
       'notify.deadlines',
       'media.process.video',
@@ -641,7 +649,10 @@ describe('the job list', () => {
       'moderate.photo',
       'moderate.sweep',
       'legal.hold',
+      'legal.destroy',
       'reports.sla',
+      'ai.ledger-sync',
+      'replay.log',
       'money.poll',
       'money.load',
       'record-reports.export',
@@ -1061,23 +1072,24 @@ describe('the moderation and compliance payloads', () => {
     ]);
   });
 
-  it('a name is listed only once its sender or handler is built, and reports.sla keeps its row', () => {
-    // moderate.photo and legal.hold arrive with the media jobs that send them, media.process.video
-    // and the other moderation names with their handlers.
-    for (const name of ['legal.destroy', 'ai.ledger-sync', 'replay.log']) {
-      expect(JOB_NAMES as readonly string[], name).not.toContain(name);
+  it('the compliance names take their standalone payloads and their policies', () => {
+    expect(JOB_PAYLOADS['legal.destroy']).toBe(LegalDestroyPayloadSchema);
+    expect(JOB_PAYLOADS['reports.sla']).toBe(ReportsSlaPayloadSchema);
+    expect(JOB_PAYLOADS['ai.ledger-sync']).toBe(AiLedgerSyncPayloadSchema);
+    expect(JOB_PAYLOADS['replay.log']).toBe(ReplayLogPayloadSchema);
+    expect(JOB_POLICIES['legal.destroy']).toBe('standard');
+    expect(JOB_POLICIES['reports.sla']).toBe('stately');
+    expect(JOB_POLICIES['ai.ledger-sync']).toBe('stately');
+    expect(JOB_POLICIES['replay.log']).toBe('standard');
+    for (const name of ['legal.destroy', 'ai.ledger-sync', 'replay.log', 'reports.sla']) {
+      expect(
+        JOB_NAMES.filter((listed) => listed === name),
+        name,
+      ).toHaveLength(1);
     }
-    // `reports.sla` was registered early with the dispute clock (D-976): its row and the standalone
-    // schema take and refuse the same payloads.
-    for (const sample of [
-      { scope: 'hourly' },
-      { scope: 'digest' },
-      { scope: 'weekly' },
-      {},
-      { scope: 'hourly', x: 1 },
-    ]) {
-      expect(ReportsSlaPayloadSchema.safeParse(sample).success, JSON.stringify(sample)).toBe(
-        JOB_PAYLOADS['reports.sla'].safeParse(sample).success,
+    for (const sample of [{ scope: 'weekly' }, {}, { scope: 'hourly', x: 1 }]) {
+      expect(JOB_PAYLOADS['reports.sla'].safeParse(sample).success, JSON.stringify(sample)).toBe(
+        false,
       );
     }
   });
