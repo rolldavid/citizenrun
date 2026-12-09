@@ -93,7 +93,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await rm(tmp, { recursive: true, force: true });
-});
+}, 60_000);
 
 function countyEntries(): readonly OfficeEntry[] {
   return template.government_types.filter((t) => t.kind === 'county').flatMap((t) => t.offices);
