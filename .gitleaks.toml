@@ -48,6 +48,8 @@ regexes = [
 ]
 paths = [
   '''^data/templates/[a-z]{2}(/[a-z-]+)?\.yaml$''',
+  # The statute pay files key each entry the same way, such as mt-county-water-sewer-district-maximum-500.
+  '''^data/pay/statutes/[a-z]{2}\.yaml$''',
   '''^packages/rules/src/states/[a-z]{2}(/[a-z-]+)?\.test\.ts$''',
   '''^pipeline/stages/s[0-9]{2}-[a-z-]+\.test\.ts$''',
   '''^pipeline/stages/pilots/[a-z]{2}(\.[a-z-]+)?\.test\.ts$''',
