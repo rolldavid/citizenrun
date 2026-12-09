@@ -42,6 +42,11 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0080/0000-0040-0010-0080.html'
       quote: '8 or more years in any 16-year period as governor, lieutenant governor, secretary of state, state auditor, attorney general, or superintendent of public instruction;'
       citation: 'Mont. Const. art. IV, § 8(1)(a)'
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'Each holds office for a term of four years which begins on the first Monday of January next succeeding election, and until a successor is elected and qualified.'
+      citation: 'Mont. Const. art. VI, § 1(2)'
     schedule: 'mt_executive'
     track_set: 'mt_partisan'
     partisan:
@@ -49,7 +54,42 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
       quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
       citation: 'MCA 13-10-601(1)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0100/0000-0060-0010-0100.html'
+        quote: 'If he does not sign or veto the bill within 10 days after its delivery to him, it shall become law. The governor shall return a vetoed bill to the legislature with a statement of his reasons therefor.'
+        citation: 'Mont. Const. art. VI, § 10(1)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0100/part_0010/section_0040/0000-0100-0010-0040.html'
+        quote: 'The governor, superintendent of public instruction, auditor, secretary of state, and attorney general constitute the board of land commissioners. It has the authority to direct, control, lease, exchange, and sell school lands and lands which have been or may be granted for the support and benefit of the various state educational institutions, under such regulations and restrictions as may be provided by law.'
+        citation: 'Mont. Const. art. X, § 4'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0100/part_0010/section_0090/0000-0100-0010-0090.html'
+        quote: 'The board consists of seven members appointed by the governor, and confirmed by the senate, to overlapping terms as provided by law. The governor, commissioner of higher education and state superintendent of public instruction shall be ex officio non-voting members of the board.'
+        citation: 'Mont. Const. art. X, § 9(3)(b) (the board of public education, which exercises general supervision over the public school system, § 9(3)(a))'
+      - power: 'public-fund-investment'
+        relevance: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0020/chapter_0150/part_0180/section_0080/0020-0150-0180-0080.html'
+        quote: 'The board is composed of nine members appointed by the governor'
+        citation: 'MCA 2-15-1808(3) (the board of investments, which has the primary authority to invest state funds, 17-6-201(4))'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0020/chapter_0150/part_0180/section_0080/0020-0150-0180-0080.html'
+        quote: 'The board is composed of nine members appointed by the governor'
+        citation: 'MCA 2-15-1808(3) (the board of investments, which invests the retirement funds in the unified investment program, 17-6-201(1), (2)(a))'
+      - power: 'oil-gas-permits'
+        relevance: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0020/chapter_0150/part_0010/section_0240/0020-0150-0010-0240.html'
+        quote: 'The governor shall appoint the members.'
+        citation: 'MCA 2-15-124(2) (the board of oil and gas conservation, a quasi-judicial board under 2-15-3303(4), which issues the permits of 82-11-111(5)(a))'
+      - power: 'election-rules-enforcement'
+        relevance: 1
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0370/part_0010/section_0020/0130-0370-0010-0020.html'
+        quote: 'There is a commissioner of political practices who is appointed by the governor, subject to confirmation by a majority of the senate.'
+        citation: 'MCA 13-37-102(1) (the commissioner investigates and enforces the campaign finance laws, 13-37-111(1))'
     pay: null
     pay_range: null
     benefits: null
@@ -106,6 +146,11 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0080/0000-0040-0010-0080.html'
       quote: '8 or more years in any 16-year period as governor, lieutenant governor, secretary of state, state auditor, attorney general, or superintendent of public instruction;'
       citation: 'Mont. Const. art. IV, § 8(1)(a)'
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'Each holds office for a term of four years which begins on the first Monday of January next succeeding election, and until a successor is elected and qualified.'
+      citation: 'Mont. Const. art. VI, § 1(2)'
     schedule: 'mt_executive'
     track_set: 'mt_partisan'
     partisan:
@@ -170,6 +215,11 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0080/0000-0040-0010-0080.html'
       quote: '8 or more years in any 16-year period as governor, lieutenant governor, secretary of state, state auditor, attorney general, or superintendent of public instruction;'
       citation: 'Mont. Const. art. IV, § 8(1)(a)'
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'Each holds office for a term of four years which begins on the first Monday of January next succeeding election, and until a successor is elected and qualified.'
+      citation: 'Mont. Const. art. VI, § 1(2)'
     schedule: 'mt_executive'
     track_set: 'mt_partisan'
     partisan:
@@ -177,7 +227,22 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
       quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
       citation: 'MCA 13-10-601(1)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0010/part_0020/section_0010/0130-0010-0020-0010.html'
+        quote: "The secretary of state is the chief election officer of this state, and it is the secretary of state's responsibility to obtain and maintain uniformity in the application, operation, and interpretation of the election laws other than those in Title 13, chapter 28, 35, 36, or 37."
+        citation: 'MCA 13-1-201'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0010/part_0020/section_0020/0130-0010-0020-0020.html'
+        quote: 'Each election administrator shall comply with the directives and instructions and shall provide election forms prepared as prescribed.'
+        citation: 'MCA 13-1-202(3) (the directives and instructions of 13-1-202(1)(a))'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0100/part_0010/section_0040/0000-0100-0010-0040.html'
+        quote: 'The governor, superintendent of public instruction, auditor, secretary of state, and attorney general constitute the board of land commissioners. It has the authority to direct, control, lease, exchange, and sell school lands and lands which have been or may be granted for the support and benefit of the various state educational institutions, under such regulations and restrictions as may be provided by law.'
+        citation: 'Mont. Const. art. X, § 4'
     pay: null
     pay_range: null
     benefits: null
@@ -234,6 +299,11 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0080/0000-0040-0010-0080.html'
       quote: '8 or more years in any 16-year period as governor, lieutenant governor, secretary of state, state auditor, attorney general, or superintendent of public instruction;'
       citation: 'Mont. Const. art. IV, § 8(1)(a)'
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'Each holds office for a term of four years which begins on the first Monday of January next succeeding election, and until a successor is elected and qualified.'
+      citation: 'Mont. Const. art. VI, § 1(2)'
     schedule: 'mt_executive'
     track_set: 'mt_partisan'
     partisan:
@@ -241,7 +311,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
       quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
       citation: 'MCA 13-10-601(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0020/chapter_0150/part_0050/section_0010/0020-0150-0050-0010.html'
+        quote: 'The supervisory powers granted to the attorney general by this subsection include the power to order and direct county attorneys in all matters pertaining to the duties of their office. The county attorney shall, when ordered or directed by the attorney general, promptly institute and diligently prosecute in the proper court and in the name of the state of Montana any criminal or civil action or special proceeding.'
+        citation: 'MCA 2-15-501(5)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0100/part_0010/section_0040/0000-0100-0010-0040.html'
+        quote: 'The governor, superintendent of public instruction, auditor, secretary of state, and attorney general constitute the board of land commissioners. It has the authority to direct, control, lease, exchange, and sell school lands and lands which have been or may be granted for the support and benefit of the various state educational institutions, under such regulations and restrictions as may be provided by law.'
+        citation: 'Mont. Const. art. X, § 4'
     pay: null
     pay_range: null
     benefits: null
@@ -303,6 +383,11 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0080/0000-0040-0010-0080.html'
       quote: '8 or more years in any 16-year period as governor, lieutenant governor, secretary of state, state auditor, attorney general, or superintendent of public instruction;'
       citation: 'Mont. Const. art. IV, § 8(1)(a)'
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'Each holds office for a term of four years which begins on the first Monday of January next succeeding election, and until a successor is elected and qualified.'
+      citation: 'Mont. Const. art. VI, § 1(2)'
     schedule: 'mt_executive'
     track_set: 'mt_partisan'
     partisan:
@@ -310,7 +395,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
       quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
       citation: 'MCA 13-10-601(1)'
-    powers: []
+    powers:
+      - power: 'insurance-rate-review'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0330/chapter_0160/part_0020/section_0110/0330-0160-0020-0110.html'
+        quote: 'the commissioner finds that any rate, rating plan, or rating system violates the provisions of this chapter applicable to it, the commissioner may issue an order to the insurer or rating organization that has been the subject of the hearing, specifying in what respects the violation exists and stating when, within a reasonable period of time, the further use of the rate or rating system by the insurer or rating organization in contracts of insurance made after that time is prohibited.'
+        citation: 'MCA 33-16-211 (the state auditor is ex officio commissioner of insurance, 2-15-1903)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0100/part_0010/section_0040/0000-0100-0010-0040.html'
+        quote: 'The governor, superintendent of public instruction, auditor, secretary of state, and attorney general constitute the board of land commissioners. It has the authority to direct, control, lease, exchange, and sell school lands and lands which have been or may be granted for the support and benefit of the various state educational institutions, under such regulations and restrictions as may be provided by law.'
+        citation: 'Mont. Const. art. X, § 4'
     pay: null
     pay_range: null
     benefits: null
@@ -359,6 +454,11 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
       quote: 'the candidate will have served in that office or, had the candidate not resigned or been recalled, would have served in that office for 8 or more years in a 16-year period.'
       citation: 'MCA 69-1-105(3)'
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
+      quote: 'A commissioner when elected shall qualify at the time and in the manner provided by law for other state officers and shall take office on the first Monday of January after the election.'
+      citation: 'MCA 69-1-105(1)'
     schedule: 'mt_psc'
     track_set: 'mt_partisan'
     partisan:
@@ -366,7 +466,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
       quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
       citation: 'MCA 13-10-601(1)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0030/part_0030/section_0300/0690-0030-0030-0300.html'
+        quote: 'If, upon a hearing and due investigation, the rates, tolls, charges, schedules, or joint rates are found to be unjust, unreasonable, or unjustly discriminatory or to be preferential or otherwise in violation of the provisions of this chapter, the commission may fix and order substituted the rates, tolls, charges, or schedules as are just and reasonable.'
+        citation: 'MCA 69-3-330(1)'
+      - power: 'utility-resource-plans'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0080/part_0040/section_0210/0690-0080-0040-0210.html'
+        quote: 'The commission may approve or deny, in whole or in part, an application for approval of an electricity supply resource.'
+        citation: 'MCA 69-8-421(6)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -405,6 +515,11 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
       quote: 'the candidate will have served in that office or, had the candidate not resigned or been recalled, would have served in that office for 8 or more years in a 16-year period.'
       citation: 'MCA 69-1-105(3)'
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
+      quote: 'A commissioner when elected shall qualify at the time and in the manner provided by law for other state officers and shall take office on the first Monday of January after the election.'
+      citation: 'MCA 69-1-105(1)'
     schedule: 'mt_psc'
     track_set: 'mt_partisan'
     partisan:
@@ -412,7 +527,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
       quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
       citation: 'MCA 13-10-601(1)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0030/part_0030/section_0300/0690-0030-0030-0300.html'
+        quote: 'If, upon a hearing and due investigation, the rates, tolls, charges, schedules, or joint rates are found to be unjust, unreasonable, or unjustly discriminatory or to be preferential or otherwise in violation of the provisions of this chapter, the commission may fix and order substituted the rates, tolls, charges, or schedules as are just and reasonable.'
+        citation: 'MCA 69-3-330(1)'
+      - power: 'utility-resource-plans'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0080/part_0040/section_0210/0690-0080-0040-0210.html'
+        quote: 'The commission may approve or deny, in whole or in part, an application for approval of an electricity supply resource.'
+        citation: 'MCA 69-8-421(6)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -451,6 +576,11 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
       quote: 'the candidate will have served in that office or, had the candidate not resigned or been recalled, would have served in that office for 8 or more years in a 16-year period.'
       citation: 'MCA 69-1-105(3)'
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
+      quote: 'A commissioner when elected shall qualify at the time and in the manner provided by law for other state officers and shall take office on the first Monday of January after the election.'
+      citation: 'MCA 69-1-105(1)'
     schedule: 'mt_psc'
     track_set: 'mt_partisan'
     partisan:
@@ -458,7 +588,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
       quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
       citation: 'MCA 13-10-601(1)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0030/part_0030/section_0300/0690-0030-0030-0300.html'
+        quote: 'If, upon a hearing and due investigation, the rates, tolls, charges, schedules, or joint rates are found to be unjust, unreasonable, or unjustly discriminatory or to be preferential or otherwise in violation of the provisions of this chapter, the commission may fix and order substituted the rates, tolls, charges, or schedules as are just and reasonable.'
+        citation: 'MCA 69-3-330(1)'
+      - power: 'utility-resource-plans'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0080/part_0040/section_0210/0690-0080-0040-0210.html'
+        quote: 'The commission may approve or deny, in whole or in part, an application for approval of an electricity supply resource.'
+        citation: 'MCA 69-8-421(6)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -497,6 +637,11 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
       quote: 'the candidate will have served in that office or, had the candidate not resigned or been recalled, would have served in that office for 8 or more years in a 16-year period.'
       citation: 'MCA 69-1-105(3)'
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
+      quote: 'A commissioner when elected shall qualify at the time and in the manner provided by law for other state officers and shall take office on the first Monday of January after the election.'
+      citation: 'MCA 69-1-105(1)'
     schedule: 'mt_psc'
     track_set: 'mt_partisan'
     partisan:
@@ -504,7 +649,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
       quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
       citation: 'MCA 13-10-601(1)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0030/part_0030/section_0300/0690-0030-0030-0300.html'
+        quote: 'If, upon a hearing and due investigation, the rates, tolls, charges, schedules, or joint rates are found to be unjust, unreasonable, or unjustly discriminatory or to be preferential or otherwise in violation of the provisions of this chapter, the commission may fix and order substituted the rates, tolls, charges, or schedules as are just and reasonable.'
+        citation: 'MCA 69-3-330(1)'
+      - power: 'utility-resource-plans'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0080/part_0040/section_0210/0690-0080-0040-0210.html'
+        quote: 'The commission may approve or deny, in whole or in part, an application for approval of an electricity supply resource.'
+        citation: 'MCA 69-8-421(6)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -543,6 +698,11 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
       quote: 'the candidate will have served in that office or, had the candidate not resigned or been recalled, would have served in that office for 8 or more years in a 16-year period.'
       citation: 'MCA 69-1-105(3)'
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0010/part_0010/section_0050/0690-0010-0010-0050.html'
+      quote: 'A commissioner when elected shall qualify at the time and in the manner provided by law for other state officers and shall take office on the first Monday of January after the election.'
+      citation: 'MCA 69-1-105(1)'
     schedule: 'mt_psc'
     track_set: 'mt_partisan'
     partisan:
@@ -550,7 +710,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
       quote: 'Each political party that had a candidate for a statewide office in either of the last two general elections who received a total vote that was 5% or more of the total votes cast for the most recent successful candidate for governor shall nominate its candidates for public office, except for presidential electors, by a primary election as provided in this chapter.'
       citation: 'MCA 13-10-601(1)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0030/part_0030/section_0300/0690-0030-0030-0300.html'
+        quote: 'If, upon a hearing and due investigation, the rates, tolls, charges, schedules, or joint rates are found to be unjust, unreasonable, or unjustly discriminatory or to be preferential or otherwise in violation of the provisions of this chapter, the commission may fix and order substituted the rates, tolls, charges, or schedules as are just and reasonable.'
+        citation: 'MCA 69-3-330(1)'
+      - power: 'utility-resource-plans'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0690/chapter_0080/part_0040/section_0210/0690-0080-0040-0210.html'
+        quote: 'The commission may approve or deny, in whole or in part, an application for approval of an electricity supply resource.'
+        citation: 'MCA 69-8-421(6)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -593,6 +763,11 @@ statewide:
       quote: "There must be a clerk of the supreme court who must be elected by the electors at large of the state and hold office for the term of 6 years from the first Monday of January following the clerk's election."
       citation: 'MCA 3-2-401'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0020/part_0040/section_0010/0030-0020-0040-0010.html'
+      quote: "There must be a clerk of the supreme court who must be elected by the electors at large of the state and hold office for the term of 6 years from the first Monday of January following the clerk's election."
+      citation: 'MCA 3-2-401'
     schedule: 'mt_clerk'
     track_set: 'mt_partisan'
     partisan:
@@ -686,6 +861,11 @@ legislature:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0080/0000-0040-0010-0080.html'
       quote: '8 or more years in any 16-year period as a state senator;'
       citation: 'Mont. Const. art. IV, § 8(1)(c)'
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0050/chapter_0020/part_0010/section_0020/0050-0020-0010-0020.html'
+      quote: 'The term of service begins on the first Monday of January following the election.'
+      citation: 'MCA 5-2-102'
     partisan:
       value: true
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
@@ -730,6 +910,11 @@ legislature:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0080/0000-0040-0010-0080.html'
       quote: '8 or more years in any 16-year period as a state representative;'
       citation: 'Mont. Const. art. IV, § 8(1)(b)'
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0050/chapter_0020/part_0010/section_0020/0050-0020-0010-0020.html'
+      quote: 'The term of service begins on the first Monday of January following the election.'
+      citation: 'MCA 5-2-102'
     partisan:
       value: true
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0060/section_0010/0130-0100-0060-0010.html'
