@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { tnRules } from '@citizenrun/rules/states/tn';
 import { tnHolidays } from '@citizenrun/rules/states/tn/holidays';
 import { tnStatewidePart } from '@citizenrun/rules/states/tn/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -16,8 +17,9 @@ import { checkFragment } from '../../templates/fragments.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -242,5 +244,172 @@ describe('TN statewide family', () => {
     expect(shape(general?.source_key)).toEqual([
       ['independent', '2026-01-09', '2026-03-10', '12:00', 25, 0],
     ]);
+  });
+});
+
+const CONSTITUTION =
+  'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf';
+const BLUE_BOOK = 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf';
+const CODE_BILL_2023 =
+  'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2023/TNCodeBill_Volume1_2023.pdf';
+const CANDIDATE_GUIDE =
+  'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx';
+
+/** The Governor's statute powers, in power id order: [power, relevance, page]. */
+const GOVERNOR_POWERS: readonly (readonly [string, number, string])[] = [
+  // Three of the nine appointed members of the state board of education (49-1-301(a)(3)(A)(iii)).
+  ['state-education-policy', 1, CODE_BILL_2023],
+  // The veto (art. III, § 18): the Governor shares lawmaking with the General Assembly.
+  ['state-legislation', 2, CONSTITUTION],
+];
+
+const INCOMPATIBLE =
+  'may not be a judge of a court of law or equity, Secretary of State, Attorney General, register, clerk of a court of record or holder of an office under the United States, and may not hold more than one lucrative office (a militia appointment or the office of justice of the peace excepted)';
+const DURING_TERM =
+  'during the term, may not be appointed to an office or place of trust whose appointment is vested in the Governor or the General Assembly, except trustee of a literary institution';
+const PUBLIC_MONEY =
+  'not a collector or holder of public money who has not accounted for and paid into the Treasury every sum owed';
+const PARTY_MEMBER = 'a candidate in a party primary must be a bona fide member of that party';
+
+type Chamber = 'state-senate' | 'state-house';
+const CHAMBERS: readonly Chamber[] = ['state-senate', 'state-house'];
+
+describe('Tennessee statute pass, statewide', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: join(repoRoot(), 'data', 'templates', 'tn'),
+      rules: tnRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function governorEntry() {
+    const found = merged.template.template.statewide.find((e) => e.key === 'governor');
+    if (found === undefined) {
+      throw new Error('no governor entry');
+    }
+    return found;
+  }
+
+  function chamber(type: Chamber) {
+    const found = merged.template.template.legislature.find((c) => c.office_type === type);
+    if (found === undefined) {
+      throw new Error(`no chamber ${type}`);
+    }
+    return found;
+  }
+
+  it('statute powers carry their quotes', () => {
+    const governor = officesOf(merged, STATE).filter((o) => o.title === 'Governor of Tennessee');
+    expect(governor).toHaveLength(1);
+    const slug = governor[0]?.slug ?? '';
+    const rows = merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .toSorted((a, b) => a.power_id.localeCompare(b.power_id));
+    expect(rows.map((p) => [p.power_id, p.relevance, p.source_url])).toEqual(
+      GOVERNOR_POWERS.map(([power, relevance, page]) => [power, relevance, page]),
+    );
+    // Each row carries the template's own quote for that power, never a default's empty one.
+    const quotes = new Map(governorEntry().powers.map((p) => [p.power, p.quote] as const));
+    for (const row of rows) {
+      expect(row.quote, row.power_id).toBe(quotes.get(row.power_id));
+    }
+    // Spot checks of the quoted words, copied from the cited pages.
+    expect(quotes.get('state-legislation')).toContain(
+      'be presented to the governor for his signature. If he approve, he shall sign it',
+    );
+    expect(quotes.get('state-education-policy')).toContain(
+      'The governor shall appoint: (a) Successors to the members representing the first, fifth, and ninth congressional districts',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The Governor's one national default (state-legislation at 2) is carried with its quote, so
+    // the pass drops nothing the default gave.
+    expect([...(defaults.get('governor') ?? [])]).toEqual([['state-legislation', 2]]);
+    expect(governorEntry().powers.find((p) => p.power === 'state-legislation')?.relevance).toBe(2);
+    // The chambers keep their national defaults: article II grants them no power beyond lawmaking
+    // that an id names (the officers the General Assembly elects hold their powers by statute).
+    for (const type of CHAMBERS) {
+      expect(chamber(type).powers, type).toEqual([]);
+      expect([...(defaults.get(type) ?? [])], type).toEqual([
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ]);
+    }
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    const tail = [
+      ['registered_voter', 'qualified voter of the district', CONSTITUTION],
+      ['party_member', PARTY_MEMBER, CANDIDATE_GUIDE],
+      ['outside_employment_ban', INCOMPATIBLE, CONSTITUTION],
+      ['outside_employment_ban', DURING_TERM, CONSTITUTION],
+      ['other', 'United States citizen', CONSTITUTION],
+      ['other', PUBLIC_MONEY, CONSTITUTION],
+    ];
+    const expected: Readonly<Record<Chamber, readonly (readonly string[])[]>> = {
+      'state-senate': [
+        ['min_age', '30', BLUE_BOOK],
+        ['residency', 'resident of Tennessee for the three years before the election', BLUE_BOOK],
+        [
+          'residency',
+          'resident of the county or district for the year before the election',
+          BLUE_BOOK,
+        ],
+        ...tail,
+      ],
+      'state-house': [
+        ['min_age', '21', BLUE_BOOK],
+        ['residency', 'citizen of Tennessee for the three years before the election', BLUE_BOOK],
+        [
+          'residency',
+          'resident of the county represented for the year before the election',
+          BLUE_BOOK,
+        ],
+        ...tail,
+      ],
+    };
+    const items = (type: Chamber) => chamberEligibility(merged.template, type, `state:TN|${type}`);
+    for (const type of CHAMBERS) {
+      expect(
+        items(type)?.map((e) => [e.kind, e.value, e.source_url]),
+        type,
+      ).toEqual(expected[type]);
+    }
+    // Each chamber's own age and citizenship rows replace the state's common ones (18; United
+    // States and Tennessee citizen), and each quotes its own section.
+    const quote = (type: Chamber, kind: string) => items(type)?.find((e) => e.kind === kind)?.quote;
+    expect(quote('state-senate', 'registered_voter')).toBe(
+      'Section 6a. Each district shall be represented by a qualified voter of that district.',
+    );
+    expect(quote('state-house', 'registered_voter')).toBe(
+      'Section 5a. Each district shall be represented by a qualified voter of that district.',
+    );
+    expect(quote('state-senate', 'other')).toMatch(/^No person shall be a senator unless/);
+    expect(quote('state-house', 'other')).toMatch(/^No person shall be a representative unless/);
+  });
+
+  it('terms start as the law says', () => {
+    // No term start is written for this family: none of the constitution's rules is a fixed day
+    // the rule's shape can state. The chambers' terms run "from the day of the general election"
+    // (art. II, § 3), the first Tuesday after the first Monday in November (art. II, § 7), which is
+    // no nth weekday of the month (November 8 in 2022, November 3 in 2026). The Governor is
+    // inaugurated during the organizational session, "at which session, if in order" (art. II,
+    // § 8), which opens on the second Tuesday in January and lasts up to fifteen days, so no day
+    // is fixed.
+    expect(governorEntry().term_start).toBeNull();
+    for (const type of CHAMBERS) {
+      expect(chamber(type).term_start, type).toBeNull();
+    }
+    // The Senate's cited term clause is the one that names the day both chambers' terms run from.
+    expect(chamber('state-senate').term_years?.quote).toBe(
+      'Representatives shall hold office for two years and senators for four years from the day of the general election',
+    );
   });
 });
