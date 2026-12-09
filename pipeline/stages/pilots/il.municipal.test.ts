@@ -13,7 +13,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
-import type { OfficeEntry } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -34,6 +35,7 @@ const SINGLE_FILE = join(
   'zz-il.yaml',
 );
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'il', 'municipal');
+const MERGED = join(repoRoot(), 'data', 'templates', 'il');
 
 const CHICAGO = 'census:162236';
 const DEKALB_CITY = 'census:102649';
@@ -142,12 +144,21 @@ describe('Illinois municipal family', () => {
       'city-clerk': ['applies_to', 'eligibility', 'pay'],
       'city-treasurer': ['applies_to', 'eligibility', 'pay'],
       'city-council': [],
-      'township-supervisor': ['eligibility'],
-      'township-clerk': ['eligibility'],
-      'township-trustees': ['seats', 'term_years', 'eligibility', 'placeholder'],
+      // The statute pass: the clerk is a township officer (O-K); the township board sets each
+      // township officer's pay (60 ILCS 1/65-20(a)).
+      'township-supervisor': ['eligibility', 'pay'],
+      'township-clerk': ['eligibility', 'office_type', 'pay'],
+      'township-trustees': ['seats', 'term_years', 'eligibility', 'placeholder', 'pay'],
     };
+    // The statute pass adds each entry's powers and term start (D-942), compared by the statute
+    // pass cases below.
+    const statutePass = ['powers', 'term_start'];
     const strip = (entry: OfficeEntry, fields: readonly string[]) =>
-      Object.fromEntries(Object.entries(entry).filter(([key]) => !fields.includes(key)));
+      Object.fromEntries(
+        Object.entries(entry).filter(
+          ([key]) => !fields.includes(key) && !statutePass.includes(key),
+        ),
+      );
     let compared = 0;
     for (const type of fragment.government_types) {
       const original = single.government_types.find((t) => t.key === type.key);
@@ -260,11 +271,12 @@ describe('Illinois municipal family', () => {
   });
 
   it('a township gets its officers', () => {
-    // The assessor is the counties family's entry; it is not in this fragment.
+    // The assessor is the counties family's entry; it is not in this fragment. The clerk and the
+    // highway commissioner are township officers (O-K).
     expect(rows(DEKALB_TOWNSHIP)).toEqual([
       ['DeKalb township Board of Trustees', 'township-board', 4, false],
-      ['DeKalb township Clerk', 'city-officer', 1, false],
-      ['DeKalb township Highway Commissioner', 'township-board', 1, false],
+      ['DeKalb township Clerk', 'township-officer', 1, false],
+      ['DeKalb township Highway Commissioner', 'township-officer', 1, false],
       ['DeKalb township Supervisor', 'township-board', 1, false],
     ]);
     for (const office of officesOf(run, DEKALB_TOWNSHIP)) {
@@ -274,5 +286,256 @@ describe('Illinois municipal family', () => {
     // consolidated election (10 ILCS 5/2A-1.2).
     const highway = officesOf(run, DEKALB_TOWNSHIP).find((o) => o.title.endsWith('Commissioner'));
     expect(datesOf(highway?.slug ?? '')).toEqual([['2029-04-03', 'general', null]]);
+  });
+});
+
+// The statute pass (D-942): each municipal and township entry of a core type carries the powers its
+// statute grants, with the granting sentence; each entry whose statute fixes the day a term begins
+// carries it; the township clerk and highway commissioner are township officers (O-K). Run on the
+// merged template with the registered module, over this family's saved units.
+type PowerRow = [power: string, relevance: number];
+
+const COUNCIL: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['property-tax-levy', 3],
+  ['tax-abatements', 3],
+  ['building-energy-codes', 2],
+  ['water-supply-rates', 3],
+  ['public-power-governance', 3],
+  ['police-jail-budget', 2],
+  ['public-health-programs', 2],
+  ['local-transport-funding', 2],
+  ['public-employee-bargaining', 2],
+];
+// The mayor's veto (65 ILCS 5/3.1-40-45), the village president's (3.1-45-5), and the town
+// president as one of the corporate authorities (1-1-2(2)(b)): each power held with the council.
+const EXECUTIVE: readonly PowerRow[] = [
+  ['zoning-land-use', 2],
+  ['property-tax-levy', 2],
+  ['police-jail-budget', 2],
+];
+const TOWNSHIP_BOARD: readonly PowerRow[] = [
+  ['property-tax-levy', 3],
+  ['local-transport-funding', 2],
+  ['public-health-programs', 2],
+  ['public-fund-investment', 2],
+];
+const HIGHWAY_COMMISSIONER: readonly PowerRow[] = [
+  ['local-transport-funding', 2],
+  ['property-tax-levy', 2],
+];
+const ALDERPERSON_KEYS = ['3000', '15000', '20000', '50000', '70000', '90000', '500000'].flatMap(
+  (n) => [`city-alderpersons-to-${n}-a`, `city-alderpersons-to-${n}-b`],
+);
+const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  'chicago-mayor': EXECUTIVE,
+  'chicago-alderpersons': COUNCIL,
+  'village-president': EXECUTIVE,
+  'village-trustees': COUNCIL,
+  mayor: EXECUTIVE,
+  ...Object.fromEntries(ALDERPERSON_KEYS.map((key) => [key, COUNCIL])),
+  'town-president': EXECUTIVE,
+  'township-supervisor': TOWNSHIP_BOARD,
+  'township-trustees': TOWNSHIP_BOARD,
+  'highway-commissioner': HIGHWAY_COMMISSIONER,
+};
+const ILCS = 'https://ilga.gov/Documents/legislation/ilcs/documents/';
+
+/** Rows sorted by their first item, the power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(rows: readonly T[]): T[] {
+  return [...rows].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+// The third Monday of May after the election (65 ILCS 20/21-5(b), 21-22(a); 60 ILCS 1/50-15(b),
+// 50-40).
+const MAY_THIRD_MONDAY = {
+  month: 5,
+  day: null,
+  nth_weekday: { n: 3, weekday: 'mon' },
+  year_offset: 0,
+};
+
+describe('Illinois statute pass, municipal', () => {
+  let merged: PilotRun;
+  let template: StateTemplate;
+  let ownKeys: Set<string>;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: ilRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    template = merged.template.template;
+    const fragment = parseYaml(await readFile(FRAGMENT, 'utf8'), 'municipal') as {
+      government_types: { offices: { key: string }[] }[];
+    };
+    ownKeys = new Set(fragment.government_types.flatMap((t) => t.offices.map((o) => o.key)));
+  }, 60_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = template.government_types.flatMap((t) => t.offices).filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(key);
+    return only;
+  }
+
+  function office(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(title);
+    return only;
+  }
+
+  /** An office's power rows by power id, as the expansion writes them. */
+  function powerRows(jurisdictionKey: string, title: string) {
+    const slug = office(jurisdictionKey, title).slug;
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  it('statute powers carry their quotes', () => {
+    const found: Record<string, PowerRow[]> = {};
+    for (const type of template.government_types) {
+      for (const o of type.offices) {
+        if (!ownKeys.has(o.key) || o.powers.length === 0) continue;
+        found[o.key] = o.powers.map((p): PowerRow => [p.power, p.relevance]);
+        for (const p of o.powers) {
+          expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
+          expect(p.citation.trim(), `${o.key} ${p.power}`).not.toBe('');
+          expect(p.source_url.startsWith(ILCS), p.source_url).toBe(true);
+        }
+      }
+    }
+    expect(found).toEqual(STATUTE_POWERS);
+    // A placeholder office gets no power rows (PIPE-expand), so the bodies each unit sets carry none.
+    expect(entry('city-council').powers).toEqual([]);
+    expect(entry('town-trustees').powers).toEqual([]);
+
+    // The expanded offices carry the entry's quoted rows in place of the national defaults.
+    const cases: [string, string, string][] = [
+      [CHICAGO, 'Chicago city Mayor', 'chicago-mayor'],
+      [CHICAGO, 'Chicago city Alderperson, Ward 1', 'chicago-alderpersons'],
+      [DEKALB_CITY, 'DeKalb city Mayor', 'mayor'],
+      [SOMONAUK_VILLAGE, 'Somonauk village President', 'village-president'],
+      [SOMONAUK_VILLAGE, 'Somonauk village Board of Trustees', 'village-trustees'],
+      [CORTLAND_TOWN, 'Cortland town President', 'town-president'],
+      [DEKALB_TOWNSHIP, 'DeKalb township Supervisor', 'township-supervisor'],
+      [DEKALB_TOWNSHIP, 'DeKalb township Board of Trustees', 'township-trustees'],
+      [DEKALB_TOWNSHIP, 'DeKalb township Highway Commissioner', 'highway-commissioner'],
+    ];
+    for (const [jurisdiction, title, key] of cases) {
+      const expected = STATUTE_POWERS[key] ?? [];
+      expect(powerRows(jurisdiction, title), title).toEqual(
+        byPower(
+          entry(key).powers.map(
+            (p, i) => [expected[i]?.[0] ?? '', expected[i]?.[1], p.quote, p.source_url] as const,
+          ),
+        ),
+      );
+    }
+    // Every ward alderperson of a ward city (Sycamore: 10 in 5 wards) has the council's rows.
+    const sycamore = officesOf(merged, SYCAMORE_CITY).filter(
+      (o) => o.office_type_id === 'city-council',
+    );
+    expect(sycamore).toHaveLength(10);
+    for (const o of sycamore) {
+      expect(
+        byPower(
+          merged.expand.officePowers
+            .filter((p) => p.office_key === o.slug)
+            .map((p) => [p.power_id, p.relevance, p.quote === null] as const),
+        ),
+        o.title,
+      ).toEqual(byPower(COUNCIL.map(([power, relevance]) => [power, relevance, false] as const)));
+    }
+    // An entry the pass gives no powers keeps its type's defaults with no quote (the city clerk);
+    // the township clerk's type has none; a placeholder office has no rows.
+    expect(powerRows(DEKALB_CITY, 'DeKalb city Clerk')).toEqual([
+      ['public-fund-investment', 2, null, null],
+    ]);
+    expect(powerRows(DEKALB_TOWNSHIP, 'DeKalb township Clerk')).toEqual([]);
+    expect(powerRows(CORTLAND_TOWN, 'Cortland town Board of Trustees')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    const citations: Readonly<Record<string, string>> = {
+      'chicago-mayor': '65 ILCS 20/21-5(b)',
+      'chicago-alderpersons': '65 ILCS 20/21-22(a)',
+      'township-supervisor': '60 ILCS 1/50-15(b)',
+      'township-clerk': '60 ILCS 1/50-15(b)',
+      'township-trustees': '60 ILCS 1/50-40',
+    };
+    for (const [key, citation] of Object.entries(citations)) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.citation], key).toEqual([MAY_THIRD_MONDAY, citation]);
+      expect(start?.source_url.startsWith(ILCS), key).toBe(true);
+    }
+    // Chicago's 2027 election seats its officers on 17 May 2027; the 2029 township election seats
+    // its officers on 21 May 2029.
+    const chicago = entry('chicago-mayor').term_start?.value;
+    expect(chicago === undefined ? null : termStartDate(chicago, 2027)).toBe('2027-05-17');
+    const township = entry('township-trustees').term_start?.value;
+    expect(township === undefined ? null : termStartDate(township, 2029)).toBe('2029-05-21');
+    // 65 ILCS 5/3.1-10-15 starts every other municipal term at the first meeting after the results,
+    // a day no rule fixes; no section read fixes the highway commissioner's.
+    for (const key of [
+      'mayor',
+      'village-president',
+      'village-trustees',
+      'village-clerk',
+      'town-president',
+      'town-clerk',
+      'city-clerk',
+      'city-treasurer',
+      'chicago-clerk',
+      'chicago-treasurer',
+      'highway-commissioner',
+      ...ALDERPERSON_KEYS,
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('elected superintendents, regents and township officers: the township officers', () => {
+    for (const key of ['township-clerk', 'highway-commissioner']) {
+      const e = entry(key);
+      expect([e.office_type, e.schedule, e.track_set, e.applies_to], key).toEqual([
+        'township-officer',
+        'il_township',
+        'il_township_caucus',
+        null,
+      ]);
+    }
+    expect(
+      officesOf(merged, DEKALB_TOWNSHIP)
+        .filter((o) => o.office_type_id === 'township-officer')
+        .map((o) => [o.title, o.seats, o.placeholder, o.district_key])
+        .sort(),
+    ).toEqual([
+      ['DeKalb township Clerk', 1, false, 'tiger:cousub:1703719174'],
+      ['DeKalb township Highway Commissioner', 1, false, 'tiger:cousub:1703719174'],
+    ]);
+    // 60 ILCS 1/65-20(a) and 605 ILCS 5/6-207(a): the township board sets each officer's pay, so
+    // no amount and no range is stored.
+    for (const key of [
+      'township-supervisor',
+      'township-clerk',
+      'township-trustees',
+      'highway-commissioner',
+    ]) {
+      expect([entry(key).pay, entry(key).pay_range], key).toEqual([{ local: true }, null]);
+    }
+    // 605 ILCS 5/6-116: the highway commissioner's 2029 election stays on its cycle.
+    const highway = office(DEKALB_TOWNSHIP, 'DeKalb township Highway Commissioner');
+    expect(electionsOf(merged, highway.slug).map((e) => [e.election_date, e.kind])).toEqual([
+      ['2029-04-03', 'general'],
+    ]);
   });
 });
