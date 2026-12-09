@@ -550,6 +550,36 @@ describe('UserProfileScreenView', () => {
     }
   });
 
+  it('the grid waits in the shape of six cells at every width', () => {
+    for (const viewport of [NARROW, COMPACT, EXPANDED]) {
+      // The whole page is loading: the header's first block says so, and the cells say nothing.
+      draw(fixtures.userLoading, viewport);
+      act(() => {
+        tell(screen.getByTestId(GRID), viewport[0]);
+      });
+      expect(screen.getAllByRole('progressbar'), String(viewport[0])).toHaveLength(1);
+      const quiet = within(screen.getByTestId(GRID)).getAllByRole('progressbar', { hidden: true });
+      expect(quiet, String(viewport[0])).toHaveLength(6);
+      // Three to a row: each as wide as a third of the grid, less the gaps between them.
+      const widths = quiet.map((block) => Number.parseFloat(block.style.width));
+      expect(new Set(widths).size).toBe(1);
+      expect((widths[0] ?? 0) * 3).toBeLessThanOrEqual(viewport[0]);
+      expect((widths[0] ?? 0) * 4).toBeGreaterThan(viewport[0]);
+
+      // The posts alone are loading: the header stays, and one cell says that more is coming.
+      const posts = { ...fixtures.userDefault.data.posts, items: [], status: 'loading' as const };
+      draw(withData(fixtures.userDefault, { posts }), viewport);
+      act(() => {
+        tell(screen.getByTestId(GRID), viewport[0]);
+      });
+      expect(screen.getAllByTestId('profile.header')).toHaveLength(1);
+      const grid = screen.getByTestId(GRID);
+      expect(within(grid).getAllByRole('progressbar', { hidden: true })).toHaveLength(6);
+      expect(within(grid).getAllByRole('progressbar')).toHaveLength(1);
+      expect(cellsOf(grid)).toHaveLength(0);
+    }
+  });
+
   it('an account with no posts says so under its header', () => {
     draw(fixtures.userNoPosts);
     const grid = gridAt(COMPACT[0]);

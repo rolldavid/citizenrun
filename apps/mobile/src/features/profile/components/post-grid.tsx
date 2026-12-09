@@ -5,7 +5,8 @@ import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import type { Paged } from '@/lib/view-models/common.types';
-import { MediaGrid } from '@/ui/components/media-grid';
+import { MediaGrid, mediaGridLayout } from '@/ui/components/media-grid';
+import { Skeleton } from '@/ui/components/skeleton';
 import { presentPostCell } from '@/ui/present/post-cell';
 import { space } from '@/ui/tokens';
 
@@ -25,11 +26,64 @@ export type PostGridProps = {
   testID: string;
 };
 
+const COLUMNS = 3;
+
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
-// The grid stands half its gap outside its cells at each side: what stands above them is set in by
-// as much, so it keeps its place whatever the grid draws.
+// The grid's list stands half its gap outside its cells at each side: what the list draws above
+// them is set in by as much, so it keeps the place it has outside the list.
 const OVER_GRID: ViewStyle = { paddingHorizontal: space.pip / 2 };
 const EMPTY_END: ViewStyle = { paddingBottom: space.x6 };
+
+/** The rows and the cells of the grid while its first posts load. */
+const WAITING_ROWS = [0, 1] as const;
+const WAITING_CELLS = [0, 1, 2] as const;
+const WAITING: ViewStyle = { alignSelf: 'stretch', gap: space.pip };
+const WAITING_ROW: ViewStyle = { flexDirection: 'row', gap: space.pip };
+
+/** Out of a screen reader's way: a loading block that says nothing new. */
+const QUIET = {
+  'aria-hidden': true,
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
+} as const;
+
+/**
+ * The grid before its first posts: two rows of cells in the shape of the posts to come, at every
+ * width. C-MediaGrid cannot know that an empty grid will hold photos alone, and waits in the shape
+ * of rows where cells are narrow. With `quiet` a block above has said that the page is loading.
+ */
+export function PostGridLoading({
+  quiet = false,
+  testID,
+}: {
+  quiet?: boolean;
+  testID: string;
+}): JSX.Element {
+  const [width, setWidth] = useState<number | null>(null);
+  const cell =
+    width === null ? null : mediaGridLayout({ width, columns: COLUMNS, gap: space.pip }).cellWidth;
+  return (
+    <View
+      style={WAITING}
+      onLayout={(event) => {
+        setWidth(event.nativeEvent.layout.width);
+      }}
+      testID={testID}
+    >
+      {cell === null
+        ? null
+        : WAITING_ROWS.map((row) => (
+            <View key={row} style={WAITING_ROW}>
+              {WAITING_CELLS.map((column) => (
+                <View key={column} {...(!quiet && row === 0 && column === 0 ? {} : QUIET)}>
+                  <Skeleton shape="cell" width={cell} />
+                </View>
+              ))}
+            </View>
+          ))}
+    </View>
+  );
+}
 
 /**
  * The posts of a profile or of a person's page as C-MediaGrid: three columns at every width, a pip
@@ -50,11 +104,18 @@ export function PostGrid({
     () => posts.items.map((cell) => presentPostCell(cell, t)),
     [posts.items, t],
   );
-  // The grid draws nothing in the frame it takes to learn its width, and its skeletons alone while
-  // it loads: `top` stands above it until the grid draws it itself.
+  // The grid draws nothing in the frame it takes to learn its width: `top` stands above it until
+  // the grid draws it itself.
   const [measured, setMeasured] = useState(false);
-  const waiting = posts.status === 'loading';
   const none = posts.items.length === 0 && posts.status === 'end';
+  if (posts.status === 'loading') {
+    return (
+      <ScrollView style={FILL} contentContainerStyle={EMPTY_END}>
+        {top}
+        <PostGridLoading testID={testID} />
+      </ScrollView>
+    );
+  }
   return (
     <View
       style={FILL}
@@ -63,9 +124,9 @@ export function PostGrid({
         setMeasured(true);
       }}
     >
-      {waiting || !measured ? <View style={OVER_GRID}>{top}</View> : null}
+      {measured ? null : top}
       <MediaGrid
-        columns={3}
+        columns={COLUMNS}
         gap="pip"
         cells={cells}
         // The list draws its empty state only while it is ready: a list that ended with nothing is that.

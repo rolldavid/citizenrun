@@ -12,7 +12,6 @@ import { goBack } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
-import { MediaGrid } from '@/ui/components/media-grid';
 import { Menu } from '@/ui/components/menu';
 import { OfficeRow } from '@/ui/components/office-row';
 import { Screen, ScreenVisit } from '@/ui/components/screen';
@@ -26,7 +25,7 @@ import { space } from '@/ui/tokens';
 
 import { FollowListSheet } from '../components/follow-list-sheet';
 import { MenuAnchor } from '../components/menu-anchor';
-import { PostGrid } from '../components/post-grid';
+import { PostGrid, PostGridLoading } from '../components/post-grid';
 import { UserHeader } from '../components/user-header';
 import { useUserProfileViewModel } from '../view-models/use-user-profile-view-model';
 import type { UserProfileViewModel } from '../view-models/user-profile.types';
@@ -57,7 +56,7 @@ const ROWS: ViewStyle = { gap: space.x2 };
 // The loading blocks stand where the header's photo and its lines will.
 const LOADING_HEADER: ViewStyle = { flexDirection: 'row', alignItems: 'flex-start', gap: space.x4 };
 const LOADING_LINES: ViewStyle = { flex: 1, minWidth: 0 };
-const LOADING_GRID: ViewStyle = { flex: 1, minHeight: 0, paddingTop: space.x4 };
+const LOADING_GRID: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x6 };
 
 /** Out of a screen reader's way: every loading block after the first, which says nothing new. */
 const QUIET = {
@@ -95,10 +94,10 @@ function StateFrame({ children }: { children: ReactNode }): JSX.Element {
   );
 }
 
-/** The page while it loads: blocks in the shape of the header, then the grid's own waiting cells. */
+/** The page while it loads: blocks in the shape of the header, then of the first posts. */
 function UserLoading(): JSX.Element {
   return (
-    <Screen width="profile" appBar={PLAIN_BAR} scroll={false} testID={SCREEN_ID}>
+    <Screen width="profile" appBar={PLAIN_BAR} testID={SCREEN_ID}>
       <View style={TOP}>
         <View style={LOADING_HEADER}>
           <Skeleton shape="circle" />
@@ -107,8 +106,8 @@ function UserLoading(): JSX.Element {
           </View>
         </View>
       </View>
-      <View {...QUIET} style={LOADING_GRID}>
-        <MediaGrid columns={3} gap="pip" cells={[]} status="loading" testID={GRID_ID} />
+      <View style={LOADING_GRID}>
+        <PostGridLoading quiet={true} testID={GRID_ID} />
       </View>
     </Screen>
   );
