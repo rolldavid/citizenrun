@@ -1,6 +1,6 @@
 import { ISSUE_IDS, civicId, newId } from '@citizenrun/shared';
 import type { CivicTable } from '@citizenrun/shared';
-import type { RecordsFileName } from '@citizenrun/shared/kinds';
+import type { RecordsBundleFileName } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { Db } from '../../../client.ts';
 import type { Enqueue } from '../../../queue/enqueue.ts';
@@ -59,7 +59,7 @@ export async function insertLoadingRecordsBundle(db: Db, version: string): Promi
 export type RecordsLoadInput = {
   rows: RecordsFixtureRows;
   options?: RecordsFixtureOptions;
-  corrupt?: [RecordsFileName, string];
+  corrupt?: [RecordsBundleFileName, string];
   /** Changes the built bundle before it is written. */
   edit?: (fx: RecordsFixture) => RecordsFixture;
 };
@@ -104,6 +104,7 @@ export const RECORDS_LIVE_TABLES = [
   'position_claim_evidence',
   'person_quotes',
   'label_changes',
+  'person_documents',
   'record_reports',
   'record_holds',
   'record_overrides',
@@ -137,7 +138,7 @@ export function firstFailedGate(result: RecordsLoadResult): string | null {
   return result.stats.gates.find((gate) => !gate.passed)?.name ?? null;
 }
 
-const CIVIC: Readonly<Partial<Record<RecordsFileName, CivicTable>>> = {
+const CIVIC: Readonly<Partial<Record<RecordsBundleFileName, CivicTable>>> = {
   record_bodies: 'record_bodies',
   issue_families: 'issue_families',
   measures: 'measures',
@@ -148,6 +149,7 @@ const CIVIC: Readonly<Partial<Record<RecordsFileName, CivicTable>>> = {
   position_claims: 'position_claims',
   person_quotes: 'person_quotes',
   label_changes: 'label_changes',
+  person_documents: 'person_documents',
 };
 
 /**
@@ -163,7 +165,7 @@ export async function stageRecordsDirectly(
   await db.execute(sql`delete from staging.money_records_rows where bundle_id = ${bundleId}::uuid`);
   const stagedParts = new Set<string>();
   const personKeys = new Set<string>();
-  for (const [name, entries] of Object.entries(rows) as [RecordsFileName, RecordsFixtureRows[RecordsFileName]][]) {
+  for (const [name, entries] of Object.entries(rows) as [RecordsBundleFileName, RecordsFixtureRows[RecordsBundleFileName]][]) {
     const lines = new Map<string, number>();
     for (const entry of entries ?? []) {
       const line = (lines.get(entry.part) ?? 0) + 1;
