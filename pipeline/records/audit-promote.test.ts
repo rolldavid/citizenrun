@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fixtureLabel } from './__fixtures__/audit/synthetic-body.ts';
+import { fixtureLabel } from './__fixtures__/audit/zz-synthetic-body.ts';
 import type { PoolLabel } from './audit-draws.ts';
 import { eligibleForBatch, labelFingerprint, promoteLabels } from './audit-promote.ts';
 import type { AuditBatch } from './audit-promote.ts';

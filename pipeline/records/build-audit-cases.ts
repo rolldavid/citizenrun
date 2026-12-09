@@ -257,14 +257,14 @@ export function recordsAuditCases(make: MakeBucket): void {
     const none = await run(store, inputs, check);
     expect([none.code, none.printed]).toEqual([0, ['no runs']]);
 
-    await copyFile(join(AUDIT_FIXTURES, 'stated-mismatch.yaml'), target);
+    await copyFile(join(AUDIT_FIXTURES, 'zz-stated-mismatch.yaml'), target);
     const mismatch = await run(store, inputs, check);
     expect(mismatch.code).toBe(1);
     expect(mismatch.printed).toContain(
       'run 00000000-0000-4000-8000-000000000009 recall_by owner stated passed computed in_progress',
     );
 
-    await copyFile(join(AUDIT_FIXTURES, 'passed.yaml'), target);
+    await copyFile(join(AUDIT_FIXTURES, 'zz-passed.yaml'), target);
     const passed = await run(store, inputs, check);
     expect(passed.code).toBe(0);
     expect(passed.printed).toEqual([
@@ -272,7 +272,7 @@ export function recordsAuditCases(make: MakeBucket): void {
       'run 00000000-0000-4000-8000-000000000002 recall_by owner stated passed computed passed',
     ]);
 
-    await copyFile(join(AUDIT_FIXTURES, 'agent-run-passed.yaml'), target);
+    await copyFile(join(AUDIT_FIXTURES, 'zz-agent-run-passed.yaml'), target);
     const refused = await run(store, inputs, check);
     expect(refused.code).toBe(1);
     expect(refused.printed.length).toBeGreaterThan(0);

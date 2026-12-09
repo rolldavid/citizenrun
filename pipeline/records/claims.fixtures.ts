@@ -37,7 +37,7 @@ import type { ClaimRows } from './claims.ts';
 const SIX = join(import.meta.dirname, '__fixtures__', 'claims', 'six-members');
 
 function ndjson<T>(name: string, schema: z.ZodType<T>): T[] {
-  const text = readFileSync(join(SIX, `${name}.ndjson`), 'utf8');
+  const text = readFileSync(join(SIX, `zz-${name}.ndjson`), 'utf8');
   return text
     .split('\n')
     .filter((line) => line.length > 0)
@@ -86,7 +86,7 @@ const ExpectedSchema = z.array(
 export type SixExpected = z.infer<typeof ExpectedSchema>;
 
 export function loadSixExpected(): SixExpected {
-  return ExpectedSchema.parse(parse(readFileSync(join(SIX, 'expected.yaml'), 'utf8')));
+  return ExpectedSchema.parse(parse(readFileSync(join(SIX, 'zz-expected.yaml'), 'utf8')));
 }
 
 /** A body the claim tests change one field of. */

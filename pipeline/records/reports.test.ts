@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FAMILY_A, mirroredPair, sixMeasures } from './__fixtures__/reports/composition.ts';
+import { FAMILY_A, mirroredPair, sixMeasures } from './__fixtures__/reports/zz-composition.ts';
 import type { RecallPoolRow } from './audit-draws.ts';
 import {
   asymmetryNumbers,

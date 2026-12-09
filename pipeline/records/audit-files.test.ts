@@ -39,22 +39,24 @@ describe('committed audits files', () => {
 
   it('a copy of the fixture files proves the failing path', () => {
     const good = scratchData({
-      'us-house.yaml': 'passed.yaml',
-      'us-senate.yaml': 'agent-run.yaml',
+      'us-house.yaml': 'zz-passed.yaml',
+      'us-senate.yaml': 'zz-agent-run.yaml',
     });
     const fixed = checkAuditFolder(good);
-    // agent-run.yaml names us-house, so the us-senate copy is misnamed.
+    // zz-agent-run.yaml names us-house, so the us-senate copy is misnamed.
     expect(fixed.files).toEqual(['us-house.yaml', 'us-senate.yaml']);
     expect(fixed.problems).toEqual(['us-senate.yaml: is not named by its body key']);
 
     const bad = scratchData({
-      'us-house.yaml': 'stated-mismatch.yaml',
-      'us-senate.yaml': 'agent-run-passed.yaml',
+      'us-house.yaml': 'zz-stated-mismatch.yaml',
+      'us-senate.yaml': 'zz-agent-run-passed.yaml',
     });
     expect(checkAuditFolder(bad).problems).toEqual([
       'us-house.yaml: 1 run(s) state a result the verdicts do not give',
       'us-senate.yaml: does not parse as an audits file',
     ]);
-    expect(checkAuditFolder(scratchData({ 'us-house.yaml': 'passed.yaml' })).problems).toEqual([]);
+    expect(checkAuditFolder(scratchData({ 'us-house.yaml': 'zz-passed.yaml' })).problems).toEqual(
+      [],
+    );
   });
 });

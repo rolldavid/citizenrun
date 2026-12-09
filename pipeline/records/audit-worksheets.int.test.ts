@@ -8,7 +8,7 @@ import { NO_FETCHER, createRunContext } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { getTestBucket, resetStorage, testRunId } from '../testing/setup.ts';
-import { fixtureLabel } from './__fixtures__/audit/synthetic-body.ts';
+import { fixtureLabel } from './__fixtures__/audit/zz-synthetic-body.ts';
 import { labelFingerprint, promoteLabels } from './audit-promote.ts';
 import {
   auditRunPrefix,

@@ -1,7 +1,5 @@
 // TEST-record-disputes, the pipeline half: the host rule, the identifier test, the member's option
 // on a cited page, and the checks of each record target, with a fetcher that records every request.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { RecordReportExportRowSchema } from '@citizenrun/shared/kinds';
 import { describe, expect, it } from 'vitest';
@@ -13,7 +11,7 @@ import { checkRecordReport } from './records-check.ts';
 import type { RecordCheckResult } from './records-check.ts';
 import {
   CLERK_NAY_MEMBER,
-  EXPORTS_DIR,
+  REPORTS_EXPORT,
   FAMILIES,
   HB1110,
   HR1,
@@ -37,9 +35,7 @@ import { recordReportResolution } from './records-resolutions.ts';
 import type { MemberVoteRow, ReportExportRow } from './records-types.ts';
 import { readOfficialOption, senateXmlTwin } from './vote-pages.ts';
 
-const REPORTS = gunzipSync(
-  readFileSync(join(EXPORTS_DIR, 'record-reports', '2026-11-16', `${uid(1)}.ndjson.gz`)),
-)
+const REPORTS = gunzipSync(fixtureBytes(REPORTS_EXPORT))
   .toString('utf8')
   .split('\n')
   .filter((line) => line !== '')

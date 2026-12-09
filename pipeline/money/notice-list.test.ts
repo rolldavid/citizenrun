@@ -156,7 +156,7 @@ describe('readCommitteeAddresses', () => {
 
   it('reads the newest edition of the latest cycle', async () => {
     const bucket = createMemoryBucket();
-    const moved = moneyFixtureText('cm.txt').replace('123 FIXTURE ST|SUITE 1', '9 FIXTURE ST|');
+    const moved = moneyFixtureText('zz-cm.txt').replace('123 FIXTURE ST|SUITE 1', '9 FIXTURE ST|');
     await putCmFile(bucket, { edition: '20261101T000000Z' });
     await putCmFile(bucket, { edition: '20261115T000000Z', text: moved });
     await putCmFile(bucket, { edition: '20261201T000000Z', file: 'cm24.zip' });
@@ -166,7 +166,7 @@ describe('readCommitteeAddresses', () => {
 
   it('a line with another field count fails the read', async () => {
     const bucket = createMemoryBucket();
-    await putCmFile(bucket, { text: `${moneyFixtureText('cm.txt')}C99999904|SHORT LINE|\n` });
+    await putCmFile(bucket, { text: `${moneyFixtureText('zz-cm.txt')}C99999904|SHORT LINE|\n` });
     await expect(
       readCommitteeAddresses(ctxOf(bucket).ctx, new Set(['C99999901'])),
     ).rejects.toMatchObject({ code: 'notice_list.cm_format' });

@@ -14,8 +14,8 @@ import type {
 import { measureSlug } from '@citizenrun/shared/record';
 import type { RecallPoolRow } from '../../audit-draws.ts';
 import type { ScopeReports, ScopeRows } from '../../bundle-rows.ts';
-import { fixturePerson, fixtureRollCall, syntheticBody } from '../audit/synthetic-body.ts';
-import type { SyntheticBody } from '../audit/synthetic-body.ts';
+import { fixturePerson, fixtureRollCall, syntheticBody } from '../audit/zz-synthetic-body.ts';
+import type { SyntheticBody } from '../audit/zz-synthetic-body.ts';
 
 const HOUSE_MEMBERS = 150;
 const SENATE_MEASURES = 20;

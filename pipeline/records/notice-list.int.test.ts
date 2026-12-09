@@ -1,6 +1,7 @@
 import { NoticeRunIdSchema, RecordNoticeContactRowSchema } from '@citizenrun/shared/kinds';
 import type { RecordNoticeContactRow } from '@citizenrun/shared/kinds';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { rmSync } from 'node:fs';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createDataBucket } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
@@ -9,13 +10,18 @@ import { getTestBucket, resetStorage } from '../testing/setup.ts';
 import { NoticeListError } from './notice-list-common.ts';
 import { runRecordsNoticeList } from './notice-list.ts';
 import {
-  NOTICE_DATA_DIR,
   NOTICE_RUN_ID,
   PRIVATE_MARKERS,
   allKeys,
   noticeContext,
+  noticeDataDir,
   putNoticeDatasets,
 } from './notice-list.fixtures.ts';
+
+const NOTICE_DATA_DIR = noticeDataDir();
+afterAll(() => {
+  rmSync(NOTICE_DATA_DIR, { recursive: true, force: true });
+});
 
 async function setup(): Promise<{
   bucket: DataBucket;

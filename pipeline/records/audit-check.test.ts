@@ -108,14 +108,14 @@ describe('monthlyResult', () => {
 describe('computeRunResult', () => {
   it('computes each fixture run as it states', () => {
     const expected: Record<string, string> = {
-      'passed.yaml': 'passed',
-      'one-error-65.yaml': 'in_progress',
-      'one-error-110.yaml': 'passed',
-      'two-errors.yaml': 'failed',
-      'false-line.yaml': 'failed',
-      'recall-two-misses.yaml': 'failed',
-      'unsigned-composition.yaml': 'in_progress',
-      'monthly.yaml': 'passed',
+      'zz-passed.yaml': 'passed',
+      'zz-one-error-65.yaml': 'in_progress',
+      'zz-one-error-110.yaml': 'passed',
+      'zz-two-errors.yaml': 'failed',
+      'zz-false-line.yaml': 'failed',
+      'zz-recall-two-misses.yaml': 'failed',
+      'zz-unsigned-composition.yaml': 'in_progress',
+      'zz-monthly.yaml': 'passed',
     };
     for (const [name, result] of Object.entries(expected)) {
       expect(computeRunResult(ownerRun(load(name))), name).toBe(result);
@@ -123,26 +123,26 @@ describe('computeRunResult', () => {
   });
 
   it('an unsigned composition report keeps the status in progress', () => {
-    const run = ownerRun(load('unsigned-composition.yaml'));
+    const run = ownerRun(load('zz-unsigned-composition.yaml'));
     expect(run.composition_signed_on).toBeNull();
     expect(computeRunResult(run)).toBe('in_progress');
     expect(computeRunResult({ ...run, composition_signed_on: '2027-01-20' })).toBe('passed');
   });
 
   it('an agent run is always in progress', () => {
-    const [agent] = load('agent-run.yaml').runs;
+    const [agent] = load('zz-agent-run.yaml').runs;
     if (agent === undefined) throw new Error('fixture');
     expect(computeRunResult(agent)).toBe('in_progress');
     // Whatever it holds.
-    const owner = ownerRun(load('passed.yaml'));
+    const owner = ownerRun(load('zz-passed.yaml'));
     expect(computeRunResult({ ...owner, recall_by: 'agent' })).toBe('in_progress');
   });
 });
 
 describe('checkAuditFile', () => {
   it('refuses an agent run stating passed, in the schema and in the check', () => {
-    expect(RecordsAuditsFileSchema.safeParse(raw('agent-run-passed.yaml')).success).toBe(false);
-    const file = load('agent-run.yaml');
+    expect(RecordsAuditsFileSchema.safeParse(raw('zz-agent-run-passed.yaml')).success).toBe(false);
+    const file = load('zz-agent-run.yaml');
     const typed: RecordsAuditsFile = {
       body: file.body,
       runs: file.runs.map((run) => ({ ...run, result: 'passed' as const })),
@@ -153,7 +153,7 @@ describe('checkAuditFile', () => {
   });
 
   it('counts a mismatch for stated-mismatch.yaml', () => {
-    const checked = checkAuditFile(load('stated-mismatch.yaml'));
+    const checked = checkAuditFile(load('zz-stated-mismatch.yaml'));
     expect(checked.mismatches).toBe(1);
     expect(checked.agentPassed).toBe(0);
     expect(checked.runs.find((run) => run.recallBy === 'owner')).toMatchObject({
@@ -164,7 +164,7 @@ describe('checkAuditFile', () => {
 
   it('accepts every other fixture file', () => {
     for (const name of readdirSync(FIXTURES).filter((n) => n.endsWith('.yaml'))) {
-      if (name === 'agent-run-passed.yaml' || name === 'stated-mismatch.yaml') continue;
+      if (name === 'zz-agent-run-passed.yaml' || name === 'zz-stated-mismatch.yaml') continue;
       const checked = checkAuditFile(load(name));
       expect(checked.mismatches, name).toBe(0);
       expect(checked.agentPassed, name).toBe(0);
@@ -181,7 +181,7 @@ describe('bodyAuditFacts', () => {
       ownerRunId: null,
       recall: { passed: false, runId: null, misses: null },
     });
-    const facts = bodyAuditFacts(load('agent-run.yaml'));
+    const facts = bodyAuditFacts(load('zz-agent-run.yaml'));
     expect(facts.auditStatus).toBe('none');
     expect(facts.recall).toEqual({
       passed: true,
@@ -191,8 +191,8 @@ describe('bodyAuditFacts', () => {
   });
 
   it('the newest owner run decides', () => {
-    const passed = load('passed.yaml');
-    const failed = ownerRun(load('two-errors.yaml'));
+    const passed = load('zz-passed.yaml');
+    const failed = ownerRun(load('zz-two-errors.yaml'));
     const later: RecordsAuditsFile = {
       body: passed.body,
       runs: [...passed.runs, { ...failed, drawn_on: '2027-03-01' }],
@@ -213,21 +213,25 @@ describe('bodyAuditFacts', () => {
   });
 
   it('auditedOn is the passed run composition_signed_on', () => {
-    const passed = load('passed.yaml');
+    const passed = load('zz-passed.yaml');
     expect(ownerRun(passed).drawn_on).toBe('2027-01-10');
     expect(bodyAuditFacts(passed)).toMatchObject({
       auditStatus: 'passed',
       auditedOn: '2027-01-20',
       compositionSignedOn: '2027-01-20',
     });
-    for (const name of ['one-error-65.yaml', 'two-errors.yaml', 'unsigned-composition.yaml']) {
+    for (const name of [
+      'zz-one-error-65.yaml',
+      'zz-two-errors.yaml',
+      'zz-unsigned-composition.yaml',
+    ]) {
       expect(bodyAuditFacts(load(name)).auditedOn, name).toBeNull();
     }
-    expect(bodyAuditFacts(load('one-error-65.yaml')).compositionSignedOn).toBe('2027-01-20');
+    expect(bodyAuditFacts(load('zz-one-error-65.yaml')).compositionSignedOn).toBe('2027-01-20');
   });
 
   it('recall comes from the newest agent run', () => {
-    const passed = load('passed.yaml');
+    const passed = load('zz-passed.yaml');
     const [agent] = passed.runs;
     if (agent === undefined) throw new Error('fixture');
     const recall = agent.recall.map((entry, k) => ({

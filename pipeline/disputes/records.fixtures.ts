@@ -3,7 +3,8 @@
 // a fetcher that serves those pages and records every request. Every person, page and host here is
 // made up, except the saved House Clerk and Senate files, which are public records stored unchanged.
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { personQuoteKey } from '@citizenrun/shared/record';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -31,7 +32,9 @@ import type {
 } from './records-types.ts';
 
 export const FIXTURE_DIR = join(import.meta.dirname, '__fixtures__', 'records');
-export const EXPORTS_DIR = join(FIXTURE_DIR, 'exports');
+/** The fixture day's report export, named for its export run (`<uid(1)>`). */
+export const REPORTS_EXPORT = 'zz-export-record-reports.ndjson.gz';
+const OVERRIDES_EXPORT = 'zz-export-record-overrides.ndjson.gz';
 export const FIXTURE_NOW = '2026-12-04T12:00:00.000Z';
 
 export const uid = (n: number): string => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -68,6 +71,23 @@ export const LABEL_CLIMATE = `${VERSION_2102}|climate|`;
 
 export function fixtureBytes(name: string): Uint8Array {
   return new Uint8Array(readFileSync(join(FIXTURE_DIR, name)));
+}
+
+/**
+ * Lays the two fixture exports out as the production exports folder (`record-reports/<day>/<run>.ndjson.gz`
+ * and `record-overrides/current.ndjson.gz`) in a new temporary folder; the caller removes it.
+ */
+export function exportsDir(): string {
+  const dir = mkdtempSync(join(tmpdir(), 'record-exports-'));
+  const day = join(dir, 'record-reports', '2026-11-16');
+  mkdirSync(day, { recursive: true });
+  mkdirSync(join(dir, 'record-overrides'));
+  copyFileSync(join(FIXTURE_DIR, REPORTS_EXPORT), join(day, `${uid(1)}.ndjson.gz`));
+  copyFileSync(
+    join(FIXTURE_DIR, OVERRIDES_EXPORT),
+    join(dir, 'record-overrides', 'current.ndjson.gz'),
+  );
+  return dir;
 }
 
 function body(key: string, hosts: string[], sort: number, state: string | null): BodyRow {
@@ -164,7 +184,7 @@ export const ROLL_CALLS: readonly RollCallRow[] = [
 
 /** The constructed disagreement: a published row that says yes for a member the Clerk lists as Nay. */
 export function constructedDisagreement(): MemberVoteRow {
-  const line = readFileSync(join(FIXTURE_DIR, 'constructed-disagreement.ndjson'), 'utf8').trim();
+  const line = readFileSync(join(FIXTURE_DIR, 'zz-constructed-disagreement.ndjson'), 'utf8').trim();
   return JSON.parse(line) as MemberVoteRow;
 }
 
@@ -312,20 +332,20 @@ export const PAGES: ReadonlyMap<string, { file: string; contentType: string }> =
   [`${J}two-lines.html`, { file: 'pages/zz-journal-two-lines.html', contentType: html }],
   [
     'https://www.congress.gov/bill/119th-congress/house-bill/2102',
-    { file: 'pages/congress-hr2102.html', contentType: html },
+    { file: 'pages/zz-congress-hr2102.html', contentType: html },
   ],
   [
     'https://www.congress.gov/bill/119th-congress/house-bill/21020',
-    { file: 'pages/congress-hr21020.html', contentType: html },
+    { file: 'pages/zz-congress-hr21020.html', contentType: html },
   ],
-  [QUOTE_URL, { file: 'pages/member-issues-now.html', contentType: html }],
+  [QUOTE_URL, { file: 'pages/zz-member-issues-now.html', contentType: html }],
   [
     'https://fixture-member-1.example.test/news/statement',
-    { file: 'pages/member-statement.html', contentType: html },
+    { file: 'pages/zz-member-statement.html', contentType: html },
   ],
   [
     'https://fixture-committee-2.example.test/about',
-    { file: 'pages/committee-about-now.html', contentType: html },
+    { file: 'pages/zz-committee-about-now.html', contentType: html },
   ],
 ]);
 
@@ -396,12 +416,12 @@ function fixtureFile(name: string): string {
 export function correctionFiles(): RecordCorrectionFiles {
   return {
     labelOverrides: parseDataFile(
-      fixtureFile('label-overrides.yaml'),
+      fixtureFile('zz-label-overrides.yaml'),
       'label-overrides.yaml',
       LabelOverridesFileSchema,
     ),
     corrections: parseDataFile(
-      fixtureFile('corrections.yaml'),
+      fixtureFile('zz-corrections.yaml'),
       'corrections.yaml',
       RecordsCorrectionsFileSchema,
     ),
@@ -411,7 +431,7 @@ export function correctionFiles(): RecordCorrectionFiles {
 /** The fixture topics/defund-israel.yaml, parsed. */
 export function topicsFile(): FundingTopicsFile {
   return parseDataFile(
-    fixtureFile('topics/defund-israel.yaml'),
+    fixtureFile('topics/zz-defund-israel.yaml'),
     'defund-israel.yaml',
     FundingTopicsFileSchema,
   );

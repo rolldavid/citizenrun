@@ -6,7 +6,7 @@ import {
   ISRAEL_FAMILY,
   M4A_FAMILY,
   OTHER_FAMILY,
-} from './__fixtures__/audit/fairness.ts';
+} from './__fixtures__/audit/zz-fairness.ts';
 import {
   countsFrom,
   fixtureClaim,
@@ -15,7 +15,7 @@ import {
   fixturePerson,
   fixtureRollCall,
   syntheticBody,
-} from './__fixtures__/audit/synthetic-body.ts';
+} from './__fixtures__/audit/zz-synthetic-body.ts';
 import {
   GOLIVE_FIRST,
   GOLIVE_SECOND,

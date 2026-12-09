@@ -1,13 +1,13 @@
 // TEST-record-disputes, the pipeline half, on the storage harness: the loop over the fixture
 // exports, its checks file, the labels queue it adds to, the corrections applied and the
 // resolutions written, and a second run that makes no request.
-import { beforeEach, describe, expect, it } from 'vitest';
+import { rmSync } from 'node:fs';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { DataBucket } from '../lib/bucket.ts';
 import { readLabelQueue } from '../records/label-queue.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
 import { applyRecordCorrections } from './records-apply.ts';
 import {
-  EXPORTS_DIR,
   FAMILIES,
   LABEL_COSTS,
   LABEL_COVERAGE,
@@ -19,6 +19,7 @@ import {
   VOTE_ZZ,
   checkContext,
   correctionFiles,
+  exportsDir,
   labels,
   publishedVotes,
   recordsContext,
@@ -32,6 +33,14 @@ import {
 } from './records.ts';
 import type { RecordsDisputeOutcome } from './records.ts';
 
+let exports = '';
+beforeAll(() => {
+  exports = exportsDir();
+});
+afterAll(() => {
+  rmSync(exports, { recursive: true, force: true });
+});
+
 beforeEach(async () => {
   await resetStorage();
 });
@@ -42,7 +51,7 @@ async function loop(bucket: DataBucket): Promise<{
   lines: string[];
 }> {
   const { ctx, fetcher, lines } = recordsContext(bucket);
-  const outcome = await runRecordsDisputeLoop(ctx, checkContext(), EXPORTS_DIR);
+  const outcome = await runRecordsDisputeLoop(ctx, checkContext(), exports);
   return { outcome, requests: fetcher.requests, lines: lines() };
 }
 

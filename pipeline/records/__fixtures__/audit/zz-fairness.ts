@@ -7,7 +7,7 @@ import {
   fixtureLabel,
   fixturePerson,
   fixtureRollCall,
-} from './synthetic-body.ts';
+} from './zz-synthetic-body.ts';
 
 export const ISRAEL_FAMILY = 'defund-israel.fixture-full-a';
 export const M4A_FAMILY = 'medicare-for-all.fixture-full-b';

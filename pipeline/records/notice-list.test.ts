@@ -1,5 +1,6 @@
 import { RecordNoticeContactRowSchema } from '@citizenrun/shared/kinds';
-import { describe, expect, it } from 'vitest';
+import { rmSync } from 'node:fs';
+import { afterAll, describe, expect, it } from 'vitest';
 import { loadRecordsBodies } from '../lib/data-files-records.ts';
 import type { RecordsBodyEntry } from '../lib/data-files-records.ts';
 import { captureLogger } from '../testing/capture-log.ts';
@@ -11,14 +12,19 @@ import { NoticeListError } from './notice-list-common.ts';
 import { clerkRow, deliveryFor, readMemberContacts, runRecordsNoticeList } from './notice-list.ts';
 import type { MemberContact } from './notice-list.ts';
 import {
-  NOTICE_DATA_DIR,
   NOTICE_EDITION,
   congressCsv,
   noticeContext,
+  noticeDataDir,
   openStatesCsv,
   putDatasetText,
   putNoticeDatasets,
 } from './notice-list.fixtures.ts';
+
+const NOTICE_DATA_DIR = noticeDataDir();
+afterAll(() => {
+  rmSync(NOTICE_DATA_DIR, { recursive: true, force: true });
+});
 
 const BODIES = loadRecordsBodies(NOTICE_DATA_DIR) ?? [];
 const FORM = 'https://fixture-member-1.example.test/contact';

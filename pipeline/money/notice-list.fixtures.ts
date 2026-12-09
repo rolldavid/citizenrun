@@ -23,7 +23,7 @@ export function moneyFixtureText(name: string): string {
 
 /** The fixture `entity_topic_links` rows: four listed, one withdrawn. */
 export function topicRows(): Record<string, unknown>[] {
-  return moneyFixtureText('entity_topic_links.ndjson')
+  return moneyFixtureText('zz-entity_topic_links.ndjson')
     .split('\n')
     .filter((line) => line !== '')
     .map((line) => JSON.parse(line) as Record<string, unknown>);
@@ -93,7 +93,7 @@ export async function putCmFile(
   opts: { text?: string; edition?: string; file?: string } = {},
 ): Promise<void> {
   const zip = storedZip([
-    { name: 'cm.txt', data: Buffer.from(opts.text ?? moneyFixtureText('cm.txt')) },
+    { name: 'cm.txt', data: Buffer.from(opts.text ?? moneyFixtureText('zz-cm.txt')) },
   ]);
   await bucket.putBytes(
     bucketKeys.dataset('fec-cm', opts.edition ?? CM_EDITION, opts.file ?? 'cm26.zip'),

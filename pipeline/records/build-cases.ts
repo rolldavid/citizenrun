@@ -242,7 +242,7 @@ export function recordsBuildCases(make: MakeBucket): void {
   });
 
   it("audited_on is the passed owner run's composition_signed_on", async () => {
-    const file = auditFile('passed.yaml');
+    const file = auditFile('zz-passed.yaml');
     const { bucket, inputs } = await home({ audits: new Map([['us-house', file]]) });
     await runRecordsBuild(buildContext(bucket), 'US', { inputs });
     const house = (await scopeRows(bucket, 'US')).record_bodies.find(
@@ -262,7 +262,7 @@ export function recordsBuildCases(make: MakeBucket): void {
 
   it('with a passing agent run and most members complete it is listed', async () => {
     const { bucket, inputs } = await home({
-      audits: new Map([['us-house', auditFile('agent-run.yaml')]]),
+      audits: new Map([['us-house', auditFile('zz-agent-run.yaml')]]),
     });
     const result = await runRecordsBuild(buildContext(bucket), 'US', { inputs });
     expect(detailOf(result, 'recall:us-house')).toBe('stage=listed; reason=ok');
@@ -275,7 +275,7 @@ export function recordsBuildCases(make: MakeBucket): void {
 
   it('with a passed owner audit and stage_target directed it is directed', async () => {
     const { bucket, inputs } = await home({
-      audits: new Map([['us-house', auditFile('passed.yaml')]]),
+      audits: new Map([['us-house', auditFile('zz-passed.yaml')]]),
     });
     const result = await runRecordsBuild(buildContext(bucket), 'US', { inputs });
     expect(detailOf(result, 'motion_rules:us-house')).toBe('stage=directed; reason=ok');
@@ -287,11 +287,11 @@ export function recordsBuildCases(make: MakeBucket): void {
   });
 
   it('listed: no claim; directed with fairness unsigned: no votes claim; directed and signed: claims', async () => {
-    const listed = await home({ audits: new Map([['us-house', auditFile('agent-run.yaml')]]) });
+    const listed = await home({ audits: new Map([['us-house', auditFile('zz-agent-run.yaml')]]) });
     await runRecordsBuild(buildContext(listed.bucket), 'US', { inputs: listed.inputs });
     expect((await scopeRows(listed.bucket, 'US')).position_claims).toEqual([]);
 
-    const audits = new Map([['us-house', auditFile('passed.yaml')]]);
+    const audits = new Map([['us-house', auditFile('zz-passed.yaml')]]);
     const unsigned = await home({ audits });
     await runRecordsBuild(buildContext(unsigned.bucket), 'US', { inputs: unsigned.inputs });
     await writeOwnerBatch(unsigned.bucket);
@@ -316,7 +316,7 @@ export function recordsBuildCases(make: MakeBucket): void {
     await runRecordsBuild(buildContext(bucket, { runId: 'fixture-good' }), 'US', { inputs });
     const good = await readStageMeta(bucket, RECORDS_STAGE, 'US');
     const result = await runRecordsBuild(buildContext(bucket, { runId: 'fixture-bad' }), 'US', {
-      inputs: { ...inputs, audits: new Map([['us-house', auditFile('stated-mismatch.yaml')]]) },
+      inputs: { ...inputs, audits: new Map([['us-house', auditFile('zz-stated-mismatch.yaml')]]) },
     });
     expect(result.checks.find((check) => check.name === 'audit_file:us-house')?.passed).toBe(false);
     const after = await readStageMeta(bucket, RECORDS_STAGE, 'US');
@@ -329,7 +329,7 @@ export function recordsBuildCases(make: MakeBucket): void {
 
   it("promotion marks the batch's labels audited with the run's date", async () => {
     const { bucket, inputs } = await home({
-      audits: new Map([['us-house', auditFile('passed.yaml')]]),
+      audits: new Map([['us-house', auditFile('zz-passed.yaml')]]),
     });
     await runRecordsBuild(buildContext(bucket), 'US', { inputs });
     const before = (await scopeRows(bucket, 'US')).measure_labels[0];

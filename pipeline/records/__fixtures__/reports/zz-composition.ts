@@ -16,7 +16,7 @@ import {
   fixtureLabel,
   fixturePerson,
   fixtureRollCall,
-} from '../audit/synthetic-body.ts';
+} from '../audit/zz-synthetic-body.ts';
 
 export const FAMILY_A = 'rent-housing.fixture-a';
 export const FAMILY_B = 'transit.fixture-b';
