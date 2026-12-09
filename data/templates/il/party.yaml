@@ -66,6 +66,22 @@ party_committee:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
           quote: 'Notwithstanding any law to the contrary, a person is ineligible to hold the position of committeeperson in any committee established pursuant to this Section if he or she is statutorily ineligible to vote in a general election because of conviction of a felony.'
           citation: '10 ILCS 5/7-8'
+        # D-942: the statement of candidacy every committeeperson candidate swears (10 ILCS 5/7-10).
+        - kind: 'party_member'
+          value: 'qualified primary voter of the party'
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-10.htm'
+          quote: 'This statement shall set out the address of such candidate, the office for which he is a candidate, shall state that the candidate is a qualified primary voter of the party to which the petition relates and is qualified for the office specified'
+          citation: '10 ILCS 5/7-10'
+        - kind: 'registered_voter'
+          value: 'qualified voter where the candidate resides'
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-10.htm'
+          quote: 'I, ...., being first duly sworn, say that I reside at .... Street in the city (or village) of ...., in the county of ...., State of Illinois; that I am a qualified voter therein and am a qualified primary voter of the .... party;'
+          citation: '10 ILCS 5/7-10'
+        - kind: 'other'
+          value: 'not a candidate in the primary of more than one party'
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-10.htm'
+          quote: 'A "qualified primary elector" of a party may not sign petitions for or be a candidate in the primary of more than one party.'
+          citation: '10 ILCS 5/7-10'
       job_restrictions: []
       district: null
       wikidata_position: null
@@ -122,6 +138,22 @@ party_committee:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
           quote: 'Notwithstanding any law to the contrary, a person is ineligible to hold the position of committeeperson in any committee established pursuant to this Section if he or she is statutorily ineligible to vote in a general election because of conviction of a felony.'
           citation: '10 ILCS 5/7-8'
+        # D-942: the statement of candidacy every committeeperson candidate swears (10 ILCS 5/7-10).
+        - kind: 'party_member'
+          value: 'qualified primary voter of the party'
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-10.htm'
+          quote: 'This statement shall set out the address of such candidate, the office for which he is a candidate, shall state that the candidate is a qualified primary voter of the party to which the petition relates and is qualified for the office specified'
+          citation: '10 ILCS 5/7-10'
+        - kind: 'registered_voter'
+          value: 'qualified voter where the candidate resides'
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-10.htm'
+          quote: 'I, ...., being first duly sworn, say that I reside at .... Street in the city (or village) of ...., in the county of ...., State of Illinois; that I am a qualified voter therein and am a qualified primary voter of the .... party;'
+          citation: '10 ILCS 5/7-10'
+        - kind: 'other'
+          value: 'not a candidate in the primary of more than one party'
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-10.htm'
+          quote: 'A "qualified primary elector" of a party may not sign petitions for or be a candidate in the primary of more than one party.'
+          citation: '10 ILCS 5/7-10'
       job_restrictions: []
       district: null
       wikidata_position: null
