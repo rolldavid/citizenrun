@@ -21,6 +21,7 @@ import { sourceHosts } from '../lib/data-files.ts';
 import type { SnapshotSource, SourceEntry } from '../lib/data-files.ts';
 import type { OwnerSaveItem } from '../lib/data-files-owner-saves.ts';
 import type { HostRegistryFile } from '../lib/fetch/hosts.ts';
+import type { HostModes, ModeReason } from '../lib/fetch/modes.ts';
 
 /** The secondary aggregators of D-088, as `data/sources.yaml` writes their ids: never a gap. */
 export const SECONDARY_AGGREGATORS: ReadonlySet<string> = new Set([
@@ -83,6 +84,8 @@ export type BlockerInputs = {
   readonly ownerSaves: OwnerSavesIndex | null;
   /** The crons of the daily crawl's `crawl` job (pipeline-crawl-daily.yml). */
   readonly crawlDailyCrons: readonly string[];
+  /** `pipeline-state/browser/host-modes.json` (PIPE-host-registry, D-1005); null when not read. */
+  readonly hostModes?: HostModes | null;
 };
 
 export type BlockerResult = {
@@ -106,6 +109,28 @@ function cut(text: string, max: number): string {
 function title(prefix: string, what: string): string {
   return cut(`${prefix.trim()}: ${what}`, TITLE_MAX);
 }
+
+/** A title whose `what` (an instruction) is kept whole: only the prefix is shortened. */
+function instruction(prefix: string, what: string): string {
+  const tail = `: ${what}`;
+  const room = TITLE_MAX - tail.length;
+  return room >= 8 ? `${cut(prefix.trim(), room)}${tail}` : title(prefix, what);
+}
+
+/** What the owner runs for a page only a browser on their machine can collect (PIPE-local-fetch). */
+function collectLocal(itemId: string | null): string {
+  return itemId === null
+    ? 'run pnpm pipeline collect-local, or save the page by hand'
+    : `run pnpm pipeline collect-local --item ${itemId}, or save the page by hand`;
+}
+
+/** What an `http` row's gap reason says is missing (D-1005). */
+const GAP_TITLES: Readonly<Partial<Record<ModeReason, string>>> = {
+  not_enabled: 'the agency has not switched the page on yet',
+  server_error: 'the site answers with an error',
+  page_missing: 'the page is gone from the site',
+  unreachable: 'the site does not answer',
+};
 
 function dayStart(day: string): string {
   return `${day}T00:00:00.000Z`;
@@ -555,6 +580,142 @@ export function buildBlockers(inputs: BlockerInputs): BlockerResult {
         }),
       );
     }
+  }
+
+  // --- source modes (D-1005) ---
+  const itemById = new Map(inputs.ownerItems.map((item) => [item.id, item] as const));
+  for (const entry of inputs.sources) {
+    if (SECONDARY_AGGREGATORS.has(entry.id)) continue;
+    const reason = entry.mode_reason;
+    const item = entry.owner_item === undefined ? undefined : itemById.get(entry.owner_item);
+    const itemId = item?.id ?? entry.owner_item ?? null;
+    const save: Blocker['save'] =
+      item === undefined
+        ? null
+        : { folder: item.folder, save_as: item.save_as, also_named: [...item.also_named] };
+    const since = entry.mode_checked_on === undefined ? null : dayStart(entry.mode_checked_on);
+    const shared = {
+      from: 'sources',
+      state: entry.state ?? item?.state ?? null,
+      sourceId: entry.id,
+      itemId,
+      since,
+      url: item?.url ?? entry.url,
+      save,
+      consumer: item?.consumer ?? null,
+    } as const;
+    if (entry.mode === 'browser-local' && entry.owner_item !== undefined) {
+      for (const host of sourceHosts(entry)) {
+        inventory.add(
+          'technical',
+          host,
+          candidate({
+            ...shared,
+            priority: -2,
+            title: instruction(entry.publisher, collectLocal(itemId)),
+            reason: reason ?? 'browser_local',
+            action: 'owner_save',
+            host,
+          }),
+        );
+      }
+    } else if (entry.mode === 'manual' && reason === 'terms_forbid') {
+      for (const host of sourceHosts(entry)) {
+        const refusalOnRecord =
+          decided.get(host)?.decision === 'refuse' ||
+          inputs.sources.some(
+            (row) =>
+              !SECONDARY_AGGREGATORS.has(row.id) &&
+              (row.forbidden || TERMS_FORBID.test(row.basis)) &&
+              sourceHosts(row).includes(host),
+          );
+        inventory.add(
+          'policy',
+          host,
+          candidate({
+            ...shared,
+            priority: 4,
+            title: instruction(
+              entry.publisher,
+              'its terms forbid automated collection; save the page by hand',
+            ),
+            reason,
+            action: refusalOnRecord ? 'permission_email' : 'terms_decision',
+            host,
+          }),
+        );
+      }
+    } else if (entry.mode === 'manual' && reason === 'login_or_captcha') {
+      for (const host of sourceHosts(entry)) {
+        inventory.add(
+          'technical',
+          host,
+          candidate({
+            ...shared,
+            priority: -3,
+            title: instruction(
+              entry.publisher,
+              'the page needs a login or a check; save it by hand',
+            ),
+            reason,
+            action: 'agency_email_or_save',
+            host,
+          }),
+        );
+      }
+    } else if (entry.mode === 'http' && reason !== undefined) {
+      const what = GAP_TITLES[reason];
+      if (what === undefined) continue;
+      const host = sourceHosts(entry)[0] ?? null;
+      const schedule = entry.schedule;
+      const scheduled =
+        schedule !== undefined && 'cron' in schedule ? nextFire([schedule.cron], inputs.now) : null;
+      inventory.add(
+        'unreachable',
+        entry.id,
+        candidate({
+          ...shared,
+          priority: 2,
+          title: title(entry.publisher, what),
+          reason,
+          action: 'auto_retry',
+          host,
+          nextRetryAt: scheduled ?? (host === null ? null : technicalRetry(host)),
+        }),
+      );
+    }
+  }
+  const strictHosts = new Set<string>();
+  for (const entry of inputs.sources) {
+    if (entry.mode !== 'browser-local' && entry.mode !== 'manual') continue;
+    for (const host of sourceHosts(entry)) strictHosts.add(host);
+  }
+  for (const [rawHost, mode] of Object.entries(inputs.hostModes ?? {})) {
+    if (mode.mode !== 'browser-local') continue;
+    const host = rawHost.toLowerCase();
+    if (strictHosts.has(host)) continue;
+    // A row checked after the host took its mode has decided it again (PIPE-host-registry).
+    const rows = inputs.sources.filter((entry) => sourceHosts(entry).includes(host));
+    const flippedOn = mode.since.slice(0, 10);
+    if (rows.some((entry) => (entry.mode_checked_on ?? '') > flippedOn)) continue;
+    const itemId = rows.find((entry) => entry.owner_item !== undefined)?.owner_item ?? null;
+    inventory.add(
+      'technical',
+      host,
+      candidate({
+        priority: -1,
+        title: instruction(prefixFor(host), collectLocal(itemId)),
+        reason: 'flipped_browser_local',
+        from: 'host_registry',
+        action: 'follow_up_package',
+        state: hostState(host),
+        sourceId: rows[0]?.id ?? null,
+        host,
+        itemId,
+        since: mode.since,
+        url: hostUrl(host),
+      }),
+    );
   }
 
   // --- owner files ---

@@ -1684,37 +1684,70 @@ describe('pipeline-ops.yml', () => {
     name: z.string(),
     on: z.looseObject({
       schedule: z.array(z.strictObject({ cron: z.string() })),
-      workflow_dispatch: z.null(),
+      workflow_dispatch: z.strictObject({
+        inputs: z.record(
+          z.string(),
+          z.looseObject({
+            type: z.string(),
+            default: z.string(),
+            options: z.array(z.string()).optional(),
+          }),
+        ),
+      }),
     }),
     permissions: z.unknown(),
     concurrency: z.unknown(),
     jobs: z.record(z.string(), JobSchema),
   });
+  const body = text('pipeline-ops.yml');
+  const ops = OpsWorkflowSchema.parse(parse(body));
+  const ENV = {
+    DATA_BUCKET: '${{ vars.DATA_BUCKET }}',
+    DATA_ENDPOINT: '${{ vars.DATA_ENDPOINT }}',
+    DATA_REGION: '${{ vars.DATA_REGION }}',
+    DATA_ACCESS_KEY_ID: '${{ secrets.DATA_ACCESS_KEY_ID }}',
+    DATA_SECRET_ACCESS_KEY: '${{ secrets.DATA_SECRET_ACCESS_KEY }}',
+    S3_FORCE_PATH_STYLE: 'false',
+    PIPELINE_RUN_ID: '${{ github.run_id }}-${{ github.run_attempt }}',
+    PIPELINE_HOST_DAILY_CAP: '0',
+  };
+
+  /**
+   * Whether a job condition of `a == 'b'` and `a != 'b'` terms joined by `&&` holds for the
+   * context; a value the context lacks is '' (GitHub reads a missing input on a schedule so).
+   */
+  function holds(condition: string, context: Readonly<Record<string, string>>): boolean {
+    return condition.split(' && ').every((term) => {
+      const match = /^([a-z_.A-Z]+) (==|!=) '([^']*)'$/.exec(term.trim());
+      expect(match, term).not.toBeNull();
+      const [, name = '', op, value] = match ?? [];
+      const actual = context[name] ?? '';
+      return op === '==' ? actual === value : actual !== value;
+    });
+  }
+  const STAGING = { 'vars.RAILWAY_STAGING_READY': 'true' };
+  const SCHEDULE = { ...STAGING, 'github.event_name': 'schedule' };
+  const dispatch = (fields: Record<string, string>) => ({
+    ...STAGING,
+    'github.event_name': 'workflow_dispatch',
+    ...fields,
+  });
 
   it('ops workflow', () => {
-    const body = text('pipeline-ops.yml');
-    const ops = OpsWorkflowSchema.parse(parse(body));
     expect(ops.name).toBe('pipeline-ops');
     expect(ops.on.schedule).toEqual([{ cron: '43 10 * * *' }]);
     expect(Object.keys(ops.on)).toEqual(['schedule', 'workflow_dispatch']);
     expect(ops.permissions).toEqual({ contents: 'read' });
     expect(ops.concurrency).toEqual({ group: 'pipeline-ops', 'cancel-in-progress': false });
-    expect(Object.keys(ops.jobs)).toEqual(['ops']);
+    expect(Object.keys(ops.jobs)).toEqual(['ops', 'coverage-diff']);
     const entry = ops.jobs.ops;
-    expect(entry?.if).toBe("vars.RAILWAY_STAGING_READY == 'true'");
+    expect(entry?.if).toBe(
+      "vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'coverage-diff'",
+    );
     expect(entry?.environment).toBe('staging');
     expect(entry?.['runs-on']).toBe('ubuntu-24.04');
     expect(entry?.['timeout-minutes']).toBe(30);
-    expect(entry?.env).toEqual({
-      DATA_BUCKET: '${{ vars.DATA_BUCKET }}',
-      DATA_ENDPOINT: '${{ vars.DATA_ENDPOINT }}',
-      DATA_REGION: '${{ vars.DATA_REGION }}',
-      DATA_ACCESS_KEY_ID: '${{ secrets.DATA_ACCESS_KEY_ID }}',
-      DATA_SECRET_ACCESS_KEY: '${{ secrets.DATA_SECRET_ACCESS_KEY }}',
-      S3_FORCE_PATH_STYLE: 'false',
-      PIPELINE_RUN_ID: '${{ github.run_id }}-${{ github.run_attempt }}',
-      PIPELINE_HOST_DAILY_CAP: '0',
-    });
+    expect(entry?.env).toEqual(ENV);
     const steps = entry?.steps ?? [];
     expect(steps.map((step) => step.uses ?? step.run)).toEqual([
       'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
@@ -1726,7 +1759,69 @@ describe('pipeline-ops.yml', () => {
       expect(line).toMatch(/@[0-9a-f]{40} # v\d+\.\d+\.\d+$/);
     }
     expect(body).not.toContain('upload-artifact');
-    for (const step of steps) expect(step.uses ?? '').not.toMatch(/artifact/);
+    for (const job of Object.values(ops.jobs)) {
+      for (const step of job.steps) expect(step.uses ?? '').not.toMatch(/artifact/);
+    }
     expect(body).not.toContain('pull_request_target');
+  });
+
+  it('the command input: ops-snapshot by default, coverage-diff with its before and after', () => {
+    expect(ops.on.workflow_dispatch.inputs).toEqual({
+      command: {
+        description: 'Which command to run',
+        type: 'choice',
+        options: ['ops-snapshot', 'coverage-diff'],
+        default: 'ops-snapshot',
+      },
+      before: {
+        description: 'coverage-diff only, the earlier full bundle version',
+        type: 'string',
+        default: '',
+      },
+      after: {
+        description: 'coverage-diff only, the later full bundle version',
+        type: 'string',
+        default: '',
+      },
+    });
+  });
+
+  it('the command guard: the schedule and ops-snapshot run the snapshot, coverage-diff only the diff', () => {
+    const snapshotIf = ops.jobs.ops?.if ?? '';
+    const diffIf = ops.jobs['coverage-diff']?.if ?? '';
+    expect(holds(snapshotIf, SCHEDULE)).toBe(true);
+    expect(holds(diffIf, SCHEDULE)).toBe(false);
+    expect(holds(snapshotIf, dispatch({ 'inputs.command': 'ops-snapshot' }))).toBe(true);
+    expect(holds(diffIf, dispatch({ 'inputs.command': 'ops-snapshot' }))).toBe(false);
+    expect(holds(snapshotIf, dispatch({ 'inputs.command': 'coverage-diff' }))).toBe(false);
+    expect(holds(diffIf, dispatch({ 'inputs.command': 'coverage-diff' }))).toBe(true);
+    // Neither runs before staging exists.
+    const notReady = {
+      'github.event_name': 'workflow_dispatch',
+      'inputs.command': 'coverage-diff',
+    };
+    expect(holds(diffIf, notReady)).toBe(false);
+    expect(holds(snapshotIf, { 'github.event_name': 'schedule' })).toBe(false);
+  });
+
+  it('coverage-diff reads its inputs only through env', () => {
+    const entry = ops.jobs['coverage-diff'];
+    expect(entry?.environment).toBe('staging');
+    expect(entry?.['runs-on']).toBe('ubuntu-24.04');
+    expect(entry?.['timeout-minutes']).toBe(15);
+    expect(entry?.env).toEqual(ENV);
+    const steps = entry?.steps ?? [];
+    expect(steps.map((step) => step.uses ?? step.run)).toEqual([
+      'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+      './.github/actions/setup',
+      'pnpm run pipeline coverage-diff --before "$BEFORE" --after "$AFTER"',
+    ]);
+    expect(steps[2]?.env).toEqual({
+      BEFORE: '${{ inputs.before }}',
+      AFTER: '${{ inputs.after }}',
+    });
+    for (const job of Object.values(ops.jobs)) {
+      for (const step of job.steps) expect(step.run ?? '').not.toContain('${{');
+    }
   });
 });
