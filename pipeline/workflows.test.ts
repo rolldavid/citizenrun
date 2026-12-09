@@ -693,6 +693,10 @@ const PHRASES_JOB = 'pipeline-ai-submit.yml phrases-draft';
 const SUBMIT_JOB = 'pipeline-ai-submit.yml ai-submit';
 /** The crawl matrix job, which also runs the forms change guard after the crawl (PIPE-forms). */
 const CRAWL_JOB = 'pipeline-crawl.yml crawl';
+/** The daily crawl's schedule, or a dispatch of the crawl command. */
+const CRAWL_TRIGGER = trigger('11 6 * * *', 'crawl');
+/** The browser probe's job: a dispatch with `command: browser-probe` only. */
+const PROBE_IF = `${READY} && github.event_name == 'workflow_dispatch' && inputs.command == 'browser-probe'`;
 /** The pin every workflow of the repository uses for actions/upload-artifact. */
 const UPLOAD_ARTIFACT = 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9';
 
@@ -763,7 +767,16 @@ describe('the stage 6 workflows', () => {
 
   it('a dispatch takes its states, and the submit dispatch also chooses its command', () => {
     const states = { description: expect.any(String), type: 'string', default: 'all' };
-    expect(crawl.on.workflow_dispatch.inputs).toEqual({ states });
+    expect(crawl.on.workflow_dispatch.inputs).toEqual({
+      command: {
+        description: expect.any(String),
+        type: 'choice',
+        options: ['crawl', 'browser-probe'],
+        default: 'crawl',
+      },
+      states,
+      hosts: { description: expect.any(String), type: 'string', default: '' },
+    });
     expect(collect.on.workflow_dispatch.inputs).toEqual({ states });
     expect(submit.on.workflow_dispatch.inputs).toEqual({
       command: {
@@ -783,7 +796,7 @@ describe('the stage 6 workflows', () => {
   });
 
   it('has its jobs, each with its time limit and command', () => {
-    expect(Object.keys(crawl.jobs)).toEqual(['plan', 'crawl']);
+    expect(Object.keys(crawl.jobs)).toEqual(['plan', 'crawl', 'browser-probe']);
     expect(Object.keys(submit.jobs)).toEqual([
       'ai-submit',
       'ai-calibrate',
@@ -793,6 +806,7 @@ describe('the stage 6 workflows', () => {
     expect(Object.keys(collect.jobs)).toEqual(['ai-collect']);
     expect(job(crawl, 'plan')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'crawl')['timeout-minutes']).toBe(360);
+    expect(job(crawl, 'browser-probe')['timeout-minutes']).toBe(60);
     expect(job(submit, 'ai-submit')['timeout-minutes']).toBe(60);
     expect(job(submit, 'ai-calibrate')['timeout-minutes']).toBe(60);
     expect(job(submit, 'phrases-draft')['timeout-minutes']).toBe(30);
@@ -821,9 +835,12 @@ describe('the stage 6 workflows', () => {
       expect(entry.environment, label).toBe('staging');
       expect(entry.if.startsWith(READY), label).toBe(true);
     }
-    expect(job(crawl, 'plan').if).toBe(READY);
+    // The crawl jobs run on the daily schedule or a dispatch of the crawl command only.
+    expect(job(crawl, 'plan').if).toBe(`${READY} && ${CRAWL_TRIGGER}`);
     expect(job(collect, 'ai-collect').if).toBe(READY);
-    expect(job(crawl, 'crawl').if).toBe(`${READY} && needs.plan.outputs.states != '[]'`);
+    expect(job(crawl, 'crawl').if).toBe(
+      `${READY} && ${CRAWL_TRIGGER} && needs.plan.outputs.states != '[]'`,
+    );
     expect(job(crawl, 'crawl').needs).toBe('plan');
   });
 
@@ -1059,6 +1076,91 @@ describe('the stage 6 workflows', () => {
         expect(line, file).toMatch(/\$\{\{ secrets\.[A-Z_]+ \}\}/);
       }
     }
+  });
+});
+
+/**
+ * Runs the browser-probe step's script in bash as the runner would, with `pnpm` replaced by a stub
+ * that records its arguments.
+ */
+function runProbeScript(hosts: string) {
+  const dir = mkdtempSync(join(tmpdir(), 'browser-probe-'));
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  const calls = join(dir, 'calls.txt');
+  writeFileSync(
+    join(bin, 'pnpm'),
+    ['#!/usr/bin/env bash', 'printf "%s\\n" "$@" >> "$STUB_CALLS"', ''].join('\n'),
+  );
+  chmodSync(join(bin, 'pnpm'), 0o755);
+  const step = job(crawl, 'browser-probe').steps[2];
+  if (step?.run === undefined) {
+    throw new Error('no probe step');
+  }
+  execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', step.run], {
+    env: { PATH: `${bin}:/usr/bin:/bin`, HOSTS: hosts, RUNNER_TEMP: dir, STUB_CALLS: calls },
+  });
+  return { dir, args: readFileSync(calls, 'utf8').split('\n').slice(0, -1) };
+}
+
+describe('the browser-probe job of pipeline-crawl.yml', () => {
+  it('runs only when dispatched with its command, never on the schedule', () => {
+    const probe = job(crawl, 'browser-probe');
+    expect(probe.if).toBe(PROBE_IF);
+    expect(probe.needs).toBeUndefined();
+    expect(admits(probe.if, '11 6 * * *')).toBe(false);
+    // The crawl jobs do not run on a probe dispatch.
+    for (const id of ['plan', 'crawl']) {
+      expect(job(crawl, id).if, id).toContain("inputs.command == 'crawl'");
+      expect(job(crawl, id).if, id).not.toContain('browser-probe');
+    }
+  });
+
+  it('runs one job in the Playwright container of the crawl with the browser on and a cap of 500', () => {
+    const probe = job(crawl, 'browser-probe');
+    expect(probe['runs-on']).toBe('ubuntu-24.04');
+    expect(probe.environment).toBe('staging');
+    expect(probe.container).toBe(job(crawl, 'crawl').container);
+    expect(probe.container).toBe('mcr.microsoft.com/playwright:v1.65.1-noble');
+    expect(probe.strategy).toBeUndefined();
+    expect(probe.concurrency).toBeUndefined();
+    expect(probe.env).toEqual({
+      ...DATA_ENV,
+      PIPELINE_BROWSER: '1',
+      PIPELINE_BROWSER_HOST_CAP: '500',
+    });
+  });
+
+  it('checks out, sets up, then runs the probe with the hosts input only through env', () => {
+    const steps = job(crawl, 'browser-probe').steps;
+    expect(steps.map((step) => step.uses ?? null)).toEqual([
+      CHECKOUT,
+      './.github/actions/setup',
+      null,
+    ]);
+    expect(steps[2]?.env).toEqual({ HOSTS: '${{ inputs.hosts }}' });
+    expect(steps[2]?.run).not.toContain('${{');
+    expect(text('pipeline-crawl.yml')).not.toMatch(/upload-artifact/);
+  });
+
+  it('probes the given hosts, else the register, and an input carrying shell syntax stays one argument', () => {
+    expect(runProbeScript('www.site.example,other.example').args).toEqual([
+      'run',
+      'pipeline',
+      'browser-probe',
+      '--hosts',
+      'www.site.example,other.example',
+    ]);
+    expect(runProbeScript('').args).toEqual([
+      'run',
+      'pipeline',
+      'browser-probe',
+      '--from-register',
+    ]);
+    const hostile = 'a.example"; touch "$RUNNER_TEMP/ran';
+    const injected = runProbeScript(hostile);
+    expect(injected.args).toEqual(['run', 'pipeline', 'browser-probe', '--hosts', hostile]);
+    expect(existsSync(join(injected.dir, 'ran'))).toBe(false);
   });
 });
 

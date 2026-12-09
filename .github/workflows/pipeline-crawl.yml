@@ -5,10 +5,19 @@ on:
     - cron: '11 6 * * *' # daily; the plan job picks the states due (PIPE-wf-crawl)
   workflow_dispatch:
     inputs:
+      command:
+        description: Which command to run
+        type: choice
+        options: [crawl, browser-probe]
+        default: crawl
       states:
         description: State codes separated by commas, or all
         type: string
         default: all
+      hosts:
+        description: browser-probe hosts separated by commas; empty probes the register's hosts
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -21,7 +30,8 @@ concurrency:
 # Logs print counts only, and no job uploads an artifact (D-116).
 jobs:
   plan:
-    if: vars.RAILWAY_STAGING_READY == 'true'
+    # The daily schedule, or a dispatch of the crawl command.
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '11 6 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'crawl'))
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
@@ -50,7 +60,7 @@ jobs:
 
   crawl:
     needs: plan
-    if: vars.RAILWAY_STAGING_READY == 'true' && needs.plan.outputs.states != '[]'
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '11 6 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'crawl')) && needs.plan.outputs.states != '[]'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
@@ -78,3 +88,30 @@ jobs:
         run: pnpm run pipeline forms --state "$STATE" --weekly
         env:
           STATE: ${{ matrix.state }}
+
+  # What the plain client and an honest headless browser get from each host (D-1005). Dispatch only.
+  # The report goes to the staging bucket; the log prints host names and results only.
+  browser-probe:
+    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'browser-probe'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 60
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+      PIPELINE_BROWSER: '1'
+      PIPELINE_BROWSER_HOST_CAP: '500'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # The input reaches the command only through env.
+      - env:
+          HOSTS: ${{ inputs.hosts }}
+        run: |
+          if [ -n "$HOSTS" ]; then pnpm run pipeline browser-probe --hosts "$HOSTS"; else pnpm run pipeline browser-probe --from-register; fi
