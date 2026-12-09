@@ -29,6 +29,18 @@ import { useOfficeViewModel } from './use-office-view-model';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+// The safety feature's index also exports its overlays. react-native-safe-area-context 5.11.1 and
+// react-native-svg 15.16.0 name their CommonJS builds as `main`, which load the phone files; the
+// module builds are the ones that run on the web.
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a view-model test loads no asset');
+  },
+}));
 
 function readyOf(vm: OfficeViewModel): OfficeReadyData {
   if (vm.status !== 'ready') throw new Error(`expected ready, got ${vm.status}`);

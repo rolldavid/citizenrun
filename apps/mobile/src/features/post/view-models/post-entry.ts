@@ -5,13 +5,9 @@ import type { ItemMenu, PostEntry } from '@/lib/view-models/common.types';
 import { userHref } from '@/lib/view-models/user-href';
 import type { ShareRequest } from '@/platform/share';
 
-// publicPageUrl's parameter names the legal pages only, while it builds every public path the same
-// way; this holder takes it as a function of any path.
-const publicPages: { url(path: string): string } = { url: publicPageUrl };
-
 /** The share menu's request for a post: its public page and the author's handle as a data name. */
 export function postShareRequest(post: Pick<PostView, 'id' | 'author'>): ShareRequest {
-  return { kind: 'link', url: publicPages.url(`/p/${post.id}`), title: `@${post.author.handle}` };
+  return { kind: 'link', url: publicPageUrl(`/p/${post.id}`), title: `@${post.author.handle}` };
 }
 
 /** A post as a list or the post page hands it over: its links, its controls and its menu. */

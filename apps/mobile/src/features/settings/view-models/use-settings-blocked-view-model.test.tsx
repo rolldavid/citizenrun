@@ -15,6 +15,19 @@ import { renderHookWithClient } from '@/test/render-hook';
 
 import { useSettingsBlockedViewModel } from './use-settings-blocked-view-model';
 
+// The safety feature's index also exports its overlays. react-native-safe-area-context 5.11.1 and
+// react-native-svg 15.16.0 name their CommonJS builds as `main`, which load the phone files; the
+// module builds are the ones that run on the web.
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a view-model test loads no asset');
+  },
+}));
+
 const BLOCKED_AT = '2027-01-10T12:00:00.000Z';
 const AMES: BlockedUserView = { user: fixtureUser(), blockedAt: BLOCKED_AT };
 const BELL: BlockedUserView = {

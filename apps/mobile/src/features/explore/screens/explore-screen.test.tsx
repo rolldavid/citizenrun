@@ -237,16 +237,18 @@ function gridAt(width: number): HTMLElement {
 
 /** The alt text the cell of each office in the grid is named by. */
 function altTexts(vm: ReadyExplore): string[] {
-  return vm.data.grid.items.map((cell) =>
-    runAgainstAltText(
-      {
-        office: cell.office.office,
-        featuredPerson: cell.office.office.featuredOfficeholder,
-        lastResult: null,
-      },
-      t,
-      ctx,
-    ),
+  return vm.data.grid.items.flatMap((cell) =>
+    cell.kind !== 'office'
+      ? []
+      : runAgainstAltText(
+          {
+            office: cell.office.office,
+            featuredPerson: cell.office.office.featuredOfficeholder,
+            lastResult: null,
+          },
+          t,
+          ctx,
+        ),
   );
 }
 
@@ -351,7 +353,9 @@ describe('ExploreScreenView', () => {
     expect(links.map(nameOf)).toEqual(altTexts(vm));
     // Every cell is an office: the grid holds no post and no candidate.
     expect(links.map((link) => link.getAttribute('data-testid'))).toEqual(
-      vm.data.grid.items.map((cell) => `explore.grid-${cell.office.office.id}`),
+      vm.data.grid.items.map((cell) =>
+        cell.kind === 'office' ? `explore.grid-${cell.office.office.id}` : cell.kind,
+      ),
     );
     // Each cell is a thumbnail, drawn under its link.
     expect(grid.querySelectorAll('svg text').length).toBeGreaterThanOrEqual(8);

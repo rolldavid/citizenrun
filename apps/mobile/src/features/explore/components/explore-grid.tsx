@@ -99,7 +99,9 @@ export function ExploreGrid({ data, refreshing, ctx, form }: ExploreGridProps): 
     [t, ctx, theme],
   );
   const cells = useMemo(() => {
-    const drawn = grid.items.map((cell) => present(cell.office));
+    const drawn = grid.items.flatMap((cell) =>
+      cell.kind === 'office' ? [present(cell.office)] : [],
+    );
     if (fontsReady) {
       return drawn;
     }
