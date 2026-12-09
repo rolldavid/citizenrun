@@ -93,12 +93,13 @@ async function recordPageShell(
   assets: WebAssets,
   appName: string,
 ): Promise<Response> {
+  const origin = new URL(deps.env.PUBLIC_URL).origin;
   const result = await resolveRecordPage(
     {
       deps,
       now: deps.clock.now(),
       t: pageT(appName),
-      origin: new URL(deps.env.PUBLIC_URL).origin,
+      origin,
     },
     c.req.path,
   );
@@ -114,7 +115,7 @@ async function recordPageShell(
   }
   const html = fillShellParts(
     assets.shell,
-    renderPageHead(result.meta, appName),
+    renderPageHead(result.meta, appName, origin),
     pageDataBlock(result.data),
   );
   return shellResponse(c, assets, html, 200);
