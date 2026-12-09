@@ -1,0 +1,14 @@
+{
+  "url": "https://s1.sos.mo.gov/candidatesonweb/DisplayCandidatesPlacement.aspx?ElectionCode=750006905",
+  "fetchedAt": "2026-12-04T06:50:12.716Z",
+  "sha256": "f706d609f5939ea48968bf25e44aa2ac4fbc27fc3f279c8e4faf1d204b738d84",
+  "contentType": "text/html",
+  "originalSha256": "227e25b95e41a5bf81985949ce1177b7b49f5bd8551a131e454f09a7f12a1bce",
+  "transformations": [
+    "kept 13 of 510 candidate rows, in page order, under their office headings and party tables; every other office heading, table and row removed",
+    "kept the list heading, the election heading, the notes above the list and the Summary table as written",
+    "every Mailing Address cell of the kept rows overwritten with 123 Fixture St, Testville, ZZ 00000",
+    "the page header, navigation, sidebar, back-to-top links and footer removed; the head reduced to the title and the charset",
+    "the first candidate table's Date Filed header renamed to Date"
+  ]
+}
