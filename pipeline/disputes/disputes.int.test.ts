@@ -147,6 +147,38 @@ describe('the dispute loop inside money-bundle', () => {
     expect(JSON.stringify(counts)).not.toContain(uid(7));
   });
 
+  it('runDisputeLoop without the topic input still counts topic reports and writes no row for them', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    const topicReport = (n: number, targetType: string, targetKey: string) => ({
+      report_id: uid(n),
+      target_type: targetType,
+      target_key: targetKey,
+      measure_key: null,
+      reason: targetType === 'topic_line' ? 'missing' : 'wrong_placement',
+      source_url: 'https://www.fec.gov/data/committee/C99999301/',
+      created_at: '2026-12-02T09:00:00.000Z',
+    });
+    await bucket.putBytes(
+      'record-reports/2026-12-02/export-topics.ndjson.gz',
+      ndjsonGz([
+        topicReport(31, 'entity_topic_link', 'fec:C99999301|defund-israel'),
+        topicReport(32, 'topic_line', 'bioguide:Z900001|defund-israel'),
+      ]),
+      'application/gzip',
+    );
+    const { outcome, requests } = await run(bucket);
+    expect(outcome.published).toBe(VERSION);
+    expect(await rows(bucket, 'record_report_resolutions')).toEqual([]);
+    expect(requests().filter((url) => !url.endsWith('/robots.txt'))).toEqual([]);
+    const counts = JSON.parse(
+      Buffer.from(
+        (await bucket.getBytes(`reports/funding/${VERSION}/disputes.json`)) ?? [],
+      ).toString('utf8'),
+    ) as Record<string, number>;
+    expect(counts.record_targets_ignored).toBe(2);
+  });
+
   it('a check is made once and its resolution is carried in the next bundle without a second fetch', async () => {
     const { bucket } = await getTestBucket('data');
     await writeBundleInputs(bucket);

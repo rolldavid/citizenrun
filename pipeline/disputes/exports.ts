@@ -81,6 +81,14 @@ export async function readReportExports(
   ctx: RunContext,
   exportsDir: string | null,
 ): Promise<RecordReportExportRow[]> {
+  return (await readReportExportsCounted(ctx, exportsDir)).rows;
+}
+
+/** As readReportExports, with the number of lines skipped because they failed their schema. */
+export async function readReportExportsCounted(
+  ctx: RunContext,
+  exportsDir: string | null,
+): Promise<{ rows: RecordReportExportRow[]; skipped: number }> {
   const files: { key: string; bytes: () => Promise<Uint8Array | null> }[] = [];
   for await (const info of ctx.bucket.list(MONEY_PREFIXES.recordReports)) {
     if (REPORT_FILE.test(info.key)) {
@@ -109,9 +117,10 @@ export async function readReportExports(
     }
   }
   skippedLines(ctx, 'reports', skipped);
-  return [...byId.values()].sort((a, b) =>
+  const rows = [...byId.values()].sort((a, b) =>
     a.report_id < b.report_id ? -1 : a.report_id > b.report_id ? 1 : 0,
   );
+  return { rows, skipped };
 }
 
 /** `record-overrides/current.ndjson.gz`: the folder's copy wins when both exist; [] when absent. */
@@ -119,6 +128,14 @@ export async function readOverrideExport(
   ctx: RunContext,
   exportsDir: string | null,
 ): Promise<RecordOverrideExportRow[]> {
+  return (await readOverrideExportCounted(ctx, exportsDir)).rows;
+}
+
+/** As readOverrideExport, with the number of lines skipped because they failed their schema. */
+export async function readOverrideExportCounted(
+  ctx: RunContext,
+  exportsDir: string | null,
+): Promise<{ rows: RecordOverrideExportRow[]; skipped: number }> {
   let bytes: Uint8Array | null = null;
   if (exportsDir !== null) {
     try {
@@ -131,12 +148,13 @@ export async function readOverrideExport(
   }
   bytes ??= await ctx.bucket.getBytes(overridesExportKey());
   if (bytes === null) {
-    return [];
+    return { rows: [], skipped: 0 };
   }
   const parsed = parseExport(bytes, RecordOverrideExportRowSchema);
   skippedLines(ctx, 'overrides', parsed.skipped);
   const byId = new Map(parsed.rows.map((row) => [row.override_id, row]));
-  return [...byId.values()].sort((a, b) =>
+  const rows = [...byId.values()].sort((a, b) =>
     a.override_id < b.override_id ? -1 : a.override_id > b.override_id ? 1 : 0,
   );
+  return { rows, skipped: parsed.skipped };
 }
