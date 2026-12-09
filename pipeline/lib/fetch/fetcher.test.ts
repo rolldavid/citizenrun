@@ -5,9 +5,16 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { bucketKeys } from '../bucket.ts';
-import { ForbiddenHostError } from './fetcher.ts';
+import type { DataBucket } from '../bucket.ts';
+import { repoRoot } from '../paths.ts';
+import { AUTHORIZATION_HOSTS, ForbiddenHostError, createFetcher } from './fetcher.ts';
+import type { BrowserPathOpenOptions } from './fetcher.ts';
+import { HostModesFileSchema, readHostModes } from './host-modes.ts';
 import { FetchQueueSchema, HostRegistrySchema, KEYED_API_LIMIT_SHARE } from './hosts.ts';
 import type { SourceHostRules } from './hosts.ts';
+import { compileModeRules } from './modes.ts';
+import type { ModeRule, SourceMode } from './modes.ts';
+import type { BrowserPath, FetchRequest, FetchResult } from './types.ts';
 import { DAILY_CAP, MIN_GAP_MS } from './rate.ts';
 import {
   FakeTransport,
@@ -1507,5 +1514,386 @@ describe('the request path', () => {
       expect(line.raw).not.toContain('secret-query');
       expect(line.raw).not.toContain('blocked-path');
     }
+  });
+});
+
+/** A browser path that records its calls and answers from a script. */
+function fakePath(answer: (req: FetchRequest) => FetchResult = () => renderedOk()) {
+  const calls = { render: [] as string[], download: [] as [string, string][], closed: 0 };
+  const path: BrowserPath = {
+    render: (req) => {
+      calls.render.push(req.url);
+      return Promise.resolve(answer(req));
+    },
+    download: (req, key) => {
+      calls.download.push([req.url, key]);
+      return Promise.resolve(answer(req));
+    },
+    form: () => Promise.reject(new Error('no form session in this fake')),
+    close: () => {
+      calls.closed += 1;
+      return Promise.resolve();
+    },
+  };
+  return { path, calls };
+}
+
+function renderedOk(): FetchResult {
+  return {
+    kind: 'ok',
+    finalUrl: PAGE,
+    status: 200,
+    contentType: 'text/html',
+    etag: null,
+    lastModified: null,
+    sha256: 'b'.repeat(64),
+    bytes: 10,
+    cacheKey: bucketKeys.rawCache('b'.repeat(64), 'html'),
+    via: 'browser',
+  };
+}
+
+function modeRule(mode: SourceMode, url = PAGE): ModeRule {
+  return {
+    sourceId: 'fixture-source',
+    mode,
+    reason:
+      mode === 'http' ? null : mode === 'browser' ? 'script_rendered' : 'challenge_honest_browser',
+    checkedOn: '2026-11-30',
+    url,
+    urlTemplate: null,
+    hosts: [],
+  };
+}
+
+/** A real fetcher with the browser settings, over a fake transport and a fake browser path. */
+async function modeFetcher(opts: {
+  rules?: readonly ModeRule[];
+  browser?: boolean;
+  isCi?: boolean;
+  bucket?: DataBucket;
+  clock?: TestClock;
+  handler?: Handler;
+  path?: BrowserPath;
+}) {
+  const clock = opts.clock ?? new TestClock('2026-12-01T12:00:00.000Z');
+  const transport = new FakeTransport(clock, opts.handler ?? site(() => ok()));
+  const bucket = opts.bucket ?? createMemoryBucket();
+  const opened: BrowserPathOpenOptions[] = [];
+  const { log, lines } = captureLogger();
+  const fetcher = createFetcher({
+    transport,
+    clock,
+    bucket,
+    log,
+    isCi: opts.isCi ?? false,
+    userAgent: userAgent('0.0.0'),
+    repoRoot: repoRoot(),
+    hostRules: { forbiddenHosts: [], resultsHosts: [], keyedApis: [] },
+    apiKeys: {},
+    zoneForState: () => null,
+    electionDatesForState: () => [],
+    stateDir: await tempStateDir(),
+    browser: opts.browser,
+    browserHostCap: 500,
+    modeRules: compileModeRules(opts.rules ?? []),
+    runId: 'run-1',
+    openBrowserPath: (_fetcher, given) => {
+      opened.push(given);
+      return Promise.resolve(opts.path ?? fakePath().path);
+    },
+  });
+  return { fetcher, transport, bucket, clock, opened, lines };
+}
+
+describe('collection modes (D-1005)', () => {
+  it('a browser URL with no browser is needs_browser and makes no transport call', async () => {
+    const { fetcher, transport, opened, lines } = await modeFetcher({
+      rules: [modeRule('browser')],
+      browser: false,
+    });
+    expect(await fetcher.fetch({ url: PAGE, class: 'crawl' })).toEqual({
+      kind: 'disallowed',
+      reason: 'needs_browser',
+    });
+    expect(transport.requests).toEqual([]);
+    expect(opened).toEqual([]);
+    const logged = lines.find((line) => line.parsed.event === 'fetch.needs_browser');
+    expect(logged?.parsed.host).toBe(HOST);
+    expect(logged?.raw).not.toContain('/page');
+  });
+
+  it("with a browser it calls the path's render, and download for a download", async () => {
+    const { path, calls } = fakePath();
+    const { fetcher, transport, opened } = await modeFetcher({
+      rules: [modeRule('browser')],
+      browser: true,
+      path,
+    });
+    expect(await fetcher.fetch({ url: 'http://a.example.test/page', class: 'crawl' })).toEqual(
+      renderedOk(),
+    );
+    expect(calls.render).toEqual([PAGE]);
+    await fetcher.download({ url: PAGE, class: 'dataset' }, 'datasets/x/1/x.csv');
+    expect(calls.download).toEqual([[PAGE, 'datasets/x/1/x.csv']]);
+    // One path per fetcher, with the cap and the run's id.
+    expect(opened).toHaveLength(1);
+    expect(opened[0]).toMatchObject({ hostCap: 500, runId: 'run-1' });
+    expect(opened[0]?.sourceIdFor(PAGE)).toBe('fixture-source');
+    expect(transport.requests).toEqual([]);
+    // Another URL of the host that no row covers is fetched over HTTP.
+    expect((await fetcher.fetch({ url: `https://${HOST}/other`, class: 'crawl' })).kind).toBe('ok');
+    expect(transport.pages(HOST).map((req) => req.path)).toEqual(['/other']);
+  });
+
+  it('a stream of a browser URL hands the rendered document to the consumer', async () => {
+    const bucket = createMemoryBucket();
+    const cacheKey = bucketKeys.rawCache('c'.repeat(64), 'html');
+    await bucket.putBytes(cacheKey, Buffer.from('<p>rendered</p>'), 'text/html');
+    const { path } = fakePath(() => ({ ...renderedOk(), cacheKey, bytes: 15 }));
+    const { fetcher } = await modeFetcher({
+      rules: [modeRule('browser')],
+      browser: true,
+      bucket,
+      path,
+    });
+    let seen = '';
+    const result = await fetcher.stream({ url: PAGE, class: 'crawl' }, async (body) => {
+      for await (const chunk of body) {
+        seen += Buffer.from(chunk as Uint8Array).toString('utf8');
+      }
+      return 'done';
+    });
+    expect(result).toEqual({
+      kind: 'streamed',
+      finalUrl: PAGE,
+      status: 200,
+      bytes: 15,
+      aborted: false,
+    });
+    expect(seen).toBe('<p>rendered</p>');
+  });
+
+  it('a browser-local URL in CI is local_only and queued for collect-local with its purpose', async () => {
+    const { fetcher, transport, bucket } = await modeFetcher({
+      rules: [modeRule('browser-local')],
+      browser: true,
+      isCi: true,
+    });
+    expect(
+      await fetcher.fetch({ url: PAGE, class: 'adapter', state: 'NC', purpose: 'snapshot:x' }),
+    ).toEqual({ kind: 'disallowed', reason: 'local_only' });
+    expect(transport.requests).toEqual([]);
+    const queue = await bucket.getJson(bucketKeys.fetchQueue(HOST), FetchQueueSchema);
+    expect(queue?.map((entry) => [entry.url, entry.purpose, entry.state])).toEqual([
+      [PAGE, 'snapshot:x', 'NC'],
+    ]);
+    // A manual URL outside CI is local_only and queues nothing.
+    const local = await modeFetcher({ rules: [modeRule('manual')] });
+    expect(await local.fetcher.fetch({ url: PAGE, class: 'crawl' })).toEqual({
+      kind: 'disallowed',
+      reason: 'local_only',
+    });
+    expect(await local.bucket.head(bucketKeys.fetchQueue(HOST))).toBeNull();
+  });
+
+  it('a host the runs made browser-local is local_only whatever the register says', async () => {
+    const bucket = createMemoryBucket();
+    await bucket.putJson(
+      bucketKeys.browserHostModes(),
+      {
+        [HOST]: {
+          mode: 'browser-local',
+          consecutive_challenges: 2,
+          last_result: 'challenge',
+          last_checked_at: '2026-11-29T02:37:00.000Z',
+          since: '2026-11-29T02:37:00.000Z',
+        },
+      },
+      HostModesFileSchema,
+    );
+    const { fetcher, transport } = await modeFetcher({ bucket, browser: true });
+    expect(await fetcher.fetch({ url: PAGE, class: 'crawl' })).toEqual({
+      kind: 'disallowed',
+      reason: 'local_only',
+    });
+    expect(transport.requests).toEqual([]);
+  });
+
+  it('a 200 Incapsula page is a challenge with its marker and is not cached', async () => {
+    const { fetcher, bucket } = await modeFetcher({
+      isCi: true,
+      handler: site(() =>
+        ok('<html><head><script src="/_Incapsula_Resource?SWJIYLWA=1"></script></head></html>'),
+      ),
+    });
+    expect(await fetcher.fetch({ url: PAGE, class: 'crawl' })).toEqual({
+      kind: 'challenge',
+      status: 200,
+      marker: 'incapsula',
+    });
+    const cached: string[] = [];
+    for await (const info of bucket.list('cache/raw/')) {
+      cached.push(info.key);
+    }
+    expect(cached).toEqual([]);
+    // The strike makes the host browser for its next CI run (PIPE-host-registry).
+    expect((await readHostModes(bucket))[HOST]).toMatchObject({
+      mode: 'browser',
+      consecutive_challenges: 1,
+    });
+  });
+
+  it('a small 2xx download that sets an Incapsula cookie is a challenge and is not stored', async () => {
+    const { fetcher, bucket } = await modeFetcher({
+      handler: site(() => ({
+        status: 200,
+        headers: { 'content-length': '20', 'set-cookie': 'incap_ses_1=abc; path=/' },
+        body: '<html>wait</html>   ',
+      })),
+    });
+    const key = 'datasets/x/1/x.csv';
+    expect(await fetcher.download({ url: PAGE, class: 'dataset' }, key)).toEqual({
+      kind: 'challenge',
+      status: 200,
+      marker: 'incapsula',
+    });
+    expect(await bucket.head(key)).toBeNull();
+    // A small file without a marker is stored as before.
+    const plain = await modeFetcher({
+      handler: site(() => ({ status: 200, headers: { 'content-length': '4' }, body: 'a,b\n' })),
+    });
+    expect(await plain.fetcher.download({ url: PAGE, class: 'dataset' }, key)).toMatchObject({
+      kind: 'ok',
+      bytes: 4,
+      cacheKey: key,
+    });
+    expect(await plain.bucket.getBytes(key)).toEqual(new Uint8Array(Buffer.from('a,b\n')));
+  });
+
+  it('an ok resets a strike', async () => {
+    const bucket = createMemoryBucket();
+    await bucket.putJson(
+      bucketKeys.browserHostModes(),
+      {
+        [HOST]: {
+          mode: 'browser',
+          consecutive_challenges: 1,
+          last_result: 'challenge',
+          last_checked_at: '2026-11-24T02:37:00.000Z',
+          since: '2026-11-24T02:37:00.000Z',
+        },
+      },
+      HostModesFileSchema,
+    );
+    const { path, calls } = fakePath();
+    const { fetcher } = await modeFetcher({ bucket, browser: true, isCi: true, path });
+    expect((await fetcher.fetch({ url: PAGE, class: 'crawl' })).kind).toBe('ok');
+    expect(calls.render).toEqual([PAGE]);
+    expect((await readHostModes(bucket))[HOST]).toMatchObject({
+      mode: 'browser',
+      consecutive_challenges: 0,
+      last_result: 'ok',
+    });
+  });
+
+  it('a blocked_from_ci host with effective mode browser is rendered, not queued, and an ok clears its mark', async () => {
+    const bucket = createMemoryBucket();
+    await bucket.putJson(
+      bucketKeys.hosts(),
+      {
+        [HOST]: {
+          status: 'blocked_from_ci',
+          since: '2026-11-30T12:00:00.000Z',
+          last_status: 403,
+          last_checked_at: '2026-11-30T12:00:00.000Z',
+          reason: 'challenge',
+        },
+      },
+      HostRegistrySchema,
+    );
+    const { path, calls } = fakePath();
+    const { fetcher, transport } = await modeFetcher({
+      bucket,
+      rules: [modeRule('browser')],
+      browser: true,
+      isCi: true,
+      path,
+    });
+    expect((await fetcher.fetch({ url: PAGE, class: 'crawl' })).kind).toBe('ok');
+    expect(calls.render).toEqual([PAGE]);
+    expect(transport.requests).toEqual([]);
+    expect(await bucket.head(bucketKeys.fetchQueue(HOST))).toBeNull();
+    const registry = await bucket.getJson(bucketKeys.hosts(), HostRegistrySchema);
+    expect(registry?.[HOST]?.status).toBe('ok');
+    // Without a browser the blocked host's URL is queued as before.
+    const queued = await modeFetcher({
+      bucket: createMemoryBucket(),
+      rules: [modeRule('browser')],
+      isCi: true,
+    });
+    await queued.bucket.putJson(
+      bucketKeys.hosts(),
+      {
+        [HOST]: {
+          status: 'blocked_from_ci',
+          since: '2026-11-30T12:00:00.000Z',
+          last_status: 403,
+          last_checked_at: '2026-11-30T12:00:00.000Z',
+          reason: 'challenge',
+        },
+      },
+      HostRegistrySchema,
+    );
+    expect(await queued.fetcher.fetch({ url: PAGE, class: 'crawl' })).toEqual({
+      kind: 'disallowed',
+      reason: 'blocked_host',
+    });
+    expect(
+      (await queued.bucket.getJson(bucketKeys.fetchQueue(HOST), FetchQueueSchema))?.map(
+        (entry) => entry.url,
+      ),
+    ).toEqual([PAGE]);
+  });
+
+  it('Authorization goes to corpuslaw.us and still nowhere else new', async () => {
+    expect([...AUTHORIZATION_HOSTS].sort()).toEqual([
+      'api.congress.gov',
+      'api.data.gov',
+      'corpuslaw.us',
+    ]);
+    const { fetcher, transport } = await makeFetcher({ handler: site(() => ok()) });
+    expect(
+      (
+        await fetcher.fetch({
+          url: 'https://corpuslaw.us/mcp',
+          class: 'api',
+          headers: { Authorization: 'Bearer fixture-token' },
+        })
+      ).kind,
+    ).toBe('ok');
+    const sent = transport.pages('corpuslaw.us')[0];
+    expect(sent?.headers.Authorization).toBe('Bearer fixture-token');
+    await expect(
+      fetcher.fetch({
+        url: 'https://law.example.test/mcp',
+        class: 'api',
+        headers: { Authorization: 'Bearer fixture-token' },
+      }),
+    ).rejects.toThrow('Authorization');
+    expect(transport.pages('law.example.test')).toEqual([]);
+  });
+
+  it('close() closes an opened browser path and is a no-op when none was opened', async () => {
+    const none = await modeFetcher({ rules: [modeRule('browser')], browser: true });
+    await none.fetcher.close();
+    expect(none.opened).toEqual([]);
+    const { path, calls } = fakePath();
+    const { fetcher } = await modeFetcher({ rules: [modeRule('browser')], browser: true, path });
+    await fetcher.fetch({ url: PAGE, class: 'crawl' });
+    await fetcher.close();
+    expect(calls.closed).toBe(1);
+    await fetcher.close();
+    expect(calls.closed).toBe(1);
   });
 });
