@@ -1,0 +1,471 @@
+schema_version: 1
+state: 'SC'
+calendar_pages:
+  - url: 'https://scvotes.gov/elections-statistics/general-election-calendars/'
+    scope: 'state'
+    notes: 'State Election Commission: the election calendar of each general election year, with the filing period, the primaries, the runoffs, the petition deadline and the general election'
+  - url: 'https://scvotes.gov/candidates/2026-candidate-information/'
+    scope: 'state'
+    notes: 'State Election Commission: the candidate information of the 2026 general election year, with the filing period, where to file and the filing fees'
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of South Carolina'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
+        quote: 'The supreme executive authority of this State shall be vested in a Chief Magistrate, who shall be styled “The Governor of the State of South Carolina.”'
+        citation: 'S.C. Const. art. IV, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
+      quote: 'The supreme executive authority of this State shall be vested in a Chief Magistrate, who shall be styled “The Governor of the State of South Carolina.”'
+      citation: 'S.C. Const. art. IV, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
+      quote: 'The term of office of the Governor shall be four years,'
+      citation: 'S.C. Const. art. IV, § 4'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
+      quote: 'No person shall be elected Governor for more than two successive terms.'
+      citation: 'S.C. Const. art. IV, § 3'
+    schedule: 'sc_state_officers'
+    track_set: 'sc_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Every candidate for selection as a nominee of any political party for any state office, United States Senator, member of Congress, or solicitor, to be voted for in any party primary election or political party convention'
+      citation: 'S.C. Code § 7-11-210'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
+        quote: 'No person shall be eligible to the office of Governor who denies the existence of the Supreme Being; and who on the date of such election has not attained the age of thirty years; and who shall not have been a citizen of the United States and a citizen and resident of this State for five years next preceding the day of election.'
+        citation: 'S.C. Const. art. IV, § 2'
+      - kind: 'residency'
+        value: 'citizen and resident of South Carolina for the five years before the election'
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
+        quote: 'No person shall be eligible to the office of Governor who denies the existence of the Supreme Being; and who on the date of such election has not attained the age of thirty years; and who shall not have been a citizen of the United States and a citizen and resident of this State for five years next preceding the day of election.'
+        citation: 'S.C. Const. art. IV, § 2'
+      - kind: 'other'
+        value: 'citizen of the United States for the five years before the election'
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
+        quote: 'No person shall be eligible to the office of Governor who denies the existence of the Supreme Being; and who on the date of such election has not attained the age of thirty years; and who shall not have been a citizen of the United States and a citizen and resident of this State for five years next preceding the day of election.'
+        citation: 'S.C. Const. art. IV, § 2'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no other office or commission (except in the militia) under South Carolina or any other power while Governor'
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
+        quote: 'No person while Governor shall hold any office or other commission (except in the militia) under the authority of this State, or of any other power.'
+        citation: 'S.C. Const. art. IV, § 2'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of South Carolina'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
+        quote: 'A Lieutenant Governor must be chosen at the same time, in the same manner, continue in office for the same period, and be possessed of the same qualifications as the Governor.'
+        citation: 'S.C. Const. art. IV, § 8(A)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
+      quote: 'A Lieutenant Governor must be chosen at the same time, in the same manner, continue in office for the same period, and be possessed of the same qualifications as the Governor.'
+      citation: 'S.C. Const. art. IV, § 8(A)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
+      quote: 'A Lieutenant Governor must be chosen at the same time, in the same manner, continue in office for the same period, and be possessed of the same qualifications as the Governor.'
+      citation: 'S.C. Const. art. IV, §§ 4, 8(A)'
+    term_limit_terms: null
+    schedule: 'sc_lieutenant_governor'
+    track_set: 'sc_running_mate'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: "The appropriate political party shall determine if its gubernatorial candidate's Lieutenant Governor designee is qualified."
+      citation: 'S.C. Code § 7-11-12(B)(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'the same qualifications as the Governor'
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A04.pdf'
+        quote: 'A Lieutenant Governor must be chosen at the same time, in the same manner, continue in office for the same period, and be possessed of the same qualifications as the Governor.'
+        citation: 'S.C. Const. art. IV, § 8(A)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Secretary of State of South Carolina'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+        quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+        citation: 'S.C. Const. art. VI, § 7'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+      quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+      citation: 'S.C. Const. art. VI, § 7'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+      quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+      citation: 'S.C. Const. art. VI, § 7'
+    term_limit_terms: null
+    schedule: 'sc_state_officers'
+    track_set: 'sc_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Every candidate for selection as a nominee of any political party for any state office, United States Senator, member of Congress, or solicitor, to be voted for in any party primary election or political party convention'
+      citation: 'S.C. Code § 7-11-210'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of South Carolina'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+        quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+        citation: 'S.C. Const. art. VI, § 7'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+      quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+      citation: 'S.C. Const. art. VI, § 7'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+      quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+      citation: 'S.C. Const. art. VI, § 7'
+    term_limit_terms: null
+    schedule: 'sc_state_officers'
+    track_set: 'sc_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Every candidate for selection as a nominee of any political party for any state office, United States Senator, member of Congress, or solicitor, to be voted for in any party primary election or political party convention'
+      citation: 'S.C. Code § 7-11-210'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'South Carolina State Treasurer'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+        quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+        citation: 'S.C. Const. art. VI, § 7'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+      quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+      citation: 'S.C. Const. art. VI, § 7'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+      quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+      citation: 'S.C. Const. art. VI, § 7'
+    term_limit_terms: null
+    schedule: 'sc_state_officers'
+    track_set: 'sc_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Every candidate for selection as a nominee of any political party for any state office, United States Senator, member of Congress, or solicitor, to be voted for in any party primary election or political party convention'
+      citation: 'S.C. Code § 7-11-210'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q117039552'
+    roster_url: 'https://treasurer.sc.gov/about-us/meet-the-treasurer/'
+  - key: 'comptroller-general'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'South Carolina Comptroller General'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+        quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+        citation: 'S.C. Const. art. VI, § 7'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+      quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+      citation: 'S.C. Const. art. VI, § 7'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+      quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+      citation: 'S.C. Const. art. VI, § 7'
+    term_limit_terms: null
+    schedule: 'sc_state_officers'
+    track_set: 'sc_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Every candidate for selection as a nominee of any political party for any state office, United States Senator, member of Congress, or solicitor, to be voted for in any party primary election or political party convention'
+      citation: 'S.C. Code § 7-11-210'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q113697011'
+    roster_url: 'https://cg.sc.gov/about/meet-comptroller-general'
+  - key: 'commissioner-of-agriculture'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'South Carolina Commissioner of Agriculture'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+        quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+        citation: 'S.C. Const. art. VI, § 7'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+      quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+      citation: 'S.C. Const. art. VI, § 7'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+      quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+      citation: 'S.C. Const. art. VI, § 7'
+    term_limit_terms: null
+    schedule: 'sc_state_officers'
+    track_set: 'sc_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Every candidate for selection as a nominee of any political party for any state office, United States Senator, member of Congress, or solicitor, to be voted for in any party primary election or political party convention'
+      citation: 'S.C. Code § 7-11-210'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://agriculture.sc.gov/meet-the-commissioner'
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
+      quote: 'The Senate shall be composed of one member from each County, to be elected for the term of four years by the qualified electors in each County, in the same manner in which members of the House of Representatives are chosen.'
+      citation: 'S.C. Const. art. III, § 6'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Every candidate for selection in a primary election as the nominee of any political party for member of the Senate, member of the House of Representatives, and all county and township offices shall file'
+      citation: 'S.C. Code § 7-11-210'
+    pay: null
+    schedule: 'sc_senate'
+    track_set: 'sc_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
+        quote: 'Senators must be at least twenty-five and Representatives at least twenty-one years of age.'
+        citation: 'S.C. Const. art. III, § 7'
+      - kind: 'residency'
+        value: 'legal resident of the district when filing for the office'
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
+        quote: 'A candidate for the Senate or House of Representatives must be a legal resident of the district in which he is a candidate at the time he files for the office.'
+        citation: 'S.C. Const. art. III, § 7'
+      - kind: 'registered_voter'
+        value: 'qualified elector in the district at the time of the election'
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
+        quote: 'No person is eligible for a seat in the Senate or House of Representatives who, at the time of his election, is not a duly qualified elector under this Constitution in the district in which he may be chosen.'
+        citation: 'S.C. Const. art. III, § 7'
+    job_restrictions: []
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
+      quote: 'The House of Representatives shall be composed of members chosen by ballot every second year by citizens of this State, qualified as in this Constitution is provided.'
+      citation: 'S.C. Const. art. III, § 2'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Every candidate for selection in a primary election as the nominee of any political party for member of the Senate, member of the House of Representatives, and all county and township offices shall file'
+      citation: 'S.C. Code § 7-11-210'
+    pay: null
+    schedule: 'sc_state_federal'
+    track_set: 'sc_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
+        quote: 'Senators must be at least twenty-five and Representatives at least twenty-one years of age.'
+        citation: 'S.C. Const. art. III, § 7'
+      - kind: 'residency'
+        value: 'legal resident of the district when filing for the office'
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
+        quote: 'A candidate for the Senate or House of Representatives must be a legal resident of the district in which he is a candidate at the time he files for the office.'
+        citation: 'S.C. Const. art. III, § 7'
+      - kind: 'registered_voter'
+        value: 'qualified elector in the district at the time of the election'
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A03.pdf'
+        quote: 'No person is eligible for a seat in the Senate or House of Representatives who, at the time of his election, is not a duly qualified elector under this Constitution in the district in which he may be chosen.'
+        citation: 'S.C. Const. art. III, § 7'
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Every candidate for selection as a nominee of any political party for any state office, United States Senator, member of Congress, or solicitor, to be voted for in any party primary election or political party convention'
+      citation: 'S.C. Code § 7-11-210'
+    schedule: 'sc_state_federal'
+    track_set: 'sc_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Every candidate for selection as a nominee of any political party for any state office, United States Senator, member of Congress, or solicitor, to be voted for in any party primary election or political party convention'
+      citation: 'S.C. Code § 7-11-210'
+    schedule: 'sc_state_federal'
+    track_set: 'sc_partisan'
+eligibility_common:
+  - kind: 'min_age'
+    value: '18'
+    source_url: 'https://www.scstatehouse.gov/scconstitution/A02.pdf'
+    quote: 'Only a citizen of the United States and of this State of the age of eighteen and upwards who is properly registered is entitled to vote as provided by law.'
+    citation: 'S.C. Const. art. II, § 4; art. VI, § 1'
+  - kind: 'registered_voter'
+    value: 'qualified elector (a registered voter)'
+    source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+    quote: 'No person may be popularly elected to and serve in any office in this State or its political subdivisions unless he possesses the qualifications of an elector, is not disqualified by age as prescribed in this Constitution'
+    citation: 'S.C. Const. art. VI, § 1'
+  - kind: 'other'
+    value: 'citizen of the United States and of South Carolina'
+    source_url: 'https://www.scstatehouse.gov/scconstitution/A02.pdf'
+    quote: 'Only a citizen of the United States and of this State of the age of eighteen and upwards who is properly registered is entitled to vote as provided by law.'
+    citation: 'S.C. Const. art. II, § 4; art. VI, § 1'
