@@ -386,7 +386,7 @@ describe('GA statewide part', () => {
     expect(y2021.map((h) => h.date)).not.toContain('2021-06-18');
     expect(y2021.find((h) => h.date === '2021-12-31')?.citation.validTo).toBe('2022-04-03');
     expect(gaHolidays(2022).holidays.map((h) => h.date)).toContain('2022-06-20');
-    expect(() => gaHolidays(2020)).toThrow(RangeError);
+    expect(() => gaHolidays(2019)).toThrow(RangeError);
   });
 
   it('ids carry the family prefix', () => {
