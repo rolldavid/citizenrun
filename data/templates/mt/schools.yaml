@@ -53,7 +53,27 @@ government_types:
           source_url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
           quote: 'School elections are nonpartisan. Party reference is not required.'
           citation: 'Yellowstone County Elections, Candidate Filing (MCA 20-3-306)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0100/part_0010/section_0080/0000-0100-0010-0080.html'
+            quote: 'The supervision and control of schools in each school district shall be vested in a board of trustees to be elected as provided by law.'
+            citation: 'Mont. Const. art. X, § 8'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0010/section_0310/0200-0090-0010-0310.html'
+            quote: 'The trustees may continue the meeting from day to day but shall adopt the final budget for the district and determine the amounts to be raised by tax levies for the district not later than August 25 and before the computation of the levy requirements by the county superintendent and the fixing of the tax levies for each district and the county.'
+            citation: 'MCA 20-9-131(2)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0040/part_0020/section_0010/0200-0040-0020-0010.html'
+            quote: 'Each teacher or specialist must be employed under written contract, and each contract of employment must be authorized by a proper resolution of the trustees and must be executed in duplicate by the presiding officer of the trustees and the clerk of the district in the name of the district and by the teacher or specialist.'
+            citation: 'MCA 20-4-201(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0020/section_0350/0200-0090-0020-0350.html'
+            quote: 'The trustees of a school district may establish investment accounts and may temporarily transfer into the accounts all or a portion of any of its budgeted or nonbudgeted funds.'
+            citation: 'MCA 20-9-235(1)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -108,7 +128,27 @@ government_types:
           source_url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
           quote: 'School elections are nonpartisan. Party reference is not required.'
           citation: 'Yellowstone County Elections, Candidate Filing (MCA 20-3-306)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0100/part_0010/section_0080/0000-0100-0010-0080.html'
+            quote: 'The supervision and control of schools in each school district shall be vested in a board of trustees to be elected as provided by law.'
+            citation: 'Mont. Const. art. X, § 8'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0010/section_0310/0200-0090-0010-0310.html'
+            quote: 'The trustees may continue the meeting from day to day but shall adopt the final budget for the district and determine the amounts to be raised by tax levies for the district not later than August 25 and before the computation of the levy requirements by the county superintendent and the fixing of the tax levies for each district and the county.'
+            citation: 'MCA 20-9-131(2)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0040/part_0020/section_0010/0200-0040-0020-0010.html'
+            quote: 'Each teacher or specialist must be employed under written contract, and each contract of employment must be authorized by a proper resolution of the trustees and must be executed in duplicate by the presiding officer of the trustees and the clerk of the district in the name of the district and by the teacher or specialist.'
+            citation: 'MCA 20-4-201(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0020/section_0350/0200-0090-0020-0350.html'
+            quote: 'The trustees of a school district may establish investment accounts and may temporarily transfer into the accounts all or a portion of any of its budgeted or nonbudgeted funds.'
+            citation: 'MCA 20-9-235(1)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -163,7 +203,27 @@ government_types:
           source_url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
           quote: 'School elections are nonpartisan. Party reference is not required.'
           citation: 'Yellowstone County Elections, Candidate Filing (MCA 20-3-306)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0100/part_0010/section_0080/0000-0100-0010-0080.html'
+            quote: 'The supervision and control of schools in each school district shall be vested in a board of trustees to be elected as provided by law.'
+            citation: 'Mont. Const. art. X, § 8'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0010/section_0310/0200-0090-0010-0310.html'
+            quote: 'The trustees may continue the meeting from day to day but shall adopt the final budget for the district and determine the amounts to be raised by tax levies for the district not later than August 25 and before the computation of the levy requirements by the county superintendent and the fixing of the tax levies for each district and the county.'
+            citation: 'MCA 20-9-131(2)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0040/part_0020/section_0010/0200-0040-0020-0010.html'
+            quote: 'Each teacher or specialist must be employed under written contract, and each contract of employment must be authorized by a proper resolution of the trustees and must be executed in duplicate by the presiding officer of the trustees and the clerk of the district in the name of the district and by the teacher or specialist.'
+            citation: 'MCA 20-4-201(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0020/section_0350/0200-0090-0020-0350.html'
+            quote: 'The trustees of a school district may establish investment accounts and may temporarily transfer into the accounts all or a portion of any of its budgeted or nonbudgeted funds.'
+            citation: 'MCA 20-9-235(1)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -207,7 +267,27 @@ government_types:
           source_url: 'https://www.yellowstonecountymt.gov/elections/candidates/'
           quote: 'School elections are nonpartisan. Party reference is not required.'
           citation: 'Yellowstone County Elections, Candidate Filing (MCA 20-3-306)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0100/part_0010/section_0080/0000-0100-0010-0080.html'
+            quote: 'The supervision and control of schools in each school district shall be vested in a board of trustees to be elected as provided by law.'
+            citation: 'Mont. Const. art. X, § 8'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0010/section_0310/0200-0090-0010-0310.html'
+            quote: 'The trustees may continue the meeting from day to day but shall adopt the final budget for the district and determine the amounts to be raised by tax levies for the district not later than August 25 and before the computation of the levy requirements by the county superintendent and the fixing of the tax levies for each district and the county.'
+            citation: 'MCA 20-9-131(2)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0040/part_0020/section_0010/0200-0040-0020-0010.html'
+            quote: 'Each teacher or specialist must be employed under written contract, and each contract of employment must be authorized by a proper resolution of the trustees and must be executed in duplicate by the presiding officer of the trustees and the clerk of the district in the name of the district and by the teacher or specialist.'
+            citation: 'MCA 20-4-201(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0020/section_0350/0200-0090-0020-0350.html'
+            quote: 'The trustees of a school district may establish investment accounts and may temporarily transfer into the accounts all or a portion of any of its budgeted or nonbudgeted funds.'
+            citation: 'MCA 20-9-235(1)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -278,7 +358,17 @@ government_types:
         schedule: 'mt_school_trustee'
         track_set: 'mt_school_trustee'
         partisan: null
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0150/part_0020/section_0250/0200-0150-0020-0250.html'
+            quote: 'The trustees of a community college district shall, subject to supervision by the board of regents: (a) have general control and supervision of the community college;'
+            citation: 'MCA 20-15-225(1)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0150/part_0020/section_0250/0200-0150-0020-0250.html'
+            quote: 'appoint and dismiss a president and faculty for the community college; appoint and dismiss any other necessary officers, agents, and employees; fix their compensation; and set the terms and conditions of their employment;'
+            citation: 'MCA 20-15-225(1)(h)'
         pay: null
         pay_range: null
         benefits: null
@@ -326,6 +416,15 @@ government_types:
           quote: 'The county superintendent shall hold office for a term of 4 years.'
           citation: 'MCA 20-3-202(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0020/section_0020/0200-0030-0020-0020.html'
+          quote: "assume office at 12:01 a.m. on January 1 following the superintendent's election"
+          citation: 'MCA 20-3-202(1)(b)'
         schedule: 'mt_school_partisan'
         track_set: 'mt_school_partisan'
         partisan:
@@ -388,6 +487,17 @@ statewide:
       quote: 'Each holds office for a term of four years which begins on the first Monday of January next succeeding election, and until a successor is elected and qualified.'
       citation: 'Mont. Const. art. VI, § 1(2)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://mca.legmt.gov/bills/mca/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html'
+      quote: 'Each holds office for a term of four years which begins on the first Monday of January next succeeding election, and until a successor is elected and qualified.'
+      citation: 'Mont. Const. art. VI, § 1(2)'
     schedule: 'mt_school_partisan'
     track_set: 'mt_school_partisan'
     partisan:
@@ -395,7 +505,12 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
       quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
       citation: 'MCA 13-10-201(5)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0010/section_0060/0200-0030-0010-0060.html'
+        quote: 'The superintendent of public instruction has the general supervision of the public schools and districts of the state'
+        citation: 'MCA 20-3-106'
     pay: null
     pay_range: null
     benefits: null
