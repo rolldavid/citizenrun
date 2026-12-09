@@ -14,6 +14,22 @@ import { deleteOwnPost, useOwnRecentPosts } from './own-posts';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+vi.mock('expo-splash-screen', () => ({ hideAsync: () => Promise.resolve() }));
+// The post feature's index also exports its screens. react-native-safe-area-context 5.11.1 and
+// react-native-svg 15.16.0 name their CommonJS builds as `main`, which load the phone files; the
+// module builds are the ones that run on the web:
+// https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module only the app's bundler provides on the web; no
+// hook of these tests draws.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a data test loads no asset');
+  },
+}));
 
 let stub: ApiStub;
 
