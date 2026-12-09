@@ -7,9 +7,14 @@ import { join } from 'node:path';
 import { rulesFor } from '@citizenrun/rules';
 import { sdRules } from '@citizenrun/rules/states/sd';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { readStatutePayFile } from '../../pay/data-files.ts';
+import type { StatutePayRow } from '../../pay/schema.ts';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { readTemplateFile } from '../../templates/load.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
+import { officePay } from '../expand/pay.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
@@ -370,10 +375,10 @@ describe('South Dakota, the merged template', () => {
       ['South Dakota Circuit Court Judge, Second Circuit', 14, 'county_union:SD:court-circuit-2'],
       ['South Dakota Circuit Court Judge, Seventh Circuit', 8, 'county_union:SD:court-circuit-7'],
     ]);
-    // Retained in 2020, so at the 2028 general (16-1-2); the request by the first Tuesday in
-    // August, 1 August 2028 (ARSD 5:02:06:03.02).
+    // Retained in 2020, so at the 2028 general (16-1-2), a yes-or-no question (O-E); the request by
+    // the first Tuesday in August, 1 August 2028 (ARSD 5:02:06:03.02).
     const title = 'South Dakota Supreme Court Justice, Fourth District (retention)';
-    expect(datesOf(r, STATE, title)).toEqual([['2028-11-07', 'general', null]]);
+    expect(datesOf(r, STATE, title)).toEqual([['2028-11-07', 'retention', null]]);
     const [retention] = electionsOf(r, officeByTitle(r, STATE, title).slug);
     expect(tracksOf(r, retention?.source_key ?? '').map((t) => [t.track, t.closes_on])).toEqual([
       ['incumbent', '2028-08-01'],
@@ -489,5 +494,287 @@ describe('South Dakota, the merged template', () => {
     for (const [name, r] of runs) {
       expect(r.expand.checks.filter((c) => !c.passed).map((c) => `${name}: ${c.name}`)).toEqual([]);
     }
+  });
+});
+
+describe('South Dakota statute pass, merged', () => {
+  // The seven families' fragments merged (D-950) and expanded with the composed module over each
+  // family's saved units: one value each family's pass wrote, worked by hand from its fragment and
+  // the cited sections of the South Dakota Codified Laws and Constitution.
+  const SDCL = 'https://sdlegislature.gov/api/Statutes/';
+  const FIRST_MONDAY_OF_JANUARY = {
+    month: 1,
+    day: null,
+    nth_weekday: { n: 1, weekday: 'mon' },
+    year_offset: 1,
+  };
+
+  type PowerRow = [string, number, string | null];
+
+  function powers(run: PilotRun, jurisdictionKey: string, title: string) {
+    const slug = officeByTitle(run, jurisdictionKey, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0));
+  }
+
+  const ids = (found: ReturnType<typeof powers>): PowerRow[] =>
+    found.map((p): PowerRow => [p.power_id, p.relevance, p.source_url]);
+
+  function entry(run: PilotRun, key: string) {
+    const { template } = run.template;
+    const found = [
+      ...template.government_types.flatMap((t) => t.offices),
+      ...template.statewide,
+      ...template.special_districts.flatMap((b) => b.offices),
+    ].find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function startIn(run: PilotRun, key: string, electionYear: number): string | null {
+    const start = entry(run, key).term_start;
+    return start === null ? null : termStartDate(start.value, electionYear);
+  }
+
+  it("statewide: the Governor's veto and appointments, the officers' first Monday of January", () => {
+    const r = family('statewide');
+    // S.D. Const. art. IV, sec. 4; SDCL 1-41-19 and 1-45-6.1.
+    expect(ids(powers(r, STATE, 'Governor of South Dakota'))).toEqual([
+      ['oil-gas-permits', 1, `${SDCL}1-41-19.html`],
+      ['state-education-policy', 1, `${SDCL}1-45-6.1.html`],
+      ['state-legislation', 2, `${SDCL}0N-4-4.html`],
+    ]);
+    // SDCL 3-1-2: elected 3 November 2026, in office from Monday 4 January 2027.
+    expect(entry(r, 'governor').term_start?.value).toEqual(FIRST_MONDAY_OF_JANUARY);
+    expect(startIn(r, 'governor', 2026)).toBe('2027-01-04');
+    // SDCL 49-1-2's "first Tuesday after the first Monday in January" has no rule form: none.
+    expect(entry(r, 'public-utilities-commissioner').term_start).toBeNull();
+    // S.D. Const. art. III, sec. 4, added to each chamber's qualifications.
+    for (const chamber of ['state-senate', 'state-house'] as const) {
+      expect(
+        chamberEligibility(r.template, chamber, `state:SD|${chamber}`)
+          ?.filter((e) => e.source_url === `${SDCL}0N-3-4.html`)
+          .map((e) => e.kind),
+        chamber,
+      ).toEqual(['other']);
+    }
+  });
+
+  it('counties: the sheriff keeps the peace; the auditor takes office in March', () => {
+    const r = family('counties');
+    // SDCL 7-12-1: the type's one default, now quoted.
+    expect(
+      powers(r, MINNEHAHA_COUNTY, 'Minnehaha County Sheriff').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+        p.quote,
+      ]),
+    ).toEqual([
+      [
+        'jail-and-patrol',
+        3,
+        `${SDCL}7-12-1.html`,
+        'The sheriff shall keep and preserve the peace within the county.',
+      ],
+    ]);
+    // SDCL 7-7-1: the first Monday of March after the election for the auditor (1 March 2027), the
+    // first Monday of January for the other officers; 7-8-1: the first Tuesday of January for the
+    // commissioners (5 January 2027).
+    expect(startIn(r, 'county-auditor', 2026)).toBe('2027-03-01');
+    expect(startIn(r, 'sheriff', 2026)).toBe('2027-01-04');
+    expect(startIn(r, 'county-commissioners', 2026)).toBe('2027-01-05');
+  });
+
+  it("municipal: a township's clerk and treasurer carry the statute's powers", () => {
+    const r = family('municipal');
+    // SDCL 8-3-17 and 8-7-2; the township-officer type has no national default.
+    expect(ids(powers(r, WALL_LAKE, 'Wall Lake township Clerk'))).toEqual([
+      ['election-administration', 2, `${SDCL}8-3-17.html`],
+    ]);
+    expect(ids(powers(r, WALL_LAKE, 'Wall Lake township Treasurer'))).toEqual([
+      ['public-fund-investment', 2, `${SDCL}8-7-2.html`],
+    ]);
+    // The township board is a placeholder: its entry's five powers give no rows.
+    const board = officeByTitle(r, WALL_LAKE, 'Wall Lake township Board of Supervisors');
+    expect(board.placeholder).toBe(true);
+    expect(r.expand.officePowers.filter((p) => p.office_key === board.slug)).toEqual([]);
+  });
+
+  it("schools: a sized board's four quoted powers, its per diem left to the board", () => {
+    const r = family('schools');
+    // SDCL 13-8-39, 10-12-42, 3-18-8.2 and 13-16-15.
+    expect(ids(powers(r, LENNOX, 'Lennox School District 41-4 School Board'))).toEqual([
+      ['property-tax-levy', 2, `${SDCL}10-12-42.html`],
+      ['public-employee-bargaining', 2, `${SDCL}3-18-8.2.html`],
+      ['public-fund-investment', 3, `${SDCL}13-16-15.html`],
+      ['school-governance', 3, `${SDCL}13-8-39.html`],
+    ]);
+    // SDCL 13-8-37: each board sets its members' per diem.
+    expect(entry(r, 'lennox-school-board').pay).toEqual({ local: true });
+  });
+
+  it("special districts: the supervisors' powers and term, and the fire directors' $40 a day cap", async () => {
+    const r = family('special-districts');
+    // SDCL 38-8-47 and 38-8-61.
+    expect(
+      ids(
+        powers(r, FALL_RIVER_CONSERVATION, 'Fall River Conservation District Board of Supervisors'),
+      ),
+    ).toEqual([
+      ['public-employee-bargaining', 3, `${SDCL}38-8-47.html`],
+      ['soil-water-conservation', 3, `${SDCL}38-8-61.html`],
+    ]);
+    // SDCL 38-8-42: "the following January first"; 38-8-46: pay the district allows.
+    expect(startIn(r, 'conservation-district-supervisors', 2026)).toBe('2027-01-01');
+    expect(entry(r, 'conservation-district-supervisors').pay).toEqual({ local: true });
+    // SDCL 34-31A-15 and 34-11A-14: the statute pay file's maxima, joined as stage 4 joins them.
+    const { officeTypeIds } = await loadReferenceIds(repoRoot());
+    const file = await readStatutePayFile(
+      join(repoRoot(), 'data', 'pay', 'statutes', 'sd.yaml'),
+      officeTypeIds,
+    );
+    expect(
+      file.entries.map((e) => [e.key, e.pay, e.pay_max?.amount_cents, e.pay_max?.period]),
+    ).toEqual([
+      ['sd-rural-fire-protection-district-maximum', null, 4000, 'day'],
+      ['sd-ambulance-district-maximum', null, 4000, 'day'],
+    ]);
+    const statute: StatutePayRow[] = file.entries.map((row) => ({
+      ...row,
+      state: 'SD',
+      grounded: {
+        pay_max: { grounded: true, checked_at: NOW.toISOString(), reason: 'grounded' as const },
+      },
+    }));
+    const joined = (
+      key: string,
+      unitName: string,
+      fn: string,
+      officeTypeId: string,
+      placeholder: boolean,
+    ) => {
+      const pay = officePay({
+        office: {
+          source_key: `${key}|fixture`,
+          jurisdiction_key: key,
+          jurisdiction_kind: 'special_district',
+          special_district_function: fn,
+          unit_name: unitName,
+          population: null,
+          office_type_id: officeTypeId,
+          title: `${unitName} Board of Directors`,
+          placeholder,
+        },
+        template: [],
+        county: null,
+        inputs: { register: [], statute },
+        now: NOW,
+      });
+      return [
+        pay.columns.pay_kind,
+        pay.columns.pay_max_cents,
+        pay.columns.pay_max_period,
+        pay.meta['pay_max_cents']?.source_url ?? null,
+      ];
+    };
+    const FIRE = '24 - LOCAL FIRE PROTECTION';
+    const fire = officeByTitle(r, HOT_SPRINGS_RURAL_FIRE, 'Hot Springs Rural Fire District');
+    // As the placeholder it is today, the fire district's office takes no maximum.
+    expect(
+      joined(
+        HOT_SPRINGS_RURAL_FIRE,
+        'Hot Springs Rural Fire District',
+        FIRE,
+        fire.office_type_id,
+        fire.placeholder,
+      ),
+    ).toEqual([null, null, null, null]);
+    // As a fire district board (once a sourced board size writes one), the cap and no pay.
+    expect(
+      joined(
+        HOT_SPRINGS_RURAL_FIRE,
+        'Hot Springs Rural Fire District',
+        FIRE,
+        'fire-district-board',
+        false,
+      ),
+    ).toEqual([null, 4000, 'day', `${SDCL}34-31A-15.html`]);
+    // An ambulance district's board likewise (the saved listing's Hot Springs Ambulance Service
+    // District); a health district of another name (a fixture name) takes none.
+    expect(
+      joined(
+        'census:195134',
+        'Hot Springs Ambulance Service District',
+        '32 - HEALTH',
+        'special-district-other',
+        false,
+      ),
+    ).toEqual([null, 4000, 'day', `${SDCL}34-11A-14.html`]);
+    expect(
+      joined(
+        'census:fixture',
+        'Fixture Hospital District',
+        '32 - HEALTH',
+        'special-district-other',
+        false,
+      ),
+    ).toEqual([null, null, null, null]);
+  });
+
+  it('courts: a circuit judge tries felonies and evictions; the justices have no power id', () => {
+    const r = family('courts');
+    // SDCL 16-6-12 and 21-16-3: the type's two defaults, now quoted.
+    expect(
+      powers(r, STATE, 'South Dakota Circuit Court Judge, Second Circuit').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+        p.quote,
+      ]),
+    ).toEqual([
+      [
+        'bail-and-sentencing',
+        3,
+        `${SDCL}16-6-12.html`,
+        'The circuit court has exclusive original jurisdiction to try and determine all cases of felony',
+      ],
+      [
+        'housing-court',
+        2,
+        `${SDCL}21-16-3.html`,
+        'Any circuit court or magistrate court presided over by a magistrate judge has jurisdiction in any case of forcible entry and detainer, or of detainer only, of real property or an occupied structure within its county.',
+      ],
+    ]);
+    // S.D. Const. art. V, secs. 5 and 12 name no power of data/powers.yaml, and the type has no
+    // default: no rows. The term start stays unwritten (a conflict between two sources).
+    expect(
+      powers(r, STATE, 'South Dakota Supreme Court Justice, Fourth District (retention)'),
+    ).toEqual([]);
+    expect(entry(r, 'circuit-court-2').term_start).toBeNull();
+  });
+
+  it('party: the committee seats keep their qualifications and no term start', () => {
+    const r = family('party');
+    // SDCL 12-5-13 states a length, not a day; 12-5-17 gives the delegates none.
+    expect(
+      r.template.template.party_committee.offices.map((o) => [o.key, o.term_start ?? null]),
+    ).toEqual([
+      ['precinct-committee-member', null],
+      ['state-convention-delegate', null],
+    ]);
+    // SDCL 12-5-4(1) and (2).
+    const seat = officeByTitle(
+      r,
+      'party:SD:46103:republican',
+      'Pennington County Republican Party Precinct Committeeman and Committeewoman',
+    );
+    expect(seat.eligibility?.map((e) => [e.kind, e.source_url])).toEqual([
+      ['residency', `${SDCL}12-5-4.html`],
+      ['party_member', `${SDCL}12-5-4.html`],
+    ]);
   });
 });

@@ -5,6 +5,7 @@
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { SHERIFF } from '../__fixtures__/sd/counties/offices.ts';
+import { CIRCUIT_SECOND, SUPREME_DISTRICT_2 } from '../__fixtures__/sd/courts/offices.ts';
 import { SD_FIXTURES } from '../__fixtures__/sd/index.ts';
 import { ATTORNEY_GENERAL, GOVERNOR } from '../__fixtures__/sd/statewide/offices.ts';
 import { evaluateSignatures } from '../evaluate.ts';
@@ -15,7 +16,12 @@ import type { ContestRef, OfficeRef, TrackKind, TrackOut } from '../types.ts';
 import { assertRunPlanTemplate } from './run-plan-table.ts';
 import { sdRules } from './sd.ts';
 import { sdCountiesPart } from './sd/counties.ts';
-import { sdCourtsPart } from './sd/courts.ts';
+import {
+  SD_COURT_CIRCUIT,
+  SD_COURT_RETENTION,
+  SD_COURT_SUPREME_RETENTION,
+  sdCourtsPart,
+} from './sd/courts.ts';
 import { sdHolidays } from './sd/holidays.ts';
 import { sdMunicipalPart } from './sd/municipal.ts';
 import { sdPartyPart } from './sd/party.ts';
@@ -484,6 +490,16 @@ describe('South Dakota composed rules', () => {
   });
 });
 
+/**
+ * The years among `years` in which the module puts the office to a retention question: a Supreme
+ * Court seat's only contest (S.D. Const. art. V, sec. 7; O-E).
+ */
+function retentionYears(rules: typeof sdRules, office: OfficeRef, years: readonly number[]) {
+  return years.filter((year) =>
+    rules.contests({ office, year }).some((contest) => contest.kind === 'retention'),
+  );
+}
+
 describe('result-derived cycles (D-942)', () => {
   it('a derived cycle gives contests when no cited cycle does, and a cited cycle wins', async () => {
     await eachZone(() => {
@@ -496,9 +512,11 @@ describe('result-derived cycles (D-942)', () => {
         termYears: 8,
       });
       const derived = withDerivedCycle(uncited, fixtureDerivedCycle(2024, 4));
-      expect(generalYears(sdRules, uncited, [2026, 2028])).toEqual([]);
-      expect(generalYears(sdRules, derived, [2026, 2028])).toEqual([2028]);
-      // The general's date cites the schedule's own day, never the result.
+      // The seat's contest is a retention question (O-E), never a general.
+      expect(retentionYears(sdRules, uncited, [2026, 2028])).toEqual([]);
+      expect(retentionYears(sdRules, derived, [2026, 2028])).toEqual([2028]);
+      expect(generalYears(sdRules, derived, [2026, 2028])).toEqual([]);
+      // The question's date cites the schedule's own day, never the result.
       for (const contest of sdRules.contests({ office: derived, year: 2028 })) {
         expect(contest.dateCitation.sourceUrl).not.toBe(derived.derivedCycle?.citation.sourceUrl);
       }
@@ -511,12 +529,91 @@ describe('result-derived cycles (D-942)', () => {
         termYears: 8,
       });
       const years = [2026, 2028, 2030];
-      expect(generalYears(sdRules, cited, years).length).toBeGreaterThan(0);
+      expect(retentionYears(sdRules, cited, years)).toEqual([2030]);
       for (const cycle of PROBE_CYCLES) {
         expect(contestsByYear(sdRules, withDerivedCycle(cited, cycle), years)).toEqual(
           contestsByYear(sdRules, cited, years),
         );
       }
     });
+  });
+});
+
+// The courts part as the statute pass left it (D-942, D-950), through the registered composition:
+// each Supreme Court justice is approved or rejected on a nonpolitical ballot at the general
+// election (S.D. Const. art. V, sec. 7; SDCL 16-1-2), in the years the seat's last retention
+// anchors, after the incumbent's request by the first Tuesday in August (ARSD 5:02:06:03.02);
+// circuit judges are elected in 1974 and every eighth year after (SDCL 16-6-3).
+describe('South Dakota courts through the composed module, statute pass', () => {
+  const justice = (n: number) =>
+    fixtureOffice(
+      'SD',
+      { ...SUPREME_DISTRICT_2, templateKey: `supreme-court-district-${String(n)}` },
+      'justice',
+    );
+  const circuit = fixtureOffice('SD', CIRCUIT_SECOND, 'circuit judge');
+
+  it("the composition exports the courts part's ids", () => {
+    expect(sdRules.schedules).toContain(SD_COURT_SUPREME_RETENTION);
+    expect(sdRules.schedules).toContain(SD_COURT_CIRCUIT);
+    expect(sdRules.trackSets).toContain(SD_COURT_RETENTION);
+  });
+
+  it('retention contests are retention', async () => {
+    await eachZone(() => {
+      // The Second and Third Districts' seats were retained in 2022, the Fourth's in 2020, the
+      // Fifth's in 2024; each stands again eight years on. The request falls on the first Tuesday
+      // in August: 2 August 2022, 6 August 2024, 1 August 2028.
+      const anchored: [number, number, string, string][] = [
+        [2, 2022, '2022-11-08', '2022-08-02'],
+        [3, 2022, '2022-11-08', '2022-08-02'],
+        [5, 2024, '2024-11-05', '2024-08-06'],
+        [4, 2028, '2028-11-07', '2028-08-01'],
+      ];
+      for (const [n, year, date, due] of anchored) {
+        const seat = justice(n);
+        expect(
+          sdRules
+            .contests({ office: seat, year })
+            .map((c) => [c.date, c.kind, c.party, c.electsOutright]),
+          `${String(n)} ${String(year)}`,
+        ).toEqual([[date, 'retention', null, false]]);
+        expect(
+          sdRules
+            .filingTracks({ office: seat, contest: { date, kind: 'retention', party: null } })
+            .map((t) => [t.track, t.closesOn.value, t.whereToFile?.value, t.signatures]),
+          `${String(n)} ${String(year)}`,
+        ).toEqual([['incumbent', due, 'the Secretary of State', null]]);
+        // A general contest on the seat's track set files nothing.
+        expect(
+          sdRules.filingTracks({ office: seat, contest: { date, kind: 'general', party: null } }),
+        ).toEqual([]);
+      }
+    });
+  });
+
+  it('no retention without an anchored year', () => {
+    // No justice stood in 2026 (the 2026 results list no retention question), and the Fourth
+    // District's seat is not up in 2024; the First District's justice was appointed in 2025 and no
+    // source anchors the seat's year (D-923).
+    for (const n of [1, 2, 3, 4, 5]) {
+      expect(sdRules.contests({ office: justice(n), year: 2026 }), String(n)).toEqual([]);
+    }
+    expect(sdRules.contests({ office: justice(4), year: 2024 })).toEqual([]);
+    for (let year = 2018; year <= 2060; year++) {
+      expect(sdRules.contests({ office: justice(1), year }), String(year)).toEqual([]);
+    }
+  });
+
+  it('judicial contests follow their cycle', () => {
+    // 2030 is anchored (1974 and every eighth year); 2026 and 2028 are not.
+    expect(
+      sdRules.contests({ office: circuit, year: 2030 }).map((c) => [c.date, c.kind, c.party]),
+    ).toEqual([
+      ['2030-06-04', 'primary', null],
+      ['2030-11-05', 'general', null],
+    ]);
+    expect(sdRules.contests({ office: circuit, year: 2026 })).toEqual([]);
+    expect(sdRules.contests({ office: circuit, year: 2028 })).toEqual([]);
   });
 });
