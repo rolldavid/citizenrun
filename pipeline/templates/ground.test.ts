@@ -187,6 +187,15 @@ describe('groundCited', () => {
     ]);
   });
 
+  it('a records host is fetched with its registered class', async () => {
+    const url = 'https://www.senate.gov/senators/SenateSalariesSince1789.htm';
+    const { ctx, fetcher } = setup({
+      [url]: { body: html, contentType: 'text/html; charset=utf-8' },
+    });
+    await groundCited(ctx, [item('pay', CODE_QUOTE, url)], { state: null, previous: null });
+    expect(fetcher.requests).toEqual([{ url, class: 'adapter', method: 'GET' }]);
+  });
+
   it('the PDF form of the section grounds the quote', async () => {
     const { ctx } = setup({ [CODE_URL]: { body: pdf, contentType: 'application/pdf' } });
     const marks = await groundCited(ctx, [item('a', CODE_QUOTE)], { state: 'ZZ', previous: null });

@@ -7,6 +7,7 @@ import { extractHtmlText } from '../crawlers/text-html.ts';
 import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
 import { storeText } from '../crawlers/text-store.ts';
 import { isQuoteGrounded, textKeys } from '../extract/grounding.ts';
+import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
 import type { CitedNode } from './cited.ts';
@@ -137,7 +138,8 @@ export async function groundCited(
   for (const [url, group] of byUrl) {
     const result = await ctx.fetcher.fetch({
       url,
-      class: 'crawl',
+      // A records host keeps its registered class (www.senate.gov is an adapter host); others crawl.
+      class: RECORD_HOST_CLASSES[new URL(url).hostname.toLowerCase()] ?? 'crawl',
       method: 'GET',
       ...(opts.state === null ? {} : { state: opts.state }),
     });
