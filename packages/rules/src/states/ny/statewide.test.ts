@@ -69,7 +69,7 @@ describe('fixtures reproduce the published calendars', () => {
     fixtures: NY_STATEWIDE_FIXTURES,
     declaredRules,
     // The Erie County Board of Elections' host and the Senate's statute host.
-    officialHosts: ['elections.erie.gov', 'www.nysenate.gov'],
+    officialHosts: ['elections.erie.gov', 'elections.ny.gov', 'www.nysenate.gov'],
     // Every office of the family is nominated at a party's primary or by independent petition.
     partisanOfficeTypes: [
       'governor',
@@ -262,6 +262,26 @@ describe('NY statewide part', () => {
         '2024-04-04',
       ]);
       expect(of2024.closesOn.citation.citation).toBe('N.Y. Election Law § 6-158(1)');
+      // 2024, Member of Congress: L. 2024, ch. 93 opened the signing on Thursday, February 29
+      // (the State Board's 2024 calendar); the filing window is the same.
+      const congress2024 = byKind(
+        rules.filingTracks({ office: office('us-house'), contest: primary('2024-06-25') }),
+        'party_primary',
+      );
+      expect([
+        congress2024.petitionOpens?.value,
+        congress2024.opensOn?.value,
+        congress2024.closesOn.value,
+      ]).toEqual(['2024-02-29', '2024-04-01', '2024-04-04']);
+      expect(congress2024.petitionOpens?.citation.citation).toBe(
+        'L. 2024, ch. 93, as the State Board of Elections’ 2024 Political Calendar states it',
+      );
+      // Other years keep § 6-134(4) for Congress.
+      const congress2028 = byKind(
+        rules.filingTracks({ office: office('us-house'), contest: primary('2028-06-27') }),
+        'party_primary',
+      );
+      expect(congress2028.petitionOpens?.citation.citation).toBe('N.Y. Election Law § 6-134(4)');
       // 2028: the primary is 27 June; the thirteenth Monday before is 3 April, the twelfth
       // Thursday 6 April (subdivision 1-a is repealed at the end of 2026).
       const of2028 = byKind(
@@ -455,7 +475,10 @@ describe('NY statewide part', () => {
       const text = JSON.stringify(fixture);
       expect(text).not.toContain('2028-01-27');
       expect(text).not.toMatch(/20(2[789]|[3-9]\d)-\d\d-\d\d/);
-      expect(new URL(fixture.source.url).hostname).toMatch(/^(www\.)?elections\.erie\.gov$/);
+      // The county board's calendars and the State Board's own.
+      expect(new URL(fixture.source.url).hostname).toMatch(
+        /^((www\.)?elections\.erie\.gov|elections\.ny\.gov)$/,
+      );
     }
   });
 });

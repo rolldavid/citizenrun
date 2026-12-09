@@ -174,7 +174,14 @@ export const AdminAlertKindSchema = z.enum([
 export type AdminAlertKind = z.infer<typeof AdminAlertKindSchema>;
 
 /** The notification types whose pushes are batched per user and type (D-238). */
-export const GroupedPushTypeSchema = z.enum(['public_declaration']);
+export const GroupedPushTypeSchema = z.enum([
+  'like',
+  'comment',
+  'reply',
+  'follow',
+  'tag',
+  'public_declaration',
+]);
 export type GroupedPushType = z.infer<typeof GroupedPushTypeSchema>;
 
 /** One changed deadline value: dates, `HH:MM` and integers only; null for text fields and unknown values. */
@@ -393,9 +400,10 @@ export const JOB_PAYLOADS = {
         fields: z.array(DeadlineChangeSchema.shape.field).min(1).max(11),
       })
       .strict(),
+    z.object({ template: z.literal('account_notice'), notificationId: Id }).strict(),
     z.object({ template: z.literal('admin_alert'), notificationId: Id }).strict(),
     // The decision on a /support request; the money loader sends it when a fixed resolution
-    // decides a linked correction-form request. Skipped until its template is built (D-957).
+    // decides a linked correction-form request (D-957).
     z.object({ template: z.literal('removal_outcome'), requestId: Id }).strict(),
   ]),
   'bundle.poll': Empty,

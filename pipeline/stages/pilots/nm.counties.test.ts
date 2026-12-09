@@ -4,7 +4,8 @@
 // five-member board by district and the 2nd judicial district's attorney), Harding (35021, the
 // least populous county, on the commission's placeholder entry), Los Alamos (35028, the
 // incorporated county with its council) and Santa Fe (35049, five districts and the 1st judicial
-// district's attorney on its county union with Rio Arriba and Los Alamos). Every expected value is
+// district's attorney on its county union with Rio Arriba and Los Alamos), and San Juan (35045, five
+// districts, in its own folder). Every expected value is
 // written by hand from the fragment, the saved units and the cited sections; only this family's
 // offices are asserted.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -31,6 +32,15 @@ import type { PilotRun } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'nm', 'counties.yaml');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'nm', 'counties');
+const SAN_JUAN_UNITS = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'nm',
+  'san-juan-county',
+);
 const TODAY = '2026-12-07';
 const NOW = new Date('2026-12-07T12:00:00.000Z');
 
@@ -38,6 +48,7 @@ const BERNALILLO = 'census:208788'; // population 671,747
 const HARDING = 'census:139308'; // population 635
 const LOS_ALAMOS = 'census:170369'; // population 19,675
 const SANTA_FE = 'census:170375'; // population 157,765
+const SAN_JUAN = 'census:213102'; // San Juan County
 
 const federal = (year: number) => ({ state: 'NM', year, holidays: federalHolidays(year) });
 
@@ -77,6 +88,7 @@ let fragmentText: string;
 let template: StateTemplate;
 let rules: StateRules;
 let run: PilotRun;
+let sanJuanRun: PilotRun;
 let tmp: string;
 
 beforeAll(async () => {
@@ -91,6 +103,13 @@ beforeAll(async () => {
     templatePath,
     rules,
     units: await loadPilotUnits(UNITS),
+    today: TODAY,
+    now: NOW,
+  });
+  sanJuanRun = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(SAN_JUAN_UNITS),
     today: TODAY,
     now: NOW,
   });
@@ -154,7 +173,9 @@ describe('New Mexico counties fragment', () => {
     // Art. X, § 1 (as amended November 5, 2024): the board of county commissioners sets the
     // salaries, so county pay is local and the part gives no countyPay.
     expect(template.county_pay).toBe('local');
-    expect(offices.length).toBe(29);
+    // Ten commission entries by district (San Juan County's among them), the placeholder, Los
+    // Alamos's council, the four row offices and fourteen district attorneys' entries.
+    expect(offices.length).toBe(30);
   });
 
   it('every entry is elected on the partisan ballot and every district attorney has no Wikidata item', () => {
@@ -215,6 +236,40 @@ describe('New Mexico counties fragment', () => {
     // A by-district board carries no stagger group, and no source read gives each district's
     // year: no election is written (D-923).
     expect(commission.flatMap((o) => electionRows(o.slug))).toEqual([]);
+  });
+
+  it("San Juan County's commission sits by its five districts", () => {
+    // Five members (4-38-2(A); the county's page names "Member District V"), one elected from each
+    // district (4-38-3(A)); no placeholder beside the districts.
+    const commission = officesOf(sanJuanRun, SAN_JUAN).filter(
+      (o) => o.office_type_id === 'county-commission',
+    );
+    expect(
+      commission.map((o) => [
+        o.title,
+        o.seats,
+        o.placeholder,
+        o.body_size,
+        o.term_years,
+        o.partisan,
+      ]),
+    ).toEqual(
+      [1, 2, 3, 4, 5].map(() => [
+        'San Juan County Board of County Commissioners',
+        1,
+        false,
+        5,
+        4,
+        true,
+      ]),
+    );
+    expect(commission.map((o) => o.district_key).sort()).toEqual(
+      [1, 2, 3, 4, 5].map((n) => `parent_fallback:census:213102:district-${String(n)}`),
+    );
+    // As Bernalillo's: no source read gives each district's year, so no election (D-923).
+    expect(
+      commission.flatMap((o) => electionsOf(sanJuanRun, o.slug).map((e) => e.election_date)),
+    ).toEqual([]);
   });
 
   it('each saved unit expands to its offices', () => {

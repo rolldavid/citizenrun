@@ -67,6 +67,15 @@ export function fixtureMe(overrides: Partial<Me> = {}): Me {
     notificationSettings: resolveNotificationSettings({}),
     unreadNotifications: 0,
     calendarFeedEnabled: false,
+    tagPolicy: 'everyone',
+    bioHeld: false,
+    flags: {
+      signupsOpen: { enabled: true, message: null },
+      postingOpen: { enabled: true, message: null },
+      uploadsOpen: { enabled: true, message: null },
+      webVideoOpen: { enabled: true, message: null },
+      dmsOpen: { enabled: true, message: null },
+    },
     ...overrides,
   };
 }

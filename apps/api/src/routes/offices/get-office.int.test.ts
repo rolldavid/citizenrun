@@ -1,5 +1,6 @@
 import { issues, powers } from '@citizenrun/db';
 import {
+  insertBlock,
   insertCandidacy,
   insertDeclaration,
   insertDistrict,
@@ -1159,7 +1160,7 @@ describe('GET /v1/offices/:idOrSlug declared runners', () => {
         media: testApp.deps.storage.media,
         now,
       });
-      await countDeclaredRunners(db, { officeId, now });
+      await countDeclaredRunners(db, { officeId, viewerId: null, now });
       return testApp.statementCount();
     };
     // With none, the runner page and the count; with runners, the OfficeRef and the user
@@ -1178,6 +1179,128 @@ describe('GET /v1/offices/:idOrSlug declared runners', () => {
     const forMany = testApp.statementCount();
     expect(forOne).toBe(forNone + 2);
     expect(forMany).toBe(forOne);
+  });
+});
+
+describe('GET /v1/offices/:idOrSlug declared runners and blocks', () => {
+  const DIRECTIONS = ['a blocks b', 'b blocks a'] as const;
+
+  /** A public, open declaration of `userId` on the office, announced `minutesAgo` before the clock. */
+  async function declared(officeId: string, userId: string, minutesAgo: number) {
+    const announcedAt = new Date(testApp.deps.clock.now().getTime() - minutesAgo * MINUTE_MS);
+    return insertDeclaration(testApp.deps.db, { officeId, userId, public: true, announcedAt });
+  }
+
+  function unblock(block: { blockerId: string; blockedId: string }) {
+    return testApp.deps.db.execute(
+      sql`delete from blocks where blocker_id = ${block.blockerId}::uuid and blocked_id = ${block.blockedId}::uuid`,
+    );
+  }
+
+  /** Established active users A, B and C, each declared on a fresh office, and the block of `direction`. */
+  async function world(direction: (typeof DIRECTIONS)[number]) {
+    const { db } = testApp.deps;
+    const office = await cityOffice();
+    const a = await insertUser(db);
+    const b = await insertUser(db);
+    const c = await insertUser(db);
+    const declarations = {
+      a: (await declared(office.id, a.id, 30)).id,
+      b: (await declared(office.id, b.id, 20)).id,
+      c: (await declared(office.id, c.id, 10)).id,
+    };
+    const block =
+      direction === 'a blocks b'
+        ? { blockerId: a.id, blockedId: b.id }
+        : { blockerId: b.id, blockedId: a.id };
+    await insertBlock(db, block);
+    return {
+      office,
+      ids: { a: a.id, b: b.id, c: c.id },
+      declarations,
+      block,
+      as: {
+        a: await signIn(db, a, 'bearer'),
+        b: await signIn(db, b, 'bearer'),
+        c: await signIn(db, c, 'bearer'),
+      },
+    };
+  }
+
+  function runnerIds(detail: OfficeDetail): string[] {
+    return detail.declaredRunners.map((runner) => runner.id).sort();
+  }
+
+  it("a blocked pair is not among the other's declared runners", async () => {
+    for (const direction of DIRECTIONS) {
+      const w = await world(direction);
+      for (const idOrSlug of [w.office.id, w.office.slug]) {
+        const asA = await detailOf(idOrSlug, { auth: w.as.a });
+        expect(runnerIds(asA), direction).toEqual([w.declarations.a, w.declarations.c].sort());
+        expect(asA.declaredRunners.map((runner) => runner.user.id)).not.toContain(w.ids.b);
+        expect(asA.declaredRunnersCount, direction).toBe(2);
+        const asB = await detailOf(idOrSlug, { auth: w.as.b });
+        expect(runnerIds(asB), direction).toEqual([w.declarations.b, w.declarations.c].sort());
+        expect(asB.declaredRunners.map((runner) => runner.user.id)).not.toContain(w.ids.a);
+        expect(asB.declaredRunnersCount, direction).toBe(2);
+      }
+    }
+  });
+
+  it('logged out and a third user see every declared runner', async () => {
+    for (const direction of DIRECTIONS) {
+      const w = await world(direction);
+      const all = [w.declarations.a, w.declarations.b, w.declarations.c].sort();
+      for (const options of [{}, { auth: w.as.c }]) {
+        const detail = await detailOf(w.office.slug, options);
+        expect(runnerIds(detail), direction).toEqual(all);
+        expect(detail.declaredRunnersCount, direction).toBe(3);
+      }
+    }
+  });
+
+  it('the count follows the list past the page', async () => {
+    for (const direction of DIRECTIONS) {
+      const { db } = testApp.deps;
+      const office = await cityOffice();
+      const viewer = await insertUser(db);
+      const declarers: string[] = [];
+      for (let index = 0; index < 25; index += 1) {
+        const user = await insertUser(db);
+        declarers.push(user.id);
+        await declared(office.id, user.id, 100 - index);
+      }
+      // One of the 25 and the viewer block each other; the newest declarer, so it is on page one.
+      const other = declarers[24] ?? '';
+      await insertBlock(
+        db,
+        direction === 'a blocks b'
+          ? { blockerId: other, blockedId: viewer.id }
+          : { blockerId: viewer.id, blockedId: other },
+      );
+      const auth = await signIn(db, viewer, 'bearer');
+      const seen = await detailOf(office.slug, { auth });
+      expect(seen.declaredRunners, direction).toHaveLength(20);
+      expect(seen.declaredRunners.map((runner) => runner.user.id)).not.toContain(other);
+      expect(seen.declaredRunnersCount, direction).toBe(24);
+      const loggedOut = await detailOf(office.slug);
+      expect(loggedOut.declaredRunners, direction).toHaveLength(20);
+      expect(loggedOut.declaredRunners.map((runner) => runner.user.id)).toContain(other);
+      expect(loggedOut.declaredRunnersCount, direction).toBe(25);
+    }
+  });
+
+  it('after the unblock the runner is back', async () => {
+    for (const direction of DIRECTIONS) {
+      const w = await world(direction);
+      expect((await detailOf(w.office.slug, { auth: w.as.a })).declaredRunnersCount).toBe(2);
+      await unblock(w.block);
+      const detail = await detailOf(w.office.slug, { auth: w.as.a });
+      expect(runnerIds(detail), direction).toEqual(
+        [w.declarations.a, w.declarations.b, w.declarations.c].sort(),
+      );
+      expect(detail.declaredRunnersCount, direction).toBe(3);
+    }
   });
 });
 

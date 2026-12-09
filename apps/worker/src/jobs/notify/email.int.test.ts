@@ -1,8 +1,11 @@
 import {
+  accountNoticeRow,
+  adminAlertRow,
   deadlineChangedRow,
   deadlineReminderRow,
   declarations,
   rateLimits,
+  removalRequests,
   usageCounters,
   users,
   withEmailCounters,
@@ -17,6 +20,7 @@ import {
   insertNotification,
   insertOffice,
   insertRateCounter,
+  insertRemovalRequest,
   insertUser,
 } from '@citizenrun/db/testing';
 import type { UserOverrides } from '@citizenrun/db/testing';
@@ -232,7 +236,7 @@ describe('J-notify.email', () => {
     expect(lines('email.sent')).toEqual([]);
   });
 
-  it('skips the removal outcome until its template is built', async () => {
+  it('skips the removal outcome of a request that is gone', async () => {
     const mailer = new CaptureMailer();
 
     const result = await runJob(
@@ -244,7 +248,7 @@ describe('J-notify.email', () => {
     expect(result.outcome).toBe('completed');
     expect(mailer.sent).toHaveLength(0);
     expect(lines('email.skipped')).toEqual([
-      expect.objectContaining({ template: 'removal_outcome', reason: 'template_not_built' }),
+      expect.objectContaining({ template: 'removal_outcome', reason: 'no_request' }),
     ]);
     expect(lines('email.sent')).toEqual([]);
     expect(await capRows()).toEqual([]);
@@ -772,5 +776,298 @@ describe('J-notify.email deadline emails', () => {
     ]) {
       expect(anyLineHolds(value), 'a private value in a log line').toBe(false);
     }
+  });
+});
+
+// A support address the suspension sentence names. The privacy scan refuses `@example.test` in a
+// message body, which is where a suspension writes this address, so it is on its own fixture domain.
+const NAMED_SUPPORT = 'appeals@fixture-brand.test';
+const ADMIN_URL = 'http://localhost:8070';
+
+async function noticeFor(
+  kind: 'suspended' | 'restored',
+  user: UserOverrides = {},
+): Promise<{ userId: string; email: string; notificationId: string }> {
+  const db = getTestDb();
+  const row = await insertUser(
+    db,
+    kind === 'suspended'
+      ? {
+          status: 'suspended',
+          suspendedAt: new Date(DEADLINE_NOW),
+          suspendedReason: 'spam',
+          ...user,
+        }
+      : user,
+  );
+  const notification = await insertNotification(db, {
+    userId: row.id,
+    ...accountNoticeRow({
+      recipientId: row.id,
+      kind,
+      subjectType: 'user',
+      subjectId: row.id,
+      utcDate: '2027-03-18',
+    }),
+  });
+  return { userId: row.id, email: row.email ?? '', notificationId: notification.id };
+}
+
+async function alertFor(
+  user: UserOverrides = {},
+): Promise<{ email: string; notificationId: string }> {
+  const db = getTestDb();
+  const admin = await insertUser(db, { role: 'admin', ...user });
+  const notification = await insertNotification(db, {
+    userId: admin.id,
+    ...adminAlertRow({
+      kind: 'child_safety_report',
+      subjectType: 'report',
+      subjectId: newId(),
+      utcDate: '2027-03-18',
+      window: null,
+    }),
+  });
+  return { email: admin.email ?? '', notificationId: notification.id };
+}
+
+function noticePayload(notificationId: string) {
+  return { template: 'account_notice', notificationId } as const;
+}
+
+function alertPayload(notificationId: string) {
+  return { template: 'admin_alert', notificationId } as const;
+}
+
+describe('J-notify.email account notices', () => {
+  it('an account notice email carries both unsubscribe headers and a token for account_notice', async () => {
+    brand.contacts = { ...FIXTURE_CONTACTS };
+    const notice = await noticeFor('restored');
+    const mailer = new CaptureMailer();
+    const result = await runJob(
+      notifyEmail,
+      noticePayload(notice.notificationId),
+      deadlineRun(mailer),
+    );
+    expect(result.outcome, String(result.error)).toBe('completed');
+    const message = mailer.last(notice.email);
+    expect(message?.subject).toBe(`Your ${BRAND.displayName} account has been restored`);
+    expect(message?.text).toContain('Your account has been restored.');
+    const header = message?.headers['List-Unsubscribe'];
+    expect(header).toMatch(UNSUBSCRIBE_HEADER);
+    expect(message?.headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
+    const url = (header ?? '').slice(1, -1);
+    expect(message?.text).toContain(`Unsubscribe from these emails\n${url}\n`);
+    expect(message?.text).toContain(`${PUBLIC_URL}/settings/notifications`);
+    expect(message?.text).toContain(ADDRESS_LINE);
+    expect(message?.replyTo).toBe('support@example.test');
+    expect(verifyToken(testKeys(), 'unsubscribe', tokenOf(header), new Date(DEADLINE_NOW))).toEqual(
+      {
+        u: notice.userId,
+        t: 'account_notice',
+      },
+    );
+    // Counted in the daily cap.
+    expect(await capRows()).toEqual([
+      { key: `u:${notice.userId}:email:1d`, windowStart: DEADLINE_DAY.toISOString(), count: 1 },
+    ]);
+  });
+
+  it('a suspension is emailed to the suspended user, naming the support address', async () => {
+    brand.contacts = { ...FIXTURE_CONTACTS, supportEmail: NAMED_SUPPORT };
+    const notice = await noticeFor('suspended');
+    const mailer = new CaptureMailer();
+    await runJob(notifyEmail, noticePayload(notice.notificationId), deadlineRun(mailer));
+    const message = mailer.last(notice.email);
+    expect(message?.subject).toBe(`Your ${BRAND.displayName} account is suspended`);
+    expect(message?.text).toContain(
+      `Your account is suspended for spam. To appeal, email ${NAMED_SUPPORT}.`,
+    );
+    expect(message?.replyTo).toBe(NAMED_SUPPORT);
+  });
+
+  it('the account notice email is skipped in order', async () => {
+    brand.contacts = { ...FIXTURE_CONTACTS };
+    const mailer = new CaptureMailer();
+    const cases = [
+      await noticeFor('restored', { email: null }),
+      await noticeFor('restored', { emailStatus: 'bounced' }),
+      await noticeFor('restored', { status: 'deleting' }),
+      await noticeFor('restored', {
+        notificationSettings: { account_notice: { push: true, email: false } },
+      }),
+    ];
+    for (const notice of cases) {
+      await runJob(notifyEmail, noticePayload(notice.notificationId), deadlineRun(mailer));
+    }
+    expect(mailer.sent).toHaveLength(0);
+    expect(skipsOf('account_notice')).toEqual([
+      'no_address',
+      'email_status',
+      'not_active',
+      'opted_out',
+    ]);
+    expect(await capRows()).toEqual([]);
+  });
+
+  it('with a null support address the suspended email is skipped with no_support_email and replyTo is omitted from the removal outcome', async () => {
+    brand.contacts = { supportEmail: null, postalAddress: FIXTURE_CONTACTS.postalAddress };
+    const suspended = await noticeFor('suspended');
+    const restored = await noticeFor('restored');
+    const request = await insertRemovalRequest(getTestDb(), {
+      status: 'upheld',
+      decidedAt: new Date(DEADLINE_NOW),
+    });
+    const mailer = new CaptureMailer();
+    await runJob(notifyEmail, noticePayload(suspended.notificationId), deadlineRun(mailer));
+    await runJob(notifyEmail, noticePayload(restored.notificationId), deadlineRun(mailer));
+    await runJob(
+      notifyEmail,
+      { template: 'removal_outcome', requestId: request.id },
+      deadlineRun(mailer),
+    );
+    expect(skipsOf('account_notice')).toEqual(['no_support_email']);
+    expect(mailer.last(suspended.email)).toBeNull();
+    // A restoration names no address and is sent.
+    expect(mailer.last(restored.email)?.replyTo).toBeNull();
+    expect(mailer.last(request.requesterContact ?? '')?.replyTo).toBeNull();
+    expect(mailer.sent).toHaveLength(2);
+  });
+
+  it('with a null postal address the account notice email is skipped and the admin alert is sent without the address line', async () => {
+    brand.contacts = { supportEmail: FIXTURE_CONTACTS.supportEmail, postalAddress: null };
+    const notice = await noticeFor('restored');
+    const alert = await alertFor();
+    const mailer = new CaptureMailer();
+    await runJob(notifyEmail, noticePayload(notice.notificationId), deadlineRun(mailer));
+    await runJob(notifyEmail, alertPayload(alert.notificationId), deadlineRun(mailer));
+    expect(skipsOf('account_notice')).toEqual(['no_postal_address']);
+    expect(mailer.sent).toHaveLength(1);
+    const message = mailer.last(alert.email);
+    expect(message?.text).not.toContain(`${BRAND.displayName},`);
+    expect(message?.html).not.toContain('<hr');
+  });
+});
+
+describe('J-notify.email admin alerts', () => {
+  it('an admin alert email carries no unsubscribe header and is not counted in the cap', async () => {
+    brand.contacts = { ...FIXTURE_CONTACTS };
+    const db = getTestDb();
+    const alert = await alertFor();
+    const [admin] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, alert.email));
+    // Five emails already today: a sixth admin alert still goes.
+    await insertRateCounter(db, {
+      key: `u:${admin?.id ?? ''}:email:1d`,
+      windowStart: DEADLINE_DAY,
+      count: 5,
+    });
+    const mailer = new CaptureMailer();
+    await runJob(notifyEmail, alertPayload(alert.notificationId), deadlineRun(mailer));
+    const message = mailer.last(alert.email);
+    expect(message).not.toBeNull();
+    expect(message?.headers).toEqual({});
+    expect(message?.text).not.toContain('Unsubscribe');
+    expect(await capRows()).toEqual([
+      { key: `u:${admin?.id ?? ''}:email:1d`, windowStart: DEADLINE_DAY.toISOString(), count: 5 },
+    ]);
+  });
+
+  it('an admin alert email links to the admin site', async () => {
+    brand.contacts = { ...FIXTURE_CONTACTS };
+    const alert = await alertFor();
+    const mailer = new CaptureMailer();
+    const result = await runJob(notifyEmail, alertPayload(alert.notificationId), {
+      ...deadlineRun(mailer),
+      env: { ADMIN_URL },
+    });
+    expect(result.ctx.env.ADMIN_URL).toBe(ADMIN_URL);
+    expect(result.ctx.env.PUBLIC_URL).not.toBe(ADMIN_URL);
+    const message = mailer.last(alert.email);
+    expect(message?.text).toContain(`Open the admin queue\n${ADMIN_URL}/admin/queue\n`);
+    expect([...(message?.html ?? '').matchAll(/href="([^"]*)"/g)].map((match) => match[1])).toEqual(
+      [`${ADMIN_URL}/admin/queue`],
+    );
+    const publicUrl = result.ctx.env.PUBLIC_URL;
+    expect(message?.text).not.toContain(`${publicUrl}/admin`);
+    expect(message?.html).not.toContain(`${publicUrl}/admin`);
+  });
+
+  it('a bounced admin address is skipped', async () => {
+    brand.contacts = { ...FIXTURE_CONTACTS };
+    const alert = await alertFor({ emailStatus: 'bounced' });
+    const mailer = new CaptureMailer();
+    await runJob(notifyEmail, alertPayload(alert.notificationId), deadlineRun(mailer));
+    expect(mailer.sent).toHaveLength(0);
+    expect(skipsOf('admin_alert')).toEqual(['email_status']);
+  });
+});
+
+describe('J-notify.email removal outcomes', () => {
+  async function outcomeSentAt(id: string): Promise<Date | null> {
+    const [row] = await getTestDb()
+      .select({ outcomeSentAt: removalRequests.outcomeSentAt })
+      .from(removalRequests)
+      .where(eq(removalRequests.id, id));
+    return row?.outcomeSentAt ?? null;
+  }
+
+  it('a removal outcome goes to the requester once', async () => {
+    brand.contacts = { ...FIXTURE_CONTACTS };
+    const db = getTestDb();
+    const request = await insertRemovalRequest(db, {
+      status: 'rejected',
+      decidedAt: new Date(DEADLINE_NOW),
+    });
+    const mailer = new CaptureMailer();
+    const jobId = newId();
+    await runJob(
+      notifyEmail,
+      { template: 'removal_outcome', requestId: request.id },
+      deadlineRun(mailer, DEADLINE_NOW, jobId),
+    );
+    expect(mailer.sent).toHaveLength(1);
+    const message = mailer.last(request.requesterContact ?? '');
+    expect(message?.subject).toBe(`Your removal request ${String(request.number)}`);
+    expect(message?.text).toContain(
+      `We reviewed your request ${String(request.number)} and did not remove the content.`,
+    );
+    expect(message?.headers).toEqual({});
+    expect(message?.replyTo).toBe('support@example.test');
+    expect(message?.idempotencyKey).toBe(`job:${jobId}`);
+    expect((await outcomeSentAt(request.id))?.toISOString()).toBe(DEADLINE_NOW);
+    // Not counted: the requester has no account.
+    expect(await capRows()).toEqual([]);
+
+    await runJob(
+      notifyEmail,
+      { template: 'removal_outcome', requestId: request.id },
+      deadlineRun(mailer),
+    );
+    expect(mailer.sent).toHaveLength(1);
+
+    const open = await insertRemovalRequest(db);
+    const byPost = await insertRemovalRequest(db, {
+      status: 'upheld',
+      requesterContact: 'Fixture postal contact, Fixture City',
+    });
+    for (const id of [open.id, byPost.id]) {
+      await runJob(
+        notifyEmail,
+        { template: 'removal_outcome', requestId: id },
+        deadlineRun(mailer),
+      );
+    }
+    expect(mailer.sent).toHaveLength(1);
+    expect(skipsOf('removal_outcome')).toEqual([
+      'already_sent',
+      'not_decided',
+      'contact_not_email',
+    ]);
+    expect(await outcomeSentAt(open.id)).toBeNull();
+    // Never logs the contact or the number.
+    expect(anyLineHolds(request.requesterContact ?? 'none')).toBe(false);
   });
 });

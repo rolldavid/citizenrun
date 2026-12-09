@@ -1,9 +1,9 @@
 import { decodeJwt } from 'jose';
-import { authChallenges, authIdentities, users } from '@citizenrun/db';
-import { insertUser } from '@citizenrun/db/testing';
+import { authChallenges, authIdentities, sessions, users } from '@citizenrun/db';
+import { insertBannedIdentity, insertUser } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, LEGAL_VERSIONS, MeSchema } from '@citizenrun/shared';
 import type { ErrorCode, SessionInfo } from '@citizenrun/shared';
-import { decryptRefreshToken, sha256Hex } from '@citizenrun/shared/crypto';
+import { decryptRefreshToken, keyedHash, sha256Hex } from '@citizenrun/shared/crypto';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { and, eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -614,6 +614,28 @@ describe('POST /v1/auth/apple', () => {
       'account_deleting',
     );
     expect((await nonceRow(nonce))?.usedAt).not.toBeNull();
+    expect(identity.exchanges).toHaveLength(0);
+  });
+
+  it('a banned Apple subject is refused', async () => {
+    const subject = freshSubject();
+    await insertBannedIdentity(testApp.deps.db, {
+      identityHash: keyedHash(testApp.deps.keyRing, {
+        kind: 'subject',
+        provider: 'apple',
+        subject,
+      }),
+      kind: 'subject',
+      reason: 'content_policy',
+    });
+    const before = await userCount();
+    const { body, nonce } = await newSubjectBody({ sub: subject });
+    await expectError(await postApple(body), 'account_banned');
+    expect(await appleIdentity(subject)).toBeUndefined();
+    expect(await userCount()).toBe(before);
+    expect(await testApp.deps.db.select().from(sessions)).toEqual([]);
+    expect((await nonceRow(nonce))?.usedAt).not.toBeNull();
+    // Refused before the code exchange: nothing of the subject is kept.
     expect(identity.exchanges).toHaveLength(0);
   });
 

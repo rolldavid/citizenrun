@@ -288,6 +288,15 @@ describe('SessionInfo', () => {
       notificationSettings: resolveNotificationSettings({}),
       unreadNotifications: 0,
       calendarFeedEnabled: false,
+      tagPolicy: 'everyone',
+      bioHeld: false,
+      flags: {
+        signupsOpen: { enabled: true, message: null },
+        postingOpen: { enabled: true, message: null },
+        uploadsOpen: { enabled: true, message: null },
+        webVideoOpen: { enabled: true, message: null },
+        dmsOpen: { enabled: true, message: null },
+      },
     };
     const info = { token: null, expiresAt: '2027-04-15T10:00:00.000Z', created: false, me };
     expect(SessionInfoSchema.parse(info)).toEqual(info);

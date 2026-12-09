@@ -1,6 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ISSUE_IDS } from '../design/issues.ts';
-import { ListOfficesQuerySchema, parseOfficeListQuery } from './explore.ts';
+import { officeSummaryFixture, userSummaryFixture } from './civic.fixtures.ts';
+import {
+  ExploreItemPageSchema,
+  ExploreItemSchema,
+  ListOfficesQuerySchema,
+  parseOfficeListQuery,
+} from './explore.ts';
 
 function parsed(query: Record<string, string>) {
   return parseOfficeListQuery(ListOfficesQuerySchema.parse(query));
@@ -115,5 +121,62 @@ describe('ListOfficesQuery', () => {
     }
     expect(parsed({ q: '  Fixture board  ' }).q).toBe('Fixture board');
     expect(parsed({ state: 'ZZ', scope: 'state' })).toMatchObject({ state: 'ZZ', scope: 'state' });
+  });
+});
+
+const POST_VIEW = {
+  id: '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e5fc1',
+  kind: 'post',
+  author: userSummaryFixture,
+  caption: 'Fixture caption.',
+  media: [],
+  mediaCount: 0,
+  tags: [],
+  status: 'live',
+  counts: { likes: 3, comments: 1, reposts: 0 },
+  createdAt: '2027-01-15T10:00:00.000Z',
+  repostOf: null,
+  sharedOffice: null,
+  viewer: { liked: false, reposted: false, isAuthor: false },
+};
+
+describe('ExploreItem', () => {
+  it('an explore post item parses', () => {
+    const item = { kind: 'post', post: POST_VIEW };
+    expect(ExploreItemSchema.parse(item)).toEqual(item);
+    const page = {
+      items: [{ kind: 'office', office: officeSummaryFixture }, item],
+      nextCursor: null,
+    };
+    expect(ExploreItemPageSchema.parse(page)).toEqual(page);
+    // A post item carries a post, not an office.
+    expect(
+      ExploreItemSchema.safeParse({ kind: 'post', office: officeSummaryFixture }).success,
+    ).toBe(false);
+  });
+
+  it('schemas load with no import cycle', async () => {
+    // Each module first in a fresh module graph: a cycle would read a schema before it is defined.
+    const loaders = [
+      async () => Object.keys(await import('./index.ts')),
+      async () => Object.keys(await import('./civic.ts')),
+      async () => Object.keys(await import('./posts.ts')),
+      async () => Object.keys(await import('./explore.ts')),
+    ];
+    for (const load of loaders) {
+      vi.resetModules();
+      const names = await load();
+      expect(names.length).toBeGreaterThan(0);
+    }
+    vi.resetModules();
+    const explore = await import('./explore.ts');
+    expect(explore.ExploreItemSchema.parse({ kind: 'post', post: POST_VIEW })).toMatchObject({
+      kind: 'post',
+    });
+    vi.resetModules();
+    const civic = await import('./civic.ts');
+    expect(civic.SearchItemSchema.parse({ kind: 'user', user: userSummaryFixture })).toMatchObject({
+      kind: 'user',
+    });
   });
 });

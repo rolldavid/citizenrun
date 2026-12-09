@@ -65,7 +65,7 @@ async function loggedSearch(
     userId: user.id,
     auth,
     searchId: result.searchId ?? '',
-    shown: result.items.map((item) => item.office.id),
+    shown: result.items.flatMap((item) => (item.kind === 'office' ? [item.office.id] : [])),
     rowId: row?.id ?? '',
   };
 }

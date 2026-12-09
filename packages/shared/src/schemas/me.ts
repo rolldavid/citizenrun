@@ -151,6 +151,40 @@ export const NotificationSettingsSchema = z
 
 export type NotificationSettings = z.infer<typeof NotificationSettingsSchema>;
 
+/** Who may tag the user in a post. */
+export const TagPolicySchema = z.enum(['everyone', 'following', 'none']).meta({ id: 'TagPolicy' });
+
+export type TagPolicy = z.infer<typeof TagPolicySchema>;
+
+/** One kill switch as the client sees it: on or off, with the message to show while off. */
+export const FlagStateSchema = z
+  .object({ enabled: z.boolean(), message: z.string().nullable() })
+  .meta({ id: 'FlagState' });
+
+export type FlagState = z.infer<typeof FlagStateSchema>;
+
+/** The five user-facing kill switches; the screening and logging switches are never sent. */
+export const KillSwitchesSchema = z
+  .object({
+    signupsOpen: FlagStateSchema,
+    postingOpen: FlagStateSchema,
+    uploadsOpen: FlagStateSchema,
+    webVideoOpen: FlagStateSchema,
+    dmsOpen: FlagStateSchema,
+  })
+  .meta({ id: 'KillSwitches' });
+
+export type KillSwitches = z.infer<typeof KillSwitchesSchema>;
+
+/** The keys of `Me` for the social layer, spread into `MeSchema`. */
+export const MeSocialFieldsSchema = z.object({
+  tagPolicy: TagPolicySchema,
+  bioHeld: z.boolean(),
+  flags: KillSwitchesSchema,
+});
+
+export type MeSocialFields = z.infer<typeof MeSocialFieldsSchema>;
+
 /** The signed-in user's own view of their account; never sent for another user. */
 export const MeSchema = z
   .object({
@@ -182,44 +216,11 @@ export const MeSchema = z
     // D-435: capped at 1,000.
     unreadNotifications: z.number().int().min(0).max(1000),
     calendarFeedEnabled: z.boolean(),
+    ...MeSocialFieldsSchema.shape,
   })
   .meta({ id: 'Me' });
 
 export type Me = z.infer<typeof MeSchema>;
-
-/** Who may tag the user in a post. */
-export const TagPolicySchema = z.enum(['everyone', 'following', 'none']).meta({ id: 'TagPolicy' });
-
-export type TagPolicy = z.infer<typeof TagPolicySchema>;
-
-/** One kill switch as the client sees it: on or off, with the message to show while off. */
-export const FlagStateSchema = z
-  .object({ enabled: z.boolean(), message: z.string().nullable() })
-  .meta({ id: 'FlagState' });
-
-export type FlagState = z.infer<typeof FlagStateSchema>;
-
-/** The five user-facing kill switches; the screening and logging switches are never sent. */
-export const KillSwitchesSchema = z
-  .object({
-    signupsOpen: FlagStateSchema,
-    postingOpen: FlagStateSchema,
-    uploadsOpen: FlagStateSchema,
-    webVideoOpen: FlagStateSchema,
-    dmsOpen: FlagStateSchema,
-  })
-  .meta({ id: 'KillSwitches' });
-
-export type KillSwitches = z.infer<typeof KillSwitchesSchema>;
-
-/** The keys of `Me` for the social layer, spread into `MeSchema` once its producer fills them. */
-export const MeSocialFieldsSchema = z.object({
-  tagPolicy: TagPolicySchema,
-  bioHeld: z.boolean(),
-  flags: KillSwitchesSchema,
-});
-
-export type MeSocialFields = z.infer<typeof MeSocialFieldsSchema>;
 
 /** One district the user's location resolved to, with its outline for the district reveal (D-210). */
 export const ViewerDistrictSchema = z
@@ -509,6 +510,7 @@ export const UpdateMeBodySchema = z
     link: z.string().max(2048).nullable().optional(),
     avatarUploadKey: z.string().min(1).max(200).nullable().optional(),
     locale: z.literal('en').optional(),
+    tagPolicy: TagPolicySchema.optional(),
   })
   .meta({ id: 'UpdateMeBody' });
 

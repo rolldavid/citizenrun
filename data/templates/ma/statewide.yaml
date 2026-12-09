@@ -7,7 +7,11 @@ calendar_pages:
 # The parties with primaries: the Cambridge Election Commission's list of candidates for the
 # September 1, 2026 state primary
 # (https://www.cambridgema.gov/-/media/Files/electioncommission/2026stateprimary/sept2026candidatesincambridgedistricts.pdf)
-# has two ballots, "2026 Democratic State Primary" and "2026 Republican State Primary".
+# has two ballots, "2026 Democratic State Primary" and "2026 Republican State Primary"; the
+# Secretary of the Commonwealth's 2026 candidate's guide
+# (https://www.sec.state.ma.us/divisions/elections/download/getting-on-the-ballot/Candidates-Guide-2026.pdf,
+# the owner's saved copy) agrees: "If you are registered in a political party (Democratic or
+# Republican), you must be nominated at the state primary".
 parties_with_primaries:
   - 'democratic'
   - 'republican'

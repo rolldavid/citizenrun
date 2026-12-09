@@ -1,21 +1,32 @@
-import { appEvents, uploads, userConsents, users } from '@citizenrun/db';
+import { appEvents, moderationFlags, uploads, userConsents, users } from '@citizenrun/db';
 import { insertConsent, insertRateCounter, insertUpload, insertUser } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, MeSchema } from '@citizenrun/shared';
 import type { ErrorCode, Me } from '@citizenrun/shared';
 import { avatarKeys } from '@citizenrun/shared/storage';
 import { marker } from '@citizenrun/shared/testing';
-import { eq } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { and, eq, sql } from 'drizzle-orm';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  FIXTURE_SLUR,
+  FIXTURE_THREAT,
+} from '../../services/moderation/__fixtures__/keyword-lists.fixtures.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
 
+// The fixture keyword lists stand in for the real ones (L-text-gate).
+vi.mock('../../services/moderation/keyword-lists/index.ts', async () => {
+  const fixtures = await import('../../services/moderation/__fixtures__/keyword-lists.fixtures.ts');
+  return { KEYWORD_LISTS: fixtures.FIXTURE_KEYWORD_LISTS };
+});
+
 // E-ME-02: TEST-api-ME for PATCH /v1/me, INV-01 and INV-23.
 const PATH = '/v1/me';
 const SECOND_MS = 1000;
 const MINUTE_MS = 60 * SECOND_MS;
+const DAY_MS = 24 * 60 * MINUTE_MS;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 // me.write: 30 a minute per user.
 const ME_WRITE_LIMIT = 30;
@@ -481,5 +492,220 @@ describe('PATCH /v1/me', () => {
     for (const line of testApp.logs) {
       expect(line.raw).not.toContain(value);
     }
+  });
+});
+
+describe('PATCH /v1/me, screening', () => {
+  /** A finished account `days` old at the test's now, signed in by bearer. */
+  function aged(days: number, overrides: Parameters<typeof insertUser>[1] = {}) {
+    const createdAt = new Date(now().getTime() - days * DAY_MS);
+    return member({ createdAt, onboardedAt: createdAt, ageCheckedAt: createdAt, ...overrides });
+  }
+
+  async function screeningJobs(userId: string) {
+    const rows = await testApp.deps.db.execute<{
+      name: string;
+      data: unknown;
+      delay_ms: number;
+    }>(
+      sql`select name, data,
+            (extract(epoch from (start_after - created_on)) * 1000)::int as delay_ms
+          from pgboss.job
+          where name in ('moderate.text', 'moderate.release') and data->>'targetId' = ${userId}
+          order by created_on, name`,
+      'objects',
+    );
+    return rows.map((row) => ({ name: row.name, data: row.data, delayMs: row.delay_ms }));
+  }
+
+  async function bioFlags(userId: string) {
+    return testApp.deps.db
+      .select()
+      .from(moderationFlags)
+      .where(
+        and(
+          eq(moderationFlags.targetType, 'user'),
+          eq(moderationFlags.targetId, userId),
+          eq(moderationFlags.field, 'bio'),
+        ),
+      )
+      .orderBy(moderationFlags.id);
+  }
+
+  it('a keyword in name is 422 text_not_allowed', async () => {
+    const { user, auth } = await aged(30, { name: 'Fixture Before' });
+    for (const term of [FIXTURE_SLUR, FIXTURE_THREAT]) {
+      const envelope = await expectEnvelope(
+        await patchMe({ name: `Fixture ${term.toUpperCase()}` }, { auth }),
+        'text_not_allowed',
+      );
+      expect(envelope.error.fields, term).toEqual({ name: 'not_allowed' });
+    }
+    // The digit and symbol substitutions are folded before matching (CTL-57).
+    await expectEnvelope(await patchMe({ name: 'zz$lurw0rd' }, { auth }), 'text_not_allowed');
+    expect((await userRow(user.id)).name).toBe('Fixture Before');
+    // A name that only contains a term inside a longer word passes.
+    const me = await expectMe(await patchMe({ name: 'Fixture zzslurwordy' }, { auth }));
+    expect(me.name).toBe('Fixture zzslurwordy');
+  });
+
+  it('a link from a 3-day-old account is 422 link_not_allowed_yet', async () => {
+    const { user, auth } = await aged(3);
+    const envelope = await expectEnvelope(
+      await patchMe({ link: 'https://example.org/fixture' }, { auth }),
+      'link_not_allowed_yet',
+    );
+    expect(envelope.error.fields).toEqual({ link: 'not_allowed' });
+    expect((await userRow(user.id)).link).toBeNull();
+    // Clearing a link is not sending one.
+    await expectMe(await patchMe({ link: null }, { auth }));
+  });
+
+  it('the same link from an 8-day-old account is stored', async () => {
+    const { user, auth } = await aged(8);
+    const me = await expectMe(await patchMe({ link: 'https://example.org/fixture' }, { auth }));
+    expect(me.link).toBe('https://example.org/fixture');
+    expect((await userRow(user.id)).link).toBe('https://example.org/fixture');
+  });
+
+  it('a bio with example.org from a 3-day-old account is 422 and is not stored', async () => {
+    const { user, auth } = await aged(3, { bio: 'Fixture old bio.' });
+    const envelope = await expectEnvelope(
+      await patchMe({ bio: 'Read more at example.org' }, { auth }),
+      'link_not_allowed_yet',
+    );
+    expect(envelope.error.fields).toEqual({ bio: 'not_allowed' });
+    const row = await userRow(user.id);
+    expect(row.bio).toBe('Fixture old bio.');
+    expect(row.bioHeld).toBe(false);
+    expect(await screeningJobs(user.id)).toEqual([]);
+  });
+
+  it('the same bio from an older account is stored', async () => {
+    const { user, auth } = await aged(30);
+    const me = await expectMe(await patchMe({ bio: 'Read more at example.org' }, { auth }));
+    expect(me.bio).toBe('Read more at example.org');
+    expect(me.bioHeld).toBe(false);
+    expect((await userRow(user.id)).bioHeld).toBe(false);
+    expect(await screeningJobs(user.id)).toEqual([]);
+  });
+
+  it('a bio from a 3-day-old account is held with one screen and one release job', async () => {
+    const { user, auth } = await aged(3);
+    const me = await expectMe(await patchMe({ bio: 'Running for the library board.' }, { auth }));
+    // The author always sees their own bio, held or not.
+    expect(me.bio).toBe('Running for the library board.');
+    expect(me.bioHeld).toBe(true);
+    expect((await userRow(user.id)).bioHeld).toBe(true);
+    const jobs = await screeningJobs(user.id);
+    expect(jobs.map(({ name, data }) => ({ name, data }))).toEqual([
+      { name: 'moderate.release', data: { kind: 'bio', targetId: user.id } },
+      { name: 'moderate.text', data: { kind: 'bio', targetId: user.id, reason: 'new_account' } },
+    ]);
+    const release = jobs.find((job) => job.name === 'moderate.release');
+    const screen = jobs.find((job) => job.name === 'moderate.text');
+    // D-288's 10-second timeout.
+    expect(release?.delayMs).toBeGreaterThanOrEqual(9_000);
+    expect(release?.delayMs).toBeLessThanOrEqual(11_000);
+    expect(screen?.delayMs).toBeLessThan(1_000);
+    // No flag: the new-account hold is released by the timeout or the screen.
+    expect(await bioFlags(user.id)).toEqual([]);
+  });
+
+  it('a keyword bio from an older account writes one open flag and no release', async () => {
+    const { user, auth } = await aged(30);
+    const me = await expectMe(await patchMe({ bio: `Fixture ${FIXTURE_THREAT}.` }, { auth }));
+    expect(me.bioHeld).toBe(true);
+    const [flag, ...others] = await bioFlags(user.id);
+    expect(others).toEqual([]);
+    expect(flag).toMatchObject({
+      source: 'keyword',
+      label: 'threats',
+      verdict: 'hold',
+      resolvedAt: null,
+      resolution: null,
+    });
+    expect(flag?.createdAt).toEqual(now());
+    expect((await screeningJobs(user.id)).map(({ name, data }) => ({ name, data }))).toEqual([
+      { name: 'moderate.text', data: { kind: 'bio', targetId: user.id, reason: 'keyword' } },
+    ]);
+    // A slur is labelled with its own list; a new account's keyword bio gets no release either.
+    const young = await aged(2);
+    await expectMe(await patchMe({ bio: `Fixture ${FIXTURE_SLUR}` }, { auth: young.auth }));
+    expect((await bioFlags(young.user.id)).map((row) => row.label)).toEqual(['slurs']);
+    expect((await screeningJobs(young.user.id)).map(({ name, data }) => ({ name, data }))).toEqual([
+      { name: 'moderate.text', data: { kind: 'bio', targetId: young.user.id, reason: 'keyword' } },
+    ]);
+  });
+
+  it('changing that bio again resolves the flag as removed', async () => {
+    const { user, auth } = await aged(30);
+    await expectMe(await patchMe({ bio: `Fixture ${FIXTURE_SLUR}` }, { auth }));
+    // The same bio again changes nothing.
+    await expectMe(await patchMe({ bio: `Fixture ${FIXTURE_SLUR}` }, { auth }));
+    expect((await bioFlags(user.id)).map((row) => row.resolvedAt)).toEqual([null]);
+    testApp.deps.clock.advance(SECOND_MS);
+    const me = await expectMe(await patchMe({ bio: 'A plain fixture bio.' }, { auth }));
+    expect(me.bioHeld).toBe(false);
+    const [flag] = await bioFlags(user.id);
+    expect(flag).toMatchObject({ resolution: 'removed', resolvedAt: now() });
+    expect((await userRow(user.id)).bioHeld).toBe(false);
+    // Another user's open flag is left alone.
+    const other = await aged(30);
+    await expectMe(await patchMe({ bio: `Fixture ${FIXTURE_SLUR}` }, { auth: other.auth }));
+    await expectMe(await patchMe({ bio: 'Another plain fixture bio.' }, { auth }));
+    expect((await bioFlags(other.user.id)).map((row) => row.resolvedAt)).toEqual([null]);
+  });
+
+  it('a bio set to null releases the hold and enqueues nothing', async () => {
+    const { user, auth } = await aged(3);
+    await expectMe(await patchMe({ bio: 'Fixture new bio.' }, { auth }));
+    const before = await screeningJobs(user.id);
+    expect(before).toHaveLength(2);
+    const me = await expectMe(await patchMe({ bio: null }, { auth }));
+    expect(me.bio).toBeNull();
+    expect(me.bioHeld).toBe(false);
+    expect((await userRow(user.id)).bioHeld).toBe(false);
+    expect(await screeningJobs(user.id)).toEqual(before);
+
+    // A keyword-held bio set to null also resolves its flag.
+    const keyword = await aged(30);
+    await expectMe(await patchMe({ bio: `Fixture ${FIXTURE_SLUR}` }, { auth: keyword.auth }));
+    await expectMe(await patchMe({ bio: null }, { auth: keyword.auth }));
+    expect((await bioFlags(keyword.user.id)).map((row) => row.resolution)).toEqual(['removed']);
+    expect((await userRow(keyword.user.id)).bioHeld).toBe(false);
+  });
+
+  it('a changed bio from an older account is shown at once', async () => {
+    const { user, auth } = await aged(7, { bioHeld: true, bio: 'Fixture held bio.' });
+    const me = await expectMe(await patchMe({ bio: 'Fixture changed bio.' }, { auth }));
+    expect(me.bioHeld).toBe(false);
+    expect(await screeningJobs(user.id)).toEqual([]);
+  });
+
+  it('tagPolicy is written', async () => {
+    const { user, auth } = await aged(30);
+    for (const tagPolicy of ['following', 'none', 'everyone'] as const) {
+      const me = await expectMe(await patchMe({ tagPolicy }, { auth }));
+      expect(me.tagPolicy).toBe(tagPolicy);
+      expect((await userRow(user.id)).tagPolicy).toBe(tagPolicy);
+    }
+    // An omitted key leaves it unchanged.
+    await expectMe(await patchMe({ tagPolicy: 'none' }, { auth }));
+    expect((await expectMe(await patchMe({ name: 'Fixture Name' }, { auth }))).tagPolicy).toBe(
+      'none',
+    );
+  });
+
+  it('an unknown tagPolicy is 400', async () => {
+    const { user, auth } = await aged(30);
+    for (const tagPolicy of ['friends', null, 1]) {
+      const envelope = await expectEnvelope(
+        await patchMe({ tagPolicy }, { auth }),
+        'invalid_request',
+      );
+      expect(Object.keys(envelope.error.fields)).toEqual(['tagPolicy']);
+    }
+    expect((await userRow(user.id)).tagPolicy).toBe('everyone');
   });
 });

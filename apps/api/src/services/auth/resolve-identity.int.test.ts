@@ -1,19 +1,26 @@
 import { authIdentities, users } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
-import { insertUser } from '@citizenrun/db/testing';
+import { insertBannedIdentity, insertUser } from '@citizenrun/db/testing';
 import { LEGAL_VERSIONS } from '@citizenrun/shared';
 import type { SignupDetails } from '@citizenrun/shared';
+import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
+import type { KeyRing } from '@citizenrun/shared/crypto';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { enqueueOf } from '../../deps.ts';
+import { enqueueOf, flagsOf } from '../../deps.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { insertIdentity } from '../../testing/factories.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import { applyExistingIdentity, resolveIdentity } from './resolve-identity.ts';
 import type { IdentityInput, Resolution } from './resolve-identity.ts';
-import { createUserWithIdentity } from './sign-up.ts';
-import type { CreateResult } from './sign-up.ts';
+import {
+  checkCreationPreconditions,
+  createUserWithIdentity,
+  creationFlagsOf,
+  readStateRulesAhead,
+} from './sign-up.ts';
+import type { CreateResult, CreationFlags } from './sign-up.ts';
 
 // TEST-account-linking, built as TEST-auth-providers' linking matrix (CTL-14): each case resolves
 // and then writes as the sign-in routes do, in one transaction, and asserts on rows.
@@ -27,6 +34,8 @@ const SIGNUP: SignupDetails = {
   },
 };
 const ADDRESS_HASH = 'fixture-address-hash';
+// A second fixture secret, for a ring whose previous key is the test environment's.
+const ROTATED_SECRET = 'fedcba9876543210'.repeat(4);
 
 let testApp: TestApp;
 
@@ -81,9 +90,13 @@ function googleIdentity(
 type Outcome = { resolution: Resolution; userId: string | null; created: boolean };
 
 /** Resolves and writes in one transaction, as a sign-in does. */
-async function signInWith(input: IdentityInput, db: Db = testApp.deps.db): Promise<Outcome> {
+async function signInWith(
+  input: IdentityInput,
+  db: Db = testApp.deps.db,
+  ring: KeyRing = testApp.deps.keyRing,
+): Promise<Outcome> {
   return db.transaction(async (tx): Promise<Outcome> => {
-    const resolution = await resolveIdentity(tx, input);
+    const resolution = await resolveIdentity(tx, input, ring);
     if (resolution.kind === 'existing') {
       await applyExistingIdentity(tx, input, resolution, {
         clientId: null,
@@ -326,7 +339,7 @@ describe('resolveIdentity and its writes', () => {
       });
 
     const first = db.transaction(async (tx) => {
-      expect(await resolveIdentity(tx, input)).toEqual({ kind: 'new' });
+      expect(await resolveIdentity(tx, input, testApp.deps.keyRing)).toEqual({ kind: 'new' });
       const made = await create(tx, 'fixture-address-a');
       firstCreated();
       await firstMayCommit;
@@ -335,9 +348,9 @@ describe('resolveIdentity and its writes', () => {
     await firstHasCreated;
 
     const second = db.transaction(async (tx) => {
-      expect(await resolveIdentity(tx, input)).toEqual({ kind: 'new' });
+      expect(await resolveIdentity(tx, input, testApp.deps.keyRing)).toEqual({ kind: 'new' });
       const made: CreateResult = await create(tx, 'fixture-address-b');
-      const again = await resolveIdentity(tx, input);
+      const again = await resolveIdentity(tx, input, testApp.deps.keyRing);
       if (again.kind === 'existing') {
         await applyExistingIdentity(tx, input, again, {
           clientId: null,
@@ -371,5 +384,196 @@ describe('resolveIdentity and its writes', () => {
     const rows = await db.select().from(users).where(eq(users.email, 'race@example.test'));
     expect(rows.map((row) => row.id)).toEqual([winner]);
     expect((await identitiesOf(winner)).map((row) => row.provider)).toEqual(['email']);
+  });
+});
+
+type BanInput =
+  | { kind: 'subject'; provider: 'email' | 'apple' | 'google'; subject: string }
+  | { kind: 'email'; email: string };
+
+/** A banned_identities row for the identity, hashed under `ring`. */
+async function ban(input: BanInput, ring: KeyRing = testApp.deps.keyRing): Promise<void> {
+  await insertBannedIdentity(testApp.deps.db, {
+    identityHash: keyedHash(ring, input),
+    kind: input.kind,
+    reason: 'content_policy',
+  });
+}
+
+async function usersWithEmail(email: string) {
+  return testApp.deps.db.select().from(users).where(eq(users.email, email));
+}
+
+const REFUSED_BANNED: Outcome = {
+  resolution: { kind: 'refused', code: 'account_banned' },
+  userId: null,
+  created: false,
+};
+
+describe('banned identities (row 3)', () => {
+  it('a banned subject is refused with account_banned', async () => {
+    await ban({ kind: 'subject', provider: 'apple', subject: 'fixture-apple-banned' });
+    expect(
+      await signInWith(appleIdentity('fixture-apple-banned', 'banned-subject@example.test')),
+    ).toEqual(REFUSED_BANNED);
+    expect(await identity('apple', 'fixture-apple-banned')).toBeUndefined();
+    expect(await usersWithEmail('banned-subject@example.test')).toEqual([]);
+    // The hash covers the provider: the same subject from another provider is not banned.
+    const other = await signInWith(
+      googleIdentity('fixture-apple-banned', 'other-provider@example.test', { hd: false }),
+    );
+    expect(other.created).toBe(true);
+  });
+
+  it('a banned email is refused when verified and ignored when not', async () => {
+    const address = 'banned-address@example.test';
+    await ban({ kind: 'email', email: address });
+    expect(await signInWith(emailIdentity(address))).toEqual(REFUSED_BANNED);
+    expect(
+      await signInWith(googleIdentity('fixture-google-banned-hd', address, { hd: true })),
+    ).toEqual(REFUSED_BANNED);
+    expect(await signInWith(appleIdentity('fixture-apple-banned-verified', address))).toEqual(
+      REFUSED_BANNED,
+    );
+    expect(await usersWithEmail(address)).toEqual([]);
+
+    // Not V: the asserted address is not authoritative, so it is not looked up.
+    const google = await signInWith(
+      googleIdentity('fixture-google-banned-other', address, { hd: false }),
+    );
+    expect(google.created).toBe(true);
+    const apple = await signInWith(
+      appleIdentity('fixture-apple-banned-unverified', address, { verified: false }),
+    );
+    expect(apple.created).toBe(true);
+    for (const userId of [google.userId, apple.userId]) {
+      expect((await userRow(userId ?? ''))?.email).toBeNull();
+    }
+  });
+
+  it('an existing identity of a user whose email hash is banned still signs in', async () => {
+    const address = 'suspended-holder@example.test';
+    const user = await insertUser(testApp.deps.db, {
+      email: address,
+      status: 'suspended',
+      suspendedAt: testApp.deps.clock.now(),
+      suspendedReason: 'spam',
+    });
+    // insertUser gives the user its email identity.
+    await ban({ kind: 'email', email: address });
+    await ban({ kind: 'subject', provider: 'email', subject: address });
+    // Row 2 is decided before row 3: a suspended user can still read why (L-suspension).
+    expect(await signInWith(emailIdentity(address))).toEqual({
+      resolution: { kind: 'existing', userId: user.id, attachedNow: false },
+      userId: user.id,
+      created: false,
+    });
+    // A new identity for the same address is refused, not attached by row 5.
+    expect(
+      await signInWith(googleIdentity('fixture-google-holder', address, { hd: true })),
+    ).toEqual(REFUSED_BANNED);
+    expect((await identitiesOf(user.id)).map((row) => row.provider)).toEqual(['email']);
+  });
+
+  it('signups_open off refuses creation but not sign-in', async () => {
+    const { db } = testApp.deps;
+    await db.execute(sql`update app_flags set enabled = false where key = 'signups_open'`);
+    flagsOf(testApp.deps).invalidate();
+    const now = testApp.deps.clock.now();
+
+    // An existing identity signs in.
+    const holder = await insertUser(db, { email: 'closed-holder@example.test' });
+    expect((await signInWith(emailIdentity('closed-holder@example.test'))).userId).toBe(holder.id);
+
+    // A new identity resolves as new, and check 5 refuses its creation.
+    const fresh = emailIdentity('closed-fresh@example.test');
+    expect(await resolveIdentity(db, fresh, testApp.deps.keyRing)).toEqual({ kind: 'new' });
+    const full = (flags: CreationFlags, signup: SignupDetails = SIGNUP) =>
+      checkCreationPreconditions(db, {
+        mode: 'full',
+        intent: 'sign_in',
+        signup,
+        platform: 'web',
+        addrHash: ADDRESS_HASH,
+        flags,
+        now,
+      });
+    for (const flags of [
+      creationFlagsOf(testApp.deps),
+      await readStateRulesAhead(testApp.deps, SIGNUP),
+    ]) {
+      await expect(full(flags)).rejects.toMatchObject({ code: 'signups_closed', status: 403 });
+      // Checks 1 to 4 come first: a store signal from the web is refused before the switch.
+      await expect(
+        full(flags, { ...SIGNUP, age: { method: 'store_signal', sourceTier: 'confirmed' } }),
+      ).rejects.toMatchObject({ code: 'invalid_request' });
+    }
+    // Check 2 comes first, too.
+    await expect(
+      checkCreationPreconditions(db, {
+        mode: 'full',
+        intent: 'sign_in',
+        signup: null,
+        platform: 'ios',
+        addrHash: ADDRESS_HASH,
+        flags: await readStateRulesAhead(testApp.deps, null),
+        now,
+      }),
+    ).rejects.toMatchObject({ code: 'signup_details_required' });
+    // E-AUTH-05 asks check 5 as well; E-AUTH-06 completes a created user and does not.
+    await expect(
+      checkCreationPreconditions(db, {
+        mode: 'callback',
+        intent: 'sign_in',
+        signup: null,
+        platform: 'android',
+        addrHash: ADDRESS_HASH,
+        flags: creationFlagsOf(testApp.deps),
+        now,
+      }),
+    ).rejects.toMatchObject({ code: 'signups_closed' });
+    await expect(
+      checkCreationPreconditions(db, {
+        mode: 'handoff',
+        intent: 'sign_in',
+        signup: SIGNUP,
+        platform: 'android',
+        addrHash: ADDRESS_HASH,
+        flags: creationFlagsOf(testApp.deps),
+        now,
+      }),
+    ).resolves.toBeUndefined();
+    expect(await usersWithEmail('closed-fresh@example.test')).toEqual([]);
+
+    // Turned on again, the same checks pass.
+    await db.execute(sql`update app_flags set enabled = true where key = 'signups_open'`);
+    flagsOf(testApp.deps).invalidate();
+    await expect(full(creationFlagsOf(testApp.deps))).resolves.toBeUndefined();
+  });
+
+  it('a ban made under the previous key still matches', async () => {
+    // The bans were written before a rotation, under the key that is now the ring's previous one.
+    await ban({ kind: 'subject', provider: 'google', subject: 'fixture-google-rotated' });
+    await ban({ kind: 'email', email: 'rotated-address@example.test' });
+    const rotated = loadKeyRing(ROTATED_SECRET, testApp.deps.env.APP_SECRET);
+    expect(
+      await signInWith(
+        googleIdentity('fixture-google-rotated', 'unrelated@example.test', { hd: false }),
+        testApp.deps.db,
+        rotated,
+      ),
+    ).toEqual(REFUSED_BANNED);
+    expect(
+      await signInWith(emailIdentity('rotated-address@example.test'), testApp.deps.db, rotated),
+    ).toEqual(REFUSED_BANNED);
+    // A ring that no longer holds that key does not match.
+    const unrelated = loadKeyRing(ROTATED_SECRET, null);
+    expect(
+      await resolveIdentity(
+        testApp.deps.db,
+        emailIdentity('rotated-address@example.test'),
+        unrelated,
+      ),
+    ).toEqual({ kind: 'new' });
   });
 });

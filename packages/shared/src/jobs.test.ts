@@ -436,6 +436,14 @@ describe('the job list', () => {
     ).toBe(false);
   });
 
+  it('the account notice email payload holds the notification id only', () => {
+    const schema = JOB_PAYLOADS['notify.email'];
+    const payload = { template: 'account_notice', notificationId: SAMPLE_ID };
+    expect(schema.safeParse(payload).success).toBe(true);
+    expect(schema.safeParse({ template: 'account_notice' }).success).toBe(false);
+    expect(schema.safeParse({ ...payload, kind: 'suspended' }).success).toBe(false);
+  });
+
   it('extra payload keys are refused', () => {
     expect(
       JOB_PAYLOADS['notify.email'].safeParse({
@@ -808,7 +816,14 @@ describe('the notification vocabularies', () => {
       'record_report_due',
       'record_report_overdue',
     ]);
-    expect(GroupedPushTypeSchema.options).toEqual(['public_declaration']);
+    expect(GroupedPushTypeSchema.options).toEqual([
+      'like',
+      'comment',
+      'reply',
+      'follow',
+      'tag',
+      'public_declaration',
+    ]);
     expect(DeadlineChangeSchema.shape.field.options).toHaveLength(11);
   });
 
@@ -948,7 +963,11 @@ describe('the notification vocabularies', () => {
       sessionIds: [SAMPLE_ID],
     };
     expect(NotifyPushSchema.safeParse(group).success).toBe(true);
-    expect(NotifyPushSchema.safeParse({ ...group, type: 'like' }).success).toBe(false);
+    expect(NotifyPushSchema.safeParse({ ...group, type: 'like' }).success).toBe(true);
+    // Reposts and help offers are batched from their own milestones; a single type never is.
+    for (const type of ['repost', 'help_offer', 'deadline_changed', 'admin_alert']) {
+      expect(NotifyPushSchema.safeParse({ ...group, type }).success, type).toBe(false);
+    }
     expect(NotifyPushSchema.safeParse({ ...group, sessionIds: [] }).success).toBe(false);
     expect(
       NotifyPushSchema.safeParse({

@@ -646,6 +646,582 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+# The Public Education Commission (NMSA 1978, §§ 22-3B-2 to 22-3B-16): ten members, one from each
+# district, elected at the general election on a partisan ballot. Districts 2, 3, 5, 6 and 7 are
+# elected in 2022 and every fourth year, districts 1, 4, 8, 9 and 10 in 2024 and every fourth year
+# (22-3B-3(C), (D)); schedule nm_school_pec reads the district from the key. No Wikidata item: the
+# holders come from the commission's own member list by district (roster_url, D-965).
+statewide:
+  - key: 'public-education-commission-district-1'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Public Education Commission, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+        citation: 'NMSA 1978, § 22-3B-2'
+      label_pattern: 'District 1'
+    body_size:
+      value: 10
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+      citation: 'NMSA 1978, § 22-3B-2'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members of the public education commission shall be elected for staggered terms of four years.'
+      citation: 'NMSA 1978, § 22-3B-3(A)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members shall be elected at the general election for terms commencing on January 1 next succeeding their election.'
+      citation: 'NMSA 1978, § 22-3B-3(B)'
+    schedule: 'nm_school_pec'
+    track_set: 'nm_school_pec_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
+      citation: 'NMSA 1978, § 1-8-33(C)(1)'
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18509/1/document.do'
+      quote: 'Members shall be entitled to receive per diem and mileage as provided in the Per Diem and Mileage Act [10-8-1 to 10-8-8 NMSA 1978], but shall receive no other perquisite, compensation or allowance.'
+      citation: 'NMSA 1978, § 9-24-9(B)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the Public Education Commission district (22-3B-6)'
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'A candidate for the office of public education commissioner shall reside in the district for which the candidate files a declaration of candidacy at the time of such filing.'
+        citation: 'NMSA 1978, § 22-3B-4'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://webnew.ped.state.nm.us/bureaus/public-education-commission/pec-districts-and-charter-school-directory/'
+  - key: 'public-education-commission-district-2'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Public Education Commission, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+        citation: 'NMSA 1978, § 22-3B-2'
+      label_pattern: 'District 2'
+    body_size:
+      value: 10
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+      citation: 'NMSA 1978, § 22-3B-2'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members of the public education commission shall be elected for staggered terms of four years.'
+      citation: 'NMSA 1978, § 22-3B-3(A)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members shall be elected at the general election for terms commencing on January 1 next succeeding their election.'
+      citation: 'NMSA 1978, § 22-3B-3(B)'
+    schedule: 'nm_school_pec'
+    track_set: 'nm_school_pec_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
+      citation: 'NMSA 1978, § 1-8-33(C)(1)'
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18509/1/document.do'
+      quote: 'Members shall be entitled to receive per diem and mileage as provided in the Per Diem and Mileage Act [10-8-1 to 10-8-8 NMSA 1978], but shall receive no other perquisite, compensation or allowance.'
+      citation: 'NMSA 1978, § 9-24-9(B)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the Public Education Commission district (22-3B-7)'
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'A candidate for the office of public education commissioner shall reside in the district for which the candidate files a declaration of candidacy at the time of such filing.'
+        citation: 'NMSA 1978, § 22-3B-4'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://webnew.ped.state.nm.us/bureaus/public-education-commission/pec-districts-and-charter-school-directory/'
+  - key: 'public-education-commission-district-3'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Public Education Commission, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+        citation: 'NMSA 1978, § 22-3B-2'
+      label_pattern: 'District 3'
+    body_size:
+      value: 10
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+      citation: 'NMSA 1978, § 22-3B-2'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members of the public education commission shall be elected for staggered terms of four years.'
+      citation: 'NMSA 1978, § 22-3B-3(A)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members shall be elected at the general election for terms commencing on January 1 next succeeding their election.'
+      citation: 'NMSA 1978, § 22-3B-3(B)'
+    schedule: 'nm_school_pec'
+    track_set: 'nm_school_pec_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
+      citation: 'NMSA 1978, § 1-8-33(C)(1)'
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18509/1/document.do'
+      quote: 'Members shall be entitled to receive per diem and mileage as provided in the Per Diem and Mileage Act [10-8-1 to 10-8-8 NMSA 1978], but shall receive no other perquisite, compensation or allowance.'
+      citation: 'NMSA 1978, § 9-24-9(B)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the Public Education Commission district (22-3B-8)'
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'A candidate for the office of public education commissioner shall reside in the district for which the candidate files a declaration of candidacy at the time of such filing.'
+        citation: 'NMSA 1978, § 22-3B-4'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://webnew.ped.state.nm.us/bureaus/public-education-commission/pec-districts-and-charter-school-directory/'
+  - key: 'public-education-commission-district-4'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Public Education Commission, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+        citation: 'NMSA 1978, § 22-3B-2'
+      label_pattern: 'District 4'
+    body_size:
+      value: 10
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+      citation: 'NMSA 1978, § 22-3B-2'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members of the public education commission shall be elected for staggered terms of four years.'
+      citation: 'NMSA 1978, § 22-3B-3(A)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members shall be elected at the general election for terms commencing on January 1 next succeeding their election.'
+      citation: 'NMSA 1978, § 22-3B-3(B)'
+    schedule: 'nm_school_pec'
+    track_set: 'nm_school_pec_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
+      citation: 'NMSA 1978, § 1-8-33(C)(1)'
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18509/1/document.do'
+      quote: 'Members shall be entitled to receive per diem and mileage as provided in the Per Diem and Mileage Act [10-8-1 to 10-8-8 NMSA 1978], but shall receive no other perquisite, compensation or allowance.'
+      citation: 'NMSA 1978, § 9-24-9(B)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the Public Education Commission district (22-3B-9)'
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'A candidate for the office of public education commissioner shall reside in the district for which the candidate files a declaration of candidacy at the time of such filing.'
+        citation: 'NMSA 1978, § 22-3B-4'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://webnew.ped.state.nm.us/bureaus/public-education-commission/pec-districts-and-charter-school-directory/'
+  - key: 'public-education-commission-district-5'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Public Education Commission, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+        citation: 'NMSA 1978, § 22-3B-2'
+      label_pattern: 'District 5'
+    body_size:
+      value: 10
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+      citation: 'NMSA 1978, § 22-3B-2'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members of the public education commission shall be elected for staggered terms of four years.'
+      citation: 'NMSA 1978, § 22-3B-3(A)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members shall be elected at the general election for terms commencing on January 1 next succeeding their election.'
+      citation: 'NMSA 1978, § 22-3B-3(B)'
+    schedule: 'nm_school_pec'
+    track_set: 'nm_school_pec_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
+      citation: 'NMSA 1978, § 1-8-33(C)(1)'
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18509/1/document.do'
+      quote: 'Members shall be entitled to receive per diem and mileage as provided in the Per Diem and Mileage Act [10-8-1 to 10-8-8 NMSA 1978], but shall receive no other perquisite, compensation or allowance.'
+      citation: 'NMSA 1978, § 9-24-9(B)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the Public Education Commission district (22-3B-10)'
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'A candidate for the office of public education commissioner shall reside in the district for which the candidate files a declaration of candidacy at the time of such filing.'
+        citation: 'NMSA 1978, § 22-3B-4'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://webnew.ped.state.nm.us/bureaus/public-education-commission/pec-districts-and-charter-school-directory/'
+  - key: 'public-education-commission-district-6'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Public Education Commission, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+        citation: 'NMSA 1978, § 22-3B-2'
+      label_pattern: 'District 6'
+    body_size:
+      value: 10
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+      citation: 'NMSA 1978, § 22-3B-2'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members of the public education commission shall be elected for staggered terms of four years.'
+      citation: 'NMSA 1978, § 22-3B-3(A)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members shall be elected at the general election for terms commencing on January 1 next succeeding their election.'
+      citation: 'NMSA 1978, § 22-3B-3(B)'
+    schedule: 'nm_school_pec'
+    track_set: 'nm_school_pec_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
+      citation: 'NMSA 1978, § 1-8-33(C)(1)'
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18509/1/document.do'
+      quote: 'Members shall be entitled to receive per diem and mileage as provided in the Per Diem and Mileage Act [10-8-1 to 10-8-8 NMSA 1978], but shall receive no other perquisite, compensation or allowance.'
+      citation: 'NMSA 1978, § 9-24-9(B)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the Public Education Commission district (22-3B-11)'
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'A candidate for the office of public education commissioner shall reside in the district for which the candidate files a declaration of candidacy at the time of such filing.'
+        citation: 'NMSA 1978, § 22-3B-4'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://webnew.ped.state.nm.us/bureaus/public-education-commission/pec-districts-and-charter-school-directory/'
+  - key: 'public-education-commission-district-7'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Public Education Commission, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+        citation: 'NMSA 1978, § 22-3B-2'
+      label_pattern: 'District 7'
+    body_size:
+      value: 10
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+      citation: 'NMSA 1978, § 22-3B-2'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members of the public education commission shall be elected for staggered terms of four years.'
+      citation: 'NMSA 1978, § 22-3B-3(A)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members shall be elected at the general election for terms commencing on January 1 next succeeding their election.'
+      citation: 'NMSA 1978, § 22-3B-3(B)'
+    schedule: 'nm_school_pec'
+    track_set: 'nm_school_pec_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
+      citation: 'NMSA 1978, § 1-8-33(C)(1)'
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18509/1/document.do'
+      quote: 'Members shall be entitled to receive per diem and mileage as provided in the Per Diem and Mileage Act [10-8-1 to 10-8-8 NMSA 1978], but shall receive no other perquisite, compensation or allowance.'
+      citation: 'NMSA 1978, § 9-24-9(B)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the Public Education Commission district (22-3B-12)'
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'A candidate for the office of public education commissioner shall reside in the district for which the candidate files a declaration of candidacy at the time of such filing.'
+        citation: 'NMSA 1978, § 22-3B-4'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://webnew.ped.state.nm.us/bureaus/public-education-commission/pec-districts-and-charter-school-directory/'
+  - key: 'public-education-commission-district-8'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Public Education Commission, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+        citation: 'NMSA 1978, § 22-3B-2'
+      label_pattern: 'District 8'
+    body_size:
+      value: 10
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+      citation: 'NMSA 1978, § 22-3B-2'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members of the public education commission shall be elected for staggered terms of four years.'
+      citation: 'NMSA 1978, § 22-3B-3(A)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members shall be elected at the general election for terms commencing on January 1 next succeeding their election.'
+      citation: 'NMSA 1978, § 22-3B-3(B)'
+    schedule: 'nm_school_pec'
+    track_set: 'nm_school_pec_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
+      citation: 'NMSA 1978, § 1-8-33(C)(1)'
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18509/1/document.do'
+      quote: 'Members shall be entitled to receive per diem and mileage as provided in the Per Diem and Mileage Act [10-8-1 to 10-8-8 NMSA 1978], but shall receive no other perquisite, compensation or allowance.'
+      citation: 'NMSA 1978, § 9-24-9(B)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the Public Education Commission district (22-3B-13)'
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'A candidate for the office of public education commissioner shall reside in the district for which the candidate files a declaration of candidacy at the time of such filing.'
+        citation: 'NMSA 1978, § 22-3B-4'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://webnew.ped.state.nm.us/bureaus/public-education-commission/pec-districts-and-charter-school-directory/'
+  - key: 'public-education-commission-district-9'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Public Education Commission, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+        citation: 'NMSA 1978, § 22-3B-2'
+      label_pattern: 'District 9'
+    body_size:
+      value: 10
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+      citation: 'NMSA 1978, § 22-3B-2'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members of the public education commission shall be elected for staggered terms of four years.'
+      citation: 'NMSA 1978, § 22-3B-3(A)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members shall be elected at the general election for terms commencing on January 1 next succeeding their election.'
+      citation: 'NMSA 1978, § 22-3B-3(B)'
+    schedule: 'nm_school_pec'
+    track_set: 'nm_school_pec_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
+      citation: 'NMSA 1978, § 1-8-33(C)(1)'
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18509/1/document.do'
+      quote: 'Members shall be entitled to receive per diem and mileage as provided in the Per Diem and Mileage Act [10-8-1 to 10-8-8 NMSA 1978], but shall receive no other perquisite, compensation or allowance.'
+      citation: 'NMSA 1978, § 9-24-9(B)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the Public Education Commission district (22-3B-14)'
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'A candidate for the office of public education commissioner shall reside in the district for which the candidate files a declaration of candidacy at the time of such filing.'
+        citation: 'NMSA 1978, § 22-3B-4'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://webnew.ped.state.nm.us/bureaus/public-education-commission/pec-districts-and-charter-school-directory/'
+  - key: 'public-education-commission-district-10'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Public Education Commission, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+        citation: 'NMSA 1978, § 22-3B-2'
+      label_pattern: 'District 10'
+    body_size:
+      value: 10
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'The public education commission is composed of ten members to be elected from districts established by law.'
+      citation: 'NMSA 1978, § 22-3B-2'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members of the public education commission shall be elected for staggered terms of four years.'
+      citation: 'NMSA 1978, § 22-3B-3(A)'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+      quote: 'Members shall be elected at the general election for terms commencing on January 1 next succeeding their election.'
+      citation: 'NMSA 1978, § 22-3B-3(B)'
+    schedule: 'nm_school_pec'
+    track_set: 'nm_school_pec_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: "for the public education commission, two percent of the total vote of the candidate's party in the district;"
+      citation: 'NMSA 1978, § 1-8-33(C)(1)'
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18509/1/document.do'
+      quote: 'Members shall be entitled to receive per diem and mileage as provided in the Per Diem and Mileage Act [10-8-1 to 10-8-8 NMSA 1978], but shall receive no other perquisite, compensation or allowance.'
+      citation: 'NMSA 1978, § 9-24-9(B)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resides in the Public Education Commission district (22-3B-15)'
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18522/1/document.do'
+        quote: 'A candidate for the office of public education commissioner shall reside in the district for which the candidate files a declaration of candidacy at the time of such filing.'
+        citation: 'NMSA 1978, § 22-3B-4'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://webnew.ped.state.nm.us/bureaus/public-education-commission/pec-districts-and-charter-school-directory/'
 calendar_pages:
   - url: 'https://www.sos.nm.gov/voting-and-elections/local-election-act-information/'
     scope: 'school_district'

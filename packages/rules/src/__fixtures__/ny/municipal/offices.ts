@@ -81,15 +81,19 @@ export type PoliticalQuotes = {
   readonly independent: string;
 };
 
-/** Each party's primary, then the general election: an office elected in the calendar's year. */
+/**
+ * Each party's primary, then the general election: an office elected in the calendar's year. `tag`
+ * keeps the ids of two calendars of one year apart.
+ */
 export function partisanContests(
   year: number,
   dates: PoliticalDates,
   quote: string,
   names: readonly OfficeName[],
+  tag = 'muni',
 ): Contest[] {
   return names.map((name) => ({
-    id: `ny-${String(year)}-muni-elections-${name}`,
+    id: `ny-${String(year)}-${tag}-elections-${name}`,
     office: OFFICES[name],
     year,
     expect: [
@@ -109,13 +113,14 @@ export function partisanCases(
   dates: PoliticalDates,
   quotes: PoliticalQuotes,
   names: readonly OfficeName[],
+  tag = 'muni',
 ): Case[] {
   const y = String(year);
   const primary: ContestRef = { date: dates.primary, kind: 'primary', party: 'democratic' };
   const general: ContestRef = { date: dates.general, kind: 'general', party: null };
   return names.flatMap((name): Case[] => [
     {
-      id: `ny-${y}-muni-designating-${name}`,
+      id: `ny-${y}-${tag}-designating-${name}`,
       office: OFFICES[name],
       contest: primary,
       expect: [
@@ -131,7 +136,7 @@ export function partisanCases(
       quote: quotes.designating,
     },
     {
-      id: `ny-${y}-muni-otb-${name}`,
+      id: `ny-${y}-${tag}-otb-${name}`,
       office: OFFICES[name],
       contest: primary,
       expect: [
@@ -145,7 +150,7 @@ export function partisanCases(
       quote: quotes.otb,
     },
     {
-      id: `ny-${y}-muni-independent-${name}`,
+      id: `ny-${y}-${tag}-independent-${name}`,
       office: OFFICES[name],
       contest: general,
       expect: [

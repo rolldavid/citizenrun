@@ -1,6 +1,6 @@
 import { insertUser, setUserDistricts } from '@citizenrun/db/testing';
 import { SearchResultSchema } from '@citizenrun/shared';
-import type { SearchResult } from '@citizenrun/shared';
+import type { SearchItem, SearchResult } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
@@ -8,6 +8,13 @@ import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
 import { loadSampleBundle } from './testing/sample-bundle.fixtures.ts';
 import { restorePowersAfterEachTest } from './testing/search-vocabulary.fixtures.ts';
+
+type OfficeItem = Extract<SearchItem, { kind: 'office' }>;
+
+/** The office items of a result, in order; user items come after them. */
+function officeItems(result: SearchResult): OfficeItem[] {
+  return result.items.flatMap((item) => (item.kind === 'office' ? [item] : []));
+}
 
 // The search question on the committed sample bundle, loaded as the seed loads it (D-927). No
 // count, slug or name of the sample is read.
@@ -73,7 +80,7 @@ describe('search on the sample bundle', () => {
     expect(anywhere.powers[0]?.powerId).toBe('utility-rates');
     const held = await holdingUtilityRates(
       testApp,
-      anywhere.items.map((item) => item.office.id),
+      officeItems(anywhere).map((item) => item.office.id),
     );
     expect(held.size).toBeGreaterThan(0);
 
@@ -81,7 +88,7 @@ describe('search on the sample bundle', () => {
     // state with utility-rates (the viewer's districts come first).
     const local = await ask(testApp, [rateOffice.district_id]);
     expect(local.intent).toBe('power');
-    const first = local.items[0]?.office;
+    const first = officeItems(local)[0]?.office;
     expect(first?.state).toBe(rateOffice.state);
     expect(await holdingUtilityRates(testApp, first === undefined ? [] : [first.id])).toEqual(
       new Set([first?.id]),

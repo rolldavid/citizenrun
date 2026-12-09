@@ -4,7 +4,6 @@ import {
   MA_COUNTIES_DECLARED_RULES,
   MA_COUNTIES_FIXTURES,
   MA_COUNTIES_STATE_TEST_CASES,
-  MA_COUNTIES_STATUTE_CASES,
 } from '../../__fixtures__/ma/counties/index.ts';
 import {
   BARNSTABLE_COMMISSIONER,
@@ -46,7 +45,7 @@ const rules = partRulesForTest('MA', maCountiesPart);
 const suite: StateSuiteInput = {
   state: 'MA',
   rules,
-  fixtures: [...MA_COUNTIES_FIXTURES, ...MA_COUNTIES_STATUTE_CASES],
+  fixtures: MA_COUNTIES_FIXTURES,
   declaredRules: MA_COUNTIES_DECLARED_RULES,
   officialHosts: ['sec.state.ma.us', 'malegislature.gov'],
   partisanOfficeTypes: [...new Set(NORFOLK_OFFICES.map((office) => office.officeTypeId))],
@@ -88,24 +87,27 @@ describe('Massachusetts counties family rules', () => {
     expect(await checkZoneProof(suite)).toEqual([]);
   });
 
-  it('the 2024 deadlines are statute cases until the 2024 calendar is in reach', () => {
-    // D-969: 2022 and 2026 are published; 2024 is worked by hand and marked.
+  it('the 2024 calendar replaced the statute cases', () => {
+    // D-969: the 2022 and 2026 guides and the 2024 page are three published years, so both rules
+    // are declared never to roll without sparse years, and no case is a statute case.
     expect(MA_COUNTIES_DECLARED_RULES.map((rule) => Object.keys(rule.rolled)[0])).toEqual([
-      'sparse',
-      'sparse',
+      'never',
+      'never',
     ]);
-    expect(MA_COUNTIES_STATUTE_CASES.every((f) => f.cases.every(isStatuteCase))).toBe(true);
     expect(MA_COUNTIES_FIXTURES.some((f) => f.cases.some(isStatuteCase))).toBe(false);
     const years = new Set(
-      MA_COUNTIES_STATUTE_CASES.flatMap((f) => f.cases.map((c) => c.contest.date.slice(0, 4))),
+      MA_COUNTIES_FIXTURES.flatMap((f) => f.cases.map((c) => c.contest.date.slice(0, 4))),
     );
-    expect([...years]).toEqual(['2024']);
-    // Without the statute cases the rules have two contest years, and the checker says so.
-    const publishedOnly = checkThreeYearsAndRoll({ ...suite, fixtures: MA_COUNTIES_FIXTURES }).map(
-      (p) => p.where,
-    );
-    expect(publishedOnly).toContain('ma.ma_county_party.party_primary');
-    expect(publishedOnly).toContain('ma.ma_county_party.independent');
+    expect([...years].sort()).toEqual(['2022', '2024', '2026']);
+    // Without the 2024 page the rules have two contest years, and the checker says so.
+    const without2024 = checkThreeYearsAndRoll({
+      ...suite,
+      fixtures: MA_COUNTIES_FIXTURES.filter(
+        (f) => !f.source.url.endsWith('how-to-run-for-office.htm'),
+      ),
+    }).map((p) => p.where);
+    expect(without2024).toContain('ma.ma_county_party.party_primary');
+    expect(without2024).toContain('ma.ma_county_party.independent');
   });
 
   it('no case needs the state test', () => {
@@ -123,7 +125,7 @@ describe('Massachusetts counties family rules', () => {
   });
 
   it('one track of each kind', () => {
-    for (const fixture of [...MA_COUNTIES_FIXTURES, ...MA_COUNTIES_STATUTE_CASES]) {
+    for (const fixture of MA_COUNTIES_FIXTURES) {
       for (const fixtureCase of fixture.cases) {
         const kinds = rules
           .filingTracks({
@@ -311,7 +313,7 @@ describe('Massachusetts counties family rules', () => {
   });
 
   it('no computed 2028 date in a fixture', () => {
-    for (const fixture of [...MA_COUNTIES_FIXTURES, ...MA_COUNTIES_STATUTE_CASES]) {
+    for (const fixture of MA_COUNTIES_FIXTURES) {
       expect(JSON.stringify(fixture)).not.toMatch(/2027-|2028-/);
     }
   });

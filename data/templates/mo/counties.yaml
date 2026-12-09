@@ -1073,3 +1073,254 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Jackson County's charter offices (its Constitutional Home Rule Charter, the owner's saved copy,
+      # "Revised 6/19"): the County Executive and the nine members of the County Legislature, elected
+      # at the midterm general elections ("At the election held in 2010, the County Executive and
+      # members of the County Legislature were elected for terms of four years expiring December 31,
+      # 2014."), and the Prosecuting Attorney and the Sheriff, at the presidential ones (1972 and
+      # every four years). The general-law entries leave the county out. The charter states the
+      # County Executive, County Legislature, Prosecutor and Sheriff are the county's only elected
+      # offices; its assessor, collector and the rest are the executive's departments.
+      - key: 'jackson-county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Jackson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} County Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+            quote: 'The County Executive shall be elected for a term of four years, and shall take office on January 1 following his or her election.'
+            citation: 'Jackson County Constitutional Home Rule Charter, art. III, § 1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'The County Executive shall be elected for a term of four years, and shall take office on January 1 following his or her election.'
+          citation: 'Jackson County Constitutional Home Rule Charter, art. III, § 1'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified voter of the county, domiciled in it for three years before taking office'
+            source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+            quote: 'The County Executive shall be a qualified voter of the county and shall have been domiciled in the county for at least three years before assuming office.'
+            citation: 'Jackson County Constitutional Home Rule Charter, art. III, § 2'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jackson-county-legislator-district'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Jackson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Legislator, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 6
+            source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+            quote: 'The County Legislature shall consist of nine members to be nominated and elected from six districts and three districts at large. One member shall reside in and be nominated and elected by the qualified voters in each district; and one member shall reside in each district at large and be nominated and elected by the qualified voters of the county at large.'
+            citation: 'Jackson County Constitutional Home Rule Charter, art. II, § 2'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'The County Legislature shall consist of nine members to be nominated and elected from six districts and three districts at large. One member shall reside in and be nominated and elected by the qualified voters in each district; and one member shall reside in each district at large and be nominated and elected by the qualified voters of the county at large.'
+          citation: 'Jackson County Constitutional Home Rule Charter, art. II, § 2'
+
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'The members of the County Legislature shall be elected for terms of four years commencing on January 1, following their election,'
+          citation: 'Jackson County Constitutional Home Rule Charter, art. II, § 6'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified voter in the county for three years before the election, and a resident of the district for one year before the nomination'
+            source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+            quote: 'Each member of the County Legislature shall be a qualified voter in Jackson County for at least three years preceding his or her election, and a resident in his or her district for at least one year preceding his or her nomination.'
+            citation: 'Jackson County Constitutional Home Rule Charter, art. II, § 5'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jackson-county-legislator-at-large'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Jackson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Legislator, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+            quote: 'The County Legislature shall consist of nine members to be nominated and elected from six districts and three districts at large. One member shall reside in and be nominated and elected by the qualified voters in each district; and one member shall reside in each district at large and be nominated and elected by the qualified voters of the county at large.'
+            citation: 'Jackson County Constitutional Home Rule Charter, art. II, § 2'
+          label_pattern: 'At-Large District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'The County Legislature shall consist of nine members to be nominated and elected from six districts and three districts at large. One member shall reside in and be nominated and elected by the qualified voters in each district; and one member shall reside in each district at large and be nominated and elected by the qualified voters of the county at large.'
+          citation: 'Jackson County Constitutional Home Rule Charter, art. II, § 2'
+
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'The members of the County Legislature shall be elected for terms of four years commencing on January 1, following their election,'
+          citation: 'Jackson County Constitutional Home Rule Charter, art. II, § 6'
+        term_limit_terms: null
+        schedule: 'mo_county_midterm'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified voter in the county for three years before the election, and a resident of the district for one year before the nomination'
+            source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+            quote: 'Each member of the County Legislature shall be a qualified voter in Jackson County for at least three years preceding his or her election, and a resident in his or her district for at least one year preceding his or her nomination.'
+            citation: 'Jackson County Constitutional Home Rule Charter, art. II, § 5'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jackson-county-prosecuting-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^Jackson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Prosecuting Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+            quote: 'The Prosecuting Attorney shall be elected at the general election in 1972, and every four years thereafter.'
+            citation: 'Jackson County Constitutional Home Rule Charter, art. V, § 1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'The Prosecuting Attorney shall be elected at the general election in 1972, and every four years thereafter.'
+          citation: 'Jackson County Constitutional Home Rule Charter, art. V, § 1'
+        term_limit_terms:
+          value: 3
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'No Prosecuting Attorney may serve more than three consecutive full terms commencing on or after January 1, 2021.'
+          citation: 'Jackson County Constitutional Home Rule Charter, art. V, § 1'
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jackson-county-sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^Jackson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+            quote: 'The Sheriff shall be elected for a term of four years at the general election in 1972, and every four years thereafter.'
+            citation: 'Jackson County Constitutional Home Rule Charter, art. VII, § 1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'The Sheriff shall be elected for a term of four years at the general election in 1972, and every four years thereafter.'
+          citation: 'Jackson County Constitutional Home Rule Charter, art. VII, § 1'
+        term_limit_terms:
+          value: 3
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'No Sheriff may serve more than three consecutive full terms commencing on or after January 1, 2021.'
+          citation: 'Jackson County Constitutional Home Rule Charter, art. VII, § 1'
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'not convicted of a felony'
+            source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+            quote: 'No person shall be eligible for the Office of Sheriff who has been convicted of a felony.'
+            citation: 'Jackson County Constitutional Home Rule Charter, art. VII, § 1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

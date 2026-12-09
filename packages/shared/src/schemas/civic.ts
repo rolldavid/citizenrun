@@ -865,9 +865,12 @@ export const OfficeSearchItemSchema = z
 
 export type OfficeSearchItem = z.infer<typeof OfficeSearchItemSchema>;
 
-/** One item of a search; the person and user members join later as new values of `kind`. */
+/** One item of a search: an office, or a user account for the tag picker; the person member joins later as a new value of `kind`. */
 export const SearchItemSchema = z
-  .discriminatedUnion('kind', [OfficeSearchItemSchema])
+  .discriminatedUnion('kind', [
+    OfficeSearchItemSchema,
+    z.object({ kind: z.literal('user'), user: UserSummarySchema }),
+  ])
   .meta({ id: 'SearchItem' });
 
 export type SearchItem = z.infer<typeof SearchItemSchema>;
@@ -1219,28 +1222,6 @@ export const FieldReportInputSchema = z
   .meta({ id: 'FieldReportInput' });
 
 export type FieldReportInput = z.infer<typeof FieldReportInputSchema>;
-
-/** A cell of the Explore grid that is an office (ExploreItem). */
-export const OfficeExploreItemSchema = z
-  .object({ kind: z.literal('office'), office: OfficeSummarySchema })
-  .meta({ id: 'OfficeExploreItem' });
-
-export type OfficeExploreItem = z.infer<typeof OfficeExploreItemSchema>;
-
-/**
- * One cell of the Explore grid (E-EXP-03). Offices only for now; `candidate` and `post` join as new
- * values of `kind`, and a client draws nothing for a kind it does not know.
- */
-export const ExploreItemSchema = z
-  .discriminatedUnion('kind', [OfficeExploreItemSchema])
-  .meta({ id: 'ExploreItem' });
-
-export type ExploreItem = z.infer<typeof ExploreItemSchema>;
-
-/** A page of the Explore grid (`Page<ExploreItem>`). */
-export const ExploreItemPageSchema = pageSchema(ExploreItemSchema, 'ExploreItemPage');
-
-export type ExploreItemPage = z.infer<typeof ExploreItemPageSchema>;
 
 // ---------------------------------------------------------------------------------------------------
 // Coverage

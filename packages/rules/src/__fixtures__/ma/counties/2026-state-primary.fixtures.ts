@@ -6,7 +6,7 @@ import { GUIDE_2026 } from './calendars.ts';
 import { NORFOLK_COMMISSIONER, NORFOLK_OFFICES } from './offices.ts';
 
 const DEADLINES =
-  'District & County Candidates For candidates running for State Senate, State Representative, Governor’s Council, District Attorney, Register of Probate, County Commissioner, County Treasurer, or Sheriff. … 5:00 p.m., last day and hour to submit nomination papers to local election officials for certification of signatures. April 28, 2026 … 5:00 p.m., last day and hour to file nomination papers (including party enrollment or voter registration certificate and Ethics receipt) with the Secretary of the Commonwealth. May 26, 2026';
+  'District & County Candidates For candidates running for State Senate, State Representative, Governor’s Council, District Attorney, Register of Probate, County Commissioner, County Treasurer, or Sheriff. … 5:00 p.m., last day and hour to submit nomination papers to local election officials for certification of signatures. April 28, 2026 … 5:00 p.m., last day and hour to file nomination papers (including party enrollment or voter registration certificate and Ethics receipt) with the Secretary of the Commonwealth. May 26, 2026 5:00 p.m., last day and hour to file withdrawals of or objections to nomination papers with the Secretary of the Commonwealth. May 29, 2026';
 
 export const fixture: RulesFixture = {
   state: 'MA',
@@ -35,6 +35,7 @@ export const fixture: RulesFixture = {
         closesOn: '2026-05-26',
         closesTime: '17:00',
         petitionDue: '2026-04-28',
+        withdrawalDeadline: '2026-05-29',
       },
     ],
     quote: DEADLINES,

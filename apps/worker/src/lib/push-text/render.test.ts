@@ -1,4 +1,4 @@
-import { createI18n } from '@citizenrun/shared';
+import { BRAND, SuspendedReasonSchema, createI18n } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { renderPush } from './render.ts';
 import type { PushOfficeFacts, PushRow, RenderedPush } from './render.ts';
@@ -227,7 +227,18 @@ describe('renderPush', () => {
 
   it('the export notice opens settings', () => {
     const id = rowId();
-    const push = renderPush([{ type: 'account_notice', id, notice: 'export_ready' }], ctx);
+    const push = renderPush(
+      [
+        {
+          type: 'account_notice',
+          id,
+          notice: 'export_ready',
+          subjectType: 'export',
+          suspendedReason: null,
+        },
+      ],
+      ctx,
+    );
     expect(push.body).toBe('Your data export is ready. Download it from Settings within 24 hours.');
     expect(push.title).toBeNull();
     expect(push.data).toEqual({ url: '/settings', nid: id, t: 'account_notice' });
@@ -276,5 +287,274 @@ describe('renderPush', () => {
     expect(() => renderPush([], ctx)).toThrow(RangeError);
     expect(() => renderPush([changed(), changed()], ctx)).toThrow(RangeError);
     expect(() => renderPush([reminder(), reminder()], ctx)).toThrow(RangeError);
+  });
+});
+
+const POST_A = '0190a000-0000-7000-8000-0000000000f1';
+const POST_B = '0190a000-0000-7000-8000-0000000000f2';
+const RECIPIENT = '0190a000-0000-7000-8000-0000000000d1';
+const SUPPORT = 'support@example.test';
+
+type SocialType = 'like' | 'comment' | 'reply' | 'tag';
+
+function social(
+  type: SocialType,
+  actor: 'a' | 'b' | 'c',
+  postId: string = POST_A,
+): Extract<PushRow, { type: SocialType }> {
+  const actorId = { a: ACTOR_A, b: ACTOR_B, c: ACTOR_C }[actor];
+  const groupKeys = {
+    like: `like:${postId}`,
+    comment: `comment:${postId}`,
+    reply: `reply:${postId}`,
+    tag: 'tag',
+  };
+  return {
+    type,
+    id: rowId(),
+    actorId,
+    actorHandle: `test_${actor}`,
+    postId,
+    groupKey: groupKeys[type],
+  };
+}
+
+function follow(actor: 'a' | 'b' | 'c'): Extract<PushRow, { type: 'follow' }> {
+  const actorId = { a: ACTOR_A, b: ACTOR_B, c: ACTOR_C }[actor];
+  return {
+    type: 'follow',
+    id: rowId(),
+    actorId,
+    actorHandle: `test_${actor}`,
+    groupKey: `follow:${RECIPIENT}`,
+  };
+}
+
+function notice(
+  kind: Extract<PushRow, { type: 'account_notice' }>['notice'],
+  subjectType: Extract<PushRow, { type: 'account_notice' }>['subjectType'] = 'user',
+  suspendedReason: Extract<PushRow, { type: 'account_notice' }>['suspendedReason'] = null,
+): Extract<PushRow, { type: 'account_notice' }> {
+  return { type: 'account_notice', id: rowId(), notice: kind, subjectType, suspendedReason };
+}
+
+const SOCIAL_DELIVERY = {
+  title: null,
+  ttl: 3_600,
+  priority: 'normal',
+  channelId: 'social',
+  sound: 'default',
+};
+
+describe('renderPush, social types', () => {
+  const sentences = {
+    like: {
+      single: '@test_c liked your post.',
+      one: '@test_c and 1 other person liked your post.',
+      other: '@test_c and 2 other people liked your post.',
+      manyOne: '@test_c and 1 other person liked your posts.',
+      manyOther: '@test_c and 2 other people liked your posts.',
+    },
+    comment: {
+      single: '@test_c commented on your post.',
+      one: '@test_c and 1 other person commented on your post.',
+      other: '@test_c and 2 other people commented on your post.',
+      manyOne: '@test_c and 1 other person commented on your posts.',
+      manyOther: '@test_c and 2 other people commented on your posts.',
+    },
+    reply: {
+      single: '@test_c replied to your comment.',
+      one: '@test_c and 1 other person replied to your comment.',
+      other: '@test_c and 2 other people replied to your comment.',
+      manyOne: '@test_c and 1 other person replied to your comments.',
+      manyOther: '@test_c and 2 other people replied to your comments.',
+    },
+  } as const;
+
+  for (const type of ['like', 'comment', 'reply'] as const) {
+    it(`${type}: one row, one group and several groups`, () => {
+      const single = social(type, 'c');
+      const push = renderPush([single], ctx);
+      expect(push).toEqual({
+        ...SOCIAL_DELIVERY,
+        body: sentences[type].single,
+        data: { url: `/p/${POST_A}`, nid: single.id, t: type },
+        collapseId: `n:${type}`,
+      });
+      // The same actor twice is still one person.
+      expect(renderPush([social(type, 'c'), social(type, 'c')], ctx).body).toBe(
+        sentences[type].single,
+      );
+      const two = [social(type, 'c'), social(type, 'b'), social(type, 'c')];
+      expect(renderPush(two, ctx).body).toBe(sentences[type].one);
+      const three = [social(type, 'c'), social(type, 'b'), social(type, 'a')];
+      expect(renderPush(three, ctx).body).toBe(sentences[type].other);
+      const newest = social(type, 'c', POST_B);
+      const many = renderPush([newest, social(type, 'b')], ctx);
+      expect(many.body).toBe(sentences[type].manyOne);
+      // The link is the newest row's post.
+      expect(many.data).toEqual({ url: `/p/${POST_B}`, nid: newest.id, t: type });
+      expect(
+        renderPush([social(type, 'c', POST_B), social(type, 'b'), social(type, 'a')], ctx).body,
+      ).toBe(sentences[type].manyOther);
+    });
+  }
+
+  it('follow: one follower, then several, linking the newest follower', () => {
+    const newest = follow('c');
+    expect(renderPush([newest], ctx)).toEqual({
+      ...SOCIAL_DELIVERY,
+      body: '@test_c followed you.',
+      data: { url: '/u/test_c', nid: newest.id, t: 'follow' },
+      collapseId: 'n:follow',
+    });
+    expect(renderPush([follow('c'), follow('b')], ctx).body).toBe(
+      '@test_c and 1 other person followed you.',
+    );
+    expect(renderPush([follow('c'), follow('b'), follow('a')], ctx).body).toBe(
+      '@test_c and 2 other people followed you.',
+    );
+  });
+
+  it('tag: one post, then several, in one group', () => {
+    const newest = social('tag', 'c');
+    expect(renderPush([newest], ctx)).toEqual({
+      ...SOCIAL_DELIVERY,
+      body: '@test_c tagged you in a post.',
+      data: { url: `/p/${POST_A}`, nid: newest.id, t: 'tag' },
+      collapseId: 'n:tag',
+    });
+    expect(renderPush([social('tag', 'c', POST_B), social('tag', 'b')], ctx).body).toBe(
+      '@test_c and 1 other person tagged you in posts.',
+    );
+    expect(
+      renderPush([social('tag', 'c'), social('tag', 'b'), social('tag', 'a', POST_B)], ctx).body,
+    ).toBe('@test_c and 2 other people tagged you in posts.');
+  });
+
+  it('a report outcome uses the account channel', () => {
+    const reportId = '0190a000-0000-7000-8000-0000000000e9';
+    for (const [outcome, body] of [
+      ['actioned', 'Thanks for your report. We took action on the content or the account.'],
+      [
+        'dismissed',
+        'Thanks for your report. We reviewed it and found no break of the content policy.',
+      ],
+    ] as const) {
+      const id = rowId();
+      expect(renderPush([{ type: 'report_outcome', id, reportId, outcome }], ctx)).toEqual({
+        title: null,
+        body,
+        data: { url: '/activity', nid: id, t: 'report_outcome' },
+        ttl: 86_400,
+        priority: 'normal',
+        collapseId: `n:report:${reportId}`,
+        channelId: 'account',
+        sound: 'default',
+      });
+    }
+  });
+
+  it('the account notices of moderation', () => {
+    const cases = [
+      [notice('restored'), 'Your account has been restored.', '/settings', 'n:account:restored'],
+      [
+        notice('content_removed', 'post'),
+        'We removed your post because it broke the content policy.',
+        '/activity',
+        'n:account:content_removed',
+      ],
+      [
+        notice('content_removed', 'comment'),
+        'We removed your comment because it broke the content policy.',
+        '/activity',
+        'n:account:content_removed',
+      ],
+      [
+        notice('content_removed', 'declaration'),
+        'We hid your public declaration from the office page.',
+        '/activity',
+        'n:account:content_removed',
+      ],
+      [
+        notice('post_failed', 'post'),
+        "Your post couldn't be processed. Try posting it again.",
+        '/activity',
+        'n:account:post_failed',
+      ],
+      [
+        notice('profile_reset'),
+        'We removed part of your profile because it broke the content policy. Check your profile.',
+        '/profile',
+        'n:account:profile_reset',
+      ],
+    ] as const;
+    for (const [row, body, url, collapseId] of cases) {
+      expect(renderPush([row], ctx)).toEqual({
+        title: null,
+        body,
+        data: { url, nid: row.id, t: 'account_notice' },
+        ttl: 86_400,
+        priority: 'normal',
+        collapseId,
+        channelId: 'account',
+        sound: 'default',
+      });
+    }
+  });
+
+  it('every reason has its suspended sentence', () => {
+    const sentencesByReason = {
+      content_policy: `Your account is suspended for breaking the content policy. To appeal, email ${SUPPORT}.`,
+      spam: `Your account is suspended for spam. To appeal, email ${SUPPORT}.`,
+      impersonation: `Your account is suspended for impersonation. To appeal, email ${SUPPORT}.`,
+      copyright: `Your account is suspended after repeated copyright notices. To appeal, email ${SUPPORT}.`,
+      under_18: `Your account is suspended because ${BRAND.displayName} is for adults only. To appeal, email ${SUPPORT}.`,
+      legal: `Your account is suspended. To appeal, email ${SUPPORT}.`,
+      other: `Your account is suspended. To appeal, email ${SUPPORT}.`,
+    } as const;
+    for (const reason of SuspendedReasonSchema.options) {
+      const row = notice('suspended', 'user', reason);
+      const push = renderPush([row], { ...ctx, supportEmail: SUPPORT });
+      expect(push.body, reason).toBe(sentencesByReason[reason]);
+      expect(push.data, reason).toEqual({ url: '/settings', nid: row.id, t: 'account_notice' });
+      expect(push.collapseId).toBe('n:account:suspended');
+    }
+    // No reason reads as `other`.
+    expect(renderPush([notice('suspended')], { ...ctx, supportEmail: SUPPORT }).body).toBe(
+      sentencesByReason.other,
+    );
+  });
+
+  it('a suspension is never rendered without the support address', () => {
+    expect(() => renderPush([notice('suspended', 'user', 'spam')], ctx)).toThrow(RangeError);
+    expect(() =>
+      renderPush([notice('suspended', 'user', 'spam')], { ...ctx, supportEmail: null }),
+    ).toThrow(RangeError);
+  });
+
+  it('data holds ids only for every new type', () => {
+    const pushes = [
+      renderPush([social('like', 'a')], ctx),
+      renderPush([social('comment', 'a')], ctx),
+      renderPush([social('reply', 'a')], ctx),
+      renderPush([social('tag', 'a')], ctx),
+      renderPush([follow('a')], ctx),
+      renderPush(
+        [{ type: 'report_outcome', id: rowId(), reportId: POST_A, outcome: 'dismissed' }],
+        ctx,
+      ),
+      renderPush([notice('post_failed', 'post')], ctx),
+    ];
+    for (const push of pushes) {
+      expect(Object.keys(push.data).sort()).toEqual(['nid', 't', 'url']);
+      expect(push.title).toBeNull();
+    }
+  });
+
+  it('social rows of two types are refused', () => {
+    expect(() => renderPush([social('like', 'a'), social('comment', 'b')], ctx)).toThrow(
+      RangeError,
+    );
   });
 });

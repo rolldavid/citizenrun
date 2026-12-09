@@ -1,0 +1,12 @@
+{
+  "url": "https://tracer.sos.colorado.gov/PublicSite/Search.aspx",
+  "fetchedAt": "2026-12-08T06:15:15.000Z",
+  "sha256": "b8a9a27316fa7bc1ebd58144e7b5d2ef0082c3b9ad5fc9998a8e1114fa28ea9e",
+  "contentType": "text/csv",
+  "originalSha256": "cf031c697780be03e9418f105ccdaf2e0d8f0b51ddf11142d0fa420c60e782b0",
+  "transformations": [
+    "the original is the combined body of TRACER's candidate search exports for election years 2024 (saved 2026-12-08T06:12:37Z) and 2026 (saved 06:15:15Z), as combineCoTracerParts writes it",
+    "kept the header line and data rows 2, 77, 105, 115, 749, 1082, 1087, 1093, 1096, 1103, 1113, 1117, 1210, 1407 of 2602, in file order",
+    "CRLF line ends converted to LF; no column holds personal data"
+  ]
+}

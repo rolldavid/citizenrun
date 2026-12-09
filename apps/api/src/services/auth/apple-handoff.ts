@@ -4,14 +4,13 @@ import { ApiError } from '@citizenrun/shared';
 import type { SignInIntent, SignupDetails } from '@citizenrun/shared';
 import { sha256Hex } from '@citizenrun/shared/crypto';
 import { and, eq, gt, isNull, sql } from 'drizzle-orm';
-import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import { parseAdminEmails } from '../../middleware/gates.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
 import { finishSignIn } from './complete-sign-in.ts';
 import type { NewSession } from './sessions.ts';
-import { checkCreationPreconditions, completeDeferredSignup } from './sign-up.ts';
+import { checkCreationPreconditions, completeDeferredSignup, creationFlagsOf } from './sign-up.ts';
 
 /** What a finished hand-off hands its route. */
 export type AppleHandoffResult = {
@@ -122,7 +121,7 @@ export async function appleHandoff(
       signup: input.signup,
       platform: ANDROID,
       addrHash: input.addrHash,
-      flags: flagsOf(deps),
+      flags: creationFlagsOf(deps),
       now,
     });
   }

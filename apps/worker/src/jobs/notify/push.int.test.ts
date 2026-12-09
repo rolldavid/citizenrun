@@ -1,8 +1,23 @@
-import { notifications, pushTickets, pushTokens, users } from '@citizenrun/db';
+import {
+  accountNoticeRow,
+  adminAlertRow,
+  followRow,
+  likeRow,
+  notifications,
+  pushTickets,
+  pushTokens,
+  replyRow,
+  commentRow,
+  reportOutcomeRow,
+  tagRow,
+  users,
+} from '@citizenrun/db';
+import type { NotificationRowInput } from '@citizenrun/db';
 import type { UserOverrides } from '@citizenrun/db/testing';
 import {
   captureLogs,
   getTestDb,
+  insertBlock,
   insertDeclaration,
   insertJurisdiction,
   insertNotification,
@@ -11,10 +26,11 @@ import {
   insertUser,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
+import type * as Shared from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCapturePushClient } from '../../lib/push.ts';
 import type { PushClient } from '../../lib/push.ts';
 import { FakePush } from '../../testing/fakes/push.ts';
@@ -23,6 +39,27 @@ import { PUSH_RECEIPTS_DELAY_SECONDS } from './batching.ts';
 import { notifyPush } from './push.ts';
 
 // J-notify.push: TEST-push-receipts' ticket cases, quiet hours by type, INV-46 and CTL-29.
+
+// The brand's support address as a case sets it: null, as brand.json holds it until the owner
+// gives it, or the fixture brand's.
+const brand = vi.hoisted(() => ({ supportEmail: null as string | null }));
+
+vi.mock('@citizenrun/shared', async (importOriginal) => {
+  const real = await importOriginal<typeof Shared>();
+  return {
+    ...real,
+    BRAND: {
+      ...real.BRAND,
+      get contacts() {
+        return { ...real.BRAND.contacts, supportEmail: brand.supportEmail };
+      },
+    },
+  };
+});
+
+beforeEach(() => {
+  brand.supportEmail = 'support@example.test';
+});
 
 // A daytime instant in every zone the fixtures use (13:00 in New York, 10:00 in Los Angeles).
 const DAY = '2027-03-02T18:00:00.000Z';
@@ -550,6 +587,308 @@ describe('J-notify.push', () => {
     expect(stored[0]?.ticketId).toMatch(/^capture-/);
     expect((await peekQueue('notify.push-receipts')).map((job) => job.data)).toEqual([
       { ticketRowIds: [stored[0]?.id], attempt: 1 },
+    ]);
+  });
+});
+
+// A stored row written through its builder, as J-notify.event writes it.
+async function stored(userId: string, row: NotificationRowInput, at: string) {
+  return insertNotification(getTestDb(), { ...row, userId, createdAt: new Date(at) });
+}
+
+function groupOf(userId: string, type: 'like' | 'comment' | 'reply' | 'follow' | 'tag') {
+  return { kind: 'group', userId, type, sessionIds: null } as const;
+}
+
+const SOCIAL_DAY = GROUP_NIGHT.slice(0, 10);
+
+// An instant shortly before the group clock, so rows of one case have ordered ids.
+function minutesBefore(minutes: number): string {
+  return new Date(Date.parse(GROUP_NIGHT) - minutes * 60_000).toISOString();
+}
+
+describe('J-notify.push, the social and account notice types', () => {
+  it('rows of a blocked actor are never pushed', async () => {
+    const db = getTestDb();
+    const user = await recipient();
+    await token(user.id, 'America/Los_Angeles');
+    const blocked = await recipient({ handle: 'fixture_blocked' });
+    const other = await recipient({ handle: 'fixture_other' });
+    const postId = newId();
+    const blockedLike = await stored(
+      user.id,
+      likeRow({ postId, actorId: blocked.id, utcDate: SOCIAL_DAY }),
+      GROUP_NIGHT,
+    );
+    // The recipient blocks the actor after the row was written.
+    await insertBlock(db, { blockerId: user.id, blockedId: blocked.id });
+    const push = new FakePush();
+    await run(single(blockedLike.id), GROUP_NIGHT, push);
+    expect(push.messages).toEqual([]);
+    expect(await pushedAt(blockedLike.id)).toBeNull();
+
+    const otherLike = await stored(
+      user.id,
+      likeRow({ postId, actorId: other.id, utcDate: SOCIAL_DAY }),
+      GROUP_NIGHT,
+    );
+    await run(groupOf(user.id, 'like'), GROUP_NIGHT, push);
+    expect(push.messages.map((message) => message.body)).toEqual([
+      '@fixture_other liked your post.',
+    ]);
+    expect(push.messages[0]?.data.nid).toBe(otherLike.id);
+    expect(await pushedAt(blockedLike.id)).toBeNull();
+
+    // A block the other way is the same.
+    const blocker = await recipient({ handle: 'fixture_blocker' });
+    await insertBlock(db, { blockerId: blocker.id, blockedId: user.id });
+    const theirs = await stored(
+      user.id,
+      followRow({ recipientId: user.id, actorId: blocker.id, utcDate: SOCIAL_DAY }),
+      GROUP_NIGHT,
+    );
+    await run(single(theirs.id), GROUP_NIGHT, push);
+    await run(groupOf(user.id, 'follow'), GROUP_NIGHT, push);
+    expect(push.messages).toHaveLength(1);
+  });
+
+  it('a group of likes renders the grouped text', async () => {
+    const user = await recipient();
+    await token(user.id, 'America/Los_Angeles');
+    const a = await recipient({ handle: 'fixture_a' });
+    const b = await recipient({ handle: 'fixture_b' });
+    const postId = newId();
+    const day = '2026-03-01';
+    // Three likes by two actors on one post (A's on two days), B's the newest.
+    await stored(user.id, likeRow({ postId, actorId: a.id, utcDate: day }), minutesBefore(3));
+    await stored(
+      user.id,
+      likeRow({ postId, actorId: a.id, utcDate: SOCIAL_DAY }),
+      minutesBefore(2),
+    );
+    const newest = await stored(
+      user.id,
+      likeRow({ postId, actorId: b.id, utcDate: SOCIAL_DAY }),
+      minutesBefore(1),
+    );
+    const push = new FakePush();
+    await run(groupOf(user.id, 'like'), GROUP_NIGHT, push);
+    expect(push.messages).toEqual([
+      expect.objectContaining({
+        title: null,
+        body: '@fixture_b and 1 other person liked your post.',
+        data: { url: `/p/${postId}`, nid: newest.id, t: 'like' },
+        collapseId: 'n:like',
+        channelId: 'social',
+        ttl: 3600,
+      }),
+    ]);
+
+    // Likes on two posts: the pushMany sentence.
+    const other = await recipient();
+    await token(other.id, 'America/Los_Angeles');
+    await stored(
+      other.id,
+      likeRow({ postId, actorId: a.id, utcDate: SOCIAL_DAY }),
+      minutesBefore(2),
+    );
+    await stored(
+      other.id,
+      likeRow({ postId: newId(), actorId: b.id, utcDate: SOCIAL_DAY }),
+      minutesBefore(1),
+    );
+    await run(groupOf(other.id, 'like'), GROUP_NIGHT, push);
+    expect(push.messages[1]?.body).toBe('@fixture_b and 1 other person liked your posts.');
+  });
+
+  it("a follow pushes to the follower's profile", async () => {
+    const user = await recipient();
+    await token(user.id, 'America/Los_Angeles');
+    const follower = await recipient({ handle: 'fixture_follower' });
+    const row = await stored(
+      user.id,
+      followRow({ recipientId: user.id, actorId: follower.id, utcDate: SOCIAL_DAY }),
+      GROUP_NIGHT,
+    );
+    const push = new FakePush();
+    await run(groupOf(user.id, 'follow'), GROUP_NIGHT, push);
+    expect(push.messages).toEqual([
+      expect.objectContaining({
+        title: null,
+        body: '@fixture_follower followed you.',
+        data: { url: '/u/fixture_follower', nid: row.id, t: 'follow' },
+        collapseId: 'n:follow',
+        channelId: 'social',
+        ttl: 3600,
+        priority: 'normal',
+      }),
+    ]);
+  });
+
+  it('an admin alert is never pushed', async () => {
+    const admin = await recipient({ role: 'admin' });
+    await token(admin.id, 'America/Los_Angeles');
+    const alert = await stored(
+      admin.id,
+      adminAlertRow({
+        kind: 'child_safety_report',
+        subjectType: 'report',
+        subjectId: newId(),
+        utcDate: DAY.slice(0, 10),
+        window: null,
+      }),
+      DAY,
+    );
+    const push = new FakePush();
+    const result = await run(single(alert.id), DAY, push);
+    expect(result.outcome).toBe('completed');
+    expect(push.messages).toEqual([]);
+    expect(await pushedAt(alert.id)).toBeNull();
+    expect(await tickets()).toEqual([]);
+    expect(lines('notify.push.skipped').map((line) => line.parsed)).toEqual([
+      expect.objectContaining({ reason: 'admin_alert' }),
+    ]);
+  });
+
+  it('a report outcome uses the account channel', async () => {
+    const user = await recipient();
+    await token(user.id, 'America/Los_Angeles');
+    const reportId = newId();
+    const row = await stored(user.id, reportOutcomeRow({ reportId, outcome: 'actioned' }), DAY);
+    const push = new FakePush();
+    await run(single(row.id), DAY, push);
+    expect(push.messages).toEqual([
+      expect.objectContaining({
+        title: null,
+        body: 'Thanks for your report. We took action on the content or the account.',
+        data: { url: '/activity', nid: row.id, t: 'report_outcome' },
+        ttl: 86_400,
+        collapseId: `n:report:${reportId}`,
+        channelId: 'account',
+      }),
+    ]);
+  });
+
+  function suspendedRow(userId: string) {
+    return accountNoticeRow({
+      recipientId: userId,
+      kind: 'suspended',
+      subjectType: 'user',
+      subjectId: userId,
+      utcDate: DAY.slice(0, 10),
+    });
+  }
+
+  it('a suspended user gets no push', async () => {
+    const user = await recipient({ ...SUSPENDED, suspendedReason: 'spam' });
+    await token(user.id, 'America/Los_Angeles');
+    const row = await stored(user.id, suspendedRow(user.id), DAY);
+    const push = new FakePush();
+    await run(single(row.id), DAY, push);
+    expect(push.messages).toEqual([]);
+    expect(await pushedAt(row.id)).toBeNull();
+  });
+
+  it('a suspension sentence needs the support address', async () => {
+    // An active test recipient holding a suspension notice, so only the address can stop it.
+    const user = await recipient({ suspendedReason: 'spam' });
+    await token(user.id, 'America/Los_Angeles');
+    const row = await stored(user.id, suspendedRow(user.id), DAY);
+    brand.supportEmail = null;
+    const push = new FakePush();
+    await run(single(row.id), DAY, push);
+    expect(push.messages).toEqual([]);
+    expect(lines('notify.push.skipped').map((line) => line.parsed)).toEqual([
+      expect.objectContaining({ reason: 'no_support_email' }),
+    ]);
+    // The in-app row stays.
+    expect(
+      await getTestDb()
+        .select({ id: notifications.id })
+        .from(notifications)
+        .where(eq(notifications.id, row.id)),
+    ).toHaveLength(1);
+
+    brand.supportEmail = 'support@example.test';
+    await run(single(row.id), DAY, push);
+    expect(push.messages.map((message) => message.body)).toEqual([
+      'Your account is suspended for spam. To appeal, email support@example.test.',
+    ]);
+    expect(push.messages[0]?.data).toEqual({ url: '/settings', nid: row.id, t: 'account_notice' });
+    expect(push.messages[0]?.collapseId).toBe('n:account:suspended');
+  });
+
+  it('data holds ids only for every new type', async () => {
+    const user = await recipient();
+    await token(user.id, 'America/Los_Angeles');
+    const actor = await recipient({ handle: 'fixture_actor' });
+    const postId = newId();
+    const commentId = newId();
+    const push = new FakePush();
+    const singles = [
+      likeRow({ postId, actorId: actor.id, utcDate: SOCIAL_DAY }),
+      commentRow({ commentId, postId, actorId: actor.id, utcDate: SOCIAL_DAY }),
+      replyRow({
+        replyId: newId(),
+        postId,
+        parentId: commentId,
+        actorId: actor.id,
+        utcDate: SOCIAL_DAY,
+      }),
+      followRow({ recipientId: user.id, actorId: actor.id, utcDate: SOCIAL_DAY }),
+      tagRow({ postId, authorId: actor.id }),
+      reportOutcomeRow({ reportId: newId(), outcome: 'dismissed' }),
+      accountNoticeRow({
+        recipientId: user.id,
+        kind: 'content_removed',
+        subjectType: 'post',
+        subjectId: postId,
+        utcDate: SOCIAL_DAY,
+      }),
+    ];
+    for (const row of singles) {
+      const written = await stored(user.id, row, GROUP_NIGHT);
+      await run(single(written.id), GROUP_NIGHT, push);
+    }
+    expect(push.messages.map((message) => message.data.t)).toEqual([
+      'like',
+      'comment',
+      'reply',
+      'follow',
+      'tag',
+      'report_outcome',
+      'account_notice',
+    ]);
+    for (const message of push.messages) {
+      expect(Object.keys(message.data).sort()).toEqual(['nid', 't', 'url']);
+      expect(message.data.url).toMatch(/^\/(p\/[0-9a-f-]{36}|u\/fixture_actor|activity)$/);
+      expect(JSON.stringify(message.data)).not.toContain('Fixture');
+    }
+  });
+
+  it('the capture client runs every step for a like group push', async () => {
+    const user = await recipient();
+    const device = await token(user.id, 'America/Los_Angeles');
+    const actor = await recipient({ handle: 'fixture_actor' });
+    await stored(
+      user.id,
+      likeRow({ postId: newId(), actorId: actor.id, utcDate: SOCIAL_DAY }),
+      GROUP_NIGHT,
+    );
+    const capture = createCapturePushClient();
+    const result = await runJob(notifyPush, groupOf(user.id, 'like'), {
+      clock: new FakeClock(GROUP_NIGHT),
+      push: capture,
+      env: { EXPO_ACCESS_TOKEN: undefined },
+    });
+    expect(result.outcome, String(result.error)).toBe('completed');
+    expect(result.ctx.env.EXPO_ACCESS_TOKEN).toBeNull();
+    expect(capture.held.map((message) => message.to)).toEqual([device.token]);
+    const stored_ = await tickets();
+    expect(stored_).toHaveLength(1);
+    expect(stored_[0]?.ticketId).toMatch(/^capture-/);
+    expect((await peekQueue('notify.push-receipts')).map((job) => job.data)).toEqual([
+      { ticketRowIds: [stored_[0]?.id], attempt: 1 },
     ]);
   });
 });

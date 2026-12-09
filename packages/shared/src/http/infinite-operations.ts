@@ -4,15 +4,23 @@
  */
 export const INFINITE_OPERATIONS: readonly string[] = [
   'getTopicMoneyList',
+  'listComments',
   'listCorrections',
   'listExplore',
+  'listMyBlocks',
   'listMyBookmarks',
   'listMyDeclarations',
   'listNotifications',
   'listOfficeCandidates',
   'listOfficeDeclarations',
+  'listOfficePosts',
   'listOffices',
   'listPersonMoneyRows',
+  'listPersonPosts',
   'listPersonQuotes',
   'listPersonRecordVotes',
+  'listReplies',
+  'listUserFollowers',
+  'listUserFollowing',
+  'listUserPosts',
 ];

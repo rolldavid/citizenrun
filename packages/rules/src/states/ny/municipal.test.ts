@@ -23,6 +23,8 @@ import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
   CAUCUS_NOTE,
+  NY_CHARTER_CYCLES,
+  NY_MUNI_CHARTER,
   NY_MUNI_CITY,
   NY_MUNI_NYC,
   NY_MUNI_PARTISAN,
@@ -119,6 +121,7 @@ const suite: StateSuiteInput = {
   declaredRules,
   officialHosts: [
     'elections.erie.gov',
+    'elections.ny.gov',
     'tompkinscountyny.gov',
     'westchestergov.com',
     'nysenate.gov',
@@ -191,6 +194,16 @@ const CITY_PLACEHOLDER = office({
   termYears: null,
 });
 
+/** An officer of a city whose charter was read. */
+const charterOffice = (templateKey: string, officeTypeId: string, termYears: number) =>
+  office({
+    templateKey,
+    officeTypeId,
+    jurisdictionKind: 'city',
+    schedule: NY_MUNI_CHARTER,
+    termYears,
+  });
+
 function trackOf(target: OfficeRef, contest: ContestRef, kind: TrackKind) {
   const found = rules.filingTracks({ office: target, contest }).filter((t) => t.track === kind);
   expect(found).toHaveLength(1);
@@ -251,6 +264,7 @@ describe('New York municipal family', () => {
       'ny_muni_nyc',
       'ny_muni_village',
       'ny_muni_city',
+      'ny_muni_charter',
       'ny_muni_partisan',
       'ny_muni_village',
       'ny_muni_city',
@@ -394,18 +408,25 @@ describe('New York municipal family', () => {
   });
 
   it('signatures are the stated number', () => {
+    // Charter § 1057-b(a) caps New York City's petitions, designating and independent alike, and
+    // § 1057-b(b)(1) sets aside the city numbers of Election Law §§ 6-136(2) and 6-142(2).
     const primary: ContestRef = { date: '2025-06-24', kind: 'primary', party: 'democratic' };
     const general: ContestRef = { date: '2025-11-04', kind: 'general', party: null };
     const mayor = trackOf(NYC_MAYOR, primary, 'party_primary').signatures;
-    expect(mayor?.value).toEqual({ kind: 'fixed', count: 7500 });
+    expect(mayor?.value).toEqual({ kind: 'fixed', count: 3750 });
+    expect(mayor?.citation.citation).toBe('New York City Charter § 1057-b(a)(1)');
+    expect(trackOf(NYC_MAYOR, general, 'independent').signatures?.value).toEqual({
+      kind: 'fixed',
+      count: 3750,
+    });
     const council = trackOf(NYC_COUNCIL, primary, 'party_primary').signatures;
-    expect(council?.value).toEqual({ kind: 'fixed', count: 900 });
+    expect(council?.value).toEqual({ kind: 'fixed', count: 450 });
     expect(council?.citation.quote).toBe(
-      '(c-1) For any office to be filled in the city of New York by all the voters of any city council district, nine hundred signatures;',
+      '(3) for the office of member of the city council, four hundred fifty signatures.',
     );
     expect(trackOf(NYC_COUNCIL, general, 'independent').signatures?.value).toEqual({
       kind: 'fixed',
-      count: 2700,
+      count: 450,
     });
     // A town office's count is five per centum of enrolment capped by the larger subdivision's.
     expect(trackOf(SUPERVISOR, primary, 'party_primary').signatures).toBeNull();
@@ -481,6 +502,77 @@ describe('New York municipal family', () => {
     );
     expect(track.closesOn.value).toBe('2030-02-13');
     expect(track.closesOn.citation.citation).toBe('N.Y. Election Law § 1-106(1)');
+  });
+
+  it("the charter cities' offices keep their charters' years", () => {
+    // Buffalo: the mayor in 2001 and each fourth year (§ 4-6), the comptroller and the district
+    // council members in 2003 and every fourth year (§§ 3-5, 7-2).
+    const buffaloMayor = charterOffice('buffalo-mayor', 'mayor', 4);
+    expect(contestsOf(buffaloMayor, 2025)).toEqual(partisanYear('2025-06-24', '2025-11-04'));
+    expect(contestsOf(buffaloMayor, 2027)).toEqual([]);
+    const buffaloSouth = charterOffice('buffalo-council-south', 'city-council', 4);
+    expect(contestsOf(buffaloSouth, 2025)).toEqual([]);
+    expect(contestsOf(buffaloSouth, 2027)).toEqual(partisanYear('2027-06-22', '2027-11-02'));
+    expect(rules.contests({ office: buffaloSouth, year: 2027 }).at(-1)?.dateCitation.citation).toBe(
+      'Buffalo City Charter § 3-5',
+    );
+    // Rochester's mayor: 1985 and every fourth year (§ 3-1).
+    expect(contestsOf(charterOffice('rochester-mayor', 'mayor', 4), 2029)).toEqual(
+      partisanYear('2029-06-26', '2029-11-06'),
+    );
+    // Syracuse: the mayor 1961 and each fourth year (§ 5-201); the auditor 1963 and each four
+    // years (§ 5-504(1)); the district councilors every odd year (§§ 3-101(2)(c), 3-103(1)(b)).
+    expect(contestsOf(charterOffice('syracuse-mayor', 'mayor', 4), 2025)).toEqual(
+      partisanYear('2025-06-24', '2025-11-04'),
+    );
+    const auditor = charterOffice('syracuse-auditor', 'city-officer', 4);
+    expect(contestsOf(auditor, 2025)).toEqual([]);
+    expect(contestsOf(auditor, 2027)).toEqual(partisanYear('2027-06-22', '2027-11-02'));
+    const district = charterOffice('syracuse-council', 'city-council', 2);
+    expect(contestsOf(district, 2025)).toEqual(partisanYear('2025-06-24', '2025-11-04'));
+    expect(contestsOf(district, 2026)).toEqual([]);
+    expect(contestsOf(district, 2027)).toEqual(partisanYear('2027-06-22', '2027-11-02'));
+    // Albany's chief city auditor: first elected in November 2009, four-year terms (§ 201).
+    const albanyAuditor = charterOffice('albany-chief-city-auditor', 'city-officer', 4);
+    expect(contestsOf(albanyAuditor, 2029)).toEqual(partisanYear('2029-06-26', '2029-11-06'));
+    expect(contestsOf(albanyAuditor, 2027)).toEqual([]);
+    // Yonkers: the mayor and districts one, three and five from 2003; the president and districts
+    // two, four and six from 2005 (§ C2-2(B)).
+    expect(contestsOf(charterOffice('yonkers-mayor', 'mayor', 4), 2027)).toEqual(
+      partisanYear('2027-06-22', '2027-11-02'),
+    );
+    expect(
+      contestsOf(charterOffice('yonkers-council-district-3', 'city-council', 4), 2025),
+    ).toEqual([]);
+    expect(
+      contestsOf(charterOffice('yonkers-council-district-4', 'city-council', 4), 2025),
+    ).toEqual(partisanYear('2025-06-24', '2025-11-04'));
+    expect(contestsOf(charterOffice('yonkers-council-president', 'city-council', 4), 2029)).toEqual(
+      partisanYear('2029-06-26', '2029-11-06'),
+    );
+  });
+
+  it('a charter office whose charter states no year has no contest', () => {
+    // Albany § 202 elects its mayor and treasurer every four years and Rochester § 2-22 holds the
+    // city election each odd year, but neither names a year for these offices (D-923).
+    for (const key of ['albany-mayor', 'albany-treasurer', 'rochester-council-at-large']) {
+      expect(NY_CHARTER_CYCLES[key], key).toBeNull();
+      for (const year of [2025, 2026, 2027]) {
+        expect(contestsOf(charterOffice(key, 'mayor', 4), year), key).toEqual([]);
+      }
+    }
+    // An entry the part does not know is a template error.
+    expect(() => contestsOf(charterOffice('ithaca-mayor', 'mayor', 4), 2025)).toThrow(RangeError);
+  });
+
+  it("a charter city's tracks are the designating, opportunity and independent petitions", () => {
+    const mayor = charterOffice('buffalo-mayor', 'mayor', 4);
+    const primary: ContestRef = { date: '2025-06-24', kind: 'primary', party: 'democratic' };
+    const designating = trackOf(mayor, primary, 'party_primary');
+    // No number of § 6-136(2) is written for a city outside New York City.
+    expect([designating.closesOn.value, designating.signatures]).toEqual(['2025-04-03', null]);
+    const general: ContestRef = { date: '2025-11-04', kind: 'general', party: null };
+    expect(trackOf(mayor, general, 'independent').closesOn.value).toBe('2025-05-27');
   });
 
   it('a city whose charter was not read has no contest or track', () => {

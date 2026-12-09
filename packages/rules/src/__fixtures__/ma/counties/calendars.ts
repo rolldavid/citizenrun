@@ -1,6 +1,8 @@
 // The Secretary of the Commonwealth's candidate guides the counties family's fixtures reproduce,
 // each read once and hashed (PIPE-rules-fixtures rule 1). The Secretary's host answers a challenge
-// page to the pipeline's user agent, so each guide is the copy the session's reading tool saved.
+// page to the pipeline's user agent, so each guide is the copy the session's reading tool saved, and
+// the 2024 "How to Run for Office in 2024" page the owner's save of its web.archive.org capture of
+// 13 June 2024, whose digest matches the saved bytes (D-987, D-990).
 import type { RulesFixture } from '../../../types.ts';
 
 export type FixtureSource = RulesFixture['source'];
@@ -10,6 +12,14 @@ export const GUIDE_2022: FixtureSource = {
   url: 'https://www.sec.state.ma.us/divisions/elections/download/getting-on-the-ballot/Candidates-Guide-22.pdf',
   retrievedOn: '2026-12-07',
   sha256: '58a620a7c5451563b71e06bc9fde81b0c0e5565e054ac834781813b24f54b6a1',
+};
+
+export const PAGE_2024: FixtureSource = {
+  title:
+    'Secretary of the Commonwealth of Massachusetts, How to Run for Office in 2024 (web.archive.org capture 20240613184033)',
+  url: 'https://www.sec.state.ma.us/divisions/elections/getting-on-the-ballot/how-to-run-for-office.htm',
+  retrievedOn: '2026-12-08',
+  sha256: 'f5ef84a68ad8b0f5f97096345c4663447d911e3414d63c7f57b1b90a73bb1c74',
 };
 
 export const GUIDE_2026: FixtureSource = {

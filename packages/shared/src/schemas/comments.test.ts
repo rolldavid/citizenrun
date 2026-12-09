@@ -59,6 +59,16 @@ describe('CommentView', () => {
     ).toBe(false);
     expect(CommentViewSchema.safeParse({ ...COMMENT, status: 'removed' }).success).toBe(false);
   });
+
+  it("a reply's own replies are always empty", () => {
+    expect(CommentViewSchema.safeParse({ ...COMMENT, replies: [reply(1)] }).success).toBe(true);
+    for (const nested of [[null], ['x'], [{}], [reply(2)]]) {
+      expect(
+        CommentViewSchema.safeParse({ ...COMMENT, replies: [{ ...reply(1), replies: nested }] })
+          .success,
+      ).toBe(false);
+    }
+  });
 });
 
 describe('comment requests', () => {

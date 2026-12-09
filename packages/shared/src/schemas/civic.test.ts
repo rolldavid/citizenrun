@@ -35,6 +35,7 @@ import {
   ResultViewSchema,
   RunPlanSchema,
   RunPlanStepSchema,
+  SearchItemSchema,
 } from './civic.ts';
 import {
   candidacyViewFusionFixture,
@@ -61,6 +62,7 @@ import {
   publicDeclarationViewFixture,
   resultRetention,
   runPlanFixture,
+  userSummaryFixture,
 } from './civic.fixtures.ts';
 
 /** The dot paths of every optional or defaulted key, walking into objects, arrays and nullables; a `fieldMeta` object's own keys and the keys inside a FieldMeta object are skipped (D-988). */
@@ -872,5 +874,19 @@ describe('party labels', () => {
 
   it('the label has its component id', () => {
     expect(z.globalRegistry.get(PartyLabelSchema)?.id).toBe('PartyLabel');
+  });
+});
+
+describe('SearchItem', () => {
+  it('a search user item parses', () => {
+    const item = { kind: 'user', user: userSummaryFixture };
+    expect(SearchItemSchema.parse(item)).toEqual(item);
+    // The user member carries a user, not an office.
+    expect(SearchItemSchema.safeParse({ kind: 'user', office: officeSummaryFixture }).success).toBe(
+      false,
+    );
+    expect(SearchItemSchema.safeParse({ kind: 'member', user: userSummaryFixture }).success).toBe(
+      false,
+    );
   });
 });

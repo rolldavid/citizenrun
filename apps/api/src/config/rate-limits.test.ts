@@ -135,6 +135,27 @@ describe('rate-limit policies', () => {
       'record.read': RECORD_ROWS['record.read'],
       'record.report': RECORD_ROWS['record.report'],
       'record.reply': RECORD_ROWS['record.reply'],
+      'social.publicRead': [
+        { subject: 'user', action: 'pub_read', limit: 300, window: '1m', store: 'db' },
+        { subject: 'ip', action: 'pub_read', limit: 120, window: '1m', store: 'memory' },
+      ],
+      'social.list': [{ subject: 'user', action: 'list', limit: 60, window: '1m', store: 'db' }],
+      'follow.write': [{ subject: 'user', action: 'follow', limit: 60, window: '1m', store: 'db' }],
+      'block.write': [{ subject: 'user', action: 'block', limit: 30, window: '1m', store: 'db' }],
+      'post.create': [{ subject: 'user', action: 'post', limit: 10, window: '1m', store: 'db' }],
+      'post.delete': [
+        { subject: 'user', action: 'post_del', limit: 30, window: '1m', store: 'db' },
+      ],
+      'like.write': [{ subject: 'user', action: 'like', limit: 120, window: '1m', store: 'db' }],
+      'comment.create': [
+        { subject: 'user', action: 'comment', limit: 20, window: '1m', store: 'db' },
+      ],
+      'comment.delete': [
+        { subject: 'user', action: 'comment_del', limit: 30, window: '1m', store: 'db' },
+      ],
+      'report.create': [
+        { subject: 'user', action: 'report', limit: 10, window: '1m', store: 'db' },
+      ],
       'v1.unmatched': [
         { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },
       ],

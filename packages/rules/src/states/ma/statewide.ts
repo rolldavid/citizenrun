@@ -2,14 +2,21 @@
 // election of the statewide executive offices, the Governor's Council, both chambers and the
 // federal offices; the two-step nomination papers of a party candidate (submitted to the local
 // registrars on the 28th day before the filing day, then filed with the state secretary) and of an
-// unenrolled candidate; the member-elected seats of the state's retirement and investment boards,
+// unenrolled candidate, and the day a candidate may last withdraw; the member-elected seats of the state's retirement and investment boards,
 // which have no public contest; and the run plans of the family's office types.
 //
 // Every filing day is a Tuesday fixed by statute, and the registrars' day is four weeks earlier, so
 // no day of the family falls on a Sunday or on a legal holiday M.G.L. c. 4, § 9 would move it from
-// (the declaration's proof is in the family test); no roll is applied.
+// (the declaration's proof is in the family test); no roll is applied. The last day to withdraw is
+// the Friday after the filing day, which no legal holiday reaches either.
 import type { StateRulesPart } from '../../compose.ts';
-import { TUESDAY, daysBefore, nthWeekdayOfMonth, novemberElectionDay } from '../../dates.ts';
+import {
+  TUESDAY,
+  addDays,
+  daysBefore,
+  nthWeekdayOfMonth,
+  novemberElectionDay,
+} from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -54,17 +61,23 @@ const C53_S44 = `${GENERAL_LAWS}/Chapter53/Section44`;
 const C53_S48 = `${GENERAL_LAWS}/Chapter53/Section48`;
 const C54_S62 = `${GENERAL_LAWS}/Chapter54/Section62`;
 const C55_S5 = `${GENERAL_LAWS}/Chapter55/Section5`;
+const C55B_S5 = `${GENERAL_LAWS}/Chapter55B/Section5`;
+const ACTS_2022_C22 = 'https://malegislature.gov/Laws/SessionLaws/Acts/2022/Chapter22';
+// The Secretary of the Commonwealth's page for state, district and county candidates, as it read
+// for 2024 (the owner's saved copy of its web.archive.org capture of 13 June 2024; D-987, D-990).
+const HOW_TO_RUN =
+  'https://www.sec.state.ma.us/divisions/elections/getting-on-the-ballot/how-to-run-for-office.htm';
 const ACTS_2023_C77 = 'https://malegislature.gov/Laws/SessionLaws/Acts/2023/Chapter77';
 const ACTS_2025_C34 = 'https://malegislature.gov/Laws/SessionLaws/Acts/2025/Chapter34';
 
 /**
- * Filing tracks serve the contests of 2022 and later: the sections quoted stood in these words
- * through the session laws of 2022 to 2025 read, none of which amends them. Contests serve 2024
- * and later, the first year whose primary parties an election authority's publication names.
+ * Filing tracks and contests serve 2022 and later: the sections quoted stood in these words
+ * through the session laws of 2022 to 2025 read, none of which amends them, and the Secretary of
+ * the Commonwealth's 2022 guide names that year's primary parties.
  */
 const SERVED_FROM: IsoDate = '2022-01-01';
 const FIRST_TRACK_YEAR = 2022;
-const FIRST_CONTEST_YEAR = 2024;
+const FIRST_CONTEST_YEAR = 2022;
 const LAST_SERVED_YEAR = 2100;
 
 function cite(citation: string, sourceUrl: string, quote: string): Citation {
@@ -83,6 +96,20 @@ const STATUTORY_PRIMARY = cite(
 );
 /** The primaries the General Court set by special act, each for its year only. */
 const PRIMARY_BY_ACT: ReadonlyMap<number, Computed<IsoDate>> = new Map([
+  [
+    2022,
+    {
+      value: '2022-09-06',
+      citation: {
+        citation: 'St. 2022, c. 22, § 16',
+        sourceUrl: ACTS_2022_C22,
+        quote:
+          'Notwithstanding section 28 of chapter 53 of the General Laws or any other general or special law to the contrary, the state primary in 2022 shall be held on Tuesday, September 6, 2022.',
+        validFrom: '2022-02-12',
+        validTo: '2022-12-31',
+      },
+    },
+  ],
   [
     2024,
     {
@@ -114,10 +141,14 @@ const PRIMARY_BY_ACT: ReadonlyMap<number, Computed<IsoDate>> = new Map([
 ]);
 
 /**
- * The parties whose primaries the election authorities list: in 2024 the Worcester Election
- * Commission's state primary guide (Democrat, Republican, Libertarian); from 2026 the Cambridge
- * Election Commission's list of state primary candidates (Democratic, Republican). A later year
- * takes the newest list until a newer one is published.
+ * The parties whose primaries the election authorities list. The Secretary of the Commonwealth:
+ * 2022, "Currently there are two recognized political parties in Massachusetts: Democratic and
+ * Republican." (the 2022 candidate's guide); 2024, "There are three recognized political parties
+ * in Massachusetts: Democratic Party Republican Party Libertarian Party" (How to Run for Office in
+ * 2024), as the Worcester Election Commission's state primary guide also lists them; 2026, "If you
+ * are registered in a political party (Democratic or Republican)" (the 2026 guide), as the
+ * Cambridge Election Commission's list of state primary candidates also does. A later year takes
+ * the newest list until a newer one is published.
  */
 function primaryParties(year: number): readonly string[] {
   return year === 2024 ? ['democratic', 'republican', 'libertarian'] : ['democratic', 'republican'];
@@ -143,10 +174,30 @@ const UNENROLLED_STATEWIDE_DAY = cite(
   C53_S10,
   'Certificates of nomination or nomination papers for the office of senator in congress, representative in congress, governor, lieutenant governor, attorney general, treasurer and receiver-general, state auditor and state secretary, shall be filed on or before the last Tuesday in August of the year in which a state election is to be held.',
 );
+/**
+ * The hour of a party candidate's filing with the Secretary: section 48 states none, and section
+ * 10's does not reach primary candidates (§ 6), so the Secretary's calendar gives it, as the party
+ * family's calendar does for the committees. The 2022 and 2026 guides print the same 5 p.m.
+ */
+const SECRETARY_HOUR = cite(
+  'M.G.L. c. 53, § 48; Secretary of the Commonwealth, How to Run for Office in 2024',
+  HOW_TO_RUN,
+  'Deadlines are at 5 p.m. unless otherwise noted.',
+);
 const UNENROLLED_HOUR = cite(
   'M.G.L. c. 53, § 10',
   C53_S10,
   "Certificates of nomination and nomination papers shall be filed before five o'clock in the afternoon of the last day fixed therefor.",
+);
+/**
+ * The last day to withdraw: section 13 allows a withdrawal "within the time prescribed by section
+ * eleven for filing objections", which section 11 leaves to chapter 55B; its section 5 gives
+ * seventy-two hours from 5 p.m. of the filing day, so the Friday after the filing Tuesday.
+ */
+const WITHDRAWAL_DAY = cite(
+  'M.G.L. c. 55B, § 5',
+  C55B_S5,
+  "Objections to certificates of nomination and nomination papers for candidates at a presidential primary, state primary, or state election shall be filed with the state secretary within seventy-two hours succeeding five o'clock post meridian of the last day fixed for filing nomination papers.",
 );
 const REGISTRARS_DAY = cite(
   'M.G.L. c. 53, § 7',
@@ -265,6 +316,11 @@ function unenrolledFilingDay(office: OfficeRef, year: number): Computed<IsoDate>
     : computed(nthWeekdayOfMonth(year, 8, TUESDAY, -1), UNENROLLED_STATEWIDE_DAY);
 }
 
+/** Chapter 55B, section 5 (by chapter 53, section 13): three days after the filing day. */
+function withdrawalDay(filing: IsoDate): Computed<IsoDate> {
+  return computed(addDays(filing, 3), WITHDRAWAL_DAY);
+}
+
 /** Section 7: the registrars' day, the 28th day before the filing day. */
 function registrarsDay(filing: IsoDate): Computed<IsoDate> {
   return computed(daysBefore(filing, 28), REGISTRARS_DAY);
@@ -301,8 +357,7 @@ function partyPrimary(office: OfficeRef, year: number): TrackOut {
     track: 'party_primary',
     opensOn: null,
     closesOn: closes,
-    // Section 48 states no hour, and section 10's does not reach primary candidates (§ 6).
-    closesTime: null,
+    closesTime: computed('17:00', SECRETARY_HOUR),
     petitionOpens: null,
     petitionDue: registrarsDay(closes.value),
     // No section read sets a filing fee.
@@ -310,7 +365,7 @@ function partyPrimary(office: OfficeRef, year: number): TrackOut {
     signatures: partySignatures(office),
     alternatives: [],
     whereToFile: computed(SECRETARY, closes.citation),
-    withdrawalDeadline: null,
+    withdrawalDeadline: withdrawalDay(closes.value),
   };
 }
 
@@ -328,7 +383,7 @@ function unenrolled(office: OfficeRef, year: number): TrackOut {
     signatures: unenrolledSignatures(office),
     alternatives: [],
     whereToFile: computed(SECRETARY, closes.citation),
-    withdrawalDeadline: null,
+    withdrawalDeadline: withdrawalDay(closes.value),
   };
 }
 

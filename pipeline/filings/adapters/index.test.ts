@@ -23,12 +23,13 @@ function built(id: string): boolean {
 
 const ids = FILING_ADAPTERS.map((adapter) => adapter.id);
 
-/** The state units with a registered list: the pilot states (D-080), California, Tennessee, Utah, and Colorado and Nebraska (owner-saved copies, D-989). */
+/** The state units with a registered list: the pilot states (D-080), California, Tennessee, Utah, and Colorado, Montana and Nebraska (owner-saved copies). */
 const UNIT_STATES: ReadonlySet<string> = new Set([
   'CA',
   'CO',
   'IL',
   'LA',
+  'MT',
   'NC',
   'NE',
   'OH',
@@ -55,9 +56,11 @@ describe('the filing adapter registry', () => {
     const expected = new Set([
       'ca-sos',
       'co-sos',
+      'co-tracer-candidates',
       'fec',
       'fec-f2',
       ...(built('la-sos') ? ['la-sos'] : []),
+      'mt-sos',
       ...(built('nc-sbe') ? ['nc-sbe'] : []),
       'ne-sos',
       ...(built('tn-sos') ? ['tn-sos'] : []),
@@ -125,7 +128,9 @@ describe('the filing adapter registry', () => {
       'tn-sos': 'fragmented',
       'ut-ltgov': 'fragmented',
       'co-sos': 'single_file',
+      'co-tracer-candidates': 'single_file',
       'ne-sos': 'single_file',
+      'mt-sos': 'form_driven',
     };
     for (const [id, adapterClass] of Object.entries(expected)) {
       const adapter = adapterById(id);
@@ -152,7 +157,11 @@ describe('the filing adapter registry', () => {
 
 describe('the finance registration sources', () => {
   it('are registered adapters of their states', () => {
-    expect([...FINANCE_REGISTRATION_IDS].sort()).toEqual(['tx-finance', 'wa-finance']);
+    expect([...FINANCE_REGISTRATION_IDS].sort()).toEqual([
+      'co-tracer-candidates',
+      'tx-finance',
+      'wa-finance',
+    ]);
     for (const id of FINANCE_REGISTRATION_IDS) {
       expect(adapterById(id)?.state, id).toBe(id.slice(0, 2).toUpperCase());
     }

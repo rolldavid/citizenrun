@@ -1,6 +1,6 @@
 import { ApiError } from '@citizenrun/shared';
 import type { ErrorCode, SignInIntent, SignupDetails } from '@citizenrun/shared';
-import { enqueueOf, flagsOf } from '../../deps.ts';
+import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
 import { parseAdminEmails } from '../../middleware/gates.ts';
@@ -85,7 +85,7 @@ export async function providerSignIn(
   }
 
   // 2. A refusal or a reauth mismatch consumes the nonce in its own transaction.
-  const first = await resolveIdentity(deps.db, identity);
+  const first = await resolveIdentity(deps.db, identity, deps.keyRing);
   const refused = refusalOf(first, intent, viewer);
   if (refused !== null) {
     await deps.db.transaction((tx) => consumeNonce(tx, usable.secretHash));
@@ -101,7 +101,7 @@ export async function providerSignIn(
     signup: input.signup,
     platform: input.platform,
     addrHash: input.addrHash,
-    flags: await readStateRulesAhead(flagsOf(deps), input.signup),
+    flags: await readStateRulesAhead(deps, input.signup),
     now,
   } as const;
   if (first.kind === 'new') {
@@ -119,7 +119,7 @@ export async function providerSignIn(
     }
     let checked = first.kind === 'new';
     for (let attempt = 1; attempt <= MAX_RESOLUTIONS; attempt += 1) {
-      const resolution = await resolveIdentity(tx, identity);
+      const resolution = await resolveIdentity(tx, identity, deps.keyRing);
       const refusal = refusalOf(resolution, intent, viewer);
       if (refusal !== null) {
         return { refuse: refusal };

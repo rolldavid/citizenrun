@@ -6,11 +6,19 @@ import {
   DeadlineChangedTargetSchema,
   DeadlineReminderTargetSchema,
   PublicDeclarationTargetSchema,
+  TARGET_SCHEMAS,
   accountNoticeRow,
   adminAlertRow,
+  commentRow,
   deadlineChangedRow,
   deadlineReminderRow,
+  followRow,
+  likeRow,
   publicDeclarationRow,
+  replyRow,
+  reportOutcomeRow,
+  tagRow,
+  targetSchemaFor,
 } from './storage.ts';
 import type { NotificationRowInput, ReminderThreshold } from './storage.ts';
 
@@ -350,5 +358,170 @@ describe('adminAlertRow', () => {
     expect(() =>
       adminAlertRow({ ...base, kind: 'report_sla', subjectType: 'report', subjectId: 'r-1' }),
     ).toThrow();
+  });
+});
+
+const POST = '018f0000-0000-7000-8000-000000000011';
+const ACTOR = '018f0000-0000-7000-8000-000000000012';
+const COMMENT = '018f0000-0000-7000-8000-000000000013';
+const PARENT = '018f0000-0000-7000-8000-000000000014';
+const REPORT = '018f0000-0000-7000-8000-000000000015';
+const DAY = '2027-03-05';
+
+describe('social notification builders', () => {
+  it('a like row', () => {
+    expect(likeRow({ postId: POST, actorId: ACTOR, utcDate: DAY })).toEqual({
+      type: 'like',
+      actorId: ACTOR,
+      target: { type: 'post', id: POST },
+      groupKey: `like:${POST}`,
+      dedupeKey: `like:${POST}:${ACTOR}:2027-03-05`,
+      pinned: false,
+    } satisfies NotificationRowInput);
+  });
+
+  it('a comment row and a reply row', () => {
+    expect(commentRow({ commentId: COMMENT, postId: POST, actorId: ACTOR, utcDate: DAY })).toEqual({
+      type: 'comment',
+      actorId: ACTOR,
+      target: { type: 'comment', id: COMMENT, post_id: POST },
+      groupKey: `comment:${POST}`,
+      dedupeKey: `comment:${POST}:${ACTOR}:2027-03-05`,
+      pinned: false,
+    } satisfies NotificationRowInput);
+    expect(
+      replyRow({ replyId: COMMENT, postId: POST, parentId: PARENT, actorId: ACTOR, utcDate: DAY }),
+    ).toEqual({
+      type: 'reply',
+      actorId: ACTOR,
+      target: { type: 'comment', id: COMMENT, post_id: POST, parent_id: PARENT },
+      groupKey: `reply:${PARENT}`,
+      dedupeKey: `reply:${PARENT}:${ACTOR}:2027-03-05`,
+      pinned: false,
+    } satisfies NotificationRowInput);
+  });
+
+  it('a follow row', () => {
+    expect(followRow({ recipientId: RECIPIENT, actorId: ACTOR, utcDate: DAY })).toEqual({
+      type: 'follow',
+      actorId: ACTOR,
+      target: { type: 'user', id: RECIPIENT },
+      groupKey: `follow:${RECIPIENT}`,
+      dedupeKey: `follow:${RECIPIENT}:${ACTOR}:2027-03-05`,
+      pinned: false,
+    } satisfies NotificationRowInput);
+  });
+
+  it('a tag row is grouped per day and deduped per post', () => {
+    const row = tagRow({ postId: POST, authorId: ACTOR });
+    expect(row).toEqual({
+      type: 'tag',
+      actorId: ACTOR,
+      target: { type: 'post', id: POST },
+      groupKey: 'tag',
+      dedupeKey: `tag:${POST}`,
+      pinned: false,
+    } satisfies NotificationRowInput);
+    // Another post of the same author is a second row of the same group.
+    const other = tagRow({ postId: COMMENT, authorId: ACTOR });
+    expect(other.groupKey).toBe(row.groupKey);
+    expect(other.dedupeKey).not.toBe(row.dedupeKey);
+  });
+
+  it('a report outcome row', () => {
+    for (const outcome of ['actioned', 'dismissed'] as const) {
+      expect(reportOutcomeRow({ reportId: REPORT, outcome })).toEqual({
+        type: 'report_outcome',
+        actorId: null,
+        target: { type: 'report', id: REPORT, outcome },
+        groupKey: null,
+        dedupeKey: `report_outcome:${REPORT}`,
+        pinned: false,
+      } satisfies NotificationRowInput);
+    }
+  });
+
+  it('admin alert keys carry their suffixes', () => {
+    const base = { subjectId: SUBJECT, utcDate: DAY } as const;
+    expect(
+      adminAlertRow({
+        ...base,
+        kind: 'removal_overdue',
+        subjectType: 'removal_request',
+        window: null,
+      }).dedupeKey,
+    ).toBe(`admin_alert:removal_overdue:${SUBJECT}:2027-03-05`);
+    expect(
+      adminAlertRow({ ...base, kind: 'cybertip_task', subjectType: 'legal_hold', window: null })
+        .dedupeKey,
+    ).toBe(`admin_alert:cybertip_task:${SUBJECT}:2027-03-05`);
+    for (const window of ['12h', '2h'] as const) {
+      expect(
+        adminAlertRow({ ...base, kind: 'removal_due', subjectType: 'removal_request', window })
+          .dedupeKey,
+      ).toBe(`admin_alert:removal_due:${SUBJECT}:${window}`);
+    }
+    expect(
+      adminAlertRow({ ...base, kind: 'auto_hidden', subjectType: 'post', window: null }).dedupeKey,
+    ).toBe(`admin_alert:auto_hidden:${SUBJECT}`);
+    expect(() =>
+      adminAlertRow({ ...base, kind: 'removal_due', subjectType: 'removal_request', window: null }),
+    ).toThrow(RangeError);
+    expect(() =>
+      adminAlertRow({ ...base, kind: 'auto_hidden', subjectType: 'post', window: '2h' }),
+    ).toThrow(RangeError);
+  });
+
+  it('targets hold no text', () => {
+    const rows = [
+      likeRow({ postId: POST, actorId: ACTOR, utcDate: DAY }),
+      commentRow({ commentId: COMMENT, postId: POST, actorId: ACTOR, utcDate: DAY }),
+      replyRow({ replyId: COMMENT, postId: POST, parentId: PARENT, actorId: ACTOR, utcDate: DAY }),
+      followRow({ recipientId: RECIPIENT, actorId: ACTOR, utcDate: DAY }),
+      tagRow({ postId: POST, authorId: ACTOR }),
+      reportOutcomeRow({ reportId: REPORT, outcome: 'dismissed' }),
+    ];
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+    const words = new Set(['post', 'comment', 'user', 'report', 'dismissed']);
+    for (const row of rows) {
+      for (const value of Object.values(row.target)) {
+        expect(typeof value, row.type).toBe('string');
+        expect(uuid.test(String(value)) || words.has(String(value)), String(value)).toBe(true);
+      }
+      // Each row parses with its type's one schema, which refuses an extra key.
+      expect(targetSchemaFor(row.type).safeParse(row.target).success, row.type).toBe(true);
+      expect(
+        targetSchemaFor(row.type).safeParse({ ...row.target, note: 'free text' }).success,
+        row.type,
+      ).toBe(false);
+    }
+  });
+
+  it('a bad social input throws', () => {
+    expect(() => likeRow({ postId: 'p-1', actorId: ACTOR, utcDate: DAY })).toThrow();
+    expect(() => likeRow({ postId: POST, actorId: ACTOR, utcDate: '5 March' })).toThrow();
+    expect(() => followRow({ recipientId: RECIPIENT, actorId: 'a', utcDate: DAY })).toThrow();
+    expect(() => tagRow({ postId: POST, authorId: 'someone' })).toThrow();
+    expect(
+      () => reportOutcomeRow({ reportId: REPORT, outcome: 'open' as 'dismissed' }), // a value outside the union, on purpose
+    ).toThrow();
+  });
+
+  it('every stored type has one target schema', () => {
+    expect(Object.keys(TARGET_SCHEMAS).sort()).toEqual(
+      [
+        'account_notice',
+        'admin_alert',
+        'comment',
+        'deadline_changed',
+        'deadline_reminder',
+        'follow',
+        'like',
+        'public_declaration',
+        'reply',
+        'report_outcome',
+        'tag',
+      ].sort(),
+    );
   });
 });

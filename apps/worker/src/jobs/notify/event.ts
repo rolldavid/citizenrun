@@ -1,11 +1,17 @@
 import {
   accountNoticeRow,
   adminAlertRow,
+  commentRow,
   deadlineChangedRow,
+  followRow,
   insertNotificationRows,
+  likeRow,
   publicDeclarationRow,
+  replyRow,
+  reportOutcomeRow,
+  tagRow,
 } from '@citizenrun/db';
-import type { NotificationInsert, Tx } from '@citizenrun/db';
+import type { NotificationInsert, NotificationRowInput, Tx } from '@citizenrun/db';
 import { assertNever, newId, resolveNotificationSetting } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -14,12 +20,19 @@ import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { NOTIFY_BATCH_SIZE, enqueuePushFor } from './batching.ts';
+import { adminRecipients, socialRecipient, tagRecipients } from './social-recipients.ts';
+import type { Recipient as SocialRecipient } from './social-recipients.ts';
 
 type NotifyEventPayload = JobPayload<'notify.event'>;
 type PublicDeclarationEvent = Extract<NotifyEventPayload, { event: 'public_declaration' }>;
 type DeadlineChangedEvent = Extract<NotifyEventPayload, { event: 'deadline_changed' }>;
 type AccountNoticeEvent = Extract<NotifyEventPayload, { event: 'account_notice' }>;
 type AdminAlertEvent = Extract<NotifyEventPayload, { event: 'admin_alert' }>;
+type LikeEvent = Extract<NotifyEventPayload, { event: 'like' }>;
+type CommentLiveEvent = Extract<NotifyEventPayload, { event: 'comment_live' }>;
+type FollowEvent = Extract<NotifyEventPayload, { event: 'follow' }>;
+type PostLiveEvent = Extract<NotifyEventPayload, { event: 'post_live' }>;
+type ReportDecidedEvent = Extract<NotifyEventPayload, { event: 'report_decided' }>;
 
 /** Why an event writes no notification; logged as `notify.event.dropped`. */
 type DropReason =
@@ -32,7 +45,15 @@ type DropReason =
   | 'bundle_not_loaded'
   | 'recipient_inactive'
   | 'not_mine'
-  | 'not_ready';
+  | 'not_ready'
+  | 'not_live'
+  | 'no_recipient'
+  | 'undecided'
+  | 'no_reporter'
+  | 'not_suspended'
+  | 'not_active'
+  | 'not_removed'
+  | 'not_failed';
 
 type Counts = { recipients: number; inserted: number };
 
@@ -299,16 +320,379 @@ async function deadlineChanged(
   finish(ctx, event, { recipients: 1, inserted });
 }
 
+/** One row to write for one recipient. */
+type Planned = { recipient: SocialRecipient; row: NotificationRowInput };
+
+/** The email a written row sends, decided from its recipient's settings; null for none. */
+type EmailFor = (
+  notificationId: string,
+  recipient: SocialRecipient,
+) => JobPayload<'notify.email'> | null;
+
+const NO_EMAIL: EmailFor = () => null;
+
+// Steps 4 and 5 for the planned rows, a batch per transaction: the rows, and for each inserted
+// row its push (never for an admin alert, D-801) and its email. Returns the rows inserted.
+async function writePlanned(
+  ctx: JobContext,
+  planned: readonly Planned[],
+  emailFor: EmailFor,
+): Promise<number> {
+  let inserted = 0;
+  for (let start = 0; start < planned.length; start += NOTIFY_BATCH_SIZE) {
+    const batch = planned.slice(start, start + NOTIFY_BATCH_SIZE);
+    const byId = new Map(batch.map((plan) => [newId(), plan]));
+    inserted += await ctx.db.transaction(async (tx) => {
+      const created = await insertNotificationRows(
+        tx,
+        [...byId].map(([id, plan]) => ({ ...plan.row, id, userId: plan.recipient.userId })),
+      );
+      for (const notification of created) {
+        const plan = byId.get(notification.id);
+        if (plan === undefined) {
+          continue;
+        }
+        const { type } = plan.row;
+        if (
+          type !== 'admin_alert' &&
+          resolveNotificationSetting(plan.recipient.notificationSettings, type, 'push')
+        ) {
+          await enqueuePushFor(ctx.enqueue, tx, {
+            id: notification.id,
+            userId: notification.userId,
+            type,
+          });
+        }
+        const email = emailFor(notification.id, plan.recipient);
+        if (email !== null) {
+          await ctx.enqueue('notify.email', email, { tx });
+        }
+      }
+      return created.length;
+    });
+  }
+  return inserted;
+}
+
+// A recipient's account row, for the notices about their own account.
+async function accountOf(
+  ctx: JobContext,
+  userId: string,
+): Promise<{ status: string; notification_settings: unknown } | null> {
+  const [user] = await ctx.db.execute<{ status: string; notification_settings: unknown }>(
+    sql`select status, notification_settings from users where id = ${userId}::uuid`,
+    'objects',
+  );
+  return user ?? null;
+}
+
+async function like(payload: LikeEvent, ctx: JobContext, now: Date): Promise<void> {
+  const { event } = payload;
+  // index: likes_pkey; posts_pkey
+  const [subject] = await ctx.db.execute<{ author_id: string }>(
+    sql`select p.author_id from likes l join posts p on p.id = l.post_id
+        where l.user_id = ${payload.actorId}::uuid and l.post_id = ${payload.postId}::uuid`,
+    'objects',
+  );
+  if (subject === undefined) {
+    drop(ctx, event, 'gone');
+    return;
+  }
+  const recipient = await socialRecipient(ctx.db, {
+    actorId: payload.actorId,
+    recipientId: subject.author_id,
+  });
+  if (recipient === null) {
+    drop(ctx, event, 'no_recipient');
+    return;
+  }
+  const row = likeRow({
+    postId: payload.postId,
+    actorId: payload.actorId,
+    utcDate: utcDateOf(now),
+  });
+  const inserted = await writePlanned(ctx, [{ recipient, row }], NO_EMAIL);
+  finish(ctx, event, { recipients: 1, inserted });
+}
+
+type CommentSubject = {
+  post_id: string;
+  parent_id: string | null;
+  author_id: string;
+  status: string;
+  post_author: string;
+  parent_author: string | null;
+};
+
+// A top-level comment tells the post's author; a reply tells the parent's author and not also
+// the post's (PC3C-45).
+async function commentLive(payload: CommentLiveEvent, ctx: JobContext, now: Date): Promise<void> {
+  const { event } = payload;
+  // index: comments_pkey; posts_pkey
+  const [subject] = await ctx.db.execute<CommentSubject>(
+    sql`select c.post_id, c.parent_id, c.author_id, c.status,
+               p.author_id as post_author, pc.author_id as parent_author
+        from comments c
+        join posts p on p.id = c.post_id
+        left join comments pc on pc.id = c.parent_id
+        where c.id = ${payload.commentId}::uuid`,
+    'objects',
+  );
+  if (subject === undefined) {
+    drop(ctx, event, 'gone');
+    return;
+  }
+  if (subject.status !== 'live') {
+    drop(ctx, event, 'not_live');
+    return;
+  }
+  const utcDate = utcDateOf(now);
+  let recipientId: string;
+  let row: NotificationRowInput;
+  if (subject.parent_id === null) {
+    recipientId = subject.post_author;
+    row = commentRow({
+      commentId: payload.commentId,
+      postId: subject.post_id,
+      actorId: subject.author_id,
+      utcDate,
+    });
+  } else {
+    if (subject.parent_author === null) {
+      drop(ctx, event, 'gone');
+      return;
+    }
+    recipientId = subject.parent_author;
+    row = replyRow({
+      replyId: payload.commentId,
+      postId: subject.post_id,
+      parentId: subject.parent_id,
+      actorId: subject.author_id,
+      utcDate,
+    });
+  }
+  const recipient = await socialRecipient(ctx.db, { actorId: subject.author_id, recipientId });
+  if (recipient === null) {
+    drop(ctx, event, 'no_recipient');
+    return;
+  }
+  const inserted = await writePlanned(ctx, [{ recipient, row }], NO_EMAIL);
+  finish(ctx, event, { recipients: 1, inserted });
+}
+
+async function follow(payload: FollowEvent, ctx: JobContext, now: Date): Promise<void> {
+  const { event } = payload;
+  // A followed person's owner is not told yet.
+  if (payload.targetType !== 'user') {
+    ctx.log.warn('notify.event.unsupported', {
+      notifyEvent: event,
+      targetType: payload.targetType,
+    });
+    return;
+  }
+  // index: follows_pkey
+  const found = await ctx.db.execute<{ one: number }>(
+    sql`select 1 as one from follows
+        where follower_id = ${payload.followerId}::uuid and target_type = 'user'
+          and target_id = ${payload.targetId}::uuid`,
+    'objects',
+  );
+  if (found.length === 0) {
+    drop(ctx, event, 'gone');
+    return;
+  }
+  const recipient = await socialRecipient(ctx.db, {
+    actorId: payload.followerId,
+    recipientId: payload.targetId,
+  });
+  if (recipient === null) {
+    drop(ctx, event, 'no_recipient');
+    return;
+  }
+  const row = followRow({
+    recipientId: payload.targetId,
+    actorId: payload.followerId,
+    utcDate: utcDateOf(now),
+  });
+  const inserted = await writePlanned(ctx, [{ recipient, row }], NO_EMAIL);
+  finish(ctx, event, { recipients: 1, inserted });
+}
+
+// A post that went live tells the users it tags (and the owners of the people it tags) who admit
+// the author's tags.
+async function postLive(payload: PostLiveEvent, ctx: JobContext): Promise<void> {
+  const { event } = payload;
+  const [post] = await ctx.db.execute<{ author_id: string; status: string }>(
+    sql`select author_id, status from posts where id = ${payload.postId}::uuid`,
+    'objects',
+  );
+  if (post === undefined) {
+    drop(ctx, event, 'gone');
+    return;
+  }
+  if (post.status !== 'live') {
+    drop(ctx, event, 'not_live');
+    return;
+  }
+  const recipients = await tagRecipients(ctx.db, {
+    postId: payload.postId,
+    authorId: post.author_id,
+  });
+  const row = tagRow({ postId: payload.postId, authorId: post.author_id });
+  const inserted = await writePlanned(
+    ctx,
+    recipients.map((recipient) => ({ recipient, row })),
+    NO_EMAIL,
+  );
+  finish(ctx, event, { recipients: recipients.length, inserted });
+}
+
+async function reportDecided(payload: ReportDecidedEvent, ctx: JobContext): Promise<void> {
+  const { event } = payload;
+  const [report] = await ctx.db.execute<{ reporter_id: string | null; status: string }>(
+    sql`select reporter_id, status from reports where id = ${payload.reportId}::uuid`,
+    'objects',
+  );
+  if (report === undefined) {
+    drop(ctx, event, 'gone');
+    return;
+  }
+  if (report.status !== 'actioned' && report.status !== 'dismissed') {
+    drop(ctx, event, 'undecided');
+    return;
+  }
+  if (report.reporter_id === null) {
+    drop(ctx, event, 'no_reporter');
+    return;
+  }
+  const reporter = await accountOf(ctx, report.reporter_id);
+  if (reporter?.status !== 'active') {
+    drop(ctx, event, 'recipient_inactive');
+    return;
+  }
+  const row = reportOutcomeRow({ reportId: payload.reportId, outcome: report.status });
+  const recipient = {
+    userId: report.reporter_id,
+    notificationSettings: reporter.notification_settings,
+  };
+  const inserted = await writePlanned(ctx, [{ recipient, row }], NO_EMAIL);
+  finish(ctx, event, { recipients: 1, inserted });
+}
+
+// Step 1 of an account notice: whether its subject still holds the state the notice tells of.
+async function noticeHolds(
+  ctx: JobContext,
+  payload: AccountNoticeEvent,
+): Promise<DropReason | null> {
+  const { kind, userId, subjectType, subjectId } = payload;
+  const exists = async (query: ReturnType<typeof sql>): Promise<boolean> =>
+    (await ctx.db.execute<{ one: number }>(query, 'objects')).length > 0;
+  switch (kind) {
+    case 'suspended':
+      return (await exists(
+        sql`select 1 as one from users where id = ${userId}::uuid and status = 'suspended'`,
+      ))
+        ? null
+        : 'not_suspended';
+    case 'restored':
+      return (await exists(
+        sql`select 1 as one from users where id = ${userId}::uuid and status = 'active'`,
+      ))
+        ? null
+        : 'not_active';
+    case 'content_removed': {
+      let query: ReturnType<typeof sql> | null = null;
+      if (subjectType === 'post') {
+        query = sql`select 1 as one from posts where id = ${subjectId}::uuid
+                      and status = 'removed' and author_id = ${userId}::uuid`;
+      } else if (subjectType === 'comment') {
+        query = sql`select 1 as one from comments where id = ${subjectId}::uuid
+                      and status = 'removed' and author_id = ${userId}::uuid`;
+      } else if (subjectType === 'declaration') {
+        query = sql`select 1 as one from declarations where id = ${subjectId}::uuid
+                      and hidden_at is not null and user_id = ${userId}::uuid`;
+      }
+      return query !== null && (await exists(query)) ? null : 'not_removed';
+    }
+    case 'post_failed':
+      return subjectType === 'post' &&
+        (await exists(
+          sql`select 1 as one from posts where id = ${subjectId}::uuid
+                and status = 'failed' and author_id = ${userId}::uuid`,
+        ))
+        ? null
+        : 'not_failed';
+    case 'profile_reset':
+      return (await exists(sql`select 1 as one from users where id = ${userId}::uuid`))
+        ? null
+        : 'gone';
+    case 'export_ready':
+    case 'links_approved':
+    case 'links_rejected':
+      // Handled before this check.
+      return 'gone';
+    default:
+      return assertNever(kind);
+  }
+}
+
+// The moderation notices. A suspension is written to its suspended recipient; every other
+// notice needs an active one (step 3). Only suspensions and restorations are emailed.
+async function accountNoticeOfModeration(
+  payload: AccountNoticeEvent,
+  ctx: JobContext,
+  now: Date,
+): Promise<void> {
+  const { event, kind } = payload;
+  const reason = await noticeHolds(ctx, payload);
+  if (reason !== null) {
+    drop(ctx, event, reason);
+    return;
+  }
+  const account = await accountOf(ctx, payload.userId);
+  const wanted = kind === 'suspended' ? 'suspended' : 'active';
+  if (account?.status !== wanted) {
+    drop(ctx, event, 'recipient_inactive');
+    return;
+  }
+  const row = accountNoticeRow({
+    recipientId: payload.userId,
+    kind,
+    subjectType: payload.subjectType,
+    subjectId: payload.subjectId,
+    utcDate: utcDateOf(now),
+  });
+  const emailed = kind === 'suspended' || kind === 'restored';
+  const inserted = await writePlanned(
+    ctx,
+    [
+      {
+        recipient: { userId: payload.userId, notificationSettings: account.notification_settings },
+        row,
+      },
+    ],
+    (notificationId, recipient) =>
+      emailed &&
+      resolveNotificationSetting(recipient.notificationSettings, 'account_notice', 'email')
+        ? { template: 'account_notice', notificationId }
+        : null,
+  );
+  finish(ctx, event, { recipients: 1, inserted });
+}
+
 async function accountNotice(
   payload: AccountNoticeEvent,
   ctx: JobContext,
   now: Date,
 ): Promise<void> {
   const { event, kind } = payload;
-  // The other kinds arrive with the milestones that raise them.
-  if (kind !== 'export_ready') {
+  // The two links notices are not written yet.
+  if (kind === 'links_approved' || kind === 'links_rejected') {
     ctx.log.warn('notify.event.unsupported', { notifyEvent: event, kind });
     return;
+  }
+  if (kind !== 'export_ready') {
+    return accountNoticeOfModeration(payload, ctx, now);
   }
   if (payload.subjectType !== 'export') {
     drop(ctx, event, 'gone');
@@ -330,87 +714,98 @@ async function accountNotice(
     drop(ctx, event, 'not_ready');
     return;
   }
-  const [recipient] = await ctx.db.execute<{ status: string; notification_settings: unknown }>(
-    sql`select status, notification_settings from users where id = ${payload.userId}::uuid`,
-    'objects',
-  );
+  const recipient = await accountOf(ctx, payload.userId);
   if (recipient?.status !== 'active') {
     drop(ctx, event, 'recipient_inactive');
     return;
   }
 
-  const row: NotificationInsert = {
-    id: newId(),
-    userId: payload.userId,
-    ...accountNoticeRow({
-      recipientId: payload.userId,
-      kind,
-      subjectType: 'export',
-      subjectId: subject.id,
-      utcDate: utcDateOf(now),
-    }),
-  };
-  // No email: only suspensions and restorations are emailed.
-  const inserted = await ctx.db.transaction(async (tx) => {
-    const created = await insertNotificationRows(tx, [row]);
-    for (const notification of created) {
-      if (resolveNotificationSetting(recipient.notification_settings, 'account_notice', 'push')) {
-        await enqueuePushFor(ctx.enqueue, tx, {
-          id: notification.id,
-          userId: notification.userId,
-          type: 'account_notice',
-        });
-      }
-    }
-    return created.length;
+  const row = accountNoticeRow({
+    recipientId: payload.userId,
+    kind,
+    subjectType: 'export',
+    subjectId: subject.id,
+    utcDate: utcDateOf(now),
   });
+  // No email: only suspensions and restorations are emailed.
+  const inserted = await writePlanned(
+    ctx,
+    [
+      {
+        recipient: {
+          userId: payload.userId,
+          notificationSettings: recipient.notification_settings,
+        },
+        row,
+      },
+    ],
+    NO_EMAIL,
+  );
   finish(ctx, event, { recipients: 1, inserted });
 }
 
 // A removal request due within this many milliseconds gets the `2h` reminder, else the `12h` one.
 const REMOVAL_DUE_SHORT_MS = 2 * 60 * 60 * 1000; // J-reports.sla step 2
 
-// The window of a `removal_due` alert, read from the request when the job runs: the event carries
-// none. Null when the request is gone.
-async function removalDueWindow(
-  ctx: JobContext,
-  requestId: string,
-  now: Date,
-): Promise<'12h' | '2h' | null> {
-  const [request] = await ctx.db.execute<{ due_at: string | Date }>(
-    sql`select due_at from removal_requests where id = ${requestId}::uuid`,
-    'objects',
-  );
-  if (request === undefined) {
-    return null;
-  }
-  const dueAt = new Date(request.due_at).getTime();
-  return dueAt - now.getTime() <= REMOVAL_DUE_SHORT_MS ? '2h' : '12h';
-}
+type AlertSubject = { due_at: string | Date | null; open: boolean; unreported: boolean };
 
-// Every active admin, one batch keyset by user id.
-async function adminBatch(ctx: JobContext, after: string): Promise<{ user_id: string }[]> {
-  return ctx.db.execute<{ user_id: string }>(
-    sql`select id as user_id from users
-        where role = 'admin' and status = 'active' and id > ${after}::uuid
-        order by id
-        limit ${NOTIFY_BATCH_SIZE}`,
-    'objects',
-  );
+// Step 1 of an admin alert: the subject row, or null when it is gone. A record report, whose rows
+// the dispute clock owns, is not read (D-976).
+async function alertSubject(
+  ctx: JobContext,
+  payload: AdminAlertEvent,
+): Promise<AlertSubject | null> {
+  const id = payload.subjectId;
+  const read = async (query: ReturnType<typeof sql>): Promise<AlertSubject | null> => {
+    const [row] = await ctx.db.execute<AlertSubject>(query, 'objects');
+    return row ?? null;
+  };
+  switch (payload.subjectType) {
+    case 'report':
+      return read(sql`select null as due_at, status = 'open' as open, false as unreported
+                      from reports where id = ${id}::uuid`);
+    case 'removal_request':
+      return read(sql`select due_at, status = 'open' as open, false as unreported
+                      from removal_requests where id = ${id}::uuid`);
+    case 'post':
+      return read(sql`select null as due_at, true as open, false as unreported
+                      from posts where id = ${id}::uuid`);
+    case 'comment':
+      return read(sql`select null as due_at, true as open, false as unreported
+                      from comments where id = ${id}::uuid`);
+    case 'legal_hold':
+      return read(sql`select null as due_at, true as open, reported_at is null as unreported
+                      from legal_holds where id = ${id}::uuid`);
+    case 'record_report':
+      return { due_at: null, open: true, unreported: true };
+    default:
+      return assertNever(payload.subjectType);
+  }
 }
 
 // An alert to every active admin, written for its dedupe and its record and delivered by email
-// only: no push, and the recipients' settings are ignored (D-801). It reads no table of the
-// subject's feature; only a `removal_due` alert reads its request's due time.
+// only: no push, and the recipients' settings are ignored (D-801). The removal clocks alert only
+// while the request is open, the CyberTipline task only while the hold is unreported.
 async function adminAlert(payload: AdminAlertEvent, ctx: JobContext, now: Date): Promise<void> {
   const { event, kind } = payload;
+  const subject = await alertSubject(ctx, payload);
+  const clocked = kind === 'removal_due' || kind === 'removal_overdue';
+  if (
+    subject === null ||
+    (clocked && !subject.open) ||
+    (kind === 'cybertip_task' && !subject.unreported)
+  ) {
+    drop(ctx, event, 'gone');
+    return;
+  }
   let window: '12h' | '2h' | null = null;
   if (kind === 'removal_due') {
-    window = await removalDueWindow(ctx, payload.subjectId, now);
-    if (window === null) {
+    if (subject.due_at === null) {
       drop(ctx, event, 'gone');
       return;
     }
+    const dueAt = new Date(subject.due_at).getTime();
+    window = dueAt - now.getTime() <= REMOVAL_DUE_SHORT_MS ? '2h' : '12h';
   }
   const row = adminAlertRow({
     kind,
@@ -419,42 +814,19 @@ async function adminAlert(payload: AdminAlertEvent, ctx: JobContext, now: Date):
     utcDate: utcDateOf(now),
     window,
   });
-
-  const totals: Counts = { recipients: 0, inserted: 0 };
-  let after = FIRST_USER_ID;
-  for (;;) {
-    const batch = await adminBatch(ctx, after);
-    if (batch.length === 0) {
-      break;
-    }
-    const inserted = await ctx.db.transaction(async (tx) => {
-      const created = await insertNotificationRows(
-        tx,
-        batch.map((admin) => ({ ...row, id: newId(), userId: admin.user_id })),
-      );
-      for (const notification of created) {
-        await ctx.enqueue(
-          'notify.email',
-          { template: 'admin_alert', notificationId: notification.id },
-          { tx },
-        );
-      }
-      return created.length;
-    });
-    totals.recipients += batch.length;
-    totals.inserted += inserted;
-    const last = batch.at(-1);
-    if (batch.length < NOTIFY_BATCH_SIZE || last === undefined) {
-      break;
-    }
-    after = last.user_id;
-  }
-  finish(ctx, event, totals);
+  const admins = await adminRecipients(ctx.db);
+  const inserted = await writePlanned(
+    ctx,
+    admins.map((recipient) => ({ recipient, row })),
+    (notificationId) => ({ template: 'admin_alert', notificationId }),
+  );
+  finish(ctx, event, { recipients: admins.length, inserted });
 }
 
 /**
  * J-notify.event: turns one domain event into notification rows, with the push of each inserted
- * row and, for a changed deadline, its email, in the transaction that writes the row. A retry
+ * row and its email where the type has one, in the transaction that writes the row. Social rows
+ * are written under the block rule. A retry
  * re-reads and inserts nothing twice (`notifications_one_dedupe`). Logs counts and enum values
  * only: no id but the job's own, no handle and no office.
  */
@@ -474,12 +846,17 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
       case 'admin_alert':
         return adminAlert(payload, ctx, now);
       case 'like':
+        return like(payload, ctx, now);
       case 'comment_live':
-      case 'repost':
+        return commentLive(payload, ctx, now);
       case 'follow':
+        return follow(payload, ctx, now);
       case 'post_live':
+        return postLive(payload, ctx);
       case 'report_decided':
-        // Sent before their notification steps are built; each step replaces its arm.
+        return reportDecided(payload, ctx);
+      case 'repost':
+        // Reposts are not written yet.
         ctx.log.warn('notify.event.unsupported', { notifyEvent: payload.event });
         return;
       default:

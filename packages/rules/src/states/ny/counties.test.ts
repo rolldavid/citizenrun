@@ -93,7 +93,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures,
   declaredRules,
-  officialHosts: ['elections.erie.gov', 'tompkinscountyny.gov'],
+  officialHosts: ['elections.erie.gov', 'elections.ny.gov', 'tompkinscountyny.gov'],
   partisanOfficeTypes: [...new Set(NY_COUNTY_OFFICES.map((office) => office.officeTypeId))],
   partyPrimaryExempt: false,
 };
@@ -386,6 +386,31 @@ describe('New York counties family rules', () => {
       independent.closesOn.value,
       independent.withdrawalDeadline?.value,
     ]).toEqual(['2027-04-13', '2027-05-18', '2027-05-25', '2027-05-28']);
+  });
+
+  it("a borough president's petitions need the Charter's limit", () => {
+    // Charter § 1057-b(a)(2): two thousand signatures, designating and independent alike; any
+    // other county office's count is not given.
+    const president = onSchedule(
+      NY_COUNTY_NYC,
+      'nyc-borough-president-kings',
+      'county-executive',
+      null,
+    );
+    const tracks = [
+      ...rules.filingTracks({ office: president, contest: PRIMARY_2027 }),
+      ...rules.filingTracks({ office: president, contest: GENERAL_2027 }),
+    ];
+    expect(tracks.map((track) => [track.track, track.signatures?.value ?? null])).toEqual([
+      ['party_primary', { kind: 'fixed', count: 2000 }],
+      ['write_in', null],
+      ['independent', { kind: 'fixed', count: 2000 }],
+    ]);
+    expect(tracks[0]?.signatures?.citation.citation).toBe('New York City Charter § 1057-b(a)(2)');
+    const da = onSchedule(NY_COUNTY_NYC, 'nyc-district-attorney-kings', 'district-attorney', null);
+    expect(
+      rules.filingTracks({ office: da, contest: PRIMARY_2027 }).map((track) => track.signatures),
+    ).toEqual([null, null]);
   });
 
   it('leaves county pay to each county: the part gives no countyPay', () => {

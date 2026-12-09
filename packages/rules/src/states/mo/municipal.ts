@@ -7,7 +7,11 @@
 // the section as in force from 28 August 2026, whose closing day moves to the next day that is not
 // a state or federal holiday. A write-in candidate declares by 5:00 p.m. on the second Friday
 // before the election (RSMo 115.453). The City of St. Louis elects its mayor, comptroller and
-// president of the board of aldermen in the odd-numbered years after a nonpartisan March primary.
+// president of the board of aldermen, and an alderperson for each of its fourteen wards (the odd
+// wards with the mayor, the even wards with the president), in the odd-numbered years after a
+// nonpartisan March primary. Its Board of Election Commissioners publishes the filing days for
+// those offices (100 and 60 days before the primary) without naming a section; the track is written
+// from that page and left undeclared (D-997 item 6).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
   FRIDAY,
@@ -46,6 +50,10 @@ const ST_LOUIS_CHARTER =
   'https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf';
 const ST_LOUIS_ELECTION_DATES =
   'https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/dates.cfm';
+// The Board of Election Commissioners' "File to Run for Office" page (the owner's saved copy of
+// 2026-12-08, D-990).
+const ST_LOUIS_HOW_TO_FILE =
+  'https://www.stlouis-mo.gov/government/departments/board-election-commissioners/candidates/how-to-file.cfm';
 
 /** Cities and villages: the general municipal election, every April. */
 export const MO_MUNI_APRIL = 'mo_muni_april';
@@ -57,8 +65,13 @@ export const MO_MUNI_STL_MAYOR = 'mo_muni_stl_mayor';
 export const MO_MUNI_STL_PRESIDENT = 'mo_muni_stl_president';
 /** A declaration of candidacy with the political subdivision, and a write-in declaration. */
 export const MO_MUNI_NONPARTISAN = 'mo_muni_nonpartisan';
-/** The City of St. Louis's municipal offices: no filing rule is written (no section read). */
+/**
+ * The City of St. Louis's municipal offices: a declaration of candidacy for the March primary,
+ * written from the Board of Election Commissioners' pages (no section read), undeclared.
+ */
 export const MO_MUNI_STL = 'mo_muni_stl';
+/** The template keys of the City of St. Louis's alderpersons: `st-louis-alderperson-ward-<n>`. */
+export const STL_ALDERPERSON_KEY = /^st-louis-alderperson-ward-(\d+)$/;
 
 /** The earliest text this part reads: RSMo 115.127 as in force from 28 August 2021. */
 export const MO_MUNI_IN_FORCE = '2021-08-28';
@@ -66,6 +79,8 @@ export const MO_MUNI_IN_FORCE = '2021-08-28';
 export const MO_MUNI_2026_AMENDMENT = '2026-08-28';
 const BEFORE_2026_AMENDMENT = '2026-08-27';
 
+/** The day the Board of Election Commissioners' filing pages were read: their rule serves on from it. */
+const STL_FILING_FROM: IsoDate = '2026-12-08';
 const OPENING_HOUR: LocalTime = '08:00';
 const CLOSING_HOUR: LocalTime = '17:00';
 const MARCH = 3;
@@ -121,6 +136,16 @@ const STL_PRESIDENT_ELECTION = cite(
   ST_LOUIS_CHARTER,
   'one alderman from each even-numbered ward, and a president of the board of aldermen, shall be elected, each for a term of four years.',
 );
+const STL_ODD_WARDS = cite(
+  'City of St. Louis Board of Election Commissioners, Election Years',
+  ST_LOUIS_ELECTION_DATES,
+  'The Mayor, Comptroller, and all Aldermen/women serving odd-numbered wards stand for reelection every four years: in 2025, 2029, 2033, etc.',
+);
+const STL_EVEN_WARDS = cite(
+  'City of St. Louis Board of Election Commissioners, Election Years',
+  ST_LOUIS_ELECTION_DATES,
+  'The President of the Board of Aldermen and all Aldermen/women serving even-numbered wards stand for reelection every four years: in 2027, 2031, 2035, etc.',
+);
 const STL_PRIMARY = cite(
   'RSMo 115.123',
   ST_LOUIS_ELECTION_DATES,
@@ -155,6 +180,11 @@ function stLouisContests(year: number, generalCitation: Citation): readonly Cont
   ];
 }
 
+/** An alderperson of the City of St. Louis: elected by ward, on the mayor's or the president's years. */
+function isAlderperson(office: OfficeRef): boolean {
+  return STL_ALDERPERSON_KEY.test(office.templateKey);
+}
+
 function contests(input: {
   readonly office: OfficeRef;
   readonly year: number;
@@ -166,10 +196,15 @@ function contests(input: {
     case MO_MUNI_TOWNSHIP:
       return year % 2 === 1 ? [general(generalMunicipalElectionDay(year), TOWNSHIP_YEARS)] : [];
     case MO_MUNI_STL_MAYOR:
-      return inCycle(year, STL_MAYOR_CYCLE) ? stLouisContests(year, STL_MAYOR_ELECTION) : [];
+      return inCycle(year, STL_MAYOR_CYCLE)
+        ? stLouisContests(year, isAlderperson(input.office) ? STL_ODD_WARDS : STL_MAYOR_ELECTION)
+        : [];
     case MO_MUNI_STL_PRESIDENT:
       return inCycle(year, STL_PRESIDENT_CYCLE)
-        ? stLouisContests(year, STL_PRESIDENT_ELECTION)
+        ? stLouisContests(
+            year,
+            isAlderperson(input.office) ? STL_EVEN_WARDS : STL_PRESIDENT_ELECTION,
+          )
         : [];
     default:
       throw new RangeError(`mo municipal: unknown schedule ${input.office.schedule}`);
@@ -286,9 +321,76 @@ function writeInTrack(election: IsoDate): TrackOut {
   };
 }
 
+// The City of St. Louis's municipal offices (D-997 item 6: written from the cited source, no
+// section read, undeclared). The Board of Election Commissioners' dates page gives every municipal
+// office the same window, "8:00am, 100 Days before the primary election" to "5:00pm, 60 days before
+// the primary election", and a withdrawal "by 5:00pm 50 days prior to the date of the election".
+// Its "Upcoming Elections" box for the March 2, 2027 primary shows "Filing begins : 11/23/26" and
+// "Filing ends : 01/04/27": the hundredth day before (Sunday, November 22) and the sixtieth (New
+// Year's Day) both moved to the next business day, so both days roll. No published year shows a
+// withdrawal day, so it is not moved: it is always a Monday, and can be Martin Luther King Jr. Day
+// (January 15, 2029).
+const STL_FILING = cite(
+  'City of St. Louis Board of Election Commissioners, Filing Dates for Municipal Offices',
+  ST_LOUIS_ELECTION_DATES,
+  'Filing dates for municipal offices Filing opens Filing closes Alderperson, even-numbered wards 8:00am, 100 Days before the primary election 5:00pm, 60 days before the primary election',
+  STL_FILING_FROM,
+);
+const STL_WITHDRAWAL = cite(
+  'City of St. Louis Board of Election Commissioners, Filing Dates for Municipal Offices',
+  ST_LOUIS_ELECTION_DATES,
+  'A person who files a Declaration of Candidacy for a Primary Municipal Election may withdraw as a candidate by 5:00pm 50 days prior to the date of the election.',
+  STL_FILING_FROM,
+);
+const STL_FEE_CITYWIDE = cite(
+  'City of St. Louis Board of Election Commissioners, File to Run for Office',
+  ST_LOUIS_HOW_TO_FILE,
+  '$250 for Mayor, President of the Board of Aldermen, and Comptroller',
+  STL_FILING_FROM,
+);
+const STL_FEE_ALDERPERSON = cite(
+  'City of St. Louis Board of Election Commissioners, File to Run for Office',
+  ST_LOUIS_HOW_TO_FILE,
+  '$100 for Alderperson',
+  STL_FILING_FROM,
+);
+const STL_WHERE = cite(
+  'City of St. Louis Board of Election Commissioners, File to Run for Office',
+  ST_LOUIS_HOW_TO_FILE,
+  'Bring the above documents to: Board of Election Commissioners',
+  STL_FILING_FROM,
+);
+const STL_OPENS_DAYS = 100;
+const STL_CLOSES_DAYS = 60;
+const STL_WITHDRAWAL_DAYS = 50;
+
+/** The declaration of candidacy for the City of St. Louis's March primary. */
+function stLouisTrack(office: OfficeRef, primary: IsoDate, holidays: StateHolidays): TrackOut {
+  const next = (d: IsoDate) => roll(d, 'next_business_day', holidays(yearOf(d)));
+  const alderperson = isAlderperson(office);
+  return {
+    track: 'nonpartisan',
+    opensOn: computed(next(daysBefore(primary, STL_OPENS_DAYS)), STL_FILING),
+    closesOn: computed(next(daysBefore(primary, STL_CLOSES_DAYS)), STL_FILING),
+    closesTime: computed(CLOSING_HOUR, STL_FILING),
+    petitionOpens: null,
+    petitionDue: null,
+    fee: computed(
+      { kind: 'fixed', cents: alderperson ? 10_000 : 25_000 } as const,
+      alderperson ? STL_FEE_ALDERPERSON : STL_FEE_CITYWIDE,
+    ),
+    // The certificate of nomination's number of signatures is not on the pages read.
+    signatures: null,
+    alternatives: [],
+    whereToFile: computed('the Board of Election Commissioners', STL_WHERE),
+    withdrawalDeadline: computed(daysBefore(primary, STL_WITHDRAWAL_DAYS), STL_WITHDRAWAL),
+  };
+}
+
 /**
  * The April election takes the declaration of candidacy and the write-in declaration. The City of
- * St. Louis's offices take none: their filing rule is not written.
+ * St. Louis's offices take their declaration at the March primary, from the primaries the
+ * Board's pages were read for on.
  */
 function filingTracks(
   input: { readonly office: OfficeRef; readonly contest: ContestRef },
@@ -296,7 +398,9 @@ function filingTracks(
 ): readonly TrackOut[] {
   const { office, contest } = input;
   if (office.trackSet === MO_MUNI_STL) {
-    return [];
+    return contest.kind === 'primary' && contest.date >= STL_FILING_FROM
+      ? [stLouisTrack(office, contest.date, holidays)]
+      : [];
   }
   if (office.trackSet !== MO_MUNI_NONPARTISAN) {
     throw new RangeError(`mo municipal: unknown track set ${office.trackSet}`);

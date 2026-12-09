@@ -1,4 +1,5 @@
 import {
+  insertBlock,
   insertDeclaration,
   insertDistrict,
   insertElection,
@@ -13,6 +14,7 @@ import {
 } from '@citizenrun/shared';
 import type { ErrorCode, PublicDeclarationViewPage } from '@citizenrun/shared';
 import { marker } from '@citizenrun/shared/testing';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
@@ -301,5 +303,87 @@ describe('GET /v1/offices/:id/declarations', () => {
     await listed(office.id, 60, { electionId: election.id });
     const shown = await listed(office.id, 30);
     expect((await pageOf(office.id)).items.map((item) => item.id)).toEqual([shown.id]);
+  });
+});
+
+describe('GET /v1/offices/:id/declarations and blocks', () => {
+  const DIRECTIONS = ['a blocks b', 'b blocks a'] as const;
+
+  /** Established active users A, B and C, each with a public declaration on a fresh office, and the block of `direction`. */
+  async function world(direction: (typeof DIRECTIONS)[number]) {
+    const { db } = testApp.deps;
+    const office = await cityOffice();
+    const users = [await insertUser(db), await insertUser(db), await insertUser(db)];
+    const [a, b, c] = users;
+    if (a === undefined || b === undefined || c === undefined) {
+      throw new Error('Three users were made.');
+    }
+    const declarations = {
+      a: (await listed(office.id, 30, { userId: a.id })).id,
+      b: (await listed(office.id, 20, { userId: b.id })).id,
+      c: (await listed(office.id, 10, { userId: c.id })).id,
+    };
+    const block =
+      direction === 'a blocks b'
+        ? { blockerId: a.id, blockedId: b.id }
+        : { blockerId: b.id, blockedId: a.id };
+    await insertBlock(db, block);
+    const auth = async (user: { id: string }) => signIn(db, user, 'bearer');
+    return {
+      officeId: office.id,
+      ids: { a: a.id, b: b.id, c: c.id },
+      declarations,
+      as: { a: await auth(a), b: await auth(b), c: await auth(c) },
+      unblock: () =>
+        db.execute(
+          sql`delete from blocks where blocker_id = ${block.blockerId}::uuid and blocked_id = ${block.blockedId}::uuid`,
+        ),
+    };
+  }
+
+  async function userIds(officeId: string, auth: TestAuth | null): Promise<string[]> {
+    const page = await pageOf(officeId, { auth });
+    return page.items.map((item) => item.user.id).sort();
+  }
+
+  it("a blocked pair sees neither the other's declaration", async () => {
+    for (const direction of DIRECTIONS) {
+      const w = await world(direction);
+      const asA = await pageOf(w.officeId, { auth: w.as.a });
+      expect(
+        asA.items.map((item) => item.user.id),
+        direction,
+      ).not.toContain(w.ids.b);
+      expect(asA.items.map((item) => item.id).sort(), direction).toEqual(
+        [w.declarations.a, w.declarations.c].sort(),
+      );
+      const asB = await pageOf(w.officeId, { auth: w.as.b });
+      expect(
+        asB.items.map((item) => item.user.id),
+        direction,
+      ).not.toContain(w.ids.a);
+      expect(asB.items.map((item) => item.id).sort(), direction).toEqual(
+        [w.declarations.b, w.declarations.c].sort(),
+      );
+    }
+  });
+
+  it('logged out and a third user see both', async () => {
+    for (const direction of DIRECTIONS) {
+      const w = await world(direction);
+      const all = [w.ids.a, w.ids.b, w.ids.c].sort();
+      expect(await userIds(w.officeId, null), direction).toEqual(all);
+      expect(await userIds(w.officeId, w.as.c), direction).toEqual(all);
+    }
+  });
+
+  it('after the unblock both are listed', async () => {
+    for (const direction of DIRECTIONS) {
+      const w = await world(direction);
+      await w.unblock();
+      const all = [w.ids.a, w.ids.b, w.ids.c].sort();
+      expect(await userIds(w.officeId, w.as.a), direction).toEqual(all);
+      expect(await userIds(w.officeId, w.as.b), direction).toEqual(all);
+    }
   });
 });
