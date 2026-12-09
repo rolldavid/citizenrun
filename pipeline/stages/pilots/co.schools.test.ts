@@ -7,10 +7,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { coRules } from '@citizenrun/rules/states/co';
 import { coSchoolsPart } from '@citizenrun/rules/states/co/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -339,5 +343,193 @@ describe('CO school and education boards', () => {
     for (const label of ['Congressional District 3', 'Congressional District 5', 'At Large']) {
       expect(generalOf(label), label).toEqual([]);
     }
+  });
+});
+
+describe('Colorado statute pass, school', () => {
+  // The merged template (every family's fragment) with the state's registered module, expanded over
+  // the same saved units: Denver County School District 1, Greeley School District 6, Aims
+  // Community College and the state.
+  const MERGED = join(repoRoot(), 'data', 'templates', 'co');
+  const TITLE_22 = 'https://olls.info/crs/crs2026-title-22.pdf';
+  const TITLE_23 = 'https://olls.info/crs/crs2026-title-23.pdf';
+  const SCHOOL_BOARDS = [
+    'denver-board-director-districts',
+    'denver-board-at-large',
+    'board-of-education',
+  ];
+  const REGENTS = [
+    ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `cu-regent-district-${String(n)}`),
+    'cu-regent-at-large',
+  ];
+  let merged: PilotRun;
+  let entries: Map<string, OfficeEntry>;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: coRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+    const template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(MERGED), 'co'));
+    entries = new Map(
+      [...template.government_types.flatMap((g) => g.offices), ...template.statewide].map((o) => [
+        o.key,
+        o,
+      ]),
+    );
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = merged.expand.offices.find((o) => o.title === title);
+    if (found === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return found;
+  }
+
+  /** The expansion keeps rows in source-key order; the cases compare them by power id. */
+  function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+    return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+  }
+
+  function powersOf(title: string) {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  function listed(key: string) {
+    return (entries.get(key)?.powers ?? [])
+      .map((p) => [p.power, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Every board of education: its budget (C.R.S. 22-44-103(1)), a broadband incentive against its
+    // own levy (22-40-111(3)(a)), the levy it certifies to the county commissioners
+    // (22-40-102(1)(b)(I)) and the hiring and pay of its personnel (22-32-109(1)(f)(I)).
+    for (const key of SCHOOL_BOARDS) {
+      expect(
+        entries.get(key)?.powers.map((p) => [p.power, p.relevance, p.citation]),
+        key,
+      ).toEqual([
+        ['school-governance', 3, 'C.R.S. 22-44-103(1)'],
+        ['school-tax-abatements', 2, 'C.R.S. 22-40-111(3)(a)'],
+        ['property-tax-levy', 2, 'C.R.S. 22-40-102(1)(b)(I)'],
+        ['public-employee-bargaining', 2, 'C.R.S. 22-32-109(1)(f)(I)'],
+      ]);
+      expect(new Set(entries.get(key)?.powers.map((p) => p.source_url)), key).toEqual(
+        new Set([TITLE_22]),
+      );
+    }
+    expect(listed('board-of-education')[2]?.[2]).toBe(
+      'The board of education of each school district shall adopt a budget and an appropriation resolution for each fiscal year, prior to the beginning of the fiscal year.',
+    );
+    const denver = 'Denver County School District 1 Board of Education';
+    expect(powersOf(`${denver}, District 3`)).toEqual(listed('denver-board-director-districts'));
+    expect(powersOf(`${denver}, At Large`)).toEqual(listed('denver-board-at-large'));
+    expect(powersOf(`${denver}, At Large`)).toHaveLength(4);
+    // A local college district's trustees: financial and educational policy, the budget and tuition
+    // (C.R.S. 23-71-123(1)); the type has no national default.
+    expect(listed('board-of-trustees').map((p) => [p[0], p[1], p[3]])).toEqual([
+      ['school-governance', 3, TITLE_23],
+    ]);
+    // The placeholder boards (Greeley's, sized by the district; Aims's, sized by its board) carry
+    // no rows until a unit's own entry is written (PIPE-expand step 2).
+    for (const title of [
+      'Greeley School District 6 Board of Education',
+      'Aims Community College Board of Trustees',
+    ]) {
+      const office = mergedOffice(title);
+      expect(office.placeholder, title).toBe(true);
+      expect(
+        merged.expand.officePowers.filter((p) => p.office_key === office.slug),
+        title,
+      ).toEqual([]);
+    }
+    // The Regents appoint the university's officers and fix their salaries (C.R.S. 23-20-112(1)).
+    for (const key of REGENTS) {
+      expect(
+        listed(key).map((p) => [p[0], p[1], p[3]]),
+        key,
+      ).toEqual([['public-employee-bargaining', 2, TITLE_23]]);
+    }
+    expect(listed('cu-regent-district-2')[0]?.[2]).toBe(
+      'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers',
+    );
+    expect(powersOf('Regent of the University of Colorado, Congressional District 2')).toEqual(
+      listed('cu-regent-district-2'),
+    );
+    expect(powersOf('Regent of the University of Colorado, At Large')).toEqual(
+      listed('cu-regent-at-large'),
+    );
+  });
+
+  it('no school term start is fixed by the law', () => {
+    // A school director takes office "no later than fifteen days" after the abstract of votes
+    // (C.R.S. 22-31-104(3)), a day no calendar rule gives; title 23 fixes no day for trustees or
+    // Regents, and the Constitution's art. IX sec. 12 gives the Regents' term only in years.
+    for (const key of [...SCHOOL_BOARDS, 'board-of-trustees', ...REGENTS]) {
+      expect(entries.get(key)?.term_start, key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // A board of education sets its members' pay by resolution (C.R.S. 22-32-104(5)) under a per-day
+    // ceiling the board may index (22-32-104(6)): the entries keep { local: true }, and no office
+    // gets pay or a maximum from the template.
+    for (const key of SCHOOL_BOARDS) {
+      expect(entries.get(key)?.pay, key).toEqual({ local: true });
+    }
+    // No section read sets the trustees' or the Regents' pay.
+    for (const key of ['board-of-trustees', ...REGENTS]) {
+      expect(entries.get(key)?.pay, key).toBeNull();
+    }
+    for (const title of [
+      'Denver County School District 1 Board of Education, At Large',
+      'Denver County School District 1 Board of Education, District 1',
+      'Regent of the University of Colorado, Congressional District 7',
+    ]) {
+      const office = mergedOffice(title);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        title,
+      ).toEqual([null, null, null, null, null]);
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // The nine Regents of the University of Colorado (C.R.S. 23-20-102), one office each on the state.
+    const regents = officesOf(merged, 'state:CO')
+      .filter((o) => o.office_type_id === 'university-regent')
+      .map((o) => o.title)
+      .sort();
+    expect(regents).toEqual(
+      [
+        ...[1, 2, 3, 4, 5, 6, 7, 8].map(
+          (n) => `Regent of the University of Colorado, Congressional District ${String(n)}`,
+        ),
+        'Regent of the University of Colorado, At Large',
+      ].sort(),
+    );
+    // The commissioner is appointed by the State Board (C.R.S. 22-2-110(2)) and a district's
+    // superintendent is employed by its board (22-32-110(1)(g)): no superintendent entry or office.
+    expect([...entries.values()].filter((o) => o.office_type === 'school-superintendent')).toEqual(
+      [],
+    );
+    expect(
+      merged.expand.offices.filter((o) => o.office_type_id === 'school-superintendent'),
+    ).toEqual([]);
   });
 });
