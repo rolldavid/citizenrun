@@ -259,11 +259,13 @@ describe('OfficeDetail.financeReports', () => {
     const detail = await officeDetail(office.id);
     expect(detail.financeReports).toHaveLength(12);
     expect(detail.financeReports.at(-1)?.name).toBe('Monthly report 12');
+    testApp.resetStatementCount();
     const loaded = await loadFinanceReports(testApp.deps.db, {
       ids: [office.id, bare.id],
       now: NOW,
       ctx: ctx(),
     });
+    expect(testApp.statementCount()).toBe(1);
     expect(loaded.get(office.id)).toHaveLength(12);
     expect(loaded.get(bare.id)).toEqual([]);
   });
@@ -461,7 +463,9 @@ describe('campaignLinks', () => {
         link(person.id, 'website', 'https://example.test/fixture-site'),
         link(person.id, 'donate', 'https://example.test/fixture-donate'),
       ]);
+    testApp.resetStatementCount();
     const loaded = await loadCampaignLinks(db, { ids: [person.id, bare.id] });
+    expect(testApp.statementCount()).toBe(1);
     expect(loaded.get(person.id)?.map((entry) => entry.view.kind)).toEqual(['website']);
     expect(loaded.has(bare.id)).toBe(false);
   });
