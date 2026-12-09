@@ -42,6 +42,8 @@ party_committee:
       stagger: []
       term_years: null
       term_limit_terms: null
+      # O-D: no term start; the party's members in the municipality set the committee's terms (§315).
+      term_start: null
       schedule: me_party_no_public_election
       track_set: me_party_no_filing
       partisan:
@@ -74,6 +76,8 @@ party_committee:
       stagger: []
       term_years: null
       term_limit_terms: null
+      # O-D: no term start; county committees hold office as their bylaws prescribe (§322(3)).
+      term_start: null
       schedule: me_party_no_public_election
       track_set: me_party_no_filing
       partisan:
