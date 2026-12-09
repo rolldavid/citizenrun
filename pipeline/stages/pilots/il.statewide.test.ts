@@ -11,9 +11,17 @@ import { ilRules } from '@citizenrun/rules/states/il';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
-import type { ChamberEntry, OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import type {
+  ChamberEntry,
+  OfficeEntry,
+  PowerEntry,
+  StateTemplate,
+} from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
@@ -34,9 +42,13 @@ const SINGLE_FILE = join(
 );
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'il', 'statewide');
 const STATE = 'state:IL';
+const FOLDER = join(repoRoot(), 'data', 'templates', 'il');
 
 /** The fields this family filled where the single file left them empty. */
 const COMPLETED = ['pay', 'eligibility', 'job_restrictions', 'roster_url', 'term_years'] as const;
+
+/** The fields the statute pass writes (D-942), checked by its own block below. */
+const STATUTE_PASS = ['powers', 'term_start'] as const;
 
 /** The statewide entries the family added. */
 const ADDED_KEYS = [
@@ -128,7 +140,16 @@ function asMoved(
       out[field] = now.slice(0, was.length);
     }
   }
-  return out;
+  // The statute pass's fields as the single file had them, and absent where it had none.
+  const pass: readonly string[] = STATUTE_PASS;
+  for (const field of pass) {
+    if (field in before) {
+      out[field] = before[field];
+    }
+  }
+  return Object.fromEntries(
+    Object.entries(out).filter(([key]) => key in before || !pass.includes(key)),
+  );
 }
 
 describe('Illinois statewide family', () => {
@@ -351,5 +372,207 @@ describe('Illinois statewide family', () => {
     );
     expect([...grouped].sort((a, b) => a - b)).toEqual(senate);
     expect(houseEntry?.district_groups.map((g) => g.districts)).toEqual(['all']);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder data/templates/il, expanded with the
+// registered module over this family's saved state unit. Every expected value is written by hand
+// from the fragment's entries and the sections they quote.
+describe('Illinois statute pass, statewide', () => {
+  const ILCS = 'https://ilga.gov/Documents/legislation/ilcs/documents/';
+  const CON4 = 'https://ilga.gov/commission/lrb/con4.htm';
+  const CON5 = 'https://ilga.gov/commission/lrb/con5.htm';
+  const ISBI = `${ILCS}004000050K22A-109.htm`;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: ilRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function slugOf(title: string): string {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return office.slug;
+  }
+
+  function powerRows(title: string): (readonly [string, number, string | null, string | null])[] {
+    const slug = slugOf(title);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const);
+  }
+
+  /** An entry's powers as rows, in the expansion's order (by power id). */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(FOLDER);
+    expect(text).toContain('Ill. Const. art. V, sec. 18');
+  });
+
+  it('statute powers carry their quotes', () => {
+    // Ill. Const. art. IV, sec. 9(b) (the veto), 220 ILCS 5/2-101 (the Commerce Commission),
+    // 10 ILCS 5/1A-3 (the State Board of Elections), 105 ILCS 5/1A-1 (the State Board of
+    // Education) and 40 ILCS 5/22A-109 (the State Board of Investment).
+    expect(powerRows('Governor of Illinois').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['election-administration', 1, `${ILCS}001000050K1A-3.htm`],
+      ['pension-investment', 1, ISBI],
+      ['state-education-policy', 1, `${ILCS}010500050K1A-1.htm`],
+      ['state-legislation', 2, CON4],
+      ['utility-rates', 1, `${ILCS}022000050K2-101.htm`],
+    ]);
+    // 15 ILCS 205/6.3(b) (the Worker Protection Unit) and 15 ILCS 205/4.
+    expect(powerRows('Attorney General of Illinois').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['charging-decisions', 2, `${ILCS}001502050K4.htm`],
+      ['election-rules-enforcement', 2, `${ILCS}001502050K4.htm`],
+      ['labor-law-enforcement', 2, `${ILCS}001502050K6.3.htm`],
+    ]);
+    // The State Board of Elections, not the Secretary of State, runs Illinois elections; the
+    // Secretary shares automatic voter registration with it (10 ILCS 5/1A-16.1(a)).
+    expect(powerRows('Illinois Secretary of State').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['election-administration', 2, `${ILCS}001000050K1A-16.1.htm`],
+    ]);
+    // Ill. Const. art. V, sec. 18, and the Treasurer's and the Comptroller's seats on the State
+    // Board of Investment.
+    expect(powerRows('Illinois Treasurer').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['pension-investment', 2, ISBI],
+      ['public-fund-investment', 3, CON5],
+    ]);
+    expect(powerRows('Illinois Comptroller').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['pension-investment', 2, ISBI],
+    ]);
+    // The rows come by power id; each carries its entry's quote and source.
+    for (const [title, key] of [
+      ['Governor of Illinois', 'governor'],
+      ['Attorney General of Illinois', 'attorney-general'],
+      ['Illinois Secretary of State', 'secretary-of-state'],
+      ['Illinois Treasurer', 'treasurer'],
+      ['Illinois Comptroller', 'comptroller'],
+    ] as const) {
+      expect(powerRows(title), key).toEqual(asRows(entry(key).powers));
+    }
+    expect(
+      powerRows('Illinois Treasurer').find((r) => r[0] === 'public-fund-investment')?.[3],
+    ).toBe(
+      'The Treasurer, in accordance with law, shall be responsible for the safekeeping and investment of monies and securities deposited with him, and for their disbursement upon order of the Comptroller.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // A pension board's entry has no powers: the national default (pension-investment, 3) with
+    // no quote. The Lieutenant Governor's duties (art. V, sec. 14) name no power id, and
+    // statewide-executive-other has no default, so that office has no rows.
+    const surs = slugOf(
+      'State Universities Retirement System Board of Trustees, participant trustees',
+    );
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === surs)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence]),
+    ).toEqual([['pension-investment', 3, null, null, 'low']]);
+    expect(entry('lieutenant-governor').powers).toEqual([]);
+    expect(powerRows('Lieutenant Governor of Illinois')).toEqual([]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Ill. Const. art. IV, sec. 2(c) (citizenship, age 21, two years in the district), art. XIII,
+    // sec. 1 (the felony bar) and art. IV, sec. 2(e) (no other public pay while attending).
+    for (const type of ['state-senate', 'state-house'] as const) {
+      expect(
+        chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+          e.kind,
+          e.value,
+        ]),
+        type,
+      ).toEqual([
+        ['min_age', '21'],
+        [
+          'residency',
+          'resident of the district for the two years preceding election or appointment',
+        ],
+        [
+          'outside_employment_ban',
+          'no pay as a public officer or employee of another government for time attending the General Assembly',
+        ],
+        ['other', 'United States citizen'],
+        [
+          'other',
+          'not convicted of a felony, bribery, perjury or other infamous crime, unless eligibility is restored by law',
+        ],
+      ]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Ill. Const. art. V, sec. 2: the second Monday of January after the election. The 2026
+    // winners take office on 11 January 2027.
+    for (const key of [
+      'governor',
+      'lieutenant-governor',
+      'attorney-general',
+      'secretary-of-state',
+      'comptroller',
+      'treasurer',
+    ]) {
+      const rule = entry(key).term_start;
+      expect(rule?.value, key).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 2, weekday: 'mon' },
+        year_offset: 1,
+      });
+      expect(rule?.citation, key).toBe('Ill. Const. art. V, sec. 2');
+      expect(rule === null ? null : termStartDate(rule.value, 2026), key).toBe('2027-01-11');
+    }
+    // The Pension Code's trustee terms: July 15 after a May election (TRS, SURS, SERS), January 1
+    // of the next year (IMRF) and the February 1 after a January election (GARS). The two
+    // investment funds' sections state no term, so they have none.
+    const starts = Object.fromEntries(
+      merged.template.template.statewide
+        .filter((e) => e.office_type === 'pension-board')
+        .map((e) => [
+          e.key,
+          e.term_start === null ? null : termStartDate(e.term_start.value, 2027),
+        ]),
+    );
+    expect(starts).toEqual({
+      'trs-teacher-trustees': '2027-07-15',
+      'trs-annuitant-trustees': '2027-07-15',
+      'surs-participant-trustees': '2027-07-15',
+      'surs-annuitant-trustees': '2027-07-15',
+      'sers-participant-trustees': '2027-07-15',
+      'sers-annuitant-trustees': '2027-07-15',
+      'imrf-employee-trustees': '2028-01-01',
+      'imrf-annuitant-trustee': '2028-01-01',
+      'gars-annuitant-trustee': '2027-02-01',
+      'ipopif-participant-trustees': null,
+      'ipopif-beneficiary-trustees': null,
+      'ifpif-participant-trustees': null,
+      'ifpif-beneficiary-trustee': null,
+    });
+    // Article IV states when the General Assembly convenes (sec. 5(a)), not when a member's term
+    // begins, and no statute read fixes it: neither chamber has a term start.
+    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
   });
 });
