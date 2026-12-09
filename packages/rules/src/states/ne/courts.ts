@@ -3,9 +3,9 @@
 // the judge's district or area at the statewide general election on the nonpolitical ballot (Neb.
 // Const. art. V, sec. 21; Neb. Rev. Stat. 24-813 to 24-818). The judge who wants another term files a
 // written request with the Secretary of State on or before August 1 of the election year (24-814),
-// the one paper of the contest, written as the incumbent's track. Which year a seat is up follows
-// its judge's appointment, so the template gives no stagger and stage 4 counts the years unknown
-// (D-923).
+// the one paper of the contest, written as the incumbent's track. The question is a retention contest
+// (O-E): no party, and it elects nobody outright. Which year a seat is up follows its judge's
+// appointment, so the template gives no stagger and stage 4 counts the years unknown (D-923).
 import { addDays, firstWeekdayAfter, MONDAY, novemberElectionDay, roll } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate } from '../../run-plan.ts';
@@ -82,7 +82,11 @@ function assertTrackSet(office: OfficeRef): void {
   }
 }
 
-/** The retention question is on the statewide general election ballot of each even year (32-403, 24-815). */
+/**
+ * The retention question is on the statewide general election ballot of each even year (32-403,
+ * 24-815): a retention contest (O-E) on the general's date. An odd year has no statewide general, so
+ * no retention contest (D-923: no contest in a year no cited source anchors).
+ */
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   if (office.schedule !== NE_COURT_RETENTION) {
     throw new RangeError(`NE courts: unknown schedule ${office.schedule}`);
@@ -94,7 +98,7 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   return [
     {
       date: novemberElectionDay(year),
-      kind: 'general',
+      kind: 'retention',
       party: null,
       dateCitation: GENERAL_ELECTION,
       electsOutright: false,
@@ -135,7 +139,7 @@ function filingTracks(
   holidays: StateHolidays,
 ): readonly TrackOut[] {
   assertTrackSet(office);
-  if (contest.date < FIRST_SERVED_DATE || contest.kind !== 'general') {
+  if (contest.date < FIRST_SERVED_DATE || contest.kind !== 'retention') {
     return [];
   }
   return [retentionTrack(contest, holidays)];
@@ -146,7 +150,7 @@ function certificationDate(office: OfficeRef, contest: ContestRef): Computed<Iso
   if (office.schedule !== NE_COURT_RETENTION) {
     throw new RangeError(`NE courts: unknown schedule ${office.schedule}`);
   }
-  if (contest.date < FIRST_SERVED_DATE || contest.kind !== 'general') {
+  if (contest.date < FIRST_SERVED_DATE || contest.kind !== 'retention') {
     return null;
   }
   return { value: addDays(firstWeekdayAfter(contest.date, MONDAY), 21), citation: STATE_CANVASS };
