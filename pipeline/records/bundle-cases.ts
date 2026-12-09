@@ -68,13 +68,6 @@ import {
   uid,
 } from './__fixtures__/bundle/zz-world.ts';
 
-declare module 'vitest' {
-  export interface ProvidedContext {
-    /** REVIEW_EVIDENCE_DIR as the storage harness's global setup read it; absent in other projects. */
-    reviewEvidenceDir?: { dir: string | null };
-  }
-}
-
 export type MakeBucket = (name: 'a' | 'b') => Promise<DataBucket>;
 
 /** Each case publishes up to three bundles; a hosted runner is several times slower than a laptop. */
@@ -632,7 +625,9 @@ export function recordsBundleCases(make: MakeBucket): void {
     expect(manifest.rubric_version).toBe('2026.2');
     // The storage harness provides REVIEW_EVIDENCE_DIR when it is set; the workers' environment
     // keeps only the allow-listed names (vitest.env.ts), so it is never read here.
-    const evidence = inject('reviewEvidenceDir')?.dir ?? null;
+    // Absent in a project whose global setup does not provide it.
+    const provided = inject('reviewEvidenceDir') as { dir: string | null } | undefined;
+    const evidence = provided?.dir ?? null;
     if (evidence !== null) {
       await mkdir(evidence, { recursive: true });
       await writeFile(join(evidence, 'manifest.json'), bytes);
