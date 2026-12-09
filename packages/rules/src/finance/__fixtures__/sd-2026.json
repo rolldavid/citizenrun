@@ -1,0 +1,73 @@
+{
+  "jurisdiction": "SD",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "SDCL 12-27-21.1: Time for submission of statements",
+      "url": "https://sdlegislature.gov/api/Statutes/12-27-21.1.html",
+      "retrievedOn": "2026-12-09",
+      "sha256": "0a9ac6bfb889ec4872ad5dabbaebb05ec1cc04d33af5367b49c0caa2663679f8"
+    },
+    {
+      "id": "statute_who",
+      "title": "SDCL 12-27-22: Campaign finance disclosure statement, report",
+      "url": "https://sdlegislature.gov/api/Statutes/12-27-22.html",
+      "retrievedOn": "2026-12-09",
+      "sha256": "17f2769ff7bacda03906cc1dd35efa697bb4b987b0115f12f2235ea1985d085c"
+    },
+    {
+      "id": "calendar",
+      "title": "Report Deadlines and Who Files",
+      "url": "https://sdsos.gov/elections-voting/campaign-finance/important-dates.aspx",
+      "retrievedOn": "2026-12-09",
+      "sha256": "7bbf3d727ba85662a5077b22a3422c16cc93889d3db766202afa6164a8ec99e1"
+    }
+  ],
+  "reports": [
+    {
+      "source": "calendar",
+      "label": "Pre-Primary",
+      "state": null,
+      "rule": "sd_pre_primary",
+      "election": {
+        "date": "2026-06-02",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-18",
+      "periodEnd": "2026-05-13",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Pre-General",
+      "state": null,
+      "rule": "sd_pre_general",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-19",
+      "periodEnd": "2026-10-14",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [
+    {
+      "label": "2025 Year-End",
+      "date": "2026-01-30",
+      "dueOn": "2026-01-30",
+      "periodEnd": "2025-12-31",
+      "reason": "Due on the last Friday in January, a weekday rule the finance rules do not express."
+    },
+    {
+      "label": "2026 Year-End",
+      "date": "2027-01-29",
+      "dueOn": "2027-01-29",
+      "periodEnd": "2026-12-31",
+      "reason": "Due on the last Friday in January, a weekday rule the finance rules do not express."
+    }
+  ],
+  "conflicts": []
+}

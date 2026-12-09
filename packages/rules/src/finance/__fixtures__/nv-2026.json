@@ -1,0 +1,24 @@
+{
+  "jurisdiction": "NV",
+  "cycle": 2026,
+  "calendar": "refused",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "NRS chapter 294A",
+      "url": "https://www.leg.state.nv.us/NRS/NRS-294A.html",
+      "retrievedOn": "2026-12-09",
+      "sha256": "b0ecde2fbb604f001c459d6ff2d98020ddd1c7a0369003097ef38a5198098eca"
+    },
+    {
+      "id": "weekend",
+      "title": "NRS chapter 293",
+      "url": "https://www.leg.state.nv.us/NRS/NRS-293.html",
+      "retrievedOn": "2026-12-09",
+      "sha256": "4ce9599105f7005e65fec7d73faddc76d11bb692fda4ceedfd11db5cfea977af"
+    }
+  ],
+  "reports": [],
+  "notModeled": [],
+  "conflicts": []
+}

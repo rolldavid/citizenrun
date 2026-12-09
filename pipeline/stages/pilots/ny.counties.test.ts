@@ -501,6 +501,25 @@ describe('New York counties fragment', () => {
       ['nyc-district-attorney-queens', 'nyc-borough-queens', 2023],
       ['nyc-district-attorney-richmond', 'nyc-borough-richmond', 2023],
     ]);
+    // Charter §§ 81(a), 1139 and Public Officers Law § 3; § 1115; § 82(9) (land-use recommendations).
+    for (const entry of extension.filter((o) => o.key.startsWith('nyc-borough-president-'))) {
+      expect(
+        [
+          entry.eligibility.map((row) => row.citation),
+          entry.job_restrictions.map((row) => row.citation),
+          entry.powers.map((row) => [row.power, row.relevance]),
+        ],
+        entry.key,
+      ).toEqual([
+        [
+          'New York City Charter § 81(a)',
+          'New York City Charter § 1139',
+          'N.Y. Public Officers Law § 3(1)',
+        ],
+        ['New York City Charter § 1115'],
+        [['zoning-land-use', 1]],
+      ]);
+    }
     for (const entry of extension) {
       const pattern = entry.applies_to?.name_pattern ?? '';
       expect(patternMatches(pattern, 'New York city'), entry.key).toBe(true);

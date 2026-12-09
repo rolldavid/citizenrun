@@ -67,6 +67,7 @@ const CAROL: PersonDetail = {
   fieldMeta: {},
   seats: [TREASURER, { ...TREASURER, current: false, until: '2018-12-31' }],
   candidacies: [],
+  campaignLinks: [],
   claimedBy: null,
   followerCount: 0,
   tools: { claims: false, links: false, help: false },
@@ -165,6 +166,7 @@ describe('the person row', () => {
       statusHistory: [],
       filedOn: null,
       sourceUrl: null,
+      campaignLinks: [],
     };
   };
 

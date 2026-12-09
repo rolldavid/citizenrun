@@ -1,0 +1,3 @@
+id,name,current_party,current_district,current_chamber,given_name,family_name,gender,email,biography,birth_date,death_date,image,links,sources,capitol_address,capitol_voice,capitol_fax,district_address,district_voice,district_fax,twitter,youtube,instagram,facebook,wikidata
+ocd-person/00000000-0000-4000-8000-000000000011,Fixture Member 4,Independent,1,lower,Fixture,Member,,fixture@example.test,,,,,,,"123 Fixture St;Testville, ZZ 00000",555-0100,,"123 Fixture St;Testville, ZZ 00000",,,,,,,
+ocd-person/00000000-0000-4000-8000-000000000012,Fixture Member 5,Independent,2,lower,Fixture,Member,,,,,,,,,"123 Fixture St;Testville, ZZ 00000",555-0100,,,,,,,,,

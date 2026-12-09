@@ -501,7 +501,9 @@ async function runEntry(
           ? null
           : chooseListLink(decodeHtml(html, page.contentType), page.finalUrl, recipe.link_pattern);
       if (link === null) {
-        return [{ ...base, result: 'error', reason: 'no_link' }];
+        // The page loaded but links no list now (a list published only in its filing season):
+        // an outcome, not a failure, like a refused or challenged entry.
+        return [{ ...base, result: 'skipped', reason: 'no_link' }];
       }
       return [await storeSnapshot(ctx, { source, state, url: link, part: null })];
     }

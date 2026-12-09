@@ -412,6 +412,29 @@ describe('runSnapshots', () => {
     expect(bucket.keys()).toContain('raw/filings/NC/2026-11-16/nc-sbe/055312Z.csv');
   });
 
+  it('discover_get skips, not fails, when the page links no list', async () => {
+    const page = 'https://www.example.test/candidates/candidate-filing';
+    const { ctx, fetcher } = setup({
+      now: '2026-11-16T05:53:12.000Z',
+      script: () => ({
+        kind: 'body',
+        status: 200,
+        contentType: 'text/html',
+        body: '<a href="/files/filing-packet.pdf">packet</a>',
+      }),
+    });
+    const outcomes = await run(ctx, [
+      getEntry({
+        recipe: { kind: 'discover_get', page, link_pattern: 'Candidate_Listing_\\d{4}\\.csv$' },
+      }),
+    ]);
+    expect(outcomes.map((outcome) => [outcome.result, outcome.reason])).toEqual([
+      ['skipped', 'no_link'],
+    ]);
+    expect(snapshotsExitCode(outcomes)).toBe(0);
+    expect(fetcher.requests.map((request) => request.req.url)).toEqual([page]);
+  });
+
   it('a list never reaches cache/raw', async () => {
     const page = 'https://www.example.test/lists';
     const pageHtml = '<a href="/files/Candidate_Listing_2026.csv">list</a>';

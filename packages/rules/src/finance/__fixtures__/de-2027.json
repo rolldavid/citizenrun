@@ -1,0 +1,61 @@
+{
+  "jurisdiction": "DE",
+  "cycle": 2027,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "15 Del. C. ch. 80, subchapter IV: Public Disclosure",
+      "url": "https://delcode.delaware.gov/title15/c080/sc04/index.html",
+      "retrievedOn": "2026-12-08",
+      "sha256": "24e8763ba95adce90be63230e2d56be26dae4a54bf858fa92bb80907be004ac5"
+    },
+    {
+      "id": "calendar",
+      "title": "Campaign Finance Reporting Periods 2027",
+      "url": "https://elections.delaware.gov/public/calendar/2027CampaignFinanceReportingPeriods.html",
+      "retrievedOn": "2026-12-08",
+      "sha256": "c2d0577e98f01dabae0a5d3c85694b347a8e414462e4a3012501126dbf7c8726"
+    }
+  ],
+  "reports": [
+    {
+      "source": "calendar",
+      "label": "30-Day School Board Election Report",
+      "state": null,
+      "rule": "de_30_day",
+      "election": {
+        "date": "2027-05-11",
+        "kind": "general"
+      },
+      "dueOn": "2027-04-13",
+      "periodEnd": "2027-04-11",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "8-Day School Board Election Report",
+      "state": null,
+      "rule": "de_8_day",
+      "election": {
+        "date": "2027-05-11",
+        "kind": "general"
+      },
+      "dueOn": "2027-05-05",
+      "periodEnd": "2027-05-03",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Year-End Report",
+      "state": null,
+      "rule": "de_year_end",
+      "election": null,
+      "dueOn": "2028-01-20",
+      "periodEnd": "2027-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [],
+  "conflicts": []
+}

@@ -164,6 +164,18 @@
     kind: none
   consumer: null
   closed: true
+- id: ga-consolidated-government-charters
+  state: GA
+  title: 'Georgia consolidated governments: the Athens-Clarke, Augusta-Richmond, Columbus and Macon-Bibb charters'
+  url: https://library.municode.com/ga
+  folder: ga
+  save_as: 'athens-clarke-county-charter.pdf'
+  also_named: []
+  name_pattern: '^(athens-clarke|augusta-richmond|columbus-muscogee|macon-bibb)-county-charter\.pdf$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
 - id: hi-hawaii-county-charter
   state: HI
   title: 'County of Hawaii: the County Charter'
@@ -250,6 +262,8 @@
   save_as: 'mo-stlouis-board-of-aldermen.html'
   also_named:
     - 'mo-stlouis-boe-candidate-filing.html'
+    - 'mo-stlouis-board-of-aldermen-live.html'
+    - 'mo-stlouis-boe-page-live.html'
   name_pattern: null
   seed:
     kind: none
@@ -315,7 +329,7 @@
     - 'declarations-of-intent-list-2026-qualified.pdf'
     - '2026-sp-winners-democratic.pdf'
     - '2026-sp-winners-republican.pdf'
-  name_pattern: null
+  name_pattern: '^nh-2026-(general-candidate-list|general-election-winners|primary-winners-[a-z-]+|declarations-(all|qualified)|cumulative-filings|withdrawals|post-primary-vacancies)\.pdf$'
   seed:
     kind: none
   consumer: null
@@ -329,7 +343,34 @@
   also_named:
     - '2026-05-04-sos-filing-period-announcement.pdf'
     - 'questions-on-general-election-ballot-2026.pdf'
+    - 'nh-candidates-page.html'
+    - 'nh-recount-rules.pdf'
+  name_pattern: '^nh-(2026-(ballot-questions|general-recount-schedule|nomination-paper-[a-z-]+|election-details)|ballot-order-2026-2028|party-column-rotation-2026-2028|political-calendar-2026-2027)\.(pdf|html)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: nh-sos-officeholder-rosters
+  state: NH
+  title: 'New Hampshire Secretary of State: the 2027-2028 rosters of state representatives and county officers'
+  url: https://www.sos.nh.gov/2026-election-details
+  folder: nh
+  save_as: 'nh-house-roster-2027-2028.pdf'
+  also_named:
+    - 'nh-county-roster-2027-2028.pdf'
   name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: nh-cfs-finance-exports
+  state: NH
+  title: 'New Hampshire Campaign Finance System: the receipts and expenditures exports by year'
+  url: https://cfs.sos.nh.gov/
+  folder: nh
+  save_as: 'nh-receipts-2024.csv'
+  also_named: []
+  name_pattern: '^nh-(receipts|expenditures)-20[0-9]{2}\.csv$'
   seed:
     kind: none
   consumer: null
@@ -342,6 +383,7 @@
   save_as: 'las-cruces-city-charter.pdf'
   also_named:
     - 'san-juan-county-commissioners.html'
+    - 'san-juan-county-commissioners-live.html'
     - 'bernalillo-2023-regular-local-election-proclamation.pdf'
     - 'bernalillo-2022-updated-candidate-filing-day.html'
   name_pattern: null
@@ -395,6 +437,7 @@
   save_as: 'syracuse-charter-full.pdf'
   also_named:
     - 'nyc-charter.pdf'
+    - 'nyc-charter-key-chapters.html'
   name_pattern: '^(buffalo|rochester|albany|yonkers)-charter-[a-z0-9-]+\.html$'
   seed:
     kind: none
@@ -510,6 +553,31 @@
     kind: none
   consumer: null
   closed: false
+- id: or-salem-charter
+  state: OR
+  title: 'Salem, Oregon: the City Charter and its page'
+  url: https://www.cityofsalem.net/government/laws-rules/city-charter
+  folder: or
+  save_as: 'salem-city-charter.pdf'
+  also_named:
+    - 'salem-charter-page.html'
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: pa-philadelphia-home-rule-charter
+  state: PA
+  title: 'Philadelphia: the Home Rule Charter, current through October 8, 2026'
+  url: https://codelibrary.amlegal.com/codes/philadelphia/latest/overview
+  folder: pa
+  save_as: 'philadelphia-home-rule-charter.html'
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
 - id: pa-dced-first-class-townships
   state: PA
   title: 'Pennsylvania DCED Municipal Statistics: the first class townships'
@@ -602,6 +670,18 @@
     kind: none
   consumer: null
   closed: false
+- id: tn-courts-trial-judges
+  state: TN
+  title: 'Tennessee courts: the trial court judges directory'
+  url: https://www.tncourts.gov/courts/circuit-criminal-chancery-courts/judges
+  folder: tn-courts
+  save_as: 'tn-trial-court-judges-page-0.html'
+  also_named: []
+  name_pattern: '^tn-trial-court-judges-page-[0-9]+\.html$'
+  seed:
+    kind: none
+  consumer: null
+  closed: true
 - id: tn-code-sections
   state: TN
   title: 'Tennessee Code: sections on judges, district attorneys, public defenders and county offices'
@@ -769,6 +849,18 @@
   save_as: wv-berkeley-commission.pdf
   also_named: []
   name_pattern: ^wv-berkeley-[a-z0-9-]+\.pdf$
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: wv-charleston-charter
+  state: WV
+  title: 'Charleston, West Virginia: the City Charter (2009, scanned)'
+  url: https://www.charlestonwv.gov/
+  folder: wv
+  save_as: 'charleston-city-charter-2009.pdf'
+  also_named: []
+  name_pattern: null
   seed:
     kind: none
   consumer: null

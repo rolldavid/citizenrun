@@ -16,6 +16,8 @@ export type CivicTable =
   | 'unmatched_filings'
   | 'forms'
   | 'elector_contests'
+  | 'finance_report_deadlines'
+  | 'campaign_links'
   | 'donor_entities'
   | 'entity_groups'
   | 'entity_links'

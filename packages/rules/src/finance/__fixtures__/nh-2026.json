@@ -1,0 +1,24 @@
+{
+  "jurisdiction": "NH",
+  "cycle": 2026,
+  "calendar": "refused",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "RSA 664:6",
+      "url": "https://gc.nh.gov/rsa/html/LXIII/664/664-6.htm",
+      "retrievedOn": "2026-12-09",
+      "sha256": "b11de050f899452fec17fb7a49b014ceac72a927c9268d9aef2ac40a8d42049b"
+    },
+    {
+      "id": "candidates",
+      "title": "RSA 664:7",
+      "url": "https://gc.nh.gov/rsa/html/LXIII/664/664-7.htm",
+      "retrievedOn": "2026-12-09",
+      "sha256": "2b8825f0ea89fe071b761296985ce99f6bea90686c19b0cd33518ab963480c30"
+    }
+  ],
+  "reports": [],
+  "notModeled": [],
+  "conflicts": []
+}

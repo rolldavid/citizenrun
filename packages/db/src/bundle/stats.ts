@@ -40,6 +40,8 @@ export const BundleStatsSchema = z.object({
       results_closed: z.number().int(),
     })
     .nullable(),
+  /** Campaign links skipped because their `filing:` key is not yet in candidacy_filings (D-945); absent without the file. */
+  pending_links: z.number().int().optional(),
 });
 export type BundleStats = z.infer<typeof BundleStatsSchema>;
 

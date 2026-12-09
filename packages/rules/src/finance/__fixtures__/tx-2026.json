@@ -1,0 +1,135 @@
+{
+  "jurisdiction": "TX",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "Election Code Chapter 254: Political Reporting",
+      "url": "https://tcss.legis.texas.gov/resources/EL/htm/EL.254.htm",
+      "retrievedOn": "2026-12-08",
+      "sha256": "3b598673d5eb141b7b47069ef1d55183e4225a8f6206bd277d5a6ac7bd66ab4c"
+    },
+    {
+      "id": "authority",
+      "title": "Election Code Chapter 252: Campaign Treasurer",
+      "url": "https://tcss.legis.texas.gov/resources/EL/htm/EL.252.htm",
+      "retrievedOn": "2026-12-08",
+      "sha256": "7885fb2f77b185684f7157ff81e1d75e53d91208e84bccea64ae298b3bb46413"
+    },
+    {
+      "id": "schedule_2026",
+      "title": "2026 Filing Schedule for Candidates and Officeholders who file with the Texas Ethics Commission",
+      "url": "https://www.ethics.texas.gov/wp-content/uploads/2026/08/s26state.pdf",
+      "retrievedOn": "2026-12-08",
+      "sha256": "fc7b4ceabdb5254e706897fa17060d1088f8f5772cf6840f35a8478e7f5ba8ad"
+    }
+  ],
+  "reports": [
+    {
+      "source": "schedule_2026",
+      "label": "January semiannual (2026)",
+      "state": null,
+      "rule": "tx_january_semiannual_tec",
+      "election": null,
+      "dueOn": "2026-01-15",
+      "periodEnd": "2025-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "schedule_2026",
+      "label": "30th day before the March 3, 2026, primary election",
+      "state": null,
+      "rule": "tx_30th_day_before_election_tec",
+      "election": {
+        "date": "2026-03-03",
+        "kind": "primary"
+      },
+      "dueOn": "2026-02-02",
+      "periodEnd": "2026-01-22",
+      "recorded": {}
+    },
+    {
+      "source": "schedule_2026",
+      "label": "8th day before the March 3, 2026, primary election",
+      "state": null,
+      "rule": "tx_8th_day_before_election_tec",
+      "election": {
+        "date": "2026-03-03",
+        "kind": "primary"
+      },
+      "dueOn": "2026-02-23",
+      "periodEnd": "2026-02-21",
+      "recorded": {}
+    },
+    {
+      "source": "schedule_2026",
+      "label": "Runoff report (May 26, 2026, primary runoff)",
+      "state": null,
+      "rule": "tx_runoff_report_tec",
+      "election": {
+        "date": "2026-05-26",
+        "kind": "primary_runoff"
+      },
+      "dueOn": "2026-05-18",
+      "periodEnd": "2026-05-16",
+      "recorded": {}
+    },
+    {
+      "source": "schedule_2026",
+      "label": "July semiannual (2026)",
+      "state": null,
+      "rule": "tx_july_semiannual_tec",
+      "election": null,
+      "dueOn": "2026-07-15",
+      "periodEnd": "2026-06-30",
+      "recorded": {}
+    },
+    {
+      "source": "schedule_2026",
+      "label": "30th day before the November 3, 2026, general election",
+      "state": null,
+      "rule": "tx_30th_day_before_election_tec",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-05",
+      "periodEnd": "2026-09-24",
+      "recorded": {}
+    },
+    {
+      "source": "schedule_2026",
+      "label": "8th day before the November 3, 2026, general election",
+      "state": null,
+      "rule": "tx_8th_day_before_election_tec",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-26",
+      "periodEnd": "2026-10-24",
+      "recorded": {}
+    },
+    {
+      "source": "schedule_2026",
+      "label": "January semiannual (2027)",
+      "state": null,
+      "rule": "tx_january_semiannual_tec",
+      "election": null,
+      "dueOn": "2027-01-15",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [
+    {
+      "label": "Personal Financial Statement (candidates)",
+      "date": "2026-03-03",
+      "dueOn": "2026-02-12",
+      "periodEnd": "2025-12-31",
+      "reason": "A personal financial statement, not a campaign-finance report."
+    }
+  ],
+  "conflicts": []
+}

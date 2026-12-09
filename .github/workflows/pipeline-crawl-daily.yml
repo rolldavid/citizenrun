@@ -62,9 +62,9 @@ jobs:
     strategy:
       matrix:
         shard: ${{ fromJSON(needs.plan.outputs.shards) }}
-      # MAX_SHARDS of pipeline/crawl/plan.ts: the concurrent jobs the Free plan leaves beside the
-      # other scheduled workflows (OI-crawl-capacity).
-      max-parallel: 12
+      # MAX_SHARDS of pipeline/crawl/plan.ts: the 20 concurrent jobs of a public repository
+      # (D-1006); each host is in one shard, so its two-second spacing holds across the jobs.
+      max-parallel: 20
       fail-fast: false
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}

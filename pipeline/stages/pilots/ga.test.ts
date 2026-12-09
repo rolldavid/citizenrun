@@ -429,12 +429,20 @@ describe('Georgia, the merged template', () => {
     }
   });
 
-  it('a consolidated government takes the county officers and no governing body yet', () => {
+  it('a consolidated government takes the county officers and its charter governing body', () => {
     // The seven consolidated and unified governments are city units of the base load. The
     // counties family's consolidated officers and the courts family's probate judge, chief
-    // magistrate and state court now hold for them, so PIPE-expand step 3 gives them no
-    // placeholder; their governing bodies wait for their charters (left for a follow-up).
+    // magistrate and state court hold for them; the municipal family's entries give the mayor and
+    // commission of the four whose charters were read (Athens-Clarke §§ 2-101, 3-101, 6-201;
+    // Macon-Bibb §§ 5, 9(a)).
     const athens = 'tiger:concity:1303436';
+    const athensDistricts = [1, 10, 2, 3, 4, 5, 6, 7, 8, 9].map((n): Row => [
+      `Athens-Clarke County unified government Commissioner, District ${String(n)}`,
+      'city-council',
+      1,
+      false,
+      `parent_fallback:${ATHENS_CLARKE}:district-${String(n)}`,
+    ]);
     expect(rows(capture('municipal'), ATHENS_CLARKE)).toEqual([
       [
         'Athens-Clarke County unified government Clerk of Superior Court',
@@ -443,6 +451,8 @@ describe('Georgia, the merged template', () => {
         false,
         athens,
       ],
+      ...athensDistricts,
+      ['Athens-Clarke County unified government Mayor', 'mayor', 1, false, athens],
       ['Athens-Clarke County unified government Sheriff', 'sheriff', 1, false, athens],
       [
         'Athens-Clarke County unified government Tax Commissioner',
@@ -456,14 +466,49 @@ describe('Georgia, the merged template', () => {
       ['Judge of the State Court of Clarke County', 'trial-judge', 2, false, athens],
     ]);
     const macon = 'tiger:place:1349008';
+    const maconDistricts = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n): Row => [
+      `Macon-Bibb County Commissioner, District ${String(n)}`,
+      'city-council',
+      1,
+      false,
+      `parent_fallback:${MACON_BIBB}:district-${String(n)}`,
+    ]);
     expect(rows(capture('consolidated'), MACON_BIBB)).toEqual([
       ['Chief Magistrate of Bibb County', 'trial-judge', 1, false, macon],
       ['Judge of the Probate Court of Bibb County', 'trial-judge', 1, false, macon],
       ['Judge of the State Court of Bibb County', 'trial-judge', 2, false, macon],
       ['Macon-Bibb County Clerk of Superior Court', 'county-row-other', 1, false, macon],
+      ...maconDistricts,
+      ['Macon-Bibb County Mayor', 'mayor', 1, false, macon],
       ['Macon-Bibb County Sheriff', 'sheriff', 1, false, macon],
       ['Macon-Bibb County Tax Commissioner', 'county-treasurer', 1, false, macon],
     ]);
+  });
+
+  it('a consolidated government elects with the nonpartisan general election of its charter years', () => {
+    // Macon-Bibb: the first mayor and commissioners took office in January 2014 for three years
+    // (charter §§ 9(c), 10(b)), so their successors are elected in 2016 and every fourth year. In
+    // the window, 2028: the nonpartisan election on the general primary, Tuesday 23 May 2028 (168
+    // days before 7 November), its runoff on 20 June 2028; qualifying from Monday 6 March to Friday
+    // 10 March (O.C.G.A. § 21-2-132(c)(2)), no filing for the runoff.
+    const year2028: ElectionRow[] = [
+      ['2028-05-23', 'general', null, [['nonpartisan', '2028-03-06', '2028-03-10']]],
+      ['2028-06-20', 'general_runoff', null, []],
+    ];
+    expect(elections(capture('consolidated'), MACON_BIBB, 'Macon-Bibb County Mayor')).toEqual(
+      year2028,
+    );
+    expect(
+      elections(capture('consolidated'), MACON_BIBB, 'Macon-Bibb County Commissioner, District 4'),
+    ).toEqual(year2028);
+    // Athens-Clarke's charter states no year (§§ 9-102, 9-105): no election until a derived cycle.
+    expect(
+      elections(
+        capture('municipal'),
+        ATHENS_CLARKE,
+        'Athens-Clarke County unified government Mayor',
+      ),
+    ).toEqual([]);
   });
 
   it('elections follow the schedules', () => {

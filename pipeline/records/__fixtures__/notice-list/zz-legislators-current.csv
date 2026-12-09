@@ -1,0 +1,4 @@
+last_name,first_name,middle_name,suffix,nickname,full_name,birthday,gender,type,state,district,senate_class,party,url,address,phone,contact_form,rss_url,twitter,twitter_id,facebook,youtube,youtube_id,mastodon,bioguide_id,thomas_id,opensecrets_id,lis_id,fec_ids,cspan_id,govtrack_id,votesmart_id,ballotpedia_id,washington_post_id,icpsr_id,wikipedia_id
+Member,Fixture,,,,Fixture Member 1,,,rep,ZZ,1,,Independent,https://fixture-member-1.example.test,"123 Fixture St;Testville, ZZ 00000",555-0100,https://fixture-member-1.example.test/contact,,,,,,,,Z900011,,,,,,,,,,,
+Member,Fixture,,,,Fixture Member 2,,,rep,ZZ,2,,Independent,,"123 Fixture St;Testville, ZZ 00000",555-0100,,,,,,,,,Z900012,,,,,,,,,,,
+Member,Fixture,,,,Fixture Member 3,,,rep,ZZ,3,,Independent,,,,,,,,,,,,Z900013,,,,,,,,,,,

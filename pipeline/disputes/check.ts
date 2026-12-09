@@ -483,12 +483,19 @@ function pageText(html: string): string {
     .replace(/&amp;/g, '&');
 }
 
-/** Fetches a committee's own page again (`crawl` class) and re-grounds the quote by the tight key. */
+/**
+ * Fetches a committee's own page again (`crawl` class) and re-grounds the quote by the tight key.
+ * A page off the target's hosts is never requested (INV-88).
+ */
 async function grounds(
   ctx: RunContext,
   url: string,
   quote: string,
+  allowed: readonly string[],
 ): Promise<'grounded' | 'absent' | 'unreachable'> {
+  if (!hostAllowed(url, allowed)) {
+    return 'unreachable';
+  }
   const fetched = await ctx.fetcher.fetch({ url, class: 'crawl' });
   if (fetched.kind !== 'ok') {
     return 'unreachable';
@@ -516,6 +523,7 @@ async function checkEntityLink(
   ctx: RunContext,
   report: RecordReportExportRow,
   build: MoneyRows,
+  allowed: readonly string[],
 ): Promise<CheckResult> {
   const link = build.entity_links.find((l) => l.source_key === report.target_key);
   if (link === undefined) {
@@ -525,7 +533,7 @@ async function checkEntityLink(
     if (link.quote_url === null || link.quote === null) {
       return result(report, ctx, 'source_differs');
     }
-    return fromGrounding(report, ctx, await grounds(ctx, link.quote_url, link.quote));
+    return fromGrounding(report, ctx, await grounds(ctx, link.quote_url, link.quote, allowed));
   }
   if (link.link_type === 'connected_org') {
     const committee = /^fec:(C\d{8})$/.exec(link.from_entity_key)?.[1];
@@ -553,6 +561,7 @@ async function checkEntityPlatform(
   report: RecordReportExportRow,
   build: MoneyRows,
   files: FundingFiles,
+  allowed: readonly string[],
 ): Promise<CheckResult> {
   const entity = build.donor_entities.find((e) => e.source_key === report.target_key);
   if (entity === undefined || entity.is_platform !== true) {
@@ -565,7 +574,7 @@ async function checkEntityPlatform(
     entry.quote_url !== null &&
     entry.quote !== null
   ) {
-    return fromGrounding(report, ctx, await grounds(ctx, entry.quote_url, entry.quote));
+    return fromGrounding(report, ctx, await grounds(ctx, entry.quote_url, entry.quote, allowed));
   }
   // A recipient-count basis is counted in the conduits stream, which the loop never runs.
   return result(report, ctx, 'not_supported');
@@ -601,9 +610,9 @@ export async function checkReport(
     case 'finance_link':
       return checkFinanceLink(ctx, report, build);
     case 'entity_link':
-      return checkEntityLink(ctx, report, build);
+      return checkEntityLink(ctx, report, build, allowed);
     case 'entity_platform':
-      return checkEntityPlatform(ctx, report, build, files);
+      return checkEntityPlatform(ctx, report, build, files, allowed);
     case 'member_vote':
     case 'measure_label':
     case 'claim':

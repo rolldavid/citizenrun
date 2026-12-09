@@ -1,0 +1,17 @@
+{
+  "jurisdiction": "NY",
+  "cycle": 2026,
+  "calendar": "refused",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "Election Law § 14-108: Time for filing statements",
+      "url": "https://legislation.nysenate.gov/pdf/laws/ELN14-108",
+      "retrievedOn": "2026-12-09",
+      "sha256": "116822c1c79951712c5f276a42ffbaaf1c9aec226074e92ca300c44c4bba46e5"
+    }
+  ],
+  "reports": [],
+  "notModeled": [],
+  "conflicts": []
+}
