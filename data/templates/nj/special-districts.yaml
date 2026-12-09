@@ -1,0 +1,130 @@
+schema_version: 1
+state: 'NJ'
+calendar_pages:
+  - url: 'https://www.nj.gov/state/elections/assets/pdf/chrons/2027-chron-fire-election.pdf'
+    scope: 'special_district'
+    notes: "The Division of Elections' February fire district election timeline: the nomination petition deadline and the election day. One file a year, named for the year."
+special_districts:
+  - key: 'fire-district'
+    enabling_statute:
+      value: 'N.J.S.A. 40A:14-70 et seq.: fire districts and their boards of fire commissioners'
+      source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF'
+      quote: 'by resolution, provide for the election of a board of fire commissioners for the district or each district, to consist of five persons, residents therein, and specify the date, time and place for the election of the first board.'
+      citation: 'N.J.S.A. 40A:14-70(a)'
+    elected:
+      value: true
+      source_url: 'https://www.nj.gov/state/dos-statutes-elections-40a.shtml'
+      quote: 'An election shall be held annually either on the third Saturday in February or at the time of the general election on the first Tuesday after the first Monday in November in each established fire district for the election of members of the board according to the expiration of terms.'
+      citation: 'N.J.S.A. 40A:14-72(a)'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns:
+        - '\bfire dist'
+    offices:
+      - key: 'fire-district-commissioners'
+        office_type: 'fire-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Fire Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF'
+            quote: 'provide for the election of a board of fire commissioners for the district or each district, to consist of five persons, residents therein'
+            citation: 'N.J.S.A. 40A:14-70(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF'
+          quote: 'provide for the election of a board of fire commissioners for the district or each district, to consist of five persons, residents therein'
+          citation: 'N.J.S.A. 40A:14-70(a)'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF'
+          quote: 'The terms of fire commissioners in each class, other than members of the first board, shall expire at 12 o’clock noon on the first Tuesday in March of the third year following the year in which they were elected.'
+          citation: 'N.J.S.A. 40A:14-70(c)(2)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        # The February election, the statute's default; a district that moved its election to the
+        # general election by resolution (N.J.S.A. 40A:14-72.1) is a local exception (D-330).
+        schedule: 'nj_district_fire'
+        track_set: 'nj_district_fire'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the fire district'
+            source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF'
+            quote: 'provide for the election of a board of fire commissioners for the district or each district, to consist of five persons, residents therein'
+            citation: 'N.J.S.A. 40A:14-70(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Three classes of two, two and one members, drawn by lot at the first board; no source
+        # states which class a district elects in which year (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Fire%20District%20Law%20(as%20of%205-15-2026).PDF'
+          quote: 'The members of the board shall divide themselves by lot into three classes: the first to consist of two members whose terms shall expire at 12 o’clock noon on the first Tuesday in March of the year following the year in which the first board is elected; the second, two members whose terms shall expire at 12 o’clock noon on the first Tuesday in March of the second year following that year; and the third, one member whose term shall expire at 12 o’clock noon on the first Tuesday in March of the third year following that year.'
+          citation: 'N.J.S.A. 40A:14-70(c)(2)'
+  - key: 'utilities-authority'
+    enabling_statute:
+      value: 'N.J.S.A. 40:14B-1 et seq. (Municipal and County Utilities Authorities Law): municipal and county utilities authorities'
+      source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Municipal%20and%20Counties%20Utilities%20Authorities%20Law%20(as%20of%205-7-2026).PDF'
+      quote: 'Any governing body may, in the case of a county by resolution or ordinance duly adopted, or in the case of a municipality by ordinance duly adopted, create a public body corporate and politic'
+      citation: 'N.J.S.A. 40:14B-4(a)'
+    elected:
+      value: false
+      source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Municipal%20and%20Counties%20Utilities%20Authorities%20Law%20(as%20of%205-7-2026).PDF'
+      quote: 'Said body shall consist of the five members thereof, who, in the case of a county utilities authority, shall be appointed by the county governing body, or by the county executive pursuant to section 37 of P.L.1972, c.154 (C.40:41A-37), as appropriate. In the case of a municipal utilities authority, the governing body of a municipality which is not organized under the town form of government pursuant to the provisions of N.J.S. 40A:62-5, or the mayor of a municipality organized under the town form of government pursuant to the provisions of N.J.S. 40A:62-5 shall make the appointment.'
+      citation: 'N.J.S.A. 40:14B-4(a)'
+    classifier:
+      function_names:
+        - '80 - SEWERAGE'
+        - '81 - SOLID WASTE MANAGEMENT'
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - '\butilities authority$'
+    offices: []
+  - key: 'soil-conservation-district'
+    enabling_statute:
+      value: 'R.S. 4:24-1 et seq. (soil conservation districts and their supervisors)'
+      source_url: 'https://pub.njleg.gov/bills/2026/AL26/18_.HTM'
+      quote: 'The governing body of the district shall consist of at least five supervisors, appointed by the State Soil Conservation Committee.'
+      citation: 'N.J.S.A. 4:24-18'
+    elected:
+      value: false
+      source_url: 'https://pub.njleg.gov/bills/2026/AL26/18_.HTM'
+      quote: 'The governing body of the district shall consist of at least five supervisors, appointed by the State Soil Conservation Committee.'
+      citation: 'N.J.S.A. 4:24-18'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+      name_patterns: []
+    offices: []
+  - key: 'sewerage-authority'
+    enabling_statute:
+      value: 'N.J.S.A. 40:14A-1 et seq. (Sewerage Authorities Law): county and municipal sewerage authorities'
+      source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Sewerage%20Authority%20Law%20(as%20of%205-7-2026).PDF'
+      quote: 'The governing body of any county may, by resolution duly adopted, create a public body corporate and politic'
+      citation: 'N.J.S.A. 40:14A-4(a)'
+    elected:
+      value: false
+      source_url: 'https://www.nj.gov/dca/dlgs/programs/au_docs/Statutes/Sewerage%20Authority%20Law%20(as%20of%205-7-2026).PDF'
+      quote: 'Members of the sewerage authority shall be appointed by resolution of the governing body as hereinafter in this section provided'
+      citation: 'N.J.S.A. 40:14A-4(b)'
+    classifier:
+      function_names:
+        - '80 - SEWERAGE'
+      name_patterns:
+        - '\bsew(er|erage|age) auth'
+    offices: []
