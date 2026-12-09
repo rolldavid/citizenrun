@@ -186,7 +186,7 @@ let run: PilotRun;
 let scratch: string;
 
 beforeAll(async () => {
-  fragment = await fragmentTemplateForTest(FRAGMENT);
+  fragment = await fragmentTemplateForTest(FRAGMENT, { stubKinds: { municipality: 'city' } });
   rules = composeStateRules({
     state: 'OH',
     holidays: (year) => ohBaseRules.holidays(year),
@@ -263,8 +263,8 @@ describe('Ohio courts family', () => {
       isFixture: false,
     });
     expect(validated.ok ? [] : validated.errors).toEqual([]);
-    // Only the fixture's legislature and federal block were stubbed, and the county type for the
-    // extension entry.
+    // Only the fixture's legislature and federal block were stubbed, and the county and municipality
+    // types for the extension entries.
     expect([...fragment.stubbed].sort()).toEqual(
       [
         'calendar_pages',
@@ -272,6 +272,7 @@ describe('Ohio courts family', () => {
         'eligibility_common',
         'federal',
         'government_types:county',
+        'government_types:municipality',
         'legislature',
         'parties_with_primaries',
         'party_committee',
@@ -281,8 +282,9 @@ describe('Ohio courts family', () => {
     // Every id the fragment names is the base module's or the part's, and the part's is named.
     const entries = templateOfficeEntries(fragment.template).map(({ entry }) => entry);
     const courts = entries.filter((e) => FAMILY_OFFICE_TYPES.courts.includes(e.office_type));
-    // The fragment's 14 statewide entries and 70 county entries; the rest is the stubbed township.
-    expect(courts).toHaveLength(84);
+    // The fragment's 22 statewide entries (14 appellate, 8 trial courts on township unions), 74 county
+    // entries and 11 municipality entries; the rest is the stubbed township.
+    expect(courts).toHaveLength(107);
     for (const entry of courts) {
       expect(MODULE.schedules).toContain(entry.schedule);
       expect(MODULE.trackSets).toContain(entry.track_set);
@@ -309,7 +311,7 @@ describe('Ohio courts family', () => {
   it('every county is in one appellate district and has its common pleas judges', () => {
     // R.C. 2501.01: twelve districts covering the 88 counties, whose GEOIDs are 39001 to 39175 by odd
     // numbers in alphabetical order.
-    const sets = fragment.template.county_sets;
+    const sets = fragment.template.county_sets.filter((s) => s.id.endsWith('-appellate-district'));
     expect(sets).toHaveLength(12);
     const members = sets.flatMap((s) => s.counties);
     expect(members).toHaveLength(88);
@@ -317,7 +319,9 @@ describe('Ohio courts family', () => {
       COUNTIES.map((_, i) => `39${String(2 * i + 1).padStart(3, '0')}`),
     );
     // The judges of the twelve courts sum to 69 (R.C. 2501.02(B) and 2501.011 to 2501.013).
-    const appeals = fragment.template.statewide.filter((e) => e.district !== null);
+    const appeals = fragment.template.statewide.filter(
+      (e) => e.district !== null && e.office_type === 'state-appellate-judge',
+    );
     expect(appeals.map((e) => e.seats.count?.value)).toEqual([6, 5, 4, 4, 6, 5, 4, 12, 5, 8, 5, 5]);
     // R.C. 2301.02: 311 judges in all, each county's in one office or, where R.C. 2301.03 elects
     // judges to a division, one office for each division; Champaign's probate judge is a judge of its
@@ -426,7 +430,17 @@ describe('Ohio courts family', () => {
         'tiger:county:39107',
       ],
     ]);
+    // Harrison's county court (R.C. 1907.11(A)): its one judge's next general is 2030, past the window.
     expect(view(HARRISON)).toEqual([
+      [
+        'Harrison County County Court Judge',
+        'trial-judge',
+        1,
+        null,
+        6,
+        false,
+        'tiger:county:39067',
+      ],
       [
         'Harrison County Court of Common Pleas Judge',
         'trial-judge',
@@ -758,8 +772,11 @@ describe('Ohio statute pass, court', () => {
         'tiger:county:39035',
       ],
     ]);
-    // R.C. 2301.02: Harrison's one common pleas judge also serves as its probate judge.
+    // R.C. 2301.02: Harrison's one common pleas judge also serves as its probate judge. No municipal
+    // court has territory in Harrison County, so its county court's district is the whole county
+    // (R.C. 1907.01) and its judge an office of the county.
     expect(view(HARRISON)).toEqual([
+      ['Harrison County County Court Judge', 1, 6, false, 'tiger:county:39067'],
       ['Harrison County Court of Common Pleas Judge', 1, 6, false, 'tiger:county:39067'],
     ]);
   });

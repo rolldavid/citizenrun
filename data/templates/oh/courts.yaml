@@ -1036,6 +1036,725 @@ statewide:
       county_union: twelfth-appellate-district
     wikidata_position: null
     roster_url: https://www.supremecourt.ohio.gov/courts/judicial-system/ohio-court-of-appeals/
+  - key: ashtabula-municipal-court-judge
+    office_type: trial-judge
+    applies_to: null
+    title: Ashtabula Municipal Court Judge
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+        quote: In the Ashtabula municipal court, one full-time judge shall be elected in 1953.
+        citation: R.C. 1901.08
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+      quote: In the Ashtabula municipal court, one full-time judge shall be elected in 1953.
+      citation: R.C. 1901.08
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 1995
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+      quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+      citation: R.C. 1901.07(A)
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+      quote: In a municipal court in which only one judge is to be elected in any one year, that judge's term commences on the first day of January after the election.
+      citation: R.C. 1901.07(A)
+    schedule: oh_municipal_general
+    track_set: oh_nonpartisan
+    partisan:
+      value: false
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+      quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+      citation: R.C. 1901.07(A)
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+        quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+        citation: R.C. 1901.20(A)(1)
+      - power: housing-court
+        relevance: 2
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+        quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+        citation: R.C. 1923.01(A)
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+      - kind: registered_voter
+        value: qualified elector of the court's territory during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+        citation: R.C. 1901.06(A)
+      - kind: residency
+        value: resident of the court's territory during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+        citation: R.C. 1901.06(A)
+      - kind: other
+        value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+        citation: R.C. 1901.06(A)
+      - kind: other
+        value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+        citation: R.C. 1901.06(A)
+    job_restrictions: []
+    district:
+      county_union: ashtabula-municipal-court
+    wikidata_position: null
+    roster_url: null
+  - key: franklin-municipal-court-judge
+    office_type: trial-judge
+    applies_to: null
+    title: Franklin Municipal Court Judge
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+        quote: In the Franklin municipal court, one part-time judge shall be elected in 1951.
+        citation: R.C. 1901.08
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+      quote: In the Franklin municipal court, one part-time judge shall be elected in 1951.
+      citation: R.C. 1901.08
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 1993
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+      quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+      citation: R.C. 1901.07(A)
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+      quote: In a municipal court in which only one judge is to be elected in any one year, that judge's term commences on the first day of January after the election.
+      citation: R.C. 1901.07(A)
+    schedule: oh_municipal_general
+    track_set: oh_nonpartisan
+    partisan:
+      value: false
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+      quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+      citation: R.C. 1901.07(A)
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+        quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+        citation: R.C. 1901.20(A)(1)
+      - power: housing-court
+        relevance: 2
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+        quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+        citation: R.C. 1923.01(A)
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+      - kind: registered_voter
+        value: qualified elector of the court's territory during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+        citation: R.C. 1901.06(A)
+      - kind: residency
+        value: resident of the court's territory during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+        citation: R.C. 1901.06(A)
+      - kind: other
+        value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+        citation: R.C. 1901.06(A)
+      - kind: other
+        value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+        citation: R.C. 1901.06(A)
+    job_restrictions: []
+    district:
+      county_union: franklin-municipal-court
+    wikidata_position: null
+    roster_url: null
+  - key: ironton-municipal-court-judge
+    office_type: trial-judge
+    applies_to: null
+    title: Ironton Municipal Court Judge
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+        quote: In the Ironton municipal court, one full-time judge shall be elected in 1951.
+        citation: R.C. 1901.08
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+      quote: In the Ironton municipal court, one full-time judge shall be elected in 1951.
+      citation: R.C. 1901.08
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 1993
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+      quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+      citation: R.C. 1901.07(A)
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+      quote: In a municipal court in which only one judge is to be elected in any one year, that judge's term commences on the first day of January after the election.
+      citation: R.C. 1901.07(A)
+    schedule: oh_municipal_general
+    track_set: oh_nonpartisan
+    partisan:
+      value: false
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+      quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+      citation: R.C. 1901.07(A)
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+        quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+        citation: R.C. 1901.20(A)(1)
+      - power: housing-court
+        relevance: 2
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+        quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+        citation: R.C. 1923.01(A)
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+      - kind: registered_voter
+        value: qualified elector of the court's territory during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+        citation: R.C. 1901.06(A)
+      - kind: residency
+        value: resident of the court's territory during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+        citation: R.C. 1901.06(A)
+      - kind: other
+        value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+        citation: R.C. 1901.06(A)
+      - kind: other
+        value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+        citation: R.C. 1901.06(A)
+    job_restrictions: []
+    district:
+      county_union: ironton-municipal-court
+    wikidata_position: null
+    roster_url: null
+  - key: lawrence-county-municipal-court-judge
+    office_type: trial-judge
+    applies_to: null
+    title: Lawrence County Municipal Court Judge
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+        quote: In the Lawrence county municipal court, one part-time judge shall be elected in 1981.
+        citation: R.C. 1901.08
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+      quote: In the Lawrence county municipal court, one part-time judge shall be elected in 1981.
+      citation: R.C. 1901.08
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 1993
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+      quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+      citation: R.C. 1901.07(A)
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+      quote: In a municipal court in which only one judge is to be elected in any one year, that judge's term commences on the first day of January after the election.
+      citation: R.C. 1901.07(A)
+    schedule: oh_municipal_general
+    track_set: oh_nonpartisan
+    partisan:
+      value: false
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+      quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+      citation: R.C. 1901.07(A)
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+        quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+        citation: R.C. 1901.20(A)(1)
+      - power: housing-court
+        relevance: 2
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+        quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+        citation: R.C. 1923.01(A)
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+      - kind: registered_voter
+        value: qualified elector of the court's territory during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+        citation: R.C. 1901.06(A)
+      - kind: residency
+        value: resident of the court's territory during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+        citation: R.C. 1901.06(A)
+      - kind: other
+        value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+        citation: R.C. 1901.06(A)
+      - kind: other
+        value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+        quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+        citation: R.C. 1901.06(A)
+    job_restrictions: []
+    district:
+      county_union: lawrence-county-municipal-court
+    wikidata_position: null
+    roster_url: null
+  - key: highland-county-court-judge
+    office_type: trial-judge
+    applies_to: null
+    title: Highland County County Court Judge
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.11
+        quote: In the Highland county county court, one part-time judge shall be elected in 1982.
+        citation: R.C. 1907.11(A)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.11
+      quote: In the Highland county county court, one part-time judge shall be elected in 1982.
+      citation: R.C. 1907.11(A)
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 1994
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+      quote: Judges of a county court shall be elected by the electors of the county court district at the general election in even-numbered years as set forth in section 1907.11 of the Revised Code for a term of six years
+      citation: R.C. 1907.13(C)
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+      quote: for a term of six years commencing on the first day of January following the election for the county court
+      citation: R.C. 1907.13(C)
+    schedule: oh_court_county
+    track_set: oh_nonpartisan
+    partisan:
+      value: false
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+      quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+      citation: R.C. 3505.04
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.02
+        quote: a county court has jurisdiction of all misdemeanor cases.
+        citation: R.C. 1907.02(A)(1)
+      - power: housing-court
+        relevance: 2
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+        quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+        citation: R.C. 1923.01(A)
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+      - kind: registered_voter
+        value: qualified elector of the county court district from the filing of the nominating petition and during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+        quote: A county court judge, at the time of filing a nominating petition for the office or at the time of appointment to the office and during the judge's term of office, shall be a qualified elector and a resident of the county court district in which the judge is elected or appointed.
+        citation: R.C. 1907.13(A)
+      - kind: residency
+        value: resident of the county court district from the filing of the nominating petition and during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+        quote: A county court judge, at the time of filing a nominating petition for the office or at the time of appointment to the office and during the judge's term of office, shall be a qualified elector and a resident of the county court district in which the judge is elected or appointed.
+        citation: R.C. 1907.13(A)
+      - kind: other
+        value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+        quote: Every county court judge shall have been admitted to the practice of law in this state for at least one year preceding the judge's appointment or the commencement of the judge's term
+        citation: R.C. 1907.13(A)
+      - kind: other
+        value: six years in all in the practice of law in Ohio, in a federal court in Ohio, or as in-house or government counsel in Ohio before appointment or the start of the term (not required of a judge in office on 10 September 2012)
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+        quote: for a total of at least six years preceding the judge's appointment or the commencement of the judge's term, shall have done any of the following
+        citation: R.C. 1907.13(A), (B)
+    job_restrictions: []
+    district:
+      county_union: highland-county-court
+    wikidata_position: null
+    roster_url: null
+  - key: jefferson-county-court-judge
+    office_type: trial-judge
+    applies_to: null
+    title: Jefferson County County Court Judge
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.11
+        quote: In the Jefferson county county court, one part-time judge shall be elected in 1992, term to commence on January 1, 1993, and two part-time judges shall be elected in 1994, terms to commence on January 1, 1995, and January 2, 1995, respectively.
+        citation: R.C. 1907.11(A)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.11
+      quote: In the Jefferson county county court, one part-time judge shall be elected in 1992, term to commence on January 1, 1993, and two part-time judges shall be elected in 1994, terms to commence on January 1, 1995, and January 2, 1995, respectively.
+      citation: R.C. 1907.11(A)
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 1992
+      - group: B
+        seats: 2
+        every: 6
+        first: 1994
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+      quote: Judges of a county court shall be elected by the electors of the county court district at the general election in even-numbered years as set forth in section 1907.11 of the Revised Code for a term of six years
+      citation: R.C. 1907.13(C)
+    term_limit_terms: null
+    schedule: oh_court_county
+    track_set: oh_nonpartisan
+    partisan:
+      value: false
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+      quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+      citation: R.C. 3505.04
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.02
+        quote: a county court has jurisdiction of all misdemeanor cases.
+        citation: R.C. 1907.02(A)(1)
+      - power: housing-court
+        relevance: 2
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+        quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+        citation: R.C. 1923.01(A)
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+      - kind: registered_voter
+        value: qualified elector of the county court district from the filing of the nominating petition and during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+        quote: A county court judge, at the time of filing a nominating petition for the office or at the time of appointment to the office and during the judge's term of office, shall be a qualified elector and a resident of the county court district in which the judge is elected or appointed.
+        citation: R.C. 1907.13(A)
+      - kind: residency
+        value: resident of the county court district from the filing of the nominating petition and during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+        quote: A county court judge, at the time of filing a nominating petition for the office or at the time of appointment to the office and during the judge's term of office, shall be a qualified elector and a resident of the county court district in which the judge is elected or appointed.
+        citation: R.C. 1907.13(A)
+      - kind: other
+        value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+        quote: Every county court judge shall have been admitted to the practice of law in this state for at least one year preceding the judge's appointment or the commencement of the judge's term
+        citation: R.C. 1907.13(A)
+      - kind: other
+        value: six years in all in the practice of law in Ohio, in a federal court in Ohio, or as in-house or government counsel in Ohio before appointment or the start of the term (not required of a judge in office on 10 September 2012)
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+        quote: for a total of at least six years preceding the judge's appointment or the commencement of the judge's term, shall have done any of the following
+        citation: R.C. 1907.13(A), (B)
+    job_restrictions: []
+    district:
+      county_union: jefferson-county-court
+    wikidata_position: null
+    roster_url: null
+  - key: muskingum-county-court-judge
+    office_type: trial-judge
+    applies_to: null
+    title: Muskingum County County Court Judge
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.11
+        quote: In the Muskingum county county court, one part-time judge shall be elected in 1980, and one part-time judge shall be elected in 1982.
+        citation: R.C. 1907.11(A)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.11
+      quote: In the Muskingum county county court, one part-time judge shall be elected in 1980, and one part-time judge shall be elected in 1982.
+      citation: R.C. 1907.11(A)
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 1992
+      - group: B
+        seats: 1
+        every: 6
+        first: 1994
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+      quote: Judges of a county court shall be elected by the electors of the county court district at the general election in even-numbered years as set forth in section 1907.11 of the Revised Code for a term of six years
+      citation: R.C. 1907.13(C)
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+      quote: for a term of six years commencing on the first day of January following the election for the county court
+      citation: R.C. 1907.13(C)
+    schedule: oh_court_county
+    track_set: oh_nonpartisan
+    partisan:
+      value: false
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+      quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+      citation: R.C. 3505.04
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.02
+        quote: a county court has jurisdiction of all misdemeanor cases.
+        citation: R.C. 1907.02(A)(1)
+      - power: housing-court
+        relevance: 2
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+        quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+        citation: R.C. 1923.01(A)
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+      - kind: registered_voter
+        value: qualified elector of the county court district from the filing of the nominating petition and during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+        quote: A county court judge, at the time of filing a nominating petition for the office or at the time of appointment to the office and during the judge's term of office, shall be a qualified elector and a resident of the county court district in which the judge is elected or appointed.
+        citation: R.C. 1907.13(A)
+      - kind: residency
+        value: resident of the county court district from the filing of the nominating petition and during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+        quote: A county court judge, at the time of filing a nominating petition for the office or at the time of appointment to the office and during the judge's term of office, shall be a qualified elector and a resident of the county court district in which the judge is elected or appointed.
+        citation: R.C. 1907.13(A)
+      - kind: other
+        value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+        quote: Every county court judge shall have been admitted to the practice of law in this state for at least one year preceding the judge's appointment or the commencement of the judge's term
+        citation: R.C. 1907.13(A)
+      - kind: other
+        value: six years in all in the practice of law in Ohio, in a federal court in Ohio, or as in-house or government counsel in Ohio before appointment or the start of the term (not required of a judge in office on 10 September 2012)
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+        quote: for a total of at least six years preceding the judge's appointment or the commencement of the judge's term, shall have done any of the following
+        citation: R.C. 1907.13(A), (B)
+    job_restrictions: []
+    district:
+      county_union: muskingum-county-court
+    wikidata_position: null
+    roster_url: null
+  - key: tuscarawas-county-court-judge
+    office_type: trial-judge
+    applies_to: null
+    title: Tuscarawas County County Court Judge
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.11
+        quote: In the Tuscarawas county county court, one part-time judge shall be elected in 1982.
+        citation: R.C. 1907.11(A)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.11
+      quote: In the Tuscarawas county county court, one part-time judge shall be elected in 1982.
+      citation: R.C. 1907.11(A)
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 1994
+    term_years:
+      value: 6
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+      quote: Judges of a county court shall be elected by the electors of the county court district at the general election in even-numbered years as set forth in section 1907.11 of the Revised Code for a term of six years
+      citation: R.C. 1907.13(C)
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+      quote: for a term of six years commencing on the first day of January following the election for the county court
+      citation: R.C. 1907.13(C)
+    schedule: oh_court_county
+    track_set: oh_nonpartisan
+    partisan:
+      value: false
+      source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+      quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+      citation: R.C. 3505.04
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.02
+        quote: a county court has jurisdiction of all misdemeanor cases.
+        citation: R.C. 1907.02(A)(1)
+      - power: housing-court
+        relevance: 2
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+        quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+        citation: R.C. 1923.01(A)
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: not 70 years of age or older on the day the judge takes office
+        source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+        quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+        citation: Ohio Const. art. IV, sec. 6(C)
+      - kind: registered_voter
+        value: qualified elector of the county court district from the filing of the nominating petition and during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+        quote: A county court judge, at the time of filing a nominating petition for the office or at the time of appointment to the office and during the judge's term of office, shall be a qualified elector and a resident of the county court district in which the judge is elected or appointed.
+        citation: R.C. 1907.13(A)
+      - kind: residency
+        value: resident of the county court district from the filing of the nominating petition and during the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+        quote: A county court judge, at the time of filing a nominating petition for the office or at the time of appointment to the office and during the judge's term of office, shall be a qualified elector and a resident of the county court district in which the judge is elected or appointed.
+        citation: R.C. 1907.13(A)
+      - kind: other
+        value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+        quote: Every county court judge shall have been admitted to the practice of law in this state for at least one year preceding the judge's appointment or the commencement of the judge's term
+        citation: R.C. 1907.13(A)
+      - kind: other
+        value: six years in all in the practice of law in Ohio, in a federal court in Ohio, or as in-house or government counsel in Ohio before appointment or the start of the term (not required of a judge in office on 10 September 2012)
+        source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+        quote: for a total of at least six years preceding the judge's appointment or the commencement of the judge's term, shall have done any of the following
+        citation: R.C. 1907.13(A), (B)
+    job_restrictions: []
+    district:
+      county_union: tuscarawas-county-court
+    wikidata_position: null
+    roster_url: null
 county_sets:
   - id: first-appellate-district
     name: First Appellate District
@@ -1197,6 +1916,121 @@ county_sets:
     source_url: https://codes.ohio.gov/ohio-revised-code/section-2501.01
     quote: '(L) Twelfth district: Brown, Butler, Clermont, Clinton, Fayette, Madison, Preble, and Warren.'
     citation: R.C. 2501.01(L)
+  - id: ashtabula-municipal-court
+    name: Ashtabula Municipal Court
+    counties:
+      - '3900702652'
+      - '3900763772'
+      - '3900770646'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.02
+    quote: The Ashtabula municipal court has jurisdiction within Ashtabula, Plymouth, and Saybrook townships in Ashtabula county.
+    citation: R.C. 1901.02(A), (B), (C)(1)
+  - id: franklin-municipal-court
+    name: Franklin Municipal Court (Warren County)
+    counties:
+      - '3916528490'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.02
+    quote: The Franklin municipal court has jurisdiction within Franklin township in Warren county.
+    citation: R.C. 1901.02(A), (B), (C)(1)
+  - id: ironton-municipal-court
+    name: Ironton Municipal Court
+    counties:
+      - '3908700562'
+      - '3908721084'
+      - '3908724822'
+      - '3908733054'
+      - '3908742154'
+      - '3908778974'
+      - '3908781396'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.02
+    quote: The Ironton municipal court has jurisdiction within Aid, Decatur, Elizabeth, Hamilton, Lawrence, Upper, and Washington townships in Lawrence county.
+    citation: R.C. 1901.02(A), (B), (C)(1)
+  - id: lawrence-county-municipal-court
+    name: Lawrence County Municipal Court
+    counties:
+      - '3908726782'
+      - '3908748174'
+      - '3908761910'
+      - '3908768280'
+      - '3908776031'
+      - '3908778372'
+      - '3908786002'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.02
+    quote: The Lawrence county municipal court has jurisdiction within the townships of Fayette, Mason, Perry, Rome, Symmes, Union, and Windsor in Lawrence county.
+    citation: R.C. 1901.02(A), (B), (C)(1)
+  - id: highland-county-court
+    name: Highland County Court District
+    counties:
+      - '3907146452'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.02
+    quote: The Hillsboro municipal court has jurisdiction within all of Highland county except within Madison township.
+    citation: "R.C. 1907.01; R.C. 1901.02(B): Highland County less the Hillsboro Municipal Court's territory"
+  - id: jefferson-county-court
+    name: Jefferson County Court District
+    counties:
+      - '3908109750'
+      - '3908119484'
+      - '3908137534'
+      - '3908140866'
+      - '3908152990'
+      - '3908168644'
+      - '3908169876'
+      - '3908170086'
+      - '3908172767'
+      - '3908174122'
+      - '3908174615'
+      - '3908180878'
+      - '3908182180'
+      - '3908182698'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.01
+    quote: The county court shall have jurisdiction throughout a county court district that shall consist of all territory within the county not subject to the territorial jurisdiction of any municipal court.
+    citation: 'R.C. 1907.01; R.C. 1901.01(A), 1901.02(A): Jefferson County less the corporate limits of Steubenville, whose municipal court is the only one in the county'
+  - id: muskingum-county-court
+    name: Muskingum County Court District
+    counties:
+      - '3911900310'
+      - '3911907398'
+      - '3911909757'
+      - '3911912406'
+      - '3911915532'
+      - '3911926502'
+      - '3911933936'
+      - '3911935238'
+      - '3911936372'
+      - '3911937926'
+      - '3911938752'
+      - '3911943470'
+      - '3911946536'
+      - '3911948916'
+      - '3911951506'
+      - '3911953438'
+      - '3911955608'
+      - '3911961994'
+      - '3911966600'
+      - '3911969932'
+      - '3911970170'
+      - '3911974125'
+      - '3911978498'
+      - '3911981522'
+      - '3911982236'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.01
+    quote: The county court shall have jurisdiction throughout a county court district that shall consist of all territory within the county not subject to the territorial jurisdiction of any municipal court.
+    citation: 'R.C. 1907.01; R.C. 1901.01(A), 1901.02(A): Muskingum County less the corporate limits of Zanesville, whose municipal court is the only one in the county'
+  - id: tuscarawas-county-court
+    name: Tuscarawas County Court District
+    counties:
+      - '3915715574'
+      - '3915750232'
+      - '3915759304'
+      - '3915762092'
+      - '3915769106'
+      - '3915769974'
+      - '3915778568'
+      - '3915781060'
+      - '3915781648'
+    source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.02
+    quote: The New Philadelphia municipal court has jurisdiction within the municipal corporation of Dover, and within Auburn, Bucks, Fairfield, Goshen, Jefferson, Warren, York, Dover, Franklin, Lawrence, Sandy, Sugarcreek, and Wayne townships in Tuscarawas county.
+    citation: "R.C. 1907.01; R.C. 1901.02(B): Tuscarawas County less the New Philadelphia Municipal Court's territory"
 government_types:
   - key: county
     offices:
@@ -6846,6 +7680,1386 @@ government_types:
           citation: R.C. 1901.07(A)
         schedule: oh_municipal_general
         track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+            quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+            citation: R.C. 1901.20(A)(1)
+          - power: housing-court
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+            quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+            citation: R.C. 1923.01(A)
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+          - kind: registered_voter
+            value: qualified elector of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: residency
+            value: resident of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+            citation: R.C. 1901.06(A)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-findlay
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Hancock) County$
+          population_min: null
+          population_max: null
+        title: Findlay Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Findlay municipal court, one full-time judge shall be elected in 1955, and one full-time judge shall be elected in 1993.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Findlay municipal court, one full-time judge shall be elected in 1955, and one full-time judge shall be elected in 1993.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1991
+          - group: B
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: In a municipal court in which only one judge is to be elected in any one year, that judge's term commences on the first day of January after the election.
+          citation: R.C. 1901.07(A)
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+            quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+            citation: R.C. 1901.20(A)(1)
+          - power: housing-court
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+            quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+            citation: R.C. 1923.01(A)
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+          - kind: registered_voter
+            value: qualified elector of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: residency
+            value: resident of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+            citation: R.C. 1901.06(A)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-tiffin-fostoria
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Seneca) County$
+          population_min: null
+          population_max: null
+        title: Tiffin-Fostoria Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Tiffin-Fostoria municipal court, one full-time judge shall be elected in 2013.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Tiffin-Fostoria municipal court, one full-time judge shall be elected in 2013.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1995
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: In a municipal court in which only one judge is to be elected in any one year, that judge's term commences on the first day of January after the election.
+          citation: R.C. 1901.07(A)
+        schedule: oh_municipal_general
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+            quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+            citation: R.C. 1901.20(A)(1)
+          - power: housing-court
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+            quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+            citation: R.C. 1923.01(A)
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+          - kind: registered_voter
+            value: qualified elector of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: residency
+            value: resident of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+            citation: R.C. 1901.06(A)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-court-judge-a
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Adams|Harrison|Meigs|Monroe|Morgan|Noble|Pike|Vinton) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} County Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.11
+            quote: In the Adams county county court, one part-time judge shall be elected in 1982.
+            citation: R.C. 1907.11(A) (the same sentence for Harrison, Meigs, Monroe, Morgan, Noble, Pike and Vinton)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.11
+          quote: In the Adams county county court, one part-time judge shall be elected in 1982.
+          citation: R.C. 1907.11(A) (the same sentence for Harrison, Meigs, Monroe, Morgan, Noble, Pike and Vinton)
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1994
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+          quote: Judges of a county court shall be elected by the electors of the county court district at the general election in even-numbered years as set forth in section 1907.11 of the Revised Code for a term of six years
+          citation: R.C. 1907.13(C)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+          quote: for a term of six years commencing on the first day of January following the election for the county court
+          citation: R.C. 1907.13(C)
+        schedule: oh_court_county
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.02
+            quote: a county court has jurisdiction of all misdemeanor cases.
+            citation: R.C. 1907.02(A)(1)
+          - power: housing-court
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+            quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+            citation: R.C. 1923.01(A)
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+          - kind: registered_voter
+            value: qualified elector of the county court district from the filing of the nominating petition and during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+            quote: A county court judge, at the time of filing a nominating petition for the office or at the time of appointment to the office and during the judge's term of office, shall be a qualified elector and a resident of the county court district in which the judge is elected or appointed.
+            citation: R.C. 1907.13(A)
+          - kind: residency
+            value: resident of the county court district from the filing of the nominating petition and during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+            quote: A county court judge, at the time of filing a nominating petition for the office or at the time of appointment to the office and during the judge's term of office, shall be a qualified elector and a resident of the county court district in which the judge is elected or appointed.
+            citation: R.C. 1907.13(A)
+          - kind: other
+            value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+            quote: Every county court judge shall have been admitted to the practice of law in this state for at least one year preceding the judge's appointment or the commencement of the judge's term
+            citation: R.C. 1907.13(A)
+          - kind: other
+            value: six years in all in the practice of law in Ohio, in a federal court in Ohio, or as in-house or government counsel in Ohio before appointment or the start of the term (not required of a judge in office on 10 September 2012)
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+            quote: for a total of at least six years preceding the judge's appointment or the commencement of the judge's term, shall have done any of the following
+            citation: R.C. 1907.13(A), (B)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-court-judge-belmont
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Belmont County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} County Court Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.11
+            quote: In the Belmont county county court, one part-time judge shall be elected in 1992, term to commence on January 1, 1993, and two part-time judges shall be elected in 1994, terms to commence on January 1, 1995, and January 2, 1995, respectively.
+            citation: R.C. 1907.11(A)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.11
+          quote: In the Belmont county county court, one part-time judge shall be elected in 1992, term to commence on January 1, 1993, and two part-time judges shall be elected in 1994, terms to commence on January 1, 1995, and January 2, 1995, respectively.
+          citation: R.C. 1907.11(A)
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1992
+          - group: B
+            seats: 2
+            every: 6
+            first: 1994
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+          quote: Judges of a county court shall be elected by the electors of the county court district at the general election in even-numbered years as set forth in section 1907.11 of the Revised Code for a term of six years
+          citation: R.C. 1907.13(C)
+        term_limit_terms: null
+        schedule: oh_court_county
+        track_set: oh_nonpartisan
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-3505.04
+          quote: On the nonpartisan ballot shall be printed the names of all nonpartisan candidates for election to the office of judge of a municipal court, county court, or court of common pleas
+          citation: R.C. 3505.04
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.02
+            quote: a county court has jurisdiction of all misdemeanor cases.
+            citation: R.C. 1907.02(A)(1)
+          - power: housing-court
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+            quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+            citation: R.C. 1923.01(A)
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+          - kind: registered_voter
+            value: qualified elector of the county court district from the filing of the nominating petition and during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+            quote: A county court judge, at the time of filing a nominating petition for the office or at the time of appointment to the office and during the judge's term of office, shall be a qualified elector and a resident of the county court district in which the judge is elected or appointed.
+            citation: R.C. 1907.13(A)
+          - kind: residency
+            value: resident of the county court district from the filing of the nominating petition and during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+            quote: A county court judge, at the time of filing a nominating petition for the office or at the time of appointment to the office and during the judge's term of office, shall be a qualified elector and a resident of the county court district in which the judge is elected or appointed.
+            citation: R.C. 1907.13(A)
+          - kind: other
+            value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+            quote: Every county court judge shall have been admitted to the practice of law in this state for at least one year preceding the judge's appointment or the commencement of the judge's term
+            citation: R.C. 1907.13(A)
+          - kind: other
+            value: six years in all in the practice of law in Ohio, in a federal court in Ohio, or as in-house or government counsel in Ohio before appointment or the start of the term (not required of a judge in office on 10 September 2012)
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1907.13
+            quote: for a total of at least six years preceding the judge's appointment or the commencement of the judge's term, shall have done any of the following
+            citation: R.C. 1907.13(A), (B)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: municipality
+    offices:
+      - key: municipal-court-judge-cleveland-heights
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Cleveland Heights city$
+          population_min: null
+          population_max: null
+        title: Cleveland Heights Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Cleveland Heights municipal court, one full-time judge shall be elected in 1957.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Cleveland Heights municipal court, one full-time judge shall be elected in 1957.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: In a municipal court in which only one judge is to be elected in any one year, that judge's term commences on the first day of January after the election.
+          citation: R.C. 1901.07(A)
+        schedule: oh_municipal_general
+        track_set: oh_court_municipal
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+            quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+            citation: R.C. 1901.20(A)(1)
+          - power: housing-court
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+            quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+            citation: R.C. 1923.01(A)
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+          - kind: registered_voter
+            value: qualified elector of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: residency
+            value: resident of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+            citation: R.C. 1901.06(A)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-dayton
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Dayton city$
+          population_min: null
+          population_max: null
+        title: Dayton Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Dayton municipal court, three full-time judges shall be elected in 1987, their terms to commence on successive days beginning on the first day of January next after their election, and two full-time judges shall be elected in 1955, their terms to commence on successive days beginning on the second day of January next after their election.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Dayton municipal court, three full-time judges shall be elected in 1987, their terms to commence on successive days beginning on the first day of January next after their election, and two full-time judges shall be elected in 1955, their terms to commence on successive days beginning on the second day of January next after their election.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 2
+            every: 6
+            first: 1991
+          - group: B
+            seats: 3
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        schedule: oh_municipal_general
+        track_set: oh_court_municipal
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+            quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+            citation: R.C. 1901.20(A)(1)
+          - power: housing-court
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+            quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+            citation: R.C. 1923.01(A)
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+          - kind: registered_voter
+            value: qualified elector of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: residency
+            value: resident of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+            citation: R.C. 1901.06(A)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-east-cleveland
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^East Cleveland city$
+          population_min: null
+          population_max: null
+        title: East Cleveland Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the East Cleveland municipal court, one full-time judge shall be elected in 1957.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the East Cleveland municipal court, one full-time judge shall be elected in 1957.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: In a municipal court in which only one judge is to be elected in any one year, that judge's term commences on the first day of January after the election.
+          citation: R.C. 1901.07(A)
+        schedule: oh_municipal_general
+        track_set: oh_court_municipal
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+            quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+            citation: R.C. 1901.20(A)(1)
+          - power: housing-court
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+            quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+            citation: R.C. 1923.01(A)
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+          - kind: registered_voter
+            value: qualified elector of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: residency
+            value: resident of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+            citation: R.C. 1901.06(A)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-euclid
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Euclid city$
+          population_min: null
+          population_max: null
+        title: Euclid Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Euclid municipal court, one full-time judge shall be elected in 1951.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Euclid municipal court, one full-time judge shall be elected in 1951.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: In a municipal court in which only one judge is to be elected in any one year, that judge's term commences on the first day of January after the election.
+          citation: R.C. 1901.07(A)
+        schedule: oh_municipal_general
+        track_set: oh_court_municipal
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+            quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+            citation: R.C. 1901.20(A)(1)
+          - power: housing-court
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+            quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+            citation: R.C. 1923.01(A)
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+          - kind: registered_voter
+            value: qualified elector of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: residency
+            value: resident of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+            citation: R.C. 1901.06(A)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-fairfield
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Fairfield city$
+          population_min: null
+          population_max: null
+        title: Fairfield Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Fairfield municipal court, one full-time judge shall be elected in 1989.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Fairfield municipal court, one full-time judge shall be elected in 1989.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1995
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: In a municipal court in which only one judge is to be elected in any one year, that judge's term commences on the first day of January after the election.
+          citation: R.C. 1901.07(A)
+        schedule: oh_municipal_general
+        track_set: oh_court_municipal
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+            quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+            citation: R.C. 1901.20(A)(1)
+          - power: housing-court
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+            quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+            citation: R.C. 1923.01(A)
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+          - kind: registered_voter
+            value: qualified elector of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: residency
+            value: resident of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+            citation: R.C. 1901.06(A)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-lakewood
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Lakewood city$
+          population_min: null
+          population_max: null
+        title: Lakewood Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Lakewood municipal court, one full-time judge shall be elected in 1955.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Lakewood municipal court, one full-time judge shall be elected in 1955.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1991
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: In a municipal court in which only one judge is to be elected in any one year, that judge's term commences on the first day of January after the election.
+          citation: R.C. 1901.07(A)
+        schedule: oh_municipal_general
+        track_set: oh_court_municipal
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+            quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+            citation: R.C. 1901.20(A)(1)
+          - power: housing-court
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+            quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+            citation: R.C. 1923.01(A)
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+          - kind: registered_voter
+            value: qualified elector of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: residency
+            value: resident of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+            citation: R.C. 1901.06(A)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-oakwood
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Oakwood city$
+          population_min: null
+          population_max: null
+        title: Oakwood Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Oakwood municipal court, one part-time judge shall be elected in 1953.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Oakwood municipal court, one part-time judge shall be elected in 1953.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1995
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: In a municipal court in which only one judge is to be elected in any one year, that judge's term commences on the first day of January after the election.
+          citation: R.C. 1901.07(A)
+        schedule: oh_municipal_general
+        track_set: oh_court_municipal
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+            quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+            citation: R.C. 1901.20(A)(1)
+          - power: housing-court
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+            quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+            citation: R.C. 1923.01(A)
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+          - kind: registered_voter
+            value: qualified elector of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: residency
+            value: resident of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+            citation: R.C. 1901.06(A)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-south-euclid
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^South Euclid city$
+          population_min: null
+          population_max: null
+        title: South Euclid Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the South Euclid municipal court, one full-time judge shall be elected in 1999.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the South Euclid municipal court, one full-time judge shall be elected in 1999.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: In a municipal court in which only one judge is to be elected in any one year, that judge's term commences on the first day of January after the election.
+          citation: R.C. 1901.07(A)
+        schedule: oh_municipal_general
+        track_set: oh_court_municipal
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+            quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+            citation: R.C. 1901.20(A)(1)
+          - power: housing-court
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+            quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+            citation: R.C. 1923.01(A)
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+          - kind: registered_voter
+            value: qualified elector of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: residency
+            value: resident of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+            citation: R.C. 1901.06(A)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-steubenville
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Steubenville city$
+          population_min: null
+          population_max: null
+        title: Steubenville Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Steubenville municipal court, one full-time judge shall be elected in 1953.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Steubenville municipal court, one full-time judge shall be elected in 1953.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1995
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: In a municipal court in which only one judge is to be elected in any one year, that judge's term commences on the first day of January after the election.
+          citation: R.C. 1901.07(A)
+        schedule: oh_municipal_general
+        track_set: oh_court_municipal
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+            quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+            citation: R.C. 1901.20(A)(1)
+          - power: housing-court
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+            quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+            citation: R.C. 1923.01(A)
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+          - kind: registered_voter
+            value: qualified elector of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: residency
+            value: resident of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+            citation: R.C. 1901.06(A)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-youngstown
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Youngstown city$
+          population_min: null
+          population_max: null
+        title: Youngstown Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Youngstown municipal court, one full-time judge shall be elected in 1951, and one full-time judge shall be elected in 2013.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Youngstown municipal court, one full-time judge shall be elected in 1951, and one full-time judge shall be elected in 2013.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1993
+          - group: B
+            seats: 1
+            every: 6
+            first: 1995
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: In a municipal court in which only one judge is to be elected in any one year, that judge's term commences on the first day of January after the election.
+          citation: R.C. 1901.07(A)
+        schedule: oh_municipal_general
+        track_set: oh_court_municipal
+        partisan:
+          value: false
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.20
+            quote: The municipal court has jurisdiction to hear misdemeanor cases committed within its territory
+            citation: R.C. 1901.20(A)(1)
+          - power: housing-court
+            relevance: 2
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1923.01
+            quote: any judge of a county or municipal court or a court of common pleas, within the judge's proper area of jurisdiction, may inquire about persons who make unlawful and forcible entry into lands or tenements and detain them
+            citation: R.C. 1923.01(A)
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: not 70 years of age or older on the day the judge takes office
+            source_url: https://codes.ohio.gov/ohio-constitution/section-4.6
+            quote: No person shall be elected or appointed to any judicial office if on or before the day when he shall assume the office and enter upon the discharge of its duties he shall have attained the age of seventy years.
+            citation: Ohio Const. art. IV, sec. 6(C)
+          - kind: registered_voter
+            value: qualified elector of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: residency
+            value: resident of the court's territory during the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge during the judge's term of office shall be a qualified elector and a resident of the territory of the court to which the judge is elected or appointed.
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: admitted to practice law in Ohio for at least one year before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: A municipal judge shall have been admitted to the practice of law in this state for at least one year preceding appointment or the commencement of the judge's term
+            citation: R.C. 1901.06(A)
+          - kind: other
+            value: six years in all as a judge of a court of record in the United States or in the practice of law in Ohio before appointment or the start of the term
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.06
+            quote: for a total of at least six years preceding appointment or the commencement of the judge's term, shall have either served as a judge of a court of record in any jurisdiction in the United States or done any of the following
+            citation: R.C. 1901.06(A)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-court-judge-zanesville
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Zanesville city$
+          population_min: null
+          population_max: null
+        title: Zanesville Municipal Court Judge
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+            quote: In the Zanesville municipal court, one full-time judge shall be elected in 1953.
+            citation: R.C. 1901.08
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.08
+          quote: In the Zanesville municipal court, one full-time judge shall be elected in 1953.
+          citation: R.C. 1901.08
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 1995
+        term_years:
+          value: 6
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: All municipal court judges shall be elected on the nonpartisan ballot for terms of six years.
+          citation: R.C. 1901.07(A)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
+          quote: In a municipal court in which only one judge is to be elected in any one year, that judge's term commences on the first day of January after the election.
+          citation: R.C. 1901.07(A)
+        schedule: oh_municipal_general
+        track_set: oh_court_municipal
         partisan:
           value: false
           source_url: https://codes.ohio.gov/ohio-revised-code/section-1901.07
