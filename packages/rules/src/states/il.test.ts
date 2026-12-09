@@ -1,14 +1,25 @@
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
+import { IL_COURTS_FIXTURES } from '../__fixtures__/il/courts/index.ts';
+import {
+  RETENTION_CIRCUIT_JUDGE,
+  RETENTION_SUPREME_JUSTICE,
+} from '../__fixtures__/il/courts/offices.ts';
 import { IL_FAMILY_FIXTURES, IL_FIXTURES } from '../__fixtures__/il/index.ts';
 import {
+  JUDICIAL_OFFICES,
   MUNICIPAL_PARTISAN_OFFICES,
   PRECINCT_COMMITTEEPERSON,
   RETAINED_CIRCUIT_JUDGE,
 } from '../__fixtures__/il/offices.ts';
 import { THURSDAY, toDayNumber } from '../dates.ts';
 import { fixtureOffice, runStateRulesSuite } from '../testing/check-fixtures.ts';
-import type { NotYetRolled, RuleDeclaration, StateSuiteInput } from '../testing/check-fixtures.ts';
+import type {
+  FallsWhereItFalls,
+  NotYetRolled,
+  RuleDeclaration,
+  StateSuiteInput,
+} from '../testing/check-fixtures.ts';
 import type { ContestRef, OfficeRef, TrackKind, TrackOut } from '../types.ts';
 import { assertRunPlanTemplate } from './run-plan-table.ts';
 import { ilRules } from './il.ts';
@@ -188,10 +199,31 @@ const partisanOfficeTypes = [
 ];
 
 /**
+ * The judicial retention declaration of Ill. Const. art. VI, sec. 12(d): six months before the
+ * general election, the same day of May 184 days earlier, always a Sunday and never moved (D-969).
+ */
+const RETENTION_DECLARATION: FallsWhereItFalls = {
+  fallsWhereItFalls: true,
+  fields: ['closesOn'],
+  on: { daysBeforeContest: 184 },
+  statute: {
+    citation: 'Ill. Const. art. VI, sec. 12(d)',
+    sourceUrl: 'https://ilga.gov/commission/lrb/con6.htm',
+    quote:
+      '(d) Not less than six months before the general election preceding the expiration of his term of office, a Supreme, Appellate or Circuit Judge who has been elected to that office may file in the office of the Secretary of State a declaration of candidacy to succeed himself.',
+    validFrom: '1971-07-01',
+    validTo: null,
+  },
+  reason:
+    'Six months before the general election (the Tuesday from 2 to 8 November) is the same day of May, 184 days earlier and always a Sunday; the Constitution fixes it and the 2022, 2024 and 2026 calendars give it on that Sunday, unmoved',
+};
+
+/**
  * The rules the family parts add (D-950), declared as each family's own test declares them: the
- * municipal family's nonpartisan consolidated-primary papers and the schools family's community
- * college trustees' papers. The party family's cases run on the base's `il_precinct_committee`,
- * declared above; the counties family's fixtures hold contests only.
+ * municipal family's nonpartisan consolidated-primary papers, the schools family's community
+ * college trustees' papers and the courts family's retention declaration (in the base). The party
+ * family's cases run on the base's `il_precinct_committee`, declared above; the counties family's
+ * fixtures hold contests only.
  */
 const familyDeclaredRules: readonly RuleDeclaration[] = [
   {
@@ -242,6 +274,12 @@ const familyDeclaredRules: readonly RuleDeclaration[] = [
         'The consolidated election write-in declaration is due 61 days before the first Tuesday in April, a Thursday from 30 January to 5 February that no State holiday of 10 ILCS 5/1-6(b) reaches',
     },
   },
+  {
+    id: 'il.il_court_retention.incumbent',
+    trackSet: 'il_court_retention',
+    track: 'incumbent',
+    rolled: RETENTION_DECLARATION,
+  },
 ];
 
 const suite: StateSuiteInput = {
@@ -265,7 +303,7 @@ describe("every family's fixtures reproduce the published calendars", () => {
   // Every fixture, the families' included, through the composed module under each zone.
   runStateRulesSuite({
     ...suite,
-    fixtures: [...IL_FIXTURES, ...IL_FAMILY_FIXTURES],
+    fixtures: [...IL_FIXTURES, ...IL_FAMILY_FIXTURES, ...IL_COURTS_FIXTURES],
     declaredRules: [...declaredRules, ...familyDeclaredRules],
   });
 });
@@ -623,12 +661,13 @@ describe('IL deadline rules: the cases of the state', () => {
   it('judicial retention is on the general election ballot alone', async () => {
     await eachZone(() => {
       const judge = fixtureOffice('IL', RETAINED_CIRCUIT_JUDGE, 'retention');
-      // The 2026 calendar lists judicial retention at the November 3, 2026 general election.
+      // The 2026 calendar lists judicial retention at the November 3, 2026 general election: a
+      // yes-or-no question without party (D-942 O-E).
       expect(
         ilRules
           .contests({ office: judge, year: 2026 })
           .map(({ date, kind, party }) => ({ date, kind, party })),
-      ).toEqual([{ date: '2026-11-03', kind: 'general', party: null }]);
+      ).toEqual([{ date: '2026-11-03', kind: 'retention', party: null }]);
       expect(ilRules.contests({ office: judge, year: 2027 })).toEqual([]);
       expect(
         ilRules.contests({ office: judge, year: 2028 }).filter((c) => c.kind === 'primary'),
@@ -637,7 +676,7 @@ describe('IL deadline rules: the cases of the state', () => {
       expect(
         ilRules.filingTracks({
           office: judge,
-          contest: { date: '2026-11-03', kind: 'general', party: null },
+          contest: { date: '2026-11-03', kind: 'retention', party: null },
         }),
       ).toEqual([]);
     });
@@ -750,6 +789,64 @@ describe('result-derived cycles (D-942)', () => {
           [2026, 2028],
         ),
       ).toEqual([2028]);
+    });
+  });
+});
+
+describe('Illinois judicial retention through the composed module', () => {
+  function refs(contests: readonly ContestRef[]): ContestRef[] {
+    return contests.map(({ date, kind, party }) => ({ date, kind, party }));
+  }
+
+  it('retention contests are retention', async () => {
+    await eachZone(() => {
+      for (const fixture of [RETENTION_CIRCUIT_JUDGE, RETENTION_SUPREME_JUSTICE]) {
+        const judge = fixtureOffice('IL', fixture, fixture.templateKey);
+        const contests = ilRules.contests({ office: judge, year: 2026 });
+        // Ill. Const. art. VI, sec. 12(d): the question at the general election, without party.
+        expect(refs(contests)).toEqual([{ date: '2026-11-03', kind: 'retention', party: null }]);
+        expect(contests[0]?.electsOutright).toBe(false);
+        // The 2026 calendar's declaration: Sunday, 3 May 2026, with the Secretary of State.
+        const tracks = ilRules.filingTracks({
+          office: judge,
+          contest: { date: '2026-11-03', kind: 'retention', party: null },
+        });
+        expect(tracks.map((t) => [t.track, t.opensOn, t.closesOn.value])).toEqual([
+          ['incumbent', null, '2026-05-03'],
+        ]);
+        expect(tracks[0]?.whereToFile?.value).toBe('the Secretary of State');
+        const fixed = IL_COURTS_FIXTURES.flatMap((f) => f.cases).find(
+          (c) => c.office.templateKey === fixture.templateKey && c.contest.date === '2026-11-03',
+        );
+        expect(fixed?.expect).toEqual([
+          { track: 'incumbent', opensOn: null, closesOn: '2026-05-03' },
+        ]);
+      }
+    });
+  });
+
+  it('no retention without an anchored year', async () => {
+    await eachZone(() => {
+      const judge = fixtureOffice('IL', RETENTION_CIRCUIT_JUDGE, 'retention');
+      // No general election in an odd year, and no year without a stated term (D-923).
+      expect(ilRules.contests({ office: judge, year: 2027 })).toEqual([]);
+      const unanchored = { ...judge, termYears: null, derivedCycle: null };
+      expect(ilRules.contests({ office: unanchored, year: 2026 })).toEqual([]);
+      expect(ilRules.contests({ office: unanchored, year: 2028 })).toEqual([]);
+    });
+  });
+
+  it('judicial contests follow their cycle', async () => {
+    await eachZone(() => {
+      const circuit = fixtureOffice('IL', JUDICIAL_OFFICES.circuitJudge, 'circuit');
+      expect(refs(ilRules.contests({ office: circuit, year: 2026 }))).toEqual([
+        { date: '2026-03-17', kind: 'primary', party: 'democratic' },
+        { date: '2026-03-17', kind: 'primary', party: 'republican' },
+        { date: '2026-11-03', kind: 'general', party: null },
+      ]);
+      expect(ilRules.contests({ office: circuit, year: 2027 })).toEqual([]);
+      const unanchored = { ...circuit, termYears: null, derivedCycle: null };
+      expect(ilRules.contests({ office: unanchored, year: 2026 })).toEqual([]);
     });
   });
 });
