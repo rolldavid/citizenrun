@@ -327,6 +327,29 @@ function topicNames(families: readonly FamilyRow[]): {
   return { names, sorts };
 }
 
+/**
+ * A topic shown for its reply on an issue with no family takes the issue's own name: the issues
+ * list is the neutral list (D-319).
+ */
+async function addReplyTopicNames(
+  tx: Db | Tx,
+  issueIds: readonly string[],
+  into: { names: Map<string, string>; sorts: Map<string, number> },
+): Promise<void> {
+  if (issueIds.length === 0) {
+    return;
+  }
+  // index: issues_pkey
+  const rows = await tx.execute<{ id: string; name: string; sort: number }>(
+    sql`select id, name, sort from issues where id = any(${sql.param(issueIds)}::text[])`,
+    'objects',
+  );
+  for (const row of rows) {
+    into.names.set(row.id, row.name);
+    into.sorts.set(row.id, row.sort);
+  }
+}
+
 export type PersonRecordInput = { id: string; viewerId: string | null; now: Date };
 
 /**
@@ -398,6 +421,11 @@ export async function buildPersonRecord(
     ...replies.keys(),
     ...money.issuesWithListed,
   ]);
+  await addReplyTopicNames(
+    tx,
+    [...replies.keys()].filter((issueId) => !names.has(issueId)),
+    { names, sorts },
+  );
   const topicIds: string[] = [];
   for (const issueId of candidates) {
     if (names.has(issueId)) {
