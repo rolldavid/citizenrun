@@ -1,0 +1,10 @@
+{
+  "url": "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump",
+  "fetchedAt": "2026-12-09T04:34:31.044Z",
+  "sha256": "0e0189a0cf64e95b637c3c98ea39a006f26b5e535b3ea358f5c738311356cb0f",
+  "contentType": "text/plain; charset=utf-8",
+  "originalSha256": "4fb6d30b23bfa637ba0ad5d677e905d7bdf278d948cec39108b38569193fb01b",
+  "transformations": [
+    "decoded opencivicdata_jurisdiction and kept the COPY header and the 3 rows of North Carolina, Texas and the District of Columbia"
+  ]
+}

@@ -12,6 +12,8 @@ import {
   parseToc,
   tableDataEntries,
 } from './toc.ts';
+import { verifyTocTables } from './source.ts';
+import { DUMP_TABLES } from './tables.ts';
 import { DUMP_TABLE_COLUMNS, SPIKE_DUMP_TABLES, dumpFieldLines } from './washington.ts';
 
 const DIR = join(import.meta.dirname, '..', '__fixtures__', 'openstates-dump');
@@ -131,5 +133,97 @@ describe('the dump table of contents', () => {
     expect(() => dataRange(toc, 'opencivicdata_nothing', DUMP_SIZE_2026_11)).toThrow(
       DumpTableMissing,
     );
+  });
+
+  it('2026-11 header parses to the measured offsets', async () => {
+    const toc = parseToc(await header());
+    expect(toc.version).toBe('1.14');
+    const data = tableDataEntries(toc);
+    for (const spec of DUMP_TABLES) {
+      const entry = data.get(spec.table);
+      expect(entry?.dataState).toBe('set');
+      expect(entry?.dataOffset).not.toBeNull();
+      for (const column of spec.columns) {
+        expect(copyColumns(entry?.copyStmt ?? '')).toContain(column);
+      }
+    }
+    expect(() => {
+      verifyTocTables(toc);
+    }).not.toThrow();
+    // The data offsets of the tables stage 13 adds, read from the saved header.
+    const offsets = Object.fromEntries(
+      DUMP_TABLES.map((spec) => [spec.table, data.get(spec.table)?.dataOffset]),
+    );
+    expect(offsets).toEqual({
+      opencivicdata_jurisdiction: 2_783_678,
+      opencivicdata_legislativesession: 2_836_977,
+      opencivicdata_organization: 2_879_827,
+      opencivicdata_membership: 2_093_782_326,
+      opencivicdata_voteevent: 1_949_211_523,
+      opencivicdata_votecount: 10_623_650_305,
+      opencivicdata_personvote: 2_107_802_036,
+      opencivicdata_person: 915_289_584,
+      opencivicdata_personidentifier: 2_099_759_045,
+      opencivicdata_votesource: 10_750_219_620,
+      opencivicdata_bill: 3_348_601,
+      opencivicdata_billabstract: 227_275_876,
+      opencivicdata_billversion: 1_534_424_075,
+      opencivicdata_billsponsorship: 1_167_790_752,
+      opencivicdata_billsource: 1_060_144_338,
+      opencivicdata_searchablebill: 4_240_121_518,
+    });
+    const span = (tag: string) => {
+      const range = dataRange(toc, tag, DUMP_SIZE_2026_11);
+      return range.endExclusive - range.start;
+    };
+    // The spans measured before are unchanged; the largest two are streamed, never held.
+    expect(millions(span('opencivicdata_voteevent'))).toBe(98.0);
+    expect(span('opencivicdata_personvote')).toBe(2_111_175_586);
+    expect(span('opencivicdata_searchablebill')).toBe(6_383_528_787);
+  });
+
+  it('other archive version fails', async () => {
+    const bytes = new Uint8Array(await header());
+    bytes[5] = 1;
+    bytes[6] = 16;
+    expect(() => parseToc(bytes)).toThrow(DumpFormatChanged);
+    try {
+      parseToc(bytes);
+    } catch (error) {
+      expect((error as DumpFormatChanged).code).toBe('dump_format_changed');
+      expect((error as DumpFormatChanged).found).toBe('1.16');
+    }
+  });
+
+  it('missing table fails', async () => {
+    const toc = parseToc(await header());
+    const without = {
+      ...toc,
+      entries: toc.entries.filter((entry) => entry.tag !== 'opencivicdata_votesource'),
+    };
+    let thrown: unknown = null;
+    try {
+      verifyTocTables(without);
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(DumpTableMissing);
+    expect((thrown as DumpTableMissing).code).toBe('dump_table_missing');
+    expect((thrown as DumpTableMissing).table).toBe('opencivicdata_votesource');
+  });
+
+  it('a missing column fails naming the table and the column', async () => {
+    const toc = parseToc(await header());
+    const changed = {
+      ...toc,
+      entries: toc.entries.map((entry) =>
+        entry.tag === 'opencivicdata_billversion' && entry.copyStmt !== null
+          ? { ...entry, copyStmt: entry.copyStmt.replace('note, ', '') }
+          : entry,
+      ),
+    };
+    expect(() => {
+      verifyTocTables(changed);
+    }).toThrow(expect.objectContaining({ table: 'opencivicdata_billversion.note' }));
   });
 });

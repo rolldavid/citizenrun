@@ -1,0 +1,10 @@
+{
+  "url": "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump",
+  "fetchedAt": "2026-12-09T04:34:31.044Z",
+  "sha256": "907abbb902f59a3674a21d17152cf9c1628ed230bd7e3056d98643044ec355b0",
+  "contentType": "text/plain; charset=utf-8",
+  "originalSha256": "09e30313460c5626ac190821a9bb20409c7464db338e82f752a332aa7c341c01",
+  "transformations": [
+    "decoded opencivicdata_billsource and kept the COPY header and the 12 rows of the bills of the vote events listed in the test"
+  ]
+}
