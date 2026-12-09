@@ -76,7 +76,9 @@ const district4 = office(SUPREME_DISTRICT_2, 'supreme-court-district-4');
 function years(office: OfficeRef, from: number, to: number): number[] {
   const out: number[] = [];
   for (let year = from; year <= to; year++) {
-    if (rules.contests({ office, year }).some((c) => c.kind === 'general')) {
+    if (
+      rules.contests({ office, year }).some((c) => c.kind === 'general' || c.kind === 'retention')
+    ) {
       out.push(year);
     }
   }
@@ -254,7 +256,7 @@ describe('South Dakota courts part', () => {
   it('the retention request is due the first Tuesday in August', () => {
     const [request] = rules.filingTracks({
       office: district4,
-      contest: { date: '2028-11-07', kind: 'general', party: null },
+      contest: { date: '2028-11-07', kind: 'retention', party: null },
     });
     expect(request?.track).toBe('incumbent');
     expect(request?.closesOn.value).toBe('2028-08-01');
@@ -324,5 +326,71 @@ describe('South Dakota courts part', () => {
     );
     expect(withHoliday[0]?.closesOn.value).toBe('2022-03-30');
     expect(withHoliday[0]?.closesOn.citation.citation).toBe('SDCL 12-1-17');
+  });
+});
+
+describe('South Dakota statute pass, court rules', () => {
+  it('retention contests are retention', () => {
+    // S.D. Const. art. V, sec. 7 and SDCL 16-1-2: a justice is approved or rejected on a
+    // nonpolitical ballot at the general election. The Fifth District's seat, anchored in 2024.
+    expect(rules.contests({ office: district5, year: 2024 })).toEqual([
+      {
+        date: '2024-11-05',
+        kind: 'retention',
+        party: null,
+        electsOutright: false,
+        dateCitation: expect.objectContaining({
+          citation: '2024 General Election results, Justice Retention',
+        }),
+      },
+    ]);
+    // Its track is the incumbent's request of the 2024 fixture, and nobody files a petition.
+    const tracks = rules.filingTracks({
+      office: district5,
+      contest: { date: '2024-11-05', kind: 'retention', party: null },
+    });
+    expect(tracks.map((t) => [t.track, t.closesOn.value, t.closesTime, t.signatures])).toEqual([
+      ['incumbent', '2024-08-06', null, null],
+    ]);
+    // A general contest on the seat's track set files nothing: the question is never a general.
+    expect(
+      rules.filingTracks({
+        office: district5,
+        contest: { date: '2024-11-05', kind: 'general', party: null },
+      }),
+    ).toEqual([]);
+    // Every contest of every seat with an anchored year is a retention question.
+    for (const seat of [district2, district3, district4, district5]) {
+      for (let year = 2018; year <= 2060; year++) {
+        for (const out of rules.contests({ office: seat, year })) {
+          expect([out.kind, out.party, out.electsOutright]).toEqual(['retention', null, false]);
+        }
+      }
+    }
+  });
+
+  it('no retention without an anchored year', () => {
+    // The Fourth District's seat stands in 2020 and every eighth year after (SDCL 16-1-2): 2026 and
+    // 2024 are no year of it.
+    expect(rules.contests({ office: district4, year: 2026 })).toEqual([]);
+    expect(rules.contests({ office: district4, year: 2024 })).toEqual([]);
+    expect(rules.contests({ office: district4, year: 2028 }).map((c) => c.kind)).toEqual([
+      'retention',
+    ]);
+    // The First District's justice has not stood yet and no source anchors the seat's year (D-923).
+    for (let year = 2018; year <= 2060; year++) {
+      expect(rules.contests({ office: district1, year })).toEqual([]);
+    }
+  });
+
+  it('judicial contests follow their cycle', () => {
+    // SDCL 16-6-3: the circuit judges are elected in 1974 and every eighth year after, so 2030 is
+    // anchored and 2026 and 2028 are not.
+    expect(rules.contests({ office: circuit, year: 2030 }).map((c) => [c.date, c.kind])).toEqual([
+      ['2030-06-04', 'primary'],
+      ['2030-11-05', 'general'],
+    ]);
+    expect(rules.contests({ office: circuit, year: 2026 })).toEqual([]);
+    expect(rules.contests({ office: circuit, year: 2028 })).toEqual([]);
   });
 });

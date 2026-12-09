@@ -19,7 +19,7 @@ export const fixture: RulesFixture = {
     {
       id: 'sd-2026-retention-request',
       office: INCUMBENT_JUSTICE,
-      contest: { date: '2026-11-03', kind: 'general', party: null },
+      contest: { date: '2026-11-03', kind: 'retention', party: null },
       expect: [{ track: 'incumbent', closesOn: '2026-08-04', closesTime: null }],
       quote: `${RETENTION_REQUEST} … ${GENERAL_DAY}`,
     },
