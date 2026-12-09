@@ -3,7 +3,7 @@
 // matched against the fragment's entries as PIPE-expand step 2 matches them, and the fragment
 // expanded over four saved units (Bergen, a county executive county whose board is elected in part
 // each year; Essex, whose board sits five by district and four at large; Hudson, a county executive
-// county whose board's size no source read gives; and Salem, a county with no charter and no board
+// county whose board's size no source read gives; and Warren, a county with no charter and no board
 // size read). Every expected value is written by hand from the fragment, the saved units and the
 // cited sources; only this family's offices are asserted.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -36,7 +36,7 @@ const NOW = new Date('2026-12-08T12:00:00.000Z');
 const BERGEN = 'census:170097';
 const ESSEX = 'census:109037';
 const HUDSON = 'census:170102';
-const SALEM = 'census:193723';
+const WARREN = 'census:208755';
 /** The offices the counties family gives, so the stubbed sections' offices are left out. */
 const FAMILY_TYPES = new Set([
   'county-commission',
@@ -336,12 +336,12 @@ describe('New Jersey counties fragment', () => {
       ['Hudson County Sheriff', 'sheriff', 1, hudson, false],
       ['Hudson County Surrogate', 'county-row-other', 1, hudson, false],
     ]);
-    const salem = 'tiger:county:34033';
-    expect(familyOffices(SALEM)).toEqual([
-      ['Salem County Board of County Commissioners', 'county-commission', 1, salem, true],
-      ['Salem County Clerk', 'county-clerk', 1, salem, false],
-      ['Salem County Sheriff', 'sheriff', 1, salem, false],
-      ['Salem County Surrogate', 'county-row-other', 1, salem, false],
+    const warren = 'tiger:county:34041';
+    expect(familyOffices(WARREN)).toEqual([
+      ['Warren County Board of County Commissioners', 'county-commission', 1, warren, true],
+      ['Warren County Clerk', 'county-clerk', 1, warren, false],
+      ['Warren County Sheriff', 'sheriff', 1, warren, false],
+      ['Warren County Surrogate', 'county-row-other', 1, warren, false],
     ]);
   });
 
