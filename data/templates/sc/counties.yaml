@@ -1,0 +1,1782 @@
+schema_version: 1
+state: 'SC'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://greenvillecountysc.gov/VoterRegistration/'
+    scope: 'county'
+    notes: 'Greenville County Voter Registration and Elections: elections, candidate filing and notices'
+  - url: 'https://www.charlestoncounty.gov/departments/bevr/index.php'
+    scope: 'county'
+    notes: 'Charleston County Board of Voter Registration and Elections: elections, candidate filing and notices'
+  - url: 'https://www.richlandcountysc.gov/Government/Voting-and-Elections'
+    scope: 'county'
+    notes: 'Richland County Voter Registration and Elections: elections, candidate filing and notices'
+  - url: 'https://www.lex-co.sc.gov/departments/registration-and-elections'
+    scope: 'county'
+    notes: 'Lexington County Registration and Elections: elections, candidate filing and notices'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A05.pdf'
+      quote: 'There shall be elected in each county by the electors thereof a clerk of the circuit court, a sheriff, and a coroner; and in each judicial circuit a solicitor shall be elected by the electors thereof.'
+      citation: 'S.C. Const. art. V, sec. 24'
+    offices:
+      - key: 'greenville-county-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Greenville County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 12
+            source_url: 'https://greenvillecountysc.gov/Council/CouncilMembers.aspx'
+            quote: 'Greenville County Council has twelve members, each elected in single member district contests for four year staggered terms.'
+            citation: 'Greenville County, County Council Members'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 12
+          source_url: 'https://greenvillecountysc.gov/Council/CouncilMembers.aspx'
+          quote: 'Greenville County Council has twelve members, each elected in single member district contests for four year staggered terms.'
+          citation: 'Greenville County, County Council Members'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://greenvillecountysc.gov/Council/CouncilMembers.aspx'
+          quote: 'Greenville County Council has twelve members, each elected in single member district contests for four year staggered terms.'
+          citation: 'Greenville County, County Council Members'
+        term_limit_terms: null
+        schedule: 'sc_county_partisan'
+        track_set: 'sc_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+          quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+          citation: 'S.C. Code § 7-11-10(A)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in the district represented'
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'they must be elected by the qualified electors of the district in which they reside'
+            citation: 'S.C. Code § 4-9-90'
+          - kind: 'other'
+            value: 'holds no other office of honor or profit in government during the term'
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'No member of council, including supervisors, shall hold any other office of honor or profit in government, except military commissions and commissions as notaries public, during his elected term.'
+            citation: 'S.C. Code § 4-9-100'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'charleston-county-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Charleston County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 9
+            source_url: 'https://www.charlestoncounty.org/departments/county-council/index.php'
+            quote: "Council's nine members serve four-year staggered terms and are elected from single member districts."
+            citation: 'Charleston County, County Council'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://www.charlestoncounty.org/departments/county-council/index.php'
+          quote: "Council's nine members serve four-year staggered terms and are elected from single member districts."
+          citation: 'Charleston County, County Council'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.charlestoncounty.org/departments/county-council/index.php'
+          quote: "Council's nine members serve four-year staggered terms and are elected from single member districts."
+          citation: 'Charleston County, County Council'
+        term_limit_terms: null
+        schedule: 'sc_county_partisan'
+        track_set: 'sc_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+          quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+          citation: 'S.C. Code § 7-11-10(A)'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 2073800
+          period: 'year'
+          source_url: 'https://www.charlestoncounty.org/departments/county-council/index.php'
+          quote: 'Each councilmember receives an annual salary of $20,738.'
+          citation: 'Charleston County, County Council'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in the district represented'
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'they must be elected by the qualified electors of the district in which they reside'
+            citation: 'S.C. Code § 4-9-90'
+          - kind: 'other'
+            value: 'holds no other office of honor or profit in government during the term'
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'No member of council, including supervisors, shall hold any other office of honor or profit in government, except military commissions and commissions as notaries public, during his elected term.'
+            citation: 'S.C. Code § 4-9-100'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'richland-county-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Richland County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 11
+            source_url: 'https://www.richlandcountysc.gov/Government/Elected-Offices/County-Council'
+            quote: 'County Council consists of 11 members who are elected in the November general elections from single member districts for four-year terms beginning Jan. 1 of the year following their election.'
+            citation: 'Richland County, County Council'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 11
+          source_url: 'https://www.richlandcountysc.gov/Government/Elected-Offices/County-Council'
+          quote: 'County Council consists of 11 members who are elected in the November general elections from single member districts for four-year terms beginning Jan. 1 of the year following their election.'
+          citation: 'Richland County, County Council'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.richlandcountysc.gov/Government/Elected-Offices/County-Council'
+          quote: 'County Council consists of 11 members who are elected in the November general elections from single member districts for four-year terms beginning Jan. 1 of the year following their election.'
+          citation: 'Richland County, County Council'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.richlandcountysc.gov/Government/Elected-Offices/County-Council'
+          quote: 'County Council consists of 11 members who are elected in the November general elections from single member districts for four-year terms beginning Jan. 1 of the year following their election.'
+          citation: 'Richland County, County Council'
+        schedule: 'sc_county_partisan'
+        track_set: 'sc_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+          quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+          citation: 'S.C. Code § 7-11-10(A)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in the district represented'
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'they must be elected by the qualified electors of the district in which they reside'
+            citation: 'S.C. Code § 4-9-90'
+          - kind: 'other'
+            value: 'holds no other office of honor or profit in government during the term'
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'No member of council, including supervisors, shall hold any other office of honor or profit in government, except military commissions and commissions as notaries public, during his elected term.'
+            citation: 'S.C. Code § 4-9-100'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'horry-county-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Horry County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 11
+            source_url: 'https://www.horrycountysc.gov/county-council'
+            quote: 'The Horry County Council represents 11 different districts in the County, and the chairman is elected at-large.'
+            citation: 'Horry County, County Council'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 11
+          source_url: 'https://www.horrycountysc.gov/county-council'
+          quote: 'The Horry County Council represents 11 different districts in the County, and the chairman is elected at-large.'
+          citation: 'Horry County, County Council'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.horrycountysc.gov/media/gazhrjh5/horry-county-acfr-6-30-2025-website.pdf'
+          quote: 'There are twelve council members who are elected for four-year terms'
+          citation: 'Horry County, Annual Comprehensive Financial Report for the year ended June 30, 2025, letter of transmittal'
+        term_limit_terms: null
+        schedule: 'sc_county_partisan'
+        track_set: 'sc_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+          quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+          citation: 'S.C. Code § 7-11-10(A)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in the district represented'
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'they must be elected by the qualified electors of the district in which they reside'
+            citation: 'S.C. Code § 4-9-90'
+          - kind: 'other'
+            value: 'holds no other office of honor or profit in government during the term'
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'No member of council, including supervisors, shall hold any other office of honor or profit in government, except military commissions and commissions as notaries public, during his elected term.'
+            citation: 'S.C. Code § 4-9-100'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'lexington-county-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Lexington County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 9
+            source_url: 'https://www.lex-co.sc.gov/county-council/council-district-map'
+            quote: 'The County is divided into nine districts from which members of Council are elected for four-year terms.'
+            citation: 'Lexington County, Council District Map'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://www.lex-co.sc.gov/county-council/council-district-map'
+          quote: 'The County is divided into nine districts from which members of Council are elected for four-year terms.'
+          citation: 'Lexington County, Council District Map'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.lex-co.sc.gov/county-council/council-district-map'
+          quote: 'The County is divided into nine districts from which members of Council are elected for four-year terms.'
+          citation: 'Lexington County, Council District Map'
+        term_limit_terms: null
+        schedule: 'sc_county_partisan'
+        track_set: 'sc_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+          quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+          citation: 'S.C. Code § 7-11-10(A)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in the district represented'
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'they must be elected by the qualified electors of the district in which they reside'
+            citation: 'S.C. Code § 4-9-90'
+          - kind: 'other'
+            value: 'holds no other office of honor or profit in government during the term'
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'No member of council, including supervisors, shall hold any other office of honor or profit in government, except military commissions and commissions as notaries public, during his elected term.'
+            citation: 'S.C. Code § 4-9-100'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'berkeley-county-council'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Berkeley County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 8
+            source_url: 'https://www.scstatehouse.gov/sess104_1981-1982/bills/3663.htm'
+            quote: 'The county council of Berkeley County shall consist of eight members elected for terms of four years.'
+            citation: 'Berkeley County reapportionment act, 1981-1982 Bill 3663, sec. 2'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 8
+          source_url: 'https://www.scstatehouse.gov/sess104_1981-1982/bills/3663.htm'
+          quote: 'The county council of Berkeley County shall consist of eight members elected for terms of four years.'
+          citation: 'Berkeley County reapportionment act, 1981-1982 Bill 3663, sec. 2'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.scstatehouse.gov/sess104_1981-1982/bills/3663.htm'
+          quote: 'The county council of Berkeley County shall consist of eight members elected for terms of four years.'
+          citation: 'Berkeley County reapportionment act, 1981-1982 Bill 3663, sec. 2'
+        term_limit_terms: null
+        schedule: 'sc_county_partisan'
+        track_set: 'sc_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+          quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+          citation: 'S.C. Code § 7-11-10(A)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in the district represented'
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'they must be elected by the qualified electors of the district in which they reside'
+            citation: 'S.C. Code § 4-9-90'
+          - kind: 'other'
+            value: 'holds no other office of honor or profit in government during the term'
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'No member of council, including supervisors, shall hold any other office of honor or profit in government, except military commissions and commissions as notaries public, during his elected term.'
+            citation: 'S.C. Code § 4-9-100'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-placeholder'
+        office_type: 'county-commission'
+        applies_to: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'sc_county_partisan'
+        track_set: 'sc_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+          quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+          citation: 'S.C. Code § 7-11-10(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'horry-county-council-chairman'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Horry County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Chairman'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.horrycountysc.gov/county-council'
+            quote: 'The Horry County Council represents 11 different districts in the County, and the chairman is elected at-large.'
+            citation: 'Horry County, County Council'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.horrycountysc.gov/county-council'
+          quote: 'The Horry County Council represents 11 different districts in the County, and the chairman is elected at-large.'
+          citation: 'Horry County, County Council'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.horrycountysc.gov/media/gazhrjh5/horry-county-acfr-6-30-2025-website.pdf'
+          quote: 'There are twelve council members who are elected for four-year terms'
+          citation: 'Horry County, Annual Comprehensive Financial Report for the year ended June 30, 2025, letter of transmittal'
+        term_limit_terms: null
+        schedule: 'sc_county_partisan'
+        track_set: 'sc_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+          quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+          citation: 'S.C. Code § 7-11-10(A)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds no other office of honor or profit in government during the term'
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'No member of council, including supervisors, shall hold any other office of honor or profit in government, except military commissions and commissions as notaries public, during his elected term.'
+            citation: 'S.C. Code § 4-9-100'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'berkeley-county-supervisor'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Berkeley County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Supervisor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.scstatehouse.gov/sess104_1981-1982/bills/3663.htm'
+            quote: 'Commencing with the general election of 1982, the supervisor of Berkeley County shall be elected for a term of four years.'
+            citation: 'Berkeley County reapportionment act, 1981-1982 Bill 3663, sec. 3'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.scstatehouse.gov/sess104_1981-1982/bills/3663.htm'
+          quote: 'Commencing with the general election of 1982, the supervisor of Berkeley County shall be elected for a term of four years.'
+          citation: 'Berkeley County reapportionment act, 1981-1982 Bill 3663, sec. 3'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.scstatehouse.gov/sess104_1981-1982/bills/3663.htm'
+          quote: 'Commencing with the general election of 1982, the supervisor of Berkeley County shall be elected for a term of four years.'
+          citation: 'Berkeley County reapportionment act, 1981-1982 Bill 3663, sec. 3'
+        term_limit_terms: null
+        schedule: 'sc_county_partisan'
+        track_set: 'sc_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+          quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+          citation: 'S.C. Code § 7-11-10(A)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds no other office of honor or profit in government during the term'
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'No member of council, including supervisors, shall hold any other office of honor or profit in government, except military commissions and commissions as notaries public, during his elected term.'
+            citation: 'S.C. Code § 4-9-100'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.scstatehouse.gov/scconstitution/A05.pdf'
+            quote: 'There shall be elected in each county by the electors thereof a clerk of the circuit court, a sheriff, and a coroner; and in each judicial circuit a solicitor shall be elected by the electors thereof.'
+            citation: 'S.C. Const. art. V, sec. 24'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.scstatehouse.gov/scconstitution/A05.pdf'
+          quote: 'There shall be elected in each county by the electors thereof a clerk of the circuit court, a sheriff, and a coroner; and in each judicial circuit a solicitor shall be elected by the electors thereof.'
+          citation: 'S.C. Const. art. V, sec. 24'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.scstatehouse.gov/scconstitution/A05.pdf'
+          quote: 'All of these officers shall serve for terms of four years and until their successors are elected and qualify.'
+          citation: 'S.C. Const. art. V, sec. 24'
+        term_limit_terms: null
+        schedule: 'sc_county_partisan'
+        track_set: 'sc_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+          quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+          citation: 'S.C. Code § 7-11-10(A)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'citizen of the United States'
+            source_url: 'https://www.scstatehouse.gov/code/t23c011.php'
+            quote: 'be a citizen of the United States;'
+            citation: 'S.C. Code § 23-11-110(A)(1)'
+          - kind: 'residency'
+            value: 'resident of the county for at least one year before the election'
+            source_url: 'https://www.scstatehouse.gov/code/t23c011.php'
+            quote: 'be a resident of the county in which he seeks the office of sheriff for at least one year immediately preceding the date of the election for sheriff;'
+            citation: 'S.C. Code § 23-11-110(A)(2)'
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://www.scstatehouse.gov/code/t23c011.php'
+            quote: 'be a registered voter;'
+            citation: 'S.C. Code § 23-11-110(A)(3)'
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.scstatehouse.gov/code/t23c011.php'
+            quote: 'have attained the age of at least twenty-one years prior to the date of his qualifying for election to the office;'
+            citation: 'S.C. Code § 23-11-110(A)(4)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clerk-of-court'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Clerk of Court'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.scstatehouse.gov/scconstitution/A05.pdf'
+            quote: 'There shall be elected in each county by the electors thereof a clerk of the circuit court, a sheriff, and a coroner; and in each judicial circuit a solicitor shall be elected by the electors thereof.'
+            citation: 'S.C. Const. art. V, sec. 24'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.scstatehouse.gov/scconstitution/A05.pdf'
+          quote: 'There shall be elected in each county by the electors thereof a clerk of the circuit court, a sheriff, and a coroner; and in each judicial circuit a solicitor shall be elected by the electors thereof.'
+          citation: 'S.C. Const. art. V, sec. 24'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.scstatehouse.gov/scconstitution/A05.pdf'
+          quote: 'All of these officers shall serve for terms of four years and until their successors are elected and qualify.'
+          citation: 'S.C. Const. art. V, sec. 24'
+        term_limit_terms: null
+        schedule: 'sc_county_partisan'
+        track_set: 'sc_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+          quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+          citation: 'S.C. Code § 7-11-10(A)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coroner'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.scstatehouse.gov/scconstitution/A05.pdf'
+            quote: 'There shall be elected in each county by the electors thereof a clerk of the circuit court, a sheriff, and a coroner; and in each judicial circuit a solicitor shall be elected by the electors thereof.'
+            citation: 'S.C. Const. art. V, sec. 24'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.scstatehouse.gov/scconstitution/A05.pdf'
+          quote: 'There shall be elected in each county by the electors thereof a clerk of the circuit court, a sheriff, and a coroner; and in each judicial circuit a solicitor shall be elected by the electors thereof.'
+          citation: 'S.C. Const. art. V, sec. 24'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.scstatehouse.gov/scconstitution/A05.pdf'
+          quote: 'All of these officers shall serve for terms of four years and until their successors are elected and qualify.'
+          citation: 'S.C. Const. art. V, sec. 24'
+        term_limit_terms: null
+        schedule: 'sc_county_partisan'
+        track_set: 'sc_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+          quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+          citation: 'S.C. Code § 7-11-10(A)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'citizen of the United States'
+            source_url: 'https://www.scstatehouse.gov/code/t17c005.php'
+            quote: 'be a citizen of the United States;'
+            citation: 'S.C. Code § 17-5-130(A)(1)(a)'
+          - kind: 'residency'
+            value: 'resident of the county for at least one year before qualifying'
+            source_url: 'https://www.scstatehouse.gov/code/t17c005.php'
+            quote: 'be a resident of the county in which the person seeks the office of coroner for at least one year before qualifying for the election to the office;'
+            citation: 'S.C. Code § 17-5-130(A)(1)(b)'
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://www.scstatehouse.gov/code/t17c005.php'
+            quote: 'be a registered voter;'
+            citation: 'S.C. Code § 17-5-130(A)(1)(c)'
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.scstatehouse.gov/code/t17c005.php'
+            quote: 'have attained the age of twenty-one years before the date of qualifying for election to the office;'
+            citation: 'S.C. Code § 17-5-130(A)(1)(d)'
+          - kind: 'other'
+            value: 'high school diploma or its recognized equivalent'
+            source_url: 'https://www.scstatehouse.gov/code/t17c005.php'
+            quote: 'have obtained a high school diploma or its recognized equivalent by the State Department of Education; and'
+            citation: 'S.C. Code § 17-5-130(A)(1)(e)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'treasurer'
+        office_type: 'county-treasurer'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'Under the council, council-supervisor and council-administrator forms of government provided for in this chapter the county treasurer and the county auditor shall be elected.'
+            citation: 'S.C. Code § 4-9-60'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+          quote: 'Under the council, council-supervisor and council-administrator forms of government provided for in this chapter the county treasurer and the county auditor shall be elected.'
+          citation: 'S.C. Code § 4-9-60'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.scstatehouse.gov/code/t12c045.php'
+          quote: 'The county treasurer shall hold office for four years and until his successor is appointed or elected and qualified.'
+          citation: 'S.C. Code § 12-45-20'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.scstatehouse.gov/code/t12c045.php'
+          quote: 'His term of office shall commence on the first day of July following his appointment or election.'
+          citation: 'S.C. Code § 12-45-20'
+        schedule: 'sc_county_partisan'
+        track_set: 'sc_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+          quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+          citation: 'S.C. Code § 7-11-10(A)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'auditor'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'Under the council, council-supervisor and council-administrator forms of government provided for in this chapter the county treasurer and the county auditor shall be elected.'
+            citation: 'S.C. Code § 4-9-60'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+          quote: 'Under the council, council-supervisor and council-administrator forms of government provided for in this chapter the county treasurer and the county auditor shall be elected.'
+          citation: 'S.C. Code § 4-9-60'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'sc_county_local'
+        track_set: 'sc_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+          quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+          citation: 'S.C. Code § 7-11-10(A)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'charleston-register-of-deeds'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Charleston County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Register of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.charlestoncounty.gov/elected/'
+            quote: 'Elected Officials Auditor Clerk of Court Coroner County Council Probate Judge Register of Deeds Sheriff Solicitor Treasurer'
+            citation: 'Charleston County, Elected Officials'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.charlestoncounty.gov/elected/'
+          quote: 'Elected Officials Auditor Clerk of Court Coroner County Council Probate Judge Register of Deeds Sheriff Solicitor Treasurer'
+          citation: 'Charleston County, Elected Officials'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'sc_county_local'
+        track_set: 'sc_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+          quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+          citation: 'S.C. Code § 7-11-10(A)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+statewide:
+  - key: 'solicitor-circuit-1'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Solicitor, 1st Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+        citation: 'S.C. Code § 1-7-310'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    term_limit_terms: null
+    schedule: 'sc_county_partisan'
+    track_set: 'sc_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+      citation: 'S.C. Code § 7-11-10(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'licensed to practice law by the South Carolina Bar'
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'A solicitor must be licensed to practice law by the South Carolina Bar at the time of his election and throughout his term.'
+        citation: 'S.C. Code § 1-7-310'
+    job_restrictions: []
+    district:
+      county_union: 'solicitor-circuit-1'
+    wikidata_position: null
+    roster_url: null
+  - key: 'solicitor-circuit-2'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Solicitor, 2nd Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+        citation: 'S.C. Code § 1-7-310'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    term_limit_terms: null
+    schedule: 'sc_county_partisan'
+    track_set: 'sc_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+      citation: 'S.C. Code § 7-11-10(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'licensed to practice law by the South Carolina Bar'
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'A solicitor must be licensed to practice law by the South Carolina Bar at the time of his election and throughout his term.'
+        citation: 'S.C. Code § 1-7-310'
+    job_restrictions: []
+    district:
+      county_union: 'solicitor-circuit-2'
+    wikidata_position: null
+    roster_url: null
+  - key: 'solicitor-circuit-3'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Solicitor, 3rd Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+        citation: 'S.C. Code § 1-7-310'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    term_limit_terms: null
+    schedule: 'sc_county_partisan'
+    track_set: 'sc_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+      citation: 'S.C. Code § 7-11-10(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'licensed to practice law by the South Carolina Bar'
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'A solicitor must be licensed to practice law by the South Carolina Bar at the time of his election and throughout his term.'
+        citation: 'S.C. Code § 1-7-310'
+    job_restrictions: []
+    district:
+      county_union: 'solicitor-circuit-3'
+    wikidata_position: null
+    roster_url: null
+  - key: 'solicitor-circuit-4'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Solicitor, 4th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+        citation: 'S.C. Code § 1-7-310'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    term_limit_terms: null
+    schedule: 'sc_county_partisan'
+    track_set: 'sc_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+      citation: 'S.C. Code § 7-11-10(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'licensed to practice law by the South Carolina Bar'
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'A solicitor must be licensed to practice law by the South Carolina Bar at the time of his election and throughout his term.'
+        citation: 'S.C. Code § 1-7-310'
+    job_restrictions: []
+    district:
+      county_union: 'solicitor-circuit-4'
+    wikidata_position: null
+    roster_url: null
+  - key: 'solicitor-circuit-5'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Solicitor, 5th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+        citation: 'S.C. Code § 1-7-310'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    term_limit_terms: null
+    schedule: 'sc_county_partisan'
+    track_set: 'sc_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+      citation: 'S.C. Code § 7-11-10(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'licensed to practice law by the South Carolina Bar'
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'A solicitor must be licensed to practice law by the South Carolina Bar at the time of his election and throughout his term.'
+        citation: 'S.C. Code § 1-7-310'
+    job_restrictions: []
+    district:
+      county_union: 'solicitor-circuit-5'
+    wikidata_position: null
+    roster_url: null
+  - key: 'solicitor-circuit-6'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Solicitor, 6th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+        citation: 'S.C. Code § 1-7-310'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    term_limit_terms: null
+    schedule: 'sc_county_partisan'
+    track_set: 'sc_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+      citation: 'S.C. Code § 7-11-10(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'licensed to practice law by the South Carolina Bar'
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'A solicitor must be licensed to practice law by the South Carolina Bar at the time of his election and throughout his term.'
+        citation: 'S.C. Code § 1-7-310'
+    job_restrictions: []
+    district:
+      county_union: 'solicitor-circuit-6'
+    wikidata_position: null
+    roster_url: null
+  - key: 'solicitor-circuit-7'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Solicitor, 7th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+        citation: 'S.C. Code § 1-7-310'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    term_limit_terms: null
+    schedule: 'sc_county_partisan'
+    track_set: 'sc_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+      citation: 'S.C. Code § 7-11-10(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'licensed to practice law by the South Carolina Bar'
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'A solicitor must be licensed to practice law by the South Carolina Bar at the time of his election and throughout his term.'
+        citation: 'S.C. Code § 1-7-310'
+    job_restrictions: []
+    district:
+      county_union: 'solicitor-circuit-7'
+    wikidata_position: null
+    roster_url: null
+  - key: 'solicitor-circuit-8'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Solicitor, 8th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+        citation: 'S.C. Code § 1-7-310'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    term_limit_terms: null
+    schedule: 'sc_county_partisan'
+    track_set: 'sc_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+      citation: 'S.C. Code § 7-11-10(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'licensed to practice law by the South Carolina Bar'
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'A solicitor must be licensed to practice law by the South Carolina Bar at the time of his election and throughout his term.'
+        citation: 'S.C. Code § 1-7-310'
+    job_restrictions: []
+    district:
+      county_union: 'solicitor-circuit-8'
+    wikidata_position: null
+    roster_url: null
+  - key: 'solicitor-circuit-9'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Solicitor, 9th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+        citation: 'S.C. Code § 1-7-310'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    term_limit_terms: null
+    schedule: 'sc_county_partisan'
+    track_set: 'sc_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+      citation: 'S.C. Code § 7-11-10(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'licensed to practice law by the South Carolina Bar'
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'A solicitor must be licensed to practice law by the South Carolina Bar at the time of his election and throughout his term.'
+        citation: 'S.C. Code § 1-7-310'
+    job_restrictions: []
+    district:
+      county_union: 'solicitor-circuit-9'
+    wikidata_position: null
+    roster_url: null
+  - key: 'solicitor-circuit-10'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Solicitor, 10th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+        citation: 'S.C. Code § 1-7-310'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    term_limit_terms: null
+    schedule: 'sc_county_partisan'
+    track_set: 'sc_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+      citation: 'S.C. Code § 7-11-10(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'licensed to practice law by the South Carolina Bar'
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'A solicitor must be licensed to practice law by the South Carolina Bar at the time of his election and throughout his term.'
+        citation: 'S.C. Code § 1-7-310'
+    job_restrictions: []
+    district:
+      county_union: 'solicitor-circuit-10'
+    wikidata_position: null
+    roster_url: null
+  - key: 'solicitor-circuit-11'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Solicitor, 11th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+        citation: 'S.C. Code § 1-7-310'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    term_limit_terms: null
+    schedule: 'sc_county_partisan'
+    track_set: 'sc_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+      citation: 'S.C. Code § 7-11-10(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'licensed to practice law by the South Carolina Bar'
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'A solicitor must be licensed to practice law by the South Carolina Bar at the time of his election and throughout his term.'
+        citation: 'S.C. Code § 1-7-310'
+    job_restrictions: []
+    district:
+      county_union: 'solicitor-circuit-11'
+    wikidata_position: null
+    roster_url: null
+  - key: 'solicitor-circuit-12'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Solicitor, 12th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+        citation: 'S.C. Code § 1-7-310'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    term_limit_terms: null
+    schedule: 'sc_county_partisan'
+    track_set: 'sc_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+      citation: 'S.C. Code § 7-11-10(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'licensed to practice law by the South Carolina Bar'
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'A solicitor must be licensed to practice law by the South Carolina Bar at the time of his election and throughout his term.'
+        citation: 'S.C. Code § 1-7-310'
+    job_restrictions: []
+    district:
+      county_union: 'solicitor-circuit-12'
+    wikidata_position: null
+    roster_url: null
+  - key: 'solicitor-circuit-13'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Solicitor, 13th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+        citation: 'S.C. Code § 1-7-310'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    term_limit_terms: null
+    schedule: 'sc_county_partisan'
+    track_set: 'sc_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+      citation: 'S.C. Code § 7-11-10(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'licensed to practice law by the South Carolina Bar'
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'A solicitor must be licensed to practice law by the South Carolina Bar at the time of his election and throughout his term.'
+        citation: 'S.C. Code § 1-7-310'
+    job_restrictions: []
+    district:
+      county_union: 'solicitor-circuit-13'
+    wikidata_position: null
+    roster_url: null
+  - key: 'solicitor-circuit-14'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Solicitor, 14th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+        citation: 'S.C. Code § 1-7-310'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    term_limit_terms: null
+    schedule: 'sc_county_partisan'
+    track_set: 'sc_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+      citation: 'S.C. Code § 7-11-10(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'licensed to practice law by the South Carolina Bar'
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'A solicitor must be licensed to practice law by the South Carolina Bar at the time of his election and throughout his term.'
+        citation: 'S.C. Code § 1-7-310'
+    job_restrictions: []
+    district:
+      county_union: 'solicitor-circuit-14'
+    wikidata_position: null
+    roster_url: null
+  - key: 'solicitor-circuit-15'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Solicitor, 15th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+        citation: 'S.C. Code § 1-7-310'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2022
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    term_limit_terms: null
+    schedule: 'sc_county_partisan'
+    track_set: 'sc_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+      citation: 'S.C. Code § 7-11-10(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'licensed to practice law by the South Carolina Bar'
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'A solicitor must be licensed to practice law by the South Carolina Bar at the time of his election and throughout his term.'
+        citation: 'S.C. Code § 1-7-310'
+    job_restrictions: []
+    district:
+      county_union: 'solicitor-circuit-15'
+    wikidata_position: null
+    roster_url: null
+  - key: 'solicitor-circuit-16'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Solicitor, 16th Judicial Circuit'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+        citation: 'S.C. Code § 1-7-310'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
+      citation: 'S.C. Code § 1-7-310'
+    term_limit_terms: null
+    schedule: 'sc_county_partisan'
+    track_set: 'sc_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
+      citation: 'S.C. Code § 7-11-10(A)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'licensed to practice law by the South Carolina Bar'
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'A solicitor must be licensed to practice law by the South Carolina Bar at the time of his election and throughout his term.'
+        citation: 'S.C. Code § 1-7-310'
+    job_restrictions: []
+    district:
+      county_union: 'solicitor-circuit-16'
+    wikidata_position: null
+    roster_url: null
+county_sets:
+  - id: 'solicitor-circuit-1'
+    name: '1st Judicial Circuit'
+    counties:
+      - '45017'
+      - '45035'
+      - '45075'
+    source_url: 'https://www.scstatehouse.gov/code/t14c005.php'
+    quote: 'The first circuit is composed of the counties of Calhoun, Dorchester, and Orangeburg.'
+    citation: 'S.C. Code § 14-5-610(A)(1)'
+  - id: 'solicitor-circuit-2'
+    name: '2nd Judicial Circuit'
+    counties:
+      - '45003'
+      - '45009'
+      - '45011'
+    source_url: 'https://www.scstatehouse.gov/code/t14c005.php'
+    quote: 'The second circuit is composed of the counties of Aiken, Bamberg, and Barnwell.'
+    citation: 'S.C. Code § 14-5-610(A)(2)'
+  - id: 'solicitor-circuit-3'
+    name: '3rd Judicial Circuit'
+    counties:
+      - '45027'
+      - '45061'
+      - '45085'
+      - '45089'
+    source_url: 'https://www.scstatehouse.gov/code/t14c005.php'
+    quote: 'The third circuit is composed of the counties of Clarendon, Lee, Sumter, and Williamsburg.'
+    citation: 'S.C. Code § 14-5-610(A)(3)'
+  - id: 'solicitor-circuit-4'
+    name: '4th Judicial Circuit'
+    counties:
+      - '45025'
+      - '45031'
+      - '45069'
+      - '45033'
+    source_url: 'https://www.scstatehouse.gov/code/t14c005.php'
+    quote: 'The fourth circuit is composed of the counties of Chesterfield, Darlington, Marlboro, and Dillon.'
+    citation: 'S.C. Code § 14-5-610(A)(4)'
+  - id: 'solicitor-circuit-5'
+    name: '5th Judicial Circuit'
+    counties:
+      - '45055'
+      - '45079'
+    source_url: 'https://www.scstatehouse.gov/code/t14c005.php'
+    quote: 'The fifth circuit is composed of the counties of Kershaw and Richland.'
+    citation: 'S.C. Code § 14-5-610(A)(5)'
+  - id: 'solicitor-circuit-6'
+    name: '6th Judicial Circuit'
+    counties:
+      - '45023'
+      - '45057'
+      - '45039'
+    source_url: 'https://www.scstatehouse.gov/code/t14c005.php'
+    quote: 'The sixth circuit is composed of the counties of Chester, Lancaster, and Fairfield.'
+    citation: 'S.C. Code § 14-5-610(A)(6)'
+  - id: 'solicitor-circuit-7'
+    name: '7th Judicial Circuit'
+    counties:
+      - '45021'
+      - '45083'
+    source_url: 'https://www.scstatehouse.gov/code/t14c005.php'
+    quote: 'The seventh circuit is composed of the counties of Cherokee and Spartanburg.'
+    citation: 'S.C. Code § 14-5-610(A)(7)'
+  - id: 'solicitor-circuit-8'
+    name: '8th Judicial Circuit'
+    counties:
+      - '45001'
+      - '45047'
+      - '45059'
+      - '45071'
+    source_url: 'https://www.scstatehouse.gov/code/t14c005.php'
+    quote: 'The eighth circuit is composed of the counties of Abbeville, Greenwood, Laurens, and Newberry.'
+    citation: 'S.C. Code § 14-5-610(A)(8)'
+  - id: 'solicitor-circuit-9'
+    name: '9th Judicial Circuit'
+    counties:
+      - '45019'
+      - '45015'
+    source_url: 'https://www.scstatehouse.gov/code/t14c005.php'
+    quote: 'The ninth circuit is composed of the counties of Charleston and Berkeley.'
+    citation: 'S.C. Code § 14-5-610(A)(9)'
+  - id: 'solicitor-circuit-10'
+    name: '10th Judicial Circuit'
+    counties:
+      - '45007'
+      - '45073'
+    source_url: 'https://www.scstatehouse.gov/code/t14c005.php'
+    quote: 'The tenth circuit is composed of the counties of Anderson and Oconee.'
+    citation: 'S.C. Code § 14-5-610(A)(10)'
+  - id: 'solicitor-circuit-11'
+    name: '11th Judicial Circuit'
+    counties:
+      - '45063'
+      - '45065'
+      - '45081'
+      - '45037'
+    source_url: 'https://www.scstatehouse.gov/code/t14c005.php'
+    quote: 'The eleventh circuit is composed of the counties of Lexington, McCormick, Saluda, and Edgefield.'
+    citation: 'S.C. Code § 14-5-610(A)(11)'
+  - id: 'solicitor-circuit-12'
+    name: '12th Judicial Circuit'
+    counties:
+      - '45041'
+      - '45067'
+    source_url: 'https://www.scstatehouse.gov/code/t14c005.php'
+    quote: 'The twelfth circuit is composed of the counties of Florence and Marion.'
+    citation: 'S.C. Code § 14-5-610(A)(12)'
+  - id: 'solicitor-circuit-13'
+    name: '13th Judicial Circuit'
+    counties:
+      - '45045'
+      - '45077'
+    source_url: 'https://www.scstatehouse.gov/code/t14c005.php'
+    quote: 'The thirteenth circuit is composed of the counties of Greenville and Pickens.'
+    citation: 'S.C. Code § 14-5-610(A)(13)'
+  - id: 'solicitor-circuit-14'
+    name: '14th Judicial Circuit'
+    counties:
+      - '45005'
+      - '45049'
+      - '45029'
+      - '45053'
+      - '45013'
+    source_url: 'https://www.scstatehouse.gov/code/t14c005.php'
+    quote: 'The fourteenth circuit is composed of the counties of Allendale, Hampton, Colleton, Jasper, and Beaufort.'
+    citation: 'S.C. Code § 14-5-610(A)(14)'
+  - id: 'solicitor-circuit-15'
+    name: '15th Judicial Circuit'
+    counties:
+      - '45043'
+      - '45051'
+    source_url: 'https://www.scstatehouse.gov/code/t14c005.php'
+    quote: 'The fifteenth circuit is composed of the counties of Georgetown and Horry.'
+    citation: 'S.C. Code § 14-5-610(A)(15)'
+  - id: 'solicitor-circuit-16'
+    name: '16th Judicial Circuit'
+    counties:
+      - '45091'
+      - '45087'
+    source_url: 'https://www.scstatehouse.gov/code/t14c005.php'
+    quote: 'The sixteenth circuit is composed of the counties of York and Union.'
+    citation: 'S.C. Code § 14-5-610(A)(16)'
