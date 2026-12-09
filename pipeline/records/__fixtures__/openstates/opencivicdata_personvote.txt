@@ -1,0 +1,682 @@
+COPY public.opencivicdata_personvote (id, option, voter_name, note, vote_event_id, voter_id) FROM stdin;
+54618675-aac0-4b22-8a60-2a3316ca6715	yes	Alders		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/f602a657-8951-4dcb-9bd8-c04bcce4ba56
+fec9c5e8-b947-4111-adbd-62e71bd1377b	yes	Anchía		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/f72eb41b-2ff9-434f-96cf-75b9724289ab
+c0411781-d7c8-4c4e-994c-1f833a79bbe8	yes	Ashby		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/68f05872-16c8-4d3a-ab5f-ea667ca52b27
+21dd67f7-284f-417d-a386-11b98797bd0f	yes	Barry		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/988efb07-ace2-4419-ac40-ccec69ebe875
+c452f2e6-d703-4322-a95e-a6068d82435f	yes	Bell, C.		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/33f871c9-15a6-4094-9181-ff822cd9eca4
+8188b2d8-ffcd-4366-8187-1723476fa3b1	yes	Bell, K.		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/fe47f6d5-2db3-495b-8da6-5cd12e0dc677
+967dcbea-f904-45ba-b24f-7fcca926b978	yes	Bernal		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/7847295c-78f3-4f8c-adb6-3536fca2782e
+a862a9c3-5b95-4196-9176-efff56efa7e9	yes	Bhojani		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/4fb2e1fd-fbb3-4a55-8417-761da2f6048e
+fe891d69-a69f-4bfc-8ae0-4cab1e5130a1	yes	Bonnen		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/d0fbfb15-2f0c-4167-b8b4-d6135bbb6616
+39b78b4e-e12a-4fe8-b111-0bd216d4ec94	yes	Bowers		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/69ef7d69-9a5e-42be-b463-8873cb52ad10
+1f29367b-a3c3-4181-ac11-c811a008e015	yes	Bryant		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/4e07d8dc-f5b5-47e7-a1de-83f36d3b734f
+743c2a20-e4d5-4add-bfce-9d4c280b5bc8	yes	Buckley		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/e3533cbc-f3ab-46bc-a591-c68657f82527
+b82b1d3c-31f9-4b6c-9daf-254f91beb69f	yes	Bucy		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/53b19d1e-5b07-4f6e-87a9-27baecddaf70
+1033eadf-2c72-49e5-8656-dd98db5785be	yes	Bumgarner		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/ba43365e-63dc-4bdc-aadc-e3939aa7465b
+dac2d144-8e76-4ea3-8e26-5b601090a8fa	yes	Button		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/2a9478ef-b573-4de6-ab96-bb3f6091346f
+b50f51d7-09c9-4a82-a661-8c38cf38114e	yes	Canales		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/3e4ae7d4-dbb2-4991-8b44-8ada6023d7da
+c2063acc-7462-4245-9a41-0498a1b2ae07	yes	Capriglione		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/40ecf6ee-92a4-4daf-b950-ac70b6cdfeee
+12c3a497-c595-4153-bbb1-1287bbc6d18e	yes	Cole		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/97805dd7-1f42-482c-bac3-049dfccda311
+2b9b6d4f-f0b6-484b-9239-21a604f4c24b	yes	Collier		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/ea169f77-0bd8-4ca0-ac59-f894c9a09e71
+2b86bfef-371a-4566-a976-af9864c0a995	yes	Cook		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/06aed58e-f403-43a5-b4b9-8785a4acf981
+bba8d3ba-b3e3-4f58-95f0-cc71d5e2f54b	yes	Cortez		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/12d67093-ab4c-425d-afa3-e5777db09d1c
+656804be-01f1-493a-94a8-334035e8636a	yes	Craddick		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/d4d5c127-1ef6-445d-a89b-d9f02c812365
+e21eb916-1b87-4cd9-a0ba-e56bf91e80af	yes	Cunningham		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/41f4a5e2-a2d5-4e54-aae3-9c99f9ea5eba
+438691cb-8de2-4d8d-af26-d13115495a1b	yes	Curry		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/0e79cc57-2894-432e-9aca-505a41d4de2c
+00f2f57f-56fd-4082-9997-c699c52da56a	yes	Darby		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/40f0e868-e021-4453-8675-a9d2357e41e1
+2e01587a-408c-4fd3-83e7-05a5eb01c31d	yes	Davis, A.		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/c55d85ff-7172-42d4-9c8f-da2f258dc19b
+61d4a803-c415-444f-8891-e839e9a0b7f2	yes	Davis, Y.		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/3f38bf62-86ba-4833-9737-2e084ae6255d
+59a1cf2e-1caf-4722-8938-6ccc866bec58	yes	Dean		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/37886d81-901f-43b4-841b-f3ffbfeeb257
+08ceae02-5883-40a2-8eb0-afe6f23de420	yes	DeAyala		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/a61b0fd1-9fdf-4b4c-abe6-b790cc856023
+378bada1-87aa-4d48-93f3-332f82c9541e	yes	Dorazio		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/2c0a4352-9871-4122-97fd-832ec998e907
+2c86c8d8-8657-43eb-85eb-40f758617948	yes	Dutton		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/85d064ed-6f3d-4a81-93ee-1baf49c7f2c3
+d3cdac30-dd3c-4eae-b31d-b39699a19713	yes	Dyson		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/89b43853-82e0-434c-9946-4fd9057e1842
+b1580b57-8944-487e-93f9-719750e42fbb	yes	Fairly		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/5c40c2b0-07c1-4c73-b15b-14d0ef6df40e
+c3614555-f181-42d9-a459-8c6419de0c79	yes	Flores		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/682e8ef8-8fc1-4490-a04d-63a7c6d92185
+ecdff6b2-c460-4da3-87ad-2da0916f5db2	yes	Frank		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/6cbb02e6-5876-47a1-86aa-98566fe0073a
+5d99aad1-b4ef-46c4-b26e-dfc42b5eb93c	yes	Gámez		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/2cadcb59-210a-4a71-af9f-7dba9ab06112
+5c5e5a16-13cb-42d4-baad-9e8a4158378d	yes	Garcia, J.		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/1ec50565-379f-4a8b-ab18-c54d31df9929
+dfcbc0b6-47e0-4f32-a4af-5455cf8ac70a	yes	Garcia, L.		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/5d3626bb-c865-4c92-a717-a72036c6ce5a
+6ea9f92c-79c7-424c-983b-44225bc6114b	yes	Gates		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/5ff88048-ebd8-4ac3-af9c-d02e1305ef37
+acfd9bdb-ddde-4b85-92cd-88e2123a70d4	yes	Gerdes		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/97fc1e34-35fb-470f-a098-4ba8f0c3c8d4
+737771e0-9100-4cd2-a3ed-1141e0f7a741	yes	Geren		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/65a42043-6243-4f79-b1e0-69b3b8b4af29
+f44dbd17-76a0-47db-99bc-71387355b36b	yes	Gervin-Hawkins		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/9c37e80d-af10-4433-a78a-408b2b798fb6
+6585485a-8584-400e-83a6-3659bd80da87	yes	González, J.		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/8eeb1aad-24b6-487b-bbc0-31c2238b1ccd
+7829683e-5452-4f02-a4a2-79c846b4ca88	yes	González, M.		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/93379bbe-5fb3-400f-853a-d0b3553e7772
+fb9738c7-16dd-442c-8870-fc7d18a55e11	yes	Goodwin		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/25157308-7474-4600-8b83-173d79e16a21
+3bcb692f-2576-496e-a7b4-188226f80e1e	yes	Guillen		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/f0ede995-2253-4f7b-a922-6da34e4de194
+02c6a475-18fd-4e92-a50b-1c5b9a0c7b0a	yes	Harless		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/2db06a9d-ae17-4881-98b4-5172fdfca19f
+60f6fd59-5c24-4a6f-b180-de8497284e30	yes	Harris		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/baafecd4-6f74-4a97-b564-691c1e938291
+0c1ed7b6-ac32-4219-b5c7-c96f8e75ffc6	yes	Harris Davila		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/72920206-cbe7-4429-b42b-c6fc746a1d56
+22c100f3-216b-4f46-907b-5be4ac1a55b8	yes	Hayes		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/f8e0a89e-889a-4fcf-8a0a-1e0e091d89d0
+13f9bd35-985d-410b-9824-153f3820ef13	yes	Hefner		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/43bbf34a-6bc4-41f9-9bdc-3e944c5b8495
+5e4cb5db-8367-4ded-b60f-ea89f9dff467	yes	Hernandez		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/4f98520b-d88b-4053-acc5-3cb2fff14660
+e440b5c2-5f77-4bd9-8bb3-96eaadc56c88	yes	Hickland		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/ef5a2ea8-61b0-484c-bbe1-b52c5ad2f075
+ef1b833f-0b01-4e39-a52f-39f9e3c64805	yes	Holt		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/0deb3053-0d5d-46b4-93d2-8eb9de0c4ffd
+800720c0-ba9b-4836-8b66-835b3cdf169f	yes	Howard		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/349071fd-3c36-43c6-aaca-6d7f9d04322d
+56c72e7b-82f8-42c1-bcc3-5d3e59a1d3f7	yes	Hunter		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/9447575b-d8a1-45dd-bd68-77b12fe347ab
+7707b07f-b023-4790-ab1f-e29d42fa521c	yes	Isaac		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/64221b86-e3ca-4b67-b2bb-3f4f9641e133
+d0a6a6bd-62a3-4a47-a5f1-0274064262e3	yes	Johnson		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/dee454b1-6da0-4b1b-a232-033e7de8551f
+97208a5f-6685-4c4d-8d59-a87fde39119c	yes	Jones, J.		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/45cd43ff-77b3-467c-aa61-890ebee8ece5
+fa06955b-bacf-405d-893b-d9fbcad6a7c7	yes	Jones, V.		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/6b2d7f89-d7e0-44d1-b861-3167915f6925
+7073cf8e-1f36-4f0a-b04b-621e0e40c7b8	yes	King		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/98bef50a-73c7-4139-9b8e-628d0e89d659
+266ffcb4-4e24-4e65-9bcf-7b484abeda5e	yes	Kitzman		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/2662f888-95e0-4de3-be5b-3d023623c447
+e4ffe8c1-bbb0-4e84-b5de-706397c48aa4	yes	LaHood		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/d34eead2-bd19-49ce-8131-6d314d58e6a1
+c767d8a3-432d-4c23-afd7-64be116228af	yes	Lalani		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/51927936-c6fc-453b-8afd-5f0b53de7d46
+5c7019dd-33fa-4a1a-aab0-cd749f65b3ea	yes	Lambert		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/a4e4115b-d488-4e93-8354-80e361c0c260
+6aa6dbaa-8808-47ad-9d1e-3cdc3a8d7491	yes	Landgraf		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/83030f8b-5f1f-4475-b564-a07ae42f6d98
+0bd7f4ee-c47a-4c47-9f68-f53748a2dfd7	yes	Leach		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/40a678a3-7d85-486e-bf38-5d070142aa83
+5ae2071d-b8b1-438d-b4c1-690291e15782	yes	Little		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/96dfe856-d5b0-4f7a-86f6-06c2175a4d4a
+45b4121c-da23-4064-bd39-7ea468963834	yes	Longoria		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/896e8f9c-7dca-4f7d-8554-c0324cfa7265
+5ee8899b-f3b6-4711-bb32-d5c1f7029e4e	yes	Lopez, J.		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/a732704e-9b03-449c-b24f-f4c567b5acdd
+2d9bd8eb-8b39-4565-b707-7626beb7f9b0	yes	Lopez, R.		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/01ce2f6b-0500-4baa-a47f-386f9c6286b0
+c02c2077-2507-4755-a22a-1aff8c7ffd13	yes	Louderback		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/dd3e49ca-2b2b-4a83-ae63-0ade6ccef73f
+e53627d0-6239-4493-a29d-2920be0ca835	yes	Lozano		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/a43f2db5-4b24-4dfa-af7f-a2c7cbc5ea21
+91e4e73c-18e1-4bd0-a66f-4b32c9da941a	yes	Lujan		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/fbd66d9f-2a93-4cbf-b75d-b51cb01e955e
+fc0e21c5-4b22-4ee5-beea-9a3ac72de6ef	yes	Luther		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/89e814c4-6091-4156-b3b5-42a7980f8b4d
+15d141f4-1068-4154-8392-93981a56acda	yes	Martinez		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/e2d786e9-5e46-4807-be42-546203016996
+b18d1ec8-f25e-44bc-98a4-17f1542acb65	yes	McLaughlin		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/0941f4bf-2ac8-48d0-8675-191514e06850
+c72c5597-f56c-434d-bf5c-c32f47c27ba9	yes	McQueeney		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/f926d7a8-7ec7-4020-9e18-5a475565fd41
+b0cf1795-f59d-49b3-b695-a6e48a19a7d7	yes	Metcalf		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/e7a379ec-9de2-48a2-918b-5ba58e1fd3f3
+ca734ac9-eee1-4ab2-bb55-7bc74c3f22db	yes	Meyer		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/2639e096-d327-4c4d-823f-759b1ce373e0
+7ac04a2a-5757-41cb-b0c8-c87be50d354a	yes	Meza		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/bdecc388-4028-48e2-b211-75c59c1c5ec2
+c17190da-10fe-4250-86a0-3d5409094250	yes	Morales, C.		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/791e4399-56bb-4d4c-8561-71f0979fb999
+43f5b387-41af-4a52-a6a4-d5dfaca9736d	yes	Morales, E.		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/c84056d0-47e0-4a0c-94e1-9f90c2d90a15
+451ab9d8-cd0b-42b5-be65-e8238d696ecf	yes	Morales Shaw		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/51a281ff-2983-4b4b-baf4-63ee17812835
+ae88be3f-3786-4cac-b4bb-d0bc2f15ab4c	yes	Morgan		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/07951419-b5d5-430b-a3e6-678e1d4aec21
+7c45e195-231f-43b9-8990-9c19b7d26b96	yes	Muñoz		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/b7c4e0e7-4949-4dff-bc4c-fdaaada3f37d
+2d83990a-748c-4bd8-9ae4-5938b77c0917	yes	Noble		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/f4976334-0e0e-4474-b5b4-3264e8d73f1d
+18a183c8-57d7-4b60-ba19-8e890bd90a96	yes	Oliverson		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/79ffab1c-4d79-4cfa-89b4-5f7ee95ca1bf
+7e8868b8-e496-47f5-a41b-c83f111dc72a	yes	Ordaz		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/6feda596-fd20-429b-ae4e-bedab7e5a1c5
+66ff7891-7c2d-4ef2-907d-15c6dbd93d72	yes	Orr		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/aa0d12c3-c318-4c97-a0d4-c63795ec50d9
+283f4268-33fb-455e-a5c1-d8ca2879fd81	yes	Paul		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/e05f502a-0d27-4c51-8cad-d3b5eca585b1
+aede7a37-faf9-457d-ad75-8be9829563e6	yes	Perez, M.		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/26244d6a-f0d5-4dbe-b9ed-a38df74a7bac
+65d8a2c5-4642-4277-94e7-42042653a83a	yes	Perez, V.		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/5236ee6e-a57c-4d81-90b4-50a9abde8e5e
+deba698c-9ca7-43d4-9994-ae24b424575a	yes	Phelan		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/7952d7d7-0fe5-4712-9967-6cb9bcedff05
+dc13c1cf-4f72-4a86-b8a7-0f780569cf70	yes	Pierson		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/1205faf4-7ced-4d21-aa8c-aad9239e3157
+75166774-fe29-4215-b1b7-9592a859e469	yes	Plesa		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/b69579f7-74de-4a71-86ba-033264cc5bc7
+c25b4cf7-4bab-4c46-8249-64839ed7da3a	yes	Raymond		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/d4a94a68-02a7-44c0-901f-9cd57350229a
+41d9b171-11a4-44b1-830d-81f6cdbf2d56	yes	Reynolds		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/72bad853-b403-49c2-9a99-32c5fb3222c7
+1d2239a1-ef50-4dc1-b654-4eeb350db16d	yes	Richardson		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/2b79c268-eaf3-4915-a0e0-faec03b652d8
+248d7f50-9ec6-4091-9ca0-3713deeaadf0	yes	Rodríguez Ramos		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	\N
+b1fe42de-269f-44d7-a436-d088b4c13adf	yes	Romero		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/c0fc4283-3ed5-4165-a066-80de16f492b7
+f5fab128-0055-4589-aef6-f9f2a0120e16	yes	Rose		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/0acfbb85-b501-45ce-9a9b-90537090a455
+d3905b5c-34b9-4c3e-af66-d249247af119	yes	Rosenthal		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/ab211984-06a9-447c-9ded-564d200bee60
+5e7956ea-30cc-48bf-a919-d07936ce0be9	yes	Schatzline		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/c6308fcd-b1e1-4ce3-9a29-c05e420e8012
+cbc454b8-e48c-456a-8dc4-86c63929e285	yes	Schofield		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/df010291-7350-4262-9220-4c576730b2db
+fe522237-e293-456e-8990-802c7effcfdd	yes	Schoolcraft		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/1493b76f-b77d-48db-9ecd-26d0e2dfc843
+be00921a-241e-4d7e-8d7e-07475a7c3255	yes	Shofner		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/b39cf891-a259-422c-945a-94b65430ea0a
+27ef3934-4280-4d6f-a3b6-c6519cd44913	yes	Simmons		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/9dc31ea5-fd89-4909-a9bf-d732ea02282a
+5fb0e9f5-8e4b-49dc-9608-43e225a6a600	yes	Slawson		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/ddebb940-33f9-4b5c-a8fa-e22c63a594e9
+49237077-d1d4-4407-8374-be322a8f871c	yes	Smithee		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/3cac81cd-62ca-41d6-aa4a-8e4156244dec
+9dfdf4a8-a747-466c-b1a8-c24c8ac2b17f	yes	Spiller		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/36338558-c2b0-4b43-b656-261dccbee871
+6f8ee159-d1c8-4205-b999-d5dbd4b9e9c4	yes	Swanson		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/7298c6a9-c6be-41cd-a2ba-0cc79c851373
+838f0337-d8bc-48ae-98e9-0323b81fce57	yes	Talarico		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/5e4e2fd2-e8a9-46f3-aab5-ffbc782afa8b
+6813ebc2-1d38-4e6f-bf30-233b96e225dd	yes	Tepper		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/8f7f161e-6ef4-4c12-8eea-de88a313b36c
+3a49c8b7-90aa-452e-b082-a4b6ffe1c446	yes	Troxclair		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/34590156-1109-4ab6-84bc-bbe07764f365
+61b560f3-5629-40ea-a9ce-514ae232887c	yes	Turner		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/a5e2021c-8221-41ba-b45c-cc89d13b2af2
+fb4737ad-1f65-4eb9-b59c-022d7a91b936	yes	VanDeaver		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/26617394-4276-4aa7-878c-d20552b260a4
+3ad9832c-43a5-48de-b0be-adc919f91fb6	yes	Vasut		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/3194ee5e-f4d8-4449-8ff6-ec47c0822a3d
+bfb3b7a7-ba28-48a2-84ac-95ff75ef0089	yes	Villalobos		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/42c40e86-b355-4724-8582-995125377240
+ed08e765-d1c7-4983-93ee-d56337e4027c	yes	Vo		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/5c2743d2-fe0e-41d6-969d-de830d5787f8
+a37c3d88-06d3-4b2a-998f-06b72624ccea	yes	Walle		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/3caafbc8-6561-4bf8-8247-aaf398573ba8
+bfd1624d-8cb6-4701-8a3c-5d71d2c754e3	yes	Ward Johnson		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/e6ccd3a9-8f52-46d4-af8d-d0301a8e3a05
+b4466ecb-fc4d-46d6-b2b7-5c8f968c9b94	yes	Wharton		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/afd236d4-4266-4777-8d3d-be7616a7e43f
+3fc39c0e-63e1-446d-b094-441576134ac8	yes	Wilson		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/ec19bc97-3146-4100-8294-329b88aec0e8
+a3509f50-37b0-4945-8c3d-f8e658865e6f	yes	Wu		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/5556a81a-eca2-451d-bb29-74cfb00d1959
+4ea75b95-9ffa-4584-93d8-9b9149eada46	yes	Zwiener		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/b55d57f4-bd06-4487-8860-0b6eeb9a1dea
+1d5b2bd0-4672-4dd2-af24-eba9555f74d4	no	Cain		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/065c24a0-401a-4dc5-a19c-e7d96dcbffc5
+f3b41074-b795-45bf-b65c-ecd31b5613a8	no	Harrison		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/b1bf46ac-e99e-49f6-8f40-cf07aca12187
+9bcfaf84-d218-4664-8c44-a1fa1bbd1e2a	no	Hopper		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/ee8cc382-84b7-47e3-824f-e05cf6455161
+1d966a01-7b4e-4cfd-adc2-8d104c81a988	no	Kerwin		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/92b45572-c15c-4270-8356-6c3db1846c7b
+d22282a7-02bf-4e44-b3f7-f49afd31bb58	no	Leo Wilson		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/cee6cb7a-8d88-4c34-be27-dd10d1f31768
+fb646d3c-93b0-459d-ac72-f8f266666ea5	no	Lowe		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/15ce6502-645c-4031-994d-b228e1c69bb4
+8084f4cd-545e-4afb-b10c-1bef461a0846	no	Money		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/469f1932-49dc-4a46-8341-b2cd9bc0f96d
+39eaedc9-3529-48f4-8887-89b764617771	no	Olcott		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/4b70019b-d7c1-4414-bcb1-7bf917081ed5
+21d82788-aa8e-4215-9386-08957b2bb164	no	Patterson		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/e926ca11-64dd-4e15-97bd-1f7b0915de36
+e20496d7-4f95-4b00-9a1b-f4e315109321	no	Shaheen		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/71555c46-28b0-4887-98a1-997dc7482e75
+9a7547c7-0677-454d-b424-53f555a8d174	no	Tinderholt		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/1ca78d00-1ede-4486-b14e-16bd81ba73e4
+2ddc28e2-acd6-43c0-bbea-8f3a22cd9d26	no	Toth		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/6c80914d-b07b-4d27-95e2-0e5aa2b0c7d9
+a5d86a0a-e601-4aaf-a2c5-98b2eefc6e6f	not voting	Present		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	\N
+9a4acbec-998f-47a4-8556-2d23071819f5	not voting	Speaker(C)		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	\N
+becd109e-e0e2-4ae0-83f9-6d3404142141	not voting	Virdel		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	\N
+048acbfe-2549-4db7-ac5f-24f852425d66	absent	Absent		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	\N
+080a3746-c110-4f78-bebf-bc4aa746988b	absent	Allen		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/2fd6fcd3-9676-42a4-b879-e317576ff18f
+fb76252e-8b6e-47b3-9893-2ce52c2b9994	absent	Campo		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	\N
+036eecc9-a101-4649-8f18-a3283399b9f3	absent	Garcia Hernandez		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/f331962f-370b-4b74-876e-aa6a8e2e58e2
+46cc3eb9-3654-46c2-b910-8494b1400162	absent	Guerra		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/51591894-e9ff-48d3-81c5-897ec1c5e600
+fb78867f-c587-4c8a-8f52-3f8982ac874e	absent	Hinojosa		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/1f9ed42e-27de-4cd1-b2bf-f890ee33cb49
+ad0183a4-518b-4962-a0b6-19305d6d0295	absent	Hull		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/2609ba13-abf1-40b5-9f4c-a4c1135e56e2
+c7b2dfd4-34a5-468a-b13b-50458e8407b9	absent	Manuel		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/26090510-8782-4d64-b981-3d1cde573090
+62fc8c49-9382-4318-baef-8f2706849625	absent	Fischer		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	\N
+115ecc2c-fb57-442f-863b-38c1997cf3f6	absent	Moody		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/5898294d-5b10-4aaf-a084-b8522e69623c
+e2088932-0cd1-494e-8a81-58c3242e2948	absent	Thompson		ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa	ocd-person/ace50d18-fc98-4460-9d90-928c0e88c79a
+4b1ae1dc-b04d-49b6-a141-19a2d61f485b	yes	Willingham		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/f0d9b7f4-abb7-4111-b640-766a1f81d653
+000f505d-2223-4e0d-ab60-7f403649e176	yes	Adams		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/1a75f967-8f35-40aa-8b0a-990a135e70cb
+805e3824-8b0b-4562-a781-4b4fb207d826	yes	Almond		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/a8fb7327-cfc3-4951-a15f-5a60ba05dcba
+1678a5ac-a8cd-4f4f-8a86-ba88877a780b	yes	Balkcom		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/1c0b287a-2695-47e3-8c7a-1868db5c8d5c
+d522ff41-6fe9-4ddf-a395-955119fb0ce5	yes	Bell		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/cc410819-75a4-46dd-a3d5-edbd80d9f861
+cb53a8dc-989d-4ab6-8e88-3c5d6fad17b6	yes	Biggs		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/c476ab83-c1f7-44a7-b7c9-4cfa4679bed8
+3af36784-2c4f-4acc-a570-f089fd067c8e	yes	Blackwell		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/f7ffa24f-4c1f-416f-bf1d-30d762d9c6c3
+331fff57-3252-4d62-8108-f816f8df7790	yes	Blust		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/3a96a66b-58e9-4ce5-bc6c-803b19c2746d
+3c8c4621-e39d-4208-a8e7-28640c1fbede	yes	Branson		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/6ca8b8ee-96ed-4b21-94cf-d67e49f9c1c8
+5291572b-55e0-46f9-8221-28422731996d	yes	Brisson		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/5eadd1cd-7d46-448d-9608-2901b596b24f
+cff12838-0d0f-43e3-9df3-9a5733d54ac2	yes	Brody		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/cc238a7c-3222-4ac2-8d4d-3884dd342a5f
+59d2f6fb-7382-4af9-8d2b-1d425f43c439	yes	Cairns		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/51b17197-aa93-4c8f-821d-81a32b41e2ae
+2db86ac6-938f-4227-b92f-66760629f08e	yes	Campbell		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/aca7632d-5a2a-470c-bb83-6cf374c68172
+99163513-8238-417b-a19c-ebd1bf1665cb	yes	Carver		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/1a7c3ce0-97be-4601-895d-8300458a7e42
+19cb92bd-5197-43ee-813e-0d2dbdb62d5f	yes	Chesser		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/fc3772c1-d98a-4325-a6c8-96b9da492ed6
+f3413b31-deb7-41b0-a64e-066dff10fecb	yes	Cotham		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/6045737f-cc7a-4cf5-b7e6-12419deed77b
+8c845887-8736-4c77-b201-0f1bda17d7a8	yes	Dixon		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/2fdb425d-47c9-4683-943e-15a566f3552b
+616bc0d4-8315-4b6c-a798-4c03fedc7501	yes	Echevarria		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/19c32795-3313-4f2f-a1d2-b79ff1dd81fb
+11d66157-d972-4e55-9520-5fb4a1a972b7	yes	Eddins		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/b558be80-96b1-4df6-8714-fcba387f8abc
+80cceb07-5f7c-4756-a52f-1aebf66ade30	yes	Ferguson		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/5ca31513-814c-44b9-9206-aae55c05d056
+bc3e0c32-11b9-43f6-989c-9e5a6fe40d5e	yes	Gable		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/89065b80-ca15-43b3-bbe5-c7bb5e3a3843
+decdef3e-0b58-42d9-b6eb-7cb7ff7e7762	yes	Gillespie		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/c0ca675d-4bd2-462f-9bcb-b7ac8226dbdf
+18db6e1d-b364-46e0-83af-998d266da4b1	yes	Goodwin		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/10d93679-f5f4-496f-8b7c-89f923038ac0
+fd54c94c-31b9-4d3d-893e-c61e3cfff21f	yes	Greene		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/0573192d-0557-449a-9c3e-8462844a79ab
+a941010d-27a3-41cb-8d01-db91fe8e9eaf	yes	D. Hall		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/636555c9-b55c-47f8-9fcc-c9cb93b27f50
+6d86b738-23b4-47aa-a9e9-0d1e950ec37a	yes	K. Hall		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/6d8e0e56-939e-45c4-a9db-2fc370fbbdef
+a07a385a-fc27-4281-b02b-e01f28a641ff	yes	Hastings		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/4edb53d2-f5a1-447d-ac37-36da75a7a4ed
+2996e6c9-d6d7-4036-b9d2-4af969dd9fec	yes	Howard		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/5318144e-d466-40ea-8e35-f0f09bf57760
+300a533e-63ab-411b-aa52-e3791221b79f	yes	Humphrey		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/fdf6de7b-aad3-403b-96c3-a6a007b11ccd
+67aded49-cec0-4477-8b15-cc69a0c40272	yes	Huneycutt		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/702adc2f-f401-4ab4-ac8e-8fcf1a14376b
+1bb3d65b-ca2f-4e35-818a-16a5f5578d88	yes	Iler		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/f75593f8-b178-47f1-8e72-e403f04dfb5d
+2331eed7-7b05-47b6-937e-b25dae332481	yes	N. Jackson		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/1e2d0ef7-d021-4427-af07-14fae1ad5aa0
+87381497-7b0f-4d8c-b399-5cdd8dd66759	yes	Johnson		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/11c5404c-5cb6-4f99-84a5-711a23e6295f
+9c16c844-3d34-46c2-a42b-99a28d4a32b2	yes	B. Jones		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/1e419504-9efe-4b1f-b1e0-6e8d7d8c74a9
+43458a12-981a-464b-8c95-5dc43b294281	yes	Kidwell		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/a39903f1-cf67-494a-8c6a-4ae15c334fc9
+88eb893c-e607-4014-97a5-e30a054c38e1	yes	Kiger		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/443b38b0-1881-443c-ba43-70ffb1d7a9ea
+48047fdf-ce95-4b1d-8dc7-251df1c958f4	yes	Lambeth		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/dd2200c1-2bdb-4afc-a557-ebcbb5f1eee8
+19efd78e-ae41-4d3a-93e1-b8785ea6ceef	yes	Loftis		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/d7308aed-454d-4091-b32c-606f516e9421
+f1b1452a-f2b0-49fd-840a-d602656267fa	yes	JohnLowery		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	\N
+523fe304-6e0f-4e19-9278-76344b3e3893	yes	McNeely		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/09d4ccb5-4456-4f33-aea7-36f3e2ef9e43
+4390ec07-3546-4132-9c07-07720c19917b	yes	Miller		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/311f0605-29d2-4608-a964-323768582198
+b74e246c-89ae-41e6-b16f-8362a04a4fac	yes	Moss		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/fdc7d25a-085c-4100-b5f4-a8ae51979292
+af7cfa52-d46a-409c-ac15-ac5a27b634d6	yes	Paré		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/ea801bb0-b3bd-4dbc-9164-25e7f4e63f84
+21b2c1cc-7186-4701-a86e-83736f2d3fe0	yes	Penny		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/9b6a3a48-9827-421f-9925-4717340110ab
+b7cca1cc-4d65-4bc8-9fad-457e160105fc	yes	Pickett		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/27cea850-e6f2-4fe8-a02e-26f9867d00f1
+383996b5-82ed-40af-85dd-c9bc1ef8008c	yes	Pike		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/50435516-ccee-4b72-9075-e27a0bfe0a72
+46747490-0a75-4891-b55a-72275fb773c9	yes	Pless		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/601cab9a-8b58-42fa-a62e-4170ec23b955
+4bef38dc-95e8-4cbe-81b0-dcdef854a596	yes	Potts		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/11c903f8-ce25-4463-8a24-a49394c21955
+36294f79-3a5b-4578-a885-0131d2f0f069	yes	Pyrtle		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/837ec59b-a7db-41dc-9e9f-a7a83b462213
+1230d954-2321-4d31-81c3-e9b702c10596	yes	Reeder		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/f836e608-2d16-4792-bec5-0993fa2db3aa
+f3d428c7-88cd-42b2-9cad-a1a7172af93e	yes	Rhyne		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/d01232af-826f-441e-85c0-efaedd1ba422
+9837bb72-0067-4079-b7dc-a9bc42310d5d	yes	Riddell		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/fcff21e8-b2a0-4fe5-8fb9-1b1c084a26e1
+93990e6a-b493-48db-b912-3b07736f4efd	yes	Ross		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/6b6dc936-a880-4bdb-9fba-11e0a2ff9f01
+f705569b-38b7-4664-8c7d-d0ad3fb3c564	yes	Schietzelt		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/f6d0fc41-fbfa-4829-aa33-f5977edf1082
+6dbdab84-64a6-4ad6-a170-1ba551e6eb86	yes	Scott		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/8f02ce28-e826-48f7-adc1-11f8e5c2ed26
+edb4c4b0-b92d-43e0-a7d5-83b930012219	yes	Setzer		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/d4713ec5-e36b-49bb-bfc8-6b7fe9c0e9a7
+baefa4ab-c815-413a-95b7-6ba36aa7d4f1	yes	Shepard		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/eab6e9df-d2e4-4476-b09d-cda1de0cf654
+fef906d9-92ee-47f4-bbc0-e4e8362669b7	yes	CarsonSmith		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/6f78b8a8-f77c-4aef-bfa4-b3dac3312e33
+472a5dc1-c135-4e96-acda-70ea153a447c	yes	Strickland		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/3ed64eae-ecec-4cbf-a436-e7c1471a4cef
+fa9c2309-ab63-437c-b440-e6a1845fbee4	yes	Torbett		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/cb059250-c895-4a14-bfa2-997aed42155e
+3636351c-d8c0-440e-97eb-a108e771d7fa	yes	Tyson		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/e4c62004-8706-4984-acb1-0140967173f0
+f4b94f61-a695-42c1-b24f-1000feac9c5b	yes	Ward		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/f1d726fb-535d-456b-9712-b689afcb7763
+68dc8e64-bc4d-4d9b-a1b0-ccda92d99d01	yes	Warren		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/940d4a15-ee12-4a3b-a7b5-70b9dea38379
+f92f2bd2-217d-47c2-be54-44d279d63c61	yes	Wheatley		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/034ed56d-8058-4489-be3e-3d4b9977ac4b
+7845eef8-eec3-4770-85fa-15a18629b6c6	yes	White		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/7e1cb220-ff5e-4543-bc51-f44ba7ee0a2b
+38230ee4-7b96-432e-90ee-c648f0a28d15	yes	Willis		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/6b06a564-763d-421d-bc9b-4779f4dbc1a4
+ace6a39b-de47-4727-8bfe-799e5d97a10e	yes	Winslow		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/1dfa7f10-249d-43aa-930b-a5be9e4fce9f
+649bac1a-0bb9-432a-8681-7e5fd3c0c706	yes	Zenger		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/f3f10d50-4117-41f8-b2af-c9273d3c425e
+b4db7187-62fe-4d0e-99a5-1136a73157a0	no	Ager		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/8c10abe1-4b81-404a-9164-9823e023cd2b
+74a66871-fe65-4b39-9bce-61e2f470c28e	no	Alston		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/baca6c05-f6c5-4239-bf9b-c4f57001273d
+ef45e9a4-4457-472f-be61-73710db1ff3b	no	Baker		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/628fc48c-a48b-4128-87f1-2391ab795e0a
+8ab2ad8f-a8c6-4935-8380-149f06876c47	no	Ball		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/a5d3d142-3601-429e-954c-fdb98b0e628a
+85fb6cd7-b31c-4e90-bd86-d8efa5e06ecd	no	Belk		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/819581b6-a44a-4d4a-8a08-14c2dccd86f5
+855e21fc-518d-49e8-809c-f080b24fd0a6	no	G. Brown		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/d2ab7bb8-d0d6-4824-a42e-d180c2644f9e
+fb38f87a-690e-4aa7-8f90-d8afba5b1b6a	no	K. Brown		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/91f28923-c52e-4a47-aed2-944672902823
+89234a4d-eb7d-456b-ae7a-303503bc4028	no	T. Brown		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/1ac38d5f-d089-4589-bcc4-bef1f1675956
+62aa87b5-6a9c-4ba1-bd29-e5b01d4c1ca0	no	Buansi		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/95a533af-7933-4992-aea6-dfdc626b7ca6
+7c94b3b0-dc25-451e-90cc-a877c62d0534	no	Budd		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/283007b1-e7a2-486b-b19b-5a8126bc4128
+ed2a3832-0ca4-4c9f-a700-b12c48e075c2	no	Butler		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/cab978f1-1c91-41e4-9f2e-69af3c89bbf8
+521d58b2-ef61-4722-bb2a-c2ac587d2c07	no	Carney		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/367ad234-14bc-4d86-95ee-ab1176890d6e
+17081188-1101-4a07-97b9-b605f9bbf607	no	Cervania		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/7a50ad08-1f2a-4f5f-9463-b1672d3a60a3
+502a6202-8b57-427f-b906-312063378a12	no	Clark		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/47d80aae-1c7b-4330-96bd-76db7fe8b060
+1bde9fc6-d958-4666-abdf-65959d9798a5	no	Cohn		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/e596d2ce-a208-475c-a9c1-15e25ccb3404
+dcd0090a-4a58-462d-8d6a-6f98917295b0	no	Colvin		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/b3b24f9e-5eb4-475e-8b06-7040cfb39fb5
+cb12d798-26d4-4401-85dc-4ff87ee7d3a9	no	Cook		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/5f309927-de7a-4fd4-930b-a369dd10fec8
+45ec28e4-9f30-4d17-9d3d-ce78d4281478	no	Crawford		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/4eb017f8-318e-43ba-b0c5-9fecbc3d0530
+432a112b-ee0f-4697-81ae-010f2bea8c5a	no	Dahle		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/785927b3-34ca-4a2d-bc1c-df4cc8e16c47
+32e5bbd0-71e2-4c72-91b7-0ecd01db0f0d	no	Greenfield		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/e9c35f8c-48f0-46e3-bd47-2e9481abc971
+87f314aa-c448-42e1-b911-cb4f6f2fadf2	no	Harrison		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/4c2e2654-2647-4394-8efe-f09532225ff6
+22f2873b-ec27-4f97-be2c-8cac0e83d1d7	no	Hawkins		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/6dea5a89-20c8-4370-94c2-0dac7fe29d77
+d6e53c67-b4a1-4447-b762-5c810681f5b6	no	Helfrich		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	\N
+47bd28e5-db7d-42fa-8603-7c347c4c2f5f	no	F. Jackson		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/1a32e77b-9880-467c-88c8-6aeb738f6525
+f9ed68b6-cb70-4b06-942f-65d8057a5ee8	no	Johnson-Hostler		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/018cd1c9-5b84-4f8e-8a1d-6f0326ce1f2f
+185618c8-b188-4c36-a69c-a7871cecf3a1	no	A. Jones		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/559521af-e5f9-43c3-a75e-de9b242d364f
+cd70a773-8286-4604-8684-ec4c3ccc1390	no	Liu		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/d48b59a1-cf27-438e-8a25-2f8f179992f2
+15ce791e-8db8-4940-b374-262fb8a9f561	no	Lofton		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/4142addf-2eb1-4557-b3d3-bcea559cbbd3
+e838276a-c6ea-4408-9043-737cba531839	no	Logan		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/80495071-4aea-43ff-9548-09860c77cc90
+c05cbcbf-8964-45d1-8d1a-996ff00fe45d	no	Longest		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/1bc1818f-49fd-478a-affa-1f167adcfb51
+066a718c-d767-4648-ad78-e6aaf3735663	no	Lopez		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/196e72cf-7987-4847-8e2f-03b540064e86
+2848f3ae-2edb-4703-987e-3ba07ae2a62a	no	G. Pierce		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/32edee21-40a5-491f-b28e-316ba7262360
+e4a423e1-2c37-4f0c-947f-7065d41c3702	no	R. Pierce		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/230ed41f-56c1-459d-a66d-7ab0a3a8342b
+af6a93fe-4b31-4b0f-bc34-ab6930b54cda	no	Pittman		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/d0cbde92-5f2b-4177-822a-f100613a9b30
+0d315941-1adb-49e9-bea7-e3f8da4a8ad0	no	Prather		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/16a0c907-4efa-45a7-83d2-1c79cc541535
+73d31dd2-7ccc-4b8d-ab40-daf078a2d024	no	Price		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/7ee23b19-064e-4531-a9e8-2e928f8f2203
+f6a16bd1-ad95-48e4-838c-bc498a56c2a6	no	Quick		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/46275779-8191-48be-8b0b-8373376fa23d
+0c2417f3-6f5f-4db3-9ae5-a0f95d52f559	no	Reives		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/3aa6f3c5-cd15-42e1-907e-92e6f5362c8f
+842b903c-2eb0-4657-b4a5-06f6f23ba4ac	no	Roberson		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/4547831d-14b9-4d9d-9e3c-15b66c389054
+c13e7357-3963-4918-b0e5-cef6ccd33933	no	Rubin		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/efae51b3-e547-46c0-87df-4ac35c0c60de
+5bc55c7c-9d8e-47da-a8c5-c7ae099d1078	no	CharlesSmith		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/2736ade6-4cc1-4833-ab0d-cf1953227726
+177dfa70-8f75-4c4e-8ebf-c3d6f382d364	no	Turner		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/0229944f-1584-4c3c-9a7b-5c97b6785a6f
+4041f82e-49de-4040-a7d3-ff80a93ac6ca	no	vonHaefen		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/7b4481a0-466b-44be-8b39-def9e1bc04f8
+a2eed27a-f366-4fb6-b3ef-c022c2429408	not voting	Dew		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/9f9d7fb9-9981-412d-b3e2-45c7f67d189a
+3d7d2646-ceb5-48c1-a608-e00efa78333e	absent	Jeffers		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/064a56b9-d616-43a1-a3f2-ffd4938740d3
+53bc12ab-96d8-4816-8f8f-e5b0ec1197b6	absent	Morey		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/be5acee4-3874-4414-9aff-77043943c1c1
+5b78646c-b9cf-41f9-91a6-542b2d83ae67	absent	Arp		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/ffdbb3fa-0445-460a-9501-18b5028fbe50
+53c8a4ea-5dd6-4b28-b951-adbe2f9a70db	absent	Davis		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/b654a887-2eca-41f7-83ba-60044df0fc1c
+398d6e77-e374-4f70-8da0-170ab9dd5001	absent	Sauls		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/bde014bb-27c1-42a3-909f-c5d96cca5c3f
+5b961d6f-9b84-48ef-ade7-855ea68fbd38	absent	Watford		ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1	ocd-person/4f490403-b729-4f33-b3ba-5417db20cb0b
+f7399ce3-f93c-44d9-8804-b7d6b709ed0c	yes	CharlesSmith		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/2736ade6-4cc1-4833-ab0d-cf1953227726
+a0f1113d-1ad8-4a9f-a5ee-170ca809d5e4	yes	Willingham		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/f0d9b7f4-abb7-4111-b640-766a1f81d653
+c96c2926-2499-473d-8076-02b8b73d1b14	yes	Almond		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/a8fb7327-cfc3-4951-a15f-5a60ba05dcba
+e3f399c1-d6f5-4e1e-bad0-efc12b3a7554	yes	Balkcom		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/1c0b287a-2695-47e3-8c7a-1868db5c8d5c
+c963c1fb-e541-41aa-a7af-505a3c01d694	yes	Bell		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/cc410819-75a4-46dd-a3d5-edbd80d9f861
+1a04675a-3d0a-492e-99ea-35cf77b6fe03	yes	Biggs		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/c476ab83-c1f7-44a7-b7c9-4cfa4679bed8
+31b25f63-693f-4aac-b5f4-ebc442595734	yes	Branson		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/6ca8b8ee-96ed-4b21-94cf-d67e49f9c1c8
+e19e2c86-148a-49fb-982f-9a2091edfcc2	yes	Brisson		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/5eadd1cd-7d46-448d-9608-2901b596b24f
+4f7743b5-10ee-46c3-9ed3-c213e38fa8f0	yes	Brody		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/cc238a7c-3222-4ac2-8d4d-3884dd342a5f
+e1653287-ba21-4fbd-b65d-3e7f4267a963	yes	Cairns		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/51b17197-aa93-4c8f-821d-81a32b41e2ae
+9b04e864-54e8-4a81-a929-e8c672a3f711	yes	Campbell		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/aca7632d-5a2a-470c-bb83-6cf374c68172
+87e21100-ce4b-4ee3-a40c-bc77a217d4aa	yes	Carver		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/1a7c3ce0-97be-4601-895d-8300458a7e42
+d0b6a022-6e72-4530-8aeb-65a0af839057	yes	Chesser		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/fc3772c1-d98a-4325-a6c8-96b9da492ed6
+1a573553-d585-4265-a1cd-e4255604b899	yes	Cotham		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/6045737f-cc7a-4cf5-b7e6-12419deed77b
+66b04866-878f-461b-bd1a-3fa8927860c6	yes	Dixon		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/2fdb425d-47c9-4683-943e-15a566f3552b
+5030b913-1494-44e4-b5f6-d5059d3a69c8	yes	Echevarria		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/19c32795-3313-4f2f-a1d2-b79ff1dd81fb
+6ca1ba53-88ab-4db9-b03d-233c1c8a413f	yes	Eddins		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/b558be80-96b1-4df6-8714-fcba387f8abc
+ac32770f-8b92-49b3-81c9-634d1d176754	yes	Ferguson		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/5ca31513-814c-44b9-9206-aae55c05d056
+9e924ac0-f34e-4fb3-83c7-236951cdccd4	yes	Gable		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/89065b80-ca15-43b3-bbe5-c7bb5e3a3843
+08c9f12a-f9b6-466a-a871-80e1aabf4b0d	yes	Gillespie		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/c0ca675d-4bd2-462f-9bcb-b7ac8226dbdf
+4bf9d186-7a37-4b5c-9911-92d66b57accf	yes	Goodwin		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/10d93679-f5f4-496f-8b7c-89f923038ac0
+f3a855cd-4981-45ad-97df-c797b480b81e	yes	Greene		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/0573192d-0557-449a-9c3e-8462844a79ab
+a98d5b2d-b3e8-441b-ba58-5e1be8da47c2	yes	D. Hall		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/636555c9-b55c-47f8-9fcc-c9cb93b27f50
+558c08be-2446-4453-8325-8ed3ccd97535	yes	K. Hall		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/6d8e0e56-939e-45c4-a9db-2fc370fbbdef
+4cc2862e-b714-42ac-bd15-c46b4e027f27	yes	Howard		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/5318144e-d466-40ea-8e35-f0f09bf57760
+9614c5e6-658e-4e5d-a301-c5041679797a	yes	Humphrey		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/fdf6de7b-aad3-403b-96c3-a6a007b11ccd
+e45b3363-5748-409e-88e2-0892becf54ff	yes	Huneycutt		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/702adc2f-f401-4ab4-ac8e-8fcf1a14376b
+e980a695-7bff-4ad9-b3e9-28b546519c9c	yes	Iler		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/f75593f8-b178-47f1-8e72-e403f04dfb5d
+ac6d93e9-c8a9-4ae4-960a-a2ac86b2a9b4	yes	N. Jackson		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/1e2d0ef7-d021-4427-af07-14fae1ad5aa0
+ee0e1b44-6a5c-4c8c-bda2-732084472556	yes	Johnson		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/11c5404c-5cb6-4f99-84a5-711a23e6295f
+42701f8c-6cd1-4684-afc5-e2a5050f6c02	yes	B. Jones		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/1e419504-9efe-4b1f-b1e0-6e8d7d8c74a9
+7d4f9a93-f0f9-4a40-8627-b8be43107a44	yes	Kidwell		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/a39903f1-cf67-494a-8c6a-4ae15c334fc9
+c5b6bbbc-6cf0-474e-a9be-b8cee2e11354	yes	Kiger		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/443b38b0-1881-443c-ba43-70ffb1d7a9ea
+fa9835e8-c284-4aab-ba0f-03e6327fcf29	yes	Lambeth		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/dd2200c1-2bdb-4afc-a557-ebcbb5f1eee8
+07097c9b-5525-416a-9917-de877a833778	yes	Loftis		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/d7308aed-454d-4091-b32c-606f516e9421
+9e2710b4-86b9-420c-ad4c-58c94a4bfee5	yes	JohnLowery		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	\N
+5df16c10-80a8-488a-98f0-9eca80355384	yes	McNeely		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/09d4ccb5-4456-4f33-aea7-36f3e2ef9e43
+bef03a2f-9d39-4c70-8504-b03c81cd978b	yes	Miller		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/311f0605-29d2-4608-a964-323768582198
+bace5e65-4dd2-4412-ab52-1f256a97b3b6	yes	Moss		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/fdc7d25a-085c-4100-b5f4-a8ae51979292
+1a28a619-53ea-44e0-aed9-58f66e8472e5	yes	Paré		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/ea801bb0-b3bd-4dbc-9164-25e7f4e63f84
+dbb21169-f98c-408a-8c7a-f4d876712d71	yes	Penny		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/9b6a3a48-9827-421f-9925-4717340110ab
+a4343e40-1572-441b-9a43-82457cb153b9	yes	Pickett		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/27cea850-e6f2-4fe8-a02e-26f9867d00f1
+1bf17a30-6938-47cb-b2d4-00dc9daa4cbb	yes	Pike		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/50435516-ccee-4b72-9075-e27a0bfe0a72
+59ae1961-7429-47ac-ae04-1c8bb3ac38c8	yes	Pless		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/601cab9a-8b58-42fa-a62e-4170ec23b955
+bf936d58-f1de-4388-a426-a8596cf7316a	yes	Potts		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/11c903f8-ce25-4463-8a24-a49394c21955
+99aa077b-b289-4a39-826e-7bb09ae52c01	yes	Pyrtle		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/837ec59b-a7db-41dc-9e9f-a7a83b462213
+026e98dd-d597-4eb0-b66c-8505ddccae34	yes	Rhyne		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/d01232af-826f-441e-85c0-efaedd1ba422
+8e002742-4334-4958-a732-0ac7632d56ad	yes	Riddell		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/fcff21e8-b2a0-4fe5-8fb9-1b1c084a26e1
+536ee290-b0b0-4afe-b616-6532844e0f5a	yes	Ross		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/6b6dc936-a880-4bdb-9fba-11e0a2ff9f01
+4e94fc00-c26e-4aa6-a3ea-391b4730c542	yes	Schietzelt		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/f6d0fc41-fbfa-4829-aa33-f5977edf1082
+9d5288e9-8464-4406-ae10-7482f78ca0ee	yes	Setzer		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/d4713ec5-e36b-49bb-bfc8-6b7fe9c0e9a7
+1a217a2d-2df7-43d6-88f2-6ea713852a9e	yes	CarsonSmith		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/6f78b8a8-f77c-4aef-bfa4-b3dac3312e33
+da4c8c60-93dd-45ae-b7ea-e04f2ba79c79	yes	Strickland		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/3ed64eae-ecec-4cbf-a436-e7c1471a4cef
+31ea65e9-3bc9-4927-813f-b3a12874696b	yes	Torbett		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/cb059250-c895-4a14-bfa2-997aed42155e
+b278e7f1-de68-4f2c-bb5b-42c5db6d97f2	yes	Tyson		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/e4c62004-8706-4984-acb1-0140967173f0
+13d41ae8-28bd-4c5b-8752-fbfc8d783ba8	yes	Ward		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/f1d726fb-535d-456b-9712-b689afcb7763
+e909523e-ef56-4181-8670-1aa1612c2032	yes	Warren		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/940d4a15-ee12-4a3b-a7b5-70b9dea38379
+83c603de-6a08-4a0d-a831-bf36c63f0a89	yes	Wheatley		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/034ed56d-8058-4489-be3e-3d4b9977ac4b
+505d00af-1418-465a-b973-8b3f543c68ab	yes	White		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/7e1cb220-ff5e-4543-bc51-f44ba7ee0a2b
+6be9ee19-4792-4066-b5e3-dfd01f8e08d4	yes	Willis		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/6b06a564-763d-421d-bc9b-4779f4dbc1a4
+d25c03d9-201d-4174-990f-55defa7e52f7	yes	Winslow		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/1dfa7f10-249d-43aa-930b-a5be9e4fce9f
+a16c11c3-5b90-486e-a47a-a4be4b213940	yes	Zenger		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/f3f10d50-4117-41f8-b2af-c9273d3c425e
+b267abd3-a5c6-42df-a536-f59fa6759bdc	no	Ager		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/8c10abe1-4b81-404a-9164-9823e023cd2b
+4ae674ad-d529-44c3-b956-b4db708c1bdb	no	Alston		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/baca6c05-f6c5-4239-bf9b-c4f57001273d
+c7e0030b-b4bb-40aa-b37e-f421893f5c38	no	Baker		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/628fc48c-a48b-4128-87f1-2391ab795e0a
+c18b0c67-76c0-4460-8814-1a2d62264a84	no	Ball		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/a5d3d142-3601-429e-954c-fdb98b0e628a
+13b797f7-1932-4fee-81eb-82d7b4c15b85	no	Belk		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/819581b6-a44a-4d4a-8a08-14c2dccd86f5
+620f7cb4-80bc-4236-af55-e53f16ae2f37	no	G. Brown		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/d2ab7bb8-d0d6-4824-a42e-d180c2644f9e
+81430a0b-7acf-454c-8de7-83eeac990620	no	T. Brown		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/1ac38d5f-d089-4589-bcc4-bef1f1675956
+22e224fa-3204-456f-8efb-723f66a88fbe	no	Buansi		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/95a533af-7933-4992-aea6-dfdc626b7ca6
+d9155ad0-b6c0-46f5-afde-c8b6ee5e39cd	no	Budd		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/283007b1-e7a2-486b-b19b-5a8126bc4128
+e36444b0-9d17-4fb4-bfd6-8f53f2f44e06	no	Butler		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/cab978f1-1c91-41e4-9f2e-69af3c89bbf8
+a7634fa3-63d5-4768-bdd9-6674725075cd	no	Carney		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/367ad234-14bc-4d86-95ee-ab1176890d6e
+eff84048-d866-43e1-9384-29d937e2f1a4	no	Cervania		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/7a50ad08-1f2a-4f5f-9463-b1672d3a60a3
+e0fa6baa-bd60-4f26-a007-1f925c6fbc5d	no	Clark		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/47d80aae-1c7b-4330-96bd-76db7fe8b060
+db52bb78-5a9c-49b4-a89b-188e657d0086	no	Cohn		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/e596d2ce-a208-475c-a9c1-15e25ccb3404
+9dc68eb5-5f49-4792-92f5-93b09d3fc122	no	Colvin		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/b3b24f9e-5eb4-475e-8b06-7040cfb39fb5
+a36b88bc-13b9-44fe-9af4-03ded2056d11	no	Cook		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/5f309927-de7a-4fd4-930b-a369dd10fec8
+6a6a034d-cefc-45be-acc2-1edb6338374a	no	Crawford		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/4eb017f8-318e-43ba-b0c5-9fecbc3d0530
+3c7772d6-4b1a-412b-9e6f-e7d6fda84fad	no	Dahle		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/785927b3-34ca-4a2d-bc1c-df4cc8e16c47
+d8a01afb-f121-4f69-966d-75762b0a57e3	no	Greenfield		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/e9c35f8c-48f0-46e3-bd47-2e9481abc971
+86b7d4b0-c328-42ad-8005-fddf23589b05	no	Harrison		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/4c2e2654-2647-4394-8efe-f09532225ff6
+f9671c0a-9613-48d8-847a-6b0690b01f8c	no	Hawkins		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/6dea5a89-20c8-4370-94c2-0dac7fe29d77
+fedb2a94-ae56-41f5-ae3d-fad21832f594	no	Helfrich		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	\N
+eaea2f24-0416-4e7c-a33e-81d959b3e5aa	no	Johnson-Hostler		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/018cd1c9-5b84-4f8e-8a1d-6f0326ce1f2f
+23490d3a-6d4c-4e4a-9468-62b3bfe2661c	no	A. Jones		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/559521af-e5f9-43c3-a75e-de9b242d364f
+acb6f17f-0551-4019-a8f0-51cd4377a909	no	Liu		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/d48b59a1-cf27-438e-8a25-2f8f179992f2
+529c8687-1d8a-4416-b9ee-f0cf99f48bb7	no	Lofton		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/4142addf-2eb1-4557-b3d3-bcea559cbbd3
+8a5cab4a-f8c7-4ac7-8525-d2e96894d5b3	no	Logan		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/80495071-4aea-43ff-9548-09860c77cc90
+06aedd82-6ad8-4a7e-b805-4cdc7c09b733	no	Longest		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/1bc1818f-49fd-478a-affa-1f167adcfb51
+e2b5acd7-5b4f-4a01-923c-b5c1aa73853b	no	Lopez		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/196e72cf-7987-4847-8e2f-03b540064e86
+da68e389-3745-4492-8236-08c4dc02b5ba	no	G. Pierce		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/32edee21-40a5-491f-b28e-316ba7262360
+7dfffb08-999a-4870-863f-2db5637f59a5	no	R. Pierce		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/230ed41f-56c1-459d-a66d-7ab0a3a8342b
+b50c5aef-b444-4582-a52e-04deb9b34b83	no	Pittman		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/d0cbde92-5f2b-4177-822a-f100613a9b30
+65d00893-f568-44ed-b94d-317348cdcfe1	no	Prather		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/16a0c907-4efa-45a7-83d2-1c79cc541535
+c16f5235-e6b1-46d2-b767-ee7f2a74681d	no	Price		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/7ee23b19-064e-4531-a9e8-2e928f8f2203
+544a306b-5e64-485e-8b87-f9e8b6fb8fd5	no	Quick		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/46275779-8191-48be-8b0b-8373376fa23d
+e72beb2b-e782-425c-81e5-8f787bff8feb	no	Reives		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/3aa6f3c5-cd15-42e1-907e-92e6f5362c8f
+ef3eafcf-666a-4231-83e5-c4a47a3e342d	no	Roberson		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/4547831d-14b9-4d9d-9e3c-15b66c389054
+4c2c8507-19cb-4166-ac35-e155e813b693	no	Rubin		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/efae51b3-e547-46c0-87df-4ac35c0c60de
+3a376bc0-4223-4812-be40-da5e8991bb9f	no	Turner		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/0229944f-1584-4c3c-9a7b-5c97b6785a6f
+8f76f13b-2061-4a87-989a-8ff139139d3c	no	vonHaefen		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/7b4481a0-466b-44be-8b39-def9e1bc04f8
+25dc4d80-6b30-4529-a151-a5e866e83cd2	not voting	K. Brown		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/91f28923-c52e-4a47-aed2-944672902823
+aa6bee8a-3022-4e21-8e03-2a6602bdb854	not voting	Dew		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/9f9d7fb9-9981-412d-b3e2-45c7f67d189a
+81178a4f-f267-4672-b23e-4e41ac10de02	not voting	F. Jackson		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/1a32e77b-9880-467c-88c8-6aeb738f6525
+a5999dda-0163-41c6-ba2f-5e6709720cb1	not voting	Adams		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/1a75f967-8f35-40aa-8b0a-990a135e70cb
+2b7b7f2f-bed6-4fe1-9319-b7bd132545c3	not voting	Blackwell		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/f7ffa24f-4c1f-416f-bf1d-30d762d9c6c3
+41d3808b-5278-43f0-b9ae-d73e7a7fb653	not voting	Blust		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/3a96a66b-58e9-4ce5-bc6c-803b19c2746d
+f3e878d6-a2d1-4579-8015-86db9e0b4323	not voting	Hastings		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/4edb53d2-f5a1-447d-ac37-36da75a7a4ed
+7c87b943-f70a-447b-8871-fc6285409d0e	not voting	Reeder		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/f836e608-2d16-4792-bec5-0993fa2db3aa
+8f824331-ddd5-409e-9dff-c04aebbb4b0a	not voting	Shepard		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/eab6e9df-d2e4-4476-b09d-cda1de0cf654
+a78a30bb-ae2d-4a0f-8bb4-0e7d3d9231ec	absent	Jeffers		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/064a56b9-d616-43a1-a3f2-ffd4938740d3
+ea96963d-917f-40a2-a329-ea1e7a306235	absent	Morey		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/be5acee4-3874-4414-9aff-77043943c1c1
+1f3c7073-037b-4e46-a63d-098ad89570d5	absent	Arp		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/ffdbb3fa-0445-460a-9501-18b5028fbe50
+23d02140-c35d-42a0-9559-ce6a16b82fb1	absent	Davis		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/b654a887-2eca-41f7-83ba-60044df0fc1c
+63ac98ae-6190-4984-b9ff-9b3937dc4ee2	absent	Sauls		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/bde014bb-27c1-42a3-909f-c5d96cca5c3f
+7e20fe60-e168-4171-bf12-a6b7d4e78a96	absent	Scott		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/8f02ce28-e826-48f7-adc1-11f8e5c2ed26
+6293c632-5616-4ce6-b53a-f6fb06cd6eb3	absent	Watford		ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede	ocd-person/4f490403-b729-4f33-b3ba-5417db20cb0b
+b21c9be3-f4c4-4de0-b0b5-f95e238339b6	yes	Bettencourt		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/a9f861bf-1a13-4d3b-816a-69589e9b25e7
+0086ba0f-06cd-42e6-a419-a1ee3fd24071	yes	Campbell		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/9f80cd7f-1067-4322-8777-62bc129cd6f2
+dfe82d08-0555-4d43-9e5e-0a5db621faec	yes	Creighton		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/7adac635-f380-409b-8ec4-1b220bbc5025
+726fe7e0-2ed6-450a-a7a4-f93e0fe10712	yes	Flores		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/ab3ddc65-0fb9-476b-993f-b3dc4050127e
+e84b2458-c762-417a-90f3-b5ab11a1f3b4	yes	Hagenbuch		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/c15c9bf3-f28a-4c01-9a10-383bc7a05cb9
+14cb4cda-2c4d-43ad-bfd5-660e6cacb5e9	yes	Hall		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/013d69b7-a958-490c-a4a2-7224a30efa08
+469f8fb7-2425-4373-a84e-fa9570696a1f	yes	A. Hinojosa		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/7f748f58-e6f2-4c86-ad01-52c7ca3435ca
+f0210372-cef2-468d-9da8-40dd30ce2011	yes	Huffman		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/1997b231-45f7-4f29-a435-9f52e60ebea4
+fb91c8b0-7a77-46a3-8182-860a4f6d7251	yes	Hughes		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/8326538c-c907-43b2-a6db-76434036afd7
+a692f77b-7450-45ff-a0a1-4622b6c0683a	yes	King		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/d9f32e07-7835-4edf-b986-7a2cf16d608b
+abdcb67d-3cef-4ec8-aec5-20d95452dd7a	yes	Kolkhorst		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/28eb71be-bce7-4b32-908d-289ecc265c3c
+61a66223-a969-483f-b6f5-ebb9c545d68c	yes	Middleton		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/1399b6ba-cbfa-45ca-bf91-6ba89fe777bf
+48ef8eee-65ea-4433-9459-29ab6b431638	yes	Nichols		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/26b83cfe-10c0-4ac6-ae02-dac30e2856b1
+8cc82b89-df64-4de4-9b15-9b367296140b	yes	Parker		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/fa4817bf-6dc6-4deb-9965-cf3f208ec976
+863a7e82-ee3f-429c-a1ab-707c27b40f9a	yes	Paxton		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/895887ba-73cd-4321-827d-bb06d4eedfdf
+10d238a4-191f-4937-9cb0-a5bdba903392	yes	Perry		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/6522ba2d-f263-455a-9470-cec0aa03033b
+bb16b95a-53fd-451e-b4e2-2a2cea85430c	yes	Schwertner		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/d7d0bd69-2615-4d0c-84df-4cdb75809343
+7d44d350-980a-4a34-ab8b-1da687d71fe5	yes	Sparks		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/aa6deb86-b21b-4ed2-ad67-bd6217238afc
+9f641beb-8063-40c3-bed4-cd2901c15480	no	Alvarado		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/e78373de-6d96-44db-b552-6da34ed992fc
+1db442ae-f747-496a-9b01-1a218b31ef14	no	Blanco		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/3e0f0e51-20c0-4da4-82b5-ff81606148d0
+d2f2bb6f-f316-41cf-899f-bb9d68e775f7	no	Cook		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/2d5f629c-76a7-455b-aff7-262d8c1c23f6
+3a15716c-6bff-4f3c-bbc6-14c3446deaf7	no	J. Hinojosa		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	\N
+2874e3c6-7e1d-4cac-a524-79f6a04bfeb8	no	Johnson		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/45f3ddfb-5994-4f05-b2c8-e0e3b2a99c47
+d214a5b6-b7d4-4159-9ff3-c6bb2c15afa3	no	Menéndez		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/8bb90ee9-e764-44da-b27f-b5bc3cdb394e
+0e2f39ef-e3e5-41a5-bd6a-f0c35b68f78c	no	Miles		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/3475b324-1c9b-4513-90e6-063aba5ac04e
+dd7436cc-78d3-49a6-abfd-c6cb575df68a	no	Zaffirini		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/c7aad3b7-ca16-4989-bf68-87ed72498a6b
+0f2fa607-3f4c-4a04-9b5d-f35ad7d0a70f	absent	Birdwell		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/44a23037-5ccd-4781-9e93-c4b950f74355
+d1252901-fa77-4c08-a1fc-fcbcec8f4d67	absent	Eckhardt		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/20cda9bf-a1e6-4427-8115-e5655ddd8eb0
+a3c6770e-e971-40f3-85b7-3fd85b6aa300	absent	Gutierrez		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/68767ec3-151c-413f-aeb8-f35dd6c5f35c
+911599b9-fe4f-47eb-9d29-de725681197c	absent	West		ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b	ocd-person/d6f40682-7b90-4735-980c-7c95ef402a78
+443f0ef0-b8ef-446d-84c6-5b9347ae6151	yes	Alders		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/f602a657-8951-4dcb-9bd8-c04bcce4ba56
+dafa2b8a-a554-49d7-8882-e39c309dfba3	yes	Ashby		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/68f05872-16c8-4d3a-ab5f-ea667ca52b27
+bef6df17-299a-4e88-ac8e-7236eabe4d33	yes	Bell, C.		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/33f871c9-15a6-4094-9181-ff822cd9eca4
+1ba20fda-7143-484d-8af0-a4b2c03a9ee2	yes	Bonnen		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/d0fbfb15-2f0c-4167-b8b4-d6135bbb6616
+34d87da0-a47c-41a2-84c9-901032f35107	yes	Buckley		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/e3533cbc-f3ab-46bc-a591-c68657f82527
+ae00c0e8-ca3f-4cc7-bc26-50049ceab0f2	yes	Bumgarner		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/ba43365e-63dc-4bdc-aadc-e3939aa7465b
+b4c64055-e662-4328-87e2-4445d1f94859	yes	Button		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/2a9478ef-b573-4de6-ab96-bb3f6091346f
+54b19d44-ae5e-4255-bb2b-c632f02018c5	yes	Cain		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/065c24a0-401a-4dc5-a19c-e7d96dcbffc5
+e9efec6a-43e0-41f4-be0e-cacded1ead22	yes	Capriglione		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/40ecf6ee-92a4-4daf-b950-ac70b6cdfeee
+d65f4625-5998-4181-9c65-5164e14daaf2	yes	Cook		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/2d5f629c-76a7-455b-aff7-262d8c1c23f6
+159e2433-d14d-412c-bd27-8689d8a92f19	yes	Craddick		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/d4d5c127-1ef6-445d-a89b-d9f02c812365
+1b5c54e2-b9cd-4040-908a-99e5d0296b92	yes	Cunningham		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/41f4a5e2-a2d5-4e54-aae3-9c99f9ea5eba
+91a22084-3af7-40e9-bb3d-961381a86f89	yes	Curry		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/0e79cc57-2894-432e-9aca-505a41d4de2c
+65629047-5f68-402d-a5f1-0d20167ba631	yes	Darby		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/40f0e868-e021-4453-8675-a9d2357e41e1
+5fefe085-cfca-43bf-bc99-8cd0042c11f9	yes	DeAyala		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/a61b0fd1-9fdf-4b4c-abe6-b790cc856023
+99f31344-faf6-46dc-beb1-f76bf6112063	yes	Dorazio		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/2c0a4352-9871-4122-97fd-832ec998e907
+5b468b9e-e00f-4ab0-8795-db42ac29f244	yes	Dyson		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/89b43853-82e0-434c-9946-4fd9057e1842
+eecd0f96-bed7-411c-9a3c-9b0678b843ce	yes	Fairly		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	\N
+033825db-d6d2-4e77-b81a-f89531c157c1	yes	Frank		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/6cbb02e6-5876-47a1-86aa-98566fe0073a
+cbc38e7a-eb94-45d1-be15-ae572d5944fa	yes	Gates		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/5ff88048-ebd8-4ac3-af9c-d02e1305ef37
+5da303c2-b812-4125-80aa-5cc901bc2ad0	yes	Gerdes		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/97fc1e34-35fb-470f-a098-4ba8f0c3c8d4
+dd4069d9-1eb9-469d-b4de-d250976d03b0	yes	Geren		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/65a42043-6243-4f79-b1e0-69b3b8b4af29
+a9876d6d-c576-4449-aa4d-df2eab0733b3	yes	Guillen		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/f0ede995-2253-4f7b-a922-6da34e4de194
+f4525296-3d7d-438d-a762-b77455bac914	yes	Harless		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/2db06a9d-ae17-4881-98b4-5172fdfca19f
+ba1d9691-44b7-4c4c-b996-aa64c2d81f43	yes	Harris		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/baafecd4-6f74-4a97-b564-691c1e938291
+1ebaf2c2-102f-4ddf-b880-278c73b87003	yes	Harris Davila		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/72920206-cbe7-4429-b42b-c6fc746a1d56
+07863c36-1b45-4ac7-b946-64d8b6cc25a6	yes	Hayes		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/f8e0a89e-889a-4fcf-8a0a-1e0e091d89d0
+3d385ff6-67b7-44ad-8024-dede1594cb57	yes	Hefner		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/43bbf34a-6bc4-41f9-9bdc-3e944c5b8495
+56152451-ce07-41dc-a5d9-481fbfb44fdb	yes	Hickland		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/ef5a2ea8-61b0-484c-bbe1-b52c5ad2f075
+87d7c99f-6ef9-4d5f-a85d-56da73b7d3cc	yes	Holt		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/0deb3053-0d5d-46b4-93d2-8eb9de0c4ffd
+17aa8c69-a804-464c-b092-6592f419dc69	yes	Hopper		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/ee8cc382-84b7-47e3-824f-e05cf6455161
+242dd207-36cd-4e85-aaad-9b7328b16def	yes	Hull		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/2609ba13-abf1-40b5-9f4c-a4c1135e56e2
+6c0bce0c-68b2-4db8-8cc3-c50b499f4595	yes	Hunter		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/9447575b-d8a1-45dd-bd68-77b12fe347ab
+e7ff5e69-df28-4b81-a256-9d70d1257d0d	yes	Isaac		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/64221b86-e3ca-4b67-b2bb-3f4f9641e133
+0f2ae5f3-15ef-46fc-a386-1df7273f3d01	yes	Kerwin		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/92b45572-c15c-4270-8356-6c3db1846c7b
+cd0188cb-e875-47bb-9186-e1b95deafb9d	yes	King		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/d9f32e07-7835-4edf-b986-7a2cf16d608b
+2ff95e0e-234c-4f9a-b8be-69daeeabe003	yes	Kitzman		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/2662f888-95e0-4de3-be5b-3d023623c447
+3840280d-ca7b-4e82-9cf4-3bf666ee095b	yes	LaHood		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/d34eead2-bd19-49ce-8131-6d314d58e6a1
+792f8efb-6622-44fe-b84e-440bc094073c	yes	Landgraf		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/83030f8b-5f1f-4475-b564-a07ae42f6d98
+a5904387-0dbe-4747-84d4-e8eb16520478	yes	Leach		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/40a678a3-7d85-486e-bf38-5d070142aa83
+77813c6c-0287-4f05-b0db-cab510793a58	yes	Leo Wilson		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/cee6cb7a-8d88-4c34-be27-dd10d1f31768
+4ff684c6-1d47-4e4f-a4b2-0f1c278942b4	yes	Lopez, J.		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/a732704e-9b03-449c-b24f-f4c567b5acdd
+47ea8bf9-2d1a-4378-8c0e-361bbc04a4d1	yes	Louderback		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/dd3e49ca-2b2b-4a83-ae63-0ade6ccef73f
+c1622303-3643-40e0-8760-beb6d67dbf9e	yes	Lowe		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/15ce6502-645c-4031-994d-b228e1c69bb4
+b6a40eb0-da77-41e3-86ba-adb3a94b4f34	yes	Lozano		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/a43f2db5-4b24-4dfa-af7f-a2c7cbc5ea21
+5d0aef4a-0bbc-4a93-9607-fdf9d2e04474	yes	Lujan		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/fbd66d9f-2a93-4cbf-b75d-b51cb01e955e
+2db5b86d-2227-4e47-9917-a9dd7c7bf75e	yes	Luther		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/89e814c4-6091-4156-b3b5-42a7980f8b4d
+2b723f2c-2fa6-4f98-bdf7-8e36c4dbb65a	yes	McLaughlin		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/0941f4bf-2ac8-48d0-8675-191514e06850
+b9e96877-30e2-4dc0-b32f-8fb520a4b97a	yes	McQueeney		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/f926d7a8-7ec7-4020-9e18-5a475565fd41
+3f2ce0da-1fbb-4793-ab83-2fe9f6535914	yes	Metcalf		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/e7a379ec-9de2-48a2-918b-5ba58e1fd3f3
+848be445-4d9f-45a3-a875-9277fe7587a1	yes	Meyer		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/2639e096-d327-4c4d-823f-759b1ce373e0
+0d1267ec-7b66-4f43-99e2-4c1cdfaa8e8e	yes	Money		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/469f1932-49dc-4a46-8341-b2cd9bc0f96d
+0212ea1d-95d6-4c51-9436-4de0ef19d531	yes	Morgan		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/07951419-b5d5-430b-a3e6-678e1d4aec21
+52d9a9b9-bade-457a-9731-b1de3e19e2e9	yes	Noble		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/f4976334-0e0e-4474-b5b4-3264e8d73f1d
+a9f87763-90ab-4cbb-86a3-49cbd0f0ecb7	yes	Olcott		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/4b70019b-d7c1-4414-bcb1-7bf917081ed5
+0776996a-4fee-43e1-9df9-d81258f75b4a	yes	Oliverson		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/79ffab1c-4d79-4cfa-89b4-5f7ee95ca1bf
+9a6c87b1-168d-4ba5-9f0d-7381e2086780	yes	Orr		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/aa0d12c3-c318-4c97-a0d4-c63795ec50d9
+9a713496-a2bc-407a-9352-ab6ab6e6d31d	yes	Patterson		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/e926ca11-64dd-4e15-97bd-1f7b0915de36
+b8d601ef-5473-49f3-a683-03102ebc3dad	yes	Paul		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/e05f502a-0d27-4c51-8cad-d3b5eca585b1
+aa0423c5-7069-4b7d-ab1a-c1b3d449ec69	yes	Pierson		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/1205faf4-7ced-4d21-aa8c-aad9239e3157
+f9cb8264-8eac-416e-beb8-947c896902b5	yes	Richardson		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/2b79c268-eaf3-4915-a0e0-faec03b652d8
+8ebaea8c-a50c-4bb8-a35a-712f2d8e875d	yes	Schatzline		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/c6308fcd-b1e1-4ce3-9a29-c05e420e8012
+013d9c23-0947-4a54-944a-97552aacb1e2	yes	Schofield		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/df010291-7350-4262-9220-4c576730b2db
+2a83eedd-d0e4-4171-9673-ed405d6bc9db	yes	Schoolcraft		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/1493b76f-b77d-48db-9ecd-26d0e2dfc843
+31995ac3-9191-4050-bf2f-a29d81f0b0a1	yes	Shaheen		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/71555c46-28b0-4887-98a1-997dc7482e75
+17d5fa40-8757-41c3-b96b-534e49e659dc	yes	Shofner		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/b39cf891-a259-422c-945a-94b65430ea0a
+af8cab67-c4fc-4f23-b388-d4b8c6f9edb8	yes	Slawson		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/ddebb940-33f9-4b5c-a8fa-e22c63a594e9
+2184fbd5-0d0b-46dc-9ddc-927860c6ed32	yes	Smithee		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/3cac81cd-62ca-41d6-aa4a-8e4156244dec
+09edc072-f0aa-4ca0-a41e-a577e4971482	yes	Swanson		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/7298c6a9-c6be-41cd-a2ba-0cc79c851373
+f048ba98-e1ff-4a0e-b279-f796881a6b4c	yes	Tepper		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/8f7f161e-6ef4-4c12-8eea-de88a313b36c
+02a700ec-2a2d-4e64-855d-abcc911f0564	yes	Tinderholt		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/1ca78d00-1ede-4486-b14e-16bd81ba73e4
+e9a5b52b-3ff4-4f1e-8b4e-9bd2722f388c	yes	Toth		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/6c80914d-b07b-4d27-95e2-0e5aa2b0c7d9
+238c10bc-540f-47b9-95d4-86171261afa7	yes	Troxclair		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/34590156-1109-4ab6-84bc-bbe07764f365
+17d04dc8-cdce-4eb6-afbb-42c61101f8d5	yes	VanDeaver		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/26617394-4276-4aa7-878c-d20552b260a4
+1182597d-aab7-49a0-8dfb-5f797c7cba6b	yes	Vasut		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/3194ee5e-f4d8-4449-8ff6-ec47c0822a3d
+3fc67f08-3220-4557-8602-5b3d82b8f468	yes	Villalobos		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/42c40e86-b355-4724-8582-995125377240
+d5d40e84-48a3-4e44-a89c-d0ad1831515e	yes	Virdell		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/436ab2a5-12ca-4a9c-b8ec-73b1bae4ee68
+441dbfc6-8de1-40c7-86a8-fea9565729a4	yes	Wharton		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/afd236d4-4266-4777-8d3d-be7616a7e43f
+623b6e3c-7e74-4c7e-bd00-4e663de19040	yes	Wilson		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/ec19bc97-3146-4100-8294-329b88aec0e8
+c6cb92d5-c66c-41a4-a00d-5139e87c3ec5	no	Allen		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/2fd6fcd3-9676-42a4-b879-e317576ff18f
+a077db57-09db-4f6d-9800-56bcff1b4a8a	no	Barry		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/988efb07-ace2-4419-ac40-ccec69ebe875
+c2e3768f-d127-4a57-84a9-fab2a59ae8a4	no	Bell, K.		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/fe47f6d5-2db3-495b-8da6-5cd12e0dc677
+0ba4b191-bd9f-483d-8f9c-c960180f43e9	no	Bernal		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/7847295c-78f3-4f8c-adb6-3536fca2782e
+dba681d7-97a0-4d11-9140-3cd03c87904f	no	Bowers		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/69ef7d69-9a5e-42be-b463-8873cb52ad10
+b321e155-6652-4c1c-a792-9453e39d9c4b	no	Bryant		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/4e07d8dc-f5b5-47e7-a1de-83f36d3b734f
+1844da66-36d1-46d8-84b1-e80e2bc054d9	no	Bucy		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/53b19d1e-5b07-4f6e-87a9-27baecddaf70
+1250ed78-23b8-4be6-86c8-4bae414aebbd	no	Canales		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/3e4ae7d4-dbb2-4991-8b44-8ada6023d7da
+b81b3a79-1031-4e05-82b4-ade707ddd4c8	no	Cole		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/97805dd7-1f42-482c-bac3-049dfccda311
+ebc9b4d1-6360-4043-9ad1-d859b0b329ce	no	Collier		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/ea169f77-0bd8-4ca0-ac59-f894c9a09e71
+5706f4f0-bdb6-45bf-90e3-c764de43fbfa	no	Davis, A.		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/c55d85ff-7172-42d4-9c8f-da2f258dc19b
+76889d8e-59b0-4812-81d1-696bd2a46319	no	Flores		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/ab3ddc65-0fb9-476b-993f-b3dc4050127e
+bac74aba-74b4-4db1-8b67-e9aa2e7a67b0	no	Gámez		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/2cadcb59-210a-4a71-af9f-7dba9ab06112
+759a6460-d23d-4dd6-aa55-befde56ee610	no	Garcia Hernandez		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/f331962f-370b-4b74-876e-aa6a8e2e58e2
+d38bf9f2-215e-4307-93a2-81bb6dd73ca0	no	Gervin-Hawkins		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/9c37e80d-af10-4433-a78a-408b2b798fb6
+79599955-fa22-4831-9b5d-23b99099b8b3	no	González, J.		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/8eeb1aad-24b6-487b-bbc0-31c2238b1ccd
+337ff567-3463-4a74-965c-4f1bfb24affd	no	González, M.		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/93379bbe-5fb3-400f-853a-d0b3553e7772
+0b942986-c56a-4eb2-aa2b-7a8d3384777c	no	Goodwin		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/25157308-7474-4600-8b83-173d79e16a21
+7c882555-f831-4128-9d18-d76f7841ad79	no	Harrison		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/b1bf46ac-e99e-49f6-8f40-cf07aca12187
+f99988f6-48d7-49ff-8be9-274046611078	no	Hinojosa		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/1f9ed42e-27de-4cd1-b2bf-f890ee33cb49
+f2239016-8186-47fd-86e3-d8279e4f8485	no	Howard		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/349071fd-3c36-43c6-aaca-6d7f9d04322d
+9906d12b-6dc9-4e51-a4e6-2060019956b1	no	Johnson		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/45f3ddfb-5994-4f05-b2c8-e0e3b2a99c47
+40dc096c-2f8b-4a6b-8911-b6b559cf7cda	no	Little		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/96dfe856-d5b0-4f7a-86f6-06c2175a4d4a
+986d866e-6ca5-4508-a582-c67a15c7e9a2	no	Longoria		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/896e8f9c-7dca-4f7d-8554-c0324cfa7265
+bfc28f4b-30d4-4a6b-9170-bd0f4931d086	no	Lopez, R.		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/01ce2f6b-0500-4baa-a47f-386f9c6286b0
+89a7b5b1-79a9-4d27-b4eb-e522f0745ebf	no	Manuel		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/26090510-8782-4d64-b981-3d1cde573090
+820d1924-52da-447b-87f3-4aad4f96ee5d	no	Martinez		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/e2d786e9-5e46-4807-be42-546203016996
+7b844213-9c1e-4a16-b4f7-89ec7cd3f17d	no	Meza		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/bdecc388-4028-48e2-b211-75c59c1c5ec2
+b2adb1a6-48d8-45dd-ab0d-16eabaefc46c	no	Moody		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/5898294d-5b10-4aaf-a084-b8522e69623c
+6caa256c-9511-4c95-8855-b96e4997e315	no	Muñoz		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/b7c4e0e7-4949-4dff-bc4c-fdaaada3f37d
+7188819e-9573-4a86-89de-26b9df80810a	no	Perez, V.		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/5236ee6e-a57c-4d81-90b4-50a9abde8e5e
+d9ca47b6-bca3-4427-9a59-6490d6adecde	no	Phelan		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/7952d7d7-0fe5-4712-9967-6cb9bcedff05
+f453d0b4-508c-40d4-93c7-e749eace1cc6	no	Plesa		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	\N
+8c708c40-0a06-417a-95fd-2fccbc8bdf29	no	Raymond		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/d4a94a68-02a7-44c0-901f-9cd57350229a
+7fc3357b-a550-4717-bf08-b59c605d598b	no	Romero		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/c0fc4283-3ed5-4165-a066-80de16f492b7
+14eee6fb-15c6-4b10-9e41-27634849b1d5	no	Rose		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/0acfbb85-b501-45ce-9a9b-90537090a455
+d5a5d25b-c195-4229-b6c9-0cad215b3850	no	Rosenthal		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/ab211984-06a9-447c-9ded-564d200bee60
+5324eb3b-dcf8-4b07-af05-6d23e5ad37eb	no	Simmons		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/9dc31ea5-fd89-4909-a9bf-d732ea02282a
+bc953a8d-2673-4a5b-a2c5-0d1833865cdd	no	Spiller		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/36338558-c2b0-4b43-b656-261dccbee871
+8eac698f-4dd8-44b1-9911-e57788d4eaea	no	Talarico		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/5e4e2fd2-e8a9-46f3-aab5-ffbc782afa8b
+b983f8a6-8680-4cb1-8329-1f7adc9ef393	no	Thompson		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/ace50d18-fc98-4460-9d90-928c0e88c79a
+a8c8e779-0c3c-4640-8476-921ff41b24c6	no	Turner		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/a5e2021c-8221-41ba-b45c-cc89d13b2af2
+bad9f641-af10-4f4f-82bf-36873378a44e	no	Vo		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/5c2743d2-fe0e-41d6-969d-de830d5787f8
+bdca8232-db4f-4033-b640-fa0c9b6d02e5	no	Walle		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/3caafbc8-6561-4bf8-8247-aaf398573ba8
+0e819d2d-0a65-4b5c-8a26-a0863b91640a	no	Ward Johnson		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/e6ccd3a9-8f52-46d4-af8d-d0301a8e3a05
+5ce60df8-e560-4602-a36f-c03b5954abe2	no	Wu		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/5556a81a-eca2-451d-bb29-74cfb00d1959
+a3935e98-fd15-436c-b09a-f497ba1ef0d4	no	Zwiener		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/b55d57f4-bd06-4487-8860-0b6eeb9a1dea
+174a69bf-9097-4a0c-871d-db3ed0e08885	not voting	Burrows		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/fff5eb4f-2c41-4d00-a1c5-e566a15b063e
+98da7d41-5fbd-4c19-bd15-ce0071029de4	absent	Anchía		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/f72eb41b-2ff9-434f-96cf-75b9724289ab
+4e15520c-cd48-4ccf-a966-6e0600ca2fbe	absent	Davis, Y.		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/3f38bf62-86ba-4833-9737-2e084ae6255d
+9528f440-4060-4dd2-8129-1471252707b7	absent	Dean		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/37886d81-901f-43b4-841b-f3ffbfeeb257
+5f665ab9-72ba-48a0-a6dd-38b23dda4a14	absent	Garcia, L.		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/5d3626bb-c865-4c92-a717-a72036c6ce5a
+fda80a32-d67d-4452-a351-e254e381e26e	absent	Guerra		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/51591894-e9ff-48d3-81c5-897ec1c5e600
+924890db-5fe1-486d-b7ff-1ecb28616363	absent	Hernandez		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/4f98520b-d88b-4053-acc5-3cb2fff14660
+0c800f96-d6d4-499a-bc7e-3d1cdd58138d	absent	Jones, J.		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/45cd43ff-77b3-467c-aa61-890ebee8ece5
+417d149a-69ba-459a-9eec-2f386954bfcb	absent	Jones, V.		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/6b2d7f89-d7e0-44d1-b861-3167915f6925
+265d2229-7ce8-471d-855f-8da7129ebcac	absent	Fischer		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	\N
+c7fca84e-52f6-44cd-9716-14b5f6c3c89b	absent	Morales, E.		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/c84056d0-47e0-4a0c-94e1-9f90c2d90a15
+833f35c7-9474-4a35-9e9a-6e6e14f4a930	absent	Morales Shaw		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/51a281ff-2983-4b4b-baf4-63ee17812835
+e74430a6-9a4b-4d43-82a3-bbd99b000bfe	absent	Reynolds		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/72bad853-b403-49c2-9a99-32c5fb3222c7
+b994e9a3-29e6-45e5-8b6e-7265f05480aa	absent	Bhojani		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/4fb2e1fd-fbb3-4a55-8417-761da2f6048e
+c37ad2ed-fafe-482b-ae36-df4bff6260d2	absent	Campos		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/b91e1420-1732-4063-9f3d-edcc5e71d416
+82284dd8-72fc-4dcd-984b-d9e1f8e340c0	absent	Cortez		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/12d67093-ab4c-425d-afa3-e5777db09d1c
+6cb6978b-da35-4ad5-80e5-7046e21ccd31	absent	Dutton		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/85d064ed-6f3d-4a81-93ee-1baf49c7f2c3
+e4396486-dc09-4741-ab2c-6899a66a7229	absent	Garcia, J.		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/1ec50565-379f-4a8b-ab18-c54d31df9929
+00c4bec6-6e9c-48d5-bce3-4072698dcff5	absent	Lalani		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/51927936-c6fc-453b-8afd-5f0b53de7d46
+1262f4af-09ca-4ec8-8b51-de4990c92184	absent	Lambert		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/a4e4115b-d488-4e93-8354-80e361c0c260
+628c5084-6b6b-4217-aeab-c99d8e73f148	absent	Morales, C.		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/791e4399-56bb-4d4c-8561-71f0979fb999
+74052f6c-798b-4695-a32b-74e2a630c1d2	absent	Ordaz		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/6feda596-fd20-429b-ae4e-bedab7e5a1c5
+73a2fd20-da27-4cb3-9382-ca3b781a773a	absent	Perez, M.		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	ocd-person/26244d6a-f0d5-4dbe-b9ed-a38df74a7bac
+459351f0-1bec-4bc9-b8f8-799075515948	absent	Rodríguez Ramos		ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8	\N
+525d0110-175f-49ef-97a1-d39af316085e	yes	Barnes		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/21577fbd-e06f-4bc3-8717-e050ff165a74
+5f2352f0-7fb7-4c0b-aa43-646975d42cf7	yes	Berger		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/f276e61a-c569-4924-b302-caeda17a306a
+a3c69c62-975d-4ba1-b845-48f11e92a875	yes	Brinson		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/0104c116-78b6-4a91-af98-464fdbf12904
+42aa679a-5024-4512-b3cd-d1911796615f	yes	Corbin		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/410836ee-4f48-4934-8f95-fca6b2d2f051
+d4d8b0c1-c259-4d55-b764-d16e09e72880	yes	Craven		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/7074c9f6-6a8e-4c63-b0b3-ae43b9cfba0d
+8cd00914-b258-402b-be13-7e07afd4e2bb	yes	Daniel		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/5397305f-16ba-460d-aa16-3bee6185299b
+7d420916-cd13-4013-89a4-8470c5197488	yes	Ford		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/91615553-5509-4625-ab20-7a81896438e0
+2fef1710-2a1a-4427-acaa-7555316ba4cc	yes	Galey		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/8be9deca-bbd6-404f-8726-0aecaeb19ca7
+2fbbbc4d-6c3e-41ef-be96-81273948d998	yes	Hanig		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/8911db0d-01aa-4e61-a0f5-727d07a5d232
+bde45991-e585-4c36-be79-ea84809511a5	yes	Hise		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/25828c07-8295-45af-bd01-b044b59d530a
+9391086b-c3ff-4d6c-908c-e168008f9b72	yes	Hollo		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/1afc84ab-30e5-413a-8975-2a552e050aee
+6d05c2a7-e224-4416-b837-c04e2e2bc17f	yes	Jackson		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/23f1da0b-34b2-4347-adb4-f5fc26e0475d
+164d751d-c8b5-4a0c-849e-f4ea655ee75f	yes	Jarvis		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/d0af18d6-b4e1-4a9a-92f3-a6950961e953
+f46dad8c-f223-4bc6-af3a-b52f443d6b83	yes	Jones		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/93fbb331-6fe5-427f-802d-09881d4913d3
+6c7b27dd-1aa3-40bf-bef2-c61e53ea9ae5	yes	Lazzara		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/f0121b49-81cc-45f5-98e1-1fbeee882c81
+6c9b1ae0-99d6-4998-aeaa-f671f6d7c4d1	yes	Lee		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/082079ab-53d2-43e5-be5f-cb7c6054edd3
+79cdae2d-b7bf-430d-aa2f-9f955cbd7366	yes	McInnis		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/81a19cd2-9493-4b85-b92b-44df8777530e
+ce2b2506-bdca-4936-b2f5-2dc6471f0ebf	yes	Measmer		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/9dfc9308-ec16-4da8-b5c7-8a9cc55df534
+7ba42c45-33de-4038-9935-0f51b0b520f4	yes	Moffitt		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/20f45197-ec0c-4031-a889-2825bffb008a
+5e6d94ad-df28-4e1f-9532-dc4b5b22f297	yes	B. Newton		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/b560f232-dfa2-49f7-81c8-42000cc9027b
+fbe77932-737f-497b-afe3-4fddb086905d	yes	Overcash		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/dfacde1f-3324-4ebe-bc96-ae473548e951
+e9afd145-b561-4ef4-ab19-5a79b7ad494b	yes	Rabon		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/ac7e8e60-b5cb-41c2-92f9-1bdf9204f79a
+7aa9da22-64c9-490e-897a-272e39d7eb05	yes	Sanderson		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/7493bee0-b1ed-4d45-b772-b7fce91be4ff
+50551a24-e053-4fee-bf6d-1f29d615b63f	yes	Sawrey		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/0c960acb-381f-4ce9-b9d3-313fd882b6e1
+33ee5f25-3f81-414c-973c-af411df745b6	yes	Sawyer		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/ece1f23b-841d-4145-9719-3807bf29f861
+6706659e-d995-46bc-a477-d511ef6ba24d	yes	Settle		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/b4b6f0a7-baca-4062-947a-989cb9f98356
+1197845f-e263-406f-b139-5a6b401b0782	no	Applewhite		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/1ba98521-ee10-414a-9cf0-8b389ad02ffe
+4ce9c2d1-b968-4389-b854-f8cebde3586b	no	Bradley		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/da2ebbae-4f50-4a95-927d-359ed2a9a42b
+2501a563-ae56-4b37-b536-3e99524a508b	no	Chaudhuri		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/75860d99-3e31-4c38-b511-734f76477c9b
+d747677b-fff1-4aa4-ba9c-a3c940e4ba70	no	Fatmi		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/e94fc39b-d33c-4d24-81c7-2cd2cc5aa997
+ff00d560-d18f-4544-af22-a6cd554547fd	no	Garson		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/3622ded7-77d3-46f8-a62b-dad1c8f3e589
+cabacf66-8de4-48cb-8df8-e586b8cefb8c	no	Grafstein		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/a370c6f1-338d-49c3-a0b4-41e885dc0d80
+9c57b586-f8b5-4c6d-8b38-0da96f6c107d	no	Lowe		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/a73e339a-9724-45a5-9ebd-f1ca506374a0
+93c4977c-0fd9-46a8-bd42-5b59ccbf07c5	no	Mayfield		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/c8ac71ee-e3dc-450f-83f7-efeb363e88bc
+c85849b0-92b2-4aef-8acd-b4359c084dbf	no	Mohammed		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/c733e47e-af6a-4f31-a350-010043b5164b
+11880583-aac6-4d52-9c53-daa14e35eee5	no	Murdock		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/121cec2b-d03f-45bc-a835-1ae5f4eb18d3
+6c6a2392-6ed6-4d72-9b95-5ed5bdea7d69	no	Waddell		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/3e8067e6-6232-4ebb-979c-d077ab968446
+bc49810a-7363-4b8d-ad9c-3112eafc9ea1	absent	Adcock		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/1ba9c7a6-3a28-47ec-9704-6f3437463845
+69d099e6-0833-4b51-a983-82b62c2d6212	absent	Batch		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/f29f268e-5a29-4f49-8c5e-3fa19688f4a2
+b1806be2-ec38-48cd-b85d-fdcc2c017c6d	absent	Blue		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/06dca4de-5217-45fc-b78a-fc7870ae7faf
+4134a26d-ad40-4336-9e04-3d470946dc79	absent	Chitlik		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/c8c4c09a-5b3a-4521-82d4-2e2ded1b6b0a
+908dc04a-0f27-426d-be89-82826487c333	absent	Garrett		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/f40a7222-92eb-4d8e-ad4d-7008b859aae7
+1be56a17-c67c-4010-9507-a5fed1298b87	absent	Robinson		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/af3f63da-d39a-4542-b0f2-41f118d96f55
+865805de-bae3-43d1-994e-57fb548bba71	absent	Salvador		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/1c0d5d12-7bc0-4296-a148-423e4faa7dae
+86f56363-dfe8-4260-a922-744bf8961a8a	absent	Smith		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/5afbb4dc-a121-414a-b600-53af0936beb8
+973cd9da-3f40-4762-9737-9a9a10efc068	absent	Theodros		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/a2013778-1144-4936-a0fa-895ad190649f
+d9e84076-4b0d-4f9d-924d-47f119b996c3	absent	Alexander		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/fe39f817-2024-401d-a0a8-3818ca22bdb1
+2b9eca84-b9fb-4a43-80cc-e2a11937d4aa	absent	Britt		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/91f238a6-29fd-4b65-bc48-1464da11786b
+1da26964-37f6-4c25-9e56-2fe1aa035951	absent	Burgin		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/9793e1e4-641c-4a5c-b1bc-7f6d0a65a655
+442aef82-421a-4fb1-b95a-18ce9a805100	absent	Johnson		ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed	ocd-person/37e615d5-0c02-488c-83e2-e6e6df5b8184
+4d4fadd2-dadf-4e46-a13f-a53c5ff7a668	yes	Anita Bonds		ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8	ocd-person/860fa95b-c737-43bd-948d-1dd6dc1b734e
+6e15eae9-c17c-448b-a8d7-030348d5b144	yes	Brianne K. Nadeau		ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8	ocd-person/4e806a33-bba3-4484-95f8-d723769b99f1
+3148f0a2-f9f2-48d6-8d03-e5459f9f5fa4	yes	Brooke Pinto		ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8	ocd-person/bf329860-076e-4d14-bed2-969d0d13dfec
+2c551c6d-b925-4f52-a300-eb569bfa68c2	yes	Charles Allen		ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8	ocd-person/ab8e39c8-583e-4e9d-b481-0f43c21318ba
+db383b2b-b882-4946-9c6e-5090c5e53666	yes	Christina Henderson		ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8	ocd-person/43dcb6c4-0eb1-48c7-965b-4979eb747b5b
+9ef0289c-0a74-49d2-8cfc-a0406d8dba53	yes	Janeese Lewis George		ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8	ocd-person/4fc6d65b-d6d2-46d7-bdea-48b5458576ab
+0215450d-4fac-4f02-b852-9864616f0d14	yes	Kenyan R.  McDuffie		ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8	\N
+e797fb1f-0f62-475e-afcc-822d801b0617	yes	Matthew Frumin		ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8	ocd-person/3451eb73-5042-4269-91b5-0287e527e72e
+65fcdd88-5870-4ae9-b3d9-63d1d6f75ccf	yes	Phil Mendelson		ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8	ocd-person/e3b9567d-67ff-4cc1-89eb-1ed1af646393
+ef916aca-b79e-469e-85a2-18af4da58dc0	yes	Robert C. White, Jr.		ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8	ocd-person/07b9c384-a232-40d5-b445-61db9e4bb65b
+a7c981f5-a1f9-481d-82c3-367d41358f92	yes	Trayon White, Sr.		ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8	ocd-person/8c48b12b-59a2-41bb-96c5-fc3b367637aa
+25b47d47-24b6-4c9e-8dc9-7eccf3d46315	absent	Vincent  C. Gray		ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8	\N
+e5759c25-39fb-474d-962c-5cb3209e5614	yes	Zachary Parker		ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8	ocd-person/30cb555a-f684-418e-8b63-8101e7a34552
+242d045e-8e41-4916-8fe0-d6df8e99e611	yes	Applewhite		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/1ba98521-ee10-414a-9cf0-8b389ad02ffe
+4f9eeeea-d2e2-49c1-842c-360ee0e3c3e0	yes	Bradley		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/da2ebbae-4f50-4a95-927d-359ed2a9a42b
+ed5b54ee-5ea4-44e4-a976-0d9fe6c87c50	yes	Chaudhuri		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/75860d99-3e31-4c38-b511-734f76477c9b
+0e7da2ce-4cd5-4179-ad61-9900f2e81949	yes	Fatmi		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/e94fc39b-d33c-4d24-81c7-2cd2cc5aa997
+795876bb-886b-4b26-a945-521cfea24cb9	yes	Grafstein		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/a370c6f1-338d-49c3-a0b4-41e885dc0d80
+2596e7f7-0f2c-42df-b6ed-36850ce78941	yes	Lowe		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/a73e339a-9724-45a5-9ebd-f1ca506374a0
+5e11fb96-eef9-4f7d-ae86-47419e03283d	yes	Mayfield		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/c8ac71ee-e3dc-450f-83f7-efeb363e88bc
+69781dda-7fc8-44ee-849a-41a6b7cfbe15	yes	Waddell		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/3e8067e6-6232-4ebb-979c-d077ab968446
+a6684606-4423-49e0-b6db-0400bfcafd30	yes	Barnes		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/21577fbd-e06f-4bc3-8717-e050ff165a74
+e9a166a4-3c35-440c-bb7b-834fa958424a	yes	Berger		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/f276e61a-c569-4924-b302-caeda17a306a
+c120fb66-29db-4921-82e3-e36950b9e62b	yes	Brinson		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/0104c116-78b6-4a91-af98-464fdbf12904
+29f7ba89-1889-4de9-b494-9e5fb76839a9	yes	Corbin		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/410836ee-4f48-4934-8f95-fca6b2d2f051
+6b47cb12-dfa9-4366-80f6-668973a62196	yes	Craven		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/7074c9f6-6a8e-4c63-b0b3-ae43b9cfba0d
+f744ecf2-ed92-4bd2-9d7c-b65a9dc7e654	yes	Daniel		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/5397305f-16ba-460d-aa16-3bee6185299b
+2a369e67-3422-433c-9482-33e7fc1f52f6	yes	Ford		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/91615553-5509-4625-ab20-7a81896438e0
+94457b58-e9ad-4b5e-b46e-c6fed94ba1b2	yes	Galey		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/8be9deca-bbd6-404f-8726-0aecaeb19ca7
+4f3d796d-90d4-4555-a4be-1f92637192cb	yes	Hanig		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/8911db0d-01aa-4e61-a0f5-727d07a5d232
+6468a551-2fd2-4e04-99cd-23178c2f05cc	yes	Hise		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/25828c07-8295-45af-bd01-b044b59d530a
+cd2a4f6f-2611-46b3-8949-9d1468cbac88	yes	Hollo		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/1afc84ab-30e5-413a-8975-2a552e050aee
+d74aebb2-1143-4df7-bc20-e79874bc603d	yes	Jackson		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/23f1da0b-34b2-4347-adb4-f5fc26e0475d
+04a93944-c640-4492-921b-aef97cf19136	yes	Jarvis		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/d0af18d6-b4e1-4a9a-92f3-a6950961e953
+67e1af9c-dbf8-45d1-8613-c14f422b1373	yes	Jones		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/93fbb331-6fe5-427f-802d-09881d4913d3
+4b2307f9-0afa-4c44-922a-2bedee6dd403	yes	Lazzara		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/f0121b49-81cc-45f5-98e1-1fbeee882c81
+df4c144a-7f0f-41b0-8e07-ce86065c78fc	yes	Lee		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/082079ab-53d2-43e5-be5f-cb7c6054edd3
+52c7383a-ce8c-4035-8c91-31fb2f2d1531	yes	McInnis		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/81a19cd2-9493-4b85-b92b-44df8777530e
+fb763c16-7800-4490-ac74-a14097d201dc	yes	Measmer		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/9dfc9308-ec16-4da8-b5c7-8a9cc55df534
+de881dff-901f-4e14-8bcc-c9f1b3f4dbda	yes	Moffitt		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/20f45197-ec0c-4031-a889-2825bffb008a
+135bd6c7-5446-4c7b-8273-d9df3bb9f1b9	yes	B. Newton		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/b560f232-dfa2-49f7-81c8-42000cc9027b
+5b396594-1199-4d92-be49-f6e5bece9278	yes	Overcash		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/dfacde1f-3324-4ebe-bc96-ae473548e951
+c96696d3-6af8-42b6-bd85-0d9d0523cca8	yes	Rabon		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/ac7e8e60-b5cb-41c2-92f9-1bdf9204f79a
+d490f9ab-d536-463c-bef8-bc0224ee178d	yes	Sanderson		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/7493bee0-b1ed-4d45-b772-b7fce91be4ff
+25bbbe42-95e7-42bb-a6b8-5a5732777e68	yes	Sawrey		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/0c960acb-381f-4ce9-b9d3-313fd882b6e1
+227a6a29-fd60-422c-8586-9658a06daefc	yes	Sawyer		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/ece1f23b-841d-4145-9719-3807bf29f861
+e3eb819c-b11f-491f-8c82-098106b3060d	yes	Settle		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/b4b6f0a7-baca-4062-947a-989cb9f98356
+ac4ded72-e947-4f7b-9c08-a10101d8d766	no	Garson		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/3622ded7-77d3-46f8-a62b-dad1c8f3e589
+bd7f947b-1233-4837-9315-f862099baa47	no	Mohammed		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/c733e47e-af6a-4f31-a350-010043b5164b
+67acc0ba-9262-47b3-9b19-25d21552912d	no	Murdock		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/121cec2b-d03f-45bc-a835-1ae5f4eb18d3
+c0de8343-9c38-468c-8377-c08e384298a5	absent	Adcock		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/1ba9c7a6-3a28-47ec-9704-6f3437463845
+1eced279-a141-48ff-9011-18bcf5362e7f	absent	Batch		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/f29f268e-5a29-4f49-8c5e-3fa19688f4a2
+577d3906-9000-47ed-aa54-670963b26657	absent	Blue		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/06dca4de-5217-45fc-b78a-fc7870ae7faf
+649eff3e-7f92-4e56-8d6a-9e3b2afe49d4	absent	Chitlik		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/c8c4c09a-5b3a-4521-82d4-2e2ded1b6b0a
+ef1b636a-f1ab-4d87-837e-d69b5e43a02d	absent	Garrett		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/f40a7222-92eb-4d8e-ad4d-7008b859aae7
+59d36483-198c-4f4b-ae5d-03c38a0f3f39	absent	Robinson		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/af3f63da-d39a-4542-b0f2-41f118d96f55
+778ac64a-1f60-4d24-8fbf-3ad623b05da3	absent	Salvador		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/1c0d5d12-7bc0-4296-a148-423e4faa7dae
+88889851-00ea-48c4-8bed-fba7b258c7cc	absent	Smith		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/5afbb4dc-a121-414a-b600-53af0936beb8
+12a632db-2603-4286-b85c-b416ab7a1d3d	absent	Theodros		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/a2013778-1144-4936-a0fa-895ad190649f
+1c9641fc-7516-4c8f-abe8-53f6f267db2d	absent	Alexander		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/fe39f817-2024-401d-a0a8-3818ca22bdb1
+e5d1031d-b647-442c-9ff3-733b04910ba4	absent	Britt		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/91f238a6-29fd-4b65-bc48-1464da11786b
+86fb4ac6-a427-49b6-87b6-85c1d6cc77e2	absent	Burgin		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/9793e1e4-641c-4a5c-b1bc-7f6d0a65a655
+519ca55a-fb7c-4eb9-a437-19c71f334d57	absent	Johnson		ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965	ocd-person/37e615d5-0c02-488c-83e2-e6e6df5b8184
