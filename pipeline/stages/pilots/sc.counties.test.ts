@@ -1,0 +1,505 @@
+// South Carolina's counties fragment, alone (D-950, D-951): checked as a fragment and expanded over
+// the captured rows of Allendale County (45005, the least populous), Berkeley County (45015),
+// Greenville County (45045, the most populous) and Horry County (45051), with the counties part
+// composed alone on the federal holiday list. Every expected value is written by hand from the
+// fragment, the cited sections and the capture's listing rows; only this family's offices are
+// asserted.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import {
+  SC_COUNTY_LOCAL,
+  SC_COUNTY_PARTISAN,
+  scCountiesPart,
+} from '@citizenrun/rules/states/sc/counties';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const TODAY = '2026-01-15';
+const NOW = new Date('2026-01-15T12:00:00.000Z');
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'sc', 'counties.yaml');
+const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'sc', 'counties');
+
+const ALLENDALE = 'census:134409'; // population 7,551
+const BERKELEY = 'census:174851'; // population 264,276
+const GREENVILLE = 'census:134413'; // population 570,745
+const HORRY = 'census:134414'; // population 413,391
+const STATE = 'state:SC';
+
+const federal = (year: number) => ({ state: 'SC', year, holidays: federalHolidays(year) });
+
+/**
+ * The sections fragmentTemplateForTest takes from the fixture template name ids with the state's
+ * prefix that no South Carolina part exports yet. A test-only part declares those ids, and only
+ * those, with no contests, so the merged template validates while every id of this fragment must
+ * be one the counties part exports.
+ */
+function withStubbedIds(template: StateTemplate): StateRules {
+  const offices: { schedule: string; track_set: string }[] = [
+    ...template.legislature,
+    ...Object.values(template.federal),
+    ...template.special_districts.flatMap((block) => block.offices),
+    ...template.party_committee.offices,
+    ...template.government_types.filter((t) => t.kind !== 'county').flatMap((t) => t.offices),
+  ];
+  const stubs: StateRulesPart = {
+    family: 'stubbed sections',
+    schedules: [...new Set(offices.map((o) => o.schedule))].filter(
+      (id) => !scCountiesPart.schedules.includes(id),
+    ),
+    trackSets: [...new Set(offices.map((o) => o.track_set))].filter(
+      (id) => !scCountiesPart.trackSets.includes(id),
+    ),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+  return composeStateRules({ state: 'SC', holidays: federal, parts: [scCountiesPart, stubs] });
+}
+
+let fragmentText: string;
+let template: StateTemplate;
+let rules: StateRules;
+let run: PilotRun;
+let tmp: string;
+
+beforeAll(async () => {
+  fragmentText = await readFile(FRAGMENT, 'utf8');
+  const whole = await fragmentTemplateForTest(FRAGMENT);
+  template = whole.template;
+  rules = withStubbedIds(whole.template);
+  tmp = await mkdtemp(join(tmpdir(), 'sc-counties-'));
+  const templatePath = join(tmp, 'sc.yaml');
+  await writeFile(templatePath, whole.text);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(FIXTURE),
+    today: TODAY,
+    now: NOW,
+  });
+}, 60_000);
+
+afterAll(async () => {
+  await rm(tmp, { recursive: true, force: true });
+});
+
+function countyEntries(): readonly OfficeEntry[] {
+  return template.government_types.filter((t) => t.kind === 'county').flatMap((t) => t.offices);
+}
+
+function entry(key: string): OfficeEntry {
+  const found = [...countyEntries(), ...template.statewide].find((o) => o.key === key);
+  if (found === undefined) {
+    throw new Error(`no entry ${key}`);
+  }
+  return found;
+}
+
+type Row = [string, string, number, boolean];
+
+function byTitle(a: Row, b: Row): number {
+  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+}
+
+/** The unit's offices as [title, office type, seats, placeholder], by title. */
+function unitOffices(key: string): Row[] {
+  return officesOf(run, key)
+    .map((o): Row => [o.title, o.office_type_id, o.seats, o.placeholder])
+    .sort(byTitle);
+}
+
+/** The officers every county elects (S.C. Const. art. V, sec. 24; S.C. Code 4-9-60). */
+function rowOffices(county: string): Row[] {
+  return [
+    [`${county} Auditor`, 'county-clerk', 1, false],
+    [`${county} Clerk of Court`, 'county-row-other', 1, false],
+    [`${county} Coroner`, 'county-row-other', 1, false],
+    [`${county} Sheriff`, 'sheriff', 1, false],
+    [`${county} Treasurer`, 'county-treasurer', 1, false],
+  ];
+}
+
+function districts(prefix: string, count: number): Row[] {
+  return Array.from({ length: count }, (_, i): Row => [
+    `${prefix}, District ${String(i + 1)}`,
+    'county-commission',
+    1,
+    false,
+  ]);
+}
+
+function officeByTitle(key: string, title: string) {
+  const found = officesOf(run, key).filter((o) => o.title === title);
+  if (found.length !== 1 || found[0] === undefined) {
+    throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+  }
+  return found[0];
+}
+
+function electionDates(key: string, title: string): [string, string, string | null][] {
+  return electionsOf(run, officeByTitle(key, title).slug).map((e) => [
+    e.election_date,
+    e.kind,
+    e.party,
+  ]);
+}
+
+function elected(
+  primary: string,
+  runoff: string,
+  general: string,
+): [string, string, string | null][] {
+  return [
+    [primary, 'primary', 'democratic'],
+    [primary, 'primary', 'republican'],
+    [runoff, 'primary_runoff', 'democratic'],
+    [runoff, 'primary_runoff', 'republican'],
+    [general, 'general', null],
+  ];
+}
+
+// The window from 400 days before 15 January 2026 to 1,095 days after it (2024-12-11 to 2029-01-14)
+// holds the general election years 2026 and 2028: the second Tuesday in June (7-13-15(B)), the
+// runoff two weeks later (7-13-50) and the November general (7-13-10).
+const ELECTED_2026 = elected('2026-06-09', '2026-06-23', '2026-11-03');
+const ELECTED_2028 = elected('2028-06-13', '2028-06-27', '2028-11-07');
+
+describe('South Carolina counties fragment', () => {
+  it('the fragment checks alone', async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    expect(checkFragment(fragmentText, 'counties', { officeTypeIds }, { state: 'SC' })).toEqual({
+      ok: true,
+    });
+    const whole = await fragmentTemplateForTest(FRAGMENT);
+    const result = validateTemplateText(whole.text, {
+      state: 'SC',
+      officeTypeIds,
+      powerIds,
+      rules,
+      isFixture: false,
+    });
+    expect(result.ok ? [] : result.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
+  });
+
+  it("the fragment names every id of the part, and only the part's", () => {
+    const offices = [...countyEntries(), ...template.statewide];
+    expect(countyEntries().map((o) => o.key)).toEqual([
+      'greenville-county-council',
+      'charleston-county-council',
+      'richland-county-council',
+      'horry-county-council',
+      'lexington-county-council',
+      'berkeley-county-council',
+      'county-commission-placeholder',
+      'horry-county-council-chairman',
+      'berkeley-county-supervisor',
+      'sheriff',
+      'clerk-of-court',
+      'coroner',
+      'treasurer',
+      'auditor',
+      'charleston-register-of-deeds',
+    ]);
+    expect([...new Set(offices.map((o) => o.schedule))].sort()).toEqual([
+      SC_COUNTY_LOCAL,
+      SC_COUNTY_PARTISAN,
+    ]);
+    expect([...new Set(offices.map((o) => o.track_set))]).toEqual([SC_COUNTY_PARTISAN]);
+    expect(template.county_pay).toBe('local');
+    expect(scCountiesPart.countyPay).toBeUndefined();
+    // The election years no text read gives: the auditor's and Charleston's register of deeds'.
+    expect(offices.filter((o) => o.schedule === SC_COUNTY_LOCAL).map((o) => o.key)).toEqual([
+      'auditor',
+      'charleston-register-of-deeds',
+    ]);
+    // Every office is nominated on the partisan ballot (7-11-10(A)).
+    for (const office of offices) {
+      expect(office.partisan?.value, office.key).toBe(true);
+      expect(office.partisan?.citation, office.key).toBe('S.C. Code § 7-11-10(A)');
+    }
+  });
+
+  it('the placeholder council entry carries no count', () => {
+    const entries = countyEntries().filter((o) => o.placeholder === true);
+    expect(entries.map((o) => o.key)).toEqual(['county-commission-placeholder']);
+    const [placeholder] = entries;
+    expect(placeholder?.office_type).toBe('county-commission');
+    expect(placeholder?.applies_to).toBeNull();
+    expect(placeholder?.title).toBe('{jurisdiction} Council');
+    expect(placeholder?.seats).toEqual({
+      arrangement: 'at_large',
+      count: null,
+      district_count: null,
+      label_pattern: null,
+    });
+    expect([
+      placeholder?.body_size,
+      placeholder?.term_years,
+      placeholder?.pay,
+      placeholder?.district,
+    ]).toEqual([null, null, null, null]);
+    expect(placeholder?.stagger).toEqual([]);
+    expect(placeholder?.eligibility).toEqual([]);
+    expect(placeholder?.schedule).toBe(SC_COUNTY_PARTISAN);
+  });
+
+  it("a county's council follows its form", () => {
+    // Each narrowed council, its count and its term from the county's own page or act.
+    const councils = countyEntries().filter(
+      (o) => o.office_type === 'county-commission' && o.placeholder !== true,
+    );
+    expect(
+      councils.map((o) => [
+        o.applies_to?.name_pattern,
+        o.seats.arrangement,
+        o.seats.district_count?.value,
+        o.term_years?.value,
+      ]),
+    ).toEqual([
+      ['^Greenville County$', 'by_district', 12, 4],
+      ['^Charleston County$', 'by_district', 9, 4],
+      ['^Richland County$', 'by_district', 11, 4],
+      ['^Horry County$', 'by_district', 11, 4],
+      ['^Lexington County$', 'by_district', 9, 4],
+      ['^Berkeley County$', 'by_district', 8, 4],
+    ]);
+    // Charleston's council salary, stated on the county's page.
+    expect(entry('charleston-county-council').pay).toMatchObject({
+      kind: 'salary',
+      amount_cents: 2_073_800,
+      period: 'year',
+    });
+    // Richland's terms begin on January 1 after the election.
+    expect(entry('richland-county-council').term_start?.value).toEqual({
+      month: 1,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 1,
+    });
+    // Greenville: twelve districts and no placeholder council.
+    expect(unitOffices(GREENVILLE)).toEqual(
+      [...districts('Greenville County Council', 12), ...rowOffices('Greenville County')].sort(
+        byTitle,
+      ),
+    );
+    expect(officesOf(run, GREENVILLE).filter((o) => o.placeholder)).toEqual([]);
+    const district12 = officeByTitle(GREENVILLE, 'Greenville County Council, District 12');
+    expect(district12.district_key).toBe(`parent_fallback:${GREENVILLE}:district-12`);
+    expect([district12.body_size, district12.term_years, district12.partisan]).toEqual([
+      12,
+      4,
+      true,
+    ]);
+    // Four-year staggered terms by district carry no stagger group, so which district is up in
+    // which year is not known yet: no election is generated.
+    expect(electionsOf(run, district12.slug)).toEqual([]);
+  });
+
+  it('a county elects its chairman or supervisor at large where its form provides', () => {
+    expect(unitOffices(HORRY)).toEqual(
+      [
+        ...districts('Horry County Council', 11),
+        ['Horry County Council Chairman', 'county-executive', 1, false] as Row,
+        ...rowOffices('Horry County'),
+      ].sort(byTitle),
+    );
+    expect(unitOffices(BERKELEY)).toEqual(
+      [
+        ...districts('Berkeley County Council', 8),
+        ['Berkeley County Supervisor', 'county-executive', 1, false] as Row,
+        ...rowOffices('Berkeley County'),
+      ].sort(byTitle),
+    );
+    // Horry's chairman's term expires at the end of 2026, Berkeley's supervisor is elected from
+    // 1982 every four years: both in 2026, not 2028.
+    expect(electionDates(HORRY, 'Horry County Council Chairman')).toEqual(ELECTED_2026);
+    expect(electionDates(BERKELEY, 'Berkeley County Supervisor')).toEqual(ELECTED_2026);
+  });
+
+  it('a county without a read form gets a placeholder council', () => {
+    expect(unitOffices(ALLENDALE)).toEqual(
+      [
+        ['Allendale County Council', 'county-commission', 1, true] as Row,
+        ...rowOffices('Allendale County'),
+      ].sort(byTitle),
+    );
+    const council = officeByTitle(ALLENDALE, 'Allendale County Council');
+    expect(council).toMatchObject({
+      placeholder: true,
+      seats: 1,
+      body_size: null,
+      pay_annual_cents: null,
+      filing_fee_cents: null,
+      signatures_required: null,
+      where_to_file: null,
+    });
+    expect(run.expand.officePowers.filter((p) => p.office_key === council.slug)).toEqual([]);
+    // Members are elected at each general election (4-9-90), so each election year is the body's.
+    expect(electionDates(ALLENDALE, 'Allendale County Council')).toEqual([
+      ...ELECTED_2026,
+      ...ELECTED_2028,
+    ]);
+  });
+
+  it('a county gets its elected officers', () => {
+    for (const [key, name] of [
+      [ALLENDALE, 'Allendale County'],
+      [GREENVILLE, 'Greenville County'],
+    ] as const) {
+      // Sheriff, coroner and clerk of court at each presidential general election (23-11-10,
+      // 17-5-10, 14-17-10): 2028 in the window.
+      for (const office of ['Sheriff', 'Coroner', 'Clerk of Court']) {
+        const title = `${name} ${office}`;
+        expect(electionDates(key, title), title).toEqual(ELECTED_2028);
+      }
+      // The treasurer's four-year term (12-45-20) with no year read, and the auditor with no
+      // term read: no election is generated for either.
+      expect(electionDates(key, `${name} Treasurer`)).toEqual([]);
+      expect(electionDates(key, `${name} Auditor`)).toEqual([]);
+    }
+    const sheriff = officeByTitle(ALLENDALE, 'Allendale County Sheriff');
+    expect([sheriff.term_years, sheriff.partisan, sheriff.district_key]).toEqual([
+      4,
+      true,
+      'tiger:county:45005',
+    ]);
+    const treasurer = officeByTitle(GREENVILLE, 'Greenville County Treasurer');
+    expect(treasurer.term_years).toBe(4);
+  });
+
+  it("a county's own elected officers stay its own", () => {
+    // Charleston's register of deeds is listed among its elected officials; no captured county
+    // gets one.
+    expect(entry('charleston-register-of-deeds').applies_to?.name_pattern).toBe(
+      '^Charleston County$',
+    );
+    for (const key of [ALLENDALE, BERKELEY, GREENVILLE, HORRY]) {
+      expect(officesOf(run, key).filter((o) => o.title.endsWith('Register of Deeds'))).toEqual([]);
+    }
+  });
+
+  it('solicitors sit on their judicial circuit', () => {
+    // Sixteen circuits (14-5-610(A)), each a set of whole counties; every county in exactly one.
+    expect(template.county_sets.map((set) => set.id)).toEqual(
+      Array.from({ length: 16 }, (_, i) => `solicitor-circuit-${String(i + 1)}`),
+    );
+    const all = template.county_sets.flatMap((set) => set.counties);
+    expect(all).toHaveLength(46);
+    expect(new Set(all).size).toBe(46);
+    expect(template.county_sets.find((s) => s.id === 'solicitor-circuit-13')?.counties).toEqual([
+      '45045',
+      '45077',
+    ]);
+    expect(template.county_sets.find((s) => s.id === 'solicitor-circuit-14')?.counties).toEqual([
+      '45005',
+      '45049',
+      '45029',
+      '45053',
+      '45013',
+    ]);
+    // The captured counties' circuits: the 9th (Berkeley), 13th (Greenville), 14th (Allendale) and
+    // 15th (Horry), each one office in the state on its union, none in a county.
+    const solicitors = officesOf(run, STATE)
+      .filter((o) => o.office_type_id === 'district-attorney')
+      .map((o) => [o.title, o.district_key])
+      .sort();
+    expect(solicitors).toEqual([
+      ['Solicitor, 13th Judicial Circuit', 'county_union:SC:solicitor-circuit-13'],
+      ['Solicitor, 14th Judicial Circuit', 'county_union:SC:solicitor-circuit-14'],
+      ['Solicitor, 15th Judicial Circuit', 'county_union:SC:solicitor-circuit-15'],
+      ['Solicitor, 9th Judicial Circuit', 'county_union:SC:solicitor-circuit-9'],
+    ]);
+    for (const key of [ALLENDALE, BERKELEY, GREENVILLE, HORRY]) {
+      expect(officesOf(run, key).filter((o) => o.office_type_id === 'district-attorney')).toEqual(
+        [],
+      );
+    }
+    // The 2022 and 2026 calendars list circuits 3, 5, 6, 12, 13 and 15; the 2024 calendar the rest.
+    expect(electionDates(STATE, 'Solicitor, 13th Judicial Circuit')).toEqual(ELECTED_2026);
+    expect(electionDates(STATE, 'Solicitor, 15th Judicial Circuit')).toEqual(ELECTED_2026);
+    expect(electionDates(STATE, 'Solicitor, 9th Judicial Circuit')).toEqual(ELECTED_2028);
+    expect(electionDates(STATE, 'Solicitor, 14th Judicial Circuit')).toEqual(ELECTED_2028);
+  });
+
+  it("no judge or commission office from the General Assembly's elections", () => {
+    // Circuit judges and the Public Service Commission are elected by the General Assembly; the
+    // probate judge is the courts family's.
+    const types = new Set([...countyEntries(), ...template.statewide].map((o) => o.office_type));
+    for (const type of ['state-appellate-judge', 'trial-judge', 'utility-commission']) {
+      expect(types.has(type), type).toBe(false);
+    }
+  });
+
+  it('the filing period and the petition deadline reach the offices', () => {
+    const chairman = officeByTitle(HORRY, 'Horry County Council Chairman');
+    const primary = electionsOf(run, chairman.slug).find(
+      (e) => e.kind === 'primary' && e.party === 'republican',
+    );
+    expect(
+      tracksOf(run, primary?.source_key ?? '').map((t) => [
+        t.track,
+        t.opens_on,
+        t.closes_on,
+        t.closes_time,
+        t.where_to_file,
+      ]),
+    ).toEqual([
+      [
+        'party_primary',
+        '2026-03-16',
+        '2026-03-30',
+        '12:00',
+        'county board of voter registration and elections',
+      ],
+    ]);
+    const general = electionsOf(run, chairman.slug).find((e) => e.kind === 'general');
+    expect(
+      tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.closes_on, t.closes_time]),
+    ).toEqual([['independent', '2026-07-15', '12:00']]);
+    // A runoff takes no filing.
+    const runoff = electionsOf(run, chairman.slug).find((e) => e.kind === 'primary_runoff');
+    expect(tracksOf(run, runoff?.source_key ?? '')).toEqual([]);
+    // 2028, under 2026 Act No. 137: March 25 is a Saturday, so the close moves to Monday, March 27;
+    // July 15 is a Saturday, so the petition is due Monday, July 17.
+    const sheriff = officeByTitle(GREENVILLE, 'Greenville County Sheriff');
+    const sheriffPrimary = electionsOf(run, sheriff.slug).find((e) => e.kind === 'primary');
+    expect(tracksOf(run, sheriffPrimary?.source_key ?? '').map((t) => t.closes_on)).toEqual([
+      '2028-03-27',
+    ]);
+    const sheriffGeneral = electionsOf(run, sheriff.slug).find((e) => e.kind === 'general');
+    expect(tracksOf(run, sheriffGeneral?.source_key ?? '').map((t) => t.closes_on)).toEqual([
+      '2028-07-17',
+    ]);
+    // A solicitor files with the State Election Commission.
+    const solicitor = officeByTitle(STATE, 'Solicitor, 13th Judicial Circuit');
+    const solicitorPrimary = electionsOf(run, solicitor.slug).find((e) => e.kind === 'primary');
+    expect(tracksOf(run, solicitorPrimary?.source_key ?? '').map((t) => t.where_to_file)).toEqual([
+      'State Election Commission',
+    ]);
+  });
+
+  it('elections follow the schedules', () => {
+    for (const key of [ALLENDALE, BERKELEY, GREENVILLE, HORRY, STATE]) {
+      for (const office of officesOf(run, key)) {
+        for (const election of electionsOf(run, office.slug)) {
+          expect(election.election_date >= '2024-12-11', office.title).toBe(true);
+          expect(election.election_date <= '2029-01-14', office.title).toBe(true);
+          expect(['primary', 'primary_runoff', 'general']).toContain(election.kind);
+        }
+      }
+    }
+    expect(run.expand.checks.filter((c) => !c.passed).map((c) => c.name)).toEqual([]);
+  });
+});
