@@ -1,0 +1,658 @@
+schema_version: 1
+state: 'AZ'
+county_pay: 'statute'
+calendar_pages:
+  - url: 'https://www.yavapaivotes.gov/Elections/Election-Results-Livestream/2026-Elections'
+    scope: 'county'
+    notes: 'Yavapai County Elections: each year of elections with its important dates (first and last day for candidates to file, write-in deadlines)'
+  - url: 'https://greenlee.az.gov/wp-content/uploads/2020/07/2026-Election-Dates.pdf'
+    scope: 'county'
+    notes: 'Greenlee County Elections: the 2026 election dates, with the candidate nomination petition and write-in filing periods'
+county_sets: []
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://www.azleg.gov/const/12/3.htm'
+      quote: 'There are hereby created in and for each organized county of the state the following officers who shall be elected by the qualified electors thereof: a sheriff, a county attorney, a recorder, a treasurer, an assessor, a superintendent of schools and at least three supervisors, each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election, which number of supervisors is subject to increase by law.'
+      citation: 'Ariz. Const. art. XII, § 3'
+    offices:
+      - key: 'board-of-supervisors-five'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: null
+          population_min: 175000
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://www.azleg.gov/ars/11/00211.htm'
+            quote: 'There shall be in each county having a population of one hundred seventy-five thousand or more persons a board of supervisors consisting of five members who shall be qualified electors of their supervisorial district, and who shall be elected at a general election at which the president of the United States is elected.'
+            citation: 'A.R.S. § 11-211(A)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://www.azleg.gov/ars/11/00211.htm'
+          quote: 'There shall be in each county having a population of one hundred seventy-five thousand or more persons a board of supervisors consisting of five members who shall be qualified electors of their supervisorial district, and who shall be elected at a general election at which the president of the United States is elected.'
+          citation: 'A.R.S. § 11-211(A)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/11/00211.htm'
+          quote: 'They shall enter on their duties on January 1 subsequent to their election, and shall hold office for four years.'
+          citation: 'A.R.S. § 11-211(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/11/00211.htm'
+          quote: 'They shall enter on their duties on January 1 subsequent to their election, and shall hold office for four years.'
+          citation: 'A.R.S. § 11-211(A)'
+        retention: null
+        schedule: 'az_county_quadrennial'
+        track_set: 'az_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'residency'
+            value: 'resident of the state'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'registered_voter'
+            value: 'elector of the county or precinct in which the duties of the office are exercised'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'other'
+            value: 'able to read and write the English language'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'residency'
+            value: 'qualified elector of the supervisorial district'
+            source_url: 'https://www.azleg.gov/ars/11/00211.htm'
+            quote: 'There shall be in each county having a population of one hundred seventy-five thousand or more persons a board of supervisors consisting of five members who shall be qualified electors of their supervisorial district, and who shall be elected at a general election at which the president of the United States is elected.'
+            citation: 'A.R.S. § 11-211(A)'
+          - kind: 'other'
+            value: 'holds no other county or precinct office'
+            source_url: 'https://www.azleg.gov/ars/11/00211.htm'
+            quote: 'No person holding any other county or precinct office is eligible to the office of supervisor.'
+            citation: 'A.R.S. § 11-211(A)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'board-of-supervisors-three'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: 100000
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://www.azleg.gov/ars/11/00211.htm'
+            quote: 'In each county having a population of less than one hundred seventy-five thousand persons, a board of supervisors shall consist of three members, except as prescribed by subsection B or C of this section, who shall be qualified electors of their supervisorial district and who shall be elected at a general election at which the president of the United States is elected.'
+            citation: 'A.R.S. § 11-211(A)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 3
+          source_url: 'https://www.azleg.gov/ars/11/00211.htm'
+          quote: 'In each county having a population of less than one hundred seventy-five thousand persons, a board of supervisors shall consist of three members, except as prescribed by subsection B or C of this section, who shall be qualified electors of their supervisorial district and who shall be elected at a general election at which the president of the United States is elected.'
+          citation: 'A.R.S. § 11-211(A)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/11/00211.htm'
+          quote: 'They shall enter on their duties on January 1 subsequent to their election, and shall hold office for four years.'
+          citation: 'A.R.S. § 11-211(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/11/00211.htm'
+          quote: 'They shall enter on their duties on January 1 subsequent to their election, and shall hold office for four years.'
+          citation: 'A.R.S. § 11-211(A)'
+        retention: null
+        schedule: 'az_county_quadrennial'
+        track_set: 'az_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'residency'
+            value: 'resident of the state'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'registered_voter'
+            value: 'elector of the county or precinct in which the duties of the office are exercised'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'other'
+            value: 'able to read and write the English language'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'residency'
+            value: 'qualified elector of the supervisorial district'
+            source_url: 'https://www.azleg.gov/ars/11/00211.htm'
+            quote: 'In each county having a population of less than one hundred seventy-five thousand persons, a board of supervisors shall consist of three members, except as prescribed by subsection B or C of this section, who shall be qualified electors of their supervisorial district and who shall be elected at a general election at which the president of the United States is elected.'
+            citation: 'A.R.S. § 11-211(A)'
+          - kind: 'other'
+            value: 'holds no other county or precinct office'
+            source_url: 'https://www.azleg.gov/ars/11/00211.htm'
+            quote: 'No person holding any other county or precinct office is eligible to the office of supervisor.'
+            citation: 'A.R.S. § 11-211(A)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-placeholder'
+        office_type: 'county-commission'
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'az_county_quadrennial'
+        track_set: 'az_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/const/12/3.htm'
+            quote: 'There are hereby created in and for each organized county of the state the following officers who shall be elected by the qualified electors thereof: a sheriff, a county attorney, a recorder, a treasurer, an assessor, a superintendent of schools and at least three supervisors, each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election, which number of supervisors is subject to increase by law.'
+            citation: 'Ariz. Const. art. XII, § 3'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/const/12/3.htm'
+          quote: 'There are hereby created in and for each organized county of the state the following officers who shall be elected by the qualified electors thereof: a sheriff, a county attorney, a recorder, a treasurer, an assessor, a superintendent of schools and at least three supervisors, each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election, which number of supervisors is subject to increase by law.'
+          citation: 'Ariz. Const. art. XII, § 3'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/12/3.htm'
+          quote: 'each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election'
+          citation: 'Ariz. Const. art. XII, § 3'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/12/3.htm'
+          quote: 'each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election'
+          citation: 'Ariz. Const. art. XII, § 3'
+        retention: null
+        schedule: 'az_county_quadrennial'
+        track_set: 'az_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'residency'
+            value: 'resident of the state'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'registered_voter'
+            value: 'elector of the county or precinct in which the duties of the office are exercised'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'other'
+            value: 'able to read and write the English language'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-attorney'
+        office_type: 'district-attorney'
+        applies_to: null
+        title: '{jurisdiction} Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/const/12/3.htm'
+            quote: 'There are hereby created in and for each organized county of the state the following officers who shall be elected by the qualified electors thereof: a sheriff, a county attorney, a recorder, a treasurer, an assessor, a superintendent of schools and at least three supervisors, each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election, which number of supervisors is subject to increase by law.'
+            citation: 'Ariz. Const. art. XII, § 3'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/const/12/3.htm'
+          quote: 'There are hereby created in and for each organized county of the state the following officers who shall be elected by the qualified electors thereof: a sheriff, a county attorney, a recorder, a treasurer, an assessor, a superintendent of schools and at least three supervisors, each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election, which number of supervisors is subject to increase by law.'
+          citation: 'Ariz. Const. art. XII, § 3'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/12/3.htm'
+          quote: 'each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election'
+          citation: 'Ariz. Const. art. XII, § 3'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/12/3.htm'
+          quote: 'each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election'
+          citation: 'Ariz. Const. art. XII, § 3'
+        retention: null
+        schedule: 'az_county_quadrennial'
+        track_set: 'az_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'residency'
+            value: 'resident of the state'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'registered_voter'
+            value: 'elector of the county or precinct in which the duties of the office are exercised'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'other'
+            value: 'able to read and write the English language'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-recorder'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Recorder'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/const/12/3.htm'
+            quote: 'There are hereby created in and for each organized county of the state the following officers who shall be elected by the qualified electors thereof: a sheriff, a county attorney, a recorder, a treasurer, an assessor, a superintendent of schools and at least three supervisors, each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election, which number of supervisors is subject to increase by law.'
+            citation: 'Ariz. Const. art. XII, § 3'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/const/12/3.htm'
+          quote: 'There are hereby created in and for each organized county of the state the following officers who shall be elected by the qualified electors thereof: a sheriff, a county attorney, a recorder, a treasurer, an assessor, a superintendent of schools and at least three supervisors, each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election, which number of supervisors is subject to increase by law.'
+          citation: 'Ariz. Const. art. XII, § 3'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/12/3.htm'
+          quote: 'each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election'
+          citation: 'Ariz. Const. art. XII, § 3'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/12/3.htm'
+          quote: 'each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election'
+          citation: 'Ariz. Const. art. XII, § 3'
+        retention: null
+        schedule: 'az_county_quadrennial'
+        track_set: 'az_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'residency'
+            value: 'resident of the state'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'registered_voter'
+            value: 'elector of the county or precinct in which the duties of the office are exercised'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'other'
+            value: 'able to read and write the English language'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/const/12/3.htm'
+            quote: 'There are hereby created in and for each organized county of the state the following officers who shall be elected by the qualified electors thereof: a sheriff, a county attorney, a recorder, a treasurer, an assessor, a superintendent of schools and at least three supervisors, each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election, which number of supervisors is subject to increase by law.'
+            citation: 'Ariz. Const. art. XII, § 3'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/const/12/3.htm'
+          quote: 'There are hereby created in and for each organized county of the state the following officers who shall be elected by the qualified electors thereof: a sheriff, a county attorney, a recorder, a treasurer, an assessor, a superintendent of schools and at least three supervisors, each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election, which number of supervisors is subject to increase by law.'
+          citation: 'Ariz. Const. art. XII, § 3'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/12/3.htm'
+          quote: 'each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election'
+          citation: 'Ariz. Const. art. XII, § 3'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/12/3.htm'
+          quote: 'each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election'
+          citation: 'Ariz. Const. art. XII, § 3'
+        retention: null
+        schedule: 'az_county_quadrennial'
+        track_set: 'az_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'residency'
+            value: 'resident of the state'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'registered_voter'
+            value: 'elector of the county or precinct in which the duties of the office are exercised'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'other'
+            value: 'able to read and write the English language'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-assessor'
+        office_type: 'county-assessor'
+        applies_to: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/const/12/3.htm'
+            quote: 'There are hereby created in and for each organized county of the state the following officers who shall be elected by the qualified electors thereof: a sheriff, a county attorney, a recorder, a treasurer, an assessor, a superintendent of schools and at least three supervisors, each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election, which number of supervisors is subject to increase by law.'
+            citation: 'Ariz. Const. art. XII, § 3'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/const/12/3.htm'
+          quote: 'There are hereby created in and for each organized county of the state the following officers who shall be elected by the qualified electors thereof: a sheriff, a county attorney, a recorder, a treasurer, an assessor, a superintendent of schools and at least three supervisors, each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election, which number of supervisors is subject to increase by law.'
+          citation: 'Ariz. Const. art. XII, § 3'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/12/3.htm'
+          quote: 'each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election'
+          citation: 'Ariz. Const. art. XII, § 3'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/12/3.htm'
+          quote: 'each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election'
+          citation: 'Ariz. Const. art. XII, § 3'
+        retention: null
+        schedule: 'az_county_quadrennial'
+        track_set: 'az_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'residency'
+            value: 'resident of the state'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'registered_voter'
+            value: 'elector of the county or precinct in which the duties of the office are exercised'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'other'
+            value: 'able to read and write the English language'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clerk-of-superior-court'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Clerk of the Superior Court'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azleg.gov/const/6/23.htm'
+            quote: 'There shall be in each county a clerk of the superior court. The clerk shall be elected by the qualified electors of his county at the general election and shall hold office for a term of four years from and after the first Monday in January next succeeding his election.'
+            citation: 'Ariz. Const. art. VI, § 23'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.azleg.gov/const/6/23.htm'
+          quote: 'There shall be in each county a clerk of the superior court. The clerk shall be elected by the qualified electors of his county at the general election and shall hold office for a term of four years from and after the first Monday in January next succeeding his election.'
+          citation: 'Ariz. Const. art. VI, § 23'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/6/23.htm'
+          quote: 'There shall be in each county a clerk of the superior court. The clerk shall be elected by the qualified electors of his county at the general election and shall hold office for a term of four years from and after the first Monday in January next succeeding his election.'
+          citation: 'Ariz. Const. art. VI, § 23'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/6/23.htm'
+          quote: 'There shall be in each county a clerk of the superior court. The clerk shall be elected by the qualified electors of his county at the general election and shall hold office for a term of four years from and after the first Monday in January next succeeding his election.'
+          citation: 'Ariz. Const. art. VI, § 23'
+        retention: null
+        schedule: 'az_county_clerk'
+        track_set: 'az_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay:
+          rule: 'county_pay'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'residency'
+            value: 'resident of the state'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'registered_voter'
+            value: 'elector of the county or precinct in which the duties of the office are exercised'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+          - kind: 'other'
+            value: 'able to read and write the English language'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
