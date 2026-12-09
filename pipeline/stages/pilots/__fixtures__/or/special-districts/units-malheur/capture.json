@@ -1,0 +1,24 @@
+{
+  "state": "OR",
+  "counties": [
+    "41045"
+  ],
+  "captured_at": "2026-12-09T08:43:57.036Z",
+  "stage1_finished_at": "2026-12-06T18:19:40.597Z",
+  "stage2_finished_at": "2026-12-04T11:39:04.499Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 2,
+    "districts": 3,
+    "district_fallbacks": 1,
+    "geometry": 3,
+    "listing": 1,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 41045 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept only 1 special districts: the road assessment district of Nyssa, the one block whose districts lie outside the four counties of units.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}
