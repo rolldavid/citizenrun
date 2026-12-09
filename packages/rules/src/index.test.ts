@@ -16,6 +16,13 @@ import { dcPartyPart } from './states/dc/party.ts';
 import { dcSchoolsPart } from './states/dc/schools.ts';
 import { dcSpecialDistrictsPart } from './states/dc/special-districts.ts';
 import { dcStatewidePart } from './states/dc/statewide.ts';
+import { gaCountiesPart } from './states/ga/counties.ts';
+import { gaCourtsPart } from './states/ga/courts.ts';
+import { gaMunicipalPart } from './states/ga/municipal.ts';
+import { gaPartyPart } from './states/ga/party.ts';
+import { gaSchoolsPart } from './states/ga/schools.ts';
+import { gaSpecialDistrictsPart } from './states/ga/special-districts.ts';
+import { gaStatewidePart } from './states/ga/statewide.ts';
 import { hiCountiesPart } from './states/hi/counties.ts';
 import { hiCourtsPart } from './states/hi/courts.ts';
 import { hiMunicipalPart } from './states/hi/municipal.ts';
@@ -153,7 +160,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(28);
+      expect(STATE_MODULES.size).toBe(29);
     });
   });
 
@@ -171,6 +178,7 @@ describe('@citizenrun/rules', () => {
         'CA',
         'CO',
         'DC',
+        'GA',
         'HI',
         'ID',
         'IL',
@@ -796,6 +804,36 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('nm_legislature');
       expect(rules?.trackSets).toContain('nm_partisan');
+    });
+  });
+
+  it('rulesFor returns GA', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('GA');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('GA');
+      expect(STATE_MODULES.get('GA')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...gaStatewidePart.schedules,
+        ...gaCountiesPart.schedules,
+        ...gaMunicipalPart.schedules,
+        ...gaSchoolsPart.schedules,
+        ...gaSpecialDistrictsPart.schedules,
+        ...gaCourtsPart.schedules,
+        ...gaPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...gaStatewidePart.trackSets,
+        ...gaCountiesPart.trackSets,
+        ...gaMunicipalPart.trackSets,
+        ...gaSchoolsPart.trackSets,
+        ...gaSpecialDistrictsPart.trackSets,
+        ...gaCourtsPart.trackSets,
+        ...gaPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('ga_psc');
+      expect(rules?.trackSets).toContain('ga_partisan');
     });
   });
 
