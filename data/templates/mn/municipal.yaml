@@ -121,7 +121,7 @@ government_types:
           count:
             value: 1
             source_url: https://www.minneapolismn.gov/government/charter-and-code-of-ordinances/government-structure/
-            quote: Voters elect the Mayor, City Council, Board of Estimate & Taxation, and Park & Recreation Board.
+            quote: 'The City operates under an “Executive Mayor – Legislative Council” system of government.'
             citation: City of Minneapolis, Government structure
           district_count: null
           label_pattern: null

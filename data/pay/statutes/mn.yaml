@@ -1,0 +1,25 @@
+# Statute pay file for Minnesota (PIPE-pay, D-942). Each entry is read on its official page and its
+# quotes are grounded by the pay stage; a maximum is never pay (D-317).
+schema_version: 1
+state: MN
+entries:
+  - key: 'mn-swcd-supervisor-maximum'
+    office_types: ['soil-water-conservation-board']
+    applies_to:
+      jurisdiction_kind: 'special_district'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 12500
+      period: 'day'
+      annual_cap_cents: null
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.315'
+      quote: 'A supervisor shall receive compensation for services up to $125 per day, and may be reimbursed for expenses, including traveling expenses, necessarily incurred in the discharge of duties.'
+      citation: 'Minn. Stat. 103C.315, subd. 4'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Each district board sets its per diem by resolution within the cap.'
