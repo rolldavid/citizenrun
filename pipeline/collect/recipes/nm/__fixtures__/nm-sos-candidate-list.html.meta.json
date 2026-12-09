@@ -1,0 +1,14 @@
+{
+  "url": "https://candidateportal.servis.sos.state.nm.us/CandidateList.aspx",
+  "method": "GET",
+  "fetchedAt": "2026-12-09T20:19:28.000Z",
+  "sha256": "5c580900c4128e831c60b2199d8a1196d4653c7dbc51d02a44a7352a2a2979c9",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "f632943a52e95bf56c5c9eb22d2a1116bad2998fd71cd0fe9ed2ebd08bfc330c",
+  "transformations": [
+    "the page as the pipeline's browser path rendered it (one development read through the fetcher, the pipeline's user agent)",
+    "kept the candidate form's start tag, its 8 input elements and its 4 select elements with their options, in page order, with their attribute values unchanged except one",
+    "the __VIEWSTATE value (456,832 characters of serialised grid state) replaced by the text fixture-viewstate",
+    "dropped everything else: the head, scripts, the candidate grid with its rows, the page text and the second (translation) form"
+  ]
+}
