@@ -1,0 +1,16 @@
+{
+  "url": "https://mm.nh.gov/files/uploads/sos/docs/2026-ge-candidate-list.pdf",
+  "fetchedAt": "2026-11-14T07:53:58.000Z",
+  "sha256": "614402c2913927ee88a3973fc2d97012cb31b7b354f0d964fefebc8c9d34b880",
+  "contentType": "text/plain",
+  "originalSha256": "1f9c170b86fc6ec471a79b18aa17f8c148abe148dad8a9eb87b86cf483413de3",
+  "transformations": [
+    "the original is the combined body of four owner-saved Wayback captures, each read by nhTextLayer (unpdf 2.2.2) without its address columns",
+    "captures: general list 20261114075358, primary winners 20261114075313 and 20261114075356, cumulative filings 20260907153006",
+    "kept each part header, a page marker and the page's columns line",
+    "kept the general list's governor and senator rows, Rockingham District 9, and Belknap's sheriff and county attorney",
+    "kept the winners' Belknap sheriff and Republican governor, and the filings' Republican governor and Rockingham District 30 rows",
+    "added the State Representative and county heading lines above the kept district rows",
+    "every domicile cell overwritten with TESTVILLE"
+  ]
+}
