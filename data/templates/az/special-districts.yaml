@@ -49,7 +49,7 @@ special_districts:
         term_years:
           value: 4
           source_url: 'https://www.azleg.gov/ars/48/00852.htm'
-          quote: 'Thereafter, the term of office of each district board member shall be four years from the first day of the month next following such member''s election.'
+          quote: "Thereafter, the term of office of each district board member shall be four years from the first day of the month next following such member's election."
           citation: 'A.R.S. § 48-852(E)'
         term_limit_terms: null
         schedule: 'az_district_fire'
@@ -344,7 +344,7 @@ special_districts:
     elected:
       value: false
       source_url: 'https://www.azleg.gov/ars/48/02309.htm'
-      quote: 'The owner of record is the owner of the real property on the one hundredth day before the election as shown on the records of the county recorder''s office.'
+      quote: "The owner of record is the owner of the real property on the one hundredth day before the election as shown on the records of the county recorder's office."
       citation: 'A.R.S. § 48-2309(B)'
     classifier:
       function_names: ['92 - ELECTRIC POWER UTILITY']
