@@ -1,0 +1,445 @@
+schema_version: 1
+state: 'NJ'
+calendar_pages:
+  - url: 'https://www.nj.gov/state/elections/election-chronological-timelines.shtml'
+    scope: 'state'
+    notes: "Division of Elections: the chronological timelines of each year's primary, general, school, fire district and municipal elections"
+# The parties with primaries: the Division of Elections' 2024 primary election timeline
+# (https://www.nj.gov/state/elections/assets/pdf/chrons/2024-chron-primary-election.pdf): "Under
+# current law, the Democratic and Republican parties are the only “recognized political parties in
+# New Jersey.”"
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of New Jersey'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'The executive power shall be vested in a Governor.'
+        citation: 'N.J. Const. art. V, § I, ¶ 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.njleg.state.nj.us/constitution'
+      quote: 'The executive power shall be vested in a Governor.'
+      citation: 'N.J. Const. art. V, § I, ¶ 1'
+    stagger:
+      # Art. XI, § III, ¶ 1: "A Governor shall be elected for a full term at the general election to
+      # be held in the year one thousand nine hundred and forty-nine and every fourth year
+      # thereafter."
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2025
+    term_years:
+      value: 4
+      source_url: 'https://www.njleg.state.nj.us/constitution'
+      quote: 'The term of office of the Governor and of the Lieutenant Governor shall be four years, beginning at noon of the third Tuesday in January next following their election, and ending at noon of the third Tuesday in January four years thereafter.'
+      citation: 'N.J. Const. art. V, § I, ¶ 5'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://www.njleg.state.nj.us/constitution'
+      quote: 'No person who has been elected Governor for two successive terms, including an unexpired term, shall again be eligible for that office until the third Tuesday in January of the fourth year following the expiration of the second successive term.'
+      citation: 'N.J. Const. art. V, § I, ¶ 5'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 3
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.njleg.state.nj.us/constitution'
+      quote: 'The term of office of the Governor and of the Lieutenant Governor shall be four years, beginning at noon of the third Tuesday in January next following their election,'
+      citation: 'N.J. Const. art. V, § I, ¶ 5'
+    schedule: 'nj_governor'
+    track_set: 'nj_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nj.gov/state/dos-statutes-elections-19-01-09.shtml'
+      quote: 'Primary elections for delegates and alternates to national conventions of political parties and for the general election shall be held in each year on the Tuesday next after the first Monday in June'
+      citation: 'N.J.S.A. 19:2-1'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 21000000
+      period: 'year'
+      source_url: 'https://pub.njleg.gov/Bills/2022/PL23/349_.HTM'
+      quote: 'Beginning with the commencement of the term of office of the Governor inaugurated in January of 2026 and thereafter, the annual salary of the Governor shall be fixed and established at $210,000.'
+      citation: 'N.J.S.A. 52:14-15.104c (P.L.2023, c.349, s.4)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'The Governor shall be not less than thirty years of age, and shall have been for at least twenty years a citizen of the United States, and a resident of this State seven years next before election,'
+        citation: 'N.J. Const. art. V, § I, ¶ 2'
+      - kind: 'residency'
+        value: 'a resident of New Jersey for the seven years before the election'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'The Governor shall be not less than thirty years of age, and shall have been for at least twenty years a citizen of the United States, and a resident of this State seven years next before election,'
+        citation: 'N.J. Const. art. V, § I, ¶ 2'
+      - kind: 'other'
+        value: 'a citizen of the United States for at least twenty years'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'The Governor shall be not less than thirty years of age, and shall have been for at least twenty years a citizen of the United States, and a resident of this State seven years next before election,'
+        citation: 'N.J. Const. art. V, § I, ¶ 2'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no member of Congress or holder of an office or position of profit under New Jersey or the United States may be Governor; accepting one vacates the office'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'No member of Congress or person holding any office or position, of profit, under this State or the United States shall be Governor or Lieutenant Governor. If the Governor or Lieutenant Governor or person administering the office of Governor shall accept any other office or position, of profit, under this State or the United States, the office of Governor or Lieutenant Governor, as the case may be, shall thereby be vacated.'
+        citation: 'N.J. Const. art. V, § I, ¶ 3'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of New Jersey'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'The Governor and Lieutenant Governor shall be elected conjointly and for concurrent terms by the legally qualified voters of this State, and the manner of election shall require each voter to cast a single vote for both offices.'
+        citation: 'N.J. Const. art. V, § I, ¶ 4'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.njleg.state.nj.us/constitution'
+      quote: 'The Governor and Lieutenant Governor shall be elected conjointly and for concurrent terms by the legally qualified voters of this State, and the manner of election shall require each voter to cast a single vote for both offices.'
+      citation: 'N.J. Const. art. V, § I, ¶ 4'
+    stagger:
+      # Elected with the Governor (art. V, § I, ¶ 4; art. XI, § III, ¶ 1).
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2025
+    term_years:
+      value: 4
+      source_url: 'https://www.njleg.state.nj.us/constitution'
+      quote: 'The term of office of the Governor and of the Lieutenant Governor shall be four years, beginning at noon of the third Tuesday in January next following their election, and ending at noon of the third Tuesday in January four years thereafter.'
+      citation: 'N.J. Const. art. V, § I, ¶ 5'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 3
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.njleg.state.nj.us/constitution'
+      quote: 'The term of office of the Governor and of the Lieutenant Governor shall be four years, beginning at noon of the third Tuesday in January next following their election,'
+      citation: 'N.J. Const. art. V, § I, ¶ 5'
+    schedule: 'nj_lieutenant_governor'
+    track_set: 'nj_lieutenant_governor'
+    partisan:
+      value: true
+      source_url: 'https://www.njleg.state.nj.us/constitution'
+      quote: 'The candidate of each political party for election to the office of Lieutenant Governor shall be selected by the candidate of that party nominated for election to the office of Governor.'
+      citation: 'N.J. Const. art. V, § I, ¶ 4'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'The Governor shall be not less than thirty years of age, and shall have been for at least twenty years a citizen of the United States, and a resident of this State seven years next before election, unless the Governor shall have been absent during that time on the public business of the United States or of this State. A person shall be eligible for the office of Lieutenant Governor only if eligible under this Constitution for the office of Governor.'
+        citation: 'N.J. Const. art. V, § I, ¶ 2'
+      - kind: 'residency'
+        value: 'a resident of New Jersey for the seven years before the election'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'The Governor shall be not less than thirty years of age, and shall have been for at least twenty years a citizen of the United States, and a resident of this State seven years next before election, unless the Governor shall have been absent during that time on the public business of the United States or of this State. A person shall be eligible for the office of Lieutenant Governor only if eligible under this Constitution for the office of Governor.'
+        citation: 'N.J. Const. art. V, § I, ¶ 2'
+      - kind: 'other'
+        value: 'a citizen of the United States for at least twenty years'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'The Governor shall be not less than thirty years of age, and shall have been for at least twenty years a citizen of the United States, and a resident of this State seven years next before election, unless the Governor shall have been absent during that time on the public business of the United States or of this State. A person shall be eligible for the office of Lieutenant Governor only if eligible under this Constitution for the office of Governor.'
+        citation: 'N.J. Const. art. V, § I, ¶ 2'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'no member of Congress or holder of an office or position of profit under New Jersey or the United States may be Lieutenant Governor; accepting one vacates the office'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'No member of Congress or person holding any office or position, of profit, under this State or the United States shall be Governor or Lieutenant Governor. If the Governor or Lieutenant Governor or person administering the office of Governor shall accept any other office or position, of profit, under this State or the United States, the office of Governor or Lieutenant Governor, as the case may be, shall thereby be vacated.'
+        citation: 'N.J. Const. art. V, § I, ¶ 3'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'pers-member-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Public Employees' Retirement System Board of Trustees, members elected by the members of the system"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 6
+        source_url: 'https://www.nj.gov/treasury/pensions/board-meetings.shtml'
+        quote: "Nine Member Board: 6 Elected, 2 Gubernatorial Appointments, 1 Treasurer's Appointment"
+        citation: 'N.J.S.A. 43:15A-17'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 9
+      source_url: 'https://www.nj.gov/treasury/pensions/board-meetings.shtml'
+      quote: "Nine Member Board: 6 Elected, 2 Gubernatorial Appointments, 1 Treasurer's Appointment"
+      citation: 'N.J.S.A. 43:15A-17'
+    stagger: []
+    term_years:
+      value: 3
+      source_url: 'https://www.nj.gov/treasury/pensions/documents/coltrs/coltr1125-PERS-State-Election-Notice-2026.pdf'
+      quote: 'The PERS-State representative will be elected for a three-year term beginning July 1, 2026.'
+      citation: 'N.J.S.A. 43:15A-17'
+    term_limit_terms: null
+    schedule: 'nj_pension_board'
+    track_set: 'nj_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'an active or retired member of the system, nominated by at least 500 active members of the system in the represented group'
+        source_url: 'https://www.nj.gov/treasury/pensions/documents/coltrs/coltr1125-PERS-State-Election-Notice-2026.pdf'
+        quote: 'A member who wishes to be a candidate for this position must be an active or retired State member of the PERS and must receive at least 500 active PERS-State employee nominations.'
+        citation: 'N.J.S.A. 43:15A-17'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'tpaf-teacher-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Teachers' Pension and Annuity Fund Board of Trustees, teacher members elected by the members of the fund"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://www.nj.gov/treasury/pensions/board-meetings.shtml'
+        quote: "Seven Member Board: 3 Teachers; 2 Governor Appointments; 1 Elected by the Board; 1 Treasurer's Representative"
+        citation: 'N.J.A.C. 17:3-1.4'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://www.nj.gov/treasury/pensions/board-meetings.shtml'
+      quote: "Seven Member Board: 3 Teachers; 2 Governor Appointments; 1 Elected by the Board; 1 Treasurer's Representative"
+      citation: 'N.J.A.C. 17:3-1.4'
+    stagger: []
+    term_years:
+      value: 3
+      source_url: 'https://www.nj.gov/treasury/pensions/board-meetings.shtml'
+      quote: 'The current election is to fill a trustee position from Group A, for a three-year term commencing on January 1, 2027.'
+      citation: 'N.J.A.C. 17:3-1.4'
+    term_limit_terms: null
+    schedule: 'nj_pension_board'
+    track_set: 'nj_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'pfrs-member-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Police and Firemen's Retirement System Board of Trustees, members elected by the members and retirees of the system"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://www.nj.gov/treasury/pensions/board-meetings.shtml'
+        quote: 'Three (3) active Police Representatives: One (1) elected by the active members of the system, … Three (3) active Fire Representatives: One (1) elected by the active members of the system, … One (1) retiree elected from the retirees of the system.'
+        citation: 'P.L.2018, c.55'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.nj.gov/treasury/pensions/board-meetings.shtml'
+      quote: "The election process began in March 2026 to fill two positions on the Police and Firemen's Retirement System of New Jersey (PFRSNJ) Board of Trustees, each for a four-year term beginning February 1, 2027 through January 31, 2031."
+      citation: 'P.L.2018, c.55'
+    term_limit_terms: null
+    schedule: 'nj_pension_board'
+    track_set: 'nj_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    # D-688: the Senate's terms run two and four years in a cycle that restarts after each census
+    # (art. IV, § II, ¶ 2; art. IV, § III, ¶ 4), so no every/first pair expresses its years. One
+    # group with every 2 from the first odd year served; the rules module's nj_senate schedule
+    # returns contests only in the years the Constitution gives (those ending in 1, 3 and 7), and
+    # term_years is null because no single term is true.
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2023
+    term_years: null
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.njleg.state.nj.us/constitution'
+      quote: 'Each senator shall be elected for a term beginning at noon of the second Tuesday in January next following his election'
+      citation: 'N.J. Const. art. IV, § II, ¶ 2'
+    partisan:
+      value: true
+      source_url: 'https://nj.gov/state/dos-statutes-elections-19-01-09.shtml'
+      quote: 'Primary elections for delegates and alternates to national conventions of political parties and for the general election shall be held in each year on the Tuesday next after the first Monday in June'
+      citation: 'N.J.S.A. 19:2-1'
+    pay:
+      kind: 'salary'
+      amount_cents: 8200000
+      period: 'year'
+      source_url: 'https://pub.njleg.gov/Bills/2022/PL23/349_.HTM'
+      quote: 'Members of the Senate and General Assembly shall receive annually, during the term for which they shall have been elected and while they shall hold their office, compensation in the sum of $49,000 beginning with the 2002 legislative year and thereafter and $82,000 beginning with the 2026 legislative year and thereafter.'
+      citation: 'N.J.S.A. 52:10A-1(a) (P.L.2023, c.349, s.2)'
+    schedule: 'nj_senate'
+    track_set: 'nj_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'No person shall be a member of the Senate who shall not have attained the age of thirty years, and have been a citizen and resident of the State for four years, and of the district for which he shall be elected one year, next before his election.'
+        citation: 'N.J. Const. art. IV, § I, ¶ 2'
+      - kind: 'residency'
+        value: 'a resident of New Jersey for four years and of the district for one year before the election'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'No person shall be a member of the Senate who shall not have attained the age of thirty years, and have been a citizen and resident of the State for four years, and of the district for which he shall be elected one year, next before his election.'
+        citation: 'N.J. Const. art. IV, § I, ¶ 2'
+      - kind: 'other'
+        value: 'a citizen for four years before the election, and entitled to vote'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'No person shall be a member of the Senate who shall not have attained the age of thirty years, and have been a citizen and resident of the State for four years, … No person shall be eligible for membership in the Legislature unless he be entitled to the right of suffrage.'
+        citation: 'N.J. Const. art. IV, § I, ¶ 2'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'a member who becomes a member of Congress or accepts a federal or state office or position of profit vacates the seat; no such officer or judge may sit in the Legislature'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'If any member of the Legislature shall become a member of Congress or shall accept any Federal or State office or position, of profit, his seat shall thereupon become vacant. … No member of Congress, no person holding any Federal or State office or position, of profit, and no judge of any court shall be entitled to a seat in the Legislature.'
+        citation: 'N.J. Const. art. IV, § V, ¶¶ 3, 4'
+  - office_type: 'state-house'
+    title: 'Member of the General Assembly, District {label}'
+    seats_per_district:
+      count:
+        value: 2
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'Two members of the General Assembly shall be elected by the legally qualified voters of each Assembly district'
+        citation: 'N.J. Const. art. IV, § II, ¶ 4'
+      arrangement: 'together'
+      position_label_pattern: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2023
+    term_years:
+      value: 2
+      source_url: 'https://www.njleg.state.nj.us/constitution'
+      quote: 'Two members of the General Assembly shall be elected by the legally qualified voters of each Assembly district for terms beginning at noon of the second Tuesday in January next following their election and ending at noon of the second Tuesday in January two years thereafter.'
+      citation: 'N.J. Const. art. IV, § II, ¶ 4'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'tue'
+        year_offset: 1
+      source_url: 'https://www.njleg.state.nj.us/constitution'
+      quote: 'for terms beginning at noon of the second Tuesday in January next following their election'
+      citation: 'N.J. Const. art. IV, § II, ¶ 4'
+    partisan:
+      value: true
+      source_url: 'https://nj.gov/state/dos-statutes-elections-19-01-09.shtml'
+      quote: 'Primary elections for delegates and alternates to national conventions of political parties and for the general election shall be held in each year on the Tuesday next after the first Monday in June'
+      citation: 'N.J.S.A. 19:2-1'
+    pay:
+      kind: 'salary'
+      amount_cents: 8200000
+      period: 'year'
+      source_url: 'https://pub.njleg.gov/Bills/2022/PL23/349_.HTM'
+      quote: 'Members of the Senate and General Assembly shall receive annually, during the term for which they shall have been elected and while they shall hold their office, compensation in the sum of $49,000 beginning with the 2002 legislative year and thereafter and $82,000 beginning with the 2026 legislative year and thereafter.'
+      citation: 'N.J.S.A. 52:10A-1(a) (P.L.2023, c.349, s.2)'
+    schedule: 'nj_assembly'
+    track_set: 'nj_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'No person shall be a member of the General Assembly who shall not have attained the age of twenty-one years and have been a citizen and resident of the State for two years, and of the district for which he shall be elected one year, next before his election.'
+        citation: 'N.J. Const. art. IV, § I, ¶ 2'
+      - kind: 'residency'
+        value: 'a resident of New Jersey for two years and of the district for one year before the election'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'No person shall be a member of the General Assembly who shall not have attained the age of twenty-one years and have been a citizen and resident of the State for two years, and of the district for which he shall be elected one year, next before his election.'
+        citation: 'N.J. Const. art. IV, § I, ¶ 2'
+      - kind: 'other'
+        value: 'a citizen for two years before the election, and entitled to vote'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'No person shall be a member of the General Assembly who shall not have attained the age of twenty-one years and have been a citizen and resident of the State for two years, … No person shall be eligible for membership in the Legislature unless he be entitled to the right of suffrage.'
+        citation: 'N.J. Const. art. IV, § I, ¶ 2'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'a member who becomes a member of Congress or accepts a federal or state office or position of profit vacates the seat; no such officer or judge may sit in the Legislature'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'If any member of the Legislature shall become a member of Congress or shall accept any Federal or State office or position, of profit, his seat shall thereupon become vacant. … No member of Congress, no person holding any Federal or State office or position, of profit, and no judge of any court shall be entitled to a seat in the Legislature.'
+        citation: 'N.J. Const. art. IV, § V, ¶¶ 3, 4'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://nj.gov/state/dos-statutes-elections-19-01-09.shtml'
+      quote: 'Primary elections for delegates and alternates to national conventions of political parties and for the general election shall be held in each year on the Tuesday next after the first Monday in June'
+      citation: 'N.J.S.A. 19:2-1'
+    schedule: 'nj_federal'
+    track_set: 'nj_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://nj.gov/state/dos-statutes-elections-19-01-09.shtml'
+      quote: 'Primary elections for delegates and alternates to national conventions of political parties and for the general election shall be held in each year on the Tuesday next after the first Monday in June'
+      citation: 'N.J.S.A. 19:2-1'
+    schedule: 'nj_federal'
+    track_set: 'nj_partisan'
+# No section of the Constitution or Title 19 read sets a qualification for every office; each
+# office's own items are on its entry.
+eligibility_common: []
