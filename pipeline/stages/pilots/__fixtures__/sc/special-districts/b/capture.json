@@ -1,0 +1,27 @@
+{
+  "state": "SC",
+  "counties": [
+    "45007",
+    "45019",
+    "45021",
+    "45083"
+  ],
+  "captured_at": "2026-12-09T01:25:18.457Z",
+  "stage1_finished_at": "2026-12-06T18:19:52.249Z",
+  "stage2_finished_at": "2026-12-04T11:39:11.396Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 6,
+    "districts": 10,
+    "district_fallbacks": 5,
+    "geometry": 10,
+    "listing": 5,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept only 5 special districts and the state jurisdiction and district.",
+    "The units: a conservation district, a hospital district, the municipal power agency, a regional transit authority and a joint water system.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}
