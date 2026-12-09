@@ -1,0 +1,46 @@
+# New York's official candidate forms (PIPE-forms, D-334): the State Board of Elections' sample
+# designating and opportunity to ballot petitions, the petition cover sheet, the certificate of
+# acceptance and the campaign finance registration form of an authorized single candidate
+# committee. Copies of the Board's sample petitions meet the form the Election Law sets for any
+# office (Election Law § 6-132). The Board's host answers automated requests with a challenge, so
+# every form is link only until a copy is seeded by hand (pnpm pipeline forms seed).
+- id: ny-designating-petition
+  kind: petition
+  title: Designating Petition
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.ny.gov/system/files/documents/2023/07/designatingpetition.pdf
+  field_map: null
+- id: ny-opportunity-to-ballot-petition
+  kind: petition
+  title: Opportunity to Ballot Petition
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://elections.ny.gov/system/files/documents/2023/10/sample-opportunity-to-ballot-petition.pdf
+  field_map: null
+- id: ny-petition-cover-sheet
+  kind: other
+  title: Cover Sheet - Designating and Independent Petitions
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.ny.gov/system/files/documents/2023/11/coversheetdesignatingindependentcombined.pdf
+  field_map: null
+- id: ny-certificate-of-acceptance
+  kind: declaration
+  title: Certificate of Acceptance by Candidates
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.ny.gov/system/files/documents/2023/11/sample-certificate-of-acceptance-6-146.pdf
+  field_map: null
+- id: ny-authorized-single-candidate-committee-registration
+  kind: finance_registration
+  title: Campaign Finance Registration Form, Authorized Single Candidate Committee (Type 1)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.ny.gov/system/files/documents/2023/08/cf02_type1.pdf
+  field_map: null
