@@ -1,0 +1,8 @@
+# Fixture DATA-records-label-overrides
+- label: "congress:119:hr:2102@ih|healthcare|healthcare.fixture-coverage"
+  action: withdraw
+  fields: null
+  reason: dispute_upheld
+  report_id: 00000000-0000-4000-8000-000000000105
+  override_id: 00000000-0000-4000-8000-000000000202
+  decided_on: "2026-11-20"
