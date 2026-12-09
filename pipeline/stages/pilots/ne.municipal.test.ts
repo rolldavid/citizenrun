@@ -372,6 +372,8 @@ describe('Nebraska statute pass, municipal', () => {
       ['building-energy-codes', 3, 'Neb. Rev. Stat. 18-132(1)'],
       ['water-supply-rates', 3, 'Neb. Rev. Stat. 17-542'],
       ['tax-abatements', 2, 'Neb. Rev. Stat. 18-2116(1)'],
+      ['police-jail-budget', 2, 'Neb. Rev. Stat. 17-208(2)(b)'],
+      ['public-health-programs', 1, 'Neb. Rev. Stat. 17-208(3)'],
       ['local-transport-funding', 2, 'Neb. Rev. Stat. 17-508'],
       ['property-tax-levy', 2, 'Neb. Rev. Stat. 17-506'],
       ['public-employee-bargaining', 3, 'Neb. Rev. Stat. 17-209'],

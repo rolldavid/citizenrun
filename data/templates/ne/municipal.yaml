@@ -633,6 +633,16 @@ government_types:
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-2116
             quote: '(1) Following the public hearings required under section 18-2115, the governing body may approve a redevelopment plan if (a) it finds and documents in writing that the plan is feasible and in conformity with the general plan for the development of the city as a whole and the plan is in conformity with the legislative declarations and determinations set forth in the Community Development Law and (b) it finds and documents in writing that, if the plan uses funds authorized in section 18-2147, (i) the redevelopment project in the plan would not be economically feasible without the use of tax-increment financing, (ii) the redevelopment project would not occur in the community redevelopment area without the use of tax-increment financing, and (iii) the costs and benefits of the redevelopment project, including costs and benefits to other affected political subdivisions, the economy of the community, and the demand for public and private services, have been analyzed by the governing body and have been found to be in the long-term best interest of the community impacted by the redevelopment project.'
             citation: Neb. Rev. Stat. 18-2116(1)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-208
+            quote: 'The village board of trustees shall by ordinance adopt rules and regulations governing the removal, demotion, or suspension with or without pay of any police officer, including the village chief of police.'
+            citation: Neb. Rev. Stat. 17-208(2)(b)
+          - power: public-health-programs
+            relevance: 1
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-208
+            quote: 'The village board of trustees shall also appoint a board of health consisting of three members: The chairperson of the village board of trustees, who shall be chairperson, and two other members.'
+            citation: Neb. Rev. Stat. 17-208(3)
           - power: local-transport-funding
             relevance: 2
             source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-508
