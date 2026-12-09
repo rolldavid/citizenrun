@@ -70,10 +70,10 @@ government_types:
             quote: 'Each teacher or specialist must be employed under written contract, and each contract of employment must be authorized by a proper resolution of the trustees and must be executed in duplicate by the presiding officer of the trustees and the clerk of the district in the name of the district and by the teacher or specialist.'
             citation: 'MCA 20-4-201(1)'
           - power: 'public-fund-investment'
-            relevance: 2
-            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0020/section_0350/0200-0090-0020-0350.html'
-            quote: 'The trustees of a school district may establish investment accounts and may temporarily transfer into the accounts all or a portion of any of its budgeted or nonbudgeted funds.'
-            citation: 'MCA 20-9-235(1)'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0020/section_0130/0200-0090-0020-0130.html'
+            quote: 'invest any money of the district, whenever in the judgment of the trustees the investment would be advantageous to the district, either by directing the county treasurer to invest any money of the district or by directly investing the money of the district in eligible securities'
+            citation: 'MCA 20-9-213(4)'
           - power: 'election-administration'
             relevance: 2
             source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0240/0200-0030-0030-0240.html'
@@ -150,10 +150,10 @@ government_types:
             quote: 'Each teacher or specialist must be employed under written contract, and each contract of employment must be authorized by a proper resolution of the trustees and must be executed in duplicate by the presiding officer of the trustees and the clerk of the district in the name of the district and by the teacher or specialist.'
             citation: 'MCA 20-4-201(1)'
           - power: 'public-fund-investment'
-            relevance: 2
-            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0020/section_0350/0200-0090-0020-0350.html'
-            quote: 'The trustees of a school district may establish investment accounts and may temporarily transfer into the accounts all or a portion of any of its budgeted or nonbudgeted funds.'
-            citation: 'MCA 20-9-235(1)'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0020/section_0130/0200-0090-0020-0130.html'
+            quote: 'invest any money of the district, whenever in the judgment of the trustees the investment would be advantageous to the district, either by directing the county treasurer to invest any money of the district or by directly investing the money of the district in eligible securities'
+            citation: 'MCA 20-9-213(4)'
           - power: 'election-administration'
             relevance: 2
             source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0240/0200-0030-0030-0240.html'
@@ -230,10 +230,10 @@ government_types:
             quote: 'Each teacher or specialist must be employed under written contract, and each contract of employment must be authorized by a proper resolution of the trustees and must be executed in duplicate by the presiding officer of the trustees and the clerk of the district in the name of the district and by the teacher or specialist.'
             citation: 'MCA 20-4-201(1)'
           - power: 'public-fund-investment'
-            relevance: 2
-            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0020/section_0350/0200-0090-0020-0350.html'
-            quote: 'The trustees of a school district may establish investment accounts and may temporarily transfer into the accounts all or a portion of any of its budgeted or nonbudgeted funds.'
-            citation: 'MCA 20-9-235(1)'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0020/section_0130/0200-0090-0020-0130.html'
+            quote: 'invest any money of the district, whenever in the judgment of the trustees the investment would be advantageous to the district, either by directing the county treasurer to invest any money of the district or by directly investing the money of the district in eligible securities'
+            citation: 'MCA 20-9-213(4)'
           - power: 'election-administration'
             relevance: 2
             source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0240/0200-0030-0030-0240.html'
@@ -299,10 +299,10 @@ government_types:
             quote: 'Each teacher or specialist must be employed under written contract, and each contract of employment must be authorized by a proper resolution of the trustees and must be executed in duplicate by the presiding officer of the trustees and the clerk of the district in the name of the district and by the teacher or specialist.'
             citation: 'MCA 20-4-201(1)'
           - power: 'public-fund-investment'
-            relevance: 2
-            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0020/section_0350/0200-0090-0020-0350.html'
-            quote: 'The trustees of a school district may establish investment accounts and may temporarily transfer into the accounts all or a portion of any of its budgeted or nonbudgeted funds.'
-            citation: 'MCA 20-9-235(1)'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0020/section_0130/0200-0090-0020-0130.html'
+            quote: 'invest any money of the district, whenever in the judgment of the trustees the investment would be advantageous to the district, either by directing the county treasurer to invest any money of the district or by directly investing the money of the district in eligible securities'
+            citation: 'MCA 20-9-213(4)'
           - power: 'election-administration'
             relevance: 2
             source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0240/0200-0030-0030-0240.html'
