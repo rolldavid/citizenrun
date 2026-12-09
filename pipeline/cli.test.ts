@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { RunRecordSchema } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SampleTooLarge } from './bundle/sample.ts';
@@ -1121,7 +1121,11 @@ describe('contests-measure', () => {
 describe('the data files at the start of every command', () => {
   it('a phrase file with an altered seed stops any command with exit 1 naming the power', async () => {
     const copy = join(dir, 'data');
-    await cp(dataDir(), copy, { recursive: true });
+    // The data files' check never reads a `__fixtures__/` folder, so the copy leaves them out.
+    await cp(dataDir(), copy, {
+      recursive: true,
+      filter: (source) => !source.split(sep).includes('__fixtures__'),
+    });
     const file = join(copy, 'power-phrases.yaml');
     const text = await readFile(file, 'utf8');
     await writeFile(file, text.replace('who decides sentences', 'who decides the sentences'));
