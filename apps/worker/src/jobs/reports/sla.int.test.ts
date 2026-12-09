@@ -52,6 +52,11 @@ async function alertKeys(): Promise<string[]> {
   return rows.map((row) => row.dedupeKey ?? '');
 }
 
+// The distinct dedupe keys: each admin holds its own row under the same key.
+async function distinctAlertKeys(): Promise<string[]> {
+  return [...new Set(await alertKeys())];
+}
+
 describe('J-reports.sla hourly', () => {
   it('a request due within 12 hours gets a reminder, and within 2 hours a second one', async () => {
     await insertUser(getTestDb(), { role: 'admin' });
@@ -190,7 +195,7 @@ describe('J-reports.sla, the report, CyberTipline and deletion clocks', () => {
     const late = await insertReport(db, { createdAt: at(-(20 * HOUR_MS + MINUTE_MS)) });
     const early = await insertReport(db, { createdAt: at(-(20 * HOUR_MS - MINUTE_MS)) });
     await hourlyAndDrain(NOW);
-    const keys = await alertKeys();
+    const keys = await distinctAlertKeys();
     expect(keys).toEqual([`admin_alert:report_sla:${late.id}`]);
     expect(keys.join(' ')).not.toContain(early.id);
     const counts = await rowsPerAdmin('report_sla');
@@ -225,7 +230,7 @@ describe('J-reports.sla, the report, CyberTipline and deletion clocks', () => {
     await hourlyAndDrain(at(30 * MINUTE_MS));
     const counts = await rowsPerAdmin('removal_due');
     expect(admins.map((admin) => counts.get(admin.id))).toEqual([2, 2]);
-    expect(await alertKeys()).toEqual([
+    expect(await distinctAlertKeys()).toEqual([
       `admin_alert:removal_due:${id}:12h`,
       `admin_alert:removal_due:${id}:2h`,
     ]);
