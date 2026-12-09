@@ -8,12 +8,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { paRules } from '@citizenrun/rules/states/pa';
 import { paHolidays } from '@citizenrun/rules/states/pa/holidays';
 import { paStatewidePart } from '@citizenrun/rules/states/pa/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
@@ -311,31 +313,37 @@ describe('PA statewide family', () => {
   });
 
   it('legislative offices take their chamber eligibility', () => {
-    // Art. II, §§ 5 and 6.
-    const residency =
-      'a citizen and inhabitant of Pennsylvania for four years and of the district for one year before the election, and a resident of the district during the term';
-    const ban =
-      'no member of Congress or holder of a paid office under the United States or Pennsylvania may be a member, except an attorney-at-law or a member of the National Guard or a reserve component';
+    // Art. II, §§ 5, 6, 7 and 11: the residence in the state and in the district as two rows, the
+    // state citizenship and the two disqualifications (D-942).
+    const rest = [
+      ['residency', 'an inhabitant of Pennsylvania for the four years before the election'],
+      [
+        'residency',
+        'an inhabitant of the district for the year before the election, and a resident of the district during the term',
+      ],
+      [
+        'outside_employment_ban',
+        'no member of Congress or holder of a paid office under the United States or Pennsylvania may be a member, except an attorney-at-law or a member of the National Guard or a reserve component',
+      ],
+      ['other', 'a citizen of Pennsylvania for the four years before the election'],
+      [
+        'other',
+        'not convicted of embezzlement of public moneys, bribery, perjury or another infamous crime',
+      ],
+      ['other', 'not expelled from either House for corruption'],
+    ];
     expect(
       chamberEligibility(run.template, 'state-senate', 'state:PA|state-senate')?.map((e) => [
         e.kind,
         e.value,
       ]),
-    ).toEqual([
-      ['min_age', '25'],
-      ['residency', residency],
-      ['outside_employment_ban', ban],
-    ]);
+    ).toEqual([['min_age', '25'], ...rest]);
     expect(
       chamberEligibility(run.template, 'state-house', 'state:PA|state-house')?.map((e) => [
         e.kind,
         e.value,
       ]),
-    ).toEqual([
-      ['min_age', '21'],
-      ['residency', residency],
-      ['outside_employment_ban', ban],
-    ]);
+    ).toEqual([['min_age', '21'], ...rest]);
   });
 
   it('elections follow the schedules', () => {
@@ -399,5 +407,248 @@ describe('PA statewide family', () => {
     expect(
       tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
     ).toEqual([['independent', '2026-03-11', '2026-08-03']]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged template, the folder data/templates/pa/, with the
+// registered module, over the same saved state unit. Every expected value is written by hand from
+// the cited sections. The expansion writes an office's power rows in power id order.
+const MERGED = join(repoRoot(), 'data', 'templates', 'pa');
+const LI = 'https://www.legis.state.pa.us/WU01/LI/LI/';
+const CONSTITUTION = `${LI}CT/HTM/00/00.HTM`;
+const ADMINISTRATIVE_CODE = `${LI}US/HTM/1929/0/0175..HTM`;
+const FISCAL_CODE = `${LI}US/HTM/1929/0/0176..HTM`;
+const ATTORNEYS_ACT = `${LI}US/HTM/1980/0/0164..HTM`;
+const PUC_301 = `${LI}CT/HTM/66/00.003.001.000..HTM`;
+const SERS_5901 = `${LI}CT/HTM/71/00.059.001.000..HTM`;
+const PSERS_8501 = `${LI}CT/HTM/24/00.085.001.000..HTM`;
+const PSERS_8521 = `${LI}CT/HTM/24/00.085.021.000..HTM`;
+const PSERS_TITLES = [
+  "Public School Employees' Retirement Board, members elected by the active professional members",
+  "Public School Employees' Retirement Board, member elected by the annuitants and Class DC participants receiving distributions",
+  "Public School Employees' Retirement Board, member elected by the active nonprofessional members",
+];
+const THIRD_TUESDAY_OF_JANUARY_NEXT = {
+  month: 1,
+  day: null,
+  nth_weekday: { n: 3, weekday: 'tue' },
+  year_offset: 1,
+};
+
+describe('Pennsylvania statute pass, statewide', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: paRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return only;
+  }
+
+  function powersOf(title: string) {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  function summary(title: string) {
+    return powersOf(title).map((p) => [p.power_id, p.relevance, p.source_url]);
+  }
+
+  function mergedEntry(key: string) {
+    const found = merged.template.template.statewide.filter((e) => e.key === key);
+    expect(found, key).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return only;
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Art. IV, § 15 (the veto) and § 8(a) (the Secretary of Education); the Governor appoints the
+    // utility commissioners (66 Pa.C.S. § 301(a)), the department heads of Administrative Code
+    // § 207.1(d)(1) and five of the State Employees' Retirement Board (71 Pa.C.S. § 5901(a)).
+    expect(summary('Governor of Pennsylvania')).toEqual([
+      ['election-administration', 1, ADMINISTRATIVE_CODE],
+      ['insurance-rate-review', 1, ADMINISTRATIVE_CODE],
+      ['labor-law-enforcement', 1, ADMINISTRATIVE_CODE],
+      ['oil-gas-permits', 1, ADMINISTRATIVE_CODE],
+      ['pension-investment', 1, SERS_5901],
+      ['state-education-policy', 1, CONSTITUTION],
+      ['state-land-leasing', 1, ADMINISTRATIVE_CODE],
+      ['state-legislation', 2, CONSTITUTION],
+      ['utility-rates', 1, PUC_301],
+    ]);
+    const governor = powersOf('Governor of Pennsylvania');
+    expect(governor.find((p) => p.power_id === 'state-legislation')?.quote).toBe(
+      'Every bill which shall have passed both Houses shall be presented to the Governor; if he approves he shall sign it, but if he shall not approve he shall return it with his objections to the House in which it shall have originated, which House shall enter the objections at large upon their journal, and proceed to re-consider it.',
+    );
+    expect(governor.find((p) => p.power_id === 'utility-rates')?.quote).toBe(
+      'Thereafter, the commission shall consist of five members appointed by the Governor, by and with the advice and consent of a majority of the members of the Senate, for a term of five years.',
+    );
+    // Commonwealth Attorneys Act § 205(a): the cases the Attorney General may prosecute; the
+    // district attorneys charge the rest. The labor-law default is not carried.
+    expect(summary('Attorney General of Pennsylvania')).toEqual([
+      ['charging-decisions', 2, ATTORNEYS_ACT],
+    ]);
+    expect(powersOf('Attorney General of Pennsylvania')[0]?.quote).toBe(
+      'The Attorney General shall have the power to prosecute in any county criminal court the following cases:',
+    );
+    // The Fiscal Code § 301.2 (the investment policy) and 24 Pa.C.S. § 8501(a) (a member of the
+    // PSERS board ex officio).
+    expect(summary('State Treasurer of Pennsylvania')).toEqual([
+      ['pension-investment', 2, PSERS_8501],
+      ['public-fund-investment', 3, FISCAL_CODE],
+    ]);
+    expect(
+      powersOf('State Treasurer of Pennsylvania').find(
+        (p) => p.power_id === 'public-fund-investment',
+      )?.quote,
+    ).toMatch(/^The State Treasurer shall maintain an investment policy\./);
+    // 24 Pa.C.S. § 8521(a): the board's members are the fund's trustees, with full power to invest.
+    for (const title of PSERS_TITLES) {
+      const rows = powersOf(title);
+      expect(
+        rows.map((p) => [p.power_id, p.relevance, p.source_url]),
+        title,
+      ).toEqual([['pension-investment', 3, PSERS_8521]]);
+      expect(rows[0]?.quote, title).toBe(
+        'The members of the board shall be the trustees of the fund. Regardless of any other provision of law governing the investments of funds under the control of an administrative board of the State government, the trustees shall have exclusive control and management of the said fund and full power to invest the same',
+      );
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The Lieutenant Governor (art. IV, §§ 4 and 9: President of the Senate, chair of the Board
+    // of Pardons) and the Auditor General hold no power of the list, and their type has no default.
+    expect(powersOf('Lieutenant Governor of Pennsylvania')).toEqual([]);
+    expect(powersOf('Auditor General of Pennsylvania')).toEqual([]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. II, § 5 (age, four years in the state, one year in the district), § 6 (no paid office),
+    // § 7 (no conviction of embezzlement, bribery, perjury or an infamous crime) and § 11 (no
+    // member expelled for corruption). The constitution asks no qualified elector.
+    const rest = [
+      [
+        'residency',
+        'an inhabitant of Pennsylvania for the four years before the election',
+        CONSTITUTION,
+      ],
+      [
+        'residency',
+        'an inhabitant of the district for the year before the election, and a resident of the district during the term',
+        CONSTITUTION,
+      ],
+      [
+        'outside_employment_ban',
+        'no member of Congress or holder of a paid office under the United States or Pennsylvania may be a member, except an attorney-at-law or a member of the National Guard or a reserve component',
+        CONSTITUTION,
+      ],
+      ['other', 'a citizen of Pennsylvania for the four years before the election', CONSTITUTION],
+      [
+        'other',
+        'not convicted of embezzlement of public moneys, bribery, perjury or another infamous crime',
+        CONSTITUTION,
+      ],
+      ['other', 'not expelled from either House for corruption', CONSTITUTION],
+    ];
+    for (const [type, age] of [
+      ['state-senate', '25'],
+      ['state-house', '21'],
+    ] as const) {
+      const items = chamberEligibility(merged.template, type, `state:PA|${type}`);
+      expect(
+        items?.map((e) => [e.kind, e.value, e.source_url]),
+        type,
+      ).toEqual([['min_age', age, CONSTITUTION], ...rest]);
+    }
+    expect(
+      chamberEligibility(merged.template, 'state-senate', 'state:PA|state-senate')?.at(-1)?.quote,
+    ).toBe('A member expelled for corruption shall not thereafter be eligible to either House');
+  });
+
+  it('terms start as the law says', () => {
+    // Art. II, § 2: "Their term of service shall begin on the first day of December next after
+    // their election." Art. IV, §§ 3, 4, 4.1 and 18: the executive officers' terms run from the
+    // third Tuesday of January next ensuing the election.
+    const { template } = merged.template;
+    for (const chamber of template.legislature) {
+      expect(chamber.term_start?.value, chamber.office_type).toEqual({
+        month: 12,
+        day: 1,
+        nth_weekday: null,
+        year_offset: 0,
+      });
+      expect(chamber.term_start?.citation, chamber.office_type).toBe('Pa. Const. art. II, § 2');
+      const rule = chamber.term_start ?? null;
+      expect(rule === null ? null : termStartDate(rule.value, 2026), chamber.office_type).toBe(
+        '2026-12-01',
+      );
+    }
+    for (const [key, citation] of [
+      ['governor', 'Pa. Const. art. IV, § 3'],
+      ['lieutenant-governor', 'Pa. Const. art. IV, §§ 3 and 4'],
+      ['attorney-general', 'Pa. Const. art. IV, § 4.1'],
+      ['auditor-general', 'Pa. Const. art. IV, § 18'],
+      ['state-treasurer', 'Pa. Const. art. IV, § 18'],
+    ] as const) {
+      const entry = mergedEntry(key);
+      expect(entry.term_start?.value, key).toEqual(THIRD_TUESDAY_OF_JANUARY_NEXT);
+      expect(entry.term_start?.citation, key).toBe(citation);
+    }
+    // The Governor elected in 2026 takes office on Tuesday 19 January 2027; the row officers
+    // elected in 2028 on Tuesday 16 January 2029.
+    const governor = mergedEntry('governor').term_start ?? null;
+    expect(governor === null ? null : termStartDate(governor.value, 2026)).toBe('2027-01-19');
+    const treasurer = mergedEntry('state-treasurer').term_start ?? null;
+    expect(treasurer === null ? null : termStartDate(treasurer.value, 2028)).toBe('2029-01-16');
+    // 24 Pa.C.S. § 8501(a) gives the PSERS members three-year terms and no start day.
+    for (const key of [
+      'psers-professional-members',
+      'psers-annuitant-member',
+      'psers-nonprofessional-member',
+    ]) {
+      expect(mergedEntry(key).term_start ?? null, key).toBeNull();
+    }
+  });
+
+  it('the elected PSERS members serve without pay', () => {
+    // 24 Pa.C.S. § 8501(d): "The members of the board who are members of the system or
+    // participants in the plan shall serve without compensation."
+    for (const title of PSERS_TITLES) {
+      const o = mergedOffice(title);
+      expect([o.pay_kind, o.pay_amount_cents, o.pay_period, o.pay_annual_cents], title).toEqual([
+        'none',
+        0,
+        'year',
+        0,
+      ]);
+    }
+    expect(mergedEntry('psers-annuitant-member').pay).toEqual({
+      kind: 'none',
+      amount_cents: 0,
+      period: 'year',
+      source_url: PSERS_8501,
+      quote:
+        'The members of the board who are members of the system or participants in the plan shall serve without compensation.',
+      citation: '24 Pa.C.S. § 8501(d)',
+    });
+    // The executive offices' pay stays null: the Public Official Compensation Law states 1995
+    // amounts raised each year by the cost of living.
+    expect(mergedOffice('Governor of Pennsylvania').pay_annual_cents).toBeNull();
   });
 });
