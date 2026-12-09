@@ -9,11 +9,13 @@ import { FilingFormatError } from '../../types.ts';
 import type { ParseContext, RawPart } from '../../types.ts';
 import {
   TN_SOS_COLUMNS,
+  TN_SOS_PRIMARY_COLUMNS,
   combineTnParts,
   listLinks,
   parseTnLists,
   resolveTnElection,
   splitOffice,
+  tnFiledOn,
   tnLabelOfFile,
   tnSos,
 } from './adapter.ts';
@@ -281,5 +283,109 @@ describe('combineTnParts', () => {
     expect(tnSos.id).toBe('tn-sos');
     expect(tnSos.class).toBe('fragmented');
     expect(tnSos.coversLocalOffices).toBe(false);
+  });
+});
+
+describe('the August primary lists', () => {
+  const fetchedAt = '2026-12-09T16:59:45.000Z';
+  /** The context with the August 6, 2026 primaries of the governor's office. */
+  const primaryContext: ParseContext = {
+    ...context,
+    elections: [
+      ...context.elections,
+      {
+        key: 'tn-governor-of-tennessee|2026-08-06|primary|republican',
+        officeSlug: 'tn-governor-of-tennessee',
+        date: '2026-08-06',
+        kind: 'primary',
+        party: 'republican',
+      },
+      {
+        key: 'tn-governor-of-tennessee|2026-08-06|primary|democratic',
+        officeSlug: 'tn-governor-of-tennessee',
+        date: '2026-08-06',
+        kind: 'primary',
+        party: 'democratic',
+      },
+    ],
+  };
+
+  async function part(
+    name: string,
+    label: string | null,
+    rows: readonly (readonly string[])[],
+  ): Promise<RawPart> {
+    return {
+      url: `${DOC}${name}`,
+      label,
+      fetchedAt,
+      body: await writeXlsx([{ name: 'Sheet1', rows }]),
+    };
+  }
+
+  it('reads the status and filing date, withholds independents and widens a November part', async () => {
+    const governor = await part('Governor_2026.xlsx', 'August 2026', [
+      ['Office', 'Candidate', 'Party Name', 'City', 'Filing Date', 'Status'],
+      ['Governor', 'Fixture Person', 'Republican', 'Testville', '3/6/2026', 'Signatures Approved'],
+      ['Governor', 'Other Person', 'Independent', 'Testville', '2/2/2026', 'Signatures Approved'],
+    ]);
+    const senate = await part('TNSenate_2026.xlsx', 'August 2026', [
+      ['Office', 'Candidate', 'Party', 'City', 'Filed', 'Status'],
+      [
+        'Tennessee Senate District 1',
+        'Third Person',
+        'Democratic',
+        'Testville',
+        '4/4',
+        'Signatures Approved',
+      ],
+      ['Tennessee Senate District 1', 'Fourth Person', 'Democratic', 'Testville', '4/4', 'Pending'],
+    ]);
+    const house = await part('TNHouse_Nov2026.xlsx', 'November 2026', [
+      ['Office', 'Candidate', 'Party', 'City'],
+      ['Tennessee House of Representatives District 3', 'Fifth Person', 'Republican', 'Testville'],
+    ]);
+    const combined = combineTnParts([senate, house, governor]);
+    expect(combineTnParts([governor, senate, house])).toEqual(combined);
+    const rows: string[][] = parseCsv(Buffer.from(combined).toString('utf8'));
+    expect(rows[0]).toEqual(['PartUrl', 'PartLabel', ...TN_SOS_PRIMARY_COLUMNS]);
+    expect(rows.find((row) => row[3] === 'Fifth Person')?.slice(6)).toEqual(['', '']);
+
+    const result = parseTnLists(combined, primaryContext);
+    expect(result.errors).toBe(1);
+    expect(result.withheld).toBe(1);
+    expect(result.statusLabels).toEqual(['Pending', 'Signatures Approved']);
+    const byName = new Map(result.rows.map((filing) => [filing.row.name, filing]));
+    expect([...byName.keys()].sort()).toEqual(['Fifth Person', 'Fixture Person', 'Third Person']);
+    const fixture = byName.get('Fixture Person');
+    expect(fixture?.row.status).toBe('qualified');
+    expect(fixture?.row.filed_on).toBe('2026-03-06');
+    expect(fixture?.row.election_date).toBe('2026-08-06');
+    expect(fixture?.electionKind).toBe('primary');
+    expect(fixture?.officeHint).toBe('tn-governor-of-tennessee');
+    expect(byName.get('Third Person')?.row.filed_on).toBeNull();
+    expect(byName.get('Fifth Person')?.row.election_date).toBe('2026-11-03');
+    expect(byName.get('Fifth Person')?.row.filed_on).toBeNull();
+    for (const filing of result.rows) {
+      expect(AllowedFilingRowSchema.parse(filing.row)).toEqual(filing.row);
+    }
+    expectNoPersonalData(result.rows);
+    expect(JSON.stringify(result.rows)).not.toContain('Testville');
+  });
+
+  it('reads a filing date only when it is one', () => {
+    expect(tnFiledOn('3/6/2026')).toBe('2026-03-06');
+    expect(tnFiledOn(' 12/10/2025 ')).toBe('2025-12-10');
+    expect(tnFiledOn('4/4')).toBeNull();
+    expect(tnFiledOn('2/30/2026')).toBeNull();
+    expect(tnFiledOn('')).toBeNull();
+  });
+
+  it('refuses a primary list whose last columns are not the filing and status columns', async () => {
+    const other = await part('Governor_2026.xlsx', 'August 2026', [
+      ['Office', 'Candidate', 'Party Name', 'City', 'Address', 'Phone'],
+      ['Governor', 'Fixture Person', 'Republican', 'Testville', '123 Fixture St', '555-0100'],
+    ]);
+    expect(() => combineTnParts([other])).toThrow(FilingFormatError);
   });
 });
