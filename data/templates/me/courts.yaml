@@ -35,6 +35,11 @@ government_types:
           quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
           citation: 'Me. Const. art. VI, §6'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+          quote: 'they enter upon the discharge of their duties on the first day of January following their election'
+          citation: '4 M.R.S. §301'
         schedule: 'me_court_probate'
         track_set: 'me_court_probate'
         partisan:
@@ -103,6 +108,11 @@ government_types:
           quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
           citation: 'Me. Const. art. VI, §6'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+          quote: 'they enter upon the discharge of their duties on the first day of January following their election'
+          citation: '4 M.R.S. §301'
         schedule: 'me_court_probate'
         track_set: 'me_court_probate'
         partisan:
@@ -171,6 +181,11 @@ government_types:
           quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
           citation: 'Me. Const. art. VI, §6'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+          quote: 'they enter upon the discharge of their duties on the first day of January following their election'
+          citation: '4 M.R.S. §301'
         schedule: 'me_court_probate'
         track_set: 'me_court_probate'
         partisan:
@@ -239,6 +254,11 @@ government_types:
           quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
           citation: 'Me. Const. art. VI, §6'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+          quote: 'they enter upon the discharge of their duties on the first day of January following their election'
+          citation: '4 M.R.S. §301'
         schedule: 'me_court_probate'
         track_set: 'me_court_probate'
         partisan:
@@ -307,6 +327,11 @@ government_types:
           quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
           citation: 'Me. Const. art. VI, §6'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+          quote: 'they enter upon the discharge of their duties on the first day of January following their election'
+          citation: '4 M.R.S. §301'
         schedule: 'me_court_probate'
         track_set: 'me_court_probate'
         partisan:
@@ -375,6 +400,11 @@ government_types:
           quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
           citation: 'Me. Const. art. VI, §6'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+          quote: 'they enter upon the discharge of their duties on the first day of January following their election'
+          citation: '4 M.R.S. §301'
         schedule: 'me_court_probate'
         track_set: 'me_court_probate'
         partisan:
@@ -443,6 +473,11 @@ government_types:
           quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
           citation: 'Me. Const. art. VI, §6'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+          quote: 'they enter upon the discharge of their duties on the first day of January following their election'
+          citation: '4 M.R.S. §301'
         schedule: 'me_court_probate'
         track_set: 'me_court_probate'
         partisan:
@@ -511,6 +546,11 @@ government_types:
           quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
           citation: 'Me. Const. art. VI, §6'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+          quote: 'they enter upon the discharge of their duties on the first day of January following their election'
+          citation: '4 M.R.S. §301'
         schedule: 'me_court_probate'
         track_set: 'me_court_probate'
         partisan:
@@ -579,6 +619,11 @@ government_types:
           quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
           citation: 'Me. Const. art. VI, §6'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+          quote: 'they enter upon the discharge of their duties on the first day of January following their election'
+          citation: '4 M.R.S. §301'
         schedule: 'me_court_probate'
         track_set: 'me_court_probate'
         partisan:
@@ -647,6 +692,11 @@ government_types:
           quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
           citation: 'Me. Const. art. VI, §6'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+          quote: 'they enter upon the discharge of their duties on the first day of January following their election'
+          citation: '4 M.R.S. §301'
         schedule: 'me_court_probate'
         track_set: 'me_court_probate'
         partisan:
@@ -715,6 +765,11 @@ government_types:
           quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
           citation: 'Me. Const. art. VI, §6'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+          quote: 'they enter upon the discharge of their duties on the first day of January following their election'
+          citation: '4 M.R.S. §301'
         schedule: 'me_court_probate'
         track_set: 'me_court_probate'
         partisan:
@@ -783,6 +838,11 @@ government_types:
           quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
           citation: 'Me. Const. art. VI, §6'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+          quote: 'they enter upon the discharge of their duties on the first day of January following their election'
+          citation: '4 M.R.S. §301'
         schedule: 'me_court_probate'
         track_set: 'me_court_probate'
         partisan:
@@ -851,6 +911,11 @@ government_types:
           quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
           citation: 'Me. Const. art. VI, §6'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+          quote: 'they enter upon the discharge of their duties on the first day of January following their election'
+          citation: '4 M.R.S. §301'
         schedule: 'me_court_probate'
         track_set: 'me_court_probate'
         partisan:
@@ -919,6 +984,11 @@ government_types:
           quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
           citation: 'Me. Const. art. VI, §6'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+          quote: 'they enter upon the discharge of their duties on the first day of January following their election'
+          citation: '4 M.R.S. §301'
         schedule: 'me_court_probate'
         track_set: 'me_court_probate'
         partisan:
@@ -987,6 +1057,11 @@ government_types:
           quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
           citation: 'Me. Const. art. VI, §6'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+          quote: 'they enter upon the discharge of their duties on the first day of January following their election'
+          citation: '4 M.R.S. §301'
         schedule: 'me_court_probate'
         track_set: 'me_court_probate'
         partisan:
@@ -1055,6 +1130,11 @@ government_types:
           quote: 'shall hold their offices for 4 years, commencing on the first day of January next after their election.'
           citation: 'Me. Const. art. VI, §6'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html'
+          quote: 'they enter upon the discharge of their duties on the first day of January following their election'
+          citation: '4 M.R.S. §301'
         schedule: 'me_court_probate'
         track_set: 'me_court_probate'
         partisan:
