@@ -20,6 +20,7 @@ import {
   takeSearchFocusRequest,
 } from '@/lib/navigation';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { FIXTURE_BELL_ID, fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { location } from '@/platform/location';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -40,7 +41,7 @@ import type { MapSelection, OfficeMapHandle } from '../map/office-map.types';
 
 import { FIXTURE_EXPLORE_OFFICES } from './__fixtures__/explore-offices';
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
-import type { ExploreReadyData, ExploreViewModel } from './explore.types';
+import type { ExploreCell, ExploreReadyData, ExploreViewModel } from './explore.types';
 import { useExploreViewModel } from './use-explore-view-model';
 import type { UseExploreViewModelInput } from './use-explore-view-model';
 
@@ -155,6 +156,11 @@ function searchResult(searchId: string | null): SearchResult {
   };
 }
 
+/** The office id of an office cell, or the post id of a post cell. */
+function idOf(cell: ExploreCell): string {
+  return cell.kind === 'office' ? cell.office.office.id : cell.post.id;
+}
+
 let stub: ApiStub;
 
 function useRoutes(overrides: Routes = {}): void {
@@ -265,12 +271,9 @@ describe('useExploreViewModel', () => {
     expect(data.grid.source).toBe('mix');
     expect(data.total).toBeNull();
     expect(data.grid.status).toBe('end');
-    expect(data.grid.items.map((cell) => cell.office.office.id)).toEqual([
-      TREASURER.id,
-      WARD_3.id,
-      SCHOOL.id,
-    ]);
-    expect(data.grid.items[0]?.office.actions.runState).toBe('idle');
+    expect(data.grid.items.map(idOf)).toEqual([TREASURER.id, WARD_3.id, SCHOOL.id]);
+    const first = data.grid.items[0];
+    expect(first?.kind === 'office' ? first.office.actions.runState : null).toBe('idle');
     expect(data.viewerIssueIds).toEqual(['schools', 'transit']);
     expect(data.activeFilterCount).toBe(0);
     expect(data.mode).toBe('grid');
@@ -341,11 +344,7 @@ describe('useExploreViewModel', () => {
       dataOf(hook).grid.onRetryMore();
     });
     await until(() => dataOf(hook).grid.status === 'end');
-    expect(dataOf(hook).grid.items.map((cell) => cell.office.office.id)).toEqual([
-      TREASURER.id,
-      WARD_3.id,
-      SCHOOL.id,
-    ]);
+    expect(dataOf(hook).grid.items.map(idOf)).toEqual([TREASURER.id, WARD_3.id, SCHOOL.id]);
     expect(requests('GET', '/v1/explore').map((request) => request.query)).toEqual([
       {},
       { issue: 'climate' },
@@ -371,10 +370,7 @@ describe('useExploreViewModel', () => {
     ]);
     expect(dataOf(hook).total).toBe(38);
     expect(dataOf(hook).activeFilterCount).toBe(2);
-    expect(dataOf(hook).grid.items.map((cell) => cell.office.office.id)).toEqual([
-      TREASURER.id,
-      COMMISSION.id,
-    ]);
+    expect(dataOf(hook).grid.items.map(idOf)).toEqual([TREASURER.id, COMMISSION.id]);
   });
 
   it('counts pending filters after 300 ms and drops the earlier count', async () => {
@@ -994,5 +990,63 @@ describe('useExploreViewModel', () => {
       setScreenFocused(true);
     });
     expect(dataOf(hook).search.focusSeq).toBe(3);
+  });
+
+  it('follow from search is optimistic', async () => {
+    const bell = fixtureUser({ id: FIXTURE_BELL_ID, handle: 'test_bell', name: 'Bell Fixture' });
+    const followPath = `/v1/users/${bell.id}/follow`;
+    let followedOnServer = false;
+    useRoutes({
+      'GET /v1/search': () =>
+        json(200, {
+          searchId: null,
+          intent: 'name',
+          powers: [],
+          items: [
+            { kind: 'office', office: WARD_3, via: 'name', powerId: null },
+            { kind: 'user', user: { ...bell, viewer: { following: followedOnServer } } },
+          ],
+        } satisfies SearchResult),
+      [`POST ${followPath}`]: () => {
+        followedOnServer = true;
+        return json(200, { following: true, followerCount: 1 });
+      },
+    });
+    // The follow is held until released; every other request goes straight through.
+    const stubbed = globalThis.fetch;
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (url.endsWith(followPath)) await gate;
+      return stubbed(input, init);
+    });
+
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook).search.onQueryChange('test_b');
+    });
+    await tick(300);
+    await until(() => dataOf(hook).search.users.length === 1);
+    const [row] = dataOf(hook).search.users;
+    expect(row?.href).toBe('/u/test_bell');
+    expect(row?.user.viewer.following).toBe(false);
+
+    act(() => {
+      row?.onToggleFollow?.();
+    });
+    await tick(5);
+    // The row flips before the server answers.
+    expect(requests('POST', followPath)).toEqual([]);
+    expect(dataOf(hook).search.users[0]?.user.viewer.following).toBe(true);
+
+    release();
+    await until(() => requests('POST', followPath).length === 1);
+    await tick(5);
+    expect(dataOf(hook).search.users[0]?.user.viewer.following).toBe(true);
+    // The text stays in the search's own query; the follow carries none of it.
+    expect(JSON.stringify(requests('POST', followPath))).not.toContain('test_b');
   });
 });

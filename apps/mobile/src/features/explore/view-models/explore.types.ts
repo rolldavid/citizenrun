@@ -1,7 +1,7 @@
 // SCR-explore: the view-model the Explore screen draws.
-import type { ErrorCode, GeoSuggestion, Issue } from '@citizenrun/shared';
+import type { ErrorCode, GeoSuggestion, Issue, PostView } from '@citizenrun/shared';
 
-import type { Href, OfficeEntry, Paged } from '@/lib/view-models/common.types';
+import type { Href, OfficeEntry, Paged, UserEntry } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
 
 import type { OfficeMapProps } from '../map/office-map.types';
@@ -28,7 +28,9 @@ export const DEFAULT_EXPLORE_FILTERS: ExploreFilters = {
   sort: 'opportunity',
 };
 
-export type ExploreCell = { kind: 'office'; office: OfficeEntry }; // SCR-explore
+export type ExploreCell =
+  | { kind: 'office'; office: OfficeEntry } // SCR-explore
+  | { kind: 'post'; post: PostView; href: Href }; // SCR-explore: a post cell, '/p/<id>'
 
 export type ExploreSearch = {
   active: boolean; // focused || text.trim() !== ''
@@ -36,6 +38,7 @@ export type ExploreSearch = {
   status: 'idle' | 'loading' | 'ready' | 'error';
   places: readonly { id: string; label: string; kind: GeoSuggestion['kind'] }[];
   offices: readonly OfficeEntry[];
+  users: readonly UserEntry[]; // SCR-explore: the Accounts rows, in the API's order
   onQueryChange: (text: string) => void;
   onFocusChange: (focused: boolean) => void;
   onSelectPlace: (id: string) => void;

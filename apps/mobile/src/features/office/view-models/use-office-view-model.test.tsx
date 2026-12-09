@@ -14,10 +14,16 @@ import { fixtureDeclarationDetail } from '@/lib/view-models/__fixtures__/civic';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply, StubRoute } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
+import { shareFake } from '@/test/platform/share';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
-import { officeCandidates, officeDeclaredRunners, officeReady } from './office.fixtures';
+import {
+  officeCandidates,
+  officeDeclaredRunners,
+  officePosts,
+  officeReady,
+} from './office.fixtures';
 import type { OfficeReadyData, OfficeViewModel } from './office.types';
 import { useOfficeViewModel } from './use-office-view-model';
 
@@ -47,6 +53,15 @@ function detailRoute(reply: StubReply | ((index: number) => StubReply)): StubRou
   };
 }
 
+/** E-OFF-03 for the fixture office: one page of these posts. */
+function postsRoute(items: readonly unknown[], nextCursor: string | null = null): StubRoute {
+  return {
+    method: 'GET',
+    path: `/v1/offices/${OFFICE.id}/posts`,
+    reply: json(200, { items, nextCursor }),
+  };
+}
+
 let stub: ApiStub;
 const failures: OptimisticFailure[] = [];
 let unsubscribe: () => void = () => undefined;
@@ -65,6 +80,7 @@ afterEach(() => {
   resetRouterMock();
   resetNavigationState();
   resetSessionPresence();
+  shareFake.reset();
 });
 
 /** Mounts the hook and records the status of every render. */
@@ -420,5 +436,88 @@ describe('useOfficeViewModel', () => {
     );
     expect(declaredRunners.entries[0]?.entry.href).toBe('/u/test_ames');
     expect(declaredRunners.onShowAll).not.toBeNull();
+  });
+
+  it('shares the office link', async () => {
+    stub.use([ISSUES, detailRoute(json(200, OFFICE)), postsRoute([])]);
+    const hook = await loaded();
+    const data = readyOf(hook.result.current);
+    expect(data.shareMenu.open).toBe(false);
+    expect(data.menu.onShare).toBe(data.share);
+    expect([data.menu.onReport, data.menu.onBlock, data.menu.onDelete]).toEqual([null, null, null]);
+
+    act(() => {
+      readyOf(hook.result.current).share?.();
+    });
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).shareMenu.open).toBe(true);
+    });
+    const [prepared] = shareFake.calls;
+    expect(shareFake.calls).toHaveLength(1);
+    expect(prepared?.op).toBe('prepare');
+    // A link request: the share image is not fetched before milestone 6.
+    expect(prepared?.kind).toBe('link');
+    expect(prepared?.url.endsWith(`/office/${SLUG}`)).toBe(true);
+  });
+
+  it('a declared runner can be reported', async () => {
+    const withRunners = readyOf(officeDeclaredRunners).office;
+    const declarationId = withRunners.declaredRunners[0]?.id ?? '';
+    stub.use([
+      ISSUES,
+      detailRoute(json(200, withRunners)),
+      postsRoute([]),
+      {
+        method: 'POST',
+        path: '/v1/reports',
+        reply: json(201, { id: '01890000-0000-7000-8000-000000000741' }),
+      },
+    ]);
+    const hook = await loaded();
+
+    act(() => {
+      readyOf(hook.result.current).report.onOpen({ type: 'declaration', id: declarationId });
+    });
+    expect(readyOf(hook.result.current).report.target).toEqual({
+      type: 'declaration',
+      id: declarationId,
+    });
+    act(() => {
+      readyOf(hook.result.current).report.onSubmit({ reason: 'impersonation', note: null });
+    });
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).report.status).toBe('sent');
+    });
+    expect(requests('POST', '/v1/reports').map((request) => request.body)).toEqual([
+      { targetType: 'declaration', targetId: declarationId, reason: 'impersonation', note: null },
+    ]);
+  });
+
+  it('posts that tag the office fill block 16, never before the page', async () => {
+    const tagged = readyOf(officePosts).posts?.items.map((cell) => cell.post) ?? [];
+    const noMedia = { ...tagged[0], id: '01890000-0000-7000-8000-000000001899', media: [] };
+    stub.use([
+      ISSUES,
+      detailRoute(json(200, OFFICE)),
+      postsRoute([...tagged, noMedia], 'cursor-2'),
+    ]);
+    const hook = await loaded();
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).posts?.items).toHaveLength(6);
+    });
+    const posts = readyOf(hook.result.current).posts;
+    // A post with no finished media has no cell.
+    expect(posts?.items.map((cell) => cell.href)).toEqual(tagged.map((each) => `/p/${each.id}`));
+    expect(posts?.status).toBe('ready');
+    expect(requests('GET', `/v1/offices/${OFFICE.id}/posts`)[0]?.query).toEqual({ limit: '6' });
+  });
+
+  it('an office with no tagged posts draws no posts block', async () => {
+    stub.use([ISSUES, detailRoute(json(200, OFFICE)), postsRoute([])]);
+    const hook = await loaded();
+    await waitFor(() => {
+      expect(requests('GET', `/v1/offices/${OFFICE.id}/posts`)).toHaveLength(1);
+    });
+    expect(readyOf(hook.result.current).posts).toBeNull();
   });
 });

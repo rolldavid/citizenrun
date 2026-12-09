@@ -9,6 +9,7 @@ import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 
 import {
+  activityAction,
   activityHref,
   activityListStatus,
   buildActivity,
@@ -176,21 +177,66 @@ describe('isShownInActivity', () => {
       .filter(isShownInActivity)
       .map((n) => n.type);
     expect(shown).toEqual([
+      'like',
+      'comment',
+      'reply',
+      'follow',
+      'tag',
       'public_declaration',
       'deadline_reminder',
       'deadline_changed',
+      'report_outcome',
       'account_notice',
     ]);
-    expect(
-      isShownInActivity({
-        ...VIEWS.account_notice,
-        notice: 'suspended',
-        subjectType: 'user',
-      }),
-    ).toBe(false);
     expect(isShownInActivity({ ...VIEWS.public_declaration, actors: [], actorCount: 0 })).toBe(
       false,
     );
+  });
+
+  it('social rows show and later kinds do not', () => {
+    for (const type of ['like', 'comment', 'reply', 'follow', 'tag', 'report_outcome'] as const) {
+      expect(isShownInActivity(VIEWS[type]), type).toBe(true);
+    }
+    for (const notice of [
+      'suspended',
+      'restored',
+      'content_removed',
+      'post_failed',
+      'profile_reset',
+      'export_ready',
+    ] as const) {
+      expect(isShownInActivity({ ...VIEWS.account_notice, notice }), notice).toBe(true);
+    }
+    expect(isShownInActivity(VIEWS.repost)).toBe(false);
+    expect(isShownInActivity(VIEWS.claim_prompt)).toBe(false);
+    expect(isShownInActivity(VIEWS.help_offer)).toBe(false);
+    expect(isShownInActivity(VIEWS.new_filing)).toBe(false);
+    expect(isShownInActivity(VIEWS.claim_decision)).toBe(false);
+    expect(isShownInActivity({ ...VIEWS.account_notice, notice: 'links_approved' })).toBe(false);
+    expect(isShownInActivity({ ...VIEWS.account_notice, notice: 'links_rejected' })).toBe(false);
+    // E-NOTIF-01 never lists it (D-801); were it sent, it is dropped like an unknown type.
+    const adminAlert = { ...COMMON, type: 'admin_alert' } as unknown as NotificationView;
+    expect(isShownInActivity(adminAlert)).toBe(false);
+    expect(activityHref(adminAlert)).toBeNull();
+  });
+
+  it('an unknown notice kind is dropped', () => {
+    const unknownNotice = {
+      ...VIEWS.account_notice,
+      notice: 'a_later_notice',
+    } as unknown as NotificationView;
+    const unknownType = { ...COMMON, type: 'a_later_type' } as unknown as NotificationView;
+    expect(isShownInActivity(unknownNotice)).toBe(false);
+    expect(isShownInActivity(unknownType)).toBe(false);
+    const built = buildActivity({
+      pages: [page([unknownNotice, unknownType, { ...VIEWS.like, id: id(3) }])],
+      zone: 'America/New_York',
+      onOpen: noop,
+      onToggleFollow: noop,
+    });
+    expect(built.days.flatMap((day) => day.rows.map((row) => row.notification.id))).toEqual([
+      id(3),
+    ]);
   });
 });
 
@@ -213,9 +259,68 @@ describe('activityHref', () => {
   });
 
   it('has no link for a kind it does not draw', () => {
-    expect(activityHref(VIEWS.like)).toBeNull();
+    expect(activityHref(VIEWS.repost)).toBeNull();
     expect(activityHref(VIEWS.claim_prompt)).toBeNull();
-    expect(activityHref({ ...VIEWS.account_notice, notice: 'suspended' })).toBeNull();
+    expect(activityHref({ ...VIEWS.account_notice, notice: 'links_approved' })).toBeNull();
+  });
+
+  it('each row links where the push goes', () => {
+    expect(activityHref(VIEWS.like)).toBe(`/p/${OTHER_ID}`);
+    expect(activityHref(VIEWS.comment)).toBe(`/p/${OTHER_ID}`);
+    expect(activityHref(VIEWS.reply)).toBe(`/p/${OTHER_ID}`);
+    expect(activityHref(VIEWS.tag)).toBe(`/p/${OTHER_ID}`);
+    // The newest follower, never the viewer's own profile; a grouped follow links to that one too.
+    expect(activityHref(VIEWS.follow)).toBe('/u/test_ames');
+    const newest = { ...USER, id: id(903), handle: 'test_bell' };
+    expect(activityHref({ ...VIEWS.follow, actors: [newest, USER], actorCount: 4, count: 4 })).toBe(
+      '/u/test_bell',
+    );
+    expect(activityHref({ ...VIEWS.follow, actors: [], actorCount: 0 })).toBeNull();
+    expect(activityHref(VIEWS.report_outcome)).toBe('/activity');
+    expect(activityHref({ ...VIEWS.report_outcome, outcome: 'dismissed' })).toBe('/activity');
+    const notices = {
+      suspended: '/settings',
+      restored: '/settings',
+      export_ready: '/settings',
+      content_removed: '/activity',
+      post_failed: '/activity',
+      profile_reset: '/profile',
+    } as const;
+    for (const [notice, href] of Object.entries(notices)) {
+      expect(
+        activityHref({ ...VIEWS.account_notice, notice: notice as keyof typeof notices }),
+        notice,
+      ).toBe(href);
+    }
+  });
+});
+
+describe('activityAction', () => {
+  it('a single new follower can be followed back', () => {
+    const toggled: string[] = [];
+    const action = activityAction(VIEWS.follow, (user) => {
+      toggled.push(user.handle);
+    });
+    expect(action).toMatchObject({ kind: 'follow', following: false });
+    if (action?.kind !== 'follow') throw new Error('expected a follow action');
+    action.onToggle();
+    expect(toggled).toEqual(['test_ames']);
+    const followed = activityAction(
+      { ...VIEWS.follow, actors: [{ ...USER, viewer: { following: true } }] },
+      noop,
+    );
+    expect(followed).toMatchObject({ kind: 'follow', following: true });
+  });
+
+  it('a grouped follow has no action', () => {
+    const second = { ...USER, id: id(904), handle: 'test_cruz' };
+    expect(
+      activityAction({ ...VIEWS.follow, actors: [USER, second], actorCount: 2, count: 2 }, noop),
+    ).toBeNull();
+    expect(activityAction({ ...VIEWS.follow, actors: [], actorCount: 1 }, noop)).toBeNull();
+    for (const n of [VIEWS.like, VIEWS.comment, VIEWS.public_declaration, VIEWS.report_outcome]) {
+      expect(activityAction(n, noop), n.type).toBeNull();
+    }
   });
 });
 
@@ -230,6 +335,7 @@ describe('buildActivity', () => {
         pages: [page([early, late])],
         zone: 'America/New_York',
         onOpen: noop,
+        onToggleFollow: noop,
       });
       return built.days.map((day) => [day.date, day.rows.map((row) => row.notification.id)]);
     };
@@ -252,6 +358,7 @@ describe('buildActivity', () => {
       pages: [page([a, b, c]), page([d])],
       zone: 'America/New_York',
       onOpen: noop,
+      onToggleFollow: noop,
     });
     expect(built.days.map((day) => day.date)).toEqual(['2027-03-07', '2027-03-06', '2027-03-05']);
     expect(built.days[0]?.rows.map((row) => row.notification.id)).toEqual([id(1), id(2)]);
@@ -275,6 +382,7 @@ describe('buildActivity', () => {
       ],
       zone: 'America/New_York',
       onOpen: noop,
+      onToggleFollow: noop,
     });
     expect(built.pinned.map((row) => row.notification.id)).toEqual([id(10)]);
     const dayIds = built.days.flatMap((day) => day.rows.map((row) => row.notification.id));
@@ -285,22 +393,36 @@ describe('buildActivity', () => {
     );
   });
 
-  it('builds each row with its link, no action, and an open callback', () => {
+  it('builds each row with its link, its action, and an open callback', () => {
     const opened: string[] = [];
+    const followed: string[] = [];
     const n = declaration(1, '2027-03-05T15:00:00Z');
     const built = buildActivity({
-      pages: [page([n, { ...VIEWS.like, id: id(2) }])],
+      pages: [
+        page([
+          n,
+          { ...VIEWS.repost, id: id(2) },
+          { ...VIEWS.follow, id: id(3), createdAt: '2027-03-05T14:00:00Z' },
+        ]),
+      ],
       zone: 'America/New_York',
       onOpen: (row) => {
         opened.push(row.id);
       },
+      onToggleFollow: (user) => {
+        followed.push(user.id);
+      },
     });
-    const row = built.days[0]?.rows[0];
-    expect(built.days[0]?.rows).toHaveLength(1);
+    const [row, follow] = built.days[0]?.rows ?? [];
+    expect(built.days[0]?.rows).toHaveLength(2);
     expect(row?.href).toBe('/office/fixture-county-treasurer');
     expect(row?.action).toBeNull();
     row?.onOpen();
     expect(opened).toEqual([id(1)]);
+    expect(follow?.href).toBe('/u/test_ames');
+    if (follow?.action?.kind !== 'follow') throw new Error('expected a follow action');
+    follow.action.onToggle();
+    expect(followed).toEqual([USER.id]);
   });
 });
 
@@ -317,7 +439,7 @@ describe('unreadHeads', () => {
         [{ ...VIEWS.deadline_changed, id: id(4) }],
         'next',
       ),
-      page([{ ...VIEWS.like, id: id(5) }, declaration(6, '2027-03-06T15:00:00Z')], [], 'next'),
+      page([{ ...VIEWS.repost, id: id(5) }, declaration(6, '2027-03-06T15:00:00Z')], [], 'next'),
       page([
         { ...VIEWS.account_notice, id: id(7) },
         { ...VIEWS.deadline_reminder, id: id(8) },

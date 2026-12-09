@@ -105,6 +105,7 @@ export const office = {
     effort: 'How hard, how much',
     sources: 'Sources',
     running: 'Who is running',
+    posts: 'Posts',
   },
   results: {
     caption: 'Past results',
@@ -303,6 +304,10 @@ export const office = {
     showAll: 'Show all {{count}}',
     says: "Says they're running",
     declared: "Says they're running, not verified",
+    menu: 'Options for @{{handle}}',
+  },
+  posts: {
+    more: 'Show more',
   },
   actionCard: {
     daysLeft_one: '{{count}} day left to file',

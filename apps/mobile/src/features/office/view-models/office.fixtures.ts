@@ -6,11 +6,20 @@ import type {
   FilingTrack,
   OfficeDetail,
   PersonSummary,
+  PostView,
   PublicDeclarationView,
   ResultView,
   UserSummary,
 } from '@citizenrun/shared';
 
+import {
+  fixtureBlockFlow,
+  fixtureItemMenu,
+  fixturePhotoMedia,
+  fixturePost,
+  fixtureReportFlow,
+  fixtureShareMenu,
+} from '@/lib/view-models/__fixtures__/social';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import { declaredRunnerEntry } from './office.build';
@@ -631,8 +640,14 @@ const officeReadyData: OfficeReadyData = {
       entry: { person: CAROL_WYNN, href: '/c/carol-wynn', onToggleFollow: null },
     },
   ],
+  posts: null,
   mapRow: { onOpen: noop },
   fieldReport: FIELD_REPORT_IDLE,
+  share: noop,
+  shareMenu: fixtureShareMenu(),
+  menu: fixtureItemMenu({ onShare: noop }),
+  report: fixtureReportFlow(),
+  block: fixtureBlockFlow(),
   onOpenSource: noop,
   onRefresh: noop,
 };
@@ -1193,6 +1208,47 @@ export const officeSingleIssue: OfficeViewModel = ready({
   }),
   singleIssue: { issueId: 'property-taxes', onSelect: noop },
 });
+
+/** Six live posts that tag the fixture office, each with one photo. */
+const OFFICE_POSTS: readonly PostView[] = Array.from({ length: 6 }, (_each, index) =>
+  fixturePost({
+    id: `01890000-0000-7000-8000-${String(1860 + index).padStart(12, '0')}`,
+    media: [fixturePhotoMedia(index)],
+    tags: [
+      {
+        targetType: 'office',
+        id: OFFICE.id,
+        label: OFFICE.title,
+        slug: OFFICE.slug,
+        handle: null,
+      },
+    ],
+  }),
+);
+
+// Block 16 with its first page of six and more to load.
+export const officePosts: OfficeViewModel = ready({
+  ...officeReadyData,
+  posts: {
+    items: OFFICE_POSTS.map((post) => ({ post, href: `/p/${post.id}` })),
+    status: 'ready',
+    onEndReached: noop,
+    onRetryMore: noop,
+  },
+});
+
+// The report sheet open on a declared runner, chosen from the runner's row.
+export const officeReportSheet: OfficeViewModel = (() => {
+  const data = dataOf(officeDeclaredRunners);
+  const [first] = data.declaredRunners.entries;
+  if (first === undefined) {
+    throw new Error('expected a declared runner');
+  }
+  return ready({
+    ...data,
+    report: fixtureReportFlow({ target: { type: 'declaration', id: first.declaration.id } }),
+  });
+})();
 
 export const officeLongName: OfficeViewModel = ready(longNameData);
 

@@ -1,5 +1,5 @@
 import { assertNever, localDateTimeIn, notificationDeepLink } from '@citizenrun/shared';
-import type { NotificationView, NotificationsPage } from '@citizenrun/shared';
+import type { NotificationView, NotificationsPage, UserSummary } from '@citizenrun/shared';
 
 import type { Href, Paged } from '@/lib/view-models/common.types';
 
@@ -15,27 +15,45 @@ export function isShownInActivity(n: NotificationView): boolean {
       return n.actors.length > 0;
     case 'deadline_reminder':
     case 'deadline_changed':
-      return true;
-    case 'account_notice':
-      return n.notice === 'export_ready';
     case 'like':
     case 'comment':
     case 'reply':
-    case 'repost':
     case 'follow':
     case 'tag':
+    case 'report_outcome':
+      return true;
+    case 'account_notice':
+      switch (n.notice) {
+        case 'suspended':
+        case 'restored':
+        case 'content_removed':
+        case 'post_failed':
+        case 'profile_reset':
+        case 'export_ready':
+          return true;
+        case 'links_approved':
+        case 'links_rejected':
+          return false;
+        default:
+          // A notice this build does not know.
+          return false;
+      }
+    case 'repost':
     case 'help_offer':
     case 'new_filing':
     case 'claim_prompt':
     case 'claim_decision':
-    case 'report_outcome':
       return false;
     default:
-      return assertNever(n);
+      // A type this build does not know (admin_alert among them, D-801) is not drawn.
+      return false;
   }
 }
 
-/** The row's deep link. The Activity list is the viewer's own, so it never takes the generic form. */
+/**
+ * The row's deep link, the one the push of the same type opens. The Activity list is the viewer's
+ * own, so it never takes the generic form.
+ */
 export function activityHref(n: NotificationView): Href | null {
   if (!isShownInActivity(n)) return null;
   switch (n.type) {
@@ -50,25 +68,48 @@ export function activityHref(n: NotificationView): Href | null {
       });
     case 'deadline_changed':
       return notificationDeepLink({ type: n.type, officeSlug: n.office.slug, generic: false });
-    case 'account_notice':
-      return n.notice === 'export_ready'
-        ? notificationDeepLink({ type: 'account_notice', notice: 'export_ready', personSlug: null })
-        : null;
     case 'like':
     case 'comment':
     case 'reply':
-    case 'repost':
-    case 'follow':
     case 'tag':
+      return notificationDeepLink({ type: n.type, postId: n.post.id });
+    case 'follow': {
+      // The newest follower: a grouped row links to that one too.
+      const actor = n.actors[0];
+      return actor === undefined
+        ? null
+        : notificationDeepLink({ type: 'follow', actorHandle: actor.handle });
+    }
+    case 'report_outcome':
+      return notificationDeepLink({ type: 'report_outcome' });
+    case 'account_notice':
+      return notificationDeepLink({ type: 'account_notice', notice: n.notice, personSlug: null });
+    case 'repost':
     case 'help_offer':
     case 'new_filing':
     case 'claim_prompt':
     case 'claim_decision':
-    case 'report_outcome':
       return null;
     default:
       return assertNever(n);
   }
+}
+
+/** Follow back on a single new follower (E-USR-05); every other row has no action. */
+export function activityAction(
+  n: NotificationView,
+  onToggleFollow: (user: UserSummary) => void,
+): ActivityRow['action'] {
+  if (n.type !== 'follow' || n.actorCount !== 1) return null;
+  const actor = n.actors[0];
+  if (actor === undefined) return null;
+  return {
+    kind: 'follow',
+    following: actor.viewer.following,
+    onToggle: () => {
+      onToggleFollow(actor);
+    },
+  };
 }
 
 /** The calendar day ('YYYY-MM-DD') of an instant in the given zone, never the host's. */
@@ -76,13 +117,18 @@ export function localDayOf(iso: string, zone: string): string {
   return localDateTimeIn(zone, new Date(iso)).date;
 }
 
-function rowOf(n: NotificationView, onOpen: (n: NotificationView) => void): ActivityRow {
+type RowCallbacks = {
+  onOpen: (n: NotificationView) => void;
+  onToggleFollow: (user: UserSummary) => void;
+};
+
+function rowOf(n: NotificationView, callbacks: RowCallbacks): ActivityRow {
   return {
     notification: n,
     href: activityHref(n),
-    action: null,
+    action: activityAction(n, callbacks.onToggleFollow),
     onOpen: () => {
-      onOpen(n);
+      callbacks.onOpen(n);
     },
   };
 }
@@ -92,9 +138,10 @@ export function buildActivity(input: {
   pages: readonly NotificationsPage[];
   zone: string;
   onOpen: (n: NotificationView) => void;
+  onToggleFollow: (user: UserSummary) => void;
 }): { pinned: ActivityRow[]; days: { date: string; rows: ActivityRow[] }[] } {
   const first = input.pages[0];
-  const pinned = (first?.pinned ?? []).filter(isShownInActivity).map((n) => rowOf(n, input.onOpen));
+  const pinned = (first?.pinned ?? []).filter(isShownInActivity).map((n) => rowOf(n, input));
   const byDay = new Map<string, ActivityRow[]>();
   for (const page of input.pages) {
     for (const n of page.items) {
@@ -102,9 +149,9 @@ export function buildActivity(input: {
       const date = localDayOf(n.createdAt, input.zone);
       const rows = byDay.get(date);
       if (rows === undefined) {
-        byDay.set(date, [rowOf(n, input.onOpen)]);
+        byDay.set(date, [rowOf(n, input)]);
       } else {
-        rows.push(rowOf(n, input.onOpen));
+        rows.push(rowOf(n, input));
       }
     }
   }

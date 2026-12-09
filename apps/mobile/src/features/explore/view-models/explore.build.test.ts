@@ -1,8 +1,16 @@
-import type { ExploreItem, OfficeSummary } from '@citizenrun/shared';
+import type { ExploreItem, OfficeSummary, SearchItem, UserSummary } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
 import type { OfficeEntry } from '@/lib/view-models/common.types';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
+import {
+  FIXTURE_BELL_ID,
+  FIXTURE_CRUZ_PERSON_ID,
+  fixturePhotoMedia,
+  fixturePost,
+  fixtureUser,
+  fixtureVideoMedia,
+} from '@/lib/view-models/__fixtures__/social';
 
 import type { MapSelection } from '../map/office-map.types';
 
@@ -19,9 +27,16 @@ import {
   officeListParams,
   pagedStatusOf,
   sheetPlaceOf,
+  usersOf,
 } from './explore.build';
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
-import type { ExploreFilters } from './explore.types';
+import type { ExploreCell, ExploreFilters } from './explore.types';
+
+/** The office id of an office cell, or the post id of a post cell. */
+function idOf(cell: ExploreCell | undefined): string | undefined {
+  if (cell === undefined) return undefined;
+  return cell.kind === 'office' ? cell.office.office.id : cell.post.id;
+}
 
 const D = DEFAULT_EXPLORE_FILTERS;
 
@@ -139,22 +154,101 @@ describe('officeListParams', () => {
 });
 
 describe('cellsOf', () => {
-  it('keeps only office items', () => {
+  it('drops the kinds this build does not draw, and a repeated office', () => {
     const items = [
       { kind: 'office', office: office(1) },
-      { kind: 'post', post: {} },
       { kind: 'candidate', office: office(2) },
       { kind: 'office', office: office(1) },
     ] as unknown as ExploreItem[];
     const cells = cellsOf(items, entryOf);
     expect(cells).toHaveLength(1);
-    expect(cells[0]?.office.office.id).toBe(office(1).id);
+    expect(idOf(cells[0])).toBe(office(1).id);
     expect(cells[0]?.kind).toBe('office');
+  });
+
+  it('posts join the mixed grid as photo cells', () => {
+    const photo = fixturePost({ id: '01890000-0000-7000-8000-000000000981' });
+    const clip = fixturePost({
+      id: '01890000-0000-7000-8000-000000000982',
+      media: [fixtureVideoMedia()],
+    });
+    const items: ExploreItem[] = [
+      { kind: 'office', office: office(1) },
+      { kind: 'post', post: photo },
+      { kind: 'office', office: office(2) },
+      { kind: 'post', post: clip },
+      { kind: 'post', post: photo },
+    ];
+    const cells = cellsOf(items, entryOf);
+    expect(cells.map((cell) => [cell.kind, idOf(cell)])).toEqual([
+      ['office', office(1).id],
+      ['post', photo.id],
+      ['office', office(2).id],
+      ['post', clip.id],
+    ]);
+    expect(cells[1]).toEqual({ kind: 'post', post: photo, href: `/p/${photo.id}` });
+    expect(cells[3]).toEqual({ kind: 'post', post: clip, href: `/p/${clip.id}` });
+  });
+
+  it('a post with no finished media is left out', () => {
+    const bare = fixturePost({ id: '01890000-0000-7000-8000-000000000983', media: [] });
+    const shown = fixturePost({
+      id: '01890000-0000-7000-8000-000000000984',
+      media: [fixturePhotoMedia(2)],
+    });
+    const cells = cellsOf(
+      [
+        { kind: 'post', post: bare },
+        { kind: 'post', post: shown },
+      ],
+      entryOf,
+    );
+    expect(cells.map(idOf)).toEqual([shown.id]);
   });
 
   it('keeps the order of the offices and drops a repeated one', () => {
     const cells = officeCellsOf([office(2), office(1), office(2)], entryOf);
-    expect(cells.map((cell) => cell.office.office.id)).toEqual([office(2).id, office(1).id]);
+    expect(cells.map(idOf)).toEqual([office(2).id, office(1).id]);
+  });
+});
+
+describe('usersOf', () => {
+  it('accounts come from user results', () => {
+    const viewerId = '01890000-0000-7000-8000-000000000985';
+    const followed = fixtureUser({
+      id: FIXTURE_BELL_ID,
+      handle: 'test_bell',
+      name: 'Bell Fixture',
+      viewer: { following: true },
+    });
+    const claimed = fixtureUser({
+      id: '01890000-0000-7000-8000-000000000986',
+      handle: 'test_cruz',
+      claimedPerson: { id: FIXTURE_CRUZ_PERSON_ID, slug: 'cruz-fixture' },
+    });
+    const own = fixtureUser({ id: viewerId, handle: 'test_fixture' });
+    const items: SearchItem[] = [
+      { kind: 'user', user: followed },
+      { kind: 'office', office: office(1), via: 'name', powerId: null },
+      { kind: 'user', user: claimed },
+      { kind: 'user', user: own },
+    ];
+    const toggled: UserSummary[] = [];
+    const entries = usersOf(items, viewerId, (user) => {
+      toggled.push(user);
+    });
+    expect(entries.map((entry) => [entry.user.handle, entry.href])).toEqual([
+      ['test_bell', '/u/test_bell'],
+      ['test_cruz', '/c/cruz-fixture'],
+      ['test_fixture', '/u/test_fixture'],
+    ]);
+    expect(entries[2]?.onToggleFollow).toBeNull();
+    entries[0]?.onToggleFollow?.();
+    expect(toggled).toEqual([followed]);
+    // A search with no session offers no Follow.
+    expect(
+      usersOf(items, null, () => undefined).every((entry) => entry.onToggleFollow === null),
+    ).toBe(true);
   });
 });
 
