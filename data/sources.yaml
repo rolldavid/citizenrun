@@ -2002,7 +2002,7 @@
   terms_read_on: 2026-11-30
   basis: Roll-call votes of the U.S. Congress are public records. Voteview states no licence and asks to be cited.
   licence_spdx: null
-  attribution: 'Lewis, Jeffrey B., Keith Poole, Howard Rosenthal, Adam Boche, Aaron Rudkin, and Luke Sonnet (2026). Voteview: Congressional Roll-Call Votes Database. https://voteview.com/'
+  attribution: 'Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database'
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: 'Verified on 2026-11-30 for the 118th and 119th Congresses: comma-separated, one header line, the same header in both files. Only congress, chamber, rollnumber, date, session, clerk_rollnumber, yea_count, nay_count, bill_number, vote_result, vote_desc and vote_question are read. The data page asks that the dataset be cited as the attribution line gives and says the data is updated live as new votes are taken. robots.txt of voteview.com answered 404 (no rules).'
@@ -2027,7 +2027,6 @@
     - vote_desc
     - vote_question
     - dtl_desc
-  credit: false
   cadence: daily
   schedule:
     none: 'Read by the records pipeline, whose workflow is not yet in place.'
@@ -2041,7 +2040,7 @@
   terms_read_on: 2026-11-30
   basis: Roll-call votes of the U.S. Congress are public records. Voteview states no licence and asks to be cited.
   licence_spdx: null
-  attribution: 'Lewis, Jeffrey B., Keith Poole, Howard Rosenthal, Adam Boche, Aaron Rudkin, and Luke Sonnet (2026). Voteview: Congressional Roll-Call Votes Database. https://voteview.com/'
+  attribution: 'Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database'
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: 'Verified on 2026-11-30 for the 118th and 119th Congresses: comma-separated, one header line, the same header in both files. Only congress, chamber, rollnumber, icpsr and cast_code are read. The data page asks that the dataset be cited as the attribution line gives and says the data is updated live as new votes are taken. robots.txt of voteview.com answered 404 (no rules).'
@@ -2053,7 +2052,6 @@
     - icpsr
     - cast_code
     - prob
-  credit: false
   cadence: daily
   schedule:
     none: 'Read by the records pipeline, whose workflow is not yet in place.'
@@ -2067,7 +2065,7 @@
   terms_read_on: 2026-11-30
   basis: Roll-call votes of the U.S. Congress are public records. Voteview states no licence and asks to be cited.
   licence_spdx: null
-  attribution: 'Lewis, Jeffrey B., Keith Poole, Howard Rosenthal, Adam Boche, Aaron Rudkin, and Luke Sonnet (2026). Voteview: Congressional Roll-Call Votes Database. https://voteview.com/'
+  attribution: 'Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database'
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: 'Verified on 2026-11-30 for the 118th and 119th Congresses: comma-separated, one header line, the same header in both files. Only congress, chamber, icpsr and bioguide_id are read; no name or party column is read. The data page asks that the dataset be cited as the attribution line gives and says the data is updated live as new votes are taken. robots.txt of voteview.com answered 404 (no rules).'
@@ -2095,7 +2093,55 @@
     - conditional
     - nokken_poole_dim1
     - nokken_poole_dim2
-  credit: false
+  cadence: daily
+  schedule:
+    none: 'Read by the records pipeline, whose workflow is not yet in place.'
+
+- id: house-clerk-votes
+  kind: dataset
+  name: House roll-call votes (XML)
+  publisher: Office of the Clerk, U.S. House of Representatives
+  url: https://clerk.house.gov/evs/<year>/roll<NNN>.xml
+  terms_url: https://www.house.gov/terms-of-use
+  terms_read_on: 2026-12-09
+  basis: U.S. government work, public domain (17 U.S.C. 105)
+  licence_spdx: null
+  attribution: Office of the Clerk, U.S. House of Representatives
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: 'HTTP 503 from a local run on 2026-12-09 ("The service is unavailable.", no challenge page, robots.txt answered the same); not tried from CI yet. The site notice of clerk.house.gov could not be read for the same reason; the terms given are those of www.house.gov, which say government-produced materials on that site are not copyright protected.'
+  fetch_class: adapter
+  cadence: daily
+  schedule:
+    none: 'Read by the records pipeline, whose workflow is not yet in place.'
+
+- id: senate-lis-votes
+  kind: dataset
+  name: Senate roll-call votes (XML)
+  publisher: U.S. Senate
+  url: https://www.senate.gov/legislative/LIS/roll_call_votes/vote<congress><session>/vote_<congress>_<session>_<NNNNN>.xml
+  terms_url: https://www.senate.gov/usage/internetpolicy.htm
+  terms_read_on: 2026-12-09
+  basis: U.S. government work, public domain
+  licence_spdx: null
+  attribution: U.S. Senate
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: 'HTTP 200 with the XML file from a local run on 2026-12-09 (roll call 279 of the 119th Congress, second session); not tried from CI yet. robots.txt of www.senate.gov allows the file. The fields are the element paths read, each present in that file; the terms page is the usage policy the site links from every page.'
+  fetch_class: adapter
+  fields:
+    - roll_call_vote/congress
+    - roll_call_vote/session
+    - roll_call_vote/vote_number
+    - roll_call_vote/vote_date
+    - roll_call_vote/question
+    - roll_call_vote/vote_question_text
+    - roll_call_vote/vote_result
+    - roll_call_vote/document/document_type
+    - roll_call_vote/document/document_number
+    - roll_call_vote/count
+    - roll_call_vote/members/member/lis_member_id
+    - roll_call_vote/members/member/vote_cast
   cadence: daily
   schedule:
     none: 'Read by the records pipeline, whose workflow is not yet in place.'
@@ -2109,7 +2155,7 @@
   terms_read_on: 2026-11-30
   basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
   licence_spdx: LicenseRef-PD-USGov
-  attribution: null
+  attribution: 'U.S. Government Publishing Office, GovInfo'
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: "Verified on 2026-11-30 against nine files of the 118th and 119th Congresses (schema version 3.0.0): one zip per Congress and measure type holds BILLSTATUS-<congress><type><number>.xml, and each file is also served alone under the same folder with the same bytes. The fields are the element paths read; sponsors and cosponsors are not read. A recorded vote takes its action's date, because the vote's own date is a UTC instant. The enrolled bill's text version carries an empty date. The policies page states 17 U.S.C. 105 and asks that customary credit be given to the agency. robots.txt of www.govinfo.gov disallows only site paths such as /search/ and /app/search/; /bulkdata/ is allowed."
@@ -2134,7 +2180,6 @@
     - billStatus/bill/summaries/summary/actionDate
     - billStatus/bill/summaries/summary/versionCode
     - billStatus/bill/summaries/summary/text
-  credit: false
   cadence: daily
   schedule:
     none: 'Read by the records pipeline, whose workflow is not yet in place.'
@@ -2148,13 +2193,12 @@
   terms_read_on: 2026-11-30
   basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
   licence_spdx: LicenseRef-PD-USGov
-  attribution: null
+  attribution: 'U.S. Government Publishing Office, GovInfo'
   robots_checked_on: 2026-11-30
   ci_status: unknown
   notes: "Verified on 2026-11-30 against three bill texts of the 119th Congress: one XML file per text version, in the folder of the session of the version's date. The text read is the element text of the whole document but its metadata block, with a line break before each structural element. robots.txt of www.govinfo.gov allows /bulkdata/."
   fetch_class: dataset
   fields: ['BILLS XML: legis-body, resolution-body']
-  credit: false
   cadence: daily
   schedule:
     none: 'Read by the records pipeline, whose workflow is not yet in place.'
@@ -2183,8 +2227,7 @@
     - 'opencivicdata_voteevent: id, motion_text, motion_classification, start_date, result, organization_id, legislative_session_id, bill_id'
     - 'opencivicdata_votecount: id, option, value, vote_event_id'
     - 'opencivicdata_searchablebill: id, bill_id, raw_text'
-  credit: false
-  cadence: daily
+  cadence: monthly
   schedule:
     none: 'Read by the records pipeline, whose workflow is not yet in place.'
 
