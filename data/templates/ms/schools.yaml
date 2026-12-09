@@ -41,6 +41,17 @@ government_types:
           quote: 'all subsequent members of the board shall be elected for a term of six (6) years at the regular general election held on the first Monday in November next preceding the expiration of the term of office of the respective member or members of such board.'
           citation: 'Miss. Code Ann. § 37-5-7(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1200-1299/HB1292IN.htm'
+          quote: 'All members of the county board of education as herein constituted, shall take office on the first Monday of January following the date of their election.'
+          citation: 'Miss. Code Ann. § 37-5-7(1)'
         schedule: 'ms_school_board'
         track_set: 'ms_school_county_board'
         partisan:
@@ -48,8 +59,34 @@ government_types:
           source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
           quote: 'candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates'
           citation: 'Mississippi Secretary of State, 2026 Candidate Qualifying Guide'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/SB/2200-2299/SB2294SG.htm'
+            quote: 'To organize and operate the schools of the district and to make such division between the high school grades and elementary grades as, in their judgment, will serve the best interests of the school'
+            citation: 'Miss. Code Ann. § 37-7-301(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/HB/4100-4199/HB4130SG.htm'
+            quote: 'Each school board shall submit to the levying authority for the school district a certified copy of an order adopted by the school board requesting an ad valorem tax effort in dollars for the support of the school district.'
+            citation: 'Miss. Code Ann. § 37-57-104(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/SB/2200-2299/SB2294SG.htm'
+            quote: 'To employ all noninstructional and noncertificated employees and fix the duties and compensation of such personnel deemed necessary pursuant to the recommendation of the superintendent of schools'
+            citation: 'Miss. Code Ann. § 37-7-301(w)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/SB/2200-2299/SB2294SG.htm'
+            quote: 'The school board may authorize the investment of any school district funds in the same kind and manner of investments, including pooled investments, as any other political subdivision, including community hospitals'
+            citation: 'Miss. Code Ann. § 37-7-301(uu)'
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 11200
+          period: 'meeting'
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2023/html/SB/2700-2799/SB2749SG.htm'
+          quote: 'One Hundred Twelve Dollars ($112.00) for no more than thirty-six (36) meetings of the school board during any one (1) fiscal year'
+          citation: 'Miss. Code Ann. § 37-6-13(1)'
         pay_range: null
         benefits: null
         eligibility:
@@ -105,6 +142,17 @@ government_types:
           quote: 'Subsequent elections for the Holmes County Board of Education shall be held on the first Tuesday after the first Monday in November 2023 and every four (4) years thereafter at the same time and manner as other general elections are held, and the member shall be elected for a term of four (4) years.'
           citation: 'Miss. Code Ann. § 37-5-7(4)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1200-1299/HB1292IN.htm'
+          quote: 'All members of the county board of education in the new Holmes County Consolidated School District shall take office on the first Monday of January following the date of their election.'
+          citation: 'Miss. Code Ann. § 37-5-7(4)'
         schedule: 'ms_school_board'
         track_set: 'ms_school_county_board'
         partisan:
@@ -112,8 +160,34 @@ government_types:
           source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
           quote: 'candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates'
           citation: 'Mississippi Secretary of State, 2026 Candidate Qualifying Guide'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/SB/2200-2299/SB2294SG.htm'
+            quote: 'To organize and operate the schools of the district and to make such division between the high school grades and elementary grades as, in their judgment, will serve the best interests of the school'
+            citation: 'Miss. Code Ann. § 37-7-301(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/HB/4100-4199/HB4130SG.htm'
+            quote: 'Each school board shall submit to the levying authority for the school district a certified copy of an order adopted by the school board requesting an ad valorem tax effort in dollars for the support of the school district.'
+            citation: 'Miss. Code Ann. § 37-57-104(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/SB/2200-2299/SB2294SG.htm'
+            quote: 'To employ all noninstructional and noncertificated employees and fix the duties and compensation of such personnel deemed necessary pursuant to the recommendation of the superintendent of schools'
+            citation: 'Miss. Code Ann. § 37-7-301(w)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/SB/2200-2299/SB2294SG.htm'
+            quote: 'The school board may authorize the investment of any school district funds in the same kind and manner of investments, including pooled investments, as any other political subdivision, including community hospitals'
+            citation: 'Miss. Code Ann. § 37-7-301(uu)'
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 11200
+          period: 'meeting'
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2023/html/SB/2700-2799/SB2749SG.htm'
+          quote: 'One Hundred Twelve Dollars ($112.00) for no more than thirty-six (36) meetings of the school board during any one (1) fiscal year'
+          citation: 'Miss. Code Ann. § 37-6-13(1)'
         pay_range: null
         benefits: null
         eligibility:
@@ -164,6 +238,15 @@ government_types:
           quote: 'All subsequent members shall be elected for a term of four (4) years at the regular general election held on the first Monday in November next preceding the expiration of the term of office of the respective members, and shall take office on January 1 next succeeding the election.'
           citation: 'Miss. Code Ann. § 37-5-7(3)(b)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1200-1299/HB1292IN.htm'
+          quote: 'All subsequent members shall be elected for a term of four (4) years at the regular general election held on the first Monday in November next preceding the expiration of the term of office of the respective members, and shall take office on January 1 next succeeding the election.'
+          citation: 'Miss. Code Ann. § 37-5-7(3)(b)'
         schedule: 'ms_school_board'
         track_set: 'ms_school_county_board'
         partisan:
@@ -171,8 +254,34 @@ government_types:
           source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
           quote: 'candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates'
           citation: 'Mississippi Secretary of State, 2026 Candidate Qualifying Guide'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/SB/2200-2299/SB2294SG.htm'
+            quote: 'To organize and operate the schools of the district and to make such division between the high school grades and elementary grades as, in their judgment, will serve the best interests of the school'
+            citation: 'Miss. Code Ann. § 37-7-301(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/HB/4100-4199/HB4130SG.htm'
+            quote: 'Each school board shall submit to the levying authority for the school district a certified copy of an order adopted by the school board requesting an ad valorem tax effort in dollars for the support of the school district.'
+            citation: 'Miss. Code Ann. § 37-57-104(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/SB/2200-2299/SB2294SG.htm'
+            quote: 'To employ all noninstructional and noncertificated employees and fix the duties and compensation of such personnel deemed necessary pursuant to the recommendation of the superintendent of schools'
+            citation: 'Miss. Code Ann. § 37-7-301(w)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/SB/2200-2299/SB2294SG.htm'
+            quote: 'The school board may authorize the investment of any school district funds in the same kind and manner of investments, including pooled investments, as any other political subdivision, including community hospitals'
+            citation: 'Miss. Code Ann. § 37-7-301(uu)'
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 11200
+          period: 'meeting'
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2023/html/SB/2700-2799/SB2749SG.htm'
+          quote: 'One Hundred Twelve Dollars ($112.00) for no more than thirty-six (36) meetings of the school board during any one (1) fiscal year'
+          citation: 'Miss. Code Ann. § 37-6-13(1)'
         pay_range: null
         benefits: null
         eligibility:
@@ -223,6 +332,17 @@ government_types:
           quote: 'with each trustee to be elected for a term of five (5) years.'
           citation: 'Miss. Code Ann. § 37-7-207(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/1200-1299/HB1292IN.htm'
+          quote: 'All members of the said board of trustees shall take office on the first Monday of January following the date of their election.'
+          citation: 'Miss. Code Ann. § 37-7-207(1), (2)'
         schedule: 'ms_school_board'
         track_set: 'ms_school_trustee'
         partisan:
@@ -230,8 +350,34 @@ government_types:
           source_url: 'https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf'
           quote: 'candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates'
           citation: 'Mississippi Secretary of State, 2026 Candidate Qualifying Guide'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/SB/2200-2299/SB2294SG.htm'
+            quote: 'To organize and operate the schools of the district and to make such division between the high school grades and elementary grades as, in their judgment, will serve the best interests of the school'
+            citation: 'Miss. Code Ann. § 37-7-301(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/HB/4100-4199/HB4130SG.htm'
+            quote: 'Each school board shall submit to the levying authority for the school district a certified copy of an order adopted by the school board requesting an ad valorem tax effort in dollars for the support of the school district.'
+            citation: 'Miss. Code Ann. § 37-57-104(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/SB/2200-2299/SB2294SG.htm'
+            quote: 'To employ all noninstructional and noncertificated employees and fix the duties and compensation of such personnel deemed necessary pursuant to the recommendation of the superintendent of schools'
+            citation: 'Miss. Code Ann. § 37-7-301(w)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/SB/2200-2299/SB2294SG.htm'
+            quote: 'The school board may authorize the investment of any school district funds in the same kind and manner of investments, including pooled investments, as any other political subdivision, including community hospitals'
+            citation: 'Miss. Code Ann. § 37-7-301(uu)'
+        pay:
+          kind: 'per_meeting'
+          amount_cents: 11200
+          period: 'meeting'
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2023/html/SB/2700-2799/SB2749SG.htm'
+          quote: 'One Hundred Twelve Dollars ($112.00) for no more than thirty-six (36) meetings of the school board during any one (1) fiscal year'
+          citation: 'Miss. Code Ann. § 37-6-13(1)'
         pay_range: null
         benefits: null
         eligibility:
