@@ -276,16 +276,36 @@ describe('pipeline-records workflow', () => {
       'money-conduits',
       'money-raw --backfill',
       'money-notice-list',
+      'chain',
+      'money-bulk',
+      'money-links',
+      'money-raw',
+      'money-build',
+      'money-bundle',
     ]);
-    expect(Object.keys(dispatchInputs(MONEY))).toEqual(['command', 'environment']);
+    expect(Object.keys(dispatchInputs(MONEY))).toEqual([
+      'command',
+      'environment',
+      'from',
+      'committee',
+      'dry_run',
+    ]);
     const dispatch = job(MONEY, 'dispatch');
     expect(condition(dispatch)).toBe(
       `\${{ github.event_name == 'workflow_dispatch' && ${STAGING_READY} && inputs.command != 'money-notice-list' }}`,
     );
-    // Its in-step allow-list keeps its two earlier values.
+    // Its in-step allow-list keeps its earlier values and gains no notice list.
     const script = steps(dispatch).map(runOf).join('\n');
     const allowList = [...script.matchAll(/^\s*'([^']+)'\)/gm)].map((match) => match[1]);
-    expect(allowList).toEqual(['money-conduits', 'money-raw --backfill']);
+    expect(allowList).toEqual([
+      'money-conduits',
+      'money-bulk',
+      'money-links',
+      'money-raw',
+      'money-raw --backfill',
+      'money-build',
+      'money-bundle',
+    ]);
     expect(script).not.toContain('money-notice-list');
   });
 

@@ -514,11 +514,47 @@ describe('pipeline-bundle.yml', () => {
     expect(inputs.states).toMatchObject({ type: 'string', default: 'all' });
   });
 
-  it('has the bundle job and then the freshness job, each with its time limit', () => {
-    expect(Object.keys(bundle.jobs)).toEqual(['bundle', 'freshness']);
-    expect(job(bundle, 'bundle').if).toBe(READY);
+  it('has the plan, the stage matrix, the bundle job and then the freshness job, each with its time limit', () => {
+    expect(Object.keys(bundle.jobs)).toEqual(['plan', 'stages', 'bundle', 'freshness']);
+    expect(job(bundle, 'plan')['timeout-minutes']).toBe(15);
+    expect(job(bundle, 'stages')['timeout-minutes']).toBe(120);
     expect(job(bundle, 'bundle')['timeout-minutes']).toBe(240);
     expect(job(bundle, 'freshness')['timeout-minutes']).toBe(30);
+  });
+
+  it('fans stages 3 to 5 out by host group and publishes only after every group passed (D-1006)', () => {
+    const plan = job(bundle, 'plan');
+    expect(plan.if).toBe(`${READY} && (inputs.kind || 'full') == 'full'`);
+    expect(runs(bundle, 'plan').join('\n')).toContain(
+      'pnpm run pipeline bundle --kind full --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"',
+    );
+    const stages = job(bundle, 'stages');
+    expect(stages.needs).toBe('plan');
+    expect(stages.strategy).toEqual({
+      matrix: { group: '${{ fromJSON(needs.plan.outputs.groups) }}' },
+      'max-parallel': 20,
+      'fail-fast': false,
+    });
+    expect(runs(bundle, 'stages')).toEqual([
+      [
+        'pnpm run pipeline templates --state "$GROUP"',
+        'pnpm run pipeline expand --state "$GROUP"',
+        'pnpm run pipeline deadlines --state "$GROUP"',
+      ].join('\n'),
+      'pnpm run pipeline derive --state "$GROUP"',
+    ]);
+    const bundleJob = job(bundle, 'bundle');
+    expect(bundleJob.needs).toEqual(['plan', 'stages']);
+    for (const result of [
+      "needs.stages.result != 'failure'",
+      "needs.stages.result != 'cancelled'",
+    ]) {
+      expect(bundleJob.if).toContain(result);
+    }
+    // The stage jobs carry the bundle job's settings but not its larger heap.
+    const { NODE_OPTIONS: heap, ...bundleEnv } = bundleJob.env ?? {};
+    expect(heap).toBeDefined();
+    expect(stages.env).toEqual(bundleEnv);
   });
 
   it('the freshness job runs after the bundle, reports only and never blocks it', () => {
@@ -540,13 +576,18 @@ describe('pipeline-bundle.yml', () => {
     const steps = job(bundle, 'bundle').steps;
     const rules = steps.findIndex((step) => step.run === 'pnpm --filter @citizenrun/rules test');
     const write = steps.findIndex(
-      (step) => step.run?.startsWith('pnpm run pipeline bundle ') === true,
+      (step) => step.run?.includes('pnpm run pipeline bundle ') === true,
     );
     expect(rules).toBeGreaterThan(-1);
     expect(write).toBeGreaterThan(rules);
     expect(steps[write]).toEqual({
-      env: { KIND: "${{ inputs.kind || 'full' }}", STATES: "${{ inputs.states || 'all' }}" },
-      run: 'pnpm run pipeline bundle --kind "$KIND" --state "$STATES"',
+      env: {
+        KIND: "${{ inputs.kind || 'full' }}",
+        STATES: "${{ inputs.states || 'all' }}",
+        STAGES_RAN:
+          "${{ (inputs.kind || 'full') == 'full' && format('--stages-ran {0}', github.run_id) || '' }}",
+      },
+      run: 'pnpm run pipeline bundle --kind "$KIND" --state "$STATES" $STAGES_RAN',
     });
   });
 });
