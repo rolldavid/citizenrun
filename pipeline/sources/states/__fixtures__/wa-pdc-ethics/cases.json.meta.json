@@ -1,0 +1,6 @@
+{
+  "url": "https://data.wa.gov/resource/a4ma-dq6s.json?$select=case,closed,respondent,status,url&$where=case%20in(%27196198%27,%27194511%27,%27191267%27,%27198843%27)&$order=case",
+  "fetchedAt": "2026-12-09T22:55:21.921Z",
+  "sha256": "91ff5408eeb537cff7a93dc65a324747e3217d4414e20115ff86b336951280bf",
+  "contentType": "application/json;charset=utf-8"
+}
