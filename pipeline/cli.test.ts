@@ -20,6 +20,7 @@ import { validateDataFiles } from './lib/data-files.ts';
 import { dataDir, repoRoot } from './lib/paths.ts';
 import type { StageModule, StageOptions } from './lib/runner.ts';
 import type { OpenstatesStageOptions } from './records/openstates.ts';
+import type { RecordsBundleOptions } from './records/bundle.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { captureLogger } from './testing/capture-log.ts';
 import { FakeAi } from './testing/fakes/ai.ts';
@@ -268,6 +269,13 @@ describe('the command line', () => {
         'ops-snapshot',
         'records-congress',
         'records-openstates',
+        'records-build',
+        'records-bundle',
+        'records-audit',
+        'own-words',
+        'records-notice-list',
+        'money-notice-list',
+        'records-dump-check',
       ].sort(),
     );
   });
@@ -1610,5 +1618,136 @@ describe('the records ingest commands', () => {
     expect(await main(['records-congress', '--state', 'NC'], deps)).toBe(2);
     expect(await main(['records-congress', '--dry-run'], deps)).toBe(0);
     expect(stubs.ran).toEqual(['s13-records-congress:US']);
+  });
+});
+
+describe('the records commands', () => {
+  const RECORDS_COMMANDS = [
+    'records-build',
+    'records-bundle',
+    'records-audit',
+    'own-words',
+    'records-notice-list',
+    'money-notice-list',
+    'records-dump-check',
+  ];
+
+  /** Deps whose environment must never be read: a refusal comes before any bucket access. */
+  function noEnvDeps() {
+    return fixtureDeps({
+      loadEnv: () => {
+        throw new Error('a refused argument reads no environment');
+      },
+    });
+  }
+
+  it('every records command is registered and listed in the usage text with a description', async () => {
+    for (const name of RECORDS_COMMANDS) {
+      expect(commandNames()).toContain(name);
+    }
+    const { deps } = fixtureDeps();
+    expect(await main(['--help'], deps)).toBe(0);
+    const help = printed.join('\n');
+    expect(help).toContain('  records-build --scope <US|ST> [--dry-run]\n      ');
+    expect(help).toContain('  records-bundle [--exports-dir <dir>] [--artifact-dir <dir>]\n      ');
+    expect(help).toContain('  own-words [--state <ST>]\n      ');
+    expect(help).toContain('  records-notice-list --body <key>\n      ');
+    expect(help).toContain('  money-notice-list\n      ');
+    expect(help).toContain('  records-dump-check\n      ');
+    expect(help).toContain('  records-audit (--body <key> --draw golive|recall');
+  });
+
+  it('--scope nc and --body NC-HOUSE exit 2 before any bucket access', async () => {
+    const { deps } = noEnvDeps();
+    expect(await main(['records-build', '--scope', 'nc'], deps)).toBe(2);
+    expect(await main(['records-build'], deps)).toBe(2);
+    expect(await main(['records-build', '--scope', 'US', '--state', 'NC'], deps)).toBe(2);
+    expect(await main(['records-audit', '--body', 'NC-HOUSE', '--draw', 'golive'], deps)).toBe(2);
+    expect(await main(['records-audit', '--body', 'NC-HOUSE', '--check'], deps)).toBe(2);
+    expect(await main(['records-notice-list', '--body', 'NC-HOUSE'], deps)).toBe(2);
+    expect(await main(['records-notice-list'], deps)).toBe(2);
+    expect(await main(['own-words', '--state', 'nc'], deps)).toBe(2);
+    expect(await main(['own-words', '--state', 'NC,WA'], deps)).toBe(2);
+    expect(await main(['own-words', '--state', 'all'], deps)).toBe(2);
+    expect(await main(['money-notice-list', '--body', 'us-house'], deps)).toBe(2);
+    expect(await main(['records-dump-check', '--state', 'NC'], deps)).toBe(2);
+    expect(await main(['records-bundle', '--kind', 'records'], deps)).toBe(2);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('records-build refuses a scope no body has before any bucket access', async () => {
+    const { deps, lines } = noEnvDeps();
+    expect(await main(['records-build', '--scope', 'ZZ'], deps)).toBe(2);
+    expect(events(lines, 'records.unknown_scope')).toHaveLength(1);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('records-audit takes one of its five forms and nothing else', async () => {
+    const { deps } = noEnvDeps();
+    for (const argv of [
+      ['records-audit'],
+      ['records-audit', '--draw', 'golive'],
+      ['records-audit', '--draw', 'recall'],
+      ['records-audit', '--body', 'us-house', '--draw', 'fairness'],
+      ['records-audit', '--draw', 'yearly'],
+      ['records-audit', '--check'],
+      ['records-audit', '--body', 'us-house', '--draw', 'golive', '--check'],
+      ['records-audit', '--body', 'us-house'],
+    ]) {
+      expect(await main(argv, deps)).toBe(2);
+    }
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('records-audit --check reads the repository only and prints one line per run, or no runs', async () => {
+    const { deps } = noEnvDeps();
+    expect(await main(['records-audit', '--body', 'us-house', '--check'], deps)).toBe(0);
+    expect(printed).toEqual(['no runs']);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('records-bundle --exports-dir <a> --artifact-dir <b> calls runRecordsBundle with both, and alone with both null', async () => {
+    bucketCalls.memory = true;
+    const calls: RecordsBundleOptions[] = [];
+    const { deps } = fixtureDeps({
+      recordsBundle: (_ctx, opts) => {
+        calls.push(opts);
+        return Promise.resolve({
+          result: { files: [], checks: [], datasets: {} },
+          published: null,
+        });
+      },
+    });
+    const a = join(dir, 'exports');
+    const b = join(dir, 'artifact');
+    expect(await main(['records-bundle', '--exports-dir', a, '--artifact-dir', b], deps)).toBe(0);
+    expect(await main(['records-bundle'], deps)).toBe(0);
+    expect(calls).toEqual([
+      { exportsDir: a, artifactDir: b },
+      { exportsDir: null, artifactDir: null },
+    ]);
+  });
+
+  it('records-bundle exits 1 when the bundle refused', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps({
+      recordsBundle: () =>
+        Promise.resolve({
+          result: {
+            files: [],
+            checks: [{ name: 'loader_missing', passed: false, detail: 'nothing written' }],
+            datasets: {},
+          },
+          published: null,
+        }),
+    });
+    expect(await main(['records-bundle'], deps)).toBe(1);
+  });
+
+  it('records-build with no full bundle exits 1 with full_bundle_missing', async () => {
+    bucketCalls.memory = true;
+    const { deps, lines } = fixtureDeps();
+    expect(await main(['records-build', '--scope', 'US'], deps)).toBe(1);
+    expect(events(lines, 'full_bundle_missing')).toHaveLength(1);
   });
 });
