@@ -10743,8 +10743,7 @@
   publication:
     name: "The Clerk adds filings to the current year's index as they are filed; checked daily"
     every_days: 1
-  schedule:
-    none: 'Read by the records-documents command; its daily job in pipeline-records.yml is not yet in place.'
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '23 15 * * *' }
 
 - id: house-ethics
   kind: dataset
@@ -10783,8 +10782,7 @@
   notes: "Read through the fetcher on 2026-12-09; every page answered 200 with no challenge. Listings: https://ethics.house.gov/press-releases/ (statements of the Chairman and Ranking Member) and https://ethics.house.gov/category/committee-reports/ (reports, In the Matter of Allegations Relating to ...), each paged as /page/<n>/. The Office of Congressional Conduct lists its released referrals on its own site, https://conduct.house.gov/reports/investigations (paged ?page=<n>, with an archive per Congress from the 111th); occ.house.gov and oce.house.gov redirect to conduct.house.gov. The Clerk's /OfficeOfCongressionalConduct page lists only the Office's candidacy agreements, not referrals. robots.txt of ethics.house.gov is User-agent * with an empty Disallow; that of conduct.house.gov disallows only its system paths. The listings send no ETag or Last-Modified, so the text hash decides whether one changed."
   fetch_class: crawl
   cadence: daily
-  schedule:
-    none: 'Read by the records-documents command; its daily job in pipeline-records.yml is not yet in place.'
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '23 15 * * *' }
 
 - id: senate-ethics
   kind: dataset
@@ -10817,8 +10815,7 @@
   notes: "Read through the fetcher from the owner's machine on 2026-12-09; the home page, robots.txt and both listings answered 200 with no challenge; not tried from CI yet. Listings: https://www.ethics.senate.gov/category/letters-to-members/ (Public Letters to Members: letters of admonition, of qualified admonition and dismissing complaints) and https://www.ethics.senate.gov/category/press-releases/ (statements of the committee), each paged as /page/<n>/. robots.txt is User-agent * with an empty Disallow. The listings send no ETag or Last-Modified, so the text hash decides whether one changed. The financial disclosure search the site links (efdsearch.senate.gov) is senate-efd and is never fetched."
   fetch_class: crawl
   cadence: daily
-  schedule:
-    none: 'Read by the records-documents command; its daily job in pipeline-records.yml is not yet in place.'
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '23 15 * * *' }
 
 - id: senate-efd
   kind: crawl_host
@@ -10876,8 +10873,7 @@
   notes: 'Socrata SoQL naming only the columns in fields; the metadata read on 2026-12-09 lists 18 columns and 135,964 rows, the most recent submission per filing period. Never requested: json (the statement and its schedules), certification_name, certification_email, certification_phone, certification and history. name, candidacies and offices are read in memory for matching only. url is the statement on my.pdc.wa.gov, linked and never fetched. robots.txt allows the resource path (D-982 records it only).'
   fetch_class: api
   cadence: daily
-  schedule:
-    none: 'Read by the records-documents command; its daily job in pipeline-records.yml is not yet in place.'
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '23 15 * * *' }
 
 - id: wa-pdc-enforcement
   kind: dataset
@@ -10919,8 +10915,7 @@
   notes: 'Socrata SoQL naming only the columns in fields; the metadata read on 2026-12-09 lists 26 columns, one row per case from 2010. Never requested: complainant, earliest_complaint, description, areas_of_law, group_enforcement, attachments, penalties, the penalty and payment amounts (total_penalties, total_suspended, total_reinstated, total_paid, balance_due, sent_to_collections) and calendar_year. respondent is read in memory for matching only. url is the case page on www.pdc.wa.gov, linked. Statuses on 2026-12-09 include open stages (Investigation of Possible Violation, Assessment of Facts, Scheduled for Brief Hearing, Scheduled for Full Commission Hearing, Referred to Attorney General by Commission, Action Commenced by Attorney General, Action Commenced by Citizen under Chapter 42.17A RCW, Pending Deferred Enforcement) beside closed ones; a case is shown only once its status is a published final disposition. robots.txt allows the resource path.'
   fetch_class: api
   cadence: daily
-  schedule:
-    none: 'Read by the records-documents command; its daily job in pipeline-records.yml is not yet in place.'
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '23 15 * * *' }
 
 - id: wa-pdc-enforcement-attachments
   kind: dataset
@@ -10948,5 +10943,4 @@
   notes: "Socrata SoQL naming only the columns in fields; the metadata read on 2026-12-09 lists 10 columns, one row per case document from 2010. Never requested: description and document_data. url is the document on the PDC's document store (wapdc-document-images-prod.s3.us-west-2.amazonaws.com), case_url the case page on www.pdc.wa.gov; both are linked, never fetched. document_type values on 2026-12-09: Commission order, Statement of understanding, Warning, Reminder, Closed with no evidence of violation, Technical correction, Closed administratively, Dismissal, Remedial resolution, Complaint Publication, Stipulation, Referral to Attorney General, Resolved under local law, and many rows with none. robots.txt allows the resource path."
   fetch_class: api
   cadence: daily
-  schedule:
-    none: 'Read by the records-documents command; its daily job in pipeline-records.yml is not yet in place.'
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '23 15 * * *' }

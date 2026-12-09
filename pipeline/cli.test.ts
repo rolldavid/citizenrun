@@ -21,6 +21,9 @@ import { dataDir, repoRoot } from './lib/paths.ts';
 import type { StageModule, StageOptions } from './lib/runner.ts';
 import type { OpenstatesStageOptions } from './records/openstates.ts';
 import type { RecordsBundleOptions } from './records/bundle.ts';
+import { makeDocumentsStage } from './records/documents.ts';
+import type { DocumentsStageOptions } from './records/documents.ts';
+import { fixtureDocumentsDeps } from './records/__fixtures__/documents/zz-documents.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { captureLogger } from './testing/capture-log.ts';
 import { FakeAi } from './testing/fakes/ai.ts';
@@ -278,6 +281,7 @@ describe('the command line', () => {
         'records-notice-list',
         'money-notice-list',
         'records-dump-check',
+        'records-documents',
       ].sort(),
     );
   });
@@ -1635,6 +1639,7 @@ describe('the records commands', { timeout: 30_000 }, () => {
     'records-notice-list',
     'money-notice-list',
     'records-dump-check',
+    'records-documents',
   ];
 
   /** Deps whose environment must never be read: a refusal comes before any bucket access. */
@@ -1759,5 +1764,68 @@ describe('the records commands', { timeout: 30_000 }, () => {
     const { deps, lines } = fixtureDeps();
     expect(await main(['records-build', '--scope', 'US'], deps)).toBe(1);
     expect(events(lines, 'full_bundle_missing')).toHaveLength(1);
+  });
+
+  it('records-documents refuses a bad scope or flag before the environment, and an unknown scope with 2', async () => {
+    for (const argv of [
+      ['records-documents'],
+      ['records-documents', '--scope', 'us'],
+      ['records-documents', '--scope', 'US,US'],
+      ['records-documents', '--scope', 'US', '--state', 'NC'],
+      ['records-documents', '--scope', 'US', '--body', 'us-house'],
+      ['records-documents', '--scope', 'US', '--if-changed', '--if-changed'],
+    ]) {
+      const { deps } = noEnvDeps();
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+    const { deps, lines } = noEnvDeps();
+    expect(await main(['records-documents', '--scope', 'US,NC'], deps)).toBe(2);
+    expect(events(lines, 'records.unknown_scope')).toHaveLength(1);
+  });
+
+  it('records-documents --scope US --dry-run exits 0 on the fixture home and prints changed=true', async () => {
+    bucketCalls.memory = true;
+    const made: DocumentsStageOptions[] = [];
+    const { deps } = fixtureDeps({
+      recordsDocuments: (opts) => {
+        made.push(opts);
+        return makeDocumentsStage(fixtureDocumentsDeps().deps, opts);
+      },
+    });
+    expect(await main(['records-documents', '--scope', 'US', '--dry-run'], deps)).toBe(0);
+    expect(made).toEqual([{ ifChanged: false }]);
+    expect(printed.some((line) => line.startsWith('dry run US: done; person_documents '))).toBe(
+      true,
+    );
+    expect(printed.filter((line) => line.startsWith('changed=')).at(-1)).toBe('changed=true');
+    // A dry run writes nothing: no output, no state.
+    expect(
+      await bucketCalls.made[0]?.getBytes('stage-out/s13-records-documents/US/_meta.json'),
+    ).toBeNull();
+  });
+
+  it('--if-changed reaches the stage, and a run whose scopes are all unchanged prints changed=false', async () => {
+    bucketCalls.memory = true;
+    const made: DocumentsStageOptions[] = [];
+    const scopes: string[] = [];
+    const { deps } = fixtureDeps({
+      recordsDocuments: (opts) => {
+        made.push(opts);
+        return {
+          id: 's13-records-documents',
+          milestone: 15,
+          blockingChecks: [],
+          states: () => Promise.resolve(['US', 'WA']),
+          run(_ctx, scope) {
+            scopes.push(scope);
+            return Promise.resolve({ skipped: true, files: [], checks: [], datasets: {} });
+          },
+        };
+      },
+    });
+    expect(await main(['records-documents', '--scope', 'all', '--if-changed'], deps)).toBe(0);
+    expect(made).toEqual([{ ifChanged: true }]);
+    expect(scopes).toEqual(['US', 'WA']);
+    expect(printed.at(-1)).toBe('changed=false');
   });
 });

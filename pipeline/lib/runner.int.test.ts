@@ -17,6 +17,8 @@ import {
   verifyStageOutput,
 } from './runner.ts';
 import type { RunContext, StageModule, StageResult } from './runner.ts';
+import { documentsStateKey, makeDocumentsStage } from '../records/documents.ts';
+import { fixtureDocumentsDeps } from '../records/__fixtures__/documents/zz-documents.ts';
 
 const ENV: PipelineEnv = Object.freeze({
   DATA_BUCKET: 'unused',
@@ -259,5 +261,38 @@ describe('runStage', () => {
       fileRows: { jurisdictions: 2, coverage: 1 },
     });
     expect(typeof done?.parsed.durationMs).toBe('number');
+  });
+
+  it('the documents stage commits its output before the state it keeps beside it', async () => {
+    const { ctx, bucket } = await context();
+    const order: string[] = [];
+    const recording: DataBucket = {
+      ...bucket,
+      putJson(key, value, schema) {
+        order.push(key);
+        return bucket.putJson(key, value, schema);
+      },
+    };
+    const { deps } = fixtureDocumentsDeps();
+    const result = await runStage(
+      makeDocumentsStage(deps, { ifChanged: false }),
+      { ...ctx, bucket: recording },
+      ['US'],
+      { dryRun: false },
+    );
+    expect(result.exitCode).toBe(0);
+    const meta = order.indexOf(bucketKeys.stageMeta('s13-records-documents', 'US'));
+    const state = order.indexOf(documentsStateKey('house-ethics'));
+    expect(meta).toBeGreaterThan(-1);
+    expect(state).toBeGreaterThan(meta);
+    expect(await verifyStageOutput(bucket, 's13-records-documents', 'US')).toBe(true);
+    expect(
+      (await readStageMeta(bucket, 's13-records-documents', 'US'))?.files.map((f) => f.name),
+    ).toEqual([
+      'person_documents',
+      'document_texts',
+      'report-documents.json',
+      'queue-documents.json',
+    ]);
   });
 });

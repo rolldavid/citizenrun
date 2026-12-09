@@ -383,6 +383,7 @@ function holds(
     'inputs.command': `'${event.command}'`,
     'needs.plan.outputs.states': `'["NC"]'`,
     'needs.plan.result': `'${event.planResult ?? 'success'}'`,
+    'needs.reports-pull.result': "'skipped'",
   };
   let code = expression
     .trim()
@@ -1695,5 +1696,102 @@ describe('pipeline-ops.yml', () => {
     expect(body).not.toContain('upload-artifact');
     for (const step of steps) expect(step.uses ?? '').not.toMatch(/artifact/);
     expect(body).not.toContain('pull_request_target');
+  });
+});
+
+/** The records workflow, read loosely: its dispatch inputs include a boolean, which WorkflowSchema does not read. */
+const records = z
+  .looseObject({
+    on: z.looseObject({ schedule: z.array(z.strictObject({ cron: z.string() })) }),
+    jobs: z.record(z.string(), JobSchema.extend({ outputs: z.unknown().optional() })),
+  })
+  .parse(parse(text('pipeline-records.yml')));
+const DOCUMENTS_DAILY = '23 15 * * *';
+const DOCUMENT_SOURCES = [
+  'house-fd',
+  'house-ethics',
+  'senate-ethics',
+  'wa-pdc-f1',
+  'wa-pdc-enforcement',
+  'wa-pdc-enforcement-attachments',
+] as const;
+
+/** Runs the documents job's change-test step in bash, with `pnpm` replaced by a stub printing `lines`. */
+function runDocumentsStep(lines: readonly string[]): { args: string[]; output: string } {
+  const dir = mkdtempSync(join(tmpdir(), 'records-documents-'));
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  const calls = join(dir, 'calls.txt');
+  const output = join(dir, 'github-output.txt');
+  writeFileSync(
+    join(bin, 'pnpm'),
+    [
+      '#!/usr/bin/env bash',
+      'printf "%s\\n" "$@" >> "$STUB_CALLS"',
+      ...lines.map((line) => `printf '%s\\n' '${line}'`),
+      '',
+    ].join('\n'),
+  );
+  chmodSync(join(bin, 'pnpm'), 0o755);
+  const step = records.jobs.documents?.steps.find((entry) => entry.id === 'documents');
+  if (step?.run === undefined) {
+    throw new Error('no documents step');
+  }
+  execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', step.run], {
+    env: { PATH: `${bin}:/usr/bin:/bin`, GITHUB_OUTPUT: output, STUB_CALLS: calls },
+  });
+  return {
+    args: readFileSync(calls, 'utf8').split('\n').slice(0, -1),
+    output: existsSync(output) ? readFileSync(output, 'utf8') : '',
+  };
+}
+
+describe('the records workflow', () => {
+  it('the documents job runs daily and builds only on changed=true', () => {
+    expect(records.on.schedule.map((entry) => entry.cron)).toContain(DOCUMENTS_DAILY);
+    const documents = records.jobs.documents;
+    if (documents === undefined) throw new Error('no documents job');
+    const daily = { schedule: DOCUMENTS_DAILY, name: 'schedule', command: '' };
+    expect(holds(documents.if, daily)).toBe(true);
+    expect(holds(documents.if, { ...daily, schedule: '11 7 * * *' })).toBe(false);
+    expect(holds(documents.if, { schedule: '', name: 'workflow_dispatch', command: '' })).toBe(
+      false,
+    );
+    // The command's own changed= line reaches the step output, and the logger's lines do not.
+    const changed = runDocumentsStep(['{"event":"cli.start"}', 'changed=true']);
+    expect(changed.args).toEqual([
+      '-s',
+      'run',
+      'pipeline',
+      'records-documents',
+      '--scope',
+      'all',
+      '--if-changed',
+    ]);
+    expect(changed.output).toBe('changed=true\n');
+    expect(runDocumentsStep(['changed=false']).output).toBe('changed=false\n');
+    // Every step that builds or publishes waits for changed=true.
+    const steps = documents.steps;
+    const at = steps.findIndex((step) => step.id === 'documents');
+    for (const step of steps.slice(at + 1)) {
+      if (step.run?.includes('records-bundle') === true || (step.uses ?? '').includes('download')) {
+        expect(step.if).toBe("${{ !cancelled() && steps.documents.outputs.changed == 'true' }}");
+      }
+    }
+    expect(steps.some((step) => step.run?.includes('records-bundle') === true)).toBe(true);
+  });
+
+  it('every disclosure and ethics source is scheduled on the documents job', async () => {
+    const rows = (await loadSources()).filter((entry) =>
+      (DOCUMENT_SOURCES as readonly string[]).includes(entry.id),
+    );
+    expect(rows.map((entry) => entry.id).sort()).toEqual([...DOCUMENT_SOURCES].sort());
+    for (const entry of rows) {
+      expect(entry.schedule, entry.id).toEqual({
+        workflow: 'pipeline-records.yml',
+        job: 'documents',
+        cron: DOCUMENTS_DAILY,
+      });
+    }
   });
 });

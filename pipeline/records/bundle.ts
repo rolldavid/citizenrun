@@ -1,5 +1,6 @@
-// PIPE-records-bundle: the newest complete `s13-records` and `s13-own-words` outputs of every scope
-// become one published, complete `records` bundle. In order: the deployed loader's revision, the
+// PIPE-records-bundle: the newest complete `s13-records` and `s13-own-words` outputs of every scope,
+// with every scope's newest complete `s13-records-documents` output, become one published,
+// complete `records` bundle. In order: the deployed loader's revision, the
 // inputs, the nothing-new rule, the merge, the dispute loop and every active correction with the
 // touched claims recomputed, the stage dates, directions only for `directed` bodies (INV-79), the
 // asymmetry numbers, the change log, the reports, the gates, the byte-stable files,
@@ -32,6 +33,17 @@ import type { PeopleFacts } from './own-words-people.ts';
 import { asymmetryNumbers, disputeRate } from './reports.ts';
 import { issueFamilyRows } from './rubric.ts';
 import { writeRecordsArtifact } from './bundle-artifact.ts';
+import {
+  copyDocumentQueues,
+  documentPublishers,
+  documentsGate,
+  documentsPersonalData,
+  encodeDocumentTexts,
+  encodePersonDocuments,
+  mergeDocuments,
+  readDocumentsOutputs,
+} from './bundle-documents.ts';
+import type { DocumentsOutput, EncodedText } from './bundle-documents.ts';
 import {
   adjustMembers,
   byteOrder,
@@ -73,6 +85,7 @@ import type { ScopeReports } from './bundle-rows.ts';
 import { applyVisibility } from './bundle-visibility.ts';
 import {
   encodeRecordsFiles,
+  filePath,
   readSourcesFile,
   recordsManifest,
   renderRecordsAttribution,
@@ -276,6 +289,7 @@ type Loaded = {
   bodies: string[];
   outputs: ScopeOutput[];
   quotes: { scope: string; rows: FinalRows['person_quotes']; sha256: string }[];
+  documents: DocumentsOutput[];
   people: PeopleFacts;
   previous: PreviousBundle | null;
 };
@@ -312,6 +326,7 @@ async function loadInputs(
   if (missing.length > 0) {
     ctx.log.info('records.own_words_missing', { scopes: missing });
   }
+  const documents = await readDocumentsOutputs(ctx);
   let people: PeopleFacts;
   let previous: PreviousBundle | null;
   try {
@@ -323,7 +338,7 @@ async function loadInputs(
     if (error instanceof PreviousBundleInvalid) return refused(ctx, 'previous_bundle_invalid');
     throw error;
   }
-  return { inputs, scopes, bodies, outputs, quotes, people, previous };
+  return { inputs, scopes, bodies, outputs, quotes, documents, people, previous };
 }
 
 type Assembled = {
@@ -459,11 +474,12 @@ async function assemble(
   };
 }
 
-/** Writes the files, ATTRIBUTION.md, the manifest and then the pointer. */
+/** Writes the files, the document texts, ATTRIBUTION.md, the manifest and then the pointer. */
 async function publish(
   ctx: RunContext,
   version: string,
   encoded: readonly EncodedFile[],
+  texts: readonly EncodedText[],
   manifest: KindManifest,
   attribution: string,
 ): Promise<void> {
@@ -472,6 +488,13 @@ async function publish(
       bucketKeys.bundleFile(version, file.path),
       file.bytes,
       'application/gzip',
+    );
+  }
+  for (const text of texts) {
+    await ctx.bucket.putBytes(
+      bucketKeys.bundleFile(version, text.entry.path),
+      text.bytes,
+      'text/plain; charset=utf-8',
     );
   }
   await ctx.bucket.putBytes(
@@ -517,6 +540,7 @@ export async function runRecordsBundle(
   const fingerprint = await inputFingerprint(ctx, {
     scopes: loaded.outputs,
     ownWords: loaded.quotes,
+    documents: loaded.documents,
     inputs: loaded.inputs,
     exportsDir: opts.exportsDir,
     fullVersion: loaded.people.fullVersion,
@@ -532,6 +556,10 @@ export async function runRecordsBundle(
   // 4. One row set.
   const merged = mergeScopes(loaded.outputs, loaded.quotes);
   if (merged.duplicate !== null) return refused(ctx, 'duplicate_key', merged.duplicate);
+  const documents = mergeDocuments(loaded.documents);
+  if (documents.duplicate !== null) return refused(ctx, 'duplicate_key', documents.duplicate);
+  const sources = opts.sources ?? readSourcesFile();
+  const publishers = documentPublishers(documents.rows, sources);
   const version = await freeVersion(ctx);
 
   // The rubric's phrases are scanned before its families become rows.
@@ -551,6 +579,7 @@ export async function runRecordsBundle(
 
   // 12. The reports, before the gates decide, so a refused bundle still leaves them.
   let copied = await copyScopeReports(ctx, version, loaded.outputs);
+  copied += await copyDocumentQueues(ctx, version, loaded.documents);
   for (const [path, value] of Object.entries(assembled.reports)) {
     await ctx.bucket.putBytes(
       recordsReportKey(version, path),
@@ -581,9 +610,21 @@ export async function runRecordsBundle(
       loaded.bodies,
       loaded.outputs.flatMap((output) => output.meta.checks),
     ),
+    documentsGate(documents.rows, {
+      publishers: publishers.block,
+      texts: documents.texts,
+      knownPerson: (key) => loaded.people.known.has(key),
+    }),
     phrases,
-    personalDataCheck(rows),
+    personalDataCheck(rows, documentsPersonalData(documents.rows)),
   ];
+  if (publishers.missing.length > 0) {
+    preliminary.push({
+      name: 'document_publishers',
+      passed: false,
+      detail: `no hosts in data/sources.yaml: ${publishers.missing.slice(0, 20).join(', ')}`,
+    });
+  }
   const failed = [...preliminary, ...checks].filter((check) => !check.passed);
   if (failed.length > 0) {
     ctx.log.warn('records.bundle_refused', {
@@ -595,6 +636,7 @@ export async function runRecordsBundle(
 
   // 13 to 15: the files, ATTRIBUTION.md, the manifest, then the pointer.
   let encoded: EncodedFile[];
+  let texts: EncodedText[];
   let manifest: KindManifest;
   let attribution: string;
   try {
@@ -603,6 +645,13 @@ export async function runRecordsBundle(
       bodies: loaded.bodies,
       partOf: parts.partOf,
     });
+    encoded.push({
+      name: 'person_documents',
+      part: '',
+      path: filePath('person_documents', ''),
+      ...encodePersonDocuments(documents.rows),
+    });
+    texts = encodeDocumentTexts(documents.rows, documents.texts);
     manifest = recordsManifest({
       version,
       createdAt: ctx.now.toISOString(),
@@ -611,10 +660,14 @@ export async function runRecordsBundle(
       bodies: loaded.bodies,
       families: rows.issue_families,
       files: encoded,
-      datasets: unionDatasets(loaded.outputs.map((output) => output.meta)),
+      datasets: unionDatasets([
+        ...loaded.outputs.map((output) => output.meta),
+        ...loaded.documents.map((output) => output.meta),
+      ]),
       checks,
+      documents: { publishers: publishers.block, texts: texts.map((text) => text.entry) },
     });
-    attribution = renderRecordsAttribution(manifest, opts.sources ?? readSourcesFile());
+    attribution = renderRecordsAttribution(manifest, sources);
   } catch (error) {
     if (
       error instanceof BundleRowInvalid ||
@@ -625,7 +678,7 @@ export async function runRecordsBundle(
     }
     throw error;
   }
-  await publish(ctx, version, encoded, manifest, attribution);
+  await publish(ctx, version, encoded, texts, manifest, attribution);
   await writeLabelsPublished(ctx, assembled.labelState);
   ctx.log.info('records.bundle_published', {
     version,

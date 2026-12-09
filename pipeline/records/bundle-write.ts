@@ -10,7 +10,12 @@ import {
   RECORDS_FILES_R7,
   RECORDS_ROW_SCHEMAS,
 } from '@citizenrun/shared/kinds';
-import type { BIssueFamily, KindManifest, RecordsFileName } from '@citizenrun/shared/kinds';
+import type {
+  BIssueFamily,
+  KindManifest,
+  RecordsBundleFileName,
+  RecordsFileName,
+} from '@citizenrun/shared/kinds';
 import { CLAIM_RULE_VERSION } from '@citizenrun/shared/record';
 import { AttributionSourceMissing, LICENCE_PARAGRAPH } from '../bundle/attribution.ts';
 import type { SourcesFile } from '../bundle/attribution.ts';
@@ -24,7 +29,7 @@ import type { FinalRows } from './bundle-assemble.ts';
 
 /** One encoded file of the bundle: its name, part, path and bytes. */
 export type EncodedFile = {
-  name: RecordsFileName;
+  name: RecordsBundleFileName;
   part: string;
   path: string;
   bytes: Uint8Array;
@@ -152,6 +157,11 @@ export function recordsManifest(i: {
   files: readonly EncodedFile[];
   datasets: KindManifest['datasets'];
   checks: readonly { name: string; passed: boolean; detail: string }[];
+  /** With a person_documents file: each publisher's hosts and the texts its quotes ground in. */
+  documents?: {
+    publishers: Record<string, string[]>;
+    texts: NonNullable<KindManifest['document_texts']>;
+  };
 }): KindManifest {
   return KindManifestSchema.parse({
     format: 'citizenrun-bundle',
@@ -177,6 +187,9 @@ export function recordsManifest(i: {
     checks: i.checks.map((check) => ({ ...check })),
     reports_path: `reports/records/${i.version}/`,
     attribution_path: `bundles/${i.version}/ATTRIBUTION.md`,
+    ...(i.documents === undefined
+      ? {}
+      : { document_publishers: i.documents.publishers, document_texts: i.documents.texts }),
   });
 }
 

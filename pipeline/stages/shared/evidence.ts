@@ -117,6 +117,7 @@ function originKind(origin: StageId, meta: FieldMetaRow | undefined): EvidenceKi
     case 's13-records-openstates':
     case 's13-records':
     case 's13-own-words':
+    case 's13-records-documents':
       throw new EvidenceOriginError(origin);
     default:
       return assertNever(origin);

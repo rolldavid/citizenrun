@@ -241,6 +241,8 @@ export async function inputFingerprint(
   i: {
     scopes: readonly { scope: string; fileSha: Readonly<Record<string, string>> }[];
     ownWords: readonly { scope: string; sha256: string }[];
+    /** Each documents output's files (`s13-records-documents`). */
+    documents?: readonly { scope: string; fileSha: Readonly<Record<string, string>> }[];
     inputs: RecordsBundleInputs;
     exportsDir: string | null;
     fullVersion: string;
@@ -254,6 +256,11 @@ export async function inputFingerprint(
   }
   for (const { scope, sha256 } of i.ownWords) {
     out[`s13-own-words/${scope}/${PERSON_QUOTES_FILE}`] = sha256;
+  }
+  for (const { scope, fileSha } of i.documents ?? []) {
+    for (const [name, sha] of Object.entries(fileSha)) {
+      out[`s13-records-documents/${scope}/${name}`] = sha;
+    }
   }
   const data: Record<string, unknown> = {
     bodies: i.inputs.bodies,

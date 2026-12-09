@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: '11 7 * * *' # nightly: reports-pull, then congress, then promote
     - cron: '19 8 * * 3' # weekly (Wednesday): the states, own words and the monthly audit draw
+    - cron: '23 15 * * *' # daily: the disclosures and ethics documents, bundled only when one changed
   workflow_dispatch:
     inputs:
       command:
@@ -265,10 +266,62 @@ jobs:
             echo "not the first Wednesday of the month: no monthly draw"
           fi
 
+  documents:
+    needs: reports-pull
+    # A skipped reports-pull (no production yet) must not skip this job.
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '23 15 * * *' && needs.reports-pull.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 120
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    outputs:
+      version: ${{ steps.published.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # The change test (D-945): each scope runs only when its Clerk edition, listing pages or
+      # datasets changed. Standard output also carries the logger's lines; only changed= reaches the
+      # output. A scope that fails keeps its last output and fails the job, and the scopes that
+      # changed are still bundled (the steps below run after a failure, never after a cancel).
+      - id: documents
+        run: pnpm -s run pipeline records-documents --scope all --if-changed | grep -E '^changed=(true|false)$' >> "$GITHUB_OUTPUT"
+      - if: ${{ !cancelled() && steps.documents.outputs.changed == 'true' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: records-exports
+          path: ${{ runner.temp }}/records-exports
+      # Every scope's documents output is read by the bundle itself, so no records-build runs here.
+      - if: ${{ !cancelled() && steps.documents.outputs.changed == 'true' }}
+        run: pnpm run pipeline records-bundle --exports-dir "$RUNNER_TEMP/records-exports" --artifact-dir "$RUNNER_TEMP/records-artifact"
+      # As in congress: version= (empty) when nothing was published.
+      - id: published
+        if: ${{ !cancelled() }}
+        run: |
+          f="$RUNNER_TEMP/records-artifact/promote.json"
+          pattern='^[0-9]{8}T[0-9]{6}Z-records$'
+          v=''
+          if [ -f "$f" ]; then v="$(jq -r .version "$f")"; fi
+          if [[ "$v" =~ $pattern ]]; then echo "version=$v" >> "$GITHUB_OUTPUT"; else echo "version=" >> "$GITHUB_OUTPUT"; fi
+      - if: ${{ !cancelled() && steps.published.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: records-${{ steps.published.outputs.version }}
+          path: ${{ runner.temp }}/records-artifact
+          retention-days: 1
+          if-no-files-found: error
+
   promote:
-    needs: [congress, states-build]
-    # Only one of the two runs in a scheduled run: they answer different crons.
-    if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && (needs.congress.outputs.version != '' || needs.states-build.outputs.version != '') }}
+    needs: [congress, states-build, documents]
+    # Only one of the three runs in a scheduled run: they answer different crons.
+    if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && (needs.congress.outputs.version != '' || needs.states-build.outputs.version != '' || needs.documents.outputs.version != '') }}
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 30
@@ -284,16 +337,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - env:
-          VERSION: ${{ needs.congress.outputs.version || needs.states-build.outputs.version }}
+          VERSION: ${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents.outputs.version }}
         run: |
           pattern='^[0-9]{8}T[0-9]{6}Z-records$'
           if ! [[ "$VERSION" =~ $pattern ]]; then echo "not a records version"; exit 1; fi
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: records-${{ needs.congress.outputs.version || needs.states-build.outputs.version }}
+          name: records-${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents.outputs.version }}
           path: ${{ runner.temp }}/records-artifact
       - env:
-          VERSION: ${{ needs.congress.outputs.version || needs.states-build.outputs.version }}
+          VERSION: ${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents.outputs.version }}
         run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/records-artifact"
 
   dispatch:

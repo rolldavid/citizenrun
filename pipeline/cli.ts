@@ -149,6 +149,9 @@ import { runFecSelftest } from './spike/22/fec-selftest.ts';
 import { spikeLabelSource } from './spike/22/resolver.ts';
 import { BadStateError, parseStateArg, recordsIngestStages } from './records/ingest.ts';
 import { RecordsScopeError, runRecordsBuild } from './records/build.ts';
+import { DOCUMENT_SCOPES, isDocumentScope } from './records/documents.ts';
+import type { DocumentsStageOptions } from './records/documents.ts';
+import { documentsStage } from './records/documents-inputs.ts';
 import {
   RECORDS_AUDIT_USAGE,
   auditCommandProblem,
@@ -261,6 +264,8 @@ export type CliDeps = {
     ctx: RunContext,
     opts: RecordsBundleOptions,
   ) => Promise<RecordsBundleOutcome>;
+  /** `records-documents`: the documents stage with the real readers unless a test gives another. */
+  readonly recordsDocuments?: (opts: DocumentsStageOptions) => StageModule;
 };
 
 export type RecordsStages = { readonly congress: StageModule; readonly openstates: StageModule };
@@ -1028,6 +1033,8 @@ const FILINGS_USAGE =
 const FILINGS_PUBLISH_USAGE = 'filings publish --run <run id> [--dry-run]';
 const NO_PUBLISH = 'no-publish';
 const HOURLY = 'hourly';
+/** `records-documents --if-changed`: a scope runs only when one of its sources changed (D-945). */
+const IF_CHANGED = 'if-changed';
 const FROM_ARCHIVE = 'from-archive';
 
 const FILINGS_SEED_USAGE = 'filings seed --source <id> --manifest <path>';
@@ -2595,6 +2602,8 @@ const OWN_WORDS_USAGE = 'own-words [--state <ST>]';
 const RECORDS_NOTICE_LIST_USAGE = 'records-notice-list --body <key>';
 const MONEY_NOTICE_LIST_USAGE = 'money-notice-list';
 const RECORDS_DUMP_CHECK_USAGE = 'records-dump-check';
+const RECORDS_DOCUMENTS_USAGE =
+  'records-documents --scope <US|ST[,ST...]|all> [--if-changed] [--dry-run]';
 const SCOPE_CODE = /^(US|[A-Z]{2})$/;
 const AUDIT_DRAWS: readonly NonNullable<AuditCommand['draw']>[] = [
   'golive',
@@ -2627,6 +2636,21 @@ function bodyFlag(args: ParsedArgs): string | null | undefined {
 function recordScopes(log: Logger): ReadonlySet<string> | null {
   const files = recordsFilesOrNull(log);
   return files === null ? null : new Set((files.bodies ?? []).map((body) => body.scope));
+}
+
+/**
+ * The `--scope` of `records-documents`: `all`, or a comma list of distinct scopes with readers;
+ * undefined when absent or not valid, `unknown` when a code is well formed but has no readers.
+ */
+function documentScopes(args: ParsedArgs): readonly string[] | 'all' | 'unknown' | undefined {
+  const value = args.flags.get('scope');
+  if (value === undefined) return undefined;
+  if (value === 'all') return 'all';
+  const codes = value.split(',');
+  if (codes.some((code) => !SCOPE_CODE.test(code)) || new Set(codes).size !== codes.length) {
+    return undefined;
+  }
+  return codes.every((code) => isDocumentScope(code)) ? codes : 'unknown';
 }
 
 /** The `--state` of `own-words`: one state code, or null for scope `US`; undefined when not valid. */
@@ -2836,6 +2860,48 @@ function recordsCommands(deps: CliDeps): Command[] {
           ctx.log.error('notice_list.refused', { reason: error.code });
           return error.exitCode;
         }
+      },
+    },
+    {
+      name: 'records-documents',
+      usage: RECORDS_DOCUMENTS_USAGE,
+      description:
+        'read financial disclosure filings and ethics documents for the scopes and match them to people; prints changed=<true|false>',
+      needsFetcher: () => true,
+      beforeEnv(args) {
+        const ifChanged = args.flags.get(IF_CHANGED);
+        const scopes = documentScopes(args);
+        if (
+          !onlyFlags(args, ['scope', IF_CHANGED]) ||
+          scopes === undefined ||
+          (ifChanged !== undefined && ifChanged !== SWITCH_ON)
+        ) {
+          return usageExit(RECORDS_DOCUMENTS_USAGE);
+        }
+        if (scopes === 'unknown') {
+          deps.makeLogger('info').error('records.unknown_scope', {});
+          return Promise.resolve(2);
+        }
+        return Promise.resolve(null);
+      },
+      async run(ctx, args) {
+        const scopes = documentScopes(args);
+        const list =
+          scopes === 'all' || scopes === undefined || scopes === 'unknown'
+            ? DOCUMENT_SCOPES
+            : scopes;
+        const module = (deps.recordsDocuments ?? documentsStage)({
+          ifChanged: args.flags.get(IF_CHANGED) === SWITCH_ON,
+        });
+        const { exitCode, summaries } = await runStage(module, ctx, list, {
+          dryRun: args.dryRun,
+        });
+        if (args.dryRun) {
+          printDryRunSummaries(summaries);
+        }
+        const changed = summaries.some((summary) => summary.status === 'done');
+        console.log(`changed=${String(changed)}`);
+        return exitCode;
       },
     },
     {
@@ -3766,7 +3832,8 @@ export async function main(
   const fetchSwitch = merge === null ? null : takeSwitch(merge.argv, FETCH_SWITCH);
   const noPublish = fetchSwitch === null ? null : takeSwitch(fetchSwitch.argv, NO_PUBLISH);
   const hourlySwitch = noPublish === null ? null : takeSwitch(noPublish.argv, HOURLY);
-  const replayState = hourlySwitch === null ? null : takeReplayState(hourlySwitch.argv);
+  const ifChangedSwitch = hourlySwitch === null ? null : takeSwitch(hourlySwitch.argv, IF_CHANGED);
+  const replayState = ifChangedSwitch === null ? null : takeReplayState(ifChangedSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -3784,6 +3851,7 @@ export async function main(
     fetchSwitch === null ||
     noPublish === null ||
     hourlySwitch === null ||
+    ifChangedSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -3826,6 +3894,7 @@ export async function main(
       [fetchSwitch.on, FETCH_SWITCH],
       [noPublish.on, NO_PUBLISH],
       [hourlySwitch.on, HOURLY],
+      [ifChangedSwitch.on, IF_CHANGED],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {
