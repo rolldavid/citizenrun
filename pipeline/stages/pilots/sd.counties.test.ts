@@ -8,13 +8,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { sdRules } from '@citizenrun/rules/states/sd';
 import { SD_COUNTY_PARTISAN, sdCountiesPart } from '@citizenrun/rules/states/sd/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate, TermStartRule } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -267,5 +269,237 @@ describe('South Dakota counties fragment', () => {
       }
     }
     expect(officesOf(run, TODD_COUNTY).flatMap((o) => electionsOf(run, o.slug))).toEqual([]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged template, data/templates/sd, expanded with the
+// registered South Dakota module over the same captured counties.
+const SDCL = 'https://sdlegislature.gov/api/Statutes/';
+type PowerRow = [string, number, string];
+
+/** The county board's statute powers, in the entry's order. */
+const BOARD_POWERS: readonly PowerRow[] = [
+  ['zoning-land-use', 3, `${SDCL}11-2-13.html`],
+  ['building-energy-codes', 2, `${SDCL}7-8-20.html`],
+  ['property-tax-levy', 2, `${SDCL}10-12-8.html`],
+  ['tax-abatements', 3, `${SDCL}10-6-137.html`],
+  ['police-jail-budget', 2, `${SDCL}7-12-9.html`],
+  ['public-health-programs', 2, `${SDCL}28-13-33.html`],
+  ['local-transport-funding', 2, `${SDCL}31-12-6.html`],
+  ['public-employee-bargaining', 2, `${SDCL}7-7-20.html`],
+  ['assessment-appeals', 2, `${SDCL}10-11-25.html`],
+];
+
+/** 7-7-1: a county officer's term begins on the first Monday in January after the election. */
+const FIRST_MONDAY_OF_JANUARY: TermStartRule = {
+  month: 1,
+  day: null,
+  nth_weekday: { n: 1, weekday: 'mon' },
+  year_offset: 1,
+};
+
+describe('South Dakota statute pass, county', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: join(repoRoot(), 'data', 'templates', 'sd'),
+      rules: sdRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function officeOf(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  /** The merged template's county entry behind one office of the run. */
+  function entryOf(jurisdictionKey: string, title: string): OfficeEntry {
+    const slug = officeOf(jurisdictionKey, title).slug;
+    const ref = merged.expand.officeRefs.find((r) => r.slug === slug);
+    const found = merged.template.template.government_types
+      .filter((t) => t.key === 'county')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === ref?.template_key);
+    if (found === undefined) {
+      throw new Error(`no entry behind ${title}`);
+    }
+    return found;
+  }
+
+  function powerRows(jurisdictionKey: string, title: string) {
+    const slug = officeOf(jurisdictionKey, title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The expansion's rows come in power id order, not the entry's.
+  const byPower = <T extends readonly unknown[]>(a: T, b: T) =>
+    String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+
+  it('statute powers carry their quotes', () => {
+    const expected: [string, string, readonly PowerRow[]][] = [
+      [
+        MINNEHAHA_COUNTY,
+        'Minnehaha County Sheriff',
+        [['jail-and-patrol', 3, `${SDCL}7-12-1.html`]],
+      ],
+      [
+        PENNINGTON_COUNTY,
+        "Pennington County State's Attorney",
+        [['charging-decisions', 3, `${SDCL}7-16-9.html`]],
+      ],
+      [
+        MINNEHAHA_COUNTY,
+        'Minnehaha County Auditor',
+        [
+          ['election-administration', 2, `${SDCL}12-1-3.html`],
+          ['poll-worker-appointments', 2, `${SDCL}12-15-1.html`],
+        ],
+      ],
+      [
+        PENNINGTON_COUNTY,
+        'Pennington County Treasurer',
+        [['public-fund-investment', 2, `${SDCL}4-5-8.html`]],
+      ],
+    ];
+    for (const [key, title, powers] of expected) {
+      const rows = powerRows(key, title);
+      expect(
+        rows.map((r): PowerRow => [r.power_id, r.relevance, r.source_url ?? '']),
+        title,
+      ).toEqual([...powers].sort(byPower));
+      // Each row carries its entry's own quote and page.
+      expect(
+        rows.map((r) => [r.power_id, r.quote, r.source_url]),
+        title,
+      ).toEqual(
+        entryOf(key, title)
+          .powers.map((p) => [p.power, p.quote, p.source_url])
+          .sort(byPower),
+      );
+    }
+    expect(powerRows(MINNEHAHA_COUNTY, 'Minnehaha County Sheriff')[0]?.quote).toBe(
+      'The sheriff shall keep and preserve the peace within the county.',
+    );
+    // The commission's placeholder entry carries the board's statute powers; a placeholder office
+    // expands no power row (PIPE-expand step 2), as the unorganized Todd County's has none.
+    const board = entryOf(MINNEHAHA_COUNTY, 'Minnehaha County Board of Commissioners');
+    expect(board.placeholder).toBe(true);
+    expect(board.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url])).toEqual(
+      BOARD_POWERS,
+    );
+    expect(board.powers[0]?.quote).toBe(
+      'For the purpose of promoting health, safety, or the general welfare of the county the board may adopt a zoning ordinance to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of the yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures, and land for trade, industry, residence, flood plain, or other purposes.',
+    );
+    expect(powerRows(MINNEHAHA_COUNTY, 'Minnehaha County Board of Commissioners')).toEqual([]);
+    expect(powerRows(TODD_COUNTY, 'Todd County')).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The register of deeds and the coroner are county row offices: no national default, and no
+    // power id covers recording or a coroner's inquest, so they have no rows at all.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    for (const title of ['Minnehaha County Register of Deeds', 'Pennington County Coroner']) {
+      const key = title.startsWith('Minnehaha') ? MINNEHAHA_COUNTY : PENNINGTON_COUNTY;
+      expect(entryOf(key, title).powers, title).toEqual([]);
+      expect(powerRows(key, title), title).toEqual([]);
+    }
+    // The auditor's default election-rules-enforcement, which belongs to the State Board of
+    // Elections and no section read gives the auditor, is not kept beside the statute rows.
+    expect([...(defaults.get('county-clerk')?.keys() ?? [])]).toContain(
+      'election-rules-enforcement',
+    );
+    const auditor = powerRows(MINNEHAHA_COUNTY, 'Minnehaha County Auditor');
+    expect(auditor.map((r) => r.power_id)).not.toContain('election-rules-enforcement');
+    // The board's local wage default is not carried: no section read grants a county wage power.
+    expect([...(defaults.get('county-commission')?.keys() ?? [])]).toContain(
+      'local-wage-labor-standards',
+    );
+    expect(BOARD_POWERS.map(([power]) => power)).not.toContain('local-wage-labor-standards');
+    // Every row of this family's offices is the statute's, quoted; none is an unquoted default.
+    for (const key of [MINNEHAHA_COUNTY, PENNINGTON_COUNTY]) {
+      for (const office of officesOf(merged, key)) {
+        for (const row of powerRows(key, office.title)) {
+          expect(row.quote, office.title).not.toBeNull();
+          expect(row.source_url, office.title).not.toBeNull();
+        }
+      }
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // 7-7-1: the first Monday in January after the election, the auditor's the first Monday of
+    // March; 7-8-1: a commissioner's the first Tuesday of January.
+    const cases: [string, string, TermStartRule, string, string][] = [
+      [
+        MINNEHAHA_COUNTY,
+        'Minnehaha County Sheriff',
+        FIRST_MONDAY_OF_JANUARY,
+        'SDCL 7-7-1',
+        '2027-01-04',
+      ],
+      [
+        MINNEHAHA_COUNTY,
+        'Minnehaha County Register of Deeds',
+        FIRST_MONDAY_OF_JANUARY,
+        'SDCL 7-7-1',
+        '2027-01-04',
+      ],
+      [
+        PENNINGTON_COUNTY,
+        'Pennington County Treasurer',
+        FIRST_MONDAY_OF_JANUARY,
+        'SDCL 7-7-1',
+        '2027-01-04',
+      ],
+      [
+        PENNINGTON_COUNTY,
+        "Pennington County State's Attorney",
+        FIRST_MONDAY_OF_JANUARY,
+        'SDCL 7-7-1',
+        '2027-01-04',
+      ],
+      [
+        PENNINGTON_COUNTY,
+        'Pennington County Coroner',
+        FIRST_MONDAY_OF_JANUARY,
+        'SDCL 7-7-1',
+        '2027-01-04',
+      ],
+      [
+        MINNEHAHA_COUNTY,
+        'Minnehaha County Auditor',
+        { ...FIRST_MONDAY_OF_JANUARY, month: 3 },
+        'SDCL 7-7-1',
+        '2027-03-01',
+      ],
+      [
+        MINNEHAHA_COUNTY,
+        'Minnehaha County Board of Commissioners',
+        { ...FIRST_MONDAY_OF_JANUARY, nth_weekday: { n: 1, weekday: 'tue' } },
+        'SDCL 7-8-1',
+        '2027-01-05',
+      ],
+    ];
+    for (const [key, title, rule, citation, firstDay] of cases) {
+      const start = entryOf(key, title).term_start;
+      expect(start?.value, title).toEqual(rule);
+      expect(start?.citation, title).toBe(citation);
+      expect(start?.source_url, title).toBe(
+        `${SDCL}${citation === 'SDCL 7-8-1' ? '7-8-1' : '7-7-1'}.html`,
+      );
+      // A holder elected at the 3 November 2026 general election begins on this day.
+      expect(termStartDate(rule, 2026), title).toBe(firstDay);
+    }
+    expect(entryOf(MINNEHAHA_COUNTY, 'Minnehaha County Auditor').term_start?.quote).toBe(
+      'Except when otherwise expressly provided, the regular term of office for all county officers, when elected for a full term, shall commence on the first Monday in January next succeeding their election, except the office of county auditor, the term of which shall begin on the first Monday of March next succeeding his election.',
+    );
   });
 });
