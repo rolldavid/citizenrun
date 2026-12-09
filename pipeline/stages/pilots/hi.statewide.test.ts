@@ -7,6 +7,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
+import { hiRules } from '@citizenrun/rules/states/hi';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { hiHolidays } from '@citizenrun/rules/states/hi/holidays';
 import { hiStatewidePart } from '@citizenrun/rules/states/hi/statewide';
@@ -16,7 +17,9 @@ import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
@@ -365,6 +368,200 @@ describe('HI statewide family', () => {
     // 2028: the first Tuesday in June is June 6.
     expect(tracks(`${TRUSTEE}, Hawaii Resident`, 'primary', null)).toEqual([
       ['nonpartisan', null, '2028-06-06', '16:30', 'Office of Elections'],
+    ]);
+  });
+});
+
+// D-942: the statute pass, on the merged template (every family's fragment) with the composed
+// module, over this family's saved state unit. Each expected value is copied by hand from the
+// fragment and the cited sections.
+const MERGED = join(repoRoot(), 'data', 'templates', 'hi');
+const CONSTITUTION = 'https://lrb.hawaii.gov/constitution/';
+const HRS = 'https://data.capitol.hawaii.gov/hrscurrent/';
+const HRS_269_2 = `${HRS}Vol05_Ch0261-0319/HRS0269/HRS_0269-0002.htm`;
+const HRS_88_24 = `${HRS}Vol02_Ch0046-0115/HRS0088/HRS_0088-0024.htm`;
+const HRS_88_110 = `${HRS}Vol02_Ch0046-0115/HRS0088/HRS_0088-0110.htm`;
+const HRS_10_5 = `${HRS}Vol01_Ch0001-0042F/HRS0010/HRS_0010-0005.htm`;
+const HRS_13D_5 = `${HRS}Vol01_Ch0001-0042F/HRS0013D/HRS_0013D-0005.htm`;
+const BOARD_OF_EDUCATION =
+  'The governor shall nominate and, by and with the advice and consent of the senate, appoint the members of the board of education, as provided by law.';
+const RETIREMENT_APPOINTEES =
+  'Three citizens of the State who are not employees, two of whom shall have at least three years of experience providing financial services, including investments, to public, corporate, or private institutional clients, to be appointed by the governor, with the advice and consent of the senate, to serve for a term of six years each, one of the terms to expire January 1 of each odd-numbered year.';
+const LEGISLATIVE_POWER =
+  'The legislative power of the State shall be vested in a legislature, which shall consist of two houses, a senate and a house of representatives. Such power shall extend to all rightful subjects of legislation not inconsistent with this constitution or the Constitution of the United States.';
+const RESIGN_TO_RUN =
+  'an elected public officer resigns before running for another public office whose term begins before the end of the term held';
+
+describe('Hawaii statute pass, statewide', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: hiRules,
+      units: await loadPilotUnits(SAVED),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function mergedOffice(title: string, seats?: number) {
+    const found = officesOf(merged, STATE).filter(
+      (o) => o.title === title && (seats === undefined || o.seats === seats),
+    );
+    expect(found, title).toHaveLength(1);
+    const [office] = found;
+    if (office === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return office;
+  }
+
+  /** The office's power rows, by power id, as [id, relevance, source_url, quote]. */
+  function powersOf(title: string, seats?: number): unknown[][] {
+    const slug = mergedOffice(title, seats).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0))
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // The Governor: signs or returns bills (art. III, § 16, shared with the Legislature), and
+    // appoints the utilities commissioners, the Board of Education and three retirement trustees,
+    // the last two with the Senate's consent (relevance 1: appoints whoever decides).
+    expect(powersOf('Governor of Hawaii')).toEqual([
+      ['pension-investment', 1, HRS_88_24, RETIREMENT_APPOINTEES],
+      ['state-education-policy', 1, CONSTITUTION, BOARD_OF_EDUCATION],
+      [
+        'state-legislation',
+        2,
+        CONSTITUTION,
+        'If the governor approves it, the governor shall sign it and it shall become law. If the governor does not approve such bill, the governor may return it, with the governor’s objections to the legislature.',
+      ],
+      [
+        'utility-rates',
+        1,
+        HRS_269_2,
+        'In appointing commissioners, the governor shall select persons who have had experience in accounting, business, engineering, government, finance, law, or other similar fields.',
+      ],
+    ]);
+    // An OHA trustee: the board manages and invests the trust's proceeds (HRS § 10-5(1)); every
+    // trustee seat carries the same board power.
+    const trust: unknown[] = [
+      'public-fund-investment',
+      3,
+      HRS_10_5,
+      'The board shall have the power in accordance with law to: (1) Manage, invest, and administer the proceeds from the sale or other disposition of lands, natural resources, minerals, and income derived from whatever sources for native Hawaiians and Hawaiians',
+    ];
+    for (const island of ['Hawaii', 'Kauai', 'Maui', 'Molokai', 'Oahu']) {
+      expect(powersOf(`${TRUSTEE}, ${island} Resident`), island).toEqual([trust]);
+    }
+    expect(powersOf(`${TRUSTEE}, At-Large`, 3)).toEqual([trust]);
+    expect(powersOf(`${TRUSTEE}, At-Large`, 1)).toEqual([trust]);
+    // The retirement system's board invests its funds (HRS § 88-110), as the type's default says.
+    expect(powersOf('Member Trustee, Employees Retirement System of the State of Hawaii')).toEqual([
+      [
+        'pension-investment',
+        3,
+        HRS_88_110,
+        'The board of trustees shall be trustees of the several funds of the system and may invest and reinvest such funds as authorized by this part and by law from time to time provided.',
+      ],
+    ]);
+    // The Lieutenant Governor's statutory duties (HRS § 26-1) match no power id, and the type has
+    // no default: no row.
+    expect(powersOf('Lieutenant Governor of Hawaii')).toEqual([]);
+    // Chambers (stage 2): the Senate's consent to the Board of Education and the retirement
+    // trustees is a power beyond lawmaking, so its list replaces the defaults; the House keeps the
+    // national defaults (an empty list).
+    const [senate, house] = merged.template.template.legislature;
+    expect(senate?.powers.map((p) => [p.power, p.relevance, p.source_url, p.quote])).toEqual([
+      ['state-legislation', 2, CONSTITUTION, LEGISLATIVE_POWER],
+      ['state-health-law', 2, CONSTITUTION, LEGISLATIVE_POWER],
+      ['state-education-policy', 1, CONSTITUTION, BOARD_OF_EDUCATION],
+      ['pension-investment', 1, HRS_88_24, RETIREMENT_APPOINTEES],
+    ]);
+    expect(house?.office_type).toBe('state-house');
+    expect(house?.powers).toEqual([]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Haw. Const. art. III, § 6: three years' residence in the State, the age of majority and
+    // being a qualified voter of the district; § 8: no other public office under the State;
+    // art. II, § 7: resign to run.
+    const items = (type: 'state-senate' | 'state-house') =>
+      chamberEligibility(merged.template, type, `state:HI|${type}`)?.map((e) => [
+        e.kind,
+        e.value,
+        e.source_url,
+      ]);
+    const tail = [
+      ['outside_employment_ban', 'no other public office under the State', CONSTITUTION],
+      ['resign_to_run', RESIGN_TO_RUN, CONSTITUTION],
+      ['other', 'has reached the age of majority', CONSTITUTION],
+    ];
+    expect(items('state-senate')).toEqual([
+      ['residency', 'a resident of Hawaii for at least three years', CONSTITUTION],
+      [
+        'registered_voter',
+        'a qualified voter of the senatorial district before filing nomination papers and during the term',
+        CONSTITUTION,
+      ],
+      ...tail,
+    ]);
+    expect(items('state-house')).toEqual([
+      ['residency', 'a resident of Hawaii for at least three years', CONSTITUTION],
+      [
+        'registered_voter',
+        'a qualified voter of the representative district before filing nomination papers and during the term',
+        CONSTITUTION,
+      ],
+      ...tail,
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    // Haw. Const. art. V, §§ 1 and 2: the Governor's term, and the Lieutenant Governor's (the same
+    // term), begin at noon on the first Monday in December after the election.
+    const byKey = new Map(merged.template.template.statewide.map((e) => [e.key, e]));
+    const december = {
+      month: 12,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 0,
+    };
+    for (const key of ['governor', 'lieutenant-governor']) {
+      const rule = byKey.get(key)?.term_start;
+      if (rule === null || rule === undefined) {
+        throw new Error(`no term start for ${key}`);
+      }
+      expect(rule.value, key).toEqual(december);
+      expect(rule.source_url, key).toBe(CONSTITUTION);
+      expect(termStartDate(rule.value, 2022), key).toBe('2022-12-05');
+      expect(termStartDate(rule.value, 2026), key).toBe('2026-12-07');
+    }
+    // A legislator's term (art. III, § 4) and a trustee's (HRS § 13D-5) begin on the day of the
+    // general election, which no month-and-weekday rule states: no term start is written. The
+    // trustees' four-year term is.
+    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    const trustees = merged.template.template.statewide.filter((e) =>
+      e.key.startsWith('oha-trustee-'),
+    );
+    expect(trustees).toHaveLength(7);
+    for (const entry of trustees) {
+      expect(entry.term_start, entry.key).toBeNull();
+      expect([entry.term_years?.value, entry.term_years?.source_url], entry.key).toEqual([
+        4,
+        HRS_13D_5,
+      ]);
+    }
+    // The retirement trustees' six-year terms (HRS § 88-24(2)); the statute names when a term
+    // ends, not the election it follows, so no start is written.
+    const ers = byKey.get('ers-member-trustee');
+    expect([ers?.term_years?.value, ers?.term_years?.source_url, ers?.term_start]).toEqual([
+      6,
+      HRS_88_24,
+      null,
     ]);
   });
 });
