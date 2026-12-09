@@ -1,9 +1,12 @@
 import { createI18n, typeRoles } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { createElement } from 'react';
+import type { ReactElement } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { loadOfficeFundingPointer } from '@/features/office/components/funding-pointer-loader';
+import { postGridHeight } from '@/features/office/components/office-posts';
 import * as fixtures from '@/features/office/view-models/office.fixtures';
 import type {
   OfficeFieldReport,
@@ -11,11 +14,47 @@ import type {
   OfficeViewModel,
 } from '@/features/office/view-models/office.types';
 import { NowOverrideContext } from '@/lib/now';
+import { fixtureShareMenu } from '@/lib/view-models/__fixtures__/social';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { color, size, space } from '@/ui/tokens';
 
 import { OfficeScreenView } from './office-screen';
+
+/** What a list hands the list library, as far as the stand-in reads it. */
+type Handed = {
+  data?: readonly unknown[] | null;
+  renderItem?:
+    ((info: { item: unknown; index: number; target: 'Cell' }) => ReactElement | null) | null;
+  keyExtractor?: (item: unknown, index: number) => string;
+};
+
+// jsdom lays nothing out, so the library draws no item there. A stand-in that draws every item
+// takes its place: the page's one list is the grid of the posts that tag the office.
+vi.mock('@shopify/flash-list', async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+  function StandIn(props: Handed): ReactElement {
+    const { data, renderItem, keyExtractor } = props;
+    return createElement(
+      'div',
+      { 'data-stand-in': 'list' },
+      (data ?? []).map((item, index) =>
+        createElement(
+          'div',
+          { key: keyExtractor?.(item, index) ?? String(index), 'data-cell': index },
+          renderItem?.({ item, index, target: 'Cell' }),
+        ),
+      ),
+    );
+  }
+  return { ...actual, FlashList: StandIn };
+});
+
+// The image library does not load in this environment. This stands in for its view: a photo is
+// named by its cell, never by itself.
+vi.mock('expo-image', () => ({
+  Image: (): ReactElement => createElement('div', { 'data-stand-in': 'photo' }),
+}));
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
@@ -118,6 +157,31 @@ function runningHead(): string {
     head = head.parentElement;
   }
   return head.textContent;
+}
+
+/** Tells a part its size, as a phone or a browser does once it is laid out. */
+function tell(part: Element, width: number, height: number): void {
+  const handler: unknown = Reflect.get(part, '__reactLayoutHandler');
+  if (typeof handler !== 'function') {
+    throw new Error('the part does not read its layout');
+  }
+  act(() => {
+    Reflect.apply(handler, part, [{ nativeEvent: { layout: { x: 0, y: 0, width, height } } }]);
+  });
+}
+
+/** Gives the block of the posts its width, and then the grid in it the box that width makes. */
+function layOutPosts(width: number): HTMLElement {
+  const block = screen.getByTestId('office.posts');
+  tell(block, width, 0);
+  const grid = screen
+    .getAllByTestId('office.post-grid')
+    .find((part) => typeof Reflect.get(part, '__reactLayoutHandler') === 'function');
+  if (grid === undefined) {
+    throw new Error('the grid does not read its layout');
+  }
+  tell(grid, width, postGridHeight(6, width));
+  return block;
 }
 
 /** True when `later` comes after `earlier` in the document. */
@@ -320,9 +384,8 @@ describe('OfficeScreenView', () => {
     for (const row of rows) {
       expect(within(row).getByText('Not verified')).toBeTruthy();
       expect(within(row).getByText("Says they're running, not verified")).toBeTruthy();
-      // An account has no page to open yet: the row is not a link and nothing in it can be pressed.
-      expect(row.getAttribute('role')).not.toBe('link');
-      expect(row.getAttribute('href')).toBeNull();
+      // The row is one link to the account's page, and nothing else in it can be pressed.
+      expect(row.getAttribute('role')).toBe('link');
       expect(within(row).queryAllByRole('link')).toEqual([]);
       expect(within(row).queryAllByRole('button')).toEqual([]);
     }
@@ -356,6 +419,234 @@ describe('OfficeScreenView', () => {
     expect(filed?.textContent).toContain('Filed');
     expect(filed?.textContent).not.toContain('Not verified');
     expect(screen.getByTestId('office.declared-runners').contains(filed ?? null)).toBe(false);
+  });
+
+  it("a declared runner's row links to the user's page", () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeDeclaredRunners);
+    const declared = screen.getByTestId('office.declared-runners');
+    expect(
+      [0, 1].map((index) =>
+        within(declared)
+          .getByTestId(`office.declared-runner-${String(index)}`)
+          .getAttribute('href'),
+      ),
+    ).toEqual(['/u/test_ames', '/u/test_bell']);
+    // A runner whose account owns a person goes to that person's page.
+    draw(fixtures.officeCandidatesAndDeclared);
+    const runner = screen.getByTestId('office.declared-runner-0');
+    expect(runner.getAttribute('role')).toBe('link');
+    expect(runner.getAttribute('href')).toBe('/c/cruz-fixture');
+  });
+
+  it('a declared runner can be reported when signed in', () => {
+    const onOpen = vi.fn();
+    const data = dataOf(fixtures.officeDeclaredRunners);
+    const [first, second] = data.declaredRunners.entries;
+    if (first === undefined || second === undefined) throw new Error('two runners');
+    const vm: OfficeViewModel = {
+      status: 'ready',
+      data: { ...data, report: { ...data.report, onOpen } },
+      refreshing: false,
+      stale: false,
+    };
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      onOpen.mockClear();
+      draw(vm);
+      const declared = screen.getByTestId('office.declared-runners');
+      const menus = within(declared).getAllByTestId('office.runner-menu');
+      // One for each declared runner, named by the account, beside the row's link and not in it.
+      expect(menus.map(nameOf)).toEqual(['Options for @test_ames', 'Options for @test_bell']);
+      for (const [index, menu] of menus.entries()) {
+        expect(menu.getAttribute('role')).toBe('button');
+        const row = within(declared).getByTestId(`office.declared-runner-${String(index)}`);
+        expect(row.contains(menu)).toBe(false);
+        expect(follows(row, menu)).toBe(true);
+      }
+      // Closed, the menu draws no action.
+      expect(screen.queryByTestId('office.runner-menu-items-report')).toBeNull();
+      fireEvent.click(menus[1] ?? declared);
+      const report = screen.getByTestId('office.runner-menu-items-report');
+      expect(report.getAttribute('role')).toBe('menuitem');
+      expect(nameOf(report)).toBe('Report');
+      expect(screen.getAllByRole('menuitem')).toHaveLength(1);
+      expect(onOpen).not.toHaveBeenCalled();
+      fireEvent.click(report);
+      // The report is on that runner's declaration, and on nothing else.
+      expect(onOpen).toHaveBeenCalledTimes(1);
+      expect(onOpen).toHaveBeenLastCalledWith({ type: 'declaration', id: second.declaration.id });
+      expect(second.declaration.id).not.toBe(first.declaration.id);
+    }
+    setViewport(...COMPACT);
+
+    // A person who filed has no such menu: the office page with both kinds draws one, for the
+    // declared runner.
+    draw(fixtures.officeCandidatesAndDeclared);
+    const section = sectionOf(screen.getByRole('heading', { name: 'Who is running' }));
+    const all = within(section).getAllByTestId('office.runner-menu');
+    expect(all).toHaveLength(1);
+    expect(screen.getByTestId('office.declared-runners').contains(all[0] ?? null)).toBe(true);
+
+    // A report is a write: shown from the cache with no connection, the button waits.
+    draw({ ...vm, stale: true });
+    for (const menu of screen.getAllByTestId('office.runner-menu')) {
+      expect(nameOf(menu)).toBe('Needs a connection');
+      fireEvent.click(menu);
+    }
+    expect(screen.queryByTestId('office.runner-menu-items-report')).toBeNull();
+  });
+
+  it('the report sheet opens on the runner chosen', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeReportSheet);
+    // The sheet is the safety feature's own, drawn once by the page.
+    expect(screen.getAllByRole('dialog').length).toBeGreaterThan(0);
+    expect(screen.getByTestId('office.declared-runners')).toBeTruthy();
+    draw(fixtures.officeDeclaredRunners);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('a visitor sees no runner menu', () => {
+    setViewport(...COMPACT);
+    const data = dataOf(fixtures.officeDeclaredRunners);
+    draw({
+      status: 'ready',
+      data: { ...data, signedIn: false, fieldReport: null },
+      refreshing: false,
+      stale: false,
+    });
+    const declared = screen.getByTestId('office.declared-runners');
+    expect(within(declared).getAllByTestId(/^office\.declared-runner-\d+$/u)).toHaveLength(2);
+    expect(screen.queryByTestId('office.runner-menu')).toBeNull();
+    expect(within(declared).queryAllByRole('button')).toEqual([]);
+    // The rows are still links.
+    expect(within(declared).getAllByRole('link')).toHaveLength(2);
+  });
+
+  it('the share icon opens the share menu', () => {
+    const share = vi.fn();
+    const onSelect = vi.fn();
+    const onClose = vi.fn();
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      share.mockClear();
+      onSelect.mockClear();
+      draw(readyWith({ share }));
+      const icon = screen.getByTestId('office.share');
+      expect(icon.getAttribute('role')).toBe('button');
+      expect(nameOf(icon)).toBe('Share');
+      // It stands on the hero, in the bar's place for an action.
+      expect(screen.getByTestId('office.hero').contains(icon)).toBe(true);
+      expect(screen.queryByTestId('safety.share-menu-copy-link')).toBeNull();
+      fireEvent.click(icon);
+      expect(share).toHaveBeenCalledTimes(1);
+
+      // The view-model opens the menu, with what this device offers.
+      draw(
+        readyWith({
+          share,
+          shareMenu: fixtureShareMenu({
+            open: true,
+            items: ['shareLink', 'copyLink'],
+            onSelect,
+            onClose,
+          }),
+        }),
+      );
+      expect(screen.getAllByRole('menuitem').map(nameOf)).toEqual(['Share link', 'Copy link']);
+      fireEvent.click(screen.getByTestId('safety.share-menu-copy-link'));
+      expect(onSelect).toHaveBeenCalledTimes(1);
+      expect(onSelect).toHaveBeenLastCalledWith('copyLink');
+    }
+    setViewport(...COMPACT);
+    // An office that cannot be shared has no icon.
+    draw(readyWith({ share: null }));
+    expect(screen.queryByTestId('office.share')).toBeNull();
+  });
+
+  it('six cells and Show more', () => {
+    setViewport(...COMPACT);
+    const onEndReached = vi.fn();
+    const onRetryMore = vi.fn();
+    const found = dataOf(fixtures.officePosts).posts;
+    if (found === null) throw new Error('the fixture has posts');
+    const withPosts = (status: typeof found.status): OfficeViewModel =>
+      readyWith({ posts: { ...found, status, onEndReached, onRetryMore } });
+    draw(withPosts('ready'));
+    const width = COMPACT[0] - 2 * space.x4;
+    const block = layOutPosts(width);
+    // The block is the page's last, after the people who are running.
+    const section = sectionOf(block);
+    expect(
+      follows(sectionOf(screen.getByRole('heading', { name: 'Who is running' })), section),
+    ).toBe(true);
+    expect(section.nextElementSibling).toBeNull();
+    // One view holds the head, the grid and the button.
+    expect(within(block).getByRole('heading', { level: 2, name: 'Posts' })).toBeTruthy();
+    const grid = within(block).getByTestId('office.post-grid');
+    const cells = within(grid).getAllByRole('link');
+    expect(cells).toHaveLength(6);
+    expect(cells.map((cell) => cell.getAttribute('data-testid'))).toEqual(
+      found.items.map((cell) => `office.post-grid-${cell.post.id}`),
+    );
+    expect(cells.map((cell) => cell.getAttribute('href'))).toEqual(
+      found.items.map((cell) => `/p/${cell.post.id}`),
+    );
+    for (const cell of cells) {
+      expect(nameOf(cell)).toBe('Photo by Ames Fixture');
+      // Nothing stands over a photo.
+      expect(cell.textContent).toBe('');
+      expect(cell.querySelector('svg')).toBeNull();
+    }
+    // The grid's box is as tall as its two rows, so the page scrolls and the grid does not.
+    expect(grid.parentElement?.style.height).toBe(`${String(postGridHeight(6, width))}px`);
+    expect(postGridHeight(6, width)).toBeGreaterThan(postGridHeight(3, width));
+    expect(postGridHeight(4, width)).toBe(postGridHeight(6, width));
+    expect(postGridHeight(7, width)).toBeGreaterThan(postGridHeight(6, width));
+    const more = within(block).getByTestId('office.posts-more');
+    expect(more.getAttribute('role')).toBe('button');
+    expect(more.textContent).toBe('Show more');
+    expect(follows(grid, more)).toBe(true);
+    fireEvent.click(more);
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+
+    // While the next ones load the button is busy and takes no press.
+    draw(withPosts('loadingMore'));
+    const busy = screen.getByTestId('office.posts-more');
+    expect(busy.getAttribute('aria-busy')).toBe('true');
+    fireEvent.click(busy);
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+
+    // After a page that failed, the same button asks for it again.
+    draw(withPosts('moreFailed'));
+    fireEvent.click(screen.getByTestId('office.posts-more'));
+    expect(onRetryMore).toHaveBeenCalledTimes(1);
+    expect(onEndReached).toHaveBeenCalledTimes(1);
+
+    // With every post loaded there is nothing more to show.
+    draw(withPosts('end'));
+    layOutPosts(width);
+    expect(screen.getByTestId('office.post-grid')).toBeTruthy();
+    expect(screen.queryByTestId('office.posts-more')).toBeNull();
+  });
+
+  it('no posts block when there are none', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeReady);
+    expect(dataOf(fixtures.officeReady).posts).toBeNull();
+    expect(screen.queryByTestId('office.posts')).toBeNull();
+    expect(screen.queryByTestId('office.posts-more')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Posts' })).toBeNull();
+    // A list that came back empty draws no head either.
+    const found = dataOf(fixtures.officePosts).posts;
+    if (found === null) throw new Error('the fixture has posts');
+    draw(readyWith({ posts: { ...found, items: [], status: 'end' } }));
+    expect(screen.queryByTestId('office.posts')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Posts' })).toBeNull();
+    // The page still ends with the people who are running.
+    const running = sectionOf(screen.getByRole('heading', { name: 'Who is running' }));
+    expect(running.nextElementSibling).toBeNull();
   });
 
   it('show all', () => {
@@ -421,8 +712,8 @@ describe('OfficeScreenView', () => {
   it('the sections stand in their order, and the ones of a later build are absent', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeReady);
+    // No post tags the office, so the page has no head for them.
     expect(screen.queryByRole('heading', { name: 'Posts' })).toBeNull();
-    expect(screen.queryByTestId('office.share')).toBeNull();
     // The sections of this page, in their order: the results and how the district votes after the
     // budget, and the scores after filing.
     expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([

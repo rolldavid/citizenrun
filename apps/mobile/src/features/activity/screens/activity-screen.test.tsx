@@ -1,4 +1,4 @@
-import { createI18n } from '@citizenrun/shared';
+import { createI18n, relativeAge } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { cloneElement, createElement, useImperativeHandle } from 'react';
@@ -107,8 +107,8 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
-// The image library does not load in this environment. This stands in for its view; no fixture of
-// this screen has a photo.
+// The image library does not load in this environment. This stands in for its view: a photo is
+// decoration here, and the row's sentence names whose it is.
 vi.mock('expo-image', () => ({
   Image: (): ReactElement => createElement('div'),
 }));
@@ -194,6 +194,33 @@ function rows(): HTMLElement[] {
   return screen.queryAllByTestId('activity.row');
 }
 
+/** Every row a ready fixture was given, in the order the screen draws them. */
+function given(vm: ActivityViewModel): ActivityRow[] {
+  const { data } = readyOf(vm);
+  return [...data.pinned, ...data.days.flatMap((day) => day.rows)];
+}
+
+/** How long ago a row was written, as the screen says it. */
+function ageOf(row: ActivityRow | undefined): string {
+  if (row === undefined) {
+    throw new Error('the fixture has no such row');
+  }
+  return relativeAge(row.notification.createdAt, NOW, 'en', t);
+}
+
+/** The first row of a fixture, with what it calls replaced as given. */
+function withFirstRow(vm: ActivityViewModel, change: Partial<ActivityRow>): ReadyActivity {
+  const ready = readyOf(vm);
+  const [day, ...laterDays] = ready.data.days;
+  const [row, ...laterRows] = day?.rows ?? [];
+  if (day === undefined || row === undefined) {
+    throw new Error('the fixture has no row');
+  }
+  return withData(ready, {
+    days: [{ ...day, rows: [{ ...row, ...change }, ...laterRows] }, ...laterDays],
+  });
+}
+
 function dayHeads(): HTMLElement[] {
   return screen.queryAllByRole('heading', { level: 2 });
 }
@@ -250,6 +277,9 @@ describe('ActivityScreenView', () => {
         'activityLoadingMore',
         'activityMoreFailed',
         'activityLongText',
+        'activitySocial',
+        'activityFollowBack',
+        'activityAccountNotices',
       ]),
     );
     for (const theme of ['light', 'dark'] as const) {
@@ -266,11 +296,11 @@ describe('ActivityScreenView', () => {
           }
           // A ready screen draws one row for each notification it was given.
           if (vm.status === 'ready') {
-            const given =
+            const count =
               vm.data.pinned.length + vm.data.days.reduce((sum, day) => sum + day.rows.length, 0);
-            expect(rows(), said).toHaveLength(given);
+            expect(rows(), said).toHaveLength(count);
             // With nothing to list, the one level 2 heading is the empty state's sentence.
-            expect(dayHeads(), said).toHaveLength(given === 0 ? 1 : vm.data.days.length);
+            expect(dayHeads(), said).toHaveLength(count === 0 ? 1 : vm.data.days.length);
           }
         }
       }
@@ -301,15 +331,17 @@ describe('ActivityScreenView', () => {
     const [today, yesterday] = heads;
     if (today === undefined || yesterday === undefined) throw new Error('two days are drawn');
     const all = rows();
-    expect(all).toHaveLength(5);
-    // Three rows of today stand between the two heads, and yesterday's two after the second.
+    expect(all).toHaveLength(6);
+    // Four rows of today stand between the two heads, and yesterday's two after the second.
     const underToday = all.filter((row) => before(today, row) && before(row, yesterday));
     const underYesterday = all.filter((row) => before(yesterday, row));
-    expect(underToday).toHaveLength(3);
+    expect(underToday).toHaveLength(4);
     expect(underYesterday).toHaveLength(2);
-    // Each is a link named by its whole sentence and its time.
-    expect(nameOf(all[0] ?? document.body)).toMatch(
-      /^Unread\. @test_ames says they're running for Fixture County Treasurer\. Not verified\. 10:40\sAM$/,
+    // Each is a link named by its whole sentence and its age.
+    expect(nameOf(all[0] ?? document.body)).toBe(
+      `Unread. @test_ames says they're running for Fixture County Treasurer. Not verified. ${ageOf(
+        given(fixtures.activityMixed)[0],
+      )}`,
     );
     expect(all.filter((row) => nameOf(row).startsWith('Unread. '))).toHaveLength(1);
     for (const row of all) {
@@ -322,8 +354,12 @@ describe('ActivityScreenView', () => {
       "@test_ames says they're running for Fixture County Treasurer. Not verified.",
     );
     // A person leads with an avatar, a reminder and an export with theirs, hidden from a reader.
-    expect(all[3]?.getAttribute('href')).toBe('/office/fixture-county-treasurer/run');
+    expect(all[4]?.getAttribute('href')).toBe('/office/fixture-county-treasurer/run');
     expect(all[2]?.getAttribute('href')).toBe('/settings');
+    // The likes of three people are one row, to the post.
+    expect(nameOf(all[3] ?? document.body)).toContain(
+      '@test_bell and 2 other people liked your post.',
+    );
   });
 
   it('pinned notices come first', () => {
@@ -334,7 +370,7 @@ describe('ActivityScreenView', () => {
     const notices = screen.getAllByTestId('activity.row-notice');
     expect(notices).toHaveLength(2);
     const all = rows();
-    expect(all).toHaveLength(7);
+    expect(all).toHaveLength(8);
     for (const [index, notice] of notices.entries()) {
       expect(notice.getAttribute('role')).toBe('status');
       expect(notice.querySelector('svg path')?.getAttribute('d')).toBe(pin);
@@ -381,7 +417,144 @@ describe('ActivityScreenView', () => {
     );
     expect(moved).toBeDefined();
     expect(nameOf(moved ?? document.body)).not.toContain('Pinned.');
-    expect(nameOf(moved ?? document.body)).toMatch(/ 11:20\sAM$/);
+    expect(nameOf(moved ?? document.body).endsWith(` Check your run plan. ${ageOf(read)}`)).toBe(
+      true,
+    );
+  });
+
+  it('every social row is one whole sentence', () => {
+    draw(fixtures.activitySocial);
+    const all = rows();
+    const rowsGiven = given(fixtures.activitySocial);
+    expect(all).toHaveLength(9);
+    const sentences = [
+      '@test_ames liked your post.',
+      '@test_bell commented on your post. A fixture comment on the square photo, kept short.',
+      '@test_cruz replied to your comment. A fixture reply to the first comment.',
+      '@test_diaz tagged you in a post.',
+      '@test_ames followed you.',
+      '@test_bell and 2 other people liked your post.',
+      '@test_bell and 4 other people followed you.',
+      'Thanks for your report. We reviewed it and found no break of the content policy.',
+      'Thanks for your report. We took action on the content or the account.',
+    ];
+    for (const [index, sentence] of sentences.entries()) {
+      const row = all[index] ?? document.body;
+      const unread = index < 2 ? 'Unread. ' : '';
+      expect(nameOf(row), sentence).toBe(`${unread}${sentence} ${ageOf(rowsGiven[index])}`);
+      expect(row.getAttribute('role')).toBe('link');
+    }
+    // The handle is in the strong face, inside the sentence it belongs to.
+    const liker = within(all[0] ?? document.body).getByText('@test_ames');
+    expect(liker.parentElement?.textContent).toBe('@test_ames liked your post.');
+    expect(liker.style.fontFamily).not.toBe(liker.parentElement?.style.fontFamily);
+    // Where each row goes: the post, the follower, the place reports are explained.
+    expect(all[0]?.getAttribute('href')).toMatch(/^\/p\/[0-9a-f-]+$/);
+    expect(all[3]?.getAttribute('href')).toMatch(/^\/p\/[0-9a-f-]+$/);
+    expect(all[4]?.getAttribute('href')).toBe('/u/test_ames');
+    expect(all[6]?.getAttribute('href')).toBe('/u/test_bell');
+    // Only the one new follower can be followed from here.
+    const follows = screen.getAllByTestId('activity.follow-back');
+    expect(follows).toHaveLength(1);
+    const [follow] = follows;
+    expect(before(all[4] ?? document.body, follow ?? document.body)).toBe(true);
+    expect(before(follow ?? document.body, all[5] ?? document.body)).toBe(true);
+  });
+
+  it('a comment row quotes the comment on a line of its own', () => {
+    draw(fixtures.activitySocial);
+    const row = rows()[1] ?? document.body;
+    const quoted = within(row).getByText('A fixture comment on the square photo, kept short.');
+    // The quoted words are a smaller line inside the row's one text, after the whole sentence.
+    const sentence = quoted.parentElement;
+    expect(sentence?.textContent).toBe(
+      '@test_bell commented on your post.\nA fixture comment on the square photo, kept short.',
+    );
+    expect(Number.parseFloat(quoted.style.fontSize)).toBeLessThan(
+      Number.parseFloat(sentence?.style.fontSize ?? '0'),
+    );
+    // A like quotes nothing.
+    expect(rows()[0]?.textContent).not.toContain('\n');
+  });
+
+  it('a single new follower can be followed back', () => {
+    const onToggle = vi.fn();
+    const onOpen = vi.fn();
+    const [first] = given(fixtures.activityFollowBack);
+    if (first === undefined) throw new Error('the fixture has a row');
+    // The fixture's follower is followed already.
+    draw(fixtures.activityFollowBack);
+    expect(screen.getByTestId('activity.follow-back').textContent).toBe('Following');
+
+    draw(
+      withFirstRow(fixtures.activityFollowBack, {
+        onOpen,
+        action: { kind: 'follow', following: false, onToggle },
+      }),
+    );
+    const [row] = rows();
+    const follow = screen.getByTestId('activity.follow-back');
+    expect(follow.getAttribute('role')).toBe('button');
+    expect(follow.textContent).toBe('Follow');
+    // The button is a target of its own, beside the row's link and not in it.
+    expect(row?.contains(follow)).toBe(false);
+    expect(nameOf(row ?? document.body)).toBe(`Unread. @test_ames followed you. ${ageOf(first)}`);
+    fireEvent.click(follow);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    expect(onOpen).not.toHaveBeenCalled();
+    expect(routerCalls).toEqual([]);
+    // The row still opens the follower's page.
+    fireEvent.click(row ?? document.body);
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    expect(routerCalls).toEqual([{ op: 'push', path: '/u/test_ames' }]);
+  });
+
+  it('a suspended notice without a support address reads the banner sentence', () => {
+    draw(fixtures.activityAccountNotices);
+    const all = rows();
+    const rowsGiven = given(fixtures.activityAccountNotices);
+    const sentences = [
+      'Your account is suspended. You can read, but you cannot post.',
+      'Your account has been restored.',
+      'We removed your post because it broke the content policy.',
+      "Your post couldn't be processed. Try posting it again.",
+      'We removed part of your profile because it broke the content policy. Check your profile.',
+    ];
+    expect(all).toHaveLength(sentences.length);
+    for (const [index, sentence] of sentences.entries()) {
+      const unread = index === 0 ? 'Unread. ' : '';
+      expect(nameOf(all[index] ?? document.body)).toBe(
+        `${unread}${sentence} ${ageOf(rowsGiven[index])}`,
+      );
+    }
+    // No row names an address, and none leaves a slot open.
+    for (const row of all) {
+      expect(row.textContent).not.toMatch(/email|\{\{/i);
+    }
+    expect(screen.queryByTestId('activity.follow-back')).toBeNull();
+  });
+
+  it('ages come from relativeAge', () => {
+    const drawn = {
+      mixed: fixtures.activityMixed,
+      social: fixtures.activitySocial,
+      notices: fixtures.activityAccountNotices,
+    };
+    for (const [name, vm] of Object.entries(drawn)) {
+      draw(vm);
+      const all = rows();
+      for (const [index, row] of given(vm).entries()) {
+        const age = ageOf(row);
+        expect(nameOf(all[index] ?? document.body).endsWith(` ${age}`), name).toBe(true);
+        expect(within(all[index] ?? document.body).getAllByText(age).length).toBeGreaterThan(0);
+        // An age is never a time of day.
+        expect(age).not.toMatch(/\d:\d\d/);
+      }
+    }
+    // The days keep their heads.
+    draw(fixtures.activitySocial);
+    expect(dayHeads().map((head) => head.textContent)).toEqual(['Today', 'Yesterday']);
   });
 
   it('reminders say the date', () => {
@@ -439,7 +612,7 @@ describe('ActivityScreenView', () => {
     expect(onEnable).toHaveBeenCalledTimes(1);
     expect(onOpenSettings).not.toHaveBeenCalled();
     // The rows stand under it.
-    expect(rows()).toHaveLength(5);
+    expect(rows()).toHaveLength(6);
 
     // A permission never asked for reads the same.
     draw(withData(ready, { push: { ...ready.data.push, permission: 'undetermined' } }));
@@ -533,7 +706,7 @@ describe('ActivityScreenView', () => {
     expect(retry.textContent).toBe('Try again');
     fireEvent.click(retry);
     expect(onRetryMore).toHaveBeenCalledTimes(1);
-    expect(rows()).toHaveLength(5);
+    expect(rows()).toHaveLength(6);
 
     // A list that has ended draws neither.
     draw(fixtures.activityMixed);
@@ -565,7 +738,7 @@ describe('ActivityScreenView', () => {
     expect(line.closest('[role="status"]')).not.toBeNull();
     expect(before(screen.getByRole('heading', { level: 1 }), line)).toBe(true);
     expect(before(line, rows()[0] ?? document.body)).toBe(true);
-    expect(rows()).toHaveLength(5);
+    expect(rows()).toHaveLength(6);
     // And none while the list is current.
     draw(fixtures.activityMixed);
     expect(screen.queryByText(t('common:ui.offline'))).toBeNull();
@@ -604,7 +777,7 @@ describe('ActivityScreenView', () => {
       // The same page: the bar's title, the list, the notices and the days.
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Activity');
       expect(screen.getByTestId('activity.list')).toBeDefined();
-      expect(rows()).toHaveLength(7);
+      expect(rows()).toHaveLength(8);
       expect(dayHeads().map((head) => head.textContent)).toEqual(['Today', 'Yesterday']);
     }
   });

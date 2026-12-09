@@ -52,14 +52,32 @@ export function splitMarked(sentence: string): SentencePart[] {
   return parts;
 }
 
+/** Ends the sentence's line: what follows starts a line of its own in the same text. */
+const NEW_LINE = '\n';
+
+export type RichSentenceProps = {
+  parts: readonly SentencePart[];
+  /** Words quoted under the sentence, on a line of their own: the start of a comment. */
+  under?: string | null;
+};
+
 /**
  * The parts as children of the caller's C-Text: marked parts in a nested C-Text bodyStrong. It
- * draws its first part and then itself for the rest, so a list cell holds no array (D-178).
+ * draws its first part and then itself for the rest, so a list cell holds no array (D-178). What
+ * is given as `under` follows the last part on a new line, in a nested C-Text caption: it is part
+ * of the same text, so the caller's limit of lines cuts it.
  */
-export function RichSentence({ parts }: { parts: readonly SentencePart[] }): JSX.Element | null {
+export function RichSentence({ parts, under = null }: RichSentenceProps): JSX.Element | null {
   const [first, ...rest] = parts;
   if (first === undefined) {
-    return null;
+    return under === null || under === '' ? null : (
+      <>
+        {NEW_LINE}
+        <Text role="caption" tone="secondary">
+          {under}
+        </Text>
+      </>
+    );
   }
   return (
     <>
@@ -70,7 +88,7 @@ export function RichSentence({ parts }: { parts: readonly SentencePart[] }): JSX
       ) : (
         first.text
       )}
-      <RichSentence parts={rest} />
+      <RichSentence parts={rest} under={under} />
     </>
   );
 }

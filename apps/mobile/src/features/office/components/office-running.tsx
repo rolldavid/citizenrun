@@ -14,6 +14,7 @@ import { OfficeFundingPointer } from './office-funding-pointer';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentRunning } from './present-office';
+import { RunnerMenu } from './runner-menu';
 
 const NONE: ViewStyle = { paddingVertical: space.x3 };
 const SHOW_ALL: ViewStyle = { alignItems: 'flex-start', marginTop: space.x2 };
@@ -24,12 +25,36 @@ const DECLARED_ROWS: ViewStyle = { ...ROWS, marginTop: space.x2 };
 /**
  * Block 15: the people who filed for the office, then the people who say they are running, both
  * counted in the section's head. A declared runner is a person row like any other, told apart by
- * its tag alone. A person who filed may carry a funding line under the row, the same words for
- * each; a declared runner never does.
+ * its tag alone, and a link to the account's page. A person who filed may carry a funding line
+ * under the row, the same words for each; a declared runner never does. A signed-in viewer finds a
+ * menu at the end of each declared runner's row, from which the declaration is reported.
  */
-export function OfficeRunning({ data, t, ctx }: OfficeBlockProps): JSX.Element {
+export function OfficeRunning({
+  data,
+  t,
+  ctx,
+  stale,
+}: OfficeBlockProps & { stale: boolean }): JSX.Element {
   const running = presentRunning(data.candidates, data.declaredRunners, t, ctx);
   const { declared } = running;
+  const { report, signedIn } = data;
+  /** The menu of the declared runner at `index`; none for a visitor. */
+  const menuOf = (index: number): JSX.Element | null => {
+    const declaration = data.declaredRunners.entries[index]?.declaration;
+    if (!signedIn || declaration === undefined) {
+      return null;
+    }
+    return (
+      <RunnerMenu
+        handle={declaration.user.handle}
+        stale={stale}
+        onReport={() => {
+          report.onOpen({ type: 'declaration', id: declaration.id });
+        }}
+        t={t}
+      />
+    );
+  };
   return (
     <View>
       <SectionHeader
@@ -71,8 +96,8 @@ export function OfficeRunning({ data, t, ctx }: OfficeBlockProps): JSX.Element {
               {declared.head}
             </Text>
             <View style={DECLARED_ROWS}>
-              {declared.rows.map((row) => (
-                <PersonRow key={row.testID} {...row} />
+              {declared.rows.map((row, index) => (
+                <PersonRow key={row.testID} {...row} action={menuOf(index)} />
               ))}
             </View>
             {declared.showAll === null ? null : (

@@ -1,7 +1,7 @@
 import { runAgainstAltText } from '@citizenrun/cards';
 import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { createElement, useImperativeHandle } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -22,6 +22,7 @@ import { FIXTURE_EXPLORE_NOW } from '../view-models/__fixtures__/explore-offices
 import * as fixtures from '../view-models/explore.fixtures';
 import { DEFAULT_EXPLORE_FILTERS } from '../view-models/explore.types';
 import type {
+  ExploreCell,
   ExploreMap,
   ExploreReadyData,
   ExploreSearch,
@@ -106,6 +107,13 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 }));
 
 // What the screen asks the toast to say.
+// The image library does not load in this environment. This stands in for its view and says which
+// picture it was asked for; a photo is named by its cell, never by itself.
+vi.mock('expo-image', () => ({
+  Image: (props: { source?: { uri?: string } }): ReactElement =>
+    createElement('div', { 'data-stand-in': 'photo', 'data-uri': props.source?.uri ?? '' }),
+}));
+
 const toasts = vi.hoisted(() => ({ shown: [] as { kind: string; text: string }[] }));
 
 vi.mock('@/ui/components/toast', async (importOriginal) => {
@@ -252,6 +260,21 @@ function altTexts(vm: ReadyExplore): string[] {
   );
 }
 
+/** The posts of a grid, in its order. */
+function postCells(vm: ReadyExplore): Extract<ExploreCell, { kind: 'post' }>[] {
+  return vm.data.grid.items.flatMap((cell) => (cell.kind === 'post' ? [cell] : []));
+}
+
+/** The id of the cell the grid draws for one of its items. */
+function cellId(cell: ExploreCell): string {
+  return `explore.grid-${cell.kind === 'office' ? cell.office.office.id : cell.post.id}`;
+}
+
+/** True when `first` stands before `second` in the page. */
+function before(first: Element, second: Element): boolean {
+  return (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+}
+
 /** What a screen reader calls an element: its label, or the words in it. */
 function nameOf(element: Element): string {
   return (element.getAttribute('aria-label') ?? element.textContent).trim();
@@ -313,7 +336,7 @@ afterEach(() => {
 
 describe('ExploreScreenView', () => {
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(29);
+    expect(Object.keys(FIXTURES)).toHaveLength(31);
   });
 
   // One case for each state and window, so none of them is a long one.
@@ -349,14 +372,15 @@ describe('ExploreScreenView', () => {
     draw(vm);
     const grid = gridAt(COMPACT[0]);
     const links = within(grid).getAllByRole('link');
-    expect(links).toHaveLength(8);
-    expect(links.map(nameOf)).toEqual(altTexts(vm));
-    // Every cell is an office: the grid holds no post and no candidate.
+    // Eight offices and the three posts among them, in the order given.
+    expect(links).toHaveLength(11);
     expect(links.map((link) => link.getAttribute('data-testid'))).toEqual(
-      vm.data.grid.items.map((cell) =>
-        cell.kind === 'office' ? `explore.grid-${cell.office.office.id}` : cell.kind,
-      ),
+      vm.data.grid.items.map(cellId),
     );
+    const posts = new Set(postCells(vm).map(cellId));
+    const offices = links.filter((link) => !posts.has(link.getAttribute('data-testid') ?? ''));
+    expect(offices).toHaveLength(8);
+    expect(offices.map(nameOf)).toEqual(altTexts(vm));
     // Each cell is a thumbnail, drawn under its link.
     expect(grid.querySelectorAll('svg text').length).toBeGreaterThanOrEqual(8);
     expect(nativeWords(grid)).not.toContain('Fixture County Treasurer');
@@ -375,13 +399,80 @@ describe('ExploreScreenView', () => {
     draw(fixtures.exploreGrid, NARROW);
     const grid = gridAt(NARROW[0]);
     const links = within(grid).getAllByRole('link');
-    expect(links).toHaveLength(8);
+    expect(links).toHaveLength(11);
     // A row card says its office in native text.
     expect(nativeWords(grid)).toContain('Fixture County Treasurer');
     draw(fixtures.exploreGrid, [360, 740]);
     const wide = gridAt(360);
     expect(nativeWords(wide)).not.toContain('Fixture County Treasurer');
-    expect(within(wide).getAllByRole('link')).toHaveLength(8);
+    expect(within(wide).getAllByRole('link')).toHaveLength(11);
+  });
+
+  it("a post cell is a link to the post with the author's alt text", () => {
+    const vm = fixtures.exploreGrid;
+    draw(vm);
+    const grid = gridAt(COMPACT[0]);
+    const posts = postCells(vm);
+    expect(posts).toHaveLength(3);
+    for (const cell of posts) {
+      const link = within(grid).getByTestId(cellId(cell));
+      expect(link.getAttribute('role')).toBe('link');
+      expect(link.getAttribute('href')).toBe(`/p/${cell.post.id}`);
+      expect(nameOf(link)).toBe(
+        cell.post.media[0]?.kind === 'video' ? 'Video by Ames Fixture' : 'Photo by Ames Fixture',
+      );
+      // Nothing stands over the photo: no word, no count, no badge and no icon.
+      expect(link.textContent).toBe('');
+      expect(link.querySelector('svg')).toBeNull();
+      expect(within(link).queryAllByRole('button')).toHaveLength(0);
+    }
+    // An author with no name is named by the handle.
+    const [first] = posts;
+    if (first === undefined) throw new Error('the fixture has a post');
+    const unnamed: ExploreCell = {
+      ...first,
+      post: { ...first.post, author: { ...first.post.author, name: null } },
+    };
+    draw(withData(vm, { grid: { ...vm.data.grid, items: [unnamed] } }));
+    expect(nameOf(within(gridAt(COMPACT[0])).getByTestId(cellId(unnamed)))).toBe(
+      `Photo by @${first.post.author.handle}`,
+    );
+
+    // The grid of offices and posts draws every post it is given, at each width.
+    for (const viewport of [COMPACT, EXPANDED]) {
+      draw(fixtures.exploreGridPosts, viewport);
+      const mixed = gridAt(viewport[0]);
+      expect(
+        within(mixed)
+          .getAllByRole('link')
+          .map((link) => link.getAttribute('data-testid')),
+      ).toEqual(fixtures.exploreGridPosts.data.grid.items.map(cellId));
+      expect(postCells(fixtures.exploreGridPosts)).toHaveLength(6);
+    }
+  });
+
+  it('a video cell shows its poster and no play mark', async () => {
+    const vm = fixtures.exploreGrid;
+    draw(vm);
+    const grid = gridAt(COMPACT[0]);
+    const video = postCells(vm).find((cell) => cell.post.media[0]?.kind === 'video');
+    const media = video?.post.media[0];
+    if (video === undefined || media === undefined) throw new Error('the fixture has a video');
+    const link = within(grid).getByTestId(cellId(video));
+    // The picture is the poster's small copy, a still: never the clip.
+    const picture = await waitFor(() => {
+      const found = link.querySelector<HTMLElement>('[data-stand-in="photo"]');
+      if (found === null) throw new Error('the cell draws no picture yet');
+      return found;
+    });
+    expect(picture.getAttribute('data-uri')).toBe(media.display.thumb?.url);
+    expect(picture.getAttribute('data-uri')).not.toBe(media.display.url);
+    expect(link.querySelector('video')).toBeNull();
+    // No play mark and no duration: the cell is its picture alone, hidden from a screen reader.
+    expect(link.querySelector('svg')).toBeNull();
+    expect(link.textContent).toBe('');
+    expect(picture.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(nameOf(link)).toBe('Video by Ames Fixture');
   });
 
   it('hands the chip, the mode and the filter button to the view-model', () => {
@@ -642,6 +733,96 @@ describe('ExploreScreenView', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('accounts follow offices in search', () => {
+    const onToggleFollow = vi.fn<() => void>();
+    const found = fixtures.exploreSearchAccounts.data.search;
+    const vm = withSearch(fixtures.exploreSearchAccounts, {
+      places: fixtures.exploreSearch.data.search.places.slice(0, 1),
+      // Every account the viewer may follow reports to the same counter.
+      users: found.users.map((entry) =>
+        entry.onToggleFollow === null ? entry : { ...entry, onToggleFollow },
+      ),
+    });
+    for (const viewport of [COMPACT, EXPANDED]) {
+      onToggleFollow.mockClear();
+      resetRouterMock();
+      draw(vm, viewport);
+      const list = screen.getByTestId(EXPLORE_TEST_IDS.searchResults);
+      const heads = within(list).getAllByRole('heading');
+      expect(heads.map((head) => head.textContent)).toEqual(['Places', 'Offices', 'Accounts']);
+      // Each section's rows stand under its own head.
+      const [, officesHead, accountsHead] = heads;
+      if (officesHead === undefined || accountsHead === undefined) throw new Error('three heads');
+      const offices = screen.getAllByTestId(EXPLORE_TEST_IDS.searchResult);
+      const accounts = screen.getAllByTestId(EXPLORE_TEST_IDS.searchAccount);
+      expect(offices).toHaveLength(2);
+      expect(accounts).toHaveLength(3);
+      for (const office of offices) {
+        expect(before(officesHead, office) && before(office, accountsHead)).toBe(true);
+      }
+      for (const account of accounts) {
+        expect(before(accountsHead, account)).toBe(true);
+      }
+      // An account is a link to its page, named by its name and its handle; an account that owns
+      // a person goes to that person's page.
+      expect(accounts.map((account) => account.getAttribute('role'))).toEqual([
+        'link',
+        'link',
+        'link',
+      ]);
+      expect(accounts.map((account) => account.getAttribute('href'))).toEqual([
+        '/u/test_bell',
+        '/c/cruz-fixture',
+        '/u/test_fixture',
+      ]);
+      expect(nameOf(accounts[0] ?? list)).toContain('Bell Fixture');
+      expect(nameOf(accounts[0] ?? list)).toContain('@test_bell');
+      // A small Follow stands beside each account but the viewer's own, a target of its own.
+      const follows = screen.getAllByTestId(`${EXPLORE_TEST_IDS.searchAccount}-follow`);
+      expect(follows.map((follow) => follow.textContent)).toEqual(['Following', 'Follow']);
+      for (const follow of follows) {
+        expect(follow.getAttribute('role')).toBe('button');
+        expect(accounts.some((account) => account.contains(follow))).toBe(false);
+      }
+      expect(before(accounts[2] ?? list, follows[1] ?? list)).toBe(false);
+      fireEvent.click(follows[1] ?? list);
+      expect(onToggleFollow).toHaveBeenCalledTimes(1);
+      expect(routerCalls).toEqual([]);
+    }
+  });
+
+  it('no Accounts head without accounts', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      draw(fixtures.exploreSearch, viewport);
+      const list = screen.getByTestId(EXPLORE_TEST_IDS.searchResults);
+      expect(
+        within(list)
+          .getAllByRole('heading')
+          .map((head) => head.textContent),
+      ).toEqual(['Places', 'Offices']);
+      expect(screen.queryAllByTestId(EXPLORE_TEST_IDS.searchAccount)).toHaveLength(0);
+      expect(list.textContent).not.toContain('Accounts');
+    }
+    // Accounts alone are the one section.
+    const { users } = fixtures.exploreSearchAccounts.data.search;
+    draw(withSearch(fixtures.exploreSearchEmpty, { users }));
+    const list = screen.getByTestId(EXPLORE_TEST_IDS.searchResults);
+    expect(
+      within(list)
+        .getAllByRole('heading')
+        .map((head) => head.textContent),
+    ).toEqual(['Accounts']);
+    expect(screen.queryByTestId(EXPLORE_TEST_IDS.searchEmpty)).toBeNull();
+    // A visitor's rows have no Follow.
+    draw(
+      withSearch(fixtures.exploreSearchEmpty, {
+        users: users.map((entry) => ({ ...entry, onToggleFollow: null })),
+      }),
+    );
+    expect(screen.getAllByTestId(EXPLORE_TEST_IDS.searchAccount)).toHaveLength(3);
+    expect(screen.queryByTestId(`${EXPLORE_TEST_IDS.searchAccount}-follow`)).toBeNull();
+  });
+
   it('draws a search with nothing found, and one still running', () => {
     for (const viewport of [COMPACT, EXPANDED]) {
       draw(fixtures.exploreSearchEmpty, viewport);
@@ -832,7 +1013,7 @@ describe('ExploreScreenView', () => {
   it('keeps the last offices under the offline line', () => {
     const root = draw(fixtures.exploreStale);
     expect(root.textContent).toContain(t('common:ui.offline'));
-    expect(within(gridAt(COMPACT[0])).getAllByRole('link')).toHaveLength(8);
+    expect(within(gridAt(COMPACT[0])).getAllByRole('link')).toHaveLength(11);
     expect(draw(fixtures.exploreGrid).textContent).not.toContain(t('common:ui.offline'));
   });
 

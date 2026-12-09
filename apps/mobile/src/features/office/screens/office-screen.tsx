@@ -5,8 +5,9 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
-import type { LayoutChangeEvent, ScrollViewInstance, ViewStyle } from 'react-native';
+import type { LayoutChangeEvent, ScrollViewInstance, ViewInstance, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { OfficeActionCard } from '@/features/office/components/office-action-card';
 import { OfficeBoard } from '@/features/office/components/office-board';
@@ -23,6 +24,7 @@ import { OfficeNotices } from '@/features/office/components/office-notices';
 import { NO_PANEL_OPEN } from '@/features/office/components/office-panels';
 import type { OfficePanel, OfficePanels } from '@/features/office/components/office-panels';
 import { OfficePay } from '@/features/office/components/office-pay';
+import { OfficePosts } from '@/features/office/components/office-posts';
 import { OfficeResults } from '@/features/office/components/office-results';
 import { OfficeRunning } from '@/features/office/components/office-running';
 import { OfficeSheets } from '@/features/office/components/office-sheets';
@@ -34,12 +36,13 @@ import type { OfficeBlockId } from '@/features/office/components/present-office'
 import { presentLean } from '@/features/office/components/present-office-scores';
 import type { OfficeViewModel } from '@/features/office/view-models/office.types';
 import { useOfficeViewModel } from '@/features/office/view-models/use-office-view-model';
+import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { goBack } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
 import { head } from '@/platform/head';
 import { ActionRow } from '@/ui/components/action-row';
 import { EmptyState } from '@/ui/components/empty-state';
-import { Screen, ScreenVisit, useScreenScrollProps } from '@/ui/components/screen';
+import { Screen, ScreenVisit, useHeroTop, useScreenScrollProps } from '@/ui/components/screen';
 import { useEntrance } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
@@ -112,6 +115,34 @@ function Block({ id, enter, style, onPlace, children }: BlockProps): JSX.Element
   );
 }
 
+/**
+ * Where the share action stands on the hero: the bar's action, a full target on the hero's gutter,
+ * `space.x2` under the status bar (C-AppBar on a hero). The share menu hangs on this box. It draws
+ * nothing and takes no press.
+ */
+function ShareAnchor({ anchor }: { anchor: RefObject<ViewInstance | null> }): JSX.Element {
+  const layout = useBreakpoint();
+  const insets = useSafeAreaInsets();
+  const hero = useHeroTop();
+  // The hero keeps the top inset itself only where it reaches up under the status bar (C-Hero).
+  const top = hero !== null && !hero.reaches ? 0 : insets.top;
+  return (
+    <View
+      ref={anchor}
+      // A phone keeps a view that draws nothing only when told to: the menu measures this one.
+      collapsable={false}
+      style={{
+        position: 'absolute',
+        top: top + space.x2,
+        right: layout.gutter,
+        width: size.target,
+        height: size.target,
+        pointerEvents: 'none',
+      }}
+    />
+  );
+}
+
 type PageScrollProps = {
   scrollRef: RefObject<ScrollViewInstance | null>;
   area: ViewStyle;
@@ -145,6 +176,7 @@ function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
   const now = useNow();
   const ctx = useMemo<CardContext>(() => ({ locale, now }), [locale, now]);
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const shareAnchor = useRef<ViewInstance>(null);
   const tops = useRef(new Map<OfficeBlockId, number>());
 
   const scrollToBlock = useCallback((id: OfficeBlockId): void => {
@@ -213,6 +245,7 @@ function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
         <PageScroll scrollRef={scrollRef} area={area} inside={inside}>
           <Block id="hero" enter={0} style={{ ...HERO, ...bleed }} onPlace={place}>
             <OfficeHero {...block} />
+            <ShareAnchor anchor={shareAnchor} />
           </Block>
           <Block id="notices" enter={1} onPlace={place}>
             <OfficeNotices data={data} t={t} />
@@ -258,9 +291,16 @@ function OfficePage({ vm }: { vm: ReadyOffice }): JSX.Element {
             <OfficeSources {...block} stale={stale} />
           </Block>
           <Block id="running" style={SECTION} onPlace={place}>
-            <OfficeRunning {...block} />
+            <OfficeRunning {...block} stale={stale} />
           </Block>
+          {data.posts === null || data.posts.items.length === 0 ? null : (
+            <Block id="posts" style={SECTION} onPlace={place}>
+              <OfficePosts posts={data.posts} t={t} />
+            </Block>
+          )}
         </PageScroll>
+        <ShareMenu vm={data.shareMenu} anchor={shareAnchor} />
+        <SafetyOverlays report={data.report} block={data.block} />
       </OfficeSheets>
     </Screen>
   );
