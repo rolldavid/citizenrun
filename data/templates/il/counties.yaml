@@ -55,7 +55,12 @@ government_types:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
           quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
           citation: '10 ILCS 5/2A-1.2(b)(1)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K3-6017.htm'
+            quote: 'He or she shall have the custody and care of the courthouse and jail of his or her county, except as is otherwise provided.'
+            citation: '55 ILCS 5/3-6017'
         pay:
           local: true
         pay_range: null
@@ -121,7 +126,12 @@ government_types:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
           quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
           citation: '10 ILCS 5/2A-1.2(b)(1)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K1-3.htm'
+            quote: '8. "Election authority" means a county clerk or a Board of Election Commissioners.'
+            citation: '10 ILCS 5/1-3(8)'
         pay:
           local: true
         pay_range: null
@@ -167,7 +177,12 @@ government_types:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
           quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
           citation: '10 ILCS 5/2A-1.2(b)(1)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K3-10009.htm'
+            quote: 'In addition to any other investments or deposits authorized under this Code, counties are authorized to invest the funds and public moneys in the custody of the County Treasurer in accordance with the Public Funds Investment Act.'
+            citation: '55 ILCS 5/3-10009(b)'
         pay:
           local: true
         pay_range: null
@@ -213,7 +228,12 @@ government_types:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
           quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
           citation: '10 ILCS 5/2A-1.2(b)(1)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K3-9005.htm'
+            quote: '(1) To commence and prosecute all actions, suits, indictments and prosecutions, civil and criminal, in the circuit court for the county, in which the people of the State or county may be concerned.'
+            citation: '55 ILCS 5/3-9005(a)(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -300,6 +320,11 @@ government_types:
           quote: 'There shall be elected every 4 years by the legal voters of Cook County 17 county commissioners who shall hold their office respectively for the term of 4 years and until their successors are elected and qualified.'
           citation: '55 ILCS 5/2-6001'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K2-6001.htm'
+          quote: 'Their term of office shall commence on the first Monday of the month following the month of their election.'
+          citation: '55 ILCS 5/2-6001'
         schedule: 'il_county_cook_general'
         track_set: 'il_established_party'
         partisan:
@@ -307,7 +332,42 @@ government_types:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
           quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
           citation: '10 ILCS 5/2A-1.2(b)(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-12001.htm'
+            quote: 'the county board or board of county commissioners, as the case may be, of each county, shall have the power to regulate and restrict the location and use of buildings, structures and land for trade, industry, residence and other uses which may be specified by such board'
+            citation: '55 ILCS 5/5-12001'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-1063.htm'
+            quote: 'a county board may prescribe by resolution or ordinance reasonable rules and regulations (a) governing the construction and alteration of all buildings, structures and camps or parks accommodating persons in house trailers, house cars, cabins or tents and parts and appurtenances thereof'
+            citation: '55 ILCS 5/5-1063'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-1024.htm'
+            quote: 'A county board may cause to be levied and collected annually, except as hereinafter provided, taxes for county purposes, including all purposes for which money may be raised by the county by taxation'
+            citation: '55 ILCS 5/5-1024'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-1106.htm'
+            quote: 'It shall be the duty of the county board of each county: First--To erect or otherwise provide when necessary, and the finances of the county will justify it, and keep in repair, a suitable court house, jail and other necessary county buildings'
+            citation: '55 ILCS 5/5-1106'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-25001.htm'
+            quote: 'Any county or two or more adjacent counties may, by resolution of the county board or county boards of the respective counties, as the case may be, or upon approval by referendum as hereinafter provided, establish and maintain a full-time health department'
+            citation: '55 ILCS 5/5-25001'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K18-165.htm'
+            quote: 'Any taxing district, upon a majority vote of its governing authority, may, after the determination of the assessed valuation of its property, order the clerk of that county to abate any portion of its taxes on the following types of property:'
+            citation: '35 ILCS 200/18-165(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/060500050K5-401.htm'
+            quote: 'all highways in the county highway system shall be under the direct control and supervision of the county board of the county in which such county highways are located, and the county board shall repair, maintain and construct such county highways by contract or with its own forces.'
+            citation: '605 ILCS 5/5-401'
         pay: null
         pay_range: null
         benefits: null
@@ -339,7 +399,47 @@ government_types:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
           quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
           citation: '10 ILCS 5/2A-1.2(b)(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-12001.htm'
+            quote: 'the county board or board of county commissioners, as the case may be, of each county, shall have the power to regulate and restrict the location and use of buildings, structures and land for trade, industry, residence and other uses which may be specified by such board'
+            citation: '55 ILCS 5/5-12001'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-1063.htm'
+            quote: 'a county board may prescribe by resolution or ordinance reasonable rules and regulations (a) governing the construction and alteration of all buildings, structures and camps or parks accommodating persons in house trailers, house cars, cabins or tents and parts and appurtenances thereof'
+            citation: '55 ILCS 5/5-1063'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-1024.htm'
+            quote: 'A county board may cause to be levied and collected annually, except as hereinafter provided, taxes for county purposes, including all purposes for which money may be raised by the county by taxation'
+            citation: '55 ILCS 5/5-1024'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-1106.htm'
+            quote: 'It shall be the duty of the county board of each county: First--To erect or otherwise provide when necessary, and the finances of the county will justify it, and keep in repair, a suitable court house, jail and other necessary county buildings'
+            citation: '55 ILCS 5/5-1106'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-25001.htm'
+            quote: 'Any county or two or more adjacent counties may, by resolution of the county board or county boards of the respective counties, as the case may be, or upon approval by referendum as hereinafter provided, establish and maintain a full-time health department'
+            citation: '55 ILCS 5/5-25001'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K18-165.htm'
+            quote: 'Any taxing district, upon a majority vote of its governing authority, may, after the determination of the assessed valuation of its property, order the clerk of that county to abate any portion of its taxes on the following types of property:'
+            citation: '35 ILCS 200/18-165(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/060500050K5-401.htm'
+            quote: 'all highways in the county highway system shall be under the direct control and supervision of the county board of the county in which such county highways are located, and the county board shall repair, maintain and construct such county highways by contract or with its own forces.'
+            citation: '605 ILCS 5/5-401'
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K5-1005.htm'
+            quote: 'To cause to be erected, or otherwise provided, suitable buildings for, and maintain a county hospital and necessary branch hospitals and/or a county sheltered care home or county nursing home for the care of such sick, chronically ill or infirm persons as may by law be proper charges upon the county, or upon other governmental units, and to provide for the management of the same.'
+            citation: '55 ILCS 5/5-1005(6)'
         pay: null
         pay_range: null
         benefits: null
@@ -482,7 +582,17 @@ government_types:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
           quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
           citation: '10 ILCS 5/2A-1.2(b)(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K6-24004.htm'
+            quote: 'The president shall submit to the committee on finance an executive budget as prepared by the budget director of the county and approved by the president. The executive budget shall provide the basis upon which the annual appropriation ordinance is prepared and enacted.'
+            citation: '55 ILCS 5/6-24004'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/005500050K6-24004.htm'
+            quote: 'The president shall submit to the committee on finance an executive budget as prepared by the budget director of the county and approved by the president. The executive budget shall provide the basis upon which the annual appropriation ordinance is prepared and enacted.'
+            citation: '55 ILCS 5/6-24004'
         pay: null
         pay_range: null
         benefits: null
@@ -523,6 +633,11 @@ government_types:
           quote: 'The county assessor shall be elected as provided in the general election law, at the general election in 1994 and every fourth year thereafter to hold office for a term of 4 years from the first Monday of December, and until a successor is elected and qualified.'
           citation: '35 ILCS 200/3-50'
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K3-50.htm'
+          quote: 'The county assessor shall be elected as provided in the general election law, at the general election in 1994 and every fourth year thereafter to hold office for a term of 4 years from the first Monday of December, and until a successor is elected and qualified.'
+          citation: '35 ILCS 200/3-50'
         schedule: 'il_general'
         track_set: 'il_established_party'
         partisan:
@@ -530,7 +645,12 @@ government_types:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
           quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
           citation: '10 ILCS 5/2A-1.2(b)(1)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K9-155.htm'
+            quote: 'the assessor, in person or by deputy, shall actually view and determine as near as practicable the value of each property listed for taxation as of January 1 of that year'
+            citation: '35 ILCS 200/9-155'
         pay:
           local: true
         pay_range: null
@@ -560,6 +680,11 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K5-5.htm'
+          quote: 'to hold office for a term beginning on the first Monday in December following their election and until their respective successors are elected and qualified.'
+          citation: '35 ILCS 200/5-5(c)'
         schedule: 'il_county_cook_general'
         track_set: 'il_established_party'
         partisan:
@@ -567,7 +692,12 @@ government_types:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
           quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
           citation: '10 ILCS 5/2A-1.2(b)(1)'
-        powers: []
+        powers:
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K16-95.htm'
+            quote: '(1) shall, on written complaint of any taxpayer or any taxing district that has an interest in the assessment that any property is overassessed, underassessed, or exempt, review the assessment and confirm, revise, correct, alter, or modify the assessment, as appears to be just; and'
+            citation: '35 ILCS 200/16-95(1)'
         pay:
           local: true
         pay_range: null
@@ -607,6 +737,11 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K5-5.htm'
+          quote: 'to hold office for a term beginning on the first Monday in December following their election and until their respective successors are elected and qualified.'
+          citation: '35 ILCS 200/5-5(c)'
         schedule: 'il_county_cook_general'
         track_set: 'il_established_party'
         partisan:
@@ -614,7 +749,12 @@ government_types:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
           quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
           citation: '10 ILCS 5/2A-1.2(b)(1)'
-        powers: []
+        powers:
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K16-95.htm'
+            quote: '(1) shall, on written complaint of any taxpayer or any taxing district that has an interest in the assessment that any property is overassessed, underassessed, or exempt, review the assessment and confirm, revise, correct, alter, or modify the assessment, as appears to be just; and'
+            citation: '35 ILCS 200/16-95(1)'
         pay:
           local: true
         pay_range: null
@@ -654,6 +794,11 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K5-5.htm'
+          quote: 'to hold office for a term beginning on the first Monday in December following their election and until their respective successors are elected and qualified.'
+          citation: '35 ILCS 200/5-5(c)'
         schedule: 'il_county_cook_general'
         track_set: 'il_established_party'
         partisan:
@@ -661,7 +806,12 @@ government_types:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
           quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
           citation: '10 ILCS 5/2A-1.2(b)(1)'
-        powers: []
+        powers:
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K16-95.htm'
+            quote: '(1) shall, on written complaint of any taxpayer or any taxing district that has an interest in the assessment that any property is overassessed, underassessed, or exempt, review the assessment and confirm, revise, correct, alter, or modify the assessment, as appears to be just; and'
+            citation: '35 ILCS 200/16-95(1)'
         pay:
           local: true
         pay_range: null
@@ -711,7 +861,12 @@ government_types:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/006000010K45-10.htm'
           quote: '(a) On the first Tuesday in December preceding the date of the regular township election, a caucus shall be held by the voters of each established political party in a township to nominate its candidates for the various offices to be filled at the election.'
           citation: '60 ILCS 1/45-10(a)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K9-155.htm'
+            quote: 'the assessor, in person or by deputy, shall actually view and determine as near as practicable the value of each property listed for taxation as of January 1 of that year'
+            citation: '35 ILCS 200/9-155'
         pay: null
         pay_range: null
         benefits: null

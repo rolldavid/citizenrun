@@ -14,11 +14,12 @@ import { ilCountiesPart } from '@citizenrun/rules/states/il/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -128,6 +129,9 @@ const COMPLETED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
   recorder: ['body_size', 'stagger', 'pay'],
   'cook-county-board': ['schedule'],
 };
+
+/** The fields the statute pass fills on a moved entry, each empty or absent in the single file (D-942). */
+const STATUTE_PASS_FIELDS: readonly (keyof OfficeEntry)[] = ['powers', 'term_start'];
 
 let single: StateTemplate;
 let fragmentText: string;
@@ -262,7 +266,7 @@ describe('Illinois counties fragment', () => {
       if (before === undefined || after === undefined) {
         throw new Error(`${typeKey}.${key} is missing`);
       }
-      const completed = COMPLETED[key] ?? [];
+      const completed = [...(COMPLETED[key] ?? []), ...STATUTE_PASS_FIELDS];
       for (const field of Object.keys(before) as (keyof OfficeEntry)[]) {
         if (completed.includes(field)) {
           if (field !== 'schedule') {
@@ -273,7 +277,14 @@ describe('Illinois counties fragment', () => {
         }
         expect(after[field], `${key}.${field}`).toEqual(before[field]);
       }
-      expect(Object.keys(after).sort(), key).toEqual(Object.keys(before).sort());
+      // A term start the statute pass added is a key the single file never wrote.
+      const added = (field: string) => field === 'term_start' && !(field in before);
+      expect(
+        Object.keys(after)
+          .filter((field) => !added(field))
+          .sort(),
+        key,
+      ).toEqual(Object.keys(before).sort());
     }
     // The fragment's county type holds the moved entries, then the added ones, in that order.
     expect([...entries(fragment.government_types, 'county').keys()]).toEqual(COUNTY_KEYS);
@@ -382,5 +393,217 @@ describe('Illinois counties fragment', () => {
       'independent',
       'write_in',
     ]);
+  });
+});
+
+const ILCS = 'https://ilga.gov/Documents/legislation/ilcs/documents/';
+type PowerRow = [string, number, string];
+
+/**
+ * The county boards' statute powers, in the entries' order: 55 ILCS 5/5-12001, 5-1063, 5-1024,
+ * 5-1106 and 5-25001; 35 ILCS 200/18-165; 605 ILCS 5/5-401.
+ */
+const COUNTY_BOARD_POWERS: readonly PowerRow[] = [
+  ['zoning-land-use', 3, `${ILCS}005500050K5-12001.htm`],
+  ['building-energy-codes', 2, `${ILCS}005500050K5-1063.htm`],
+  ['property-tax-levy', 2, `${ILCS}005500050K5-1024.htm`],
+  ['police-jail-budget', 2, `${ILCS}005500050K5-1106.htm`],
+  ['public-health-programs', 2, `${ILCS}005500050K5-25001.htm`],
+  ['tax-abatements', 2, `${ILCS}003502000K18-165.htm`],
+  ['local-transport-funding', 2, `${ILCS}060500050K5-401.htm`],
+];
+
+const FIRST_MONDAY_OF_DECEMBER = {
+  month: 12,
+  day: null,
+  nth_weekday: { n: 1, weekday: 'mon' as const },
+  year_offset: 0,
+};
+
+describe('Illinois statute pass, county', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: join(TEMPLATES, 'il'),
+      rules: ilRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function officeOf(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  /** The merged template's entry behind one office of the run. */
+  function entryOf(jurisdictionKey: string, title: string): OfficeEntry {
+    const slug = officeOf(jurisdictionKey, title).slug;
+    const ref = merged.expand.officeRefs.find((r) => r.slug === slug);
+    const typeKey = jurisdictionKey === DEKALB_TOWNSHIP ? 'township' : 'county';
+    const found = merged.template.template.government_types
+      .filter((t) => t.key === typeKey)
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === ref?.template_key);
+    if (found === undefined) {
+      throw new Error(`no entry behind ${title}`);
+    }
+    return found;
+  }
+
+  function powerRows(jurisdictionKey: string, title: string) {
+    const slug = officeOf(jurisdictionKey, title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  it('statute powers carry their quotes', () => {
+    const expected: [string, string, readonly PowerRow[]][] = [
+      [COOK_COUNTY, 'Cook County Sheriff', [['jail-and-patrol', 3, `${ILCS}005500050K3-6017.htm`]]],
+      [
+        COOK_COUNTY,
+        "Cook County State's Attorney",
+        [['charging-decisions', 3, `${ILCS}005500050K3-9005.htm`]],
+      ],
+      [
+        COOK_COUNTY,
+        'Cook County Clerk',
+        [['election-administration', 2, `${ILCS}001000050K1-3.htm`]],
+      ],
+      [
+        COOK_COUNTY,
+        'Cook County Treasurer',
+        [['public-fund-investment', 2, `${ILCS}005500050K3-10009.htm`]],
+      ],
+      [COOK_COUNTY, 'Cook County Board of Commissioners, District 1', COUNTY_BOARD_POWERS],
+      [COOK_COUNTY, 'Cook County Board of Commissioners, District 17', COUNTY_BOARD_POWERS],
+      [
+        COOK_COUNTY,
+        'President of the Cook County Board of Commissioners',
+        [
+          ['police-jail-budget', 2, `${ILCS}005500050K6-24004.htm`],
+          ['public-health-programs', 2, `${ILCS}005500050K6-24004.htm`],
+        ],
+      ],
+      [
+        COOK_COUNTY,
+        'Cook County Assessor',
+        [['property-assessment', 3, `${ILCS}003502000K9-155.htm`]],
+      ],
+      ...[1, 2, 3].map((n): [string, string, readonly PowerRow[]] => [
+        COOK_COUNTY,
+        `Cook County Board of Review, District ${String(n)}`,
+        [['assessment-appeals', 2, `${ILCS}003502000K16-95.htm`]],
+      ]),
+      [
+        DEKALB_COUNTY,
+        'DeKalb County Sheriff',
+        [['jail-and-patrol', 3, `${ILCS}005500050K3-6017.htm`]],
+      ],
+      [
+        DEKALB_TOWNSHIP,
+        'DeKalb township Assessor',
+        [['property-assessment', 2, `${ILCS}003502000K9-155.htm`]],
+      ],
+    ];
+    // The expansion's rows come in power id order.
+    const byPower = <T extends readonly unknown[]>(a: T, b: T) =>
+      String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+    for (const [key, title, powers] of expected) {
+      const rows = powerRows(key, title);
+      expect(
+        rows.map((r): PowerRow => [r.power_id, r.relevance, r.source_url ?? '']),
+        title,
+      ).toEqual([...powers].sort(byPower));
+      // Each row carries its entry's own quote and page.
+      expect(
+        rows.map((r) => [r.power_id, r.quote, r.source_url]),
+        title,
+      ).toEqual(
+        entryOf(key, title)
+          .powers.map((p) => [p.power, p.quote, p.source_url])
+          .sort(byPower),
+      );
+    }
+    // The President shares the budget through the executive budget of 55 ILCS 5/6-24004.
+    expect(
+      powerRows(COOK_COUNTY, 'President of the Cook County Board of Commissioners')[0]?.quote,
+    ).toBe(
+      'The president shall submit to the committee on finance an executive budget as prepared by the budget director of the county and approved by the president. The executive budget shall provide the basis upon which the annual appropriation ordinance is prepared and enacted.',
+    );
+    // The county board placeholder carries the statute powers, with the county hospital of
+    // 55 ILCS 5/5-1005(6); a placeholder office expands no power row (PIPE-expand step 2).
+    expect(
+      entryOf(DEKALB_COUNTY, 'DeKalb County Board').powers.map((p): PowerRow => [
+        p.power,
+        p.relevance,
+        p.source_url,
+      ]),
+    ).toEqual([
+      ...COUNTY_BOARD_POWERS,
+      ['public-hospital-governance', 3, `${ILCS}005500050K5-1005.htm`],
+    ]);
+    expect(powerRows(DEKALB_COUNTY, 'DeKalb County Board')).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    // Every core-type entry of this family now has statute powers. An entry with no powers whose
+    // type has no national default (the county row offices) has no rows at all.
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    for (const title of [
+      'DeKalb County Recorder',
+      'DeKalb County Auditor',
+      'DeKalb County Clerk of the Circuit Court',
+    ]) {
+      expect(entryOf(DEKALB_COUNTY, title).powers, title).toEqual([]);
+      expect(powerRows(DEKALB_COUNTY, title), title).toEqual([]);
+    }
+    // A default the statutes do not grant is not kept beside the statute rows: the clerk's
+    // election-rules-enforcement, the board's wage standards and bargaining.
+    expect([...(defaults.get('county-clerk')?.keys() ?? [])]).toContain(
+      'election-rules-enforcement',
+    );
+    expect(powerRows(COOK_COUNTY, 'Cook County Clerk').map((r) => r.power_id)).toEqual([
+      'election-administration',
+    ]);
+    const board = powerRows(COOK_COUNTY, 'Cook County Board of Commissioners, District 5');
+    expect([...(defaults.get('county-commission')?.keys() ?? [])]).toEqual(
+      expect.arrayContaining(['local-wage-labor-standards', 'public-employee-bargaining']),
+    );
+    expect(board.map((r) => r.power_id)).not.toContain('local-wage-labor-standards');
+    expect(board.map((r) => r.power_id)).not.toContain('public-employee-bargaining');
+    expect(board.every((r) => r.quote !== null)).toBe(true);
+  });
+
+  it('terms start as the law says', () => {
+    const cases: [string, string, string][] = [
+      [COOK_COUNTY, 'Cook County Board of Commissioners, District 1', '55 ILCS 5/2-6001'],
+      [COOK_COUNTY, 'Cook County Assessor', '35 ILCS 200/3-50'],
+      [COOK_COUNTY, 'Cook County Board of Review, District 2', '35 ILCS 200/5-5(c)'],
+    ];
+    for (const [key, title, citation] of cases) {
+      const start = entryOf(key, title).term_start;
+      expect(start?.value, title).toEqual(FIRST_MONDAY_OF_DECEMBER);
+      expect(start?.citation, title).toBe(citation);
+      // Elected at the 2026 general election, the holder's term begins on 7 December 2026.
+      expect(termStartDate(start?.value ?? FIRST_MONDAY_OF_DECEMBER, 2026), title).toBe(
+        '2026-12-07',
+      );
+    }
+    // The clerk and the treasurer begin on the first day in December their office is open, which
+    // statute or the county board fixes (55 ILCS 5/3-2001, 3-10001): no rule is written, nor for
+    // the sheriff, whose sections read state no day.
+    for (const title of [
+      'DeKalb County Clerk',
+      'DeKalb County Treasurer',
+      'DeKalb County Sheriff',
+    ]) {
+      expect(entryOf(DEKALB_COUNTY, title).term_start, title).toBeNull();
+    }
   });
 });
