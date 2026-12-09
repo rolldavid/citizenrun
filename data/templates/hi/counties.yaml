@@ -61,7 +61,17 @@ government_types:
           source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
           quote: 'The Office of Hawaiian Affairs and County offices are nonpartisan special contests. All candidates for these contests run as nonpartisan candidates.'
           citation: "Office of Elections, Candidate's Manual, 2026 Elections: Become a Candidate"
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0006.htm'
+            quote: 'For the purpose of negotiating a collective bargaining agreement, the public employer of an appropriate bargaining unit shall mean the governor together with the following employers: (1) For bargaining units (1), (2), (3), (4), (9), (10), (13), (14), and (15), the governor shall have six votes and the mayors, the chief justice, and the Hawaii health systems corporation board shall each have one vote if they have employees in the particular bargaining unit;'
+            citation: 'HRS § 89-6(d)(1)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm'
+            quote: 'Any law to the contrary notwithstanding, any county mayor, by executive order, may exempt donors, provider agencies, homeless facilities, and any other program for the homeless under part XVII of chapter 346 from real property taxes, water and sewer development fees, rates collected for water supplied to consumers and for use of sewers, and any other county taxes, charges, or fees; provided that any county may enact ordinances to regulate and grant the exemptions granted by this paragraph;'
+            citation: 'HRS § 46-1.5(25)'
         pay:
           local: true
         pay_range: null
@@ -170,7 +180,32 @@ government_types:
           source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
           quote: 'The Office of Hawaiian Affairs and County offices are nonpartisan special contests. All candidates for these contests run as nonpartisan candidates.'
           citation: "Office of Elections, Candidate's Manual, 2026 Elections: Become a Candidate"
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0004.htm'
+            quote: 'The council of any county shall prescribe rules, regulations, and administrative procedures and provide personnel it finds necessary to enforce this section and any ordinance enacted in accordance with this section.'
+            citation: 'HRS § 46-4(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm'
+            quote: 'Each county shall amend and adopt the Hawaii state building codes and standards listed in section 107-25, as the referenced Hawaii state building codes and standards for its respective county building code ordinance, no later than two years after the adoption of the Hawaii state building codes.'
+            citation: 'HRS § 107-28(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0016_0008.htm'
+            quote: 'Each county having a population equal to or less than five hundred thousand that adopts a county surcharge on state tax ordinance pursuant to this section shall use the surcharges received from the State for: (1) Operating or capital costs of public transportation within each county for public transportation systems, including:'
+            citation: 'HRS § 46-16.8(g)(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm'
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: 'rent-tenant-rules'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm'
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
         pay:
           local: true
         pay_range: null
@@ -244,7 +279,22 @@ government_types:
           source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
           quote: 'The mayor shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every four years.'
           citation: 'Maui County Charter § 7-2(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'Prepare and submit an operating budget and a capital program annually to the council for its consideration pursuant to article 9.'
+            citation: 'Maui County Charter § 7-5(6)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0006.htm'
+            quote: 'For the purpose of negotiating a collective bargaining agreement, the public employer of an appropriate bargaining unit shall mean the governor together with the following employers: (1) For bargaining units (1), (2), (3), (4), (9), (10), (13), (14), and (15), the governor shall have six votes and the mayors, the chief justice, and the Hawaii health systems corporation board shall each have one vote if they have employees in the particular bargaining unit;'
+            citation: 'HRS § 89-6(d)(1)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm'
+            quote: 'Any law to the contrary notwithstanding, any county mayor, by executive order, may exempt donors, provider agencies, homeless facilities, and any other program for the homeless under part XVII of chapter 346 from real property taxes, water and sewer development fees, rates collected for water supplied to consumers and for use of sewers, and any other county taxes, charges, or fees; provided that any county may enact ordinances to regulate and grant the exemptions granted by this paragraph;'
+            citation: 'HRS § 46-1.5(25)'
         pay:
           local: true
         pay_range: null
@@ -307,7 +357,42 @@ government_types:
           source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
           quote: 'Councilmembers shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every two years.'
           citation: 'Maui County Charter § 3-2(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'If the planning commission disapproves the proposed revision or recommends a modification thereof, not accepted by the council, or fails to make its report within a period of the hundred twenty days after receipt of the referral, the council may nevertheless pass such revision, but only by the affirmative vote of at least two thirds of the council’s entire membership.'
+            citation: 'Maui County Charter § 8-8.6(2)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To legislate taxes, rates, fees, assessments and special assessments, and to borrow money, subject to the limitations provided by law and this charter.'
+            citation: 'Maui County Charter § 3-6(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To legislate appropriations for County purposes subject to the limitations provided by this charter.'
+            citation: 'Maui County Charter § 3-6(2)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm'
+            quote: 'Each county shall amend and adopt the Hawaii state building codes and standards listed in section 107-25, as the referenced Hawaii state building codes and standards for its respective county building code ordinance, no later than two years after the adoption of the Hawaii state building codes.'
+            citation: 'HRS § 107-28(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0016_0008.htm'
+            quote: 'Each county having a population equal to or less than five hundred thousand that adopts a county surcharge on state tax ordinance pursuant to this section shall use the surcharges received from the State for: (1) Operating or capital costs of public transportation within each county for public transportation systems, including:'
+            citation: 'HRS § 46-16.8(g)(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm'
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: 'rent-tenant-rules'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm'
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
         pay:
           local: true
         pay_range: null
@@ -375,7 +460,42 @@ government_types:
           source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
           quote: 'Councilmembers shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every two years.'
           citation: 'Maui County Charter § 3-2(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'If the planning commission disapproves the proposed revision or recommends a modification thereof, not accepted by the council, or fails to make its report within a period of the hundred twenty days after receipt of the referral, the council may nevertheless pass such revision, but only by the affirmative vote of at least two thirds of the council’s entire membership.'
+            citation: 'Maui County Charter § 8-8.6(2)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To legislate taxes, rates, fees, assessments and special assessments, and to borrow money, subject to the limitations provided by law and this charter.'
+            citation: 'Maui County Charter § 3-6(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To legislate appropriations for County purposes subject to the limitations provided by this charter.'
+            citation: 'Maui County Charter § 3-6(2)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm'
+            quote: 'Each county shall amend and adopt the Hawaii state building codes and standards listed in section 107-25, as the referenced Hawaii state building codes and standards for its respective county building code ordinance, no later than two years after the adoption of the Hawaii state building codes.'
+            citation: 'HRS § 107-28(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0016_0008.htm'
+            quote: 'Each county having a population equal to or less than five hundred thousand that adopts a county surcharge on state tax ordinance pursuant to this section shall use the surcharges received from the State for: (1) Operating or capital costs of public transportation within each county for public transportation systems, including:'
+            citation: 'HRS § 46-16.8(g)(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm'
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: 'rent-tenant-rules'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm'
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
         pay:
           local: true
         pay_range: null
@@ -443,7 +563,42 @@ government_types:
           source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
           quote: 'Councilmembers shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every two years.'
           citation: 'Maui County Charter § 3-2(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'If the planning commission disapproves the proposed revision or recommends a modification thereof, not accepted by the council, or fails to make its report within a period of the hundred twenty days after receipt of the referral, the council may nevertheless pass such revision, but only by the affirmative vote of at least two thirds of the council’s entire membership.'
+            citation: 'Maui County Charter § 8-8.6(2)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To legislate taxes, rates, fees, assessments and special assessments, and to borrow money, subject to the limitations provided by law and this charter.'
+            citation: 'Maui County Charter § 3-6(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To legislate appropriations for County purposes subject to the limitations provided by this charter.'
+            citation: 'Maui County Charter § 3-6(2)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm'
+            quote: 'Each county shall amend and adopt the Hawaii state building codes and standards listed in section 107-25, as the referenced Hawaii state building codes and standards for its respective county building code ordinance, no later than two years after the adoption of the Hawaii state building codes.'
+            citation: 'HRS § 107-28(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0016_0008.htm'
+            quote: 'Each county having a population equal to or less than five hundred thousand that adopts a county surcharge on state tax ordinance pursuant to this section shall use the surcharges received from the State for: (1) Operating or capital costs of public transportation within each county for public transportation systems, including:'
+            citation: 'HRS § 46-16.8(g)(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm'
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: 'rent-tenant-rules'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm'
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
         pay:
           local: true
         pay_range: null
@@ -511,7 +666,42 @@ government_types:
           source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
           quote: 'Councilmembers shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every two years.'
           citation: 'Maui County Charter § 3-2(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'If the planning commission disapproves the proposed revision or recommends a modification thereof, not accepted by the council, or fails to make its report within a period of the hundred twenty days after receipt of the referral, the council may nevertheless pass such revision, but only by the affirmative vote of at least two thirds of the council’s entire membership.'
+            citation: 'Maui County Charter § 8-8.6(2)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To legislate taxes, rates, fees, assessments and special assessments, and to borrow money, subject to the limitations provided by law and this charter.'
+            citation: 'Maui County Charter § 3-6(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To legislate appropriations for County purposes subject to the limitations provided by this charter.'
+            citation: 'Maui County Charter § 3-6(2)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm'
+            quote: 'Each county shall amend and adopt the Hawaii state building codes and standards listed in section 107-25, as the referenced Hawaii state building codes and standards for its respective county building code ordinance, no later than two years after the adoption of the Hawaii state building codes.'
+            citation: 'HRS § 107-28(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0016_0008.htm'
+            quote: 'Each county having a population equal to or less than five hundred thousand that adopts a county surcharge on state tax ordinance pursuant to this section shall use the surcharges received from the State for: (1) Operating or capital costs of public transportation within each county for public transportation systems, including:'
+            citation: 'HRS § 46-16.8(g)(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm'
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: 'rent-tenant-rules'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm'
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
         pay:
           local: true
         pay_range: null
@@ -579,7 +769,42 @@ government_types:
           source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
           quote: 'Councilmembers shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every two years.'
           citation: 'Maui County Charter § 3-2(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'If the planning commission disapproves the proposed revision or recommends a modification thereof, not accepted by the council, or fails to make its report within a period of the hundred twenty days after receipt of the referral, the council may nevertheless pass such revision, but only by the affirmative vote of at least two thirds of the council’s entire membership.'
+            citation: 'Maui County Charter § 8-8.6(2)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To legislate taxes, rates, fees, assessments and special assessments, and to borrow money, subject to the limitations provided by law and this charter.'
+            citation: 'Maui County Charter § 3-6(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To legislate appropriations for County purposes subject to the limitations provided by this charter.'
+            citation: 'Maui County Charter § 3-6(2)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm'
+            quote: 'Each county shall amend and adopt the Hawaii state building codes and standards listed in section 107-25, as the referenced Hawaii state building codes and standards for its respective county building code ordinance, no later than two years after the adoption of the Hawaii state building codes.'
+            citation: 'HRS § 107-28(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0016_0008.htm'
+            quote: 'Each county having a population equal to or less than five hundred thousand that adopts a county surcharge on state tax ordinance pursuant to this section shall use the surcharges received from the State for: (1) Operating or capital costs of public transportation within each county for public transportation systems, including:'
+            citation: 'HRS § 46-16.8(g)(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm'
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: 'rent-tenant-rules'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm'
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
         pay:
           local: true
         pay_range: null
@@ -647,7 +872,42 @@ government_types:
           source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
           quote: 'Councilmembers shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every two years.'
           citation: 'Maui County Charter § 3-2(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'If the planning commission disapproves the proposed revision or recommends a modification thereof, not accepted by the council, or fails to make its report within a period of the hundred twenty days after receipt of the referral, the council may nevertheless pass such revision, but only by the affirmative vote of at least two thirds of the council’s entire membership.'
+            citation: 'Maui County Charter § 8-8.6(2)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To legislate taxes, rates, fees, assessments and special assessments, and to borrow money, subject to the limitations provided by law and this charter.'
+            citation: 'Maui County Charter § 3-6(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To legislate appropriations for County purposes subject to the limitations provided by this charter.'
+            citation: 'Maui County Charter § 3-6(2)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm'
+            quote: 'Each county shall amend and adopt the Hawaii state building codes and standards listed in section 107-25, as the referenced Hawaii state building codes and standards for its respective county building code ordinance, no later than two years after the adoption of the Hawaii state building codes.'
+            citation: 'HRS § 107-28(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0016_0008.htm'
+            quote: 'Each county having a population equal to or less than five hundred thousand that adopts a county surcharge on state tax ordinance pursuant to this section shall use the surcharges received from the State for: (1) Operating or capital costs of public transportation within each county for public transportation systems, including:'
+            citation: 'HRS § 46-16.8(g)(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm'
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: 'rent-tenant-rules'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm'
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
         pay:
           local: true
         pay_range: null
@@ -715,7 +975,42 @@ government_types:
           source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
           quote: 'Councilmembers shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every two years.'
           citation: 'Maui County Charter § 3-2(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'If the planning commission disapproves the proposed revision or recommends a modification thereof, not accepted by the council, or fails to make its report within a period of the hundred twenty days after receipt of the referral, the council may nevertheless pass such revision, but only by the affirmative vote of at least two thirds of the council’s entire membership.'
+            citation: 'Maui County Charter § 8-8.6(2)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To legislate taxes, rates, fees, assessments and special assessments, and to borrow money, subject to the limitations provided by law and this charter.'
+            citation: 'Maui County Charter § 3-6(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To legislate appropriations for County purposes subject to the limitations provided by this charter.'
+            citation: 'Maui County Charter § 3-6(2)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm'
+            quote: 'Each county shall amend and adopt the Hawaii state building codes and standards listed in section 107-25, as the referenced Hawaii state building codes and standards for its respective county building code ordinance, no later than two years after the adoption of the Hawaii state building codes.'
+            citation: 'HRS § 107-28(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0016_0008.htm'
+            quote: 'Each county having a population equal to or less than five hundred thousand that adopts a county surcharge on state tax ordinance pursuant to this section shall use the surcharges received from the State for: (1) Operating or capital costs of public transportation within each county for public transportation systems, including:'
+            citation: 'HRS § 46-16.8(g)(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm'
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: 'rent-tenant-rules'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm'
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
         pay:
           local: true
         pay_range: null
@@ -783,7 +1078,42 @@ government_types:
           source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
           quote: 'Councilmembers shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every two years.'
           citation: 'Maui County Charter § 3-2(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'If the planning commission disapproves the proposed revision or recommends a modification thereof, not accepted by the council, or fails to make its report within a period of the hundred twenty days after receipt of the referral, the council may nevertheless pass such revision, but only by the affirmative vote of at least two thirds of the council’s entire membership.'
+            citation: 'Maui County Charter § 8-8.6(2)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To legislate taxes, rates, fees, assessments and special assessments, and to borrow money, subject to the limitations provided by law and this charter.'
+            citation: 'Maui County Charter § 3-6(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To legislate appropriations for County purposes subject to the limitations provided by this charter.'
+            citation: 'Maui County Charter § 3-6(2)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm'
+            quote: 'Each county shall amend and adopt the Hawaii state building codes and standards listed in section 107-25, as the referenced Hawaii state building codes and standards for its respective county building code ordinance, no later than two years after the adoption of the Hawaii state building codes.'
+            citation: 'HRS § 107-28(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0016_0008.htm'
+            quote: 'Each county having a population equal to or less than five hundred thousand that adopts a county surcharge on state tax ordinance pursuant to this section shall use the surcharges received from the State for: (1) Operating or capital costs of public transportation within each county for public transportation systems, including:'
+            citation: 'HRS § 46-16.8(g)(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm'
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: 'rent-tenant-rules'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm'
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
         pay:
           local: true
         pay_range: null
@@ -851,7 +1181,42 @@ government_types:
           source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
           quote: 'Councilmembers shall be elected by nonpartisan special elections held in conjunction with the primary and general elections every two years.'
           citation: 'Maui County Charter § 3-2(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'If the planning commission disapproves the proposed revision or recommends a modification thereof, not accepted by the council, or fails to make its report within a period of the hundred twenty days after receipt of the referral, the council may nevertheless pass such revision, but only by the affirmative vote of at least two thirds of the council’s entire membership.'
+            citation: 'Maui County Charter § 8-8.6(2)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To legislate taxes, rates, fees, assessments and special assessments, and to borrow money, subject to the limitations provided by law and this charter.'
+            citation: 'Maui County Charter § 3-6(1)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf'
+            quote: 'To legislate appropriations for County purposes subject to the limitations provided by this charter.'
+            citation: 'Maui County Charter § 3-6(2)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm'
+            quote: 'Each county shall amend and adopt the Hawaii state building codes and standards listed in section 107-25, as the referenced Hawaii state building codes and standards for its respective county building code ordinance, no later than two years after the adoption of the Hawaii state building codes.'
+            citation: 'HRS § 107-28(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0016_0008.htm'
+            quote: 'Each county having a population equal to or less than five hundred thousand that adopts a county surcharge on state tax ordinance pursuant to this section shall use the surcharges received from the State for: (1) Operating or capital costs of public transportation within each county for public transportation systems, including:'
+            citation: 'HRS § 46-16.8(g)(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm'
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: 'rent-tenant-rules'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm'
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
         pay:
           local: true
         pay_range: null
@@ -915,7 +1280,22 @@ government_types:
           source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
           quote: 'County elections shall be conducted in accordance with the state election laws insofar as applicable, but all elective county officers shall be elected by nonpartisan elections.'
           citation: 'Kauai County Charter § 1.03(A)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+            quote: 'Submit operating and capital budgets, together with a capital program annually to the council for its consideration and adoption.'
+            citation: 'Kauai County Charter § 7.05(F)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0006.htm'
+            quote: 'For the purpose of negotiating a collective bargaining agreement, the public employer of an appropriate bargaining unit shall mean the governor together with the following employers: (1) For bargaining units (1), (2), (3), (4), (9), (10), (13), (14), and (15), the governor shall have six votes and the mayors, the chief justice, and the Hawaii health systems corporation board shall each have one vote if they have employees in the particular bargaining unit;'
+            citation: 'HRS § 89-6(d)(1)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm'
+            quote: 'Any law to the contrary notwithstanding, any county mayor, by executive order, may exempt donors, provider agencies, homeless facilities, and any other program for the homeless under part XVII of chapter 346 from real property taxes, water and sewer development fees, rates collected for water supplied to consumers and for use of sewers, and any other county taxes, charges, or fees; provided that any county may enact ordinances to regulate and grant the exemptions granted by this paragraph;'
+            citation: 'HRS § 46-1.5(25)'
         pay:
           local: true
         pay_range: null
@@ -974,7 +1354,12 @@ government_types:
           source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
           quote: 'County elections shall be conducted in accordance with the state election laws insofar as applicable, but all elective county officers shall be elected by nonpartisan elections.'
           citation: 'Kauai County Charter § 1.03(A)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+            quote: 'Attend all courts in the county and conduct on behalf of the people all prosecutions therein for offenses against the laws of the state and the ordinances and regulations of the county.'
+            citation: 'Kauai County Charter § 9A.03(A)'
         pay:
           local: true
         pay_range: null
@@ -1033,7 +1418,37 @@ government_types:
           source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
           quote: 'County elections shall be conducted in accordance with the state election laws insofar as applicable, but all elective county officers shall be elected by nonpartisan elections.'
           citation: 'Kauai County Charter § 1.03(A)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+            quote: 'The council shall enact zoning ordinances which shall contain the necessary provisions to carry out the purpose of the general plan.'
+            citation: 'Kauai County Charter § 14.10'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf'
+            quote: 'The council shall enact an annual budget ordinance, which shall include both the operational and capital expenditures for the fiscal year and the method of financing same.'
+            citation: 'Kauai County Charter § 3.10'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm'
+            quote: 'Each county shall amend and adopt the Hawaii state building codes and standards listed in section 107-25, as the referenced Hawaii state building codes and standards for its respective county building code ordinance, no later than two years after the adoption of the Hawaii state building codes.'
+            citation: 'HRS § 107-28(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0016_0008.htm'
+            quote: 'Each county having a population equal to or less than five hundred thousand that adopts a county surcharge on state tax ordinance pursuant to this section shall use the surcharges received from the State for: (1) Operating or capital costs of public transportation within each county for public transportation systems, including:'
+            citation: 'HRS § 46-16.8(g)(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm'
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: 'rent-tenant-rules'
+            relevance: 2
+            source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm'
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
         pay:
           local: true
         pay_range: null
@@ -1102,7 +1517,12 @@ government_types:
           source_url: 'https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf'
           quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
           citation: 'Revised Charter of the City and County of Honolulu § 13-116(1)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf'
+            quote: 'Attend all courts in the city and conduct, on behalf of the people, all prosecutions therein for offenses against the laws of the state and the ordinances and rules and regulations of the city.'
+            citation: 'Revised Charter of the City and County of Honolulu § 8-104(1)(a)'
         pay:
           local: true
         pay_range: null
