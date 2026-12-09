@@ -274,6 +274,7 @@ const PILOT_EXPECT: Readonly<
       'state-appellate-judge',
       'state-treasurer',
       'statewide-executive-other',
+      'trial-judge',
     ],
     specialDistrictFunctions: [FIRE, WATER, HOSPITAL, SOIL],
     partySelection: 'primary_ballot',
