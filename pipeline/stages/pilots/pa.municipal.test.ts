@@ -9,10 +9,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { paRules } from '@citizenrun/rules/states/pa';
 import { paMunicipalPart } from '@citizenrun/rules/states/pa/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { OfficeEntry } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { patternMatches } from '../expand/match.ts';
@@ -23,6 +26,7 @@ import type { PilotRun } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'pa', 'municipal.yaml');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'pa', 'municipal');
+const MERGED = join(repoRoot(), 'data', 'templates', 'pa');
 const TODAY = '2026-12-07';
 const NOW = new Date('2026-12-07T12:00:00.000Z');
 const PITTSBURGH = 'census:133470';
@@ -414,5 +418,286 @@ describe('Pennsylvania municipal family', () => {
       'municipal-council',
       'municipal-mayor',
     ]);
+  });
+});
+
+// The statute pass (D-942): each borough, city and township entry of a core type carries the
+// powers its statute grants, with the granting sentence; each entry whose statute fixes the day a
+// term begins carries it; the township tax collector and auditors are township officers (O-K).
+// Run on the merged template with the registered module, over this family's saved units.
+type PowerRow = [power: string, relevance: number];
+
+const BOROUGH_COUNCIL: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['building-energy-codes', 2],
+  ['property-tax-levy', 3],
+  ['tax-abatements', 2],
+  ['water-supply-rates', 3],
+  ['public-power-governance', 3],
+  ['police-jail-budget', 2],
+  ['public-health-programs', 2],
+  ['local-transport-funding', 2],
+  ['public-employee-bargaining', 2],
+  ['public-fund-investment', 3],
+];
+// The mayor's approval or veto of every ordinance and of the tax ordinance (8 Pa.C.S. § 3301.3),
+// and the mayor's control of the police force (§ 1123.1(a)).
+const BOROUGH_MAYOR: readonly PowerRow[] = [
+  ['zoning-land-use', 2],
+  ['property-tax-levy', 2],
+  ['police-jail-budget', 2],
+];
+const CITY_COUNCIL: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['building-energy-codes', 2],
+  ['property-tax-levy', 3],
+  ['tax-abatements', 2],
+  ['water-supply-rates', 3],
+  ['public-power-governance', 3],
+  ['police-jail-budget', 2],
+  ['public-health-programs', 2],
+  ['local-transport-funding', 2],
+  ['public-employee-bargaining', 2],
+  ['public-fund-investment', 3],
+];
+// The mayor of a city of the third class sits on council and has no veto (11 Pa.C.S. §§ 11002,
+// 11018.2(b)); the chief of police obeys the mayor's orders (§ 12007).
+const CITY_MAYOR: readonly PowerRow[] = [
+  ['zoning-land-use', 2],
+  ['property-tax-levy', 2],
+  ['police-jail-budget', 2],
+];
+const SUPERVISORS: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['building-energy-codes', 2],
+  ['property-tax-levy', 3],
+  ['tax-abatements', 2],
+  ['water-supply-rates', 3],
+  ['police-jail-budget', 3],
+  ['public-health-programs', 2],
+  ['local-transport-funding', 2],
+  ['public-employee-bargaining', 2],
+  ['public-fund-investment', 3],
+];
+const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  'borough-mayor': BOROUGH_MAYOR,
+  'borough-council': BOROUGH_COUNCIL,
+  'city-mayor': CITY_MAYOR,
+  'city-council': CITY_COUNCIL,
+  'township-supervisors': SUPERVISORS,
+};
+const SOURCE_HOSTS = ['https://www.palegis.us/', 'https://www.legis.state.pa.us/'];
+// The first Monday of January after the November municipal election (8 Pa.C.S. § 806(b); 11
+// Pa.C.S. § 10701(a)(2); 53 P.S. §§ 65403(a), 65404(a), 65406(a)).
+const FIRST_MONDAY_OF_JANUARY_AFTER = {
+  month: 1,
+  day: null,
+  nth_weekday: { n: 1, weekday: 'mon' },
+  year_offset: 1,
+};
+
+/** Rows sorted by their first item, the power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(rows: readonly T[]): T[] {
+  return [...rows].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+describe('Pennsylvania statute pass, municipal', () => {
+  let merged: PilotRun;
+  let template: StateTemplate;
+  let ownKeys: Set<string>;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: paRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+    template = merged.template.template;
+    const own = parseYaml(await readFile(FRAGMENT, 'utf8'), 'municipal') as {
+      government_types: { offices: { key: string }[] }[];
+    };
+    ownKeys = new Set(own.government_types.flatMap((t) => t.offices.map((o) => o.key)));
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = template.government_types
+      .flatMap((t) => t.offices)
+      .filter((o) => o.key === key && ownKeys.has(o.key));
+    expect(found, key).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(key);
+    return only;
+  }
+
+  function office(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(title);
+    return only;
+  }
+
+  /** An office's power rows by power id, as the expansion writes them. */
+  function powerRows(jurisdictionKey: string, title: string) {
+    const slug = office(jurisdictionKey, title).slug;
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  it('statute powers carry their quotes', () => {
+    const found: Record<string, PowerRow[]> = {};
+    for (const type of template.government_types) {
+      for (const o of type.offices) {
+        if (!ownKeys.has(o.key) || o.powers.length === 0) continue;
+        found[o.key] = o.powers.map((p): PowerRow => [p.power, p.relevance]);
+        for (const p of o.powers) {
+          expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
+          expect(p.citation.trim(), `${o.key} ${p.power}`).not.toBe('');
+          expect(
+            SOURCE_HOSTS.some((host) => p.source_url.startsWith(host)),
+            p.source_url,
+          ).toBe(true);
+        }
+      }
+    }
+    expect(found).toEqual(STATUTE_POWERS);
+
+    // The expanded offices carry the entry's quoted rows in place of the national defaults.
+    const cases: [string, string, string][] = [
+      [SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Mayor', 'borough-mayor'],
+      [SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Council', 'borough-council'],
+      [MCKEESPORT, 'McKeesport city Mayor', 'city-mayor'],
+      [MCKEESPORT, 'McKeesport city Council', 'city-council'],
+      [KILBUCK, 'Kilbuck township Board of Supervisors', 'township-supervisors'],
+    ];
+    for (const [jurisdiction, title, key] of cases) {
+      const expected = STATUTE_POWERS[key] ?? [];
+      expect(powerRows(jurisdiction, title), title).toEqual(
+        byPower(
+          entry(key).powers.map(
+            (p, i) => [expected[i]?.[0] ?? '', expected[i]?.[1], p.quote, p.source_url] as const,
+          ),
+        ),
+      );
+    }
+    // One quote checked by hand: the borough council's tax levy (8 Pa.C.S. § 1302(a)).
+    const levy = powerRows(SEWICKLEY_HEIGHTS, 'Sewickley Heights borough Council').find(
+      (r) => r[0] === 'property-tax-levy',
+    );
+    expect(levy?.[2]?.startsWith('The council of the borough shall have power')).toBe(true);
+  });
+
+  it('defaults stay where the pass wrote no powers', () => {
+    // Philadelphia's council entries (no charter section read) keep the city-council defaults with
+    // no quote; a city controller keeps the city-officer default; a placeholder office has no rows.
+    expect(entry('philadelphia-council-at-large').powers).toEqual([]);
+    expect(
+      powerRows(PHILADELPHIA, 'Philadelphia city Council Member at Large').map((r) => [
+        r[0],
+        r[1],
+        r[2],
+      ]),
+    ).toEqual(
+      byPower([
+        ['building-energy-codes', 2, null],
+        ['local-campaign-finance', 3, null],
+        ['local-transport-funding', 2, null],
+        ['local-wage-labor-standards', 3, null],
+        ['police-jail-budget', 2, null],
+        ['property-tax-levy', 2, null],
+        ['public-employee-bargaining', 2, null],
+        ['public-health-programs', 2, null],
+        ['rent-tenant-rules', 3, null],
+        ['tax-abatements', 3, null],
+        ['utility-rates', 2, null],
+        ['zoning-land-use', 3, null],
+      ] as const),
+    );
+    expect(powerRows(MCKEESPORT, 'McKeesport city Controller')).toEqual([
+      ['public-fund-investment', 2, null, null],
+    ]);
+    expect(powerRows(PITTSBURGH, 'Pittsburgh city Mayor')).toEqual([]);
+    expect(powerRows(PITTSBURGH, 'Pittsburgh city Council')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    const citations: Readonly<Record<string, string>> = {
+      'borough-mayor': '8 Pa.C.S. § 806(b)',
+      'borough-council': '8 Pa.C.S. § 806(b)',
+      'borough-tax-collector': '8 Pa.C.S. § 806(b)',
+      'borough-auditors': '8 Pa.C.S. § 806(b)',
+      'city-mayor': '11 Pa.C.S. § 10701(a)(2)',
+      'city-council': '11 Pa.C.S. § 10701(a)(2)',
+      'city-controller': '11 Pa.C.S. § 10701(a)(2)',
+      'city-treasurer': '11 Pa.C.S. § 10701(a)(2)',
+      'township-supervisors': '53 P.S. § 65403(a)',
+      'township-auditors': '53 P.S. § 65404(a)',
+      'township-tax-collector': '53 P.S. § 65406(a)',
+    };
+    for (const [key, citation] of Object.entries(citations)) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.citation], key).toEqual([
+        FIRST_MONDAY_OF_JANUARY_AFTER,
+        citation,
+      ]);
+      expect(
+        SOURCE_HOSTS.some((host) => start?.source_url.startsWith(host) === true),
+        key,
+      ).toBe(true);
+    }
+    // The November 2025 election seats its officers on Monday 5 January 2026; the 2027 election on
+    // Monday 3 January 2028.
+    const borough = entry('borough-council').term_start?.value;
+    expect(borough === undefined ? null : termStartDate(borough, 2025)).toBe('2026-01-05');
+    const township = entry('township-supervisors').term_start?.value;
+    expect(township === undefined ? null : termStartDate(township, 2027)).toBe('2028-01-03');
+    // Philadelphia's charter and the bodies each unit sets are not read for a term start.
+    for (const key of [
+      'philadelphia-council-at-large',
+      'philadelphia-council-district',
+      'municipal-mayor',
+      'municipal-council',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('elected superintendents, regents and township officers: the township officers', () => {
+    for (const key of ['township-tax-collector', 'township-auditors']) {
+      const e = entry(key);
+      expect([e.office_type, e.schedule, e.track_set, e.applies_to, e.powers], key).toEqual([
+        'township-officer',
+        'pa_muni_regular',
+        'pa_muni_borough_township',
+        null,
+        [],
+      ]);
+    }
+    expect(
+      officesOf(merged, KILBUCK)
+        .filter((o) => o.office_type_id === 'township-officer')
+        .map((o) => [o.title, o.seats, o.placeholder, o.district_key])
+        .sort(),
+    ).toEqual([
+      ['Kilbuck township Auditor', 3, false, 'tiger:cousub:4200339624'],
+      ['Kilbuck township Tax Collector', 1, false, 'tiger:cousub:4200339624'],
+    ]);
+    // The township officer type has no national default, and no power id covers collecting taxes
+    // or auditing accounts, so neither office has power rows.
+    expect(powerRows(KILBUCK, 'Kilbuck township Tax Collector')).toEqual([]);
+    expect(powerRows(KILBUCK, 'Kilbuck township Auditor')).toEqual([]);
+    // The supervisors and the taxing authorities fix the tax collector's pay within a share of the
+    // taxes collected (72 P.S. § 5511.35(a)); the supervisors' own pay is set by ordinance within
+    // the caps of 53 P.S. § 65606(a). The auditors' statutory hourly rate (53 P.S. § 65902(a)) has
+    // no pay period in the template's shape, so it is not stored.
+    const pay = (key: string) => [entry(key).pay, entry(key).pay_range];
+    expect(pay('township-tax-collector')).toEqual([{ local: true }, null]);
+    expect(pay('township-supervisors')).toEqual([{ local: true }, null]);
+    expect(pay('township-auditors')).toEqual([null, null]);
   });
 });
