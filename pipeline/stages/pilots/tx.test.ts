@@ -1,10 +1,10 @@
 // Texas's template expanded in process over the captured rows of Travis County (48453) and Hays
 // County (48209) with the state's own rules module (PIPE-state-pilots, D-080's scope). Expected
 // values are written by hand from the template, the captured listing and the published fixtures.
-import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { txRules } from '@citizenrun/rules/states/tx';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
 import { officeContests } from '../shared/contests.ts';
@@ -21,7 +21,7 @@ import {
 import type { PilotRun, PilotUnits } from './harness.ts';
 
 const FIXTURE_DIR = join(repoRoot(), 'pipeline/stages/pilots/__fixtures__/tx');
-const TEMPLATE_PATH = join(repoRoot(), 'data/templates/tx.yaml');
+const TEMPLATE_PATH = join(repoRoot(), 'data/templates/tx');
 const TRAVIS = 'census:191593';
 const HAYS = 'census:175894';
 const AUSTIN = 'census:176394';
@@ -47,7 +47,7 @@ let fullTemplate: StateTemplate;
 
 beforeAll(async () => {
   const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
-  const validated = validateTemplateText(await readFile(TEMPLATE_PATH, 'utf8'), {
+  const validated = validateTemplateText(await readTemplateFile(TEMPLATE_PATH), {
     state: 'TX',
     officeTypeIds,
     powerIds,
@@ -77,7 +77,7 @@ function typesOf(jurisdictionKey: string): string[] {
 describe('the Texas pilot expansion', () => {
   it('the template validates with the state module', async () => {
     const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
-    const result = validateTemplateText(await readFile(TEMPLATE_PATH, 'utf8'), {
+    const result = validateTemplateText(await readTemplateFile(TEMPLATE_PATH), {
       state: 'TX',
       officeTypeIds,
       powerIds,

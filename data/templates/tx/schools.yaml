@@ -1,0 +1,52 @@
+schema_version: 1
+state: TX
+government_types:
+  - key: independent-school-district
+    kind: school_district
+    unit_type_codes: null
+    school_levels:
+      - 03 - ELEMENTARY AND SECONDARY
+      - 01 - ELEMENTARY ONLY
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.11.htm
+      quote: the board of trustees of an independent school district, on its own motion, may order that trustees of the district are to be elected from single-member trustee districts
+      citation: Tex. Educ. Code § 11.052(a)
+    offices: []
+  - key: junior-college-district
+    kind: school_district
+    unit_type_codes: null
+    school_levels:
+      - 04 - POST-SECONDARY
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/ED/htm/ED.130.htm
+      quote: 'Members of a board shall be elected at large from each junior college district at regular elections to be called and held by the board for such purpose'
+      citation: 'Tex. Educ. Code § 130.082(f)'
+    offices:
+      - key: junior-college-trustee
+        office_type: community-college-board
+        applies_to: null
+        title: '{jurisdiction} Trustee'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tx_no_public_election
+        track_set: tx_local
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true

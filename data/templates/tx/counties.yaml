@@ -1,0 +1,915 @@
+schema_version: 1
+state: TX
+county_pay: local
+government_types:
+  - key: county
+    kind: county
+    unit_type_codes:
+      - 1
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.81.htm
+      quote: The members of the commissioners court are the county judge and the county commissioners.
+      citation: Tex. Local Gov't Code § 81.001(a)
+    offices:
+      - key: county-judge
+        office_type: county-executive
+        applies_to: null
+        title: '{jurisdiction} Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+            quote: there shall be elected in each county, by the qualified voters, a County Judge, who shall be well informed in the law of the State; shall be a conservator of the peace, and shall hold his office for four years
+            citation: Tex. Const. art. 5, § 15
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+          quote: there shall be elected in each county, by the qualified voters, a County Judge, who shall be well informed in the law of the State; shall be a conservator of the peace, and shall hold his office for four years
+          citation: Tex. Const. art. 5, § 15
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+          quote: there shall be elected in each county, by the qualified voters, a County Judge, who shall be well informed in the law of the State; shall be a conservator of the peace, and shall hold his office for four years
+          citation: Tex. Const. art. 5, § 15
+        term_limit_terms: null
+        schedule: tx_county_general
+        track_set: tx_partisan
+        partisan:
+          value: true
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+          quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+          citation: Tex. Elec. Code § 172.001
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.26.htm
+            quote: 'The governing body of each taxing unit shall adopt a tax rate for the current tax year and shall notify the assessor for the taxing unit of the rate adopted.'
+            citation: 'Tex. Tax Code § 26.05(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.312.htm
+            quote: 'The commissioners court may execute a tax abatement agreement with the owner of taxable real property located in a reinvestment zone designated under this subchapter'
+            citation: 'Tex. Tax Code § 312.402(a)'
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.232.htm
+            quote: 'The commissioners court of the county in which the land is located must approve, by an order entered in the minutes of the court, a plat required by Section 232.001.'
+            citation: "Tex. Local Gov't Code § 232.002(a)"
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.351.htm
+            quote: 'The commissioners court of a county shall provide safe and suitable jails for the county.'
+            citation: "Tex. Local Gov't Code § 351.001(a)"
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.61.htm
+            quote: 'A county shall provide health care assistance as prescribed by this subchapter to each of its eligible county residents.'
+            citation: 'Tex. Health & Safety Code § 61.022(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.152.htm
+            quote: 'The commissioners court of a county shall set the amount of the compensation, office and travel expenses, and all other allowances for county and precinct officers and employees who are paid wholly from county funds.'
+            citation: "Tex. Local Gov't Code § 152.011"
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+            citation: 'Tex. Elec. Code § 141.001(a)(2)'
+          - kind: residency
+            value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+            citation: 'Tex. Elec. Code § 141.001(a)(5)'
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+          - kind: other
+            value: 'well informed in the law of the State'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+            quote: 'there shall be elected in each county, by the qualified voters, a County Judge, who shall be well informed in the law of the State;'
+            citation: 'Tex. Const. art. 5, § 15'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'becoming a candidate for another office while more than one year and 30 days of the term remain is an automatic resignation'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: '(b) If any of the officers named herein shall announce their candidacy, or shall in fact become a candidate, in any General, Special or Primary Election, for any office of profit or trust under the laws of this State or the United States other than the office then held, at any time when the unexpired term of the office then held shall exceed one year and 30 days, such announcement or such candidacy shall constitute an automatic resignation of the office then held, and the vacancy thereby created shall be filled pursuant to law in the same manner as other vacancies for such office are filled.'
+            citation: 'Tex. Const. art. 16, § 65(b)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-commissioner-precinct-1
+        office_type: county-commission
+        applies_to: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+            quote: be divided into four commissioners precincts in each of which there shall be elected by the qualified voters thereof one County Commissioner, who shall hold his office for four years
+            citation: Tex. Const. art. 5, § 18(b)
+          label_pattern: Precinct 1
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+          quote: be divided into four commissioners precincts in each of which there shall be elected by the qualified voters thereof one County Commissioner, who shall hold his office for four years
+          citation: Tex. Const. art. 5, § 18(b)
+        term_limit_terms: null
+        schedule: tx_county_general
+        track_set: tx_partisan
+        partisan:
+          value: true
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+          quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+          citation: Tex. Elec. Code § 172.001
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.26.htm
+            quote: 'The governing body of each taxing unit shall adopt a tax rate for the current tax year and shall notify the assessor for the taxing unit of the rate adopted.'
+            citation: 'Tex. Tax Code § 26.05(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.312.htm
+            quote: 'The commissioners court may execute a tax abatement agreement with the owner of taxable real property located in a reinvestment zone designated under this subchapter'
+            citation: 'Tex. Tax Code § 312.402(a)'
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.232.htm
+            quote: 'The commissioners court of the county in which the land is located must approve, by an order entered in the minutes of the court, a plat required by Section 232.001.'
+            citation: "Tex. Local Gov't Code § 232.002(a)"
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.351.htm
+            quote: 'The commissioners court of a county shall provide safe and suitable jails for the county.'
+            citation: "Tex. Local Gov't Code § 351.001(a)"
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.61.htm
+            quote: 'A county shall provide health care assistance as prescribed by this subchapter to each of its eligible county residents.'
+            citation: 'Tex. Health & Safety Code § 61.022(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.152.htm
+            quote: 'The commissioners court of a county shall set the amount of the compensation, office and travel expenses, and all other allowances for county and precinct officers and employees who are paid wholly from county funds.'
+            citation: "Tex. Local Gov't Code § 152.011"
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+            citation: 'Tex. Elec. Code § 141.001(a)(2)'
+          - kind: residency
+            value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+            citation: 'Tex. Elec. Code § 141.001(a)(5)'
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: resign_to_run
+            value: 'becoming a candidate for another office while more than one year and 30 days of the term remain is an automatic resignation'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: '(b) If any of the officers named herein shall announce their candidacy, or shall in fact become a candidate, in any General, Special or Primary Election, for any office of profit or trust under the laws of this State or the United States other than the office then held, at any time when the unexpired term of the office then held shall exceed one year and 30 days, such announcement or such candidacy shall constitute an automatic resignation of the office then held, and the vacancy thereby created shall be filled pursuant to law in the same manner as other vacancies for such office are filled.'
+            citation: 'Tex. Const. art. 16, § 65(b)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-commissioner-precinct-2
+        office_type: county-commission
+        applies_to: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+            quote: be divided into four commissioners precincts in each of which there shall be elected by the qualified voters thereof one County Commissioner, who shall hold his office for four years
+            citation: Tex. Const. art. 5, § 18(b)
+          label_pattern: Precinct 2
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+          quote: be divided into four commissioners precincts in each of which there shall be elected by the qualified voters thereof one County Commissioner, who shall hold his office for four years
+          citation: Tex. Const. art. 5, § 18(b)
+        term_limit_terms: null
+        schedule: tx_county_general
+        track_set: tx_partisan
+        partisan:
+          value: true
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+          quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+          citation: Tex. Elec. Code § 172.001
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.26.htm
+            quote: 'The governing body of each taxing unit shall adopt a tax rate for the current tax year and shall notify the assessor for the taxing unit of the rate adopted.'
+            citation: 'Tex. Tax Code § 26.05(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.312.htm
+            quote: 'The commissioners court may execute a tax abatement agreement with the owner of taxable real property located in a reinvestment zone designated under this subchapter'
+            citation: 'Tex. Tax Code § 312.402(a)'
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.232.htm
+            quote: 'The commissioners court of the county in which the land is located must approve, by an order entered in the minutes of the court, a plat required by Section 232.001.'
+            citation: "Tex. Local Gov't Code § 232.002(a)"
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.351.htm
+            quote: 'The commissioners court of a county shall provide safe and suitable jails for the county.'
+            citation: "Tex. Local Gov't Code § 351.001(a)"
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.61.htm
+            quote: 'A county shall provide health care assistance as prescribed by this subchapter to each of its eligible county residents.'
+            citation: 'Tex. Health & Safety Code § 61.022(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.152.htm
+            quote: 'The commissioners court of a county shall set the amount of the compensation, office and travel expenses, and all other allowances for county and precinct officers and employees who are paid wholly from county funds.'
+            citation: "Tex. Local Gov't Code § 152.011"
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+            citation: 'Tex. Elec. Code § 141.001(a)(2)'
+          - kind: residency
+            value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+            citation: 'Tex. Elec. Code § 141.001(a)(5)'
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: resign_to_run
+            value: 'becoming a candidate for another office while more than one year and 30 days of the term remain is an automatic resignation'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: '(b) If any of the officers named herein shall announce their candidacy, or shall in fact become a candidate, in any General, Special or Primary Election, for any office of profit or trust under the laws of this State or the United States other than the office then held, at any time when the unexpired term of the office then held shall exceed one year and 30 days, such announcement or such candidacy shall constitute an automatic resignation of the office then held, and the vacancy thereby created shall be filled pursuant to law in the same manner as other vacancies for such office are filled.'
+            citation: 'Tex. Const. art. 16, § 65(b)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-commissioner-precinct-3
+        office_type: county-commission
+        applies_to: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+            quote: be divided into four commissioners precincts in each of which there shall be elected by the qualified voters thereof one County Commissioner, who shall hold his office for four years
+            citation: Tex. Const. art. 5, § 18(b)
+          label_pattern: Precinct 3
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+          quote: be divided into four commissioners precincts in each of which there shall be elected by the qualified voters thereof one County Commissioner, who shall hold his office for four years
+          citation: Tex. Const. art. 5, § 18(b)
+        term_limit_terms: null
+        schedule: tx_county_general
+        track_set: tx_partisan
+        partisan:
+          value: true
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+          quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+          citation: Tex. Elec. Code § 172.001
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.26.htm
+            quote: 'The governing body of each taxing unit shall adopt a tax rate for the current tax year and shall notify the assessor for the taxing unit of the rate adopted.'
+            citation: 'Tex. Tax Code § 26.05(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.312.htm
+            quote: 'The commissioners court may execute a tax abatement agreement with the owner of taxable real property located in a reinvestment zone designated under this subchapter'
+            citation: 'Tex. Tax Code § 312.402(a)'
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.232.htm
+            quote: 'The commissioners court of the county in which the land is located must approve, by an order entered in the minutes of the court, a plat required by Section 232.001.'
+            citation: "Tex. Local Gov't Code § 232.002(a)"
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.351.htm
+            quote: 'The commissioners court of a county shall provide safe and suitable jails for the county.'
+            citation: "Tex. Local Gov't Code § 351.001(a)"
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.61.htm
+            quote: 'A county shall provide health care assistance as prescribed by this subchapter to each of its eligible county residents.'
+            citation: 'Tex. Health & Safety Code § 61.022(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.152.htm
+            quote: 'The commissioners court of a county shall set the amount of the compensation, office and travel expenses, and all other allowances for county and precinct officers and employees who are paid wholly from county funds.'
+            citation: "Tex. Local Gov't Code § 152.011"
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+            citation: 'Tex. Elec. Code § 141.001(a)(2)'
+          - kind: residency
+            value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+            citation: 'Tex. Elec. Code § 141.001(a)(5)'
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: resign_to_run
+            value: 'becoming a candidate for another office while more than one year and 30 days of the term remain is an automatic resignation'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: '(b) If any of the officers named herein shall announce their candidacy, or shall in fact become a candidate, in any General, Special or Primary Election, for any office of profit or trust under the laws of this State or the United States other than the office then held, at any time when the unexpired term of the office then held shall exceed one year and 30 days, such announcement or such candidacy shall constitute an automatic resignation of the office then held, and the vacancy thereby created shall be filled pursuant to law in the same manner as other vacancies for such office are filled.'
+            citation: 'Tex. Const. art. 16, § 65(b)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-commissioner-precinct-4
+        office_type: county-commission
+        applies_to: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 1
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+            quote: be divided into four commissioners precincts in each of which there shall be elected by the qualified voters thereof one County Commissioner, who shall hold his office for four years
+            citation: Tex. Const. art. 5, § 18(b)
+          label_pattern: Precinct 4
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+          quote: be divided into four commissioners precincts in each of which there shall be elected by the qualified voters thereof one County Commissioner, who shall hold his office for four years
+          citation: Tex. Const. art. 5, § 18(b)
+        term_limit_terms: null
+        schedule: tx_county_general
+        track_set: tx_partisan
+        partisan:
+          value: true
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+          quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+          citation: Tex. Elec. Code § 172.001
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.26.htm
+            quote: 'The governing body of each taxing unit shall adopt a tax rate for the current tax year and shall notify the assessor for the taxing unit of the rate adopted.'
+            citation: 'Tex. Tax Code § 26.05(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.312.htm
+            quote: 'The commissioners court may execute a tax abatement agreement with the owner of taxable real property located in a reinvestment zone designated under this subchapter'
+            citation: 'Tex. Tax Code § 312.402(a)'
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.232.htm
+            quote: 'The commissioners court of the county in which the land is located must approve, by an order entered in the minutes of the court, a plat required by Section 232.001.'
+            citation: "Tex. Local Gov't Code § 232.002(a)"
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.351.htm
+            quote: 'The commissioners court of a county shall provide safe and suitable jails for the county.'
+            citation: "Tex. Local Gov't Code § 351.001(a)"
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.61.htm
+            quote: 'A county shall provide health care assistance as prescribed by this subchapter to each of its eligible county residents.'
+            citation: 'Tex. Health & Safety Code § 61.022(a)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.152.htm
+            quote: 'The commissioners court of a county shall set the amount of the compensation, office and travel expenses, and all other allowances for county and precinct officers and employees who are paid wholly from county funds.'
+            citation: "Tex. Local Gov't Code § 152.011"
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+            citation: 'Tex. Elec. Code § 141.001(a)(2)'
+          - kind: residency
+            value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+            citation: 'Tex. Elec. Code § 141.001(a)(5)'
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: resign_to_run
+            value: 'becoming a candidate for another office while more than one year and 30 days of the term remain is an automatic resignation'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: '(b) If any of the officers named herein shall announce their candidacy, or shall in fact become a candidate, in any General, Special or Primary Election, for any office of profit or trust under the laws of this State or the United States other than the office then held, at any time when the unexpired term of the office then held shall exceed one year and 30 days, such announcement or such candidacy shall constitute an automatic resignation of the office then held, and the vacancy thereby created shall be filled pursuant to law in the same manner as other vacancies for such office are filled.'
+            citation: 'Tex. Const. art. 16, § 65(b)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: county-clerk
+        office_type: county-clerk
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+            quote: There shall be elected for each county, by the qualified voters, a County Clerk, who shall hold his office for four years
+            citation: Tex. Const. art. 5, § 20
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+          quote: There shall be elected for each county, by the qualified voters, a County Clerk, who shall hold his office for four years
+          citation: Tex. Const. art. 5, § 20
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+          quote: There shall be elected for each county, by the qualified voters, a County Clerk, who shall hold his office for four years
+          citation: Tex. Const. art. 5, § 20
+        term_limit_terms: null
+        schedule: tx_county_general
+        track_set: tx_partisan
+        partisan:
+          value: true
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+          quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+          citation: Tex. Elec. Code § 172.001
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.83.htm
+            quote: 'The county clerk is the early voting clerk for the county in:'
+            citation: 'Tex. Elec. Code § 83.002'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+            citation: 'Tex. Elec. Code § 141.001(a)(2)'
+          - kind: residency
+            value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+            citation: 'Tex. Elec. Code § 141.001(a)(5)'
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'becoming a candidate for another office while more than one year and 30 days of the term remain is an automatic resignation'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: '(b) If any of the officers named herein shall announce their candidacy, or shall in fact become a candidate, in any General, Special or Primary Election, for any office of profit or trust under the laws of this State or the United States other than the office then held, at any time when the unexpired term of the office then held shall exceed one year and 30 days, such announcement or such candidacy shall constitute an automatic resignation of the office then held, and the vacancy thereby created shall be filled pursuant to law in the same manner as other vacancies for such office are filled.'
+            citation: 'Tex. Const. art. 16, § 65(b)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: district-clerk
+        office_type: county-row-other
+        applies_to: null
+        title: '{jurisdiction} District Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+            quote: There shall be a Clerk for the District Court of each county, who shall be elected by the qualified voters and who shall hold his office for four years
+            citation: Tex. Const. art. 5, § 9
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+          quote: There shall be a Clerk for the District Court of each county, who shall be elected by the qualified voters and who shall hold his office for four years
+          citation: Tex. Const. art. 5, § 9
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+          quote: There shall be a Clerk for the District Court of each county, who shall be elected by the qualified voters and who shall hold his office for four years
+          citation: Tex. Const. art. 5, § 9
+        term_limit_terms: null
+        schedule: tx_county_general
+        track_set: tx_partisan
+        partisan:
+          value: true
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+          quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+          citation: Tex. Elec. Code § 172.001
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+            citation: 'Tex. Elec. Code § 141.001(a)(2)'
+          - kind: residency
+            value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+            citation: 'Tex. Elec. Code § 141.001(a)(5)'
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'becoming a candidate for another office while more than one year and 30 days of the term remain is an automatic resignation'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: '(b) If any of the officers named herein shall announce their candidacy, or shall in fact become a candidate, in any General, Special or Primary Election, for any office of profit or trust under the laws of this State or the United States other than the office then held, at any time when the unexpired term of the office then held shall exceed one year and 30 days, such announcement or such candidacy shall constitute an automatic resignation of the office then held, and the vacancy thereby created shall be filled pursuant to law in the same manner as other vacancies for such office are filled.'
+            citation: 'Tex. Const. art. 16, § 65(b)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: sheriff
+        office_type: sheriff
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+            quote: There shall be elected by the qualified voters of each county a Sheriff, who shall hold his office for the term of four years
+            citation: Tex. Const. art. 5, § 23
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+          quote: There shall be elected by the qualified voters of each county a Sheriff, who shall hold his office for the term of four years
+          citation: Tex. Const. art. 5, § 23
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.5.htm
+          quote: There shall be elected by the qualified voters of each county a Sheriff, who shall hold his office for the term of four years
+          citation: Tex. Const. art. 5, § 23
+        term_limit_terms: null
+        schedule: tx_county_general
+        track_set: tx_partisan
+        partisan:
+          value: true
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+          quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+          citation: Tex. Elec. Code § 172.001
+        powers:
+          - power: jail-and-patrol
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.351.htm
+            quote: 'The sheriff of each county is the keeper of the county jail.'
+            citation: "Tex. Local Gov't Code § 351.041(a)"
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+            citation: 'Tex. Elec. Code § 141.001(a)(2)'
+          - kind: residency
+            value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+            citation: 'Tex. Elec. Code § 141.001(a)(5)'
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+          - kind: other
+            value: 'holds an active permanent peace officer license, or meets § 85.0011(b)(2)(B) and obtains one within the time the Occupations Code allows'
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.85.htm
+            quote: '(c) A person is not eligible to be a candidate for the office of sheriff unless the person holds an active permanent peace officer license under Chapter 1701, Occupations Code, or is a person described by Subsection (b)(2)(B)(i) or (ii) and obtains a license within the time provided by Section 1701.302(a), Occupations Code.'
+            citation: "Tex. Local Gov't Code § 85.0011(c)"
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'becoming a candidate for another office while more than one year and 30 days of the term remain is an automatic resignation'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: '(b) If any of the officers named herein shall announce their candidacy, or shall in fact become a candidate, in any General, Special or Primary Election, for any office of profit or trust under the laws of this State or the United States other than the office then held, at any time when the unexpired term of the office then held shall exceed one year and 30 days, such announcement or such candidacy shall constitute an automatic resignation of the office then held, and the vacancy thereby created shall be filled pursuant to law in the same manner as other vacancies for such office are filled.'
+            citation: 'Tex. Const. art. 16, § 65(b)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: tax-assessor-collector
+        office_type: county-assessor
+        applies_to:
+          name_pattern: null
+          population_min: 10000
+          population_max: null
+        title: '{jurisdiction} Tax Assessor-Collector'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.8.htm
+            quote: The qualified voters of each county shall elect an assessor-collector of taxes for the county, except as otherwise provided by this section.
+            citation: Tex. Const. art. 8, § 14(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.8.htm
+          quote: The qualified voters of each county shall elect an assessor-collector of taxes for the county, except as otherwise provided by this section.
+          citation: Tex. Const. art. 8, § 14(a)
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.8.htm
+          quote: An assessor-collector of taxes shall hold office for four years
+          citation: Tex. Const. art. 8, § 14(c)
+        term_limit_terms: null
+        schedule: tx_county_general
+        track_set: tx_partisan
+        partisan:
+          value: true
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+          quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+          citation: Tex. Elec. Code § 172.001
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.12.htm
+            quote: 'The county tax assessor-collector is the voter registrar for the county unless the position of county elections administrator is created or the county clerk is designated as the voter registrar.'
+            citation: 'Tex. Elec. Code § 12.001'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+            citation: 'Tex. Elec. Code § 141.001(a)(2)'
+          - kind: residency
+            value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+            citation: 'Tex. Elec. Code § 141.001(a)(5)'
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'becoming a candidate for another office while more than one year and 30 days of the term remain is an automatic resignation'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: '(b) If any of the officers named herein shall announce their candidacy, or shall in fact become a candidate, in any General, Special or Primary Election, for any office of profit or trust under the laws of this State or the United States other than the office then held, at any time when the unexpired term of the office then held shall exceed one year and 30 days, such announcement or such candidacy shall constitute an automatic resignation of the office then held, and the vacancy thereby created shall be filled pursuant to law in the same manner as other vacancies for such office are filled.'
+            citation: 'Tex. Const. art. 16, § 65(b)'
+        district: null
+        wikidata_position: null
+        roster_url: null
