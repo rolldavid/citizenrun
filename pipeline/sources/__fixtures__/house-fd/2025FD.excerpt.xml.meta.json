@@ -1,0 +1,11 @@
+{
+  "url": "https://disclosures-clerk.house.gov/public_disc/financial-pdfs/2025FD.zip",
+  "fetchedAt": "2026-12-09T22:34:38.407Z",
+  "sha256": "08721e4124e7a69176f36ce1a72718a176ed043d8ee7c4d5f1ff20a3550bf977",
+  "contentType": "text/xml",
+  "originalSha256": "1a091a79e009e039dafec993596309e447284e7a186c015f26992b2d015c6e58",
+  "transformations": [
+    "the 2025FD.xml entry of the zip, cut to its header, the Member rows of three Members and one candidate, and its closing tag, each byte for byte",
+    "CRLF line endings written as LF, as the repository stores text files with LF"
+  ]
+}

@@ -1,0 +1,102 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FinancialDisclosure>
+  <Member>
+    <Prefix>Mr.</Prefix>
+    <Last>Aboujaoude</Last>
+    <First>Rock Adel</First>
+    <Suffix>Jr.</Suffix>
+    <FilingType>C</FilingType>
+    <StateDst>FL03</StateDst>
+    <Year>2025</Year>
+    <FilingDate>11/12/2025</FilingDate>
+    <DocID>10072809</DocID>
+  </Member>
+  <Member>
+    <Prefix>Hon.</Prefix>
+    <Last>Jeffries</Last>
+    <First>Hakeem S.</First>
+    <Suffix />
+    <FilingType>O</FilingType>
+    <StateDst>NY08</StateDst>
+    <Year>2025</Year>
+    <FilingDate>5/15/2026</FilingDate>
+    <DocID>10076550</DocID>
+  </Member>
+  <Member>
+    <Prefix>Hon.</Prefix>
+    <Last>Ocasio-Cortez</Last>
+    <First>Alexandria</First>
+    <Suffix />
+    <FilingType>A</FilingType>
+    <StateDst>NY14</StateDst>
+    <Year>2025</Year>
+    <FilingDate>8/7/2026</FilingDate>
+    <DocID>10081499</DocID>
+  </Member>
+  <Member>
+    <Prefix>Hon.</Prefix>
+    <Last>Ocasio-Cortez</Last>
+    <First>Alexandria</First>
+    <Suffix />
+    <FilingType>O</FilingType>
+    <StateDst>NY14</StateDst>
+    <Year>2025</Year>
+    <FilingDate>8/6/2026</FilingDate>
+    <DocID>10076462</DocID>
+  </Member>
+  <Member>
+    <Prefix>Hon.</Prefix>
+    <Last>Ocasio-Cortez</Last>
+    <First>Alexandria</First>
+    <Suffix />
+    <FilingType>X</FilingType>
+    <StateDst>NY14</StateDst>
+    <Year>2025</Year>
+    <FilingDate>4/30/2026</FilingDate>
+    <DocID>30027236</DocID>
+  </Member>
+  <Member>
+    <Prefix>Hon.</Prefix>
+    <Last>Pelosi</Last>
+    <First>Nancy</First>
+    <Suffix />
+    <FilingType>O</FilingType>
+    <StateDst>CA11</StateDst>
+    <Year>2025</Year>
+    <FilingDate>5/15/2026</FilingDate>
+    <DocID>10075701</DocID>
+  </Member>
+  <Member>
+    <Prefix>Hon.</Prefix>
+    <Last>Pelosi</Last>
+    <First>Nancy</First>
+    <Suffix />
+    <FilingType>P</FilingType>
+    <StateDst>CA11</StateDst>
+    <Year>2025</Year>
+    <FilingDate>1/17/2025</FilingDate>
+    <DocID>20026590</DocID>
+  </Member>
+  <Member>
+    <Prefix>Hon.</Prefix>
+    <Last>Pelosi</Last>
+    <First>Nancy</First>
+    <Suffix />
+    <FilingType>P</FilingType>
+    <StateDst>CA11</StateDst>
+    <Year>2025</Year>
+    <FilingDate>7/9/2025</FilingDate>
+    <DocID>20030630</DocID>
+  </Member>
+  <Member>
+    <Prefix>Hon.</Prefix>
+    <Last>Pelosi</Last>
+    <First>Nancy</First>
+    <Suffix />
+    <FilingType>P</FilingType>
+    <StateDst>CA11</StateDst>
+    <Year>2025</Year>
+    <FilingDate>10/24/2025</FilingDate>
+    <DocID>20033337</DocID>
+  </Member>
+</FinancialDisclosure>
