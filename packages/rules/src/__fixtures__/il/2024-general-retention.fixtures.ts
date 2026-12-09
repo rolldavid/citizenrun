@@ -19,7 +19,7 @@ export const fixture: RulesFixture = {
       id: 'il-2024-retention-contests',
       office: RETAINED_CIRCUIT_JUDGE,
       year: 2024,
-      expect: [{ date: '2024-11-05', kind: 'general', party: null }],
+      expect: [{ date: '2024-11-05', kind: 'retention', party: null }],
       quote: RETENTION,
     },
   ],
