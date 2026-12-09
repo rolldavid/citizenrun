@@ -5,14 +5,53 @@ import type { LimitLine } from '../funding/limit.ts';
 import { medianLine } from '../funding/median.ts';
 import type { MedianLine } from '../funding/median.ts';
 import { FORBIDDEN_RECORD_KEYS } from '../record/forbidden-keys.ts';
+import { line } from '../record/templates.ts';
 import type { RenderedLine } from '../record/templates.ts';
-import { MEMBER_VOTE_OPTIONS, YES_MEANS } from '../record/vocab.ts';
+import {
+  CLAIM_CATEGORIES,
+  CLAIM_KINDS,
+  CONTESTS,
+  LABEL_STATUSES,
+  MEMBER_VOTE_OPTIONS,
+  NOT_COUNTED_REASONS,
+  ROLL_CALL_KINDS,
+  ROLL_CALL_NOT_COUNTED_REASONS,
+  TEXT_BASES,
+  YES_MEANS,
+  YES_RELATIONS,
+} from '../record/vocab.ts';
+import type { TopicMoneyLine as LogicTopicMoneyLine } from '../funding/topic-line.ts';
 import * as record from './record.ts';
 import {
+  ClaimCategorySchema,
+  ClaimKindSchema,
+  ContestSchema,
+  LabelStatusSchema,
   MONEY_TARGET_TYPES,
+  MeasureDetailSchema,
+  MeasureParamsSchema,
+  MemberVoteOptionSchema,
+  NotCountedReasonSchema,
   OverrideValueSchema,
+  PersonRecordSchema,
+  PersonRecordVotesQuerySchema,
+  PutPersonReplyBodySchema,
   RecordReportInputSchema,
+  RecordVoteRowSchema,
   RenderedLineSchema,
+  RollCallKindSchema,
+  RollCallNotCountedReasonSchema,
+  RubricSchema,
+  TextBasisSchema,
+  YesMeansSchema,
+  YesRelationSchema,
+} from './record.ts';
+import type {
+  MeasureDetail,
+  PersonRecord,
+  RecordVoteRow,
+  Rubric,
+  TopicMoneyLine,
 } from './record.ts';
 
 /** Every property name a JSON Schema declares, at any depth. */
@@ -264,5 +303,459 @@ describe('override values', () => {
         count: null,
       }).success,
     ).toBe(false);
+  });
+});
+
+// Fixture values only: no person, body, measure or page here is real.
+const PERSON_ID = '01890a5d-ac96-774b-bcce-b302099a8057';
+const QUOTE_ID = '01890a5d-ac96-774b-bcce-b302099a8058';
+const CLAIM_KEY = 'fixture-person-1|us-house|rent-housing.fixture-family|votes';
+
+const NOT_LIVE: TopicMoneyLine = {
+  status: 'not_live',
+  committees: [],
+  window: null,
+  through: null,
+  checked: null,
+  unchecked: null,
+  uncheckedCommittees: [],
+};
+
+const PERSON_RECORD: PersonRecord = {
+  personId: PERSON_ID,
+  coverage: 'covered',
+  coverageLine: null,
+  minutesUrl: null,
+  bodies: [
+    {
+      bodyKey: 'us-house',
+      name: 'Fixture House',
+      tier: 'congress',
+      scope: 'US',
+      relation: 'current',
+      stage: 'directed',
+      memberCoverage: 'covered',
+      asOf: '2026-11-01',
+      years: { from: 2023, to: 2026 },
+      lines: [line('record.as_of', { date: '2026-11-01', body: 'Fixture House' })],
+      summary: [
+        line('record.summary_lead', {
+          count: 12,
+          recorded: 40,
+          sinceYear: 2023,
+          body: 'Fixture House',
+        }),
+      ],
+      composition: [
+        line('record.composition', {
+          count: 30,
+          body: 'Fixture House',
+          sinceYear: 2023,
+          a: 10,
+          b: 12,
+          c: 8,
+        }),
+      ],
+    },
+  ],
+  topics: [
+    {
+      issueId: 'rent-housing',
+      reportTarget: null,
+      topicName: 'Fixture topic',
+      families: [
+        {
+          claimKey: CLAIM_KEY,
+          reportTarget: { targetType: 'claim', targetKey: CLAIM_KEY },
+          bodyKey: 'us-house',
+          familyId: 'rent-housing.fixture-family',
+          kind: 'votes',
+          outcomeName: 'fixture outcome',
+          effectPhrase: 'fixture effect',
+          reversePhrase: 'fixture reverse',
+          advances: { for: 4, of: 5 },
+          reverses: { for: 0, of: 1 },
+          kSide: 5,
+          mCounted: 6,
+          notVoting: 1,
+          fastTrack: { advances: 1, reverses: 0 },
+          bodyPassed: { advances: 3, reverses: 1 },
+          category: 'mostly_for',
+          years: { from: 2023, to: 2026 },
+          heldCount: 0,
+          ruleVersion: 'r2',
+          rubricVersion: '2026.1',
+          lines: [
+            line('record.direction_line', {
+              x: 4,
+              count: 5,
+              phrase: 'fixture effect',
+              firstYear: 2023,
+              lastYear: 2026,
+              body: 'Fixture House',
+            }),
+          ],
+          sideRule: null,
+        },
+      ],
+      listedCount: 7,
+      largerCount: 0,
+      lines: [],
+      ownWords: {
+        id: QUOTE_ID,
+        issueId: 'rent-housing',
+        topicName: 'Fixture topic',
+        quote: 'Fixture statement.',
+        sourceKind: 'official_site',
+        sourceUrl: 'https://fixture.example.test/statements/1',
+        sourceDomain: 'fixture.example.test',
+        pageDate: '2026-01-15',
+        checkedOn: '2026-11-01',
+        current: true,
+        line: line('record.has_said', {
+          quote: 'Fixture statement.',
+          source: 'fixture.example.test',
+          date: '2026-01-15',
+        }),
+        underReview: false,
+        itemUrl: '/c/fixture-person/record#q',
+        reportTarget: { targetType: 'person_quote', targetKey: 'fixture-person-1|rent-housing|1' },
+      },
+      reply: {
+        issueId: 'rent-housing',
+        text: 'A fixture reply.',
+        updatedAt: '2026-11-02T10:00:00.000Z',
+      },
+      moneyLine: NOT_LIVE,
+      votesHref: '/c/fixture-person/record/rent-housing',
+    },
+  ],
+  footers: [line('record.footer_recorded_only', {}), line('record.footer_one_part', {})],
+  itemUrl: '/c/fixture-person/record',
+};
+
+const VOTE_ROW: RecordVoteRow = {
+  rollCallKey: 'house:200:1:5',
+  reportTargets: [{ targetType: 'member_vote', targetKey: 'house:200:1:5|fixture-person-1' }],
+  bodyKey: 'us-house',
+  bodyName: 'Fixture House',
+  date: '2026-03-04',
+  measure: {
+    key: 'congress:200:hr:5',
+    slug: 'fixture-measure-5',
+    identifier: 'H.R. 5',
+    title: 'Fixture measure 5',
+  },
+  motion: 'On passage',
+  kind: 'passage',
+  plainWords: null,
+  option: 'yes',
+  tallies: { yes: 60, no: 40, present: null, notVoting: null },
+  partyTallies: [{ party: 'Democratic', yes: 30, no: 10 }],
+  result: 'Passed',
+  contest: 'contested',
+  label: null,
+  counted: null,
+  notCountedReason: null,
+  group: 'votes',
+  textChanged: false,
+  localLine: null,
+  underReview: false,
+  links: [
+    {
+      kind: 'roll_call',
+      url: 'https://fixture.example.test/roll-calls/5',
+      host: 'fixture.example.test',
+    },
+  ],
+  itemUrl: '/c/fixture-person/record/rent-housing#house:200:1:5',
+};
+
+const HELD_LABEL: MeasureDetail['labels'][number] = {
+  versionCode: 'ih',
+  issueId: 'rent-housing',
+  topicName: 'Fixture topic',
+  familyId: null,
+  country: null,
+  clean: null,
+  cleanQuote: null,
+  quote: null,
+  quoteSource: null,
+  method: 'two_pass',
+  status: 'tagged',
+  rubricVersion: null,
+  model: null,
+  checkedAt: '2026-11-01T00:00:00.000Z',
+  effect: null,
+  underReview: true,
+  reportTarget: { targetType: 'measure_label', targetKey: 'congress:200:hr:5' },
+};
+
+const RUBRIC: Rubric = {
+  ruleVersion: 'r2',
+  thresholds: {
+    directionLineMin: 3,
+    categoryMin: 5,
+    contestedShareBp: 1000,
+    lopsidedBelowBp: 1000,
+    completenessBp: 9500,
+    wilsonZ: 1.959963984540054,
+    smallestPassing: [{ of: 5, for: 5 }],
+  },
+  issues: [],
+  motionRules: [],
+  modelUse: { labelPasses: 2, stateScreen: true, ownWords: true },
+};
+
+describe('the record read shapes', () => {
+  it('the logic vocabularies are built from record/vocab.ts', () => {
+    const pairs: Array<[readonly string[], readonly string[]]> = [
+      [RollCallKindSchema.options, ROLL_CALL_KINDS],
+      [YesRelationSchema.options, YES_RELATIONS],
+      [ContestSchema.options, CONTESTS],
+      [RollCallNotCountedReasonSchema.options, ROLL_CALL_NOT_COUNTED_REASONS],
+      [NotCountedReasonSchema.options, NOT_COUNTED_REASONS],
+      [MemberVoteOptionSchema.options, MEMBER_VOTE_OPTIONS],
+      [TextBasisSchema.options, TEXT_BASES],
+      [YesMeansSchema.options, YES_MEANS],
+      [LabelStatusSchema.options, LABEL_STATUSES],
+      [ClaimKindSchema.options, CLAIM_KINDS],
+      [ClaimCategorySchema.options, CLAIM_CATEGORIES],
+    ];
+    for (const [options, array] of pairs) {
+      expect(options).toEqual(array);
+    }
+  });
+
+  it("the topic line's schema is the logic's type", () => {
+    expectTypeOf<TopicMoneyLine>().toEqualTypeOf<LogicTopicMoneyLine>();
+  });
+
+  it("a person's record parses", () => {
+    expect(PersonRecordSchema.parse(PERSON_RECORD)).toEqual(PERSON_RECORD);
+    const withListedBody = {
+      ...PERSON_RECORD,
+      bodies: [{ ...PERSON_RECORD.bodies[0], stage: 'off' }],
+    };
+    expect(PersonRecordSchema.safeParse(withListedBody).success).toBe(false);
+  });
+
+  it('every vote row option parses and an unknown one is refused', () => {
+    for (const option of [...MemberVoteOptionSchema.options, null]) {
+      expect(RecordVoteRowSchema.safeParse({ ...VOTE_ROW, option }).success, String(option)).toBe(
+        true,
+      );
+    }
+    expect(RecordVoteRowSchema.safeParse({ ...VOTE_ROW, option: 'aye' }).success).toBe(false);
+    expect(
+      RecordVoteRowSchema.safeParse({
+        ...VOTE_ROW,
+        links: [
+          { kind: 'measure', url: 'http://fixture.example.test/m', host: 'fixture.example.test' },
+        ],
+      }).success,
+    ).toBe(false);
+  });
+
+  it("a held measure's label with null quote parses", () => {
+    const measure: MeasureDetail = {
+      key: 'congress:200:hr:5',
+      slug: 'fixture-measure-5',
+      identifier: 'H.R. 5',
+      title: 'Fixture measure 5',
+      bodyKey: 'us-house',
+      bodyName: 'Fixture House',
+      session: null,
+      sourceUrl: 'https://fixture.example.test/measures/5',
+      stage: 'listed',
+      versions: [
+        { code: 'ih', date: null, textBasis: 'whole', sourceUrl: 'https://fixture.example.test/v' },
+      ],
+      labels: [HELD_LABEL],
+      rollCalls: [],
+      changes: [],
+      itemUrl: '/measures/fixture-measure-5',
+    };
+    expect(MeasureDetailSchema.parse(measure)).toEqual(measure);
+  });
+
+  it('a reply of 500 characters passes and 501 is refused', () => {
+    expect(PutPersonReplyBodySchema.parse({ text: 'a'.repeat(500) }).text).toHaveLength(500);
+    expect(PutPersonReplyBodySchema.safeParse({ text: 'a'.repeat(501) }).success).toBe(false);
+    expect(PutPersonReplyBodySchema.parse({ text: `  ${'a'.repeat(500)}  ` }).text).toBe(
+      'a'.repeat(500),
+    );
+  });
+
+  it('a reply with 6 line breaks is refused and one with 5 passes', () => {
+    const five = ['one', 'two', 'three', 'four', 'five', 'six'].join('\r\n');
+    expect(PutPersonReplyBodySchema.parse({ text: five }).text).toBe(
+      'one\ntwo\nthree\nfour\nfive\nsix',
+    );
+    const loneReturns = ['a', 'b', 'c', 'd', 'e', 'f'].join('\r');
+    expect(PutPersonReplyBodySchema.parse({ text: loneReturns }).text).toBe('a\nb\nc\nd\ne\nf');
+    const six = ['1', '2', '3', '4', '5', '6', '7'].join('\r\n');
+    expect(PutPersonReplyBodySchema.safeParse({ text: six }).success).toBe(false);
+    expect(
+      PutPersonReplyBodySchema.safeParse({ text: ['1', '2', '3', '4', '5', '6', '7'].join('\n') })
+        .success,
+    ).toBe(false);
+  });
+
+  it('a reply of spaces only is refused', () => {
+    expect(PutPersonReplyBodySchema.safeParse({ text: '     ' }).success).toBe(false);
+    expect(PutPersonReplyBodySchema.safeParse({ text: '\r\n \n' }).success).toBe(false);
+    expect(PutPersonReplyBodySchema.parse({ text: ' ok ', extra: 1 })).toEqual({ text: 'ok' });
+  });
+
+  it('measureKey accepts a Congress key and refuses "hr2102"', () => {
+    const claim = { ...REPORT, targetType: 'claim', targetKey: CLAIM_KEY };
+    expect(
+      RecordReportInputSchema.parse({ ...claim, measureKey: 'congress:119:hr:2102' }).measureKey,
+    ).toBe('congress:119:hr:2102');
+    expect(RecordReportInputSchema.safeParse({ ...claim, measureKey: 'hr2102' }).success).toBe(
+      false,
+    );
+    expect(
+      RecordReportInputSchema.safeParse({
+        ...claim,
+        measureKey: 'openstates:ocd-bill/0f0e0d0c-0b0a-4908-8706-050403020100',
+      }).success,
+    ).toBe(true);
+    expect(
+      RecordReportInputSchema.safeParse({ ...claim, measureKey: 'legistar:fixture-city:42' })
+        .success,
+    ).toBe(true);
+    expect(RecordReportInputSchema.parse({ ...claim, measureKey: null }).measureKey).toBeNull();
+    expect(RecordReportInputSchema.parse(claim)).not.toHaveProperty('measureKey');
+  });
+
+  it('the votes query defaults to group votes and limit 20', () => {
+    expect(PersonRecordVotesQuerySchema.parse({})).toEqual({ group: 'votes', limit: 20 });
+    expect(PersonRecordVotesQuerySchema.parse({ bodyKey: 'nc-house', limit: '5' })).toEqual({
+      bodyKey: 'nc-house',
+      group: 'votes',
+      limit: 5,
+    });
+    expect(PersonRecordVotesQuerySchema.safeParse({ bodyKey: 'US House' }).success).toBe(false);
+  });
+
+  it('limit 51 is refused', () => {
+    expect(PersonRecordVotesQuerySchema.safeParse({ limit: '51' }).success).toBe(false);
+    expect(PersonRecordVotesQuerySchema.safeParse({ limit: '50' }).success).toBe(true);
+    expect(record.PersonQuotesQuerySchema.safeParse({ limit: '51' }).success).toBe(false);
+  });
+
+  it('a slug of 161 characters is refused', () => {
+    expect(MeasureParamsSchema.safeParse({ idOrSlug: 'a'.repeat(160) }).success).toBe(true);
+    expect(MeasureParamsSchema.safeParse({ idOrSlug: 'a'.repeat(161) }).success).toBe(false);
+    expect(MeasureParamsSchema.safeParse({ idOrSlug: PERSON_ID }).success).toBe(true);
+    expect(MeasureParamsSchema.safeParse({ idOrSlug: 'HR-5' }).success).toBe(false);
+  });
+
+  it('the rubric thresholds parse only with labelPasses 2', () => {
+    expect(RubricSchema.parse(RUBRIC)).toEqual(RUBRIC);
+    expect(
+      RubricSchema.safeParse({ ...RUBRIC, modelUse: { ...RUBRIC.modelUse, labelPasses: 3 } })
+        .success,
+    ).toBe(false);
+  });
+
+  it('the record templates parse', () => {
+    expect(
+      RenderedLineSchema.safeParse(
+        line('record.direction_line', {
+          x: 4,
+          count: 5,
+          phrase: 'fixture effect',
+          firstYear: 2023,
+          lastYear: 2026,
+          body: 'Fixture House',
+        }),
+      ).success,
+    ).toBe(true);
+    expect(
+      RenderedLineSchema.safeParse(line('money.basis_name', { term: 'fixture term' })).success,
+    ).toBe(true);
+  });
+});
+
+describe('record override members', () => {
+  it('a label withdraw override parses and refuses an extra key', () => {
+    const value = { targetType: 'measure_label', action: 'withdraw' };
+    expect(OverrideValueSchema.parse(value)).toEqual(value);
+    expect(OverrideValueSchema.safeParse({ ...value, familyId: null }).success).toBe(false);
+  });
+
+  it('a label set override takes every YesMeansSchema value and null, needs clean, and refuses a family of 121 characters', () => {
+    const base = {
+      targetType: 'measure_label',
+      action: 'set',
+      familyId: 'rent-housing.limit-rent-increases',
+      clean: 'mixed',
+    };
+    for (const yesMeans of [...YesMeansSchema.options, null]) {
+      expect(OverrideValueSchema.safeParse({ ...base, yesMeans }).success, String(yesMeans)).toBe(
+        true,
+      );
+    }
+    expect(OverrideValueSchema.safeParse({ ...base, yesMeans: 'forward' }).success).toBe(false);
+    expect(
+      OverrideValueSchema.safeParse({
+        targetType: 'measure_label',
+        action: 'set',
+        yesMeans: null,
+        familyId: null,
+      }).success,
+    ).toBe(false);
+    // A family id in the family form: `<119 letters>.b` is 121 characters.
+    const family121 = `${'a'.repeat(119)}.b`;
+    const family120 = `${'a'.repeat(118)}.b`;
+    expect(family121).toHaveLength(121);
+    expect(
+      OverrideValueSchema.safeParse({ ...base, yesMeans: null, familyId: family120 }).success,
+    ).toBe(true);
+    expect(
+      OverrideValueSchema.safeParse({ ...base, yesMeans: null, familyId: family121 }).success,
+    ).toBe(false);
+  });
+
+  it('a member vote set override takes every MemberVoteOptionSchema value and refuses "aye"', () => {
+    for (const option of MemberVoteOptionSchema.options) {
+      expect(
+        OverrideValueSchema.safeParse({ targetType: 'member_vote', action: 'set', option }).success,
+        option,
+      ).toBe(true);
+    }
+    expect(
+      OverrideValueSchema.safeParse({ targetType: 'member_vote', action: 'set', option: 'aye' })
+        .success,
+    ).toBe(false);
+  });
+
+  it('a member vote withdraw override parses and refuses an extra key', () => {
+    const value = { targetType: 'member_vote', action: 'withdraw' };
+    expect(OverrideValueSchema.parse(value)).toEqual(value);
+    expect(OverrideValueSchema.safeParse({ ...value, option: 'yes' }).success).toBe(false);
+  });
+
+  it('a quote withdraw override parses and refuses an extra key', () => {
+    const value = { targetType: 'person_quote', action: 'withdraw' };
+    expect(OverrideValueSchema.parse(value)).toEqual(value);
+    expect(OverrideValueSchema.safeParse({ ...value, quote: 'x' }).success).toBe(false);
+  });
+
+  it('a topic line override parses with under_review and refuses withdraw', () => {
+    const value = { targetType: 'topic_line', action: 'under_review' };
+    expect(OverrideValueSchema.parse(value)).toEqual(value);
+    expect(
+      OverrideValueSchema.safeParse({ targetType: 'topic_line', action: 'withdraw' }).success,
+    ).toBe(false);
+  });
+
+  it('a placement withdraw override parses and refuses an extra key', () => {
+    const value = { targetType: 'entity_topic_link', action: 'withdraw' };
+    expect(OverrideValueSchema.parse(value)).toEqual(value);
+    expect(OverrideValueSchema.safeParse({ ...value, basis: 'name' }).success).toBe(false);
   });
 });

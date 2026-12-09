@@ -79,6 +79,7 @@ export const common = {
     unsubscribeInvalid: 'This link no longer works. You can change email settings in the app.',
     supportKindMoney:
       'A money row, a "none" line in Funding, a committee\'s topic, group or platform status',
+    supportKindRecord: 'A vote, a tag, a count or a quote',
     fieldItemUrl: 'Link to the item',
     fieldSourceUrl: 'Link to the official page or filing',
     fieldErrorItemUrl:

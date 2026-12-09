@@ -22,6 +22,7 @@ import type {
   PayPeriod,
 } from '@citizenrun/shared';
 import type { Db, Tx } from '../client.ts';
+import { createFlagReader } from '../flags.ts';
 import { users } from '../schema/accounts.ts';
 import { forms, offices } from '../schema/civic.ts';
 import type { elections, FormRow } from '../schema/civic.ts';
@@ -29,6 +30,7 @@ import type { districts, jurisdictions } from '../schema/geo.ts';
 import type { people } from '../schema/people.ts';
 import { declarations } from '../schema/social.ts';
 import { opportunitySql, personalImpactSql, singleIssueImpactSql } from './impact.ts';
+import { recordsLiveOfficeIds } from './record-surface.ts';
 import { visibleUser } from './visibility.ts';
 
 // The query helpers of A4: a list of civic rows leaves retired rows out. Each is built from the
@@ -700,7 +702,7 @@ export async function officeSummaryRows(
         where o.id = any(${sql.param(officeIds)}::uuid[])`,
     'objects',
   );
-  return rows.map((stored) => {
+  const summaries = rows.map((stored) => {
     const {
       turnoutRegistrations,
       districtPopulation18,
@@ -740,6 +742,41 @@ export async function officeSummaryRows(
         row.districtOutlineBbox === null ? null : row.districtOutlineBbox.map(toNumber),
     };
   });
+  return withoutLiveFeatured(db, summaries);
+}
+
+/**
+ * L-office-summary step 8 (L-22, D-591): an office whose body is live shows no featured
+ * officeholder. Only offices that have one are looked up; the kill switch is read through a flag
+ * reader made for this call, whose fixed clock reads no wall time, so every call reads it afresh.
+ * The person is removed and nothing is put in its place.
+ */
+async function withoutLiveFeatured(
+  db: Db | Tx,
+  rows: OfficeSummaryRow[],
+): Promise<OfficeSummaryRow[]> {
+  const featured = rows.flatMap((row) => (row.featuredPersonId === null ? [] : [row.id]));
+  if (featured.length === 0) {
+    return rows;
+  }
+  const flags = createFlagReader(db, { now: () => new Date(0) });
+  const live = await recordsLiveOfficeIds(db, featured, {
+    recordsOn: await flags.isOn('records_on'),
+  });
+  if (live.size === 0) {
+    return rows;
+  }
+  return rows.map((row) =>
+    live.has(row.id)
+      ? {
+          ...row,
+          featuredPersonId: null,
+          featuredHolderSince: null,
+          featuredHolderTermEnd: null,
+          featuredHolderFieldMeta: null,
+        }
+      : row,
+  );
 }
 
 // ---------------------------------------------------------------------------------------------------

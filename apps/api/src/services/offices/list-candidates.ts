@@ -7,7 +7,7 @@ import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { civicReadContextOf, loadCandidacyViews } from '../civic/loaders.ts';
 import { resolveRecordContext } from '../records/context.ts';
-import { officeFundingPointer } from './record-pointers.ts';
+import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import { resolveOfficeById } from './resolve-office.ts';
 
 // E-OFF-02: an office's candidacies, by election date, status, name and id (PB-32). People on a
@@ -165,23 +165,35 @@ export async function listOfficeCandidates(
     rows.length > input.limit && last !== undefined
       ? encodeCursor(CandidacyCursorSchema, { s: last.key, i: last.id })
       : null;
-  const [views, fundingPointer] = await Promise.all([
-    loadCandidacyViews(deps.db, {
-      ids: page.map((row) => row.id),
-      viewerId: input.viewerId,
-      now: input.now,
-      ctx: civicReadContextOf(deps),
+  // The record context is resolved once for the request; both pointers read it.
+  const recordCtx = resolveRecordContext(deps, input.now);
+  const views = loadCandidacyViews(deps.db, {
+    ids: page.map((row) => row.id),
+    viewerId: input.viewerId,
+    now: input.now,
+    ctx: civicReadContextOf(deps),
+  });
+  const [[loaded, recordPointers], fundingPointer] = await Promise.all([
+    // Every person on the page gets a record pointer, in one batch.
+    Promise.all([views, recordCtx]).then(async ([loadedViews, context]) => {
+      const pointers = await officeRecordPointers(deps.db, context, {
+        personIds: [...loadedViews.values()].map((view) => view.person.id),
+        viewerId: input.viewerId,
+      });
+      return [loadedViews, pointers] as const;
     }),
-    // Only a federal office carries a pointer, so no other office reads the record context.
+    // Only a federal office carries a Funding pointer.
     office.level === 'federal'
-      ? resolveRecordContext(deps, input.now).then((recordCtx) =>
-          officeFundingPointer(deps.db, recordCtx, { id: office.id, level: office.level, today }),
+      ? recordCtx.then((context) =>
+          officeFundingPointer(deps.db, context, { id: office.id, level: office.level, today }),
         )
       : null,
   ]);
   const items = page.flatMap((row) => {
-    const view = views.get(row.id);
-    return view === undefined ? [] : [{ ...view, fundingPointer }];
+    const view = loaded.get(row.id);
+    return view === undefined
+      ? []
+      : [{ ...view, recordPointer: recordPointers.get(view.person.id) ?? null, fundingPointer }];
   });
   return { items, nextCursor };
 }

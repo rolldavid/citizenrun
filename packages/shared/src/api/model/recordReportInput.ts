@@ -12,6 +12,12 @@ export interface RecordReportInput {
    */
   targetKey: string;
   /**
+   * @maxLength 200
+   * @nullable
+   * @pattern ^(congress:[0-9]{1,3}:[a-z]+:[0-9]+|openstates:ocd-bill\/[0-9a-f-]{36}|legistar:[a-z0-9]+(-[a-z0-9]+)*:[0-9]+)$
+   */
+  measureKey?: string | null;
+  /**
    * @minLength 1
    * @maxLength 2048
    */

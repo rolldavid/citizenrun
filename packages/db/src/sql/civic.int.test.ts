@@ -1,4 +1,4 @@
-import { and, asc, count, inArray } from 'drizzle-orm';
+import { and, asc, count, inArray, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { describe, expect, it } from 'vitest';
 import { elections, offices } from '../schema/civic.ts';
@@ -7,14 +7,18 @@ import { people } from '../schema/people.ts';
 import { issues } from '../schema/reference.ts';
 import type { Db } from '../client.ts';
 import {
+  captureStatements,
   getTestDb,
   insertDistrict,
   insertElection,
   insertJurisdiction,
   insertOffice,
+  insertOfficeholder,
   insertPerson,
+  insertRecordBody,
   insertUser,
   setOfficeIssues,
+  setRecordScopeRule,
   setUserIssues,
 } from '../testing/index.ts';
 import {
@@ -295,5 +299,105 @@ describe('officeSummaryRows scores', () => {
     expect(empty.impact).toBeNull();
     expect(empty.opportunity).toBeNull();
     expect(empty.impactExact).toBeNull();
+  });
+});
+
+// L-office-summary step 8: an office whose body is live loses its featured officeholder. Fixture
+// rows only; the Congress bodies sit in scope `US`.
+describe('officeSummaryRows featured officeholder and live bodies', () => {
+  const LISTED = { stage: 'listed', listedOn: '2026-01-05' } as const;
+  const TODAY_PAGO_PAGO = '2027-03-05';
+
+  async function switchOn(db: Db, on: boolean): Promise<void> {
+    await db.execute(sql`update app_flags set enabled = ${on} where key = 'records_on'`);
+  }
+
+  /** A single-seat House office with a current holder: a featured officeholder. */
+  async function heldHouseOffice(db: Db): Promise<string> {
+    const office = await insertOffice(db, { officeTypeId: 'us-house', seats: 1, bodySize: null });
+    const person = await insertPerson(db);
+    await insertOfficeholder(db, {
+      personId: person.id,
+      officeId: office.id,
+      since: '2025-01-03',
+      until: null,
+    });
+    return office.id;
+  }
+
+  async function featuredOf(db: Db, officeId: string): Promise<OfficeSummaryRow> {
+    const [row] = await officeSummaryRows(db, {
+      officeIds: [officeId],
+      viewerId: null,
+      singleIssueId: null,
+      todayPagoPago: TODAY_PAGO_PAGO,
+    });
+    if (row === undefined) {
+      throw new Error('The office summary query returned no row.');
+    }
+    return row;
+  }
+
+  it('the featured officeholder is null for an office whose body is listed', async () => {
+    const db = getTestDb();
+    await insertRecordBody(db, { congress: 'us-house', ...LISTED });
+    const officeId = await heldHouseOffice(db);
+    expect((await featuredOf(db, officeId)).featuredPersonId).not.toBeNull();
+    await switchOn(db, true);
+    const row = await featuredOf(db, officeId);
+    expect(row.featuredPersonId).toBeNull();
+    expect(row.featuredHolderSince).toBeNull();
+    expect(row.featuredHolderTermEnd).toBeNull();
+    expect(row.featuredHolderFieldMeta).toBeNull();
+  });
+
+  it('it stays for an office whose body is off', async () => {
+    const db = getTestDb();
+    await insertRecordBody(db, { congress: 'us-house' });
+    const officeId = await heldHouseOffice(db);
+    await switchOn(db, true);
+    const row = await featuredOf(db, officeId);
+    expect(row.featuredPersonId).not.toBeNull();
+    expect(row.featuredHolderSince).toBe('2025-01-03');
+  });
+
+  it('it stays while records is off', async () => {
+    const db = getTestDb();
+    await insertRecordBody(db, { congress: 'us-house', ...LISTED });
+    const officeId = await heldHouseOffice(db);
+    await switchOn(db, false);
+    expect((await featuredOf(db, officeId)).featuredPersonId).not.toBeNull();
+  });
+
+  it("it stays while the scope's lists rule is off", async () => {
+    const db = getTestDb();
+    await insertRecordBody(db, { congress: 'us-house', ...LISTED });
+    const officeId = await heldHouseOffice(db);
+    await switchOn(db, true);
+    await setRecordScopeRule(db, 'US', { lists: 'off' });
+    expect((await featuredOf(db, officeId)).featuredPersonId).not.toBeNull();
+  });
+
+  it('the step adds two statements (the app_flags read and the marked statement) when a featured officeholder exists and records_on is on, one (the app_flags read) when records_on is off, and none when no featured officeholder exists', async () => {
+    const db = getTestDb();
+    await insertRecordBody(db, { congress: 'us-house', ...LISTED });
+    const held = await heldHouseOffice(db);
+    const empty = await insertOffice(db, { officeTypeId: 'us-house', seats: 1, bodySize: null });
+    const statementsOf = async (officeId: string): Promise<string[]> =>
+      (await captureStatements(() => featuredOf(db, officeId))).statements;
+
+    await switchOn(db, true);
+    const on = await statementsOf(held);
+    expect(on).toHaveLength(3);
+    expect(on[1]).toMatch(/from app_flags/);
+    expect(on[2]?.startsWith('/* records-live-office-ids */')).toBe(true);
+
+    await switchOn(db, false);
+    const off = await statementsOf(held);
+    expect(off).toHaveLength(2);
+    expect(off[1]).toMatch(/from app_flags/);
+
+    await switchOn(db, true);
+    expect(await statementsOf(empty.id)).toHaveLength(1);
   });
 });

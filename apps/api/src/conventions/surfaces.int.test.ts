@@ -1,19 +1,24 @@
 import {
   MONEY_MARKER_CENTS,
   MONEY_MARKER_NAME,
+  RECORD_MARKER,
   insertConsents,
   insertMoneySurfaceFixture,
   insertNotification,
+  insertRecordSurfaceFixture,
   insertUser,
+  setRecordScopeRule,
   setUserDistricts,
   setUserIssues,
 } from '@citizenrun/db/testing';
-import type { MoneySurfaceFixture } from '@citizenrun/db/testing';
+import type { MoneySurfaceFixture, RecordSurfaceFixture } from '@citizenrun/db/testing';
 import { OfficeDetailSchema } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { buildOpenApiDocument } from '../openapi.ts';
+import { civicReadContextOf, loadOfficeSummaries } from '../services/civic/loaders.ts';
 import { resetRecordContextCache } from '../services/records/context.ts';
+import { districtOf } from './record-boundary.fixtures.ts';
 import { signIn } from '../testing/auth.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
@@ -58,6 +63,7 @@ const DATA_BLOCK = /<script type="application\/json" id="os-page-data">[\s\S]*?<
 let app: TestApp;
 let fixture: MoneySurfaceFixture;
 let auth: TestAuth;
+let userId: string;
 
 beforeEach(async () => {
   app = await createTestApp();
@@ -69,6 +75,7 @@ beforeEach(async () => {
     'objects',
   );
   const user = await insertUser(app.deps.db);
+  userId = user.id;
   await insertConsents(app.deps.db, user.id);
   await setUserIssues(app.deps.db, user.id);
   await setUserDistricts(app.deps.db, user.id, [office?.district_id ?? '']);
@@ -228,3 +235,150 @@ describe('the money surfaces', () => {
     expectNoMarker(JSON.stringify(pointers), 'pointers');
   });
 });
+
+// TEST-records-surfaces (INV-80, CTL-110, 12c 13.1, as D-948 and D-949 read them). No surface
+// carries a record value at this stage: Explore, search, the notifications list and the office and
+// person shells hold no record text, and an office whose body is live shows no featured
+// officeholder. The record pages carry their screen's logged-out read in their data block. The
+// public pages' data (E-WEB-15, E-WEB-16), the feed and the og input are built later; their record
+// cases join this file with them.
+
+describe('the record surfaces', () => {
+  let record: RecordSurfaceFixture;
+
+  beforeEach(async () => {
+    record = await insertRecordSurfaceFixture(app.deps.db);
+    refresh();
+    await setUserDistricts(app.deps.db, userId, [
+      await districtOf(app.deps.db, fixture.officeId),
+      await districtOf(app.deps.db, record.officeId),
+    ]);
+  });
+
+  /** The switches and scope rules read afresh. */
+  function refresh(): void {
+    resetRecordContextCache();
+    app.deps.clock.advance(FLAG_CACHE_MS);
+  }
+
+  function expectNoRecordMarker(text: string, label: string): void {
+    expect(text.toLowerCase(), label).not.toContain(RECORD_MARKER.toLowerCase());
+  }
+
+  /** The surface reads of a signed-in user whose districts hold both fixture offices. */
+  async function surfaceBodies(): Promise<Map<string, string>> {
+    const reads: [string, string, Record<string, string>][] = [
+      ['explore', '/v1/explore', {}],
+      ['the nation', '/v1/offices', { scope: 'nation' }],
+      ['search for the record marker', '/v1/search', { q: RECORD_MARKER }],
+      ['search for the committee', '/v1/search', { q: 'Zqxmoney' }],
+      ['search for the holder', '/v1/search', { q: 'Fixture Recordholder' }],
+      ['notifications', '/v1/notifications', {}],
+    ];
+    const bodies = new Map<string, string>();
+    for (const [label, path, query] of reads) {
+      const response = await app.request.get(path, { auth, client: IOS, query });
+      const text = await response.text();
+      expect(response.status, `${label}: ${text.slice(0, 200)}`).toBe(200);
+      bodies.set(label, text);
+    }
+    return bodies;
+  }
+
+  async function featuredOf(officeId: string) {
+    const summaries = await loadOfficeSummaries(app.deps.db, {
+      ids: [officeId],
+      viewerId: null,
+      now: app.deps.clock.now(),
+      ctx: civicReadContextOf(app.deps),
+    });
+    const summary = summaries.get(officeId);
+    expect(summary, officeId).toBeDefined();
+    return summary?.featuredOfficeholder ?? null;
+  }
+
+  it('no surface body carries a record value', async () => {
+    for (const [label, text] of await surfaceBodies()) {
+      expectNoRecordMarker(text, label);
+    }
+    for (const path of [`/office/${record.officeSlug}`, `/c/${record.holderSlug}`]) {
+      const response = await app.request.get(path, { client: null, ip: '203.0.113.72' });
+      expect(response.status, path).toBe(200);
+      expectNoRecordMarker(await response.text(), path);
+    }
+  });
+
+  it('the record pages carry their read', async () => {
+    const pages: [string, string][] = [
+      [`/c/${record.holderSlug}/record`, `/v1/people/${record.holderId}/record`],
+      [
+        `/c/${record.holderSlug}/record/${record.issueId}`,
+        `/v1/people/${record.holderId}/record/${record.issueId}/votes`,
+      ],
+      [`/measures/${record.measureSlug}`, `/v1/measures/${record.measureSlug}`],
+    ];
+    for (const [page, read] of pages) {
+      const response = await app.request.get(page, { client: null, ip: '203.0.113.73' });
+      const html = await response.text();
+      expect(response.status, page).toBe(200);
+      const match = DATA_BLOCK_JSON.exec(html);
+      expect(match, page).not.toBeNull();
+      const data: unknown = JSON.parse(match?.[1] ?? 'null');
+      const logged = await app.request.get(read, { ip: '203.0.113.74' });
+      expect(logged.status, read).toBe(200);
+      expect(data, page).toMatchObject({ v: 1, mode: 'placeholder', data: await logged.json() });
+    }
+  });
+
+  it("the Run-against card's featured officeholder is null once the body is live", async () => {
+    // Listed, with records on: no featured officeholder.
+    expect(await featuredOf(record.officeId)).toBeNull();
+    // Records off: the officeholder.
+    await app.deps.db.execute(sql`update app_flags set enabled = false where key = 'records_on'`);
+    refresh();
+    expect((await featuredOf(record.officeId))?.id).toBe(record.holderId);
+    // Records on, the body off: the officeholder.
+    await app.deps.db.execute(sql`update app_flags set enabled = true where key = 'records_on'`);
+    await app.deps.db.execute(
+      sql`update record_bodies set stage = 'off' where source_key = 'us-house'`,
+    );
+    refresh();
+    expect((await featuredOf(record.officeId))?.id).toBe(record.holderId);
+    // The body listed, the US scope's lists off: the officeholder.
+    await app.deps.db.execute(
+      sql`update record_bodies set stage = 'listed' where source_key = 'us-house'`,
+    );
+    await setRecordScopeRule(app.deps.db, 'US', { lists: 'off' });
+    refresh();
+    expect((await featuredOf(record.officeId))?.id).toBe(record.holderId);
+    // Lists back on: null again.
+    await setRecordScopeRule(app.deps.db, 'US', { lists: 'on' });
+    refresh();
+    expect(await featuredOf(record.officeId)).toBeNull();
+  });
+
+  it("the record pointer stays off a listed body's office page", async () => {
+    const response = await app.request.get(`/v1/offices/${record.officeSlug}`, {
+      auth,
+      client: IOS,
+    });
+    expect(response.status).toBe(200);
+    const office = OfficeDetailSchema.parse(await response.json());
+    const pointers = [
+      ...office.officeholders.map((each) => each.recordPointer),
+      ...office.candidates.map((each) => each.recordPointer),
+    ];
+    expect(pointers).toEqual([null, null]);
+  });
+
+  it('a topic line never reaches a surface', async () => {
+    for (const [label, text] of await surfaceBodies()) {
+      expect(text, label).not.toContain('money.pointer');
+      expect(text, label).not.toContain('money.topic');
+      expect(text, label).not.toContain(MONEY_MARKER_NAME);
+      expect(text, label).not.toContain('moneyLine');
+    }
+  });
+});
+
+const DATA_BLOCK_JSON = /<script type="application\/json" id="os-page-data">([\s\S]*?)<\/script>/;
