@@ -378,7 +378,7 @@ legislature:
       - kind: 'other'
         value: 'not disqualified for failing to attend ten or more floor sessions without permission or excuse in the current term'
         source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
-        quote: 'Failure to attend, without permission or excuse, ten or more legislative floor sessions called to transact business during a regular or special legislative session shall be deemed disorderly behavior and shall disqualify the member from holding office as a Senator or Representative for the term following the election after the member''s current term is completed.'
+        quote: "Failure to attend, without permission or excuse, ten or more legislative floor sessions called to transact business during a regular or special legislative session shall be deemed disorderly behavior and shall disqualify the member from holding office as a Senator or Representative for the term following the election after the member's current term is completed."
         citation: 'Or. Const. art. IV, § 15'
       - kind: 'other'
         value: 'holds no lucrative office or appointment under the United States or the state'
@@ -433,7 +433,7 @@ legislature:
       - kind: 'other'
         value: 'not disqualified for failing to attend ten or more floor sessions without permission or excuse in the current term'
         source_url: 'https://www.oregonlegislature.gov/bills_laws/Pages/OrConst.aspx'
-        quote: 'Failure to attend, without permission or excuse, ten or more legislative floor sessions called to transact business during a regular or special legislative session shall be deemed disorderly behavior and shall disqualify the member from holding office as a Senator or Representative for the term following the election after the member''s current term is completed.'
+        quote: "Failure to attend, without permission or excuse, ten or more legislative floor sessions called to transact business during a regular or special legislative session shall be deemed disorderly behavior and shall disqualify the member from holding office as a Senator or Representative for the term following the election after the member's current term is completed."
         citation: 'Or. Const. art. IV, § 15'
       - kind: 'other'
         value: 'holds no lucrative office or appointment under the United States or the state'
