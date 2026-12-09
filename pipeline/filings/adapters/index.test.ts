@@ -23,7 +23,7 @@ function built(id: string): boolean {
 
 const ids = FILING_ADAPTERS.map((adapter) => adapter.id);
 
-/** The state units with a registered list: the pilot states (D-080), California, Tennessee, Utah, the District of Columbia and West Virginia, and Colorado, Montana and Nebraska (owner-saved copies). */
+/** The state units with a registered list: the pilot states (D-080), California, Tennessee, Utah, the District of Columbia and West Virginia, and Colorado, Montana, Nebraska and New Hampshire (owner-saved copies). */
 const UNIT_STATES: ReadonlySet<string> = new Set([
   'CA',
   'CO',
@@ -33,6 +33,7 @@ const UNIT_STATES: ReadonlySet<string> = new Set([
   'MT',
   'NC',
   'NE',
+  'NH',
   'OH',
   'TN',
   'TX',
@@ -67,6 +68,7 @@ describe('the filing adapter registry', () => {
       'mt-sos',
       ...(built('nc-sbe') ? ['nc-sbe'] : []),
       'ne-sos',
+      'nh-sos',
       ...(built('tn-sos') ? ['tn-sos'] : []),
       ...usableCounties,
       // The Ethics Commission's filer index is read once, by tx-finance (two sources of one file
@@ -142,6 +144,7 @@ describe('the filing adapter registry', () => {
       'co-tracer-candidates': 'single_file',
       'ne-sos': 'single_file',
       'mt-sos': 'form_driven',
+      'nh-sos': 'fragmented',
       'dc-boe-anc': 'single_file',
       'dc-boe-general': 'single_file',
       'wv-sos': 'form_driven',

@@ -5677,21 +5677,23 @@
   notes: 'Adapter class single_file: the workbook https://sos.nebraska.gov/sites/default/files/doc/elections/2026/Statewide_Candidate_Filing_List.xlsx, linked from the Information for Candidates page. Sheets: General Election Candidates (Office, District Name (if applicable), Term, Vote For, Party (if applicable), Candidate Name, City of Residence, Incumbency Status, Mailing Address, Phone/Email), Judicial Retention (Office, District (if applicable), Term, Judge (Ballot Name), Ballot Question) and Candidate Petitions (Office, District (if applicable), Term, Vote For, Party (if applicable), Candidate Name, Status, City of Residence, Incumbency Status, Mailing Address, Phone/Email, Start of Circulation Date, Turn-In Deadline). Personal-data columns: City of Residence, Mailing Address, Phone/Email, kept in the raw body and never parsed. Covers the U.S. Senate and House, the Legislature, State Board of Education, Regents, the Learning Community, natural resources, public power, community college and educational service unit boards, and the judges standing for retention. The election date comes from the Secretary of State''s 2026 election calendar ("General Election: November 3, 2026"). The policy forbids automated copying, so the hosts here (and the Accountability and Disclosure Commission''s) are refused by the fetcher; the owner''s saved copy of 2026-12-06 is stored with pnpm run pipeline filings seed and read by filings --from-archive.'
 
 - id: nh-sos
-  kind: crawl_host
-  name: New Hampshire Secretary of State candidate information
+  kind: adapter
+  name: New Hampshire Secretary of State candidate lists
   publisher: New Hampshire Secretary of State
-  url: https://sos.nh.gov/elections/running-office
-  terms_url: null
-  terms_read_on: null
-  basis: 'public records, terms not read: the host challenged automated requests'
+  url: https://www.sos.nh.gov/2026-election-details
+  terms_url: https://www.nh.gov/policies/privacy-policy
+  terms_read_on: '2026-12-09'
+  basis: 'Public records; the State''s website policy says information provided to the State "is a public record once you provide it, and may be subject to public inspection, distribution and copying if not protected by federal or State law" (RSA 91-A); no restriction on automated access or reuse is stated.'
   licence_spdx: null
   attribution: New Hampshire Secretary of State
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for town offices. Seen 2026-11-29: robots.txt an Access Denied page (403) to one automated request; the site's pages a 403 to another."
+  state: NH
+  notes: "Adapter class fragmented, federal, state, county and party-delegate offices: the Secretary of State's 2026 Election Details page links PDF reports on mm.nh.gov/files/uploads/sos/docs/ (the general election's candidate list 2026-ge-candidate-list.pdf, the state primary's winners 2026-sp-winners-<party>.pdf) and the primary's cumulative filings (www.sos.nh.gov/sites/g/files/ehbemt561/files/docs/cumulative-filings-8.14.26.pdf). Each is one table of Candidate Name, Domicile, Candidate (or Mailing) Address, City/State/Zip and Party under office, county and district headings, printed in landscape. Personal-data columns: the address and City/State/Zip (mailing addresses), dropped from each list's text layer before it is stored, and Domicile (the town of residence), kept in the body and never parsed. Each part's label names its election (state primary September 8, 2026; general November 3, 2026, as the lists' titles date them) and its list: candidate list on_ballot, cumulative filings filed, winners advanced; a candidate listed under two parties is one row with both labels, as the state's rosters write it. The general election's winners and the 2027-2028 officeholder rosters are results, not read here. Town and city offices file with the town clerks. sos.nh.gov, www.sos.nh.gov, mm.nh.gov, cfs.sos.nh.gov and www.nh.gov answer automated requests with an Akamai Access Denied page (403, seen 2026-11-29, 2026-12-06 and 2026-12-09), so the lists arrive only as owner-saved copies, each turned into its text layer by filings/adapters/nh-sos/text-layer.ts and stored with filings seed. Terms read 2026-12-09 from the Wayback capture of the State's privacy policy (20261126183553)."
+  hosts: [sos.nh.gov, www.sos.nh.gov, mm.nh.gov]
   cadence: hourly_in_filing_window
   schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+    by_hand: 'The hosts refuse automated requests, so the lists arrive only as owner-saved copies stored with pnpm run pipeline filings seed (OI-local-fetches).'
 
 - id: nj-sos-primary-us-senate
   kind: crawl_host
@@ -5914,7 +5916,7 @@
   robots_checked_on: '2026-11-29'
   ci_status: unknown
   state: TN
-  notes: "Adapter class fragmented, state and federal offices only: the year's candidate lists page (sos.tn.gov/elections/<year>-candidate-lists) links one Excel list per office group (Governor, United States Senate, United States House, Tennessee Senate, Tennessee House), each served from sos-prod.tnsosgovfiles.com/s3fs-public/document/<group>_<Mon><year>.xlsx with a PDF beside it. Columns: Office, Candidate, Party (Party Name on the federal and governor lists), City; no status, filing date or contact column. Personal-data columns: City (the candidate's city of residence), kept in the raw body and never parsed. The lists name the candidates who qualified; an office nobody qualified for is a row reading No Candidate Qualified. sos.tn.gov and sos-prod.tnsosgovfiles.com answer automated requests with a CloudFront Request blocked page (403, seen 2026-11-29 and 2026-12-06), so the live fetch ends with no body, and the lists arrive as owner-saved Wayback Machine captures through filings seed, whose sidecar records each capture. Terms read 2026-12-06 from the Wayback capture of the policies page (20261107034131)."
+  notes: "Adapter class fragmented, state and federal offices only: the year's candidate lists page (sos.tn.gov/elections/<year>-candidate-lists) links one Excel list per office group (Governor, United States Senate, United States House, Tennessee Senate, Tennessee House), each served from sos-prod.tnsosgovfiles.com/s3fs-public/document/<group>_<Mon><year>.xlsx with a PDF beside it. Columns: Office, Candidate, Party (Party Name on the federal and governor lists), City; no contact column. The August primary's lists (<group>_2026.xlsx, USHouseCandidates_2026.xlsx and the two parties' state executive committee lists <party>SEC_Filed_2026-03-24.xlsx) add Filed (Filing Date on some: a date, or on the legislative lists a count of counties) and Status (Signatures Approved, read as qualified); a party's candidate on an August list is placed in that party's primary, and an independent on it, who runs in November, is withheld. Personal-data columns: City (the candidate's city of residence), kept in the raw body and never parsed. The lists name the candidates who qualified; an office nobody qualified for is a row reading No Candidate Qualified. sos.tn.gov and sos-prod.tnsosgovfiles.com answer automated requests with a CloudFront Request blocked page (403, seen 2026-11-29 and 2026-12-06), so the live fetch ends with no body, and the lists arrive as owner-saved Wayback Machine captures through filings seed, whose sidecar records each capture. Terms read 2026-12-06 from the Wayback capture of the policies page (20261107034131)."
   hosts: [sos.tn.gov, sos-prod.tnsosgovfiles.com]
   cadence: hourly_in_filing_window
   schedule:
