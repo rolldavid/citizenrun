@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'NV'
+name: 'Nevada'
+rules_module: 'nv'
+notes: null
