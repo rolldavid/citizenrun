@@ -548,6 +548,54 @@ describe('field families', () => {
     ]);
   });
 
+  it("the finance reports stage's page checks and the campaign links run are fetches", async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const statusOf = async () => {
+      const result = await runFreshness(ctx, {
+        check: true,
+        sources: ['fec-reporting-dates', 'campaign-links'],
+        states: 'all',
+        out: null,
+      });
+      return result.report.sources.map((row) => [row.id, row.last_fetch, row.status]);
+    };
+    expect(await statusOf()).toEqual([
+      ['fec-reporting-dates', null, 'never_fetched'],
+      ['campaign-links', null, 'never_fetched'],
+    ]);
+    const page = (url: string, checkedAt: string) => ({
+      url,
+      etag: null,
+      last_modified: null,
+      sha256: null,
+      changed: null,
+      checked_at: checkedAt,
+    });
+    await writeOutput(bucket, 's05-finance-reports', 'NC', {
+      pages: [
+        page(
+          'https://www.fec.gov/help-candidates-and-committees/dates-and-deadlines/2026-reporting-dates/2026-quarterly-filers/',
+          daysAgo(3),
+        ),
+      ],
+    });
+    await writeOutput(bucket, 's05-finance-reports', 'VA', {
+      pages: [
+        page(
+          'https://www.fec.gov/help-candidates-and-committees/dates-and-deadlines/2026-reporting-dates/pre-and-post-general-reports-2026/',
+          ago(4),
+        ),
+      ],
+    });
+    // A run's _meta.json finished_at (2027-03-10T05:30Z) is the campaign links' last fetch.
+    await writeOutput(bucket, 's08-campaign-links', 'NC', { campaign_links: [] });
+    expect(await statusOf()).toEqual([
+      ['fec-reporting-dates', ago(4), 'fresh'],
+      ['campaign-links', '2027-03-10T05:30:00.000Z', 'fresh'],
+    ]);
+  });
+
   it('a source not in the register is refused', async () => {
     const ctx = filingsRunContext({ bucket: createMemoryBucket(), now: NOW });
     await expect(
