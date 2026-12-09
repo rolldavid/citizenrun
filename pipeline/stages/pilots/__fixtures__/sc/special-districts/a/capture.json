@@ -1,0 +1,27 @@
+{
+  "state": "SC",
+  "counties": [
+    "45031",
+    "45045",
+    "45063",
+    "45073"
+  ],
+  "captured_at": "2026-12-09T01:23:54.823Z",
+  "stage1_finished_at": "2026-12-06T18:19:52.249Z",
+  "stage2_finished_at": "2026-12-04T11:39:11.396Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 9,
+    "districts": 13,
+    "district_fallbacks": 8,
+    "geometry": 13,
+    "listing": 8,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept only 8 special districts and the state jurisdiction and district.",
+    "The units: two conservation districts, a fire district, a housing authority, a rural community water district, a joint water system, the Pioneer district and an arena district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}
