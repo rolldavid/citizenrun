@@ -5,6 +5,9 @@
 # ballot, so the selection is a party meeting and the offices have no election and no filing (D-318).
 # Neither the code nor the bylaws provisions count the officers or delegates, so both entries hold
 # no count. Utah's election authority publishes no party calendar page.
+# No section of Title 20A chapters 1, 8 or 9 fixes when a party office's term begins or states a
+# qualification of its own: terms and qualifications are the bylaws' (20A-8-401(2)(a)(i) and (iii)),
+# so no entry carries a term_start (D-942).
 schema_version: 1
 state: UT
 party_committee:
