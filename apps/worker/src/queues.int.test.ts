@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createEnqueue } from '@citizenrun/db';
 import {
   captureLogs,
@@ -6,8 +7,8 @@ import {
   getTestDatabaseUrl,
   getTestDb,
 } from '@citizenrun/db/testing';
-import { JOB_NAMES, createLogger } from '@citizenrun/shared';
-import type { JobName } from '@citizenrun/shared';
+import { JOB_NAMES, createLogger, newId } from '@citizenrun/shared';
+import type { JobName, JobPayload } from '@citizenrun/shared';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
@@ -38,6 +39,11 @@ import { peekQueue, runJob, runQueued } from './testing/job.ts';
 // Retries at once and short polls, so three attempts finish in seconds.
 const FAST: RegisterOverrides = { retryBackoff: false, retryDelay: 0, pollingIntervalSeconds: 0.5 };
 const WAIT = { timeout: 15_000, interval: 100 };
+// The migration that moves a score.offices queue created singleton to stately (D-827 item 3).
+const SCORE_OFFICES_STATELY = new URL(
+  '../../../packages/db/migrations/20261209155139_score_offices_stately/migration.sql',
+  import.meta.url,
+);
 
 class FixtureFailure extends Error {
   override readonly name = 'FixtureFailure';
@@ -54,9 +60,6 @@ afterEach(async () => {
 function testLogger(): ReturnType<typeof createLogger> {
   return createLogger({ service: 'worker', level: 'debug', sink: captureLogs().sink });
 }
-
-// sent by the media jobs; J-legal.hold registers it
-const AWAITING_HANDLER: readonly JobName[] = ['legal.hold'];
 
 // A worker-shaped boss on this worker's database, stopped after the test. Supervision and the cron
 // pass stay off: every behaviour under test runs inside fetch, fail and complete.
@@ -217,7 +220,7 @@ describe('the queue registry', () => {
       'score.issues': ['standard', 60, 900, 3600, 60],
       'db.size-check': ['stately', 300, 3600, 120, null],
       'field-reports.export': ['stately', 300, 3600, 600, null],
-      'score.offices': ['singleton', 300, 3600, 7200, 60],
+      'score.offices': ['stately', 300, 3600, 7200, 60],
       'tiles.prewarm': ['stately', 300, 3600, 7200, 60],
       'notify.event': ['standard', 10, 600, 600, 60],
       'notify.push': ['standard', 30, 900, 300, null],
@@ -228,8 +231,11 @@ describe('the queue registry', () => {
       'moderate.release': ['standard', 2, 30, 60, null],
       'moderate.photo': ['standard', 10, 300, 120, null],
       'moderate.sweep': ['stately', 60, 600, 300, null],
-      'legal.hold': ['standard', 60, 1800, 1800, 60],
+      'legal.hold': ['exclusive', 60, 1800, 1800, 60],
+      'legal.destroy': ['standard', 60, 1800, 1800, 60],
       'reports.sla': ['stately', 120, 1800, 300, null],
+      'ai.ledger-sync': ['stately', 120, 1800, 300, null],
+      'replay.log': ['standard', 60, 1800, 120, null],
       'money.poll': ['singleton', 60, 900, 300, null],
       'money.load': ['singleton', 300, 3600, 14400, 60],
       'record-reports.export': ['stately', 300, 3600, 600, null],
@@ -269,6 +275,34 @@ describe('the queue registry', () => {
     expect(await boss.send('cost.check', {})).not.toBeNull();
     expect(await boss.send('cost.check', {})).toBeNull();
     expect(await pendingCount('cost.check')).toBe(1);
+  });
+
+  it('a second rescore while one is queued is refused', async () => {
+    const boss = await startBoss();
+    await createQueues(boss, ['score.offices'], testLogger());
+    const enqueue = createEnqueue(boss);
+    const payload = { scope: 'all', reason: 'manual' } as const;
+    expect(await enqueue('score.offices', payload, { singletonKey: 'score-all' })).not.toBeNull();
+    expect(await enqueue('score.offices', payload, { singletonKey: 'score-all' })).toBeNull();
+    expect(await pendingCount('score.offices')).toBe(1);
+  });
+
+  it('the migration moves a singleton score.offices queue to stately', async () => {
+    const boss = await startBoss();
+    await boss.deleteQueue('score.offices');
+    await boss.createQueue('score.offices', { policy: 'singleton' }); // the earlier policy
+    await expect(createQueues(boss, ['score.offices'], testLogger())).rejects.toBeInstanceOf(
+      QueuePolicyMismatchError,
+    );
+    // The migration's own text, as the runner sends it.
+    await boss.getDb().executeSql(readFileSync(SCORE_OFFICES_STATELY, 'utf8'));
+    await createQueues(boss, ['score.offices'], testLogger());
+    expect((await boss.getQueue('score.offices'))?.policy).toBe('stately');
+    const enqueue = createEnqueue(boss);
+    const payload = { scope: 'all', reason: 'manual' } as const;
+    expect(await enqueue('score.offices', payload, { singletonKey: 'score-all' })).not.toBeNull();
+    expect(await enqueue('score.offices', payload, { singletonKey: 'score-all' })).toBeNull();
+    expect(await pendingCount('score.offices')).toBe(1);
   });
 
   it('a queue that exists with another policy stops the boot', async () => {
@@ -624,16 +658,8 @@ describe('the queue registry', () => {
 
   it('every job name has a registry entry and every entry is a job name', () => {
     expect(QUEUE_REGISTRY.map((definition) => definition.name).sort()).toEqual(
-      JOB_NAMES.filter((name) => !AWAITING_HANDLER.includes(name)).sort(),
+      [...JOB_NAMES].sort(),
     );
-  });
-
-  it('a name awaiting its handler has none', () => {
-    const registered = new Set<string>(QUEUE_REGISTRY.map((definition) => definition.name));
-    for (const name of AWAITING_HANDLER) {
-      expect(JOB_NAMES, name).toContain(name);
-      expect(registered.has(name), name).toBe(false);
-    }
   });
 
   it('every schedule exists after boot with its cron, key and missed value', async () => {
@@ -681,6 +707,7 @@ describe('the queue registry', () => {
         ['S-moderate.sweep', '*/5 * * * *', 'skip'],
         ['S-reports.sla.hourly', '10 * * * *', 'skip'],
         ['S-reports.sla.digest', '2 14 * * *', 'once'],
+        ['S-ai.ledger-sync', '20 * * * *', 'skip'],
         ['S-money.poll', '45 * * * *', 'skip'],
         ['S-record-reports.export', '40 5 * * *', 'once'],
         ['S-record-overrides.export', '45 5 * * *', 'once'],
@@ -978,6 +1005,7 @@ describe('the account job queues and schedules', () => {
         (schedule) => schedule.name !== 'cleanup.retention' && schedule.name !== 'reports.sla',
       );
       expect(others.map((schedule) => schedule.name).sort()).toEqual([
+        'ai.ledger-sync',
         'backup.check',
         'bundle.poll',
         'cost.check',
@@ -1416,7 +1444,7 @@ describe('the office scoring queue and schedule', () => {
       deleteAfterSeconds: queue?.deleteAfterSeconds,
       deadLetter: queue?.deadLetter,
     }).toEqual({
-      policy: 'singleton',
+      policy: 'stately',
       retryLimit: 2,
       retryBackoff: true,
       retryDelay: 300,
@@ -2379,5 +2407,211 @@ describe('the notice queue', () => {
       localConcurrency: 1,
       pollingIntervalSeconds: 10,
     });
+  });
+});
+
+describe('the legal hold, moderation clock, ledger and replay queues', () => {
+  const COMPLIANCE_QUEUES = [
+    'legal.hold',
+    'legal.destroy',
+    'reports.sla',
+    'ai.ledger-sync',
+    'replay.log',
+  ] as const satisfies readonly JobName[];
+
+  it('the five queues are created with their options', async () => {
+    const registry = QUEUE_REGISTRY.filter((definition) =>
+      (COMPLIANCE_QUEUES as readonly string[]).includes(definition.name),
+    );
+    // One registry entry each, in JOB_NAMES order.
+    expect(registry.map((definition) => definition.name)).toEqual([...COMPLIANCE_QUEUES]);
+
+    const boss = await startBoss();
+    for (const name of COMPLIANCE_QUEUES) {
+      await boss.deleteQueue(name);
+    }
+    const workOptions = new Map<string, unknown>();
+    vi.spyOn(boss, 'work').mockImplementation((name: string, options: unknown) => {
+      workOptions.set(name, options);
+      return Promise.resolve(`fixture-worker-${name}`);
+    });
+    await registerQueues(boss, await runtimeFor(boss), registry);
+
+    // Written out, not read from QUEUE_OPTIONS, so a changed value fails here.
+    const expected = {
+      'legal.hold': {
+        policy: 'exclusive',
+        concurrency: 1,
+        delay: 60,
+        max: 1800,
+        expire: 1800,
+        heartbeat: 60,
+        poll: 5,
+      },
+      'legal.destroy': {
+        policy: 'standard',
+        concurrency: 1,
+        delay: 60,
+        max: 1800,
+        expire: 1800,
+        heartbeat: 60,
+        poll: 5,
+      },
+      'reports.sla': {
+        policy: 'stately',
+        concurrency: 1,
+        delay: 120,
+        max: 1800,
+        expire: 300,
+        heartbeat: null,
+        poll: 10,
+      },
+      'ai.ledger-sync': {
+        policy: 'stately',
+        concurrency: 1,
+        delay: 120,
+        max: 1800,
+        expire: 300,
+        heartbeat: null,
+        poll: 10,
+      },
+      'replay.log': {
+        policy: 'standard',
+        concurrency: 2,
+        delay: 60,
+        max: 1800,
+        expire: 120,
+        heartbeat: null,
+        poll: 5,
+      },
+    } as const;
+    for (const name of COMPLIANCE_QUEUES) {
+      const queue = await boss.getQueue(name);
+      const row = expected[name];
+      expect({
+        name,
+        policy: queue?.policy,
+        retryLimit: queue?.retryLimit,
+        retryBackoff: queue?.retryBackoff,
+        retryDelay: queue?.retryDelay,
+        retryDelayMax: queue?.retryDelayMax,
+        expireInSeconds: queue?.expireInSeconds,
+        heartbeatSeconds: queue?.heartbeatSeconds ?? null,
+        deleteAfterSeconds: queue?.deleteAfterSeconds,
+        deadLetter: queue?.deadLetter,
+      }).toEqual({
+        name,
+        policy: row.policy,
+        retryLimit: 2,
+        retryBackoff: true,
+        retryDelay: row.delay,
+        retryDelayMax: row.max,
+        expireInSeconds: row.expire,
+        heartbeatSeconds: row.heartbeat,
+        deleteAfterSeconds: 86400,
+        deadLetter: 'ops.dead',
+      });
+      expect(workOptions.get(name)).toEqual({
+        batchSize: 1,
+        includeMetadata: true,
+        localConcurrency: row.concurrency,
+        pollingIntervalSeconds: row.poll,
+      });
+    }
+  });
+
+  it('the three schedules have their cron, data, key and missed value', async () => {
+    const boss = await startBoss();
+    try {
+      await registerSchedules(boss, testLogger());
+      const found = (await boss.getSchedules())
+        .filter((schedule) => (COMPLIANCE_QUEUES as readonly string[]).includes(schedule.name))
+        .sort(
+          (left, right) => left.name.localeCompare(right.name) || left.key.localeCompare(right.key),
+        )
+        .map((schedule) => ({
+          name: schedule.name,
+          cron: schedule.cron,
+          data: schedule.data,
+          key: schedule.key,
+          timezone: schedule.timezone,
+          missed: schedule.options?.missed,
+          singletonKey: schedule.options?.singletonKey,
+        }));
+      // The holds, the destroy and the replay log are sent by their producers, never scheduled.
+      expect(found).toEqual([
+        {
+          name: 'ai.ledger-sync',
+          cron: '20 * * * *',
+          data: {},
+          key: '',
+          timezone: 'UTC',
+          missed: 'skip',
+          singletonKey: undefined,
+        },
+        {
+          name: 'reports.sla',
+          cron: '2 14 * * *',
+          data: { scope: 'digest' },
+          key: 'digest',
+          timezone: 'UTC',
+          missed: 'once',
+          singletonKey: 'digest',
+        },
+        {
+          name: 'reports.sla',
+          cron: '10 * * * *',
+          data: { scope: 'hourly' },
+          key: 'hourly',
+          timezone: 'UTC',
+          missed: 'skip',
+          singletonKey: 'hourly',
+        },
+      ]);
+      expect(
+        SCHEDULE_REGISTRY.filter((entry) =>
+          (COMPLIANCE_QUEUES as readonly string[]).includes(entry.queue),
+        ).map((entry) => entry.id),
+      ).toEqual(['S-reports.sla.hourly', 'S-reports.sla.digest', 'S-ai.ledger-sync']);
+    } finally {
+      for (const entry of SCHEDULE_REGISTRY) {
+        await boss.unschedule(entry.queue, entry.key);
+      }
+    }
+  });
+
+  it('a second legal.hold send with the same key is refused', async () => {
+    const boss = await startBoss();
+    // The queue as boot creates it, with no handler polling it.
+    await boss.deleteQueue('legal.hold');
+    await createQueues(boss, ['legal.hold'], testLogger());
+    expect((await boss.getQueue('legal.hold'))?.policy).toBe(
+      QUEUE_OPTIONS['legal.hold'].queue.policy,
+    );
+    const enqueue = createEnqueue(boss);
+    const targetId = '0190a3c4-0000-7000-8000-0000000000a1';
+    const adminId = '0190a3c4-0000-7000-8000-0000000000a2';
+    const singletonKey = `legal-hold:post:${targetId}`;
+    const hold = (): JobPayload<'legal.hold'> => ({
+      holdId: newId(),
+      reason: 'preservation_request',
+      targetType: 'post',
+      targetId,
+      adminId,
+    });
+
+    const first = await enqueue('legal.hold', hold(), { singletonKey });
+    expect(first).not.toBeNull();
+    const firstId = first ?? '';
+    expect((await jobRow('legal.hold', firstId))?.state).toBe('created');
+    // Queued: a second hold of the same target is refused.
+    expect(await enqueue('legal.hold', hold(), { singletonKey })).toBeNull();
+
+    const [fetched] = await boss.fetch('legal.hold', { batchSize: 1 });
+    expect(fetched?.id).toBe(firstId);
+    expect((await jobRow('legal.hold', firstId))?.state).toBe('active');
+    // Running: refused again.
+    expect(await enqueue('legal.hold', hold(), { singletonKey })).toBeNull();
+    expect(await jobCount('legal.hold')).toBe(1);
   });
 });

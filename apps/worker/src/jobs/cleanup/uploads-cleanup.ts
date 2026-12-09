@@ -145,6 +145,22 @@ async function cleanUpload(
     ctx.log.info('uploads.cleanup.held', { scope: 'upload' });
     return;
   }
+  // An avatar original whose 320 key is still the user's pending avatar: the avatar is held, and
+  // its release (E-ADM-13) clears the pending key in the transaction that sends this job.
+  // index: uploads_pkey, users_pkey
+  const [avatar] = await ctx.db.execute<{ pending: boolean }>(
+    sql`select exists (
+          select 1 from uploads u
+          join users usr on usr.id = u.user_id
+          where u.id = ${uploadId}::uuid
+            and usr.avatar_pending_key like 'avatars/' || u.user_id || '/' || u.id || '/%'
+        ) as pending`,
+    'objects',
+  );
+  if (avatar?.pending === true) {
+    ctx.log.info('uploads.cleanup.in_use', { scope: 'upload' });
+    return;
+  }
   let deleted = 0;
   if (upload.pending) {
     deleted = await deleteKeys(ctx.storage.media, [upload.key], { signal: ctx.signal });
