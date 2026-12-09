@@ -414,6 +414,7 @@ const CONST_X_8 = `${MCA}/title_0000/article_0100/part_0010/section_0080/0000-01
 const MCA_20_9_131 = `${MCA}/title_0200/chapter_0090/part_0010/section_0310/0200-0090-0010-0310.html`;
 const MCA_20_4_201 = `${MCA}/title_0200/chapter_0040/part_0020/section_0010/0200-0040-0020-0010.html`;
 const MCA_20_9_235 = `${MCA}/title_0200/chapter_0090/part_0020/section_0350/0200-0090-0020-0350.html`;
+const MCA_20_3_324 = `${MCA}/title_0200/chapter_0030/part_0030/section_0240/0200-0030-0030-0240.html`;
 const MCA_20_15_225 = `${MCA}/title_0200/chapter_0150/part_0020/section_0250/0200-0150-0020-0250.html`;
 const MCA_20_3_106 = `${MCA}/title_0200/chapter_0030/part_0010/section_0060/0200-0030-0010-0060.html`;
 const MCA_20_3_202 = `${MCA}/title_0200/chapter_0030/part_0020/section_0020/0200-0030-0020-0020.html`;
@@ -421,7 +422,10 @@ const CONST_VI_1 = `${MCA}/title_0000/article_0060/part_0010/section_0010/0000-0
 
 type PowerRow = readonly [string, number, string | null, string | null];
 
-/** The trustees' powers: Mont. Const. art. X, § 8 and MCA 20-9-131(2), 20-4-201(1), 20-9-235(1). */
+/**
+ * The trustees' powers: Mont. Const. art. X, § 8 and MCA 20-9-131(2), 20-4-201(1), 20-9-235(1) and
+ * 20-3-324(4).
+ */
 const TRUSTEE_POWERS: readonly PowerRow[] = [
   [
     'school-governance',
@@ -446,6 +450,12 @@ const TRUSTEE_POWERS: readonly PowerRow[] = [
     2,
     MCA_20_9_235,
     'The trustees of a school district may establish investment accounts and may temporarily transfer into the accounts all or a portion of any of its budgeted or nonbudgeted funds.',
+  ],
+  [
+    'election-administration',
+    2,
+    MCA_20_3_324,
+    'call, conduct, and certify the elections of the district in accordance with the provisions of the school elections chapter of this title;',
   ],
 ];
 

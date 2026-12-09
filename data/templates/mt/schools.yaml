@@ -74,6 +74,11 @@ government_types:
             source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0020/section_0350/0200-0090-0020-0350.html'
             quote: 'The trustees of a school district may establish investment accounts and may temporarily transfer into the accounts all or a portion of any of its budgeted or nonbudgeted funds.'
             citation: 'MCA 20-9-235(1)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0240/0200-0030-0030-0240.html'
+            quote: 'call, conduct, and certify the elections of the district in accordance with the provisions of the school elections chapter of this title;'
+            citation: 'MCA 20-3-324(4)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -149,6 +154,11 @@ government_types:
             source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0020/section_0350/0200-0090-0020-0350.html'
             quote: 'The trustees of a school district may establish investment accounts and may temporarily transfer into the accounts all or a portion of any of its budgeted or nonbudgeted funds.'
             citation: 'MCA 20-9-235(1)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0240/0200-0030-0030-0240.html'
+            quote: 'call, conduct, and certify the elections of the district in accordance with the provisions of the school elections chapter of this title;'
+            citation: 'MCA 20-3-324(4)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -224,6 +234,11 @@ government_types:
             source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0020/section_0350/0200-0090-0020-0350.html'
             quote: 'The trustees of a school district may establish investment accounts and may temporarily transfer into the accounts all or a portion of any of its budgeted or nonbudgeted funds.'
             citation: 'MCA 20-9-235(1)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0240/0200-0030-0030-0240.html'
+            quote: 'call, conduct, and certify the elections of the district in accordance with the provisions of the school elections chapter of this title;'
+            citation: 'MCA 20-3-324(4)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -288,6 +303,11 @@ government_types:
             source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0090/part_0020/section_0350/0200-0090-0020-0350.html'
             quote: 'The trustees of a school district may establish investment accounts and may temporarily transfer into the accounts all or a portion of any of its budgeted or nonbudgeted funds.'
             citation: 'MCA 20-9-235(1)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0200/chapter_0030/part_0030/section_0240/0200-0030-0030-0240.html'
+            quote: 'call, conduct, and certify the elections of the district in accordance with the provisions of the school elections chapter of this title;'
+            citation: 'MCA 20-3-324(4)'
         pay:
           kind: 'none'
           amount_cents: 0
