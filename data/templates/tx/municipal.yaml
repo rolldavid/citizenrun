@@ -2096,3 +2096,1015 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: houston-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Houston city$'
+          population_min: null
+          population_max: null
+        title: 'Mayor of Houston'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://houstontx.gov/sites/default/files/migrated/citysec/elections/110723.pdf
+            quote: 'City of Houston, Mayor - Vote for none or one'
+            citation: 'City of Houston, Office of the City Secretary, official results of the joint general and special elections of November 7, 2023'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://houstontx.gov/sites/default/files/migrated/citysec/elections/110723.pdf
+          quote: 'City of Houston, Mayor - Vote for none or one'
+          citation: 'City of Houston, Office of the City Secretary, official results of the joint general and special elections of November 7, 2023'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        term_limit_terms: null
+        schedule: tx_muni_charter_november
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.143.htm
+          quote: Except as provided by Section 143.003, a candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 143.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: houston-controller
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Houston city$'
+          population_min: null
+          population_max: null
+        title: 'Houston City Controller'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://houstontx.gov/sites/default/files/migrated/citysec/elections/110723.pdf
+            quote: 'City of Houston, City Controller - Vote for none or one'
+            citation: 'City of Houston, Office of the City Secretary, official results of the joint general and special elections of November 7, 2023'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://houstontx.gov/sites/default/files/migrated/citysec/elections/110723.pdf
+          quote: 'City of Houston, City Controller - Vote for none or one'
+          citation: 'City of Houston, Office of the City Secretary, official results of the joint general and special elections of November 7, 2023'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        term_limit_terms: null
+        schedule: tx_muni_charter_november
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.143.htm
+          quote: Except as provided by Section 143.003, a candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 143.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: houston-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Houston city$'
+          population_min: null
+          population_max: null
+        title: 'Houston City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 11
+            source_url: https://www.houstontx.gov/council/
+            quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+            citation: 'City of Houston, City Council (official page)'
+          label_pattern: 'District {letter}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        term_limit_terms:
+          value: 2
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        schedule: tx_muni_charter_november
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.143.htm
+          quote: Except as provided by Section 143.003, a candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 143.002
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.211.htm
+            quote: '(5) the location and use of buildings, other structures, and land for business, industrial, residential, or other purposes;'
+            citation: "Tex. Local Gov't Code § 211.003(a)(5)"
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.26.htm
+            quote: 'The governing body of each taxing unit shall adopt a tax rate for the current tax year and shall notify the assessor for the taxing unit of the rate adopted.'
+            citation: 'Tex. Tax Code § 26.05(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.312.htm
+            quote: 'The governing body of a municipality eligible to enter into tax abatement agreements under Section 312.002 may agree in writing with the owner of taxable real property that is located in a reinvestment zone'
+            citation: 'Tex. Tax Code § 312.204(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.102.htm
+            quote: 'At the conclusion of the public hearing, the governing body of the municipality shall take action on the proposed budget.'
+            citation: "Tex. Local Gov't Code § 102.007(a)"
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.121.htm
+            quote: 'The governing body of a municipality or the commissioners court of a county may establish a local health department by majority vote.'
+            citation: 'Tex. Health & Safety Code § 121.031'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: houston-council-at-large-position-1
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Houston city$'
+          population_min: null
+          population_max: null
+        title: 'Houston City Council Member, At-Large Position 1'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://houstontx.gov/sites/default/files/migrated/citysec/elections/110723.pdf
+            quote: 'City of Houston, Council Member, At-large Position 1 - Vote for none or one'
+            citation: 'City of Houston, Office of the City Secretary, official results of the joint general and special elections of November 7, 2023'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        term_limit_terms:
+          value: 2
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        schedule: tx_muni_charter_november
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.143.htm
+          quote: Except as provided by Section 143.003, a candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 143.002
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.211.htm
+            quote: '(5) the location and use of buildings, other structures, and land for business, industrial, residential, or other purposes;'
+            citation: "Tex. Local Gov't Code § 211.003(a)(5)"
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.26.htm
+            quote: 'The governing body of each taxing unit shall adopt a tax rate for the current tax year and shall notify the assessor for the taxing unit of the rate adopted.'
+            citation: 'Tex. Tax Code § 26.05(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.312.htm
+            quote: 'The governing body of a municipality eligible to enter into tax abatement agreements under Section 312.002 may agree in writing with the owner of taxable real property that is located in a reinvestment zone'
+            citation: 'Tex. Tax Code § 312.204(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.102.htm
+            quote: 'At the conclusion of the public hearing, the governing body of the municipality shall take action on the proposed budget.'
+            citation: "Tex. Local Gov't Code § 102.007(a)"
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.121.htm
+            quote: 'The governing body of a municipality or the commissioners court of a county may establish a local health department by majority vote.'
+            citation: 'Tex. Health & Safety Code § 121.031'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: houston-council-at-large-position-2
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Houston city$'
+          population_min: null
+          population_max: null
+        title: 'Houston City Council Member, At-Large Position 2'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://houstontx.gov/sites/default/files/migrated/citysec/elections/110723.pdf
+            quote: 'City of Houston, Council Member, At-large Position 2 - Vote for none or one'
+            citation: 'City of Houston, Office of the City Secretary, official results of the joint general and special elections of November 7, 2023'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        term_limit_terms:
+          value: 2
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        schedule: tx_muni_charter_november
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.143.htm
+          quote: Except as provided by Section 143.003, a candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 143.002
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.211.htm
+            quote: '(5) the location and use of buildings, other structures, and land for business, industrial, residential, or other purposes;'
+            citation: "Tex. Local Gov't Code § 211.003(a)(5)"
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.26.htm
+            quote: 'The governing body of each taxing unit shall adopt a tax rate for the current tax year and shall notify the assessor for the taxing unit of the rate adopted.'
+            citation: 'Tex. Tax Code § 26.05(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.312.htm
+            quote: 'The governing body of a municipality eligible to enter into tax abatement agreements under Section 312.002 may agree in writing with the owner of taxable real property that is located in a reinvestment zone'
+            citation: 'Tex. Tax Code § 312.204(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.102.htm
+            quote: 'At the conclusion of the public hearing, the governing body of the municipality shall take action on the proposed budget.'
+            citation: "Tex. Local Gov't Code § 102.007(a)"
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.121.htm
+            quote: 'The governing body of a municipality or the commissioners court of a county may establish a local health department by majority vote.'
+            citation: 'Tex. Health & Safety Code § 121.031'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: houston-council-at-large-position-3
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Houston city$'
+          population_min: null
+          population_max: null
+        title: 'Houston City Council Member, At-Large Position 3'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://houstontx.gov/sites/default/files/migrated/citysec/elections/110723.pdf
+            quote: 'City of Houston, Council Member, At-large Position 3 - Vote for none or one'
+            citation: 'City of Houston, Office of the City Secretary, official results of the joint general and special elections of November 7, 2023'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        term_limit_terms:
+          value: 2
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        schedule: tx_muni_charter_november
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.143.htm
+          quote: Except as provided by Section 143.003, a candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 143.002
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.211.htm
+            quote: '(5) the location and use of buildings, other structures, and land for business, industrial, residential, or other purposes;'
+            citation: "Tex. Local Gov't Code § 211.003(a)(5)"
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.26.htm
+            quote: 'The governing body of each taxing unit shall adopt a tax rate for the current tax year and shall notify the assessor for the taxing unit of the rate adopted.'
+            citation: 'Tex. Tax Code § 26.05(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.312.htm
+            quote: 'The governing body of a municipality eligible to enter into tax abatement agreements under Section 312.002 may agree in writing with the owner of taxable real property that is located in a reinvestment zone'
+            citation: 'Tex. Tax Code § 312.204(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.102.htm
+            quote: 'At the conclusion of the public hearing, the governing body of the municipality shall take action on the proposed budget.'
+            citation: "Tex. Local Gov't Code § 102.007(a)"
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.121.htm
+            quote: 'The governing body of a municipality or the commissioners court of a county may establish a local health department by majority vote.'
+            citation: 'Tex. Health & Safety Code § 121.031'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: houston-council-at-large-position-4
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Houston city$'
+          population_min: null
+          population_max: null
+        title: 'Houston City Council Member, At-Large Position 4'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://houstontx.gov/sites/default/files/migrated/citysec/elections/110723.pdf
+            quote: 'City of Houston, Council Member, At-large Position 4 - Vote for none or one'
+            citation: 'City of Houston, Office of the City Secretary, official results of the joint general and special elections of November 7, 2023'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        term_limit_terms:
+          value: 2
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        schedule: tx_muni_charter_november
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.143.htm
+          quote: Except as provided by Section 143.003, a candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 143.002
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.211.htm
+            quote: '(5) the location and use of buildings, other structures, and land for business, industrial, residential, or other purposes;'
+            citation: "Tex. Local Gov't Code § 211.003(a)(5)"
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.26.htm
+            quote: 'The governing body of each taxing unit shall adopt a tax rate for the current tax year and shall notify the assessor for the taxing unit of the rate adopted.'
+            citation: 'Tex. Tax Code § 26.05(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.312.htm
+            quote: 'The governing body of a municipality eligible to enter into tax abatement agreements under Section 312.002 may agree in writing with the owner of taxable real property that is located in a reinvestment zone'
+            citation: 'Tex. Tax Code § 312.204(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.102.htm
+            quote: 'At the conclusion of the public hearing, the governing body of the municipality shall take action on the proposed budget.'
+            citation: "Tex. Local Gov't Code § 102.007(a)"
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.121.htm
+            quote: 'The governing body of a municipality or the commissioners court of a county may establish a local health department by majority vote.'
+            citation: 'Tex. Health & Safety Code § 121.031'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: houston-council-at-large-position-5
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Houston city$'
+          population_min: null
+          population_max: null
+        title: 'Houston City Council Member, At-Large Position 5'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://houstontx.gov/sites/default/files/migrated/citysec/elections/110723.pdf
+            quote: 'City of Houston, Council Member, At-large Position 5 - Vote for none or one'
+            citation: 'City of Houston, Office of the City Secretary, official results of the joint general and special elections of November 7, 2023'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        term_limit_terms:
+          value: 2
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        term_start:
+          value:
+            month: 1
+            day: 2
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.houstontx.gov/council/
+          quote: 'Sixteen Council Members, along with the Mayor and City Controller, are elected every four years. Council Members are limited to serving two terms of four years each, with each term beginning on January 2. Five Council Members are elected At-Large, or city-wide, while the other eleven are elected to geographic districts of roughly the same proportion of population.'
+          citation: 'City of Houston, City Council (official page)'
+        schedule: tx_muni_charter_november
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.143.htm
+          quote: Except as provided by Section 143.003, a candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 143.002
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.211.htm
+            quote: '(5) the location and use of buildings, other structures, and land for business, industrial, residential, or other purposes;'
+            citation: "Tex. Local Gov't Code § 211.003(a)(5)"
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.26.htm
+            quote: 'The governing body of each taxing unit shall adopt a tax rate for the current tax year and shall notify the assessor for the taxing unit of the rate adopted.'
+            citation: 'Tex. Tax Code § 26.05(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.312.htm
+            quote: 'The governing body of a municipality eligible to enter into tax abatement agreements under Section 312.002 may agree in writing with the owner of taxable real property that is located in a reinvestment zone'
+            citation: 'Tex. Tax Code § 312.204(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.102.htm
+            quote: 'At the conclusion of the public hearing, the governing body of the municipality shall take action on the proposed budget.'
+            citation: "Tex. Local Gov't Code § 102.007(a)"
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.121.htm
+            quote: 'The governing body of a municipality or the commissioners court of a county may establish a local health department by majority vote.'
+            citation: 'Tex. Health & Safety Code § 121.031'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+          - kind: resign_to_run
+            value: 'with a term longer than two years, the office is subject to the automatic resignation of art. 16, § 65(b)'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.11.htm
+            quote: 'provided, however, that such officers, elective or appointive, are subject to Section 65(b), Article XVI, of this constitution, providing for automatic resignation in certain circumstances, in the same manner as a county or district officer to which that section applies.'
+            citation: 'Tex. Const. art. 11, § 11(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: san-antonio-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^San Antonio city$'
+          population_min: null
+          population_max: null
+        title: 'Mayor of San Antonio'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.sa.gov/files/assets/main/v/1/occ/citycharter.pdf
+            quote: 'The person elected to the last place on the council shall serve as and be the mayor during his term of office.'
+            citation: 'San Antonio City Charter art. II, § 9, par. 1'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.sa.gov/files/assets/main/v/1/occ/citycharter.pdf
+          quote: 'The person elected to the last place on the council shall serve as and be the mayor during his term of office.'
+          citation: 'San Antonio City Charter art. II, § 9, par. 1'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tx_muni_charter_november
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.143.htm
+          quote: Except as provided by Section 143.003, a candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 143.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: san-antonio-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^San Antonio city$'
+          population_min: null
+          population_max: null
+        title: 'San Antonio City Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 10
+            source_url: https://www.sa.gov/files/assets/main/v/1/occ/citycharter.pdf
+            quote: 'Members of the Council for Place 1 through Place 10 shall be elected from such districts or wards which shall be numbered accordingly'
+            citation: 'San Antonio City Charter art. II, § 4'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tx_muni_charter_november
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.143.htm
+          quote: Except as provided by Section 143.003, a candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 143.002
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.211.htm
+            quote: '(5) the location and use of buildings, other structures, and land for business, industrial, residential, or other purposes;'
+            citation: "Tex. Local Gov't Code § 211.003(a)(5)"
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.26.htm
+            quote: 'The governing body of each taxing unit shall adopt a tax rate for the current tax year and shall notify the assessor for the taxing unit of the rate adopted.'
+            citation: 'Tex. Tax Code § 26.05(a)'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://tcss.legis.texas.gov/resources/TX/htm/TX.312.htm
+            quote: 'The governing body of a municipality eligible to enter into tax abatement agreements under Section 312.002 may agree in writing with the owner of taxable real property that is located in a reinvestment zone'
+            citation: 'Tex. Tax Code § 312.204(a)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.102.htm
+            quote: 'At the conclusion of the public hearing, the governing body of the municipality shall take action on the proposed budget.'
+            citation: "Tex. Local Gov't Code § 102.007(a)"
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://tcss.legis.texas.gov/resources/HS/htm/HS.121.htm
+            quote: 'The governing body of a municipality or the commissioners court of a county may establish a local health department by majority vote.'
+            citation: 'Tex. Health & Safety Code § 121.031'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-governing-body
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} Governing Body'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: tx_muni_local_date
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.143.htm
+          quote: Except as provided by Section 143.003, a candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 143.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: 'registered to vote in the territory of the office'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+            citation: 'Tex. Elec. Code § 141.001(a)(6)'
+          - kind: other
+            value: 'United States citizen'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(1) be a United States citizen;'
+            citation: 'Tex. Elec. Code § 141.001(a)(1)'
+          - kind: other
+            value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+            citation: 'Tex. Elec. Code § 141.001(a)(3)'
+          - kind: other
+            value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+            source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+            quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+            citation: 'Tex. Elec. Code § 141.001(a)(4)'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+            source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+            quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+            citation: 'Tex. Const. art. 16, § 40(a)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+calendar_pages:
+  - url: https://houstontx.gov/citysec/elections/electionsindex.html
+    scope: city
+    notes: "The City of Houston City Secretary's election page: the canvass and recap of each general and runoff election, with the official results."
+  - url: https://www.sa.gov/Directory/Departments/OCC/Government/Elections-Campaign-Finance/Elections
+    scope: city
+    notes: "The City of San Antonio City Clerk's elections page: each city election, its ordinance, notice and canvassing report."
+  - url: https://www.sa.gov/Directory/Departments/OCC/Government/Elections-Campaign-Finance/Candidate
+    scope: city
+    notes: "The City of San Antonio City Clerk's candidate page: the next general election, its candidate filing period, the filing fee and the petition in lieu of it."
