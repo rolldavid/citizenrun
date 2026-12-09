@@ -292,7 +292,7 @@ government_types:
         wikidata_position: null
         roster_url: null
       # Maricopa County has at least three million persons: four-year terms (15-1441(C)) and two more
-      # members at large (15-1441(I)); no section states the seven as one number, so body_size is null.
+      # members at large (15-1441(I)), a separate at-large office; no section states the seven as one number.
       - key: 'maricopa-college-precinct-board'
         office_type: 'community-college-board'
         applies_to:
@@ -347,7 +347,11 @@ government_types:
             citation: 'A.R.S. § 15-1441(I)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 2
+          source_url: 'https://www.azleg.gov/ars/15/01441.htm'
+          quote: 'Beginning July 1, 2012, in addition to the governing board members who are elected from each of the five precincts in a community college district, a county with a population of at least three million persons shall elect two additional governing members from the district at large.'
+          citation: 'A.R.S. § 15-1441(I)'
         stagger:
           - group: 'A'
             seats: 1
