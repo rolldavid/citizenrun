@@ -9,9 +9,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { meRules } from '@citizenrun/rules/states/me';
 import { meMunicipalPart } from '@citizenrun/rules/states/me/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -174,5 +176,226 @@ describe('Maine municipal family', () => {
         .map((o) => o.title),
     );
     expect(placeholders).toEqual(['Rockland city City Council']);
+  });
+});
+
+// The statute pass (D-942): the select board and the plantation assessors (whom 30-A M.R.S. 7007
+// makes the plantation's select board) carry the powers Titles 21-A, 23, 30-A and 36 grant the
+// municipal officers and the assessors, each with its granting sentence; the plantation clerk and
+// treasurer carry their own; the moderator and the collector of taxes hold no power an id names.
+// No section read fixes the day a town or plantation officer's term begins. Run on the merged
+// template with the registered module, over this family's saved units. Expected values are written
+// by hand from the fragment and its cited sections.
+type PowerRow = [power: string, relevance: number];
+
+const STATUTES = 'https://legislature.maine.gov/statutes/';
+const MERGED = join(repoRoot(), 'data', 'templates', 'me');
+
+const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  'town-select-board': [
+    ['zoning-land-use', 2],
+    ['property-assessment', 2],
+    ['assessment-appeals', 2],
+    ['police-jail-budget', 2],
+    ['public-employee-bargaining', 2],
+    ['local-transport-funding', 2],
+    ['poll-worker-appointments', 3],
+    ['election-administration', 2],
+    ['public-fund-investment', 2],
+  ],
+  // The select board's list, with the assessors' own valuation (36 M.R.S. 708) at 3 and their
+  // commitment of the tax (709).
+  'plantation-assessors': [
+    ['zoning-land-use', 2],
+    ['property-assessment', 3],
+    ['assessment-appeals', 2],
+    ['property-tax-levy', 2],
+    ['police-jail-budget', 2],
+    ['public-employee-bargaining', 2],
+    ['local-transport-funding', 2],
+    ['poll-worker-appointments', 3],
+    ['election-administration', 2],
+    ['public-fund-investment', 2],
+  ],
+  // 21-A M.R.S. 505: "The clerk of the municipality is the supervisor of all elections".
+  'plantation-clerk': [['election-administration', 2]],
+  // 30-A M.R.S. 5603(2)(C): the treasurer banks the receipts; 5706: invests as the officers direct.
+  'plantation-treasurer': [['public-fund-investment', 2]],
+};
+
+/** Rows sorted by their first item, the power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+describe('Maine statute pass, municipal', () => {
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: meRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    template = merged.template.template;
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = template.government_types.flatMap((t) => t.offices).filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(key);
+    return only;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(title);
+    return only;
+  }
+
+  /** An office's power rows by power id, as the expansion writes them. */
+  function powerRows(jurisdictionKey: string, title: string) {
+    const slug = mergedOffice(jurisdictionKey, title).slug;
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  /** The rows the entry's list gives, in the expansion's shape. */
+  function entryRows(key: string) {
+    return byPower(
+      entry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  it('statute powers carry their quotes', () => {
+    const own = new Set(
+      fragment.template.government_types.flatMap((t) => t.offices.map((o) => o.key)),
+    );
+    const found: Record<string, PowerRow[]> = {};
+    for (const type of template.government_types) {
+      for (const o of type.offices) {
+        if (!own.has(o.key) || o.powers.length === 0) continue;
+        found[o.key] = o.powers.map((p): PowerRow => [p.power, p.relevance]);
+        for (const p of o.powers) {
+          expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
+          expect(p.citation.trim(), `${o.key} ${p.power}`).not.toBe('');
+          expect(p.source_url.startsWith(STATUTES), p.source_url).toBe(true);
+        }
+      }
+    }
+    expect(found).toEqual(STATUTE_POWERS);
+    // The moderator presides over the meeting and the collector collects the tax: no id names
+    // either power, and `township-officer` has no national default, so neither has a row.
+    expect(entry('town-meeting-moderator').powers).toEqual([]);
+    expect(entry('plantation-tax-collector').powers).toEqual([]);
+    // A placeholder office gets no power rows (PIPE-expand step 2), so the council each city's
+    // charter sizes carries none.
+    expect(entry('city-council').powers).toEqual([]);
+
+    const cases: [string, string, string][] = [
+      [APPLETON_TOWN, 'Appleton town Select Board', 'town-select-board'],
+      [MATINICUS_ISLE_PLANTATION, 'Matinicus Isle plantation Assessors', 'plantation-assessors'],
+      [MATINICUS_ISLE_PLANTATION, 'Matinicus Isle plantation Clerk', 'plantation-clerk'],
+      [MATINICUS_ISLE_PLANTATION, 'Matinicus Isle plantation Treasurer', 'plantation-treasurer'],
+    ];
+    for (const [jurisdiction, title, key] of cases) {
+      expect(powerRows(jurisdiction, title), title).toEqual(entryRows(key));
+      expect(
+        powerRows(jurisdiction, title).map(([power, relevance]) => [power, relevance]),
+        title,
+      ).toEqual(byPower([...(STATUTE_POWERS[key] ?? [])]));
+    }
+    // The quotes the expansion carries are the statutes' own words.
+    expect(
+      powerRows(APPLETON_TOWN, 'Appleton town Select Board').find(
+        ([power]) => power === 'poll-worker-appointments',
+      ),
+    ).toEqual([
+      'poll-worker-appointments',
+      3,
+      'The municipal officers shall appoint election clerks by May 1st of each general election year to serve at each voting place during the time the polls are open and as counters after the polls close.',
+      `${STATUTES}21-A/title21-Asec503-A.html`,
+    ]);
+    expect(
+      powerRows(MATINICUS_ISLE_PLANTATION, 'Matinicus Isle plantation Assessors').find(
+        ([power]) => power === 'property-assessment',
+      ),
+    ).toEqual([
+      'property-assessment',
+      3,
+      'The assessors and the chief assessor of a primary assessing area shall ascertain as nearly as may be the nature, amount and value as of the first day of each April of the real estate and personal property subject to be taxed',
+      `${STATUTES}36/title36sec708.html`,
+    ]);
+    // Offices with no quoted power have no rows: the moderator, the collector and the placeholder
+    // council.
+    expect(powerRows(APPLETON_TOWN, 'Appleton town Moderator')).toEqual([]);
+    expect(
+      powerRows(MATINICUS_ISLE_PLANTATION, 'Matinicus Isle plantation Collector of Taxes'),
+    ).toEqual([]);
+    expect(powerRows(ROCKLAND_CITY, 'Rockland city City Council')).toEqual([]);
+  });
+
+  it('terms start as the law says: no municipal start day is fixed', () => {
+    // 30-A M.R.S. 2526(9) swears a town official in "Before assuming the duties of office" and
+    // 2601(2) gives the one-year term; no section read names the day a term begins, and 21-A M.R.S.
+    // 725 fixes it only for county officials. So no entry of the family carries a term start.
+    for (const key of fragment.template.government_types.flatMap((t) =>
+      t.offices.map((o) => o.key),
+    )) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('elected superintendents, regents and township officers: the township officers', () => {
+    for (const key of [
+      'town-meeting-moderator',
+      'plantation-clerk',
+      'plantation-treasurer',
+      'plantation-tax-collector',
+    ]) {
+      const e = entry(key);
+      expect([e.office_type, e.schedule, e.track_set], key).toEqual([
+        'township-officer',
+        'me_muni_local_date',
+        'me_muni_local_filing',
+      ]);
+    }
+    expect(
+      officesOf(merged, MATINICUS_ISLE_PLANTATION)
+        .filter((o) => o.office_type_id === 'township-officer')
+        .map((o) => [o.title, o.seats, o.placeholder])
+        .sort(),
+    ).toEqual([
+      ['Matinicus Isle plantation Clerk', 1, false],
+      ['Matinicus Isle plantation Collector of Taxes', 1, false],
+      ['Matinicus Isle plantation Moderator', 1, false],
+      ['Matinicus Isle plantation Treasurer', 1, false],
+    ]);
+    expect(
+      officesOf(merged, APPLETON_TOWN)
+        .filter((o) => o.office_type_id === 'township-officer')
+        .map((o) => o.title),
+    ).toEqual(['Appleton town Moderator']);
+    // The clerk's pay is set by the municipal officers (21-A M.R.S. 505) and the collector's by
+    // agreement with the plantation (36 M.R.S. 756), with no cap: no amount and no maximum.
+    for (const key of ['plantation-clerk', 'plantation-tax-collector']) {
+      expect([entry(key).pay, entry(key).pay_range], key).toEqual([{ local: true }, null]);
+    }
+    for (const title of [
+      'Matinicus Isle plantation Clerk',
+      'Matinicus Isle plantation Collector of Taxes',
+    ]) {
+      const o = mergedOffice(MATINICUS_ISLE_PLANTATION, title);
+      expect([o.pay_kind, o.pay_amount_cents, o.pay_max_cents], title).toEqual([null, null, null]);
+    }
   });
 });
