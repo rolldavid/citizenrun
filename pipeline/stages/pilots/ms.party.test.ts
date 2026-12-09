@@ -224,11 +224,13 @@ describe('Mississippi party family', () => {
 });
 
 /** H.B. 467 (2017), the Legislature's print of §§ 23-15-1053 and 23-15-1054 as last amended. */
-const URL_HB_467 = 'https://billstatus.ls.state.ms.us/documents/2017/html/HB/0400-0499/HB0467SG.htm';
+const URL_HB_467 =
+  'https://billstatus.ls.state.ms.us/documents/2017/html/HB/0400-0499/HB0467SG.htm';
 const QUOTE_1054_1 =
   "select qualified electors of that county and of that party's political faith to serve on a temporary county executive committee until members of a county executive committee are elected at the next regular election for executive committees.";
 /** S.B. 2394 (2019), the Legislature's unmarked print of § 23-15-263(2). */
-const URL_SB_2394 = 'https://billstatus.ls.state.ms.us/documents/2019/html/SB/2300-2399/SB2394IN.htm';
+const URL_SB_2394 =
+  'https://billstatus.ls.state.ms.us/documents/2019/html/SB/2300-2399/SB2394IN.htm';
 const QUOTE_263_2 =
   'A member of a county executive committee shall be automatically disqualified to serve on the county executive committee, and shall be considered to have resigned therefrom, upon his qualification as a candidate for any elective office. The provisions of this subsection shall not apply to a member of a county executive committee who qualifies as a candidate for a municipal elective office.';
 /** The Secretary of State's pamphlet setting out § 23-15-1054(3). */
