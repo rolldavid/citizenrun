@@ -20,7 +20,8 @@ party_committee:
     source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
     quote: 'Designation of offices of local party committees to be filled by election pursuant to paragraph (4) of § 1-1001.01 shall be effected, in accordance with the provision of this subsection, by written communication signed by the chairperson of such committee and filed with the Board not later than 180 days before the date of such election.'
     citation: 'D.C. Code § 1-1001.08(l)(1)'
-  # No section read states a term for a party committee member: the party's rules set it.
+  # No section read states a term for a party committee member, or the day one begins: the party's
+  # rules set them (D-942, O-D: no term_start).
   term_years: null
   parties: ['democratic', 'republican']
   offices:
@@ -65,6 +66,11 @@ party_committee:
           source_url: 'https://dcboe.org/getmedia/9facfe16-4846-4842-bb82-d68ab2a8a76b/DEM-2026-PARTY-PLAN_WEBSITE-VERSION.pdf'
           quote: 'Any duly registered elector registered as a Democrat in DC may be a candidate in an office elected At-Large. Any duly registered elector registered as a Democrat in the Ward they seek office may be a Ward candidate.'
           citation: 'D.C. Code § 1-1001.08(l)(1); DC Democratic 2026 Party Plan for Committee Offices'
+        - kind: 'residency'
+          value: 'a bona fide resident of the District continuously since the start of the 90 days ending on the election date'
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+          quote: 'No person shall hold elected office pursuant to this section unless the person has been a bona fide resident of the District of Columbia continuously since the beginning of the 90-day period ending on the date of the next election, and is a qualified elector registered under § 1-1001.07.'
+          citation: 'D.C. Code § 1-1001.08(b)(1)(A)'
       job_restrictions: []
       district: null
       wikidata_position: null
@@ -115,6 +121,11 @@ party_committee:
           source_url: 'https://dcboe.org/getmedia/6b2fde21-0d9a-4039-b281-3bfe0d93fce6/REP-2026-PARTY-PLAN_WEBSITE-VERSION.pdf'
           quote: 'Any candidate seeking to serve as a Republican Chairperson for any ward must be a registered Republican residing in the Ward of the District of Columbia they are seeking office at the time of election, continuously since filing of petitions.'
           citation: 'D.C. Code § 1-1001.08(l)(1); DC Republican 2026 Party Plan for Committee Offices'
+        - kind: 'residency'
+          value: 'a bona fide resident of the District continuously since the start of the 90 days ending on the election date'
+          source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08'
+          quote: 'No person shall hold elected office pursuant to this section unless the person has been a bona fide resident of the District of Columbia continuously since the beginning of the 90-day period ending on the date of the next election, and is a qualified elector registered under § 1-1001.07.'
+          citation: 'D.C. Code § 1-1001.08(b)(1)(A)'
       job_restrictions: []
       district: null
       wikidata_position: null
