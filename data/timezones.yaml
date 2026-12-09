@@ -302,3 +302,10 @@
   source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-10.html
   quote: The fifth zone, the Pacific standard time zone, includes that part of the continental United States that is west of the boundary line between the mountain and Pacific standard time zones described in § 71.9, but does not include any part of the State of Alaska.
   citation: 49 CFR 71.10
+
+- state: AZ
+  default: America/Phoenix
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-8.html
+  quote: The fourth zone, the mountain standard time zone, includes that part of the United States that is west of the boundary line between the central and mountain standard time zones described in § 71.7 and east of the boundary line between the mountain and Pacific standard time zones described in § 71.9.
+  citation: 49 CFR 71.8

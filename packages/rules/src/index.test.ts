@@ -2,6 +2,13 @@ import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import * as entry from './index.ts';
 import { STATE_MODULES } from './states/index.ts';
+import { azCountiesPart } from './states/az/counties.ts';
+import { azCourtsPart } from './states/az/courts.ts';
+import { azMunicipalPart } from './states/az/municipal.ts';
+import { azPartyPart } from './states/az/party.ts';
+import { azSchoolsPart } from './states/az/schools.ts';
+import { azSpecialDistrictsPart } from './states/az/special-districts.ts';
+import { azStatewidePart } from './states/az/statewide.ts';
 import { coCountiesPart } from './states/co/counties.ts';
 import { coCourtsPart } from './states/co/courts.ts';
 import { coMunicipalPart } from './states/co/municipal.ts';
@@ -174,7 +181,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(31);
+      expect(STATE_MODULES.size).toBe(32);
     });
   });
 
@@ -189,6 +196,7 @@ describe('@citizenrun/rules', () => {
         expect(rules?.trackSets.length ?? 0).toBeGreaterThan(0);
       }
       expect([...STATE_MODULES.keys()]).toEqual([
+        'AZ',
         'CA',
         'CO',
         'DC',
@@ -910,6 +918,36 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('nv_executive');
       expect(rules?.trackSets).toContain('nv_partisan');
+    });
+  });
+
+  it('rulesFor returns AZ', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('AZ');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('AZ');
+      expect(STATE_MODULES.get('AZ')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...azStatewidePart.schedules,
+        ...azCountiesPart.schedules,
+        ...azMunicipalPart.schedules,
+        ...azSchoolsPart.schedules,
+        ...azSpecialDistrictsPart.schedules,
+        ...azCourtsPart.schedules,
+        ...azPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...azStatewidePart.trackSets,
+        ...azCountiesPart.trackSets,
+        ...azMunicipalPart.trackSets,
+        ...azSchoolsPart.trackSets,
+        ...azSpecialDistrictsPart.trackSets,
+        ...azCourtsPart.trackSets,
+        ...azPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('az_state_executive');
+      expect(rules?.trackSets).toContain('az_partisan');
     });
   });
 
