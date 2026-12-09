@@ -8,7 +8,10 @@ import {
   buildIssueScreenRequest,
   buildLabelARequest,
   buildLabelBRequest,
+  buildOwnWordsRequest,
+  ownWordsCustomId,
   parseIssueScreen,
+  parseOwnWordsResult,
   parseLabelA,
   parseLabelB,
   parseExtraction,
@@ -23,7 +26,31 @@ import {
   type LabelMeasureInput,
 } from '@citizenrun/ai';
 import { describe, expect, it } from 'vitest';
-import { FakeAi, UnexpectedOutboundCall, type FakeCreateFailure, type FakeScript } from './ai.ts';
+import { LabelManifestSchema } from '../../extract/manifest.ts';
+import { FIXTURE_NOW } from '../../extract/queue.fixtures.ts';
+import { bucketKeys } from '../../lib/bucket.ts';
+import { collectLabelItem, readOwnWordsFindings } from '../../records/label-collect.ts';
+import {
+  FIXTURE_PAGE_URL,
+  FixtureLabels,
+  labelContext,
+  labelEntry,
+  submitDeps,
+} from '../../records/label-queue.fixtures.ts';
+import {
+  enqueueLabels,
+  readLabelQueue,
+  runLabelSubmit,
+  writeLabelQueue,
+} from '../../records/label-queue.ts';
+import { createMemoryBucket } from '../memory-bucket.ts';
+import {
+  FakeAi,
+  UnexpectedOutboundCall,
+  requestKindOf,
+  type FakeCreateFailure,
+  type FakeScript,
+} from './ai.ts';
 
 const NOW = new Date('2026-11-20T10:00:00.000Z');
 const SENTENCE = 'Each member of the Fixture Town Council receives an annual salary of $12,000.';
@@ -223,10 +250,17 @@ describe('FakeAi', () => {
     await ai.createBatch([{ customId: 'a1', request: REQUEST }]);
     await ai.createMessage(REQUEST, { key: 'call-1' });
     expect(ai.requests).toEqual([
-      { via: 'batch', key: 'a1', request: REQUEST, params: toMessageParams(AI_MODEL, REQUEST) },
+      {
+        via: 'batch',
+        key: 'a1',
+        kind: 'page',
+        request: REQUEST,
+        params: toMessageParams(AI_MODEL, REQUEST),
+      },
       {
         via: 'message',
         key: 'call-1',
+        kind: 'page',
         request: REQUEST,
         params: toMessageParams(AI_MODEL, REQUEST),
       },
@@ -468,5 +502,142 @@ describe('FakeAi and the label kinds', () => {
     expect(params.get('LB')?.system[0]).not.toHaveProperty('cache_control');
     expect(params.get('S')?.system[0]).not.toHaveProperty('cache_control');
     expect(params.get('S')?.thinking).toEqual({ type: 'disabled' });
+  });
+});
+
+const OWN_PAGE_TEXT =
+  'Fixture campaign page.\nI will always vote to limit how much rent can rise each year.\nThanks.';
+const OWN_QUOTE = 'I will always vote to limit how much rent can rise each year.';
+
+/**
+ * Submits one own-words entry scripted with `script`, ends its batch and passes each result to
+ * collect's label branch, re-queueing what it gives back.
+ */
+async function ownWordsRound(script: FakeScript) {
+  const bucket = createMemoryBucket();
+  const labels = new FixtureLabels();
+  const sha = await labels.addPage(bucket, OWN_PAGE_TEXT);
+  const entry = labelEntry('own_words', sha);
+  await writeLabelQueue(bucket, [entry]);
+  const ai = new FakeAi({ now: () => FIXTURE_NOW });
+  ai.scriptOwnWords(sha, script);
+  const submitted = await runLabelSubmit(labelContext(bucket), submitDeps(labels, ai));
+  const [batchId] = submitted.batches;
+  if (batchId === undefined) throw new Error('expected one batch');
+  ai.endBatch(batchId);
+  const manifest = await bucket.getJson(bucketKeys.aiBatchManifest(batchId), LabelManifestSchema);
+  const [item] = manifest?.items ?? [];
+  if (manifest === null || item === undefined) throw new Error('expected the manifest item');
+  expect(item).toMatchObject({ kind: 'own_words', custom_id: `W${sha.slice(0, 40)}` });
+  const ctx = labelContext(bucket, { runId: 'collect-1' });
+  for await (const result of ai.batchResults(batchId)) {
+    const collected = await collectLabelItem(ctx, manifest, item, result);
+    await enqueueLabels(bucket, collected.requeue);
+  }
+  return { bucket, ai, sha, entry };
+}
+
+describe('FakeAi and own_words', () => {
+  const ISSUES = [{ id: 'rent-housing', name: 'Fixture issue' }];
+  const OWN_REQUEST = buildOwnWordsRequest(
+    { pageUrl: FIXTURE_PAGE_URL, retrieved: '2026-11-20', text: OWN_PAGE_TEXT },
+    ISSUES,
+  );
+  const SHA = 'd'.repeat(64);
+
+  it('own_words scripted by text hash', async () => {
+    const ai = new FakeAi({ now: () => NOW });
+    ai.scriptOwnWords(SHA, {
+      kind: 'quotes',
+      quotes: [{ issue: 'rent-housing', quote: OWN_QUOTE }],
+      usage: { inputTokens: 900, outputTokens: 30 },
+    });
+    const { batchId } = await ai.createBatch([
+      { customId: ownWordsCustomId(SHA), request: OWN_REQUEST },
+    ]);
+    expect(ai.requests.map((r) => [r.kind, r.key])).toEqual([['own_words', `W${'d'.repeat(40)}`]]);
+    expect(JSON.stringify(ai.requests[0]?.params)).toContain('<page url=');
+    ai.endBatch(batchId);
+    const results: AiBatchResult[] = [];
+    for await (const result of ai.batchResults(batchId)) results.push(result);
+    const [only] = results;
+    if (only?.type !== 'succeeded') throw new Error('expected a succeeded result');
+    expect(only.outcome.usage).toMatchObject({ inputTokens: 900, outputTokens: 30 });
+    expect(parseOwnWordsResult(only.outcome, ['rent-housing'])).toEqual({
+      kind: 'ok',
+      quotes: [{ issue: 'rent-housing', quote: OWN_QUOTE }],
+    });
+    expect(requestKindOf(`L${'a'.repeat(40)}A`)).toBe('label_a');
+    expect(requestKindOf(`L${'a'.repeat(40)}B`)).toBe('label_b');
+    expect(requestKindOf(`S${'a'.repeat(40)}`)).toBe('issue_screen');
+    expect(requestKindOf('page-key')).toBe('page');
+  });
+
+  it('each stop reason', async () => {
+    const ai = new FakeAi({ now: () => NOW });
+    const cases: readonly [FakeScript, string][] = [
+      [{ kind: 'refusal', usage: { outputTokens: 5 } }, 'refusal'],
+      [{ kind: 'max_tokens' }, 'truncated'],
+      [{ kind: 'schema_error' }, 'invalid'],
+      [{ kind: 'other_stop', stopReason: 'pause_turn' }, 'invalid'],
+    ];
+    for (const [index, [script]] of cases.entries()) {
+      ai.script(ownWordsCustomId(String(index).repeat(64)), script);
+    }
+    const { batchId } = await ai.createBatch(
+      cases.map((_, index) => ({
+        customId: ownWordsCustomId(String(index).repeat(64)),
+        request: OWN_REQUEST,
+      })),
+    );
+    ai.endBatch(batchId);
+    const kinds: string[] = [];
+    for await (const result of ai.batchResults(batchId)) {
+      if (result.type !== 'succeeded') throw new Error('expected succeeded results');
+      kinds.push(parseOwnWordsResult(result.outcome, ['rent-housing']).kind);
+    }
+    expect(kinds).toEqual(cases.map(([, kind]) => kind));
+  });
+
+  it("each batch state reaches collect's branch for own_words", async () => {
+    const ok = await ownWordsRound({
+      kind: 'quotes',
+      quotes: [{ issue: 'rent-housing', quote: OWN_QUOTE }],
+    });
+    expect(await readOwnWordsFindings(ok.bucket, ok.sha)).toMatchObject({
+      stop: 'end_turn',
+      quotes: [{ issue: 'rent-housing', quote: OWN_QUOTE }],
+    });
+    for (const [script, stop] of [
+      [{ kind: 'refusal' }, 'refusal'],
+      [{ kind: 'max_tokens' }, 'truncated'],
+      [{ kind: 'schema_error' }, 'invalid'],
+    ] as const) {
+      const round = await ownWordsRound(script);
+      expect(await readOwnWordsFindings(round.bucket, round.sha)).toMatchObject({
+        stop,
+        quotes: [],
+      });
+      // No retry for own words: nothing goes back in the queue.
+      expect(await readLabelQueue(round.bucket)).toEqual([]);
+    }
+    for (const kind of ['errored', 'expired', 'canceled'] as const) {
+      const round = await ownWordsRound({ kind });
+      expect(await readOwnWordsFindings(round.bucket, round.sha)).toBeNull();
+      expect((await readLabelQueue(round.bucket)).map((e) => e.kind)).toEqual(['own_words']);
+    }
+  });
+
+  it('the workspace-limit error leaves the own_words entry queued', async () => {
+    const bucket = createMemoryBucket();
+    const labels = new FixtureLabels();
+    const sha = await labels.addPage(bucket, OWN_PAGE_TEXT);
+    await writeLabelQueue(bucket, [labelEntry('own_words', sha)]);
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    ai.scriptOwnWords(sha, { kind: 'quotes', quotes: [] });
+    ai.failNextCreate('workspace_limit');
+    const report = await runLabelSubmit(labelContext(bucket), submitDeps(labels, ai));
+    expect(report.stopped).toBe('workspace_limit');
+    expect((await readLabelQueue(bucket)).map((e) => e.text_sha256)).toEqual([sha]);
   });
 });

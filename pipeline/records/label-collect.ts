@@ -8,20 +8,26 @@ import {
   LABEL_QUOTE_MAX,
   costMicroUsd,
   parseIssueScreen,
+  parseJsonOutput,
   parseLabelA,
   parseLabelB,
+  parseOwnWordsResult,
 } from '@citizenrun/ai';
 import type { AiBatchResult, AiOutcome, AiUsage } from '@citizenrun/ai';
-import { IsoInstantSchema } from '@citizenrun/shared';
+import { ISSUE_IDS, IsoInstantSchema, SafeUrlSchema } from '@citizenrun/shared';
+import { BMeasureLabelSchema, IssueIdSchema, Sha256Schema } from '@citizenrun/shared/kinds';
+import type { BMeasureLabel } from '@citizenrun/shared/kinds';
+import { measureLabelKey } from '@citizenrun/shared/record';
 import { z } from 'zod';
-import { isQuoteGrounded, textKeys } from '../extract/grounding.ts';
+import { isQuoteGrounded, textKeys, tightKey } from '../extract/grounding.ts';
 import type { TextKeys } from '../extract/grounding.ts';
 import type { LabelManifest, LabelManifestItem } from '../extract/manifest.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { Sha256 } from './label-queue-entry.ts';
 import type { LabelQueueEntry } from './label-queue-entry.ts';
-import { findingsPassOf } from './label-queue.ts';
+import { labelFindingsKey } from './label-queue.ts';
 
 const Quote = z.string().max(600);
 
@@ -144,6 +150,8 @@ function count(dropped: Record<string, number>, key: string): void {
 
 type CollectedItem = {
   findings: LabelFindingsFile | null;
+  /** The `W` findings of an own-words item; null for every other kind. */
+  ownWords: OwnWordsFindings | null;
   requeue: readonly LabelQueueEntry[];
   settle: { microUsd: number; usage: AiUsage };
 };
@@ -152,6 +160,7 @@ type CollectedItem = {
  * One label batch item, after 08's handling of each result type: errored, canceled and expired
  * settle at 0 and go back in the queue; a succeeded item settles from its usage and writes its
  * findings file to `labels/findings/<text_sha256>/<pass>.json` (a repeated collect writes the same).
+ * An own-words item writes `W.json` by PIPE-own-words' strict grounding.
  */
 export async function collectLabelItem(
   ctx: RunContext,
@@ -160,14 +169,24 @@ export async function collectLabelItem(
   result: AiBatchResult,
 ): Promise<CollectedItem> {
   if (result.type !== 'succeeded') {
-    return { findings: null, requeue: [item.entry], settle: { microUsd: 0, usage: ZERO_USAGE } };
+    return {
+      findings: null,
+      ownWords: null,
+      requeue: [item.entry],
+      settle: { microUsd: 0, usage: ZERO_USAGE },
+    };
   }
   if (m.batch_id === null) {
     throw new Error('a label manifest without its batch id cannot be collected');
   }
   const outcome = result.outcome;
   const settle = { microUsd: costMicroUsd(AI_MODEL, 'batch', outcome.usage), usage: outcome.usage };
-  const pass = findingsPassOf(item.kind);
+  if (item.kind === 'own_words') {
+    const ownWords = await collectOwnWords(ctx, m, item, outcome);
+    return { findings: null, ownWords, requeue: [], settle };
+  }
+  const pass: LabelFindingsFile['pass'] =
+    item.kind === 'label_a' ? 'LA' : item.kind === 'label_b' ? 'LB' : 'S';
   const isScreen = item.kind === 'issue_screen';
   const dropped: Record<string, number> = {};
   const usage = outcome.usage;
@@ -181,7 +200,8 @@ export async function collectLabelItem(
     custom_id: item.custom_id,
     model: m.model,
     prompt_version: isScreen ? m.prompt_versions.screen : m.prompt_versions.label,
-    rubric_versions: isScreen ? {} : { ...m.vocabulary.rubric_versions },
+    // The family versions of the rubric block the request was sent with.
+    rubric_versions: isScreen ? {} : { ...(item.family_versions ?? m.vocabulary.rubric_versions) },
     attempt: item.attempt,
     collected_at: ctx.now.toISOString(),
     usage: {
@@ -248,7 +268,7 @@ export async function collectLabelItem(
     );
     findings = checked;
   }
-  return { findings, requeue, settle };
+  return { findings, ownWords: null, requeue, settle };
 }
 
 type Base = Omit<
@@ -472,4 +492,342 @@ export function versionAgrees(
     const line = lineFor(lb, label);
     return line !== undefined && line.direction === label.yes_means && line.clean === clean;
   });
+}
+
+// --- own words: the strict grounding and the `W` findings (PIPE-own-words steps 3 and 4) -------
+
+/** An own-words quote is 20 to 500 characters of the page's own text (PC12B-50). */
+const OWN_WORDS_QUOTE_MIN = 20;
+const OWN_WORDS_QUOTE_MAX = 500;
+
+export const OwnWordsFindingsSchema = z.strictObject({
+  kind: z.literal('own_words'),
+  page_url: SafeUrlSchema,
+  text_sha256: Sha256Schema,
+  model: z.string().max(60),
+  stop: z.enum(['end_turn', 'refusal', 'truncated', 'invalid']),
+  quotes: z
+    .array(
+      z.strictObject({
+        issue: IssueIdSchema,
+        quote: z.string().min(OWN_WORDS_QUOTE_MIN).max(OWN_WORDS_QUOTE_MAX),
+      }),
+    )
+    .max(19),
+  dropped: z.strictObject({
+    ungrounded: z.int().min(0),
+    length: z.int().min(0),
+    unknown_issue: z.int().min(0),
+  }),
+});
+export type OwnWordsFindings = z.infer<typeof OwnWordsFindingsSchema>;
+
+/** The `W` findings of a page text; null when absent; throws naming the key when invalid. */
+export async function readOwnWordsFindings(
+  bucket: DataBucket,
+  textSha256: string,
+): Promise<OwnWordsFindings | null> {
+  return bucket.getJson(labelFindingsKey(textSha256, 'W'), OwnWordsFindingsSchema);
+}
+
+/** A tight key with, for each of its UTF-16 units, the span of the source text it came from. */
+type MappedKey = { readonly key: string; readonly start: number[]; readonly end: number[] };
+
+/** One base character with its combining marks, or a run of marks with no base. */
+const SEGMENT = /\P{M}\p{M}*|\p{M}+/gu;
+const SPACE = /^\s+$/u;
+
+/**
+ * PIPE-grounding rule 2's tight key, built one character (with its marks) at a time so every
+ * key unit maps back to the source span it came from: each character's own tight key, and a run
+ * of whitespace as one space, none at either end. The quote and the page are keyed the same way.
+ */
+function mappedTightKey(text: string): MappedKey {
+  let key = '';
+  const start: number[] = [];
+  const end: number[] = [];
+  let pendingSpace: { start: number; end: number } | null = null;
+  for (const match of text.matchAll(SEGMENT)) {
+    const segment = match[0];
+    const from = match.index;
+    const to = from + segment.length;
+    if (SPACE.test(segment.normalize('NFKC'))) {
+      if (key !== '' && pendingSpace === null) pendingSpace = { start: from, end: to };
+      continue;
+    }
+    const piece = tightKey(segment);
+    if (piece === '') continue;
+    if (pendingSpace !== null) {
+      key += ' ';
+      start.push(pendingSpace.start);
+      end.push(pendingSpace.end);
+      pendingSpace = null;
+    }
+    for (let i = 0; i < piece.length; i += 1) {
+      start.push(from);
+      end.push(to);
+    }
+    key += piece;
+  }
+  return { key, start, end };
+}
+
+type OwnWordsGrounding =
+  | { readonly ok: true; readonly span: string }
+  | { readonly ok: false; readonly reason: 'ungrounded' | 'length' };
+
+function groundOwnWords(pageText: string, quote: string): OwnWordsGrounding {
+  const needle = mappedTightKey(quote).key;
+  if (needle === '') return { ok: false, reason: 'ungrounded' };
+  const page = mappedTightKey(pageText);
+  const at = page.key.indexOf(needle);
+  if (at === -1) return { ok: false, reason: 'ungrounded' };
+  const span = pageText.slice(page.start[at], page.end[at + needle.length - 1]);
+  if (span.length < OWN_WORDS_QUOTE_MIN || span.length > OWN_WORDS_QUOTE_MAX) {
+    return { ok: false, reason: 'length' };
+  }
+  return { ok: true, span };
+}
+
+/**
+ * PIPE-own-words step 4 (PC12B-50): the page's own span from the first to the last character of
+ * the quote's tight-key match in the page's tight key, 20 to 500 characters; no skeleton match and
+ * never the model's string. Null otherwise.
+ */
+export function groundOwnWordsQuote(pageText: string, quote: string): string | null {
+  const grounded = groundOwnWords(pageText, quote);
+  return grounded.ok ? grounded.span : null;
+}
+
+/** Any issue string, so a quote of an unknown issue is dropped and counted, not the whole answer. */
+const OwnWordsAnswerSchema = z.strictObject({
+  quotes: z.array(z.strictObject({ issue: z.string(), quote: z.string() })),
+});
+
+const KNOWN_ISSUES: ReadonlySet<string> = new Set(ISSUE_IDS);
+
+/**
+ * An own-words result: the stop reason first; an end_turn's quotes of the 19 issues grounded
+ * against the exact text sent (D-286), at most one a issue. No retry: a max_tokens stop is
+ * `truncated` (PC12B-57 is the label kinds').
+ */
+async function collectOwnWords(
+  ctx: RunContext,
+  m: LabelManifest,
+  item: LabelManifestItem,
+  outcome: AiOutcome,
+): Promise<OwnWordsFindings> {
+  const pageUrl = item.entry.page_url;
+  if (pageUrl === null) {
+    throw new Error('an own-words item without its page URL cannot be collected');
+  }
+  const dropped = { ungrounded: 0, length: 0, unknown_issue: 0 };
+  const quotes: { issue: string; quote: string }[] = [];
+  let stop: OwnWordsFindings['stop'];
+  const stopped = parseOwnWordsResult(outcome, ISSUE_IDS);
+  const answer =
+    outcome.kind === 'end_turn' ? parseJsonOutput(outcome, OwnWordsAnswerSchema) : null;
+  if (stopped.kind === 'refusal' || stopped.kind === 'truncated') {
+    stop = stopped.kind;
+  } else if (answer === null || !answer.ok) {
+    stop = 'invalid';
+  } else {
+    stop = 'end_turn';
+    const sent = (await readSentText(ctx, item.text_sha256)) ?? '';
+    const seen = new Set<string>();
+    for (const found of answer.value.quotes) {
+      if (!KNOWN_ISSUES.has(found.issue)) {
+        dropped.unknown_issue += 1;
+        continue;
+      }
+      if (seen.has(found.issue)) continue;
+      const grounded = groundOwnWords(sent, found.quote);
+      if (!grounded.ok) {
+        dropped[grounded.reason] += 1;
+        continue;
+      }
+      seen.add(found.issue);
+      quotes.push({ issue: found.issue, quote: grounded.span });
+    }
+  }
+  const findings = OwnWordsFindingsSchema.parse({
+    kind: 'own_words',
+    page_url: pageUrl,
+    text_sha256: item.text_sha256,
+    model: m.model,
+    stop,
+    quotes,
+    dropped,
+  });
+  await ctx.bucket.putJson(
+    labelFindingsKey(item.text_sha256, 'W'),
+    findings,
+    OwnWordsFindingsSchema,
+  );
+  return findings;
+}
+
+// --- the assembled labels and re-labelling (PIPE-ai-label) --------------------------------------
+
+export type LabelAFindings = LabelFindingsFile;
+export type LabelBFindings = LabelFindingsFile;
+
+export type AssembleInput = {
+  readonly version: {
+    readonly key: string;
+    readonly measureKey: string;
+    readonly textBasis: 'whole' | 'abstract' | 'capped' | 'title';
+    readonly units: number;
+    readonly unitsFromSummary: boolean;
+    readonly codeHalf: { readonly mixed: boolean; readonly quote: string | null };
+  };
+  /** Grounded pass A findings, one per unit, in document order. */
+  readonly passA: readonly LabelAFindings[];
+  /** Per unit; null where pass B did not run. */
+  readonly passB: readonly (LabelBFindings | null)[];
+  readonly familyVersions: ReadonlyMap<string, string>;
+  readonly model: string;
+  readonly checkedAt: string;
+};
+
+type QuoteSource = BMeasureLabel['quote_source'];
+
+function quoteSourceOf(version: AssembleInput['version']): QuoteSource {
+  if (version.textBasis === 'title') return 'title';
+  if (version.unitsFromSummary) return 'summary';
+  return version.textBasis === 'abstract' ? 'abstract' : 'text';
+}
+
+/**
+ * The `measure_labels` rows of one version by PIPE-ai-label's agreement table: per issue and family the
+ * first unit in document order with a grounded pass A label gives it; a direction only where pass
+ * B's line of the same issue, family and country agrees, the version is binding, and no mixed
+ * signal lacks a grounded quote (PC12B-59); mixed when the code half, pass A's flag or pass B's
+ * line says so, with the quote of pass B's line, pass A's flag, or the code half, in that order.
+ * A `title` basis gives one `title_only` label per issue. Every row passes BMeasureLabelSchema.
+ */
+export function assembleLabels(input: AssembleInput): BMeasureLabel[] {
+  const { version } = input;
+  const title = version.textBasis === 'title';
+  const quoteSource = quoteSourceOf(version);
+  // A version labelled by divisions is mixed, with the code half's quote.
+  const codeMixed = version.codeHalf.mixed || version.units > 1;
+  const codeQuote = version.codeHalf.quote;
+  const seen = new Set<string>();
+  const rows: BMeasureLabel[] = [];
+  const row = (
+    fields: Omit<
+      BMeasureLabel,
+      'source_key' | 'version_key' | 'measure_key' | 'status' | 'audited_on' | 'checked_at'
+    > & { family_id: string | null },
+  ) =>
+    BMeasureLabelSchema.parse({
+      source_key: measureLabelKey({
+        versionKey: version.key,
+        issueId: fields.issue_id,
+        familyId: fields.family_id,
+      }),
+      version_key: version.key,
+      measure_key: version.measureKey,
+      ...fields,
+      status: 'tagged',
+      audited_on: null,
+      checked_at: input.checkedAt,
+    });
+
+  input.passA.forEach((la, unit) => {
+    if (la.status !== 'ok') return;
+    const lb = input.passB[unit] ?? null;
+    for (const label of la.labels) {
+      if (label.quote.length > LABEL_QUOTE_MAX) continue;
+      const key = title ? label.issue : `${label.issue}|${label.family}`;
+      if (seen.has(key)) continue;
+      if (title) {
+        seen.add(key);
+        rows.push(
+          row({
+            issue_id: label.issue,
+            family_id: null,
+            country: null,
+            yes_means: null,
+            clean: null,
+            clean_quote: null,
+            binding: null,
+            quote: label.quote,
+            quote_source: 'title',
+            method: 'title_only',
+            rubric_version: null,
+            model: input.model,
+          }),
+        );
+        continue;
+      }
+      const rubricVersion = input.familyVersions.get(label.family);
+      // A family the current rubric no longer holds has no version to store.
+      if (rubricVersion === undefined) continue;
+      seen.add(key);
+      const line = lineFor(lb, label);
+      const lineMixed = line?.clean === 'mixed';
+      const flag = la.unrelated?.value === true;
+      const flagQuote = flag ? (la.unrelated?.quote ?? null) : null;
+      // The quote of each mixed signal, in this order: pass B's line, pass A's flag, the code half.
+      const lineQuote = line !== undefined && lineMixed ? line.quote : null;
+      const mixedQuote = lineQuote ?? flagQuote ?? (codeMixed ? codeQuote : null);
+      const mixed = lineMixed || flag || codeMixed;
+      let yesMeans: 'advances' | 'reverses' | null =
+        la.binding !== false &&
+        label.yes_means !== 'unclear' &&
+        line !== undefined &&
+        line.direction === label.yes_means
+          ? label.yes_means
+          : null;
+      let clean: 'clean' | 'mixed' = 'clean';
+      let cleanQuote: string | null = null;
+      if (mixed && mixedQuote !== null) {
+        clean = 'mixed';
+        cleanQuote = mixedQuote;
+      } else if (mixed) {
+        // PC12B-59: a mixed signal with no grounded quote keeps the measure out of counts with
+        // no direction; a mixed label needs a grounded clean_quote (T-measure_labels).
+        yesMeans = null;
+      }
+      rows.push(
+        row({
+          issue_id: label.issue,
+          family_id: label.family,
+          country: label.country,
+          yes_means: yesMeans,
+          clean,
+          clean_quote: cleanQuote,
+          binding: la.binding ?? true,
+          quote: label.quote,
+          quote_source: quoteSource,
+          method: 'two_pass',
+          rubric_version: rubricVersion,
+          model: input.model,
+        }),
+      );
+    }
+  });
+  return rows;
+}
+
+/**
+ * Re-labelling (PIPE-ai-label): a label keeps its status when its issue, family and direction
+ * are unchanged and its previous quote still grounds in the new text by the tight key; otherwise
+ * it changed.
+ */
+export function compareRelabelled(
+  previous: BMeasureLabel,
+  next: BMeasureLabel,
+  nextText: string,
+): 'keep_status' | 'changed' {
+  const quote = tightKey(previous.quote);
+  const same =
+    previous.issue_id === next.issue_id &&
+    previous.family_id === next.family_id &&
+    previous.yes_means === next.yes_means &&
+    quote !== '' &&
+    tightKey(nextText).includes(quote);
+  return same ? 'keep_status' : 'changed';
 }

@@ -6,9 +6,14 @@ import { describe, expect, it } from 'vitest';
 import { RubricFileSchema, loadRubricFiles } from '../lib/data-files-records.ts';
 import { dataDir } from '../lib/paths.ts';
 import { parseYaml } from '../lib/yaml.ts';
+import { BIssueFamilySchema } from '@citizenrun/shared/kinds';
+import { fixtureRubricFile } from './label-queue.fixtures.ts';
 import {
   SPIKE_REQUIRED_FAMILIES,
+  familyVersionMap,
+  issueFamilyRows,
   labelVocabulary,
+  rubricMissingIssues,
   missingVersionBumps,
   relabelEntries,
   rubricChanges,
@@ -327,5 +332,50 @@ describe('PIPE-rubric', () => {
         .get('defund-israel.military-aid-israel')
         ?.examples.notCounted.some((key) => key.startsWith('congress:118:hres:')),
     ).toBe(true);
+  });
+
+  it('family versions', async () => {
+    const files = await loadRubricFiles();
+    const versions = familyVersionMap(files);
+    const families = await committed();
+    expect(versions.size).toBe(families.length);
+    for (const family of families) {
+      expect(versions.get(family.familyId)).toBe(family.version);
+    }
+  });
+
+  it('issue family rows parse', async () => {
+    const files = await loadRubricFiles();
+    const rows = issueFamilyRows(files);
+    expect(rows).toHaveLength((await committed()).length);
+    for (const row of rows) {
+      expect(() => BIssueFamilySchema.parse(row)).not.toThrow();
+      expect(row).not.toHaveProperty('audit_full');
+      expect(row).not.toHaveProperty('examples');
+      const file = files.get(row.issue_id);
+      expect(row.issue_topic_name).toBe(file?.topic_name);
+    }
+    for (const issue of new Set(rows.map((row) => row.issue_id))) {
+      const names = new Set(
+        rows.filter((row) => row.issue_id === issue).map((r) => r.issue_topic_name),
+      );
+      expect(names.size).toBe(1);
+    }
+    const aid = rows.find((row) => row.source_key === 'defund-israel.military-aid-israel');
+    expect(aid).toMatchObject({ issue_id: 'defund-israel', country: 'IL', version: '2026.1' });
+  });
+
+  it('missing issues', () => {
+    const partial = new Map([
+      ['a', fixtureRubricFile('a', ['one'])],
+      ['b', fixtureRubricFile('b', [])],
+    ]);
+    expect(rubricMissingIssues(['a', 'b', 'c'], partial)).toEqual(['b', 'c']);
+    const whole = new Map([
+      ['a', fixtureRubricFile('a', ['one'])],
+      ['b', fixtureRubricFile('b', ['two'])],
+      ['c', fixtureRubricFile('c', ['three'])],
+    ]);
+    expect(rubricMissingIssues(['a', 'b', 'c'], whole)).toEqual([]);
   });
 });
