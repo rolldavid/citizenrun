@@ -232,9 +232,7 @@ describe('GA statewide family', () => {
       .filter((o) => EXECUTIVES.some(([, title]) => title === o.title))
       .map((o) => [o.office_type_id, o.title, o.seats, o.district_key])
       .sort((a, b) => (String(a[1]) < String(b[1]) ? -1 : 1));
-    expect(executives).toEqual(
-      EXECUTIVES.map(([type, title]) => [type, title, 1, STATE_DISTRICT]),
-    );
+    expect(executives).toEqual(EXECUTIVES.map(([type, title]) => [type, title, 1, STATE_DISTRICT]));
     // Stage 2's refs: 56 Senate districts, 180 House districts, 14 congressional districts and the
     // two U.S. Senate seats.
     const count = (type: string) => refs.filter((r) => r.office_type_id === type).length;
@@ -269,7 +267,8 @@ describe('GA statewide family', () => {
     }
     // The commission seats follow § 46-2-1.1(b): seats 1 and 4 in 2028, seat 5 in 2026, seats 2
     // and 3 at the 2025 special, seat 3 again in 2026; seat 2 next in 2030, past the window.
-    const seat = (n: number) => dates(stateOffice(`Public Service Commissioner, District ${String(n)}`));
+    const seat = (n: number) =>
+      dates(stateOffice(`Public Service Commissioner, District ${String(n)}`));
     expect(seat(1)).toEqual(Y2028);
     expect(seat(2)).toEqual(SPECIAL_2025);
     expect(seat(3)).toEqual([...SPECIAL_2025, ...Y2026]);
