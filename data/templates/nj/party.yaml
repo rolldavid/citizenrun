@@ -1,0 +1,78 @@
+# New Jersey: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# N.J.S.A. 19:5-3: the members of each party's county committee are elected at the primary for the
+# general election, at the intervals the county committee's bylaws provide, one male and one female
+# member from each unit of representation the bylaws set (D-318). The units and their number are each
+# committee's, so the entry carries no count (validator rule 3's party-committee clause), and the year
+# is each committee's, so the schedule gives an office its year only from its result-derived cycle
+# (D-330, D-923).
+# The members of each party's State committee are no longer elected at the primary: N.J.S.A. 19:5-4b
+# (P.L.2025, c.32, s.12) has them elected by the members of the county committee, so no
+# party-committee office is written. The municipal committee is the county committee members resident
+# in the municipality (N.J.S.A. 19:5-2) and has no election of its own.
+schema_version: 1
+state: 'NJ'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://nj.gov/state/dos-statutes-elections-19-01-09.shtml'
+    quote: 'The members of the county committees of political parties shall be elected at the primary for the general election in the manner provided in this Title for the selection of party candidates to be voted for at the general election by voters of a municipality at such intervals as shall be provided in the bylaws of the county committee.'
+    citation: 'N.J.S.A. 19:5-3'
+  # The statute's unit of representation is set by each county committee's bylaws; the clerks are
+  # told the election district or districts each unit embraces (N.J.S.A. 19:5-3).
+  unit: 'precinct'
+  seats_rule:
+    value: 'one male and one female member from each unit of representation in the county, the units each county committee sets by its bylaws'
+    source_url: 'https://nj.gov/state/dos-statutes-elections-19-01-09.shtml'
+    quote: 'The county committee shall consist of one male and one female member from each unit of representation in the county.'
+    citation: 'N.J.S.A. 19:5-3'
+  # The interval, and so the term, is each county committee's bylaws (N.J.S.A. 19:5-3): no term is
+  # written for the block.
+  term_years: null
+  # The Division of Elections' 2026 primary election timeline: "*Under current law the Primary
+  # Election is held only for the Democratic and Republican parties. N.J.S.A. 19:5-1".
+  parties:
+    - 'democratic'
+    - 'republican'
+  offices:
+    # The county committee members of each unit of representation, on the party's primary ballot in
+    # the year the county committee's bylaws keep (N.J.S.A. 19:5-3).
+    - key: 'county-committee-member'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} County Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: 'nj_party_county_committee'
+      track_set: 'nj_party_county_committee'
+      partisan:
+        value: true
+        source_url: 'https://nj.gov/state/dos-statutes-elections-19-01-09.shtml'
+        quote: 'A political party may nominate candidates for public office at primary elections provided for in this Title, elect committees for the party within the State, county or municipality, as the case may be'
+        citation: 'N.J.S.A. 19:5-1'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'party_member'
+          value: 'a member of the political party named in the petition'
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'The petition shall further state the residence and post-office address of each person so indorsed, and shall certify that the person or persons so indorsed is or are legally qualified under the laws of this State to be nominated, and is or are a member or members of the political party named in the petition.'
+          citation: 'N.J.S.A. 19:23-7'
+        - kind: 'residency'
+          value: 'resides in the district or unit the member represents'
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-01-09.shtml'
+          quote: 'Members of the county committee shall actually reside in the districts or units which they respectively represent.'
+          citation: 'N.J.S.A. 19:5-3'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true
