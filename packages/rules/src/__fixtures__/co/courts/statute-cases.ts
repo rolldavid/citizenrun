@@ -24,7 +24,7 @@ const CASES: readonly StatuteCase[] = YEARS.flatMap(({ year, general, closes }) 
     (office): StatuteCase => ({
       id: `co-${String(year)}-statute-${office.templateKey}-declaration-closes`,
       office,
-      contest: { date: general, kind: 'general', party: null },
+      contest: { date: general, kind: 'retention', party: null },
       expect: [{ track: 'incumbent', closesOn: closes }],
       quote: WINDOW,
       statute_case: true,
