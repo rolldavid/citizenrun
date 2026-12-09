@@ -13,6 +13,7 @@ import type { HostInstance, TextInstance, ViewStyle } from 'react-native';
 import { video } from '@/platform/video';
 import { ActionRow } from '@/ui/components/action-row';
 import { AddressField } from '@/ui/components/address-field';
+import { AttachmentPreview } from '@/ui/components/attachment-preview';
 import { Avatar } from '@/ui/components/avatar';
 import { AvatarStack } from '@/ui/components/avatar-stack';
 import { Banner } from '@/ui/components/banner';
@@ -194,6 +195,7 @@ import type {
 } from '@/ui';
 import * as actionRowFixtures from '@/ui/components/action-row.fixtures';
 import * as addressFieldFixtures from '@/ui/components/address-field.fixtures';
+import * as attachmentPreviewFixtures from '@/ui/components/attachment-preview.fixtures';
 import * as avatarStackFixtures from '@/ui/components/avatar-stack.fixtures';
 import * as avatarFixtures from '@/ui/components/avatar.fixtures';
 import * as bannerFixtures from '@/ui/components/banner.fixtures';
@@ -2163,6 +2165,13 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   )),
   section('C-DropZone', 'drop-zone', 'wide', DropZone, dropZoneFixtures, () => DROP_FRAME),
   section('C-MediaStrip', 'media-strip', 'wide', MediaStrip, mediaStripFixtures),
+  section(
+    'C-AttachmentPreview',
+    'attachment-preview',
+    'narrow',
+    AttachmentPreview,
+    attachmentPreviewFixtures,
+  ),
   fixtureSection<ComposerProps>('C-Composer', 'composer', 'wide', composerFixtures, (fixture) => (
     <ComposerSpecimen fixture={fixture} />
   )),

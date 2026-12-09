@@ -1,16 +1,23 @@
 import { officeSourceLines } from '@citizenrun/cards';
 import { assertNever } from '@citizenrun/shared';
 import type { ErrorCode, OfficeSummary, TFunction } from '@citizenrun/shared';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { HomeOfficeCard } from '@/features/feed/components/home-office-card';
+import {
+  OwnPostOverlays,
+  OwnPosts,
+  isOwnPostOverlayOpen,
+  useOwnPostMenu,
+} from '@/features/feed/components/own-posts';
+import { UploadRow } from '@/features/feed/components/upload-row';
 import type { HomeOfficesData, HomeOfficesViewModel } from '@/features/feed/view-models/home.types';
 import { useHomeViewModel } from '@/features/feed/view-models/use-home-view-model';
-import { navigateTo } from '@/lib/navigation';
+import { navigateTo, useScreenFocused } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
 import type { OfficeEntry } from '@/lib/view-models/common.types';
 import { head } from '@/platform/head';
@@ -22,12 +29,13 @@ import type { ScreenProps } from '@/ui/components/screen';
 import { SourcesSheet } from '@/ui/components/sources-sheet';
 import { presentSources } from '@/ui/present';
 import type { SourceEntry } from '@/ui/present';
+import { playHaptic } from '@/ui/haptic';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 
 type ReadyHome = Extract<HomeOfficesViewModel, { status: 'ready' }>;
 
-const HOME_NAMESPACES = ['feed', 'office', 'common', 'errors'] as const;
+const HOME_NAMESPACES = ['feed', 'office', 'post', 'common', 'errors'] as const;
 
 const TEST_IDS = {
   screen: 'feed.home',
@@ -183,12 +191,33 @@ function typeOf(): string {
 const NO_ENTRIES: readonly OfficeEntry[] = [];
 
 /**
- * The list: one office card after another with the feed's gap between them, and, when the offices
- * are the whole country's, the notice that says so above the first. While the first page loads it
- * is three card skeletons in the same frame.
+ * The success haptic of a post that was created: once each time the count rises while the screen
+ * is mounted. The count the screen first reads is where it starts, so nothing plays for a post
+ * made before.
+ */
+function usePostedHaptic(postedSeq: number | null): void {
+  const last = useRef<number | null>(null);
+  useEffect(() => {
+    if (postedSeq === null) {
+      return;
+    }
+    if (last.current !== null && postedSeq > last.current) {
+      playHaptic('success');
+    }
+    last.current = postedSeq;
+  }, [postedSeq]);
+}
+
+/**
+ * The list: one office card after another with the feed's gap between them. Above the first
+ * stand the post that is being sent, the posts the viewer made in this session, and, when the
+ * offices are the whole country's, the notice that says so. While the first page loads it is
+ * three card skeletons in the same frame.
  */
 function OfficeList({ vm }: { vm: ReadyHome | { status: 'loading' } }): JSX.Element {
   const appBar = useHomeBar();
+  const focused = useScreenFocused();
+  const { shown, openMenu, markShare, closeMenu } = useOwnPostMenu();
   const [sources, setSources] = useState<Sources | null>(null);
   const openSources = useCallback((office: OfficeSummary): void => {
     setSources({ office, open: true });
@@ -215,15 +244,25 @@ function OfficeList({ vm }: { vm: ReadyHome | { status: 'loading' } }): JSX.Elem
   // With no bar above it the first card keeps clear of the top of the window.
   const top = appBar === null ? <View style={TOP_ROOM} /> : null;
   const header =
-    data?.scope === 'nation' ? (
-      <>
-        {top}
-        <Words style={UNDER_NOTICE}>
-          <NationwideNotice data={data} />
-        </Words>
-      </>
-    ) : (
+    data === null ? (
       top
+    ) : (
+      <>
+        <UploadRow upload={data.upload} />
+        {top}
+        <OwnPosts
+          posts={data.ownPosts}
+          active={focused && !isOwnPostOverlayOpen(data, shown)}
+          onRetryMedia={data.onRetryMedia}
+          onOpenMenu={openMenu}
+          onShareFrom={markShare}
+        />
+        {data.scope === 'nation' ? (
+          <Words style={UNDER_NOTICE}>
+            <NationwideNotice data={data} />
+          </Words>
+        ) : null}
+      </>
     );
 
   return (
@@ -247,12 +286,18 @@ function OfficeList({ vm }: { vm: ReadyHome | { status: 'loading' } }): JSX.Elem
           end={<View style={END_ROOM} />}
           {...(data === null
             ? {}
-            : { onEndReached: data.offices.onEndReached, onRetryMore: data.offices.onRetryMore })}
+            : {
+                onEndReached: data.offices.onEndReached,
+                onRetryMore: data.offices.onRetryMore,
+                onRefresh: data.onRefresh,
+                refreshing: vm.status === 'ready' && vm.refreshing,
+              })}
           restoreKey={RESTORE_KEY}
           testID={TEST_IDS.list}
         />
       </Screen>
       <CardSources sources={sources} onClose={closeSources} />
+      {data === null ? null : <OwnPostOverlays data={data} shown={shown} onCloseMenu={closeMenu} />}
     </>
   );
 }
@@ -292,6 +337,7 @@ function hasNoOffices(data: HomeOfficesData): boolean {
 
 function HomeStates({ vm }: { vm: HomeOfficesViewModel }): JSX.Element {
   const { t } = useHomeT();
+  usePostedHaptic(vm.status === 'ready' ? vm.data.postedSeq : null);
   switch (vm.status) {
     case 'loading':
       return <OfficeList vm={vm} />;

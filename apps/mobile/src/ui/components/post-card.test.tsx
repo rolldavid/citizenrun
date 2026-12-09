@@ -548,6 +548,42 @@ describe('PostCard', () => {
     }
   });
 
+  it('the age text is masked in screenshots', () => {
+    // A relative age changes as time passes: the id of its text ends in `-live`, and a capture
+    // masks every such element.
+    for (const state of STATE_NAMES) {
+      const props = ALL[state];
+      const card = draw(props);
+      const masked = [...card.querySelectorAll<HTMLElement>('[data-testid$="-live"]')];
+      expect(masked, state).toHaveLength(1);
+      expect(masked[0]?.getAttribute('data-testid'), state).toBe(`${props.testID}-age-live`);
+      expect(masked[0]?.textContent, state).toBe(props.ageLabel);
+      // The mask covers the age alone, and no control stands under it.
+      expect(masked[0]?.childElementCount, state).toBe(0);
+      expect(masked[0]?.closest('a, button, [role="button"]'), state).toBeNull();
+    }
+  });
+
+  it('null actions draw no action row', () => {
+    expect(STATES.processing.actions).toBeNull();
+    const card = draw(STATES.processing);
+    const id = STATES.processing.testID;
+    // No like control under any of the ids a row could give it, and no row at all.
+    expect(screen.queryByTestId(`${id}-like`)).toBeNull();
+    expect(screen.queryByTestId(`${id}-actions`)).toBeNull();
+    expect(screen.queryByTestId(`${id}-actions-like`)).toBeNull();
+    expect(card.querySelector('[data-testid$="-like"], [data-testid$="-actions"]')).toBeNull();
+    expect(within(card).queryByRole('button', { name: /^Like/ })).toBeNull();
+    // Any post whose actions are null draws none, whatever stands in its box.
+    const live = draw({ ...STATES.photo, actions: null });
+    expect(live.querySelector('[data-testid$="-like"], [data-testid$="-actions"]')).toBeNull();
+    // The photo fixture still draws its row, with the like control in it.
+    const photo = draw(STATES.photo);
+    const row = screen.getByTestId('gallery.post-card-photo-actions');
+    expect(photo.contains(row)).toBe(true);
+    expect(row.contains(screen.getByTestId('gallery.post-card-photo-actions-like'))).toBe(true);
+  });
+
   it('no bookmark on a post', () => {
     for (const state of STATE_NAMES) {
       const card = draw(ALL[state]);

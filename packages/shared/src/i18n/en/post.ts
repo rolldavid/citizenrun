@@ -4,6 +4,8 @@ export const post = {
     title: 'New post',
     choose: 'Choose photos or a video',
     capture: 'Take a photo or video',
+    capturePhoto: 'Photo',
+    captureVideo: 'Video',
     next: 'Next',
     post: 'Post',
     captionLabel: 'Caption',
@@ -22,6 +24,10 @@ export const post = {
     stripItem: 'Photo {{index}} of {{count}}',
     stripRemove: 'Remove photo {{index}}',
     stripAdd: 'Add photos',
+  },
+  card: {
+    moreTags_one: 'and {{count}} more tag',
+    moreTags_other: 'and {{count}} more tags',
   },
   upload: {
     progress: 'Uploading {{current}} of {{total}}',

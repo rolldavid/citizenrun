@@ -114,6 +114,7 @@ export { LazyCropper, LazyComposer } from './lazy-media-input';
 export type { CropperProps } from './cropper';
 export * from './drop-zone';
 export * from './media-strip';
+export * from './attachment-preview';
 export type { ComposerProps } from './composer';
 export * from './comment-row';
 // C-AvatarStack's file also exports the ground it shares with C-NotificationRow; `@/ui` takes the
