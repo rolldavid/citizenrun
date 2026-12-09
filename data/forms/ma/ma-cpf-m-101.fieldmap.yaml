@@ -1,0 +1,49 @@
+form_id: ma-cpf-m-101
+sha256: b7204ab2e2f6522769d6377400665973365bcde409d990df65380eab95e43cae
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - CandidateSignatureDate
+  - TreasurerSignatureDate
+  - ChairpersonSignatureDate
+fields:
+  - {
+      pdf_name: CandidateName,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: "The candidate's full name.",
+    }
+  - {
+      pdf_name: CandidateAddress,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: "The candidate's residential address; city, state and ZIP have their own boxes, left for the candidate.",
+    }
+  - {
+      pdf_name: CandidatePartyAffiliation,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'Party affiliation, if applicable.',
+    }
+  - {
+      pdf_name: OfficeSoughtTitle,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Office sought: title.',
+    }
+  - {
+      pdf_name: OfficeSoughtDistrict,
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'Office sought: district.',
+    }

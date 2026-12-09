@@ -1,0 +1,40 @@
+# Massachusetts's official candidate forms (PIPE-forms, D-334): the Office of Campaign and Political Finance's
+# statements of organization of a candidate's committee. M.G.L. c. 55, s. 5 has a committee organize with the
+# director, or, when it is organized for a city or town election only, with the city or town clerk: CPF 101 for
+# state and county offices, CPF M 101 for the local offices the office names as local filers (select board,
+# school committee and other town offices). City councillors are left out, because the office names only those of
+# cities of 65,000 people or fewer as local filers, and so are mayors, whose filing place was not read. Nomination
+# papers are handed out by the Secretary of the Commonwealth or by the city or town clerk and are not published as
+# forms, so no petition or declaration entry exists.
+- id: ma-cpf-101
+  kind: finance_registration
+  title: "Form CPF 101: Statement of Organization Candidate's Committee"
+  office_types:
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - attorney-general
+    - state-treasurer
+    - state-senate
+    - state-house
+    - county-commission
+    - county-treasurer
+    - county-row-other
+    - sheriff
+    - district-attorney
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://ocpf2.blob.core.windows.net/pdf/forms/cpf_101.pdf
+  field_map: data/forms/ma/ma-cpf-101.fieldmap.yaml
+- id: ma-cpf-m-101
+  kind: finance_registration
+  title: 'CPF M 101: Statement of Organization: Candidates for local offices reporting with local election officials'
+  office_types:
+    - township-board
+    - township-officer
+    - school-board
+    - special-district-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://ocpf2.blob.core.windows.net/pdf/forms/cpf_m101_18.pdf
+  field_map: data/forms/ma/ma-cpf-m-101.fieldmap.yaml
