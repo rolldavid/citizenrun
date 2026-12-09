@@ -507,3 +507,80 @@ special_districts:
       name_patterns:
         - housing finance corporation
     offices: []
+  # The trustees are elected each year on a uniform election date the board chooses (§ 326.043(b)),
+  # so their schedule gives no contest until a notice names the date (D-330).
+  - key: library-district
+    enabling_statute:
+      value: Tex. Local Gov't Code ch. 326 (library districts)
+      source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
+      quote: (2) the creation of library districts in underserved areas would make valuable information resources more readily available to public school students and other residents of the state.
+      citation: Tex. Local Gov't Code § 326.001(2)
+    elected:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
+      quote: (b) The general election for trustees shall be held annually on an authorized uniform election date under Chapter 41, Election Code.
+      citation: Tex. Local Gov't Code § 326.043(b)
+    classifier:
+      function_names:
+        - 52 - LIBRARIES
+      name_patterns:
+        - library district
+    offices:
+      - key: library-district-trustees
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Trustee'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
+            quote: A district shall be governed by a board of five trustees.
+            citation: Tex. Local Gov't Code § 326.041
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
+          quote: A district shall be governed by a board of five trustees.
+          citation: Tex. Local Gov't Code § 326.041
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
+          quote: (a) Trustees shall serve two-year terms.
+          citation: Tex. Local Gov't Code § 326.043(a)
+        term_limit_terms: null
+        schedule: tx_district_board_choice
+        track_set: tx_local
+        partisan:
+          value: false
+          source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.144.htm
+          quote: A candidate's name may appear on the ballot only as an independent.
+          citation: Tex. Elec. Code § 144.002
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of the district
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
+            quote: A person may not be elected to the board of trustees unless the person is a resident of the district and a registered voter of the county in which the district is located.
+            citation: Tex. Local Gov't Code § 326.042
+          - kind: registered_voter
+            value: registered voter of the county in which the district is located
+            source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
+            quote: A person may not be elected to the board of trustees unless the person is a resident of the district and a registered voter of the county in which the district is located.
+            citation: Tex. Local Gov't Code § 326.042
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Two-year terms with an election each year: part of the board is up at each one, and the
+        # split after the first board (§ 326.030(b)) is no district's stated turn (D-993).
+        elected_in_part:
+          value: true
+          source_url: https://tcss.legis.texas.gov/resources/LG/htm/LG.326.htm
+          quote: (b) The two trustees elected who received the fewest number of votes shall serve until the next board of trustees election following the confirmation election, and the three trustees who received the highest number of votes shall serve until the second succeeding trustee election after the confirmation election.
+          citation: Tex. Local Gov't Code § 326.030(b)

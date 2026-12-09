@@ -28,6 +28,7 @@ import type { ContestRef, OfficeRef } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import { txBaseRules } from './base.ts';
 import {
+  TX_DISTRICT_BOARD_CHOICE,
   TX_DISTRICT_MAY_EVEN,
   TX_DISTRICT_MAY_ODD,
   mayElectionDay,
@@ -93,7 +94,7 @@ describe('TX special-district rules', () => {
   it('ids carry the family prefix', () => {
     // That the fragment names each id is the expansion test's case.
     const ids = [...txSpecialDistrictsPart.schedules, ...txSpecialDistrictsPart.trackSets];
-    expect(ids).toEqual([TX_DISTRICT_MAY_EVEN, TX_DISTRICT_MAY_ODD]);
+    expect(ids).toEqual([TX_DISTRICT_MAY_EVEN, TX_DISTRICT_MAY_ODD, TX_DISTRICT_BOARD_CHOICE]);
     for (const id of ids) {
       expect(id.startsWith('tx_district_'), id).toBe(true);
     }
@@ -143,12 +144,23 @@ describe('TX special-district rules', () => {
   });
 
   it('a board-choice district has the state default or nothing', () => {
-    // No block of the fragment elects on a date its board chooses: a special utility district's
-    // board may (Water Code § 65.103(d)), and that kind has no block. A schedule the part does not
-    // declare is answered by no one.
+    // Local Gov't Code § 326.043(b): a library district elects its trustees each year on an
+    // authorized uniform date, May or November, and no statute names which: no contest (D-330).
+    const library: OfficeRef = {
+      ...MUD,
+      templateKey: 'library-district-trustees',
+      officeTypeId: 'special-district-other',
+      schedule: TX_DISTRICT_BOARD_CHOICE,
+      termYears: 2,
+    };
+    for (let year = 2024; year <= 2030; year++) {
+      expect(rules.contests({ office: library, year }), String(year)).toEqual([]);
+    }
+    expect(rules.certificationDate({ office: library, contest: may('2026-05-02') })).toBeNull();
+    // A schedule the part does not declare is not answered.
     expect(() =>
       txSpecialDistrictsPart.contests(
-        { office: { ...MUD, schedule: 'tx_district_board_choice' }, year: 2026 },
+        { office: { ...MUD, schedule: 'tx_district_unknown' }, year: 2026 },
         (year) => txBaseRules.holidays(year),
       ),
     ).toThrow(RangeError);

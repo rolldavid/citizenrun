@@ -42,6 +42,7 @@ const DENTON_SOIL_AND_WATER = 'census:157336';
 const DENTON_HOUSING = 'census:157349';
 const DENCO_9_1_1 = 'census:135386';
 const DENTON_HOUSING_FINANCE = 'census:113820';
+const CANYON_LAKE_LIBRARY = 'census:216707';
 // And two that no block classifies.
 const DENTON_ESD_1 = 'census:247027';
 const CAMERON_WID_10 = 'census:135344';
@@ -168,6 +169,7 @@ describe('Texas special districts', () => {
       ['housing-authority', false],
       ['emergency-communication-district', false],
       ['housing-finance-corporation', false],
+      ['library-district', true],
     ]);
   });
 
@@ -184,14 +186,15 @@ describe('Texas special districts', () => {
       DENTON_HOUSING,
       DENCO_9_1_1,
       DENTON_HOUSING_FINANCE,
+      CANYON_LAKE_LIBRARY,
       DENTON_ESD_1,
       CAMERON_WID_10,
     ]) {
       expect(keys.has(key), key).toBe(true);
     }
-    // Five boards and two placeholders; the five landowner and appointed districts have none.
+    // Six boards and two placeholders; the five landowner and appointed districts have none.
     expect(run.expand.offices.filter((o) => o.jurisdiction_key.startsWith('census:'))).toHaveLength(
-      7,
+      8,
     );
   });
 
@@ -217,6 +220,16 @@ describe('Texas special districts', () => {
     expect(offices(CAMERON_DRAINAGE_1)).toEqual(
       board(CAMERON_DRAINAGE_1, 'Cameron County Drainage District 1 Director', 3),
     );
+    // Local Gov't Code § 326.041: five trustees.
+    expect(offices(CANYON_LAKE_LIBRARY)).toEqual([
+      [
+        'Canyon Lake Community Library District Trustee',
+        'special-district-other',
+        5,
+        false,
+        `county_approx:${CANYON_LAKE_LIBRARY}`,
+      ],
+    ]);
   });
 
   it('a landowner-voter district gets no office', () => {
@@ -257,8 +270,9 @@ describe('Texas special districts', () => {
     }
     // The whole board of an odd-year drainage district every odd-year May (§ 56.064(b)).
     expect(elections(CALHOUN_DRAINAGE_6)).toEqual(ODD_MAYS);
-    // The placeholders have no schedule: no election.
-    for (const key of [DENTON_ESD_1, CAMERON_WID_10]) {
+    // A library board's uniform date is its own choice (§ 326.043(b)), and the placeholders have no
+    // schedule: no election.
+    for (const key of [CANYON_LAKE_LIBRARY, DENTON_ESD_1, CAMERON_WID_10]) {
       expect(elections(key), key).toEqual([]);
     }
   });

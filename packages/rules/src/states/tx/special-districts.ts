@@ -1,7 +1,9 @@
 // Texas's special districts (D-950, D-951): the election dates of the district boards the
 // special-district fragment elects. A water district's directors are elected on the May uniform
 // election date of each even year (Water Code § 49.103(b)); the drainage districts of Calhoun,
-// Matagorda and Victoria counties elect theirs every odd year (§ 56.064(b)). Their candidates apply
+// Matagorda and Victoria counties elect theirs every odd year (§ 56.064(b)); a library district's
+// trustees are elected on a uniform date its board chooses (Local Gov't Code § 326.043(b)), which no
+// statute fixes, so that schedule gives no contest. Their candidates apply
 // under Election Code ch. 144, the base's `tx_local` track set, so this part declares no track set.
 import { addDays, nthWeekdayOfMonth, roll, SATURDAY } from '../../dates.ts';
 import type { HolidayCalendar } from '../../dates.ts';
@@ -27,6 +29,11 @@ const EL_67 = `${CODES}/EL/htm/EL.67.htm`;
 export const TX_DISTRICT_MAY_EVEN = 'tx_district_may_even';
 /** The May uniform election of each odd year (Water Code § 56.064(b)). */
 export const TX_DISTRICT_MAY_ODD = 'tx_district_may_odd';
+/**
+ * A uniform election date the board chooses (Local Gov't Code § 326.043(b)): the code names no
+ * default, so no contest until a notice names the date (D-330).
+ */
+export const TX_DISTRICT_BOARD_CHOICE = 'tx_district_board_choice';
 
 function cite(citation: string, sourceUrl: string, quote: string, validFrom: IsoDate): Citation {
   return { citation, sourceUrl, quote, validFrom, validTo: null };
@@ -69,6 +76,8 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
       return year % 2 === 0 ? [general(mayElectionDay(year), MAY_EVEN)] : [];
     case TX_DISTRICT_MAY_ODD:
       return year % 2 === 1 ? [general(mayElectionDay(year), MAY_ODD)] : [];
+    case TX_DISTRICT_BOARD_CHOICE:
+      return [];
     default:
       throw new RangeError(`tx special districts: unknown schedule ${office.schedule}`);
   }
@@ -188,7 +197,7 @@ const PLAN: RunPlanTemplate = {
 };
 
 /** The office types of the fragment's boards. */
-const RUN_PLAN_TYPES = ['water-district-board'] as const;
+const RUN_PLAN_TYPES = ['water-district-board', 'special-district-other'] as const;
 
 function runPlan(
   officeTypeId: string,
@@ -203,7 +212,7 @@ function runPlan(
 
 export const txSpecialDistrictsPart: StateRulesPart = {
   family: 'special-districts',
-  schedules: [TX_DISTRICT_MAY_EVEN, TX_DISTRICT_MAY_ODD],
+  schedules: [TX_DISTRICT_MAY_EVEN, TX_DISTRICT_MAY_ODD, TX_DISTRICT_BOARD_CHOICE],
   trackSets: [],
   runPlanOfficeTypes: RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
