@@ -64,3 +64,8 @@ families:
         - congress:119:s:3385
       not_counted:
         - congress:119:hr:498
+money:
+  subject: Health coverage
+  scan_terms: []
+  exclusions: []
+  approved_on: null

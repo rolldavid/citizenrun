@@ -94,3 +94,8 @@ families:
       counted:
         - congress:118:hr:1023
       not_counted: []
+money:
+  subject: Climate and energy
+  scan_terms: []
+  exclusions: []
+  approved_on: null
