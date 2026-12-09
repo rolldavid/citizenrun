@@ -38,7 +38,9 @@ export type LoaderTable =
   | 'powers'
   | 'search_synonyms'
   | 'forms'
-  | 'elector_contests';
+  | 'elector_contests'
+  | 'finance_report_deadlines'
+  | 'campaign_links';
 
 export type LoaderColumn = { readonly name: string; readonly type: ColumnType };
 
@@ -53,6 +55,8 @@ export const RETIRING_TABLES: readonly LoaderTable[] = [
   'offices',
   'elections',
   'people',
+  'finance_report_deadlines',
+  'campaign_links',
 ];
 
 /** Each table's primary-key columns: the keys of bundle_changes.row_key (PC-70). */
@@ -73,6 +77,8 @@ export const KEY_COLUMNS: { readonly [T in RevertTable]: readonly string[] } = {
   search_synonyms: ['term'],
   forms: ['id'],
   elector_contests: ['id'],
+  finance_report_deadlines: ['id'],
+  campaign_links: ['id'],
   field_reports: ['id'],
 };
 
@@ -318,6 +324,44 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['source_url', 'text'],
     ['checked_at', 'timestamptz'],
     ['field_meta', 'jsonb'],
+  ),
+  // Every column but id (T-finance_report_deadlines, D-945).
+  finance_report_deadlines: cols(
+    ['source_key', 'text'],
+    ['state', 'text'],
+    ['level', 'text'],
+    ['office_type_ids', 'text[]'],
+    ['election_date', 'date'],
+    ['election_kind', 'text'],
+    ['rule_id', 'text'],
+    ['name', 'text'],
+    ['due_on', 'date'],
+    ['period_start', 'date'],
+    ['period_end', 'date'],
+    ['filed_with', 'text'],
+    ['agency_name', 'text'],
+    ['citation', 'text'],
+    ['source_url', 'text'],
+    ['quote', 'text'],
+    ['calendar_source_url', 'text'],
+    ['calendar_agrees', 'bool'],
+    ['field_meta', 'jsonb'],
+    ['checked_at', 'timestamptz'],
+    ['retired_at', 'timestamptz'],
+  ),
+  // Every column but id (T-campaign_links, D-945); never a people column.
+  campaign_links: cols(
+    ['source_key', 'text'],
+    ['person_id', 'uuid'],
+    ['candidacy_id', 'uuid'],
+    ['kind', 'text'],
+    ['url', 'text'],
+    ['source_kind', 'text'],
+    ['source_url', 'text'],
+    ['reachable', 'bool'],
+    ['field_meta', 'jsonb'],
+    ['checked_at', 'timestamptz'],
+    ['retired_at', 'timestamptz'],
   ),
 };
 

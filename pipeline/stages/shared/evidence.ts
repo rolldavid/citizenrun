@@ -107,6 +107,8 @@ function originKind(origin: StageId, meta: FieldMetaRow | undefined): EvidenceKi
     case 's07-funding':
     case 's07-registration':
     case 's08-filings':
+    case 's05-finance-reports':
+    case 's08-campaign-links':
     case 's10-derive':
     case 's10-bundle':
     case 's11-lean':
