@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createEnqueue } from '@citizenrun/db';
 import {
   captureLogs,
@@ -38,6 +39,11 @@ import { peekQueue, runJob, runQueued } from './testing/job.ts';
 // Retries at once and short polls, so three attempts finish in seconds.
 const FAST: RegisterOverrides = { retryBackoff: false, retryDelay: 0, pollingIntervalSeconds: 0.5 };
 const WAIT = { timeout: 15_000, interval: 100 };
+// The migration that moves a score.offices queue created singleton to stately (D-827 item 3).
+const SCORE_OFFICES_STATELY = new URL(
+  '../../../packages/db/migrations/20261209155139_score_offices_stately/migration.sql',
+  import.meta.url,
+);
 
 class FixtureFailure extends Error {
   override readonly name = 'FixtureFailure';
@@ -274,6 +280,24 @@ describe('the queue registry', () => {
   it('a second rescore while one is queued is refused', async () => {
     const boss = await startBoss();
     await createQueues(boss, ['score.offices'], testLogger());
+    const enqueue = createEnqueue(boss);
+    const payload = { scope: 'all', reason: 'manual' } as const;
+    expect(await enqueue('score.offices', payload, { singletonKey: 'score-all' })).not.toBeNull();
+    expect(await enqueue('score.offices', payload, { singletonKey: 'score-all' })).toBeNull();
+    expect(await pendingCount('score.offices')).toBe(1);
+  });
+
+  it('the migration moves a singleton score.offices queue to stately', async () => {
+    const boss = await startBoss();
+    await boss.deleteQueue('score.offices');
+    await boss.createQueue('score.offices', { policy: 'singleton' }); // the earlier policy
+    await expect(createQueues(boss, ['score.offices'], testLogger())).rejects.toBeInstanceOf(
+      QueuePolicyMismatchError,
+    );
+    // The migration's own text, as the runner sends it.
+    await boss.getDb().executeSql(readFileSync(SCORE_OFFICES_STATELY, 'utf8'));
+    await createQueues(boss, ['score.offices'], testLogger());
+    expect((await boss.getQueue('score.offices'))?.policy).toBe('stately');
     const enqueue = createEnqueue(boss);
     const payload = { scope: 'all', reason: 'manual' } as const;
     expect(await enqueue('score.offices', payload, { singletonKey: 'score-all' })).not.toBeNull();
