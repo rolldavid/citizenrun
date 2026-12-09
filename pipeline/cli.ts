@@ -292,18 +292,29 @@ function lazyBrowser(
 /** The URL a reachability probe checks for an entry (PIPE-reachability "Targets"). */
 function reachabilityTarget(entry: SnapshotSource): ReachabilityTarget {
   const { recipe } = entry;
-  const base = { state: entry.state, source: entry.source, kind: recipe.kind };
+  const base = { state: entry.state, source: entry.source };
   switch (recipe.kind) {
     case 'get':
-      return { ...base, url: recipe.url, linkPattern: null };
+      return { ...base, kind: recipe.kind, url: recipe.url, linkPattern: null };
     case 'discover_get':
-      return { ...base, url: recipe.page, linkPattern: recipe.link_pattern };
+      return { ...base, kind: recipe.kind, url: recipe.page, linkPattern: recipe.link_pattern };
     case 'playwright_export':
-      return { ...base, url: recipe.election_ids_from ?? recipe.url, linkPattern: null };
+      return {
+        ...base,
+        kind: recipe.kind,
+        url: recipe.election_ids_from ?? recipe.url,
+        linkPattern: null,
+      };
+    case 'collect':
+      // The reachability command reports a collect entry as not requested and never calls this.
+      throw new Error('a collect recipe has no reachability target');
   }
 }
 
-/** The recipe value a marker entry would be checked at, which is itself still a marker. */
+/**
+ * The recipe value a marker entry would be checked at, which is itself still a marker; for a
+ * collect entry, its recipe id.
+ */
 function markerTarget(entry: SnapshotSource): string {
   const { recipe } = entry;
   switch (recipe.kind) {
@@ -313,6 +324,8 @@ function markerTarget(entry: SnapshotSource): string {
       return recipe.page;
     case 'playwright_export':
       return recipe.election_ids_from ?? recipe.url;
+    case 'collect':
+      return recipe.recipe;
   }
 }
 
@@ -2781,7 +2794,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
         const targets: ReachabilityTarget[] = [];
         const markers: SnapshotSource[] = [];
         for (const entry of entries) {
-          if (hasMarker(entry)) {
+          // A collect entry's pages are its recipe's (PIPE-collect); like a marker, it is not requested.
+          if (hasMarker(entry) || entry.recipe.kind === 'collect') {
             markers.push(entry);
             continue;
           }
@@ -2799,7 +2813,11 @@ function buildCommands(deps: CliDeps): readonly Command[] {
           results: [
             ...report.results,
             ...markers.map((entry) => {
-              ctx.log.info('reachability.marker', { source: entry.source, state: entry.state });
+              ctx.log.info('reachability.marker', {
+                source: entry.source,
+                state: entry.state,
+                kind: entry.recipe.kind,
+              });
               return {
                 state: entry.state,
                 source: entry.source,

@@ -420,6 +420,9 @@ async function runEntry(
       }
       return outcomes;
     }
+    case 'collect':
+      // The collect command reads a collect recipe's list (PIPE-collect); the archiver does not.
+      return [{ ...base, result: 'skipped', reason: 'collect' }];
   }
 }
 
