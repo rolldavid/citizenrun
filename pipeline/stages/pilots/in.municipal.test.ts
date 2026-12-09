@@ -11,10 +11,15 @@ import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
 import { inHolidays } from '@citizenrun/rules/states/in/holidays';
+import { inRules } from '@citizenrun/rules/states/in';
 import { inMunicipalPart } from '@citizenrun/rules/states/in/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYamlWith } from '../../lib/yaml.ts';
 import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -307,5 +312,166 @@ describe('Indiana municipal family', () => {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
     }
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
+  });
+});
+
+// The statute pass (D-942): the merged template (data/templates/in/) expanded with the registered
+// module over the same saved units. Every expected power id, relevance, citation and term-start
+// rule below is written by hand from the fragment and its cited State Board of Accounts
+// publications.
+const MERGED = join(repoRoot(), 'data', 'templates', 'in');
+const SBOA_SALARY =
+  'https://www.in.gov/sboa/files/Caldwell-2020-Regional-4-NEO-Salary-Ordinance.pdf';
+const SBOA_TOWNS = 'https://www.in.gov/sboa/files/SBOA-Clerk-Treasurers-and-Town-Councils.pdf';
+const SBOA_TRUSTEE = 'https://www.in.gov/sboa/files/TWPCH-02-2021.pdf';
+const SBOA_BOARD = 'https://www.in.gov/sboa/files/TWPCH-05-2021.pdf';
+
+describe('Indiana statute pass, municipal', () => {
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  beforeAll(async () => {
+    merged = parseYamlWith(await readTemplateFile(MERGED), 'in', StateTemplateSchema);
+    mergedRun = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: inRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = merged.government_types
+      .filter((type) => type.key === 'municipality' || type.key === 'township')
+      .flatMap((type) => type.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(mergedRun, jurisdictionKey).filter((o) => o.title === title);
+    const [first] = found;
+    if (first === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return first;
+  }
+
+  function powerRows(jurisdictionKey: string, title: string) {
+    const slug = mergedOffice(jurisdictionKey, title).slug;
+    return mergedRun.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Each entry's list as written: power id, relevance, source and the section cited.
+    const expected: Record<string, [string, number, string, string][]> = {
+      'city-mayor': [['public-employee-bargaining', 2, SBOA_SALARY, 'IC 36-4-7-3']],
+      'city-common-council': [['public-employee-bargaining', 2, SBOA_SALARY, 'IC 36-4-7-3']],
+      'town-council': [
+        ['property-tax-levy', 3, SBOA_TOWNS, 'IC 36-5-3-4'],
+        ['public-employee-bargaining', 3, SBOA_TOWNS, 'IC 36-5-3-2(b)'],
+      ],
+      'town-clerk-treasurer': [['public-fund-investment', 3, SBOA_TOWNS, 'IC 36-5-6-6']],
+      'township-board': [
+        ['property-tax-levy', 3, SBOA_BOARD, 'IC 6-1.1-17-5'],
+        ['public-employee-bargaining', 3, SBOA_TRUSTEE, 'IC 36-6-6-10'],
+      ],
+    };
+    for (const [key, powers] of Object.entries(expected)) {
+      expect(
+        entry(key).powers.map((p) => [p.power, p.relevance, p.source_url, p.citation]),
+        key,
+      ).toEqual(powers);
+    }
+    // The expansion writes each non-placeholder entry's list in place of its type's defaults, with
+    // the entry's quote and source.
+    for (const [jurisdictionKey, title, key] of [
+      [FORT_WAYNE, 'Fort Wayne city Mayor', 'city-mayor'],
+      [GRABILL, 'Grabill town Clerk-Treasurer', 'town-clerk-treasurer'],
+      [HUNTERTOWN, 'Huntertown town Clerk-Treasurer', 'town-clerk-treasurer'],
+      [NORTH, 'North township Board', 'township-board'],
+      [CENTER, 'Center township Board', 'township-board'],
+    ] as const) {
+      expect(powerRows(jurisdictionKey, title), title).toEqual(
+        entry(key).powers.map((p) => [p.power, p.relevance, p.source_url, p.quote]),
+      );
+    }
+    expect(powerRows(FORT_WAYNE, 'Fort Wayne city Mayor')).toEqual([
+      [
+        'public-employee-bargaining',
+        2,
+        SBOA_SALARY,
+        'Subject to the approval of the city legislative body, the city executive shall fix the compensation of each appointive officer, deputy, and other employee of the city.',
+      ],
+    ]);
+    expect(powerRows(NORTH, 'North township Board').map((row) => row[3])).toEqual([
+      'To make appropriations and establish tax rates and levies for the ensuing year (no later than November 1) with notice given by the trustee.',
+      'The township board shall set the compensation of all officers and employees of the township.',
+    ]);
+  });
+
+  it('a placeholder body keeps its statute powers on the entry only', () => {
+    // PIPE-expand step 2: a placeholder office carries no powers, its entry's list included.
+    expect(powerRows(FORT_WAYNE, 'Fort Wayne city Common Council')).toEqual([]);
+    expect(powerRows(HUNTERTOWN, 'Huntertown town Council')).toEqual([]);
+    expect(powerRows(ROCKY_RIPPLE, 'Rocky Ripple town Council')).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // No entry list: the national defaults of data/relevance-defaults.yaml (in power id order),
+    // with no quote.
+    expect(entry('indianapolis-mayor').powers).toEqual([]);
+    expect(powerRows(INDIANAPOLIS, 'Indianapolis Mayor')).toEqual([
+      ['public-employee-bargaining', 2, null, null],
+      ['rent-tenant-rules', 3, null, null],
+      ['zoning-land-use', 3, null, null],
+    ]);
+    expect(entry('city-clerk').powers).toEqual([]);
+    expect(powerRows(FORT_WAYNE, 'Fort Wayne city Clerk or Clerk-Treasurer')).toEqual([
+      ['public-fund-investment', 2, null, null],
+    ]);
+    // The trustee's type has no default and no power id covers the trustee's statute duties.
+    expect(entry('township-trustee').powers).toEqual([]);
+    expect(powerRows(NORTH, 'North township Trustee')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // January 1 after the election (IC 3-10-2-13, 36-6-4-2): the township offices elected in 2026
+    // take office on January 1, 2027.
+    const rule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    for (const [key, url, citation] of [
+      ['township-trustee', SBOA_TRUSTEE, 'IC 3-10-2-13; IC 36-6-4-2'],
+      ['township-board', SBOA_BOARD, 'IC 3-10-2-13'],
+    ] as const) {
+      const termStart = entry(key).term_start;
+      expect(termStart?.value, key).toEqual(rule);
+      expect([termStart?.source_url, termStart?.citation], key).toEqual([url, citation]);
+      expect(termStartDate(termStart?.value ?? rule, 2026), key).toBe('2027-01-01');
+    }
+    expect(entry('township-trustee').term_start?.quote).toBe(
+      'The term of office shall be four (4) years and such term shall begin on the first day of January succeeding the election.',
+    );
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // This family elects no superintendent or regent; each township elects its trustee, the
+    // township's executive, as an O-K township officer beside its board.
+    for (const [key, name] of [
+      [NORTH, 'North township'],
+      [CENTER, 'Center township'],
+    ] as const) {
+      const trustee = mergedOffice(key, `${name} Trustee`);
+      expect(
+        [trustee.office_type_id, trustee.seats, trustee.term_years, trustee.partisan],
+        name,
+      ).toEqual(['township-officer', 1, 4, true]);
+      expect(mergedOffice(key, `${name} Board`).office_type_id, name).toBe('township-board');
+    }
   });
 });
