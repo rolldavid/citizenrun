@@ -1,0 +1,201 @@
+layer,GEOID,NAMELSAD
+sldu,25D01,Berkshire-Hampden-Franklin-Hampshire District
+sldu,25D02,Hampden and Hampshire District
+sldu,25D03,Hampden District
+sldu,25D04,Hampden-Hampshire-Worcester District
+sldu,25D05,Hampshire-Franklin-Worcester District
+sldu,25D06,Worcester and Hampshire District
+sldu,25D07,Worcester and Hampden District
+sldu,25D08,Second Worcester District
+sldu,25D09,First Worcester District
+sldu,25D10,Worcester and Middlesex District
+sldu,25D11,First Middlesex District
+sldu,25D12,Middlesex and Worcester District
+sldu,25D13,Middlesex and Norfolk District
+sldu,25D14,Norfolk-Worcester-Middlesex District
+sldu,25D15,Third Middlesex District
+sldu,25D16,Fourth Middlesex District
+sldu,25D17,Norfolk and Middlesex District
+sldu,25D18,Norfolk and Suffolk District
+sldu,25D19,First Essex District
+sldu,25D20,Second Essex and Middlesex District
+sldu,25D21,First Essex and Middlesex District
+sldu,25D22,Second Essex District
+sldu,25D23,Fifth Middlesex District
+sldu,25D24,Third Essex District
+sldu,25D25,Third Suffolk District
+sldu,25D26,Middlesex and Suffolk District
+sldu,25D27,Second Middlesex District
+sldu,25D28,Suffolk and Middlesex District
+sldu,25D29,Second Suffolk District
+sldu,25D30,First Suffolk District
+sldu,25D31,First Plymouth and Norfolk District
+sldu,25D32,Norfolk and Plymouth District
+sldu,25D33,Norfolk-Plymouth-Bristol District
+sldu,25D34,Second Plymouth and Norfolk District
+sldu,25D35,Bristol and Norfolk District
+sldu,25D36,Third Bristol and Plymouth District
+sldu,25D37,First Bristol and Plymouth District
+sldu,25D38,Second Bristol and Plymouth District
+sldu,25D39,Plymouth and Barnstable District
+sldu,25D40,Cape and Islands District
+sldl,25001,1st Barnstable District
+sldl,25002,2nd Barnstable District
+sldl,25003,3rd Barnstable District
+sldl,25004,4th Barnstable District
+sldl,25005,5th Barnstable District
+sldl,25006,Barnstable-Dukes-Nantucket District
+sldl,25007,1st Berkshire District
+sldl,25008,2nd Berkshire District
+sldl,25009,3rd Berkshire District
+sldl,25010,1st Bristol District
+sldl,25011,2nd Bristol District
+sldl,25012,3rd Bristol District
+sldl,25013,4th Bristol District
+sldl,25014,5th Bristol District
+sldl,25015,6th Bristol District
+sldl,25016,7th Bristol District
+sldl,25017,8th Bristol District
+sldl,25018,9th Bristol District
+sldl,25019,10th Bristol District
+sldl,25020,11th Bristol District
+sldl,25021,12th Bristol District
+sldl,25022,13th Bristol District
+sldl,25023,14th Bristol District
+sldl,25024,1st Essex District
+sldl,25025,2nd Essex District
+sldl,25026,3rd Essex District
+sldl,25027,4th Essex District
+sldl,25028,5th Essex District
+sldl,25029,6th Essex District
+sldl,25030,7th Essex District
+sldl,25031,8th Essex District
+sldl,25032,9th Essex District
+sldl,25033,10th Essex District
+sldl,25034,11th Essex District
+sldl,25035,12th Essex District
+sldl,25036,13th Essex District
+sldl,25037,14th Essex District
+sldl,25038,15th Essex District
+sldl,25039,16th Essex District
+sldl,25040,17th Essex District
+sldl,25041,18th Essex District
+sldl,25042,1st Franklin District
+sldl,25043,2nd Franklin District
+sldl,25044,1st Hampden District
+sldl,25045,2nd Hampden District
+sldl,25046,3rd Hampden District
+sldl,25047,4th Hampden District
+sldl,25048,5th Hampden District
+sldl,25049,6th Hampden District
+sldl,25050,7th Hampden District
+sldl,25051,8th Hampden District
+sldl,25052,9th Hampden District
+sldl,25053,10th Hampden District
+sldl,25054,11th Hampden District
+sldl,25055,12th Hampden District
+sldl,25056,1st Hampshire District
+sldl,25057,2nd Hampshire District
+sldl,25058,3rd Hampshire District
+sldl,25059,1st Middlesex District
+sldl,25060,2nd Middlesex District
+sldl,25061,3rd Middlesex District
+sldl,25062,4th Middlesex District
+sldl,25063,5th Middlesex District
+sldl,25064,6th Middlesex District
+sldl,25065,7th Middlesex District
+sldl,25066,8th Middlesex District
+sldl,25067,9th Middlesex District
+sldl,25068,10th Middlesex District
+sldl,25069,11th Middlesex District
+sldl,25070,12th Middlesex District
+sldl,25071,13th Middlesex District
+sldl,25072,14th Middlesex District
+sldl,25073,15th Middlesex District
+sldl,25074,16th Middlesex District
+sldl,25075,17th Middlesex District
+sldl,25076,18th Middlesex District
+sldl,25077,19th Middlesex District
+sldl,25078,20th Middlesex District
+sldl,25079,21st Middlesex District
+sldl,25080,22nd Middlesex District
+sldl,25081,23rd Middlesex District
+sldl,25082,24th Middlesex District
+sldl,25083,25th Middlesex District
+sldl,25084,26th Middlesex District
+sldl,25085,27th Middlesex District
+sldl,25086,28th Middlesex District
+sldl,25087,29th Middlesex District
+sldl,25088,30th Middlesex District
+sldl,25089,31st Middlesex District
+sldl,25090,32nd Middlesex District
+sldl,25091,33rd Middlesex District
+sldl,25092,34th Middlesex District
+sldl,25093,35th Middlesex District
+sldl,25094,36th Middlesex District
+sldl,25095,37th Middlesex District
+sldl,25096,1st Norfolk District
+sldl,25097,2nd Norfolk District
+sldl,25098,3rd Norfolk District
+sldl,25099,4th Norfolk District
+sldl,25100,5th Norfolk District
+sldl,25101,6th Norfolk District
+sldl,25102,7th Norfolk District
+sldl,25103,8th Norfolk District
+sldl,25104,9th Norfolk District
+sldl,25105,10th Norfolk District
+sldl,25106,11th Norfolk District
+sldl,25107,12th Norfolk District
+sldl,25108,13th Norfolk District
+sldl,25109,14th Norfolk District
+sldl,25110,15th Norfolk District
+sldl,25111,1st Plymouth District
+sldl,25112,2nd Plymouth District
+sldl,25113,3rd Plymouth District
+sldl,25114,4th Plymouth District
+sldl,25115,5th Plymouth District
+sldl,25116,6th Plymouth District
+sldl,25117,7th Plymouth District
+sldl,25118,8th Plymouth District
+sldl,25119,9th Plymouth District
+sldl,25120,10th Plymouth District
+sldl,25121,11th Plymouth District
+sldl,25122,12th Plymouth District
+sldl,25123,1st Suffolk District
+sldl,25124,2nd Suffolk District
+sldl,25125,3rd Suffolk District
+sldl,25126,4th Suffolk District
+sldl,25127,5th Suffolk District
+sldl,25128,6th Suffolk District
+sldl,25129,7th Suffolk District
+sldl,25130,8th Suffolk District
+sldl,25131,9th Suffolk District
+sldl,25132,10th Suffolk District
+sldl,25133,11th Suffolk District
+sldl,25134,12th Suffolk District
+sldl,25135,13th Suffolk District
+sldl,25136,14th Suffolk District
+sldl,25137,15th Suffolk District
+sldl,25138,16th Suffolk District
+sldl,25139,17th Suffolk District
+sldl,25140,18th Suffolk District
+sldl,25141,19th Suffolk District
+sldl,25142,1st Worcester District
+sldl,25143,2nd Worcester District
+sldl,25144,3rd Worcester District
+sldl,25145,4th Worcester District
+sldl,25146,5th Worcester District
+sldl,25147,6th Worcester District
+sldl,25148,7th Worcester District
+sldl,25149,8th Worcester District
+sldl,25150,9th Worcester District
+sldl,25151,10th Worcester District
+sldl,25152,11th Worcester District
+sldl,25153,12th Worcester District
+sldl,25154,13th Worcester District
+sldl,25155,14th Worcester District
+sldl,25156,15th Worcester District
+sldl,25157,16th Worcester District
+sldl,25158,17th Worcester District
+sldl,25159,18th Worcester District
+sldl,25160,19th Worcester District
