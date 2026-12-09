@@ -10,8 +10,13 @@ on:
       command:
         description: Command to run
         type: choice
-        options: [money-conduits, money-raw --backfill]
+        options: [money-conduits, money-raw --backfill, money-notice-list]
         default: money-conduits
+      environment:
+        description: Environment whose data bucket a notice list is written to (money-notice-list)
+        type: choice
+        options: [staging, production]
+        default: staging
 
 permissions:
   contents: read
@@ -154,7 +159,7 @@ jobs:
           if-no-files-found: error
 
   dispatch:
-    if: ${{ github.event_name == 'workflow_dispatch' && vars.RAILWAY_STAGING_READY == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'money-notice-list' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
@@ -178,6 +183,27 @@ jobs:
             'money-raw --backfill') pnpm run pipeline money-raw --backfill ;;
             *) echo "unknown command"; exit 2 ;;
           esac
+
+  notice-list:
+    # The Environment is the dispatch's; its own ready variable guards it, so a production list is
+    # never written by a run that holds only staging's values (D-588).
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.command == 'money-notice-list' && ((inputs.environment == 'staging' && vars.RAILWAY_STAGING_READY == 'true') || (inputs.environment == 'production' && vars.RAILWAY_PRODUCTION_READY == 'true')) }}
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 30
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # The list goes straight into this Environment's data bucket; nothing is uploaded.
+      - run: pnpm run pipeline money-notice-list
 
   promote:
     needs: [weekly, daily]
