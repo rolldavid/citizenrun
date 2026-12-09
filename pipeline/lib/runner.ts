@@ -122,7 +122,7 @@ export interface StageOutput {
 
 const FileEntrySchema = z.strictObject({
   /** An NDJSON file's name without `.ndjson.gz`, or a JSON file's whole name (`report.json`). */
-  name: z.string().regex(/^([a-z0-9_]+|[a-z0-9][a-z0-9_]*\.json)$/),
+  name: z.string().regex(/^([a-z0-9_]+|[a-z0-9][a-z0-9_-]*\.json)$/),
   rows: z.int().min(0),
   sha256: Hex64Schema,
 });
@@ -286,7 +286,7 @@ const FILE_SUFFIX = '.ndjson.gz';
 const NDJSON_GZ_TYPE = 'application/gzip';
 const JSON_TYPE = 'application/json';
 const FILE_NAME = /^[a-z0-9_]+$/;
-const JSON_FILE_NAME = /^[a-z0-9][a-z0-9_]*\.json$/;
+const JSON_FILE_NAME = /^[a-z0-9][a-z0-9_-]*\.json$/;
 
 /** The object name of a listed stage file: a JSON file keeps its name, an NDJSON file gains `.ndjson.gz`. */
 export function stageFileObjectName(name: string): string {

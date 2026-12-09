@@ -1,0 +1,252 @@
+// PIPE-records-bundle step 5: the byte-stable files in the load order, every measure part and
+// every body part present, empty when it has no row, so a missing row always means removed
+// (PC12B-48); the bundle's ATTRIBUTION.md; and the manifest.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { BRAND, BUNDLE_SCHEMA_REVISION, BUNDLE_SCHEMA_VERSION } from '@citizenrun/shared';
+import {
+  KindManifestSchema,
+  RECORDS_FILE_PART,
+  RECORDS_FILES_R7,
+  RECORDS_ROW_SCHEMAS,
+} from '@citizenrun/shared/kinds';
+import type { BIssueFamily, KindManifest, RecordsFileName } from '@citizenrun/shared/kinds';
+import { CLAIM_RULE_VERSION } from '@citizenrun/shared/record';
+import { AttributionSourceMissing, LICENCE_PARAGRAPH } from '../bundle/attribution.ts';
+import type { SourcesFile } from '../bundle/attribution.ts';
+import { encodeFile } from '../bundle/files.ts';
+import { REGISTER_FILES } from '../lib/data-files.ts';
+import { dataDir } from '../lib/paths.ts';
+import type { StageMeta } from '../lib/runner.ts';
+import { parseYamlWith } from '../lib/yaml.ts';
+import { byteOrder } from './bundle-assemble.ts';
+import type { FinalRows } from './bundle-assemble.ts';
+
+/** One encoded file of the bundle: its name, part, path and bytes. */
+export type EncodedFile = {
+  name: RecordsFileName;
+  part: string;
+  path: string;
+  bytes: Uint8Array;
+  sha256: string;
+  rows: number;
+};
+
+/** `<name>.ndjson.gz`, or `<name>/<part>.ndjson.gz` with `:` in the part written `_`. */
+export function filePath(name: string, part: string): string {
+  return part === '' ? `${name}.ndjson.gz` : `${name}/${part.replaceAll(':', '_')}.ndjson.gz`;
+}
+
+/**
+ * Each row's part: a measure-part row's is its measure's scope (or the scope whose output carried
+ * the measure); a body-part row's is its body (a member vote's, its roll call's body). `unknown`
+ * lists the rows with no part, which stop the publish.
+ */
+export function rowParts(
+  rows: FinalRows,
+  measureOrigin: ReadonlyMap<string, string>,
+): { partOf: (file: RecordsFileName, row: unknown) => string | null; unknown: string[] } {
+  const measureScope = new Map(measureOrigin);
+  for (const measure of rows.measures) measureScope.set(measure.source_key, measure.scope);
+  const rollCallBody = new Map(rows.roll_calls.map((r) => [r.source_key, r.body_key]));
+  const partOf = (file: RecordsFileName, row: unknown): string | null => {
+    const r = row as Record<string, unknown>;
+    switch (file) {
+      case 'measures':
+        return typeof r.scope === 'string' ? r.scope : null;
+      case 'measure_versions':
+      case 'measure_labels':
+      case 'measure_sponsors':
+        return measureScope.get(String(r.measure_key)) ?? null;
+      case 'roll_calls':
+      case 'record_body_members':
+      case 'position_claims':
+        return typeof r.body_key === 'string' ? r.body_key : null;
+      case 'member_votes':
+        return rollCallBody.get(String(r.roll_call_key)) ?? null;
+      case 'record_bodies':
+      case 'issue_families':
+      case 'person_quotes':
+      case 'label_changes':
+      case 'override_resolutions':
+      case 'record_report_resolutions':
+        return '';
+    }
+  };
+  const unknown: string[] = [];
+  for (const file of RECORDS_FILES_R7) {
+    if (RECORDS_FILE_PART[file] === 'none') continue;
+    for (const row of rows[file] as readonly { source_key: string }[]) {
+      if (partOf(file, row) === null) unknown.push(`${file} ${row.source_key}`);
+    }
+  }
+  return { partOf, unknown };
+}
+
+/**
+ * Every file of the bundle in the load order: unparted files once, each measure-part file once per
+ * scope in `scopes`' order and each body-part file once per body in `bodies`' order, each sorted by
+ * `source_key`, keys in schema order, gzip level 9 with a fixed header (PIPE-bundle-writer step 10).
+ */
+export function encodeRecordsFiles(
+  rows: FinalRows,
+  i: {
+    scopes: readonly string[];
+    bodies: readonly string[];
+    partOf: (file: RecordsFileName, row: unknown) => string | null;
+  },
+): EncodedFile[] {
+  const out: EncodedFile[] = [];
+  for (const name of RECORDS_FILES_R7) {
+    const kind = RECORDS_FILE_PART[name];
+    const all = rows[name] as readonly unknown[];
+    const parts = kind === 'none' ? [''] : kind === 'measure' ? i.scopes : i.bodies;
+    for (const part of parts) {
+      const selected = kind === 'none' ? all : all.filter((row) => i.partOf(name, row) === part);
+      const encoded = encodeFile(selected, RECORDS_ROW_SCHEMAS[name], name);
+      out.push({ name, part, path: filePath(name, part), ...encoded });
+    }
+  }
+  return out;
+}
+
+/** The greatest family version, compared as year, then the number after the dot; null with none. */
+export function greatestRubricVersion(families: readonly BIssueFamily[]): string | null {
+  let best: { year: number; n: number; text: string } | null = null;
+  for (const family of families) {
+    const [year, n] = family.version.split('.').map(Number);
+    if (year === undefined || n === undefined) continue;
+    if (best === null || year > best.year || (year === best.year && n > best.n)) {
+      best = { year, n, text: family.version };
+    }
+  }
+  return best?.text ?? null;
+}
+
+/** The union of the scope outputs' datasets; the later download date wins when an id repeats. */
+export function unionDatasets(metas: readonly StageMeta[]): KindManifest['datasets'] {
+  const out: KindManifest['datasets'] = {};
+  for (const meta of metas) {
+    for (const [id, dataset] of Object.entries(meta.datasets)) {
+      const before = out[id];
+      if (before === undefined || dataset.downloaded_on > before.downloaded_on) {
+        out[id] = {
+          edition: dataset.edition,
+          downloaded_on: dataset.downloaded_on,
+          source_url: dataset.source_url,
+        };
+      }
+    }
+  }
+  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => byteOrder(a, b)));
+}
+
+/** The manifest, parsed with KindManifestSchema. */
+export function recordsManifest(i: {
+  version: string;
+  createdAt: string;
+  gitSha: string;
+  scopes: readonly string[];
+  bodies: readonly string[];
+  families: readonly BIssueFamily[];
+  files: readonly EncodedFile[];
+  datasets: KindManifest['datasets'];
+  checks: readonly { name: string; passed: boolean; detail: string }[];
+}): KindManifest {
+  return KindManifestSchema.parse({
+    format: 'citizenrun-bundle',
+    kind: 'records',
+    version: i.version,
+    schema_version: BUNDLE_SCHEMA_VERSION,
+    schema_revision: BUNDLE_SCHEMA_REVISION,
+    created_at: i.createdAt,
+    git_sha: i.gitSha,
+    scopes: [...i.scopes],
+    bodies: [...i.bodies],
+    rule_version: CLAIM_RULE_VERSION,
+    rubric_version: greatestRubricVersion(i.families),
+    files: i.files.map((file) => ({
+      name: file.name,
+      part: file.part,
+      path: file.path,
+      sha256: file.sha256,
+      bytes: file.bytes.byteLength,
+      rows: file.rows,
+    })),
+    datasets: i.datasets,
+    checks: i.checks.map((check) => ({ ...check })),
+    reports_path: `reports/records/${i.version}/`,
+    attribution_path: `bundles/${i.version}/ATTRIBUTION.md`,
+  });
+}
+
+/** data/sources.yaml, read once per bundle. */
+export function readSourcesFile(): SourcesFile {
+  const file = REGISTER_FILES.sources.file;
+  return parseYamlWith(
+    readFileSync(join(dataDir(), file), 'utf8'),
+    file,
+    REGISTER_FILES.sources.schema,
+  );
+}
+
+export const RECORDS_CREDITS = [
+  'Open States',
+  'Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database',
+  'GovInfo, U.S. Government Publishing Office',
+] as const;
+
+export const QUOTED_PERSONS_SENTENCE =
+  'Quoted words of persons are outside the data licence and remain theirs.';
+
+/** The dataset id of a manifest key: `<id>`, `<id>@<edition>` or `<id>:<part>`. */
+function datasetId(key: string): string {
+  const at = key.search(/[@:]/);
+  return at === -1 ? key : key.slice(0, at);
+}
+
+/**
+ * The records bundle's ATTRIBUTION.md (B-attribution; CTL-115): the CC BY 4.0 line, one line per
+ * dataset of the manifest with its publisher, edition and licence, the required credits, and the
+ * sentence that quoted words of persons are outside the data licence. Throws
+ * AttributionSourceMissing for a dataset with no entry in data/sources.yaml.
+ */
+export function renderRecordsAttribution(
+  manifest: Pick<KindManifest, 'version' | 'created_at' | 'datasets'>,
+  sources: SourcesFile,
+): string {
+  const byId = new Map(sources.map((entry) => [entry.id, entry]));
+  const lines: string[] = [];
+  for (const key of Object.keys(manifest.datasets).sort(byteOrder)) {
+    const entry = byId.get(datasetId(key));
+    const used = manifest.datasets[key];
+    if (entry === undefined || entry.forbidden || entry.link_only === true) {
+      throw new AttributionSourceMissing(datasetId(key));
+    }
+    if (used === undefined) continue;
+    const part = key === entry.id ? '' : ` (${key.slice(entry.id.length + 1)})`;
+    lines.push(
+      `- ${entry.attribution ?? entry.publisher}. ${entry.name}${part}, edition ${used.edition}, ` +
+        `downloaded ${used.downloaded_on}. Licence: ${entry.licence_spdx ?? 'no licence stated'}. ` +
+        `Source: ${used.source_url}`,
+    );
+  }
+  return [
+    '# Data attribution',
+    '',
+    `${BRAND.displayName} records bundle ${manifest.version}, built ${manifest.created_at.slice(0, 10)}.`,
+    '',
+    LICENCE_PARAGRAPH,
+    '',
+    '## Datasets',
+    '',
+    ...(lines.length === 0 ? ['None in this bundle.'] : lines),
+    '',
+    '## Credits',
+    '',
+    ...RECORDS_CREDITS.map((credit) => `- ${credit}`),
+    '',
+    QUOTED_PERSONS_SENTENCE,
+    '',
+  ].join('\n');
+}
