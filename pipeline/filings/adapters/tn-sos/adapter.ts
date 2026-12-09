@@ -271,9 +271,18 @@ function readRecord(
   const { district } = splitOffice(officeText);
   const partyCell = cell(record, COLUMN.party);
   const party = partyCell === '' ? null : tnParty(partyCell);
-  if (election.kind === 'primary' && party === 'independent') {
+  // On a date that holds party primaries (August: the state primaries beside the county general
+  // election), a party's candidate on a state list runs in that party's primary, and an independent
+  // runs in November, on the November list.
+  const onDate = parse.elections.filter(
+    (candidate) => candidate.date === election.date && candidate.kind === 'primary',
+  );
+  if (onDate.length > 0 && party === 'independent') {
     return 'withheld';
   }
+  const electionKind: ElectionKind = onDate.some((candidate) => candidate.party === party)
+    ? 'primary'
+    : election.kind;
   const wide = width === PRIMARY_HEADER.length;
   const statusCell = wide ? cell(record, COLUMN.status) : '';
   const status =
@@ -293,7 +302,7 @@ function readRecord(
     election_date: election.date,
     source_url: sourceUrl,
   };
-  return { row: draft, electionKind: election.kind, officeHint: resolveOffice(draft, parse) };
+  return { row: draft, electionKind, officeHint: resolveOffice(draft, parse) };
 }
 
 const BOM = String.fromCharCode(0xfeff);

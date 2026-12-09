@@ -307,6 +307,14 @@ describe('the August primary lists', () => {
         kind: 'primary',
         party: 'democratic',
       },
+      // The county general elections of the same day outnumber the state primaries.
+      ...['a', 'b', 'c'].map((county) => ({
+        key: `tn-county-${county}|2026-08-06|general|`,
+        officeSlug: `tn-county-${county}`,
+        date: '2026-08-06',
+        kind: 'general' as const,
+        party: null,
+      })),
     ],
   };
 
@@ -364,6 +372,8 @@ describe('the August primary lists', () => {
     expect(fixture?.electionKind).toBe('primary');
     expect(fixture?.officeHint).toBe('tn-governor-of-tennessee');
     expect(byName.get('Third Person')?.row.filed_on).toBeNull();
+    expect(byName.get('Third Person')?.electionKind).toBe('primary');
+    expect(byName.get('Fifth Person')?.electionKind).toBe('general');
     expect(byName.get('Fifth Person')?.row.election_date).toBe('2026-11-03');
     expect(byName.get('Fifth Person')?.row.filed_on).toBeNull();
     for (const filing of result.rows) {
