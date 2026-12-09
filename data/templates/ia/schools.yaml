@@ -1,0 +1,239 @@
+# Iowa: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/ia/).
+schema_version: 1
+state: 'IA'
+calendar_pages:
+  - url: 'https://www.storycountyiowa.gov/DocumentCenter/View/16494/3yr-Election-Calendar-25_27'
+    scope: 'school_district'
+    notes: 'State of Iowa Election Calendar for 2025 to 2027: the regular city/school election day and its candidate filing period.'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '01 - ELEMENTARY ONLY'
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://www.legis.iowa.gov/docs/code/39.24.pdf'
+      quote: 'Members of boards of directors of community and independent school districts, and boards of directors of merged areas shall be elected at the school election.'
+      citation: 'Iowa Code § 39.24'
+    offices:
+      # The general-law board of five (277.23(1)); a district that includes all of a city of
+      # 15,000 or more, or whose voters or board authorized seven, is a local exception (D-330).
+      - key: 'school-board'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.legis.iowa.gov/docs/code/277.pdf'
+            quote: 'In any district including all of a city of fifteen thousand or more population and in any district in which the voters, or the board as provided in section 275.23A, subsection 2, have authorized seven directors, the board shall consist of seven members; in all other districts the board shall consist of five members.'
+            citation: 'Iowa Code § 277.23(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.legis.iowa.gov/docs/code/277.pdf'
+          quote: 'In any district including all of a city of fifteen thousand or more population and in any district in which the voters, or the board as provided in section 275.23A, subsection 2, have authorized seven directors, the board shall consist of seven members; in all other districts the board shall consist of five members.'
+          citation: 'Iowa Code § 277.23(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.24.pdf'
+          quote: 'Their terms of office shall be four years, except as otherwise provided by section 260C.11, 260C.13, 275.23A, 275.37, or 275.37A.'
+          citation: 'Iowa Code § 39.24'
+        term_limit_terms: null
+        schedule: 'ia_school_regular'
+        track_set: 'ia_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.legis.iowa.gov/docs/code/49.pdf'
+          quote: 'any other nonpartisan candidate in a city or school election, appearing on the ballot of the election in progress'
+          citation: 'Iowa Code § 49.104(1)(e)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.legis.iowa.gov/docs/code/277.pdf'
+          quote: 'Notwithstanding any contrary provision of the Code, a member of the board of directors of a school district shall not receive compensation directly from the school board unless the compensation is for part-time or temporary employment and does not exceed the limitation set forth in section 279.7A.'
+          citation: 'Iowa Code § 277.27'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an eligible elector of the school district or of the director district'
+            source_url: 'https://www.legis.iowa.gov/docs/code/277.pdf'
+            quote: 'A member of the board shall, at the time of election or appointment, be an eligible elector of the corporation or subdistrict.'
+            citation: 'Iowa Code § 277.27'
+          - kind: 'other'
+            value: 'not convicted of a felony or other infamous crime without the rights restored'
+            source_url: 'https://www.legis.iowa.gov/docs/code/277.pdf'
+            quote: 'The affidavit shall also state that the candidate is aware that the candidate is disqualified from holding office if the candidate has been convicted of a felony or other infamous crime and the candidate’s rights have not been restored by the governor or by the president of the United States.'
+            citation: 'Iowa Code § 277.4(2)(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        # Directors serve four-year terms and part of the board is chosen at each biennial regular
+        # election, in a split each district's history sets (D-993 item 1).
+        elected_in_part:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/277.pdf'
+          quote: 'In districts having five directors, three shall be elected for two years, and two for four years.'
+          citation: 'Iowa Code § 277.25(2)'
+  - key: 'merged-area'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://www.legis.iowa.gov/docs/code/39.24.pdf'
+      quote: 'Members of boards of directors of community and independent school districts, and boards of directors of merged areas shall be elected at the school election.'
+      citation: 'Iowa Code § 39.24'
+    offices:
+      - key: 'dmacc-board-of-directors'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: '^Des Moines Area Community College$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 9
+            source_url: 'https://dmacc.edu/about/leadership.html'
+            quote: 'District 9 : That portion of DES MOINES INDEPENDENT school that is contained in the following'
+            citation: 'Des Moines Area Community College, Board of Directors (director districts)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://dmacc.edu/about/leadership.html'
+          quote: 'District 9 : That portion of DES MOINES INDEPENDENT school that is contained in the following'
+          citation: 'Des Moines Area Community College, Board of Directors (director districts)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+          quote: 'The term of a member of the board of directors is four years and commences at the organizational meeting.'
+          citation: 'Iowa Code § 260C.11(1)'
+        term_limit_terms: null
+        schedule: 'ia_school_regular'
+        track_set: 'ia_school_college'
+        partisan:
+          value: false
+          source_url: 'https://www.legis.iowa.gov/docs/code/49.pdf'
+          quote: 'any other nonpartisan candidate in a city or school election, appearing on the ballot of the election in progress'
+          citation: 'Iowa Code § 49.104(1)(e)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a resident of the director district'
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Members of the board shall be residents of the district from which elected.'
+            citation: 'Iowa Code § 260C.11(1)'
+          - kind: 'other'
+            value: 'not a member of a local school board or of an area education agency board'
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'A member shall not serve on the board of directors who is a member of a board of directors of a local school district or a member of an area education agency board.'
+            citation: 'Iowa Code § 260C.11(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'kirkwood-board-of-trustees'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: '^Kirkwood Community College$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 9
+            source_url: 'https://www.kirkwood.edu/about-us/trustees/index'
+            quote: 'Elected: 2021 District 9 District Info:'
+            citation: 'Kirkwood Community College, Board of Trustees (director districts)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://www.kirkwood.edu/about-us/trustees/index'
+          quote: 'Elected: 2021 District 9 District Info:'
+          citation: 'Kirkwood Community College, Board of Trustees (director districts)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+          quote: 'The term of a member of the board of directors is four years and commences at the organizational meeting.'
+          citation: 'Iowa Code § 260C.11(1)'
+        term_limit_terms: null
+        schedule: 'ia_school_regular'
+        track_set: 'ia_school_college'
+        partisan:
+          value: false
+          source_url: 'https://www.legis.iowa.gov/docs/code/49.pdf'
+          quote: 'any other nonpartisan candidate in a city or school election, appearing on the ballot of the election in progress'
+          citation: 'Iowa Code § 49.104(1)(e)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a resident of the director district'
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Members of the board shall be residents of the district from which elected.'
+            citation: 'Iowa Code § 260C.11(1)'
+          - kind: 'other'
+            value: 'not a member of a local school board or of an area education agency board'
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'A member shall not serve on the board of directors who is a member of a board of directors of a local school district or a member of an area education agency board.'
+            citation: 'Iowa Code § 260C.11(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Each merged area sets its own number of director districts, five to nine (260C.11(2),
+      # 260C.13(1)): a merged area no source read sizes gets this entry's office.
+      - key: 'community-college-board-placeholder'
+        office_type: 'community-college-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ia_school_regular'
+        track_set: 'ia_school_college'
+        partisan:
+          value: false
+          source_url: 'https://www.legis.iowa.gov/docs/code/49.pdf'
+          quote: 'any other nonpartisan candidate in a city or school election, appearing on the ballot of the election in progress'
+          citation: 'Iowa Code § 49.104(1)(e)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
