@@ -1,0 +1,926 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "887be016-0b09-4020-b122-f8d253f62ed4",
+  "prevIds": [
+    "aee729d1-ae4c-4662-9b2c-ff31d60d379f"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "person_quotes"
+      ],
+      "writes": [
+        "s|tbl|public.person_quotes",
+        "n|tbl|public.person_quotes",
+        "e|tbl|public.person_quotes",
+        "n|rel|public.person_quotes",
+        "n|type|public.person_quotes",
+        "n|rel|public.person_quotes_pkey",
+        "n|rel|public.person_quotes_source_key_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "person_replies"
+      ],
+      "writes": [
+        "s|tbl|public.person_replies",
+        "n|tbl|public.person_replies",
+        "e|tbl|public.person_replies",
+        "n|rel|public.person_replies",
+        "n|type|public.person_replies",
+        "n|rel|public.person_replies_pkey",
+        "n|rel|public.person_replies_person_issue_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "person_quotes",
+        "person_quotes_one_current"
+      ],
+      "writes": [
+        "s|idx|public.person_quotes_one_current",
+        "n|idx|public.person_quotes_one_current",
+        "e|idx|public.person_quotes_one_current",
+        "n|rel|public.person_quotes_one_current"
+      ],
+      "reads": [
+        "n|tbl|public.person_quotes",
+        "n|sch|public",
+        "n|col|public.person_quotes.person_id",
+        "n|col|public.person_quotes.issue_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "person_quotes",
+        "person_quotes_person"
+      ],
+      "writes": [
+        "s|idx|public.person_quotes_person",
+        "n|idx|public.person_quotes_person",
+        "e|idx|public.person_quotes_person",
+        "n|rel|public.person_quotes_person"
+      ],
+      "reads": [
+        "n|tbl|public.person_quotes",
+        "n|sch|public",
+        "n|col|public.person_quotes.person_id",
+        "n|col|public.person_quotes.issue_id",
+        "n|col|public.person_quotes.checked_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "person_quotes",
+        "person_quotes_roll_call"
+      ],
+      "writes": [
+        "s|idx|public.person_quotes_roll_call",
+        "n|idx|public.person_quotes_roll_call",
+        "e|idx|public.person_quotes_roll_call",
+        "n|rel|public.person_quotes_roll_call"
+      ],
+      "reads": [
+        "n|tbl|public.person_quotes",
+        "n|sch|public",
+        "n|col|public.person_quotes.roll_call_id",
+        "n|col|public.person_quotes.person_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "person_replies",
+        "person_replies_author"
+      ],
+      "writes": [
+        "s|idx|public.person_replies_author",
+        "n|idx|public.person_replies_author",
+        "e|idx|public.person_replies_author",
+        "n|rel|public.person_replies_author"
+      ],
+      "reads": [
+        "n|tbl|public.person_replies",
+        "n|sch|public",
+        "n|col|public.person_replies.author_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "person_quotes"
+      ],
+      "writes": [
+        "s|fk|public.person_quotes.person_quotes_person_id_fkey",
+        "n|fk|public.person_quotes.person_quotes_person_id_fkey",
+        "e|fk|public.person_quotes.person_quotes_person_id_fkey",
+        "n|con|public.person_quotes.person_quotes_person_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.person_quotes",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.person_quotes.person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "person_quotes"
+      ],
+      "writes": [
+        "s|fk|public.person_quotes.person_quotes_issue_id_fkey",
+        "n|fk|public.person_quotes.person_quotes_issue_id_fkey",
+        "e|fk|public.person_quotes.person_quotes_issue_id_fkey",
+        "n|con|public.person_quotes.person_quotes_issue_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.person_quotes",
+        "n|sch|public",
+        "n|tbl|public.issues",
+        "n|sch|public",
+        "n|col|public.person_quotes.issue_id",
+        "n|col|public.issues.id",
+        "e|uniqueness|public.issues.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "person_quotes"
+      ],
+      "writes": [
+        "s|fk|public.person_quotes.person_quotes_roll_call_id_fkey",
+        "n|fk|public.person_quotes.person_quotes_roll_call_id_fkey",
+        "e|fk|public.person_quotes.person_quotes_roll_call_id_fkey",
+        "n|con|public.person_quotes.person_quotes_roll_call_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.person_quotes",
+        "n|sch|public",
+        "n|tbl|public.roll_calls",
+        "n|sch|public",
+        "n|col|public.person_quotes.roll_call_id",
+        "n|col|public.roll_calls.id",
+        "e|uniqueness|public.roll_calls.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "person_replies"
+      ],
+      "writes": [
+        "s|fk|public.person_replies.person_replies_person_id_fkey",
+        "n|fk|public.person_replies.person_replies_person_id_fkey",
+        "e|fk|public.person_replies.person_replies_person_id_fkey",
+        "n|con|public.person_replies.person_replies_person_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.person_replies",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.person_replies.person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "person_replies"
+      ],
+      "writes": [
+        "s|fk|public.person_replies.person_replies_issue_id_fkey",
+        "n|fk|public.person_replies.person_replies_issue_id_fkey",
+        "e|fk|public.person_replies.person_replies_issue_id_fkey",
+        "n|con|public.person_replies.person_replies_issue_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.person_replies",
+        "n|sch|public",
+        "n|tbl|public.issues",
+        "n|sch|public",
+        "n|col|public.person_replies.issue_id",
+        "n|col|public.issues.id",
+        "e|uniqueness|public.issues.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "person_replies"
+      ],
+      "writes": [
+        "s|fk|public.person_replies.person_replies_author_id_fkey",
+        "n|fk|public.person_replies.person_replies_author_id_fkey",
+        "e|fk|public.person_replies.person_replies_author_id_fkey",
+        "n|con|public.person_replies.person_replies_author_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.person_replies",
+        "n|sch|public",
+        "n|tbl|public.users",
+        "n|sch|public",
+        "n|col|public.person_replies.author_id",
+        "n|col|public.users.id",
+        "e|uniqueness|public.users.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "person_quotes",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "person_replies",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "issue_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "roll_call_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "quote",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "source_kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "source_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "page_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "replaced_by",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_replies",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_replies",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_replies",
+        "name": "issue_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_replies",
+        "name": "author_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_replies",
+        "name": "body",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_replies",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_replies",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "person_quotes_one_current",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "person_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "issue_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "replaced_by is null and roll_call_id is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "person_quotes_person",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "person_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "issue_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "checked_at",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": true,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "person_quotes_roll_call",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "roll_call_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "person_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "roll_call_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_replies",
+        "name": "person_replies_author",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "author_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "person_quotes_person_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "person_quotes_issue_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "issue_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "issues",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "person_quotes_roll_call_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "roll_call_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "roll_calls",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_replies",
+        "name": "person_replies_person_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_replies",
+        "name": "person_replies_issue_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "issue_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "issues",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_replies",
+        "name": "person_replies_author_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "author_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "users",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "person_quotes_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_replies",
+        "name": "person_replies_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "person_quotes_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_replies",
+        "name": "person_replies_person_issue_key",
+        "nameExplicit": true,
+        "columns": [
+          "person_id",
+          "issue_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "person_quotes_source_kind_check",
+        "value": "source_kind in (\n    'official_site', 'campaign_site', 'filed_questionnaire', 'official_statement')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "person_quotes_replaced_check",
+        "value": "replaced_by is distinct from id",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "person_quotes",
+        "name": "person_quotes_source_url_check",
+        "value": "source_url like 'https://%'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

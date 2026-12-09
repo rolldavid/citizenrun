@@ -1,0 +1,23 @@
+{
+  "state": "MO",
+  "counties": [
+    "29051"
+  ],
+  "captured_at": "2026-12-07T22:50:39.905Z",
+  "stage1_finished_at": "2026-12-06T18:18:58.966Z",
+  "stage2_finished_at": "2026-12-04T11:38:34.533Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 1,
+    "districts": 1,
+    "district_fallbacks": 0,
+    "geometry": 1,
+    "listing": 0,
+    "known_refs": 207
+  },
+  "transformations": [
+    "Kept the state's own jurisdiction and its tiger:state district with its geometry row, and no unit of any county.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

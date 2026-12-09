@@ -1,0 +1,6 @@
+{
+  "origin": "generated with ffmpeg testsrc2 and a 440 Hz sine, 6 seconds",
+  "licence": "CC0-1.0",
+  "bytes": 1177088,
+  "sha256": "4b89e70591a9463b0620f50ed1f696c33da710a1921b88bdb03fbb0dfbceff84"
+}

@@ -1,13 +1,22 @@
 import {
   accountNoticeRow,
+  adminAlertRow,
+  commentRow,
   deadlineChangedRow,
   declarations,
+  followRow,
+  likeRow,
+  likes,
   notifications,
   publicDeclarationRow,
+  replyRow,
+  reportOutcomeRow,
+  tagRow,
 } from '@citizenrun/db';
 import {
   captureLogs,
   getTestDb,
+  insertBlock,
   insertBookmark,
   insertComment,
   insertDataBundle,
@@ -16,9 +25,13 @@ import {
   insertElection,
   insertFollow,
   insertJurisdiction,
+  insertLegalHold,
+  insertLike,
   insertOffice,
   insertPerson,
   insertPost,
+  insertPostTag,
+  insertRemovalRequest,
   insertReport,
   insertRepost,
   insertUser,
@@ -27,14 +40,15 @@ import type { DeclarationOverrides } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
 import type { DeadlineChange, JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
-import { asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { CaptureMailer } from '../../testing/fakes/mailer.ts';
 import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
 import { notifyEvent } from './event.ts';
 
 // J-notify.event and TEST-notify-rules' rows: the declaration half of `new filing or
-// public declaration`, `deadline changed`, and `decisions and notices` (`export_ready`).
+// public declaration`, `deadline changed`, `decisions and notices`, and the social rows (like,
+// comment, reply, follow, tag) under the block rule (CTL-49, CTL-50, INV-46).
 
 const NOW = '2027-03-02T15:00:00.000Z';
 const TODAY = '2027-03-02';
@@ -46,8 +60,8 @@ const SUSPENDED = { status: 'suspended', suspendedAt: new Date('2027-02-01T00:00
 
 type NotifyEvent = JobPayload<'notify.event'>;
 
-async function run(payload: NotifyEvent) {
-  const result = await runJob(notifyEvent, payload, { clock: new FakeClock(NOW) });
+async function run(payload: NotifyEvent, at: string = NOW) {
+  const result = await runJob(notifyEvent, payload, { clock: new FakeClock(at) });
   expect(result.outcome, String(result.error)).toBe('completed');
   return result;
 }
@@ -652,53 +666,44 @@ describe('J-notify.event account_notice', () => {
     ]);
   });
 
-  it('account notices other than the export are left for their milestone', async () => {
-    const user = await insertUser(getTestDb());
-    await run({
-      event: 'account_notice',
-      userId: user.id,
-      kind: 'suspended',
-      subjectType: 'user',
-      subjectId: user.id,
-    });
+  it('the links notices are left for their milestone', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const person = await insertPerson(db, { claimedBy: user.id });
+    for (const kind of ['links_approved', 'links_rejected'] as const) {
+      captureLogs().clear();
+      await run({
+        event: 'account_notice',
+        userId: user.id,
+        kind,
+        subjectType: 'person',
+        subjectId: person.id,
+      });
+      expect(logLines('notify.event.unsupported')).toEqual([
+        expect.objectContaining({ level: 'warn', notifyEvent: 'account_notice', kind }),
+      ]);
+      const [line] = captureLogs().lines.filter(
+        (entry) => entry.parsed.event === 'notify.event.unsupported',
+      );
+      expect(line?.raw).not.toContain(user.id);
+    }
     expect(await rows()).toEqual([]);
     expect(await peekQueue('notify.push')).toEqual([]);
     expect(await peekQueue('notify.email')).toEqual([]);
-    const unsupported = logLines('notify.event.unsupported');
-    expect(unsupported).toEqual([
-      expect.objectContaining({
-        level: 'warn',
-        event: 'notify.event.unsupported',
-        notifyEvent: 'account_notice',
-        kind: 'suspended',
-      }),
-    ]);
-    const [line] = captureLogs().lines.filter(
-      (entry) => entry.parsed.event === 'notify.event.unsupported',
-    );
-    expect(line?.raw).toContain('"kind":"suspended"');
-    expect(line?.raw).not.toContain(user.id);
   });
 });
 
-describe('J-notify.event early events', () => {
-  it('events this milestone sends early are left for their step', async () => {
+describe('J-notify.event later events', () => {
+  it('a repost and a follow of a person are left for their milestones', async () => {
     const db = getTestDb();
     const author = await insertUser(db);
     const actor = await insertUser(db);
     const post = await insertPost(db, { authorId: author.id });
-    const comment = await insertComment(db, { postId: post.id, authorId: actor.id });
     const repost = await insertRepost(db, { original: post.id, authorId: actor.id });
-    const report = await insertReport(db, { reporterId: actor.id, targetId: post.id });
     const person = await insertPerson(db);
     const events: NotifyEvent[] = [
-      { event: 'like', postId: post.id, actorId: actor.id },
-      { event: 'comment_live', commentId: comment.id },
       { event: 'repost', repostId: repost.id },
-      { event: 'follow', followerId: actor.id, targetType: 'user', targetId: author.id },
       { event: 'follow', followerId: actor.id, targetType: 'person', targetId: person.id },
-      { event: 'post_live', postId: post.id },
-      { event: 'report_decided', reportId: report.id },
     ];
     for (const event of events) {
       captureLogs().clear();
@@ -862,11 +867,12 @@ describe('admin alerts', () => {
 
   it('a moderation alert links to the admin queue', async () => {
     await twoAdmins();
+    const post = await insertPost(getTestDb(), { status: 'held' });
     await run({
       event: 'admin_alert',
       kind: 'auto_hidden',
       subjectType: 'post',
-      subjectId: newId(),
+      subjectId: post.id,
     });
     const mailer = new CaptureMailer();
     await runQueued({ queues: ['notify.email'], clock: new FakeClock(NOW), mailer });
@@ -928,5 +934,704 @@ describe('admin alerts', () => {
       subjectId: newId(),
     });
     expect(await rows()).toHaveLength(2);
+  });
+});
+
+// The push and email jobs queued so far, by kind.
+async function pushJobs() {
+  return (await peekQueue('notify.push')).map((job) => ({
+    data: job.data,
+    singletonKey: job.singletonKey,
+  }));
+}
+
+async function emailJobs() {
+  return (await peekQueue('notify.email')).map((job) => job.data);
+}
+
+describe('J-notify.event like', () => {
+  it("a like notifies the post's author once a day per actor", async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const actor = await insertUser(db);
+    const post = await insertPost(db, { authorId: author.id });
+    await insertLike(db, { userId: actor.id, postId: post.id });
+    const event: NotifyEvent = { event: 'like', postId: post.id, actorId: actor.id };
+    await run(event);
+    await run(event);
+    // An unlike and a new like the same UTC day.
+    await db.delete(likes).where(and(eq(likes.userId, actor.id), eq(likes.postId, post.id)));
+    await insertLike(db, { userId: actor.id, postId: post.id });
+    await run(event);
+
+    expect(await rows()).toEqual([
+      stored(likeRow({ postId: post.id, actorId: actor.id, utcDate: TODAY }), author.id),
+    ]);
+    expect(await pushJobs()).toEqual([
+      {
+        data: { kind: 'group', userId: author.id, type: 'like', sessionIds: null },
+        singletonKey: `${author.id}:like`,
+      },
+    ]);
+    // A like is never emailed.
+    expect(await emailJobs()).toEqual([]);
+  });
+
+  it("liking one's own post notifies nobody", async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const post = await insertPost(db, { authorId: author.id });
+    await insertLike(db, { userId: author.id, postId: post.id });
+    await run({ event: 'like', postId: post.id, actorId: author.id });
+    expect(await rows()).toEqual([]);
+    expect(await pushJobs()).toEqual([]);
+  });
+
+  it('a like that is gone notifies nobody', async () => {
+    const db = getTestDb();
+    const actor = await insertUser(db);
+    const post = await insertPost(db);
+    await run({ event: 'like', postId: post.id, actorId: actor.id });
+    expect(await rows()).toEqual([]);
+    expect(logLines('notify.event.dropped')).toEqual([
+      expect.objectContaining({ notifyEvent: 'like', reason: 'gone' }),
+    ]);
+  });
+});
+
+describe('J-notify.event comment_live', () => {
+  it("a top-level comment notifies the post's author with comment", async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const commenter = await insertUser(db);
+    const post = await insertPost(db, { authorId: author.id });
+    const comment = await insertComment(db, { postId: post.id, authorId: commenter.id });
+    await run({ event: 'comment_live', commentId: comment.id });
+    expect(await rows()).toEqual([
+      stored(
+        commentRow({
+          commentId: comment.id,
+          postId: post.id,
+          actorId: commenter.id,
+          utcDate: TODAY,
+        }),
+        author.id,
+      ),
+    ]);
+    expect(await pushJobs()).toEqual([
+      {
+        data: { kind: 'group', userId: author.id, type: 'comment', sessionIds: null },
+        singletonKey: `${author.id}:comment`,
+      },
+    ]);
+    expect(await emailJobs()).toEqual([]);
+  });
+
+  it("a reply notifies the parent's author with reply and not the post's author", async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const parentAuthor = await insertUser(db);
+    const replier = await insertUser(db);
+    const post = await insertPost(db, { authorId: author.id });
+    const parent = await insertComment(db, { postId: post.id, authorId: parentAuthor.id });
+    const reply = await insertComment(db, {
+      postId: post.id,
+      authorId: replier.id,
+      parentId: parent.id,
+    });
+    await run({ event: 'comment_live', commentId: reply.id });
+    expect(await rows()).toEqual([
+      stored(
+        replyRow({
+          replyId: reply.id,
+          postId: post.id,
+          parentId: parent.id,
+          actorId: replier.id,
+          utcDate: TODAY,
+        }),
+        parentAuthor.id,
+      ),
+    ]);
+    expect(await rows(author.id)).toEqual([]);
+  });
+
+  it('a comment that is no longer live notifies nobody', async () => {
+    const db = getTestDb();
+    const post = await insertPost(db);
+    for (const status of ['pending', 'held', 'removed'] as const) {
+      captureLogs().clear();
+      const comment = await insertComment(db, { postId: post.id, status });
+      await run({ event: 'comment_live', commentId: comment.id });
+      expect(logLines('notify.event.dropped'), status).toEqual([
+        expect.objectContaining({ reason: 'not_live' }),
+      ]);
+    }
+    await run({ event: 'comment_live', commentId: newId() });
+    expect(await rows()).toEqual([]);
+    expect(await pushJobs()).toEqual([]);
+  });
+});
+
+describe('J-notify.event follow', () => {
+  it('a follow notifies the followed user', async () => {
+    const db = getTestDb();
+    const follower = await insertUser(db);
+    const followed = await insertUser(db);
+    await insertFollow(db, { followerId: follower.id, targetType: 'user', targetId: followed.id });
+    const event: NotifyEvent = {
+      event: 'follow',
+      followerId: follower.id,
+      targetType: 'user',
+      targetId: followed.id,
+    };
+    await run(event);
+    await run(event);
+    expect(await rows()).toEqual([
+      stored(
+        followRow({ recipientId: followed.id, actorId: follower.id, utcDate: TODAY }),
+        followed.id,
+      ),
+    ]);
+    expect(await pushJobs()).toEqual([
+      {
+        data: { kind: 'group', userId: followed.id, type: 'follow', sessionIds: null },
+        singletonKey: `${followed.id}:follow`,
+      },
+    ]);
+  });
+
+  it('a follow that is gone notifies nobody', async () => {
+    const db = getTestDb();
+    const follower = await insertUser(db);
+    const followed = await insertUser(db);
+    await run({
+      event: 'follow',
+      followerId: follower.id,
+      targetType: 'user',
+      targetId: followed.id,
+    });
+    expect(await rows()).toEqual([]);
+  });
+
+  it('a follow event for a person is left for its milestone', async () => {
+    const db = getTestDb();
+    const follower = await insertUser(db);
+    const person = await insertPerson(db, { claimedBy: (await insertUser(db)).id });
+    await run({
+      event: 'follow',
+      followerId: follower.id,
+      targetType: 'person',
+      targetId: person.id,
+    });
+    expect(await rows()).toEqual([]);
+    expect(logLines('notify.event.unsupported')).toEqual([
+      expect.objectContaining({ notifyEvent: 'follow', targetType: 'person' }),
+    ]);
+  });
+});
+
+describe('J-notify.event post_live', () => {
+  it('a post that tags a user notifies them once', async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const tagged = await insertUser(db);
+    const post = await insertPost(db, { authorId: author.id });
+    await insertPostTag(db, { postId: post.id, targetType: 'user', targetId: tagged.id });
+    await run({ event: 'post_live', postId: post.id });
+    await run({ event: 'post_live', postId: post.id });
+    expect(await rows()).toEqual([
+      stored(tagRow({ postId: post.id, authorId: author.id }), tagged.id),
+    ]);
+    expect(await pushJobs()).toEqual([
+      {
+        data: { kind: 'group', userId: tagged.id, type: 'tag', sessionIds: null },
+        singletonKey: `${tagged.id}:tag`,
+      },
+    ]);
+    expect(await emailJobs()).toEqual([]);
+  });
+
+  it("a post that tags a claimed person notifies that person's claimed_by user once", async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const owner = await insertUser(db);
+    const person = await insertPerson(db, { claimedBy: owner.id });
+    const post = await insertPost(db, { authorId: author.id });
+    await insertPostTag(db, { postId: post.id, targetType: 'person', targetId: person.id });
+    await run({ event: 'post_live', postId: post.id });
+    expect(await rows()).toEqual([
+      stored(tagRow({ postId: post.id, authorId: author.id }), owner.id),
+    ]);
+  });
+
+  it('a user reached as a tag and as a claimed owner gets one row', async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const owner = await insertUser(db);
+    const person = await insertPerson(db, { claimedBy: owner.id });
+    const post = await insertPost(db, { authorId: author.id });
+    await insertPostTag(db, { postId: post.id, targetType: 'person', targetId: person.id });
+    await insertPostTag(db, { postId: post.id, targetType: 'user', targetId: owner.id });
+    await run({ event: 'post_live', postId: post.id });
+    expect(await rows()).toHaveLength(1);
+    expect(await rows(owner.id)).toHaveLength(1);
+  });
+
+  it('tag_policy none gets nothing', async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const closed = await insertUser(db, { tagPolicy: 'none' });
+    const post = await insertPost(db, { authorId: author.id });
+    await insertPostTag(db, { postId: post.id, targetType: 'user', targetId: closed.id });
+    await run({ event: 'post_live', postId: post.id });
+    expect(await rows()).toEqual([]);
+  });
+
+  it('a held post notifies nobody', async () => {
+    const db = getTestDb();
+    const author = await insertUser(db);
+    const tagged = await insertUser(db);
+    const post = await insertPost(db, { authorId: author.id, status: 'held' });
+    await insertPostTag(db, { postId: post.id, targetType: 'user', targetId: tagged.id });
+    await run({ event: 'post_live', postId: post.id });
+    expect(await rows()).toEqual([]);
+    expect(logLines('notify.event.dropped')).toEqual([
+      expect.objectContaining({ notifyEvent: 'post_live', reason: 'not_live' }),
+    ]);
+  });
+});
+
+describe('J-notify.event and blocks', () => {
+  it('no notification reaches a user about a blocked actor', async () => {
+    const db = getTestDb();
+    const a = await insertUser(db);
+    const b = await insertUser(db);
+    await insertBlock(db, { blockerId: a.id, blockedId: b.id });
+    const post = await insertPost(db, { authorId: a.id });
+    const own = await insertComment(db, { postId: post.id, authorId: a.id });
+    await insertLike(db, { userId: b.id, postId: post.id });
+    const comment = await insertComment(db, { postId: post.id, authorId: b.id });
+    const reply = await insertComment(db, { postId: post.id, authorId: b.id, parentId: own.id });
+    await insertFollow(db, { followerId: b.id, targetType: 'user', targetId: a.id });
+    const tagging = await insertPost(db, { authorId: b.id });
+    await insertPostTag(db, { postId: tagging.id, targetType: 'user', targetId: a.id });
+
+    const events: NotifyEvent[] = [
+      { event: 'like', postId: post.id, actorId: b.id },
+      { event: 'comment_live', commentId: comment.id },
+      { event: 'comment_live', commentId: reply.id },
+      { event: 'follow', followerId: b.id, targetType: 'user', targetId: a.id },
+      { event: 'post_live', postId: tagging.id },
+    ];
+    for (const event of events) {
+      await run(event);
+    }
+    expect(await rows()).toEqual([]);
+    expect(await pushJobs()).toEqual([]);
+
+    // The other direction: A's like of B's post tells B nothing either.
+    const theirs = await insertPost(db, { authorId: b.id });
+    await insertLike(db, { userId: a.id, postId: theirs.id });
+    await run({ event: 'like', postId: theirs.id, actorId: a.id });
+    expect(await rows()).toEqual([]);
+  });
+});
+
+describe('J-notify.event report_decided', () => {
+  it('the reporter hears the outcome', async () => {
+    const db = getTestDb();
+    const reporter = await insertUser(db);
+    const dismissed = await insertReport(db, { reporterId: reporter.id, status: 'dismissed' });
+    await run({ event: 'report_decided', reportId: dismissed.id });
+    expect(await rows()).toEqual([
+      stored(reportOutcomeRow({ reportId: dismissed.id, outcome: 'dismissed' }), reporter.id),
+    ]);
+    expect(await pushJobs()).toEqual([
+      {
+        data: {
+          kind: 'notification',
+          notificationId: expect.any(String) as unknown,
+          sessionIds: null,
+        },
+        singletonKey: null,
+      },
+    ]);
+    expect(await emailJobs()).toEqual([]);
+
+    const open = await insertReport(db, { reporterId: reporter.id });
+    await run({ event: 'report_decided', reportId: open.id });
+    const orphan = await insertReport(db, { reporterId: null, status: 'actioned' });
+    await run({ event: 'report_decided', reportId: orphan.id });
+    expect(await rows()).toHaveLength(1);
+    expect(logLines('notify.event.dropped').map((line) => line['reason'])).toEqual([
+      'undecided',
+      'no_reporter',
+    ]);
+  });
+});
+
+describe('J-notify.event moderation notices', () => {
+  const ACCOUNT_EMAIL_OFF = { account_notice: { push: true, email: false } };
+
+  it('a suspension notice reaches the suspended user and is emailed', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db, { ...SUSPENDED, suspendedReason: 'spam' });
+    const event: NotifyEvent = {
+      event: 'account_notice',
+      userId: user.id,
+      kind: 'suspended',
+      subjectType: 'user',
+      subjectId: user.id,
+    };
+    await run(event);
+    const expected = accountNoticeRow({
+      recipientId: user.id,
+      kind: 'suspended',
+      subjectType: 'user',
+      subjectId: user.id,
+      utcDate: TODAY,
+    });
+    expect(await rows()).toEqual([stored(expected, user.id)]);
+    const [notification] = await getTestDb()
+      .select({ id: notifications.id })
+      .from(notifications)
+      .where(eq(notifications.userId, user.id));
+    expect(await emailJobs()).toEqual([
+      { template: 'account_notice', notificationId: notification?.id },
+    ]);
+
+    // With the email setting off: the row and no email job.
+    const quiet = await insertUser(db, { ...SUSPENDED, notificationSettings: ACCOUNT_EMAIL_OFF });
+    await run({ ...event, userId: quiet.id, subjectId: quiet.id });
+    expect(await rows(quiet.id)).toHaveLength(1);
+    expect(await emailJobs()).toHaveLength(1);
+
+    // An active user is not told of a suspension.
+    const active = await insertUser(db);
+    await run({ ...event, userId: active.id, subjectId: active.id });
+    expect(await rows(active.id)).toEqual([]);
+  });
+
+  it('a restored notice is emailed and the other kinds are not', async () => {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    const notice = (
+      kind: 'restored' | 'content_removed' | 'post_failed' | 'profile_reset',
+      subjectType: 'user' | 'post' | 'comment' | 'declaration',
+      subjectId: string,
+    ): NotifyEvent => ({ event: 'account_notice', userId: user.id, kind, subjectType, subjectId });
+
+    await run(notice('restored', 'user', user.id));
+    expect(await emailJobs()).toEqual([
+      { template: 'account_notice', notificationId: expect.any(String) as unknown },
+    ]);
+
+    const removedPost = await insertPost(db, { authorId: user.id, status: 'removed' });
+    const removedComment = await insertComment(db, { authorId: user.id, status: 'removed' });
+    const { id: officeId } = await office();
+    const hidden = await insertDeclaration(db, {
+      userId: user.id,
+      officeId,
+      public: true,
+      hiddenAt: new Date(NOW),
+    });
+    const failed = await insertPost(db, { authorId: user.id, status: 'failed' });
+    const written: NotifyEvent[] = [
+      notice('content_removed', 'post', removedPost.id),
+      notice('content_removed', 'comment', removedComment.id),
+      notice('content_removed', 'declaration', hidden.id),
+      notice('post_failed', 'post', failed.id),
+      notice('profile_reset', 'user', user.id),
+    ];
+    for (const event of written) {
+      await run(event);
+    }
+    expect(await rows(user.id)).toHaveLength(6);
+    expect(await emailJobs()).toHaveLength(1);
+    // One push job per row: none of these types is batched.
+    const pushes = await pushJobs();
+    expect(pushes).toHaveLength(6);
+    for (const job of pushes) {
+      expect(job.singletonKey).toBeNull();
+    }
+
+    // Each is dropped when its subject no longer holds the state.
+    captureLogs().clear();
+    const livePost = await insertPost(db, { authorId: user.id });
+    const liveComment = await insertComment(db, { authorId: user.id });
+    const shown = await insertDeclaration(db, {
+      userId: user.id,
+      officeId: (await office()).id,
+      public: true,
+    });
+    const otherAuthors = await insertPost(db, { status: 'removed' });
+    const goneUser = newId();
+    for (const event of [
+      notice('content_removed', 'post', livePost.id),
+      notice('content_removed', 'comment', liveComment.id),
+      notice('content_removed', 'declaration', shown.id),
+      notice('content_removed', 'post', otherAuthors.id),
+      notice('post_failed', 'post', livePost.id),
+      {
+        event: 'account_notice',
+        userId: goneUser,
+        kind: 'profile_reset',
+        subjectType: 'user',
+        subjectId: goneUser,
+      } satisfies NotifyEvent,
+    ]) {
+      await run(event);
+    }
+    expect(logLines('notify.event.dropped').map((line) => line['reason'])).toEqual([
+      'not_removed',
+      'not_removed',
+      'not_removed',
+      'not_removed',
+      'not_failed',
+      'gone',
+    ]);
+    expect(await rows(user.id)).toHaveLength(6);
+  });
+});
+
+describe('J-notify.event admin alerts', () => {
+  async function admins() {
+    const db = getTestDb();
+    const active = [
+      await insertUser(db, { role: 'admin' }),
+      await insertUser(db, { role: 'admin' }),
+    ];
+    await insertUser(db, { role: 'admin', ...SUSPENDED });
+    await insertUser(db);
+    return active;
+  }
+
+  it('an urgent report alerts every admin by email only', async () => {
+    const active = await admins();
+    const report = await insertReport(getTestDb(), { reason: 'child_safety' });
+    await run({
+      event: 'admin_alert',
+      kind: 'child_safety_report',
+      subjectType: 'report',
+      subjectId: report.id,
+    });
+    const found = await rows();
+    expect(found.map((row) => row.userId).sort()).toEqual(active.map((admin) => admin.id).sort());
+    for (const row of found) {
+      expect(row.dedupeKey).toBe(`admin_alert:child_safety_report:${report.id}`);
+    }
+    expect(await pushJobs()).toEqual([]);
+    const emails = await emailJobs();
+    expect(emails).toHaveLength(2);
+    for (const email of emails) {
+      expect(email).toEqual({
+        template: 'admin_alert',
+        notificationId: expect.any(String) as unknown,
+      });
+    }
+  });
+
+  it('an auto-hidden post alerts the admins with the post as subject', async () => {
+    const active = await admins();
+    const post = await insertPost(getTestDb(), { status: 'held' });
+    await run({
+      event: 'admin_alert',
+      kind: 'auto_hidden',
+      subjectType: 'post',
+      subjectId: post.id,
+    });
+    const expected = adminAlertRow({
+      kind: 'auto_hidden',
+      subjectType: 'post',
+      subjectId: post.id,
+      utcDate: TODAY,
+      window: null,
+    });
+    expect(await rows()).toEqual(
+      active
+        .map((admin) => stored(expected, admin.id))
+        .sort((a, b) => (a.userId < b.userId ? -1 : 1)),
+    );
+    // A subject that is gone writes nothing.
+    await run({
+      event: 'admin_alert',
+      kind: 'auto_hidden',
+      subjectType: 'comment',
+      subjectId: newId(),
+    });
+    expect(await rows()).toHaveLength(2);
+  });
+
+  it('removal_due takes its window from the due time', async () => {
+    await admins();
+    const due = Date.parse(NOW);
+    const request = await insertRemovalRequest(getTestDb(), { dueAt: new Date(due) });
+    const event: NotifyEvent = {
+      event: 'admin_alert',
+      kind: 'removal_due',
+      subjectType: 'removal_request',
+      subjectId: request.id,
+    };
+    const before = (minutes: number) => new Date(due - minutes * 60_000).toISOString();
+    await run(event, before(11 * 60));
+    await run(event, before(90));
+    await run(event, before(80));
+    const keys = (await rows()).map((row) => row.dedupeKey);
+    expect(keys).toHaveLength(4);
+    expect(keys.filter((key) => key === `admin_alert:removal_due:${request.id}:12h`)).toHaveLength(
+      2,
+    );
+    expect(keys.filter((key) => key === `admin_alert:removal_due:${request.id}:2h`)).toHaveLength(
+      2,
+    );
+  });
+
+  it('the clocks alert only while their subject is open', async () => {
+    await admins();
+    const db = getTestDb();
+    const decided = await insertRemovalRequest(db, { status: 'upheld' });
+    await run({
+      event: 'admin_alert',
+      kind: 'removal_overdue',
+      subjectType: 'removal_request',
+      subjectId: decided.id,
+    });
+    const filed = await insertLegalHold(db, {
+      reason: 'ncmec_report',
+      reportedAt: new Date(NOW),
+    });
+    await run({
+      event: 'admin_alert',
+      kind: 'cybertip_task',
+      subjectType: 'legal_hold',
+      subjectId: filed.id,
+    });
+    expect(await rows()).toEqual([]);
+    const open = await insertLegalHold(db, { reason: 'ncmec_report' });
+    await run({
+      event: 'admin_alert',
+      kind: 'cybertip_task',
+      subjectType: 'legal_hold',
+      subjectId: open.id,
+    });
+    for (const row of await rows()) {
+      expect(row.dedupeKey).toBe(`admin_alert:cybertip_task:${open.id}:${TODAY}`);
+    }
+    expect(await rows()).toHaveLength(2);
+  });
+});
+
+describe('J-notify.event deadline_changed from an admin', () => {
+  it('a correction from an admin is pinned and emailed', async () => {
+    const db = getTestDb();
+    const { id: officeId } = await office();
+    const election = await insertElection(db, { officeId });
+    const runner = await insertUser(db);
+    const declaration = await insertDeclaration(db, {
+      userId: runner.id,
+      officeId,
+      electionId: election.id,
+    });
+    await run({
+      event: 'deadline_changed',
+      declarationId: declaration.id,
+      officeId,
+      electionId: null,
+      bundleId: null,
+      changes: [{ field: 'fee_cents', old: 5000, new: 7500, formId: null }],
+    });
+    const found = await rows();
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({
+      userId: runner.id,
+      type: 'deadline_changed',
+      pinned: true,
+      dedupeKey: `deadline_changed:${declaration.id}:${TODAY}`,
+    });
+    expect(await pushJobs()).toHaveLength(1);
+    expect(await emailJobs()).toEqual([
+      {
+        template: 'deadline_changed',
+        notificationId: expect.any(String) as unknown,
+        fields: ['fee_cents'],
+      },
+    ]);
+  });
+});
+
+describe('J-notify.event social storage', () => {
+  it('stored rows hold a type and ids only', async () => {
+    const db = getTestDb();
+    const author = await insertUser(db, { handle: 'fixture_author' });
+    const actor = await insertUser(db, { handle: 'fixture_actor' });
+    const post = await insertPost(db, { authorId: author.id });
+    await insertLike(db, { userId: actor.id, postId: post.id });
+    const comment = await insertComment(db, { postId: post.id, authorId: actor.id });
+    const reply = await insertComment(db, {
+      postId: post.id,
+      authorId: author.id,
+      parentId: comment.id,
+    });
+    await insertFollow(db, { followerId: actor.id, targetType: 'user', targetId: author.id });
+    const tagging = await insertPost(db, { authorId: actor.id });
+    await insertPostTag(db, { postId: tagging.id, targetType: 'user', targetId: author.id });
+    const report = await insertReport(db, { reporterId: author.id, status: 'actioned' });
+    const admin = await insertUser(db, { role: 'admin' });
+    const removed = await insertPost(db, { authorId: author.id, status: 'removed' });
+    for (const event of [
+      { event: 'like', postId: post.id, actorId: actor.id },
+      { event: 'comment_live', commentId: comment.id },
+      { event: 'comment_live', commentId: reply.id },
+      { event: 'follow', followerId: actor.id, targetType: 'user', targetId: author.id },
+      { event: 'post_live', postId: tagging.id },
+      { event: 'report_decided', reportId: report.id },
+      {
+        event: 'account_notice',
+        userId: author.id,
+        kind: 'content_removed',
+        subjectType: 'post',
+        subjectId: removed.id,
+      },
+      { event: 'admin_alert', kind: 'threat_report', subjectType: 'report', subjectId: report.id },
+    ] satisfies NotifyEvent[]) {
+      await run(event);
+    }
+    const found = await rows();
+    expect(new Set(found.map((row) => row.type))).toEqual(
+      new Set([
+        'like',
+        'comment',
+        'reply',
+        'follow',
+        'tag',
+        'report_outcome',
+        'account_notice',
+        'admin_alert',
+      ]),
+    );
+    expect(found.filter((row) => row.userId === admin.id)).toHaveLength(1);
+    const strings: string[] = [];
+    const walk = (value: unknown): void => {
+      if (typeof value === 'string') {
+        strings.push(value);
+      } else if (value !== null && typeof value === 'object') {
+        Object.values(value).forEach(walk);
+      }
+    };
+    found.forEach((row) => {
+      walk(row.target);
+    });
+    for (const value of strings) {
+      expect(UUID.test(value) || DATE.test(value) || ENUM_WORD.test(value), value).toBe(true);
+    }
+    const text = JSON.stringify(found);
+    for (const forbidden of [
+      'fixture_author',
+      'fixture_actor',
+      'Fixture caption',
+      'Fixture comment',
+    ]) {
+      expect(text).not.toContain(forbidden);
+    }
   });
 });

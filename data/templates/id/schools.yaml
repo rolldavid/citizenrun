@@ -1,0 +1,238 @@
+# Idaho: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/id/).
+schema_version: 1
+state: 'ID'
+calendar_pages:
+  - url: 'https://voteidaho.gov/calendar/'
+    scope: 'school_district'
+    notes: 'The Secretary of State election calendar: the nonpartisan candidate filing windows, write-in and withdrawal deadlines of the school trustee and community college trustee elections, with the yearly calendar files.'
+government_types:
+  - key: 'elementary-school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '01 - ELEMENTARY ONLY'
+    elected:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH5/SECT33-503/'
+      quote: 'The election of school district trustees including those in charter districts shall be on the Tuesday following the first Monday in November in odd-numbered years.'
+      citation: 'Idaho Code § 33-503(1)'
+    offices:
+      - key: 'elementary-school-board'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH3/SECT33-313/'
+            quote: 'Each elementary school district shall be divided into three (3) trustee zones'
+            citation: 'Idaho Code § 33-313(1)'
+          label_pattern: 'Zone {n}'
+        body_size:
+          value: 3
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH5/SECT33-501/'
+          quote: 'The board of trustees of each elementary school district shall consist of three (3) members'
+          citation: 'Idaho Code § 33-501(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH5/SECT33-501/'
+          quote: 'Commencing in 2018, a school district trustee shall be elected for a term of four (4) years beginning at noon on January 1 next succeeding his election.'
+          citation: 'Idaho Code § 33-501(1)'
+        term_limit_terms: null
+        schedule: 'id_school_trustee'
+        track_set: 'id_school_trustee'
+        partisan:
+          value: false
+          source_url: 'https://archive.voteidaho.gov/download/2027-election-calendar.pdf'
+          quote: 'City and Nonpartisan Candidate Filing Window: Candidates may file nomination petitions with the county clerk beginning at 8 a.m. on Monday and must be filed by 5:00 p.m. on the last day of the filing period.'
+          citation: 'Idaho Secretary of State, 2027 Election Calendar (Idaho Code § 34-1404)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'school district elector of the district and resident of the trustee zone'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH5/SECT33-501/'
+            quote: 'Each trustee shall at the time of his nomination and election, or appointment, be a school district elector of his district and a resident of the trustee zone from which nominated or appointed.'
+            citation: 'Idaho Code § 33-501(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH5/SECT33-503/'
+      quote: 'The election of school district trustees including those in charter districts shall be on the Tuesday following the first Monday in November in odd-numbered years.'
+      citation: 'Idaho Code § 33-503(1)'
+    offices:
+      # Boise's board sits under its own charter, read nowhere yet: the district takes the
+      # placeholder office of a unit no entry applies to.
+      - key: 'school-board'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!Boise City Independent School District).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH5/SECT33-501/'
+            quote: 'The board of trustees of each elementary school district shall consist of three (3) members, and the board of trustees of each other school district shall consist of five (5) members.'
+            citation: 'Idaho Code § 33-501(1)'
+          label_pattern: 'Zone {n}'
+        body_size:
+          value: 5
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH5/SECT33-501/'
+          quote: 'The board of trustees of each elementary school district shall consist of three (3) members, and the board of trustees of each other school district shall consist of five (5) members.'
+          citation: 'Idaho Code § 33-501(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH5/SECT33-501/'
+          quote: 'Commencing in 2018, a school district trustee shall be elected for a term of four (4) years beginning at noon on January 1 next succeeding his election.'
+          citation: 'Idaho Code § 33-501(1)'
+        term_limit_terms: null
+        schedule: 'id_school_trustee'
+        track_set: 'id_school_trustee'
+        partisan:
+          value: false
+          source_url: 'https://archive.voteidaho.gov/download/2027-election-calendar.pdf'
+          quote: 'City and Nonpartisan Candidate Filing Window: Candidates may file nomination petitions with the county clerk beginning at 8 a.m. on Monday and must be filed by 5:00 p.m. on the last day of the filing period.'
+          citation: 'Idaho Secretary of State, 2027 Election Calendar (Idaho Code § 34-1404)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'school district elector of the district and resident of the trustee zone'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH5/SECT33-501/'
+            quote: 'Each trustee shall at the time of his nomination and election, or appointment, be a school district elector of his district and a resident of the trustee zone from which nominated or appointed.'
+            citation: 'Idaho Code § 33-501(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'community-college-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH21/SECT33-2106/'
+      quote: 'Elections of trustees of community college districts shall be biennially, in even-numbered years, and shall be held on a date authorized in section 34-106 , Idaho Code.'
+      citation: 'Idaho Code § 33-2106(2)'
+    offices:
+      # Every elector of the district votes for the trustee of each zone (33-2106(4)), so the five
+      # seats are one at-large body; two or three are up at each election, and which zones is each
+      # board's own (D-993 item 1).
+      - key: 'community-college-trustees'
+        office_type: 'community-college-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH21/SECT33-2106/'
+            quote: 'The board of trustees of each community college district shall consist of five (5) electors who shall reside in a different trustee zone from each other and who shall be appointed or elected as provided in this section.'
+            citation: 'Idaho Code § 33-2106(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH21/SECT33-2106/'
+          quote: 'The board of trustees of each community college district shall consist of five (5) electors who shall reside in a different trustee zone from each other and who shall be appointed or elected as provided in this section.'
+          citation: 'Idaho Code § 33-2106(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH21/SECT33-2106/'
+          quote: 'Thereafter, the successors of persons so elected shall be elected for terms of four (4) years.'
+          citation: 'Idaho Code § 33-2106(1)(b)'
+        term_limit_terms: null
+        schedule: 'id_school_college'
+        track_set: 'id_school_trustee'
+        partisan:
+          value: false
+          source_url: 'https://archive.voteidaho.gov/download/2026-election-calendar.pdf'
+          quote: 'Magistrate Judges and Nonpartisan Candidate Filing Window: Candidates may file nomination petitions with the clerk of the political subdivison beginning at 8 a.m on Monday and must be filed by 5:00pm on the last day of the filing period.'
+          citation: 'Idaho Secretary of State, 2026 Election Calendar (Idaho Code § 34-1404)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the trustee zone the candidate runs for'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH21/SECT33-2106/'
+            quote: 'An individual who is a candidate for a specific zone of the community college district must reside in that same specific zone'
+            citation: 'Idaho Code § 33-2106(4)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title33/T33CH21/SECT33-2106/'
+          quote: 'At the first election of trustees after the creation of a district, five (5) trustees shall be elected: two (2) for terms of two (2) years each, and three (3) for terms of four (4) years each. Thereafter, the successors of persons so elected shall be elected for terms of four (4) years.'
+          citation: 'Idaho Code § 33-2106(1)(b)'
+statewide:
+  - key: 'superintendent-of-public-instruction'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'Superintendent of Public Instruction'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+        quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction'
+        citation: 'Idaho Const. art. IV, § 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state controller, state treasurer, attorney general and superintendent of public instruction'
+      citation: 'Idaho Const. art. IV, § 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://legislature.idaho.gov/statutesrules/idconst/ArtIV/Sect1/'
+      quote: 'each of whom shall hold his office for four years beginning on the first Monday in January next after his election, commencing with those elected in the year 1946'
+      citation: 'Idaho Const. art. IV, § 1'
+    term_limit_terms: null
+    schedule: 'id_school_partisan'
+    track_set: 'id_school_partisan'
+    partisan:
+      value: true
+      source_url: 'https://archive.voteidaho.gov/results/2026/primary/canvass_report_2026_primary.pdf'
+      quote: 'Superintendent of Public Instruction - Republican'
+      citation: 'Idaho Secretary of State, 2026 Primary Election Canvass Report (Idaho Code § 34-704)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.sde.idaho.gov/about-us/superintendent/'

@@ -90,12 +90,77 @@ describe('label changes', () => {
     ]);
   });
 
-  it('a measure_label or entity_topic_link change fails until revision 6', () => {
-    for (const subjectType of ['measure_label', 'entity_topic_link']) {
-      expect(messages(BLabelChangeSchema, { ...NAME_CHANGE, subject_type: subjectType })).toEqual([
-        'subject type not carried before revision 6',
-      ]);
-    }
+  const LABEL_VALUE = {
+    issue_id: 'rent-housing',
+    family: 'rent-housing.limit-rent-increases',
+    yes_means: 'reverses',
+    clean: 'clean',
+    status: 'audited',
+  };
+  const MEASURE_CHANGE = {
+    source_key: 'measure_label|congress:119:hr:2102|2026-11-16|1',
+    subject_type: 'measure_label',
+    subject_key: 'congress:119:hr:2102',
+    measure_key: 'congress:119:hr:2102',
+    entity_key: null,
+    issue_id: 'rent-housing',
+    old_value: LABEL_VALUE,
+    new_value: { ...LABEL_VALUE, family: null, yes_means: null, clean: null, status: 'tagged' },
+    reason: 'new_text_version',
+    report_id: null,
+    changed_on: '2026-11-16',
+  };
+  const TOPIC_CHANGE = {
+    source_key: 'entity_topic_link|fec:C99999901|defund-israel|2026-11-16|1',
+    subject_type: 'entity_topic_link',
+    subject_key: 'fec:C99999901|defund-israel',
+    measure_key: null,
+    entity_key: 'fec:C99999901',
+    issue_id: 'defund-israel',
+    old_value: null,
+    new_value: { issue_id: 'defund-israel', status: 'listed', basis: 'name' },
+    reason: 'owner_review',
+    report_id: null,
+    changed_on: '2026-11-16',
+  };
+
+  it('a measure_label change with both value shapes parses', () => {
+    expect(messages(BLabelChangeSchema, MEASURE_CHANGE)).toEqual([]);
+    expect(messages(BLabelChangeSchema, { ...MEASURE_CHANGE, new_value: null })).toEqual([]);
+  });
+
+  it('a measure_label change keyed by another subject, or with an entity_key, fails', () => {
+    expect(
+      messages(BLabelChangeSchema, { ...MEASURE_CHANGE, subject_key: 'congress:119:hr:2103' }),
+    ).toEqual(['subject_key must be the measure key']);
+    expect(
+      messages(BLabelChangeSchema, { ...MEASURE_CHANGE, entity_key: 'fec:C99999901' }),
+    ).toEqual(['label_changes_kind_subject_check']);
+    expect(messages(BLabelChangeSchema, { ...MEASURE_CHANGE, issue_id: null })).toEqual([
+      'label_changes_kind_subject_check',
+    ]);
+    expect(
+      messages(BLabelChangeSchema, {
+        ...MEASURE_CHANGE,
+        new_value: { ...LABEL_VALUE, status: 'listed' },
+      }),
+    ).toEqual(['new_value is not the measure_label shape']);
+  });
+
+  it('an entity_topic_link change parses, and one with a measure_key fails', () => {
+    expect(messages(BLabelChangeSchema, TOPIC_CHANGE)).toEqual([]);
+    expect(
+      messages(BLabelChangeSchema, { ...TOPIC_CHANGE, measure_key: 'congress:119:hr:2102' }),
+    ).toEqual(['label_changes_kind_subject_check']);
+    expect(messages(BLabelChangeSchema, { ...TOPIC_CHANGE, subject_key: 'fec:C99999901' })).toEqual(
+      ['subject_key must be the topic link key'],
+    );
+    expect(
+      messages(BLabelChangeSchema, {
+        ...TOPIC_CHANGE,
+        new_value: { issue_id: 'defund-israel', status: 'listed', basis: 'described_by' },
+      }),
+    ).toEqual(['new_value is not the entity_topic_link shape']);
   });
 
   it('an entity_link change with no entity_key, or with a measure_key, fails', () => {
@@ -151,6 +216,19 @@ describe('resolutions', () => {
     ]);
   });
 
+  it('a report resolution with a member vote official value parses', () => {
+    expect(
+      messages(BRecordReportResolutionSchema, {
+        ...REPORT,
+        target_key: 'house:119:2:323|bioguide:X000001',
+        official_value: { option: 'no' },
+      }),
+    ).toEqual([]);
+    expect(
+      messages(BRecordReportResolutionSchema, { ...REPORT, official_value: { option: 'maybe' } }),
+    ).toEqual(['official_value is not a source official value']);
+  });
+
   it('a report resolution parses with its official value and source_differs', () => {
     expect(messages(BRecordReportResolutionSchema, REPORT)).toEqual([]);
     expect(
@@ -197,10 +275,33 @@ describe('override values', () => {
     }
   });
 
-  it('a record member, a set with no count and a mismatched action fail', () => {
+  it('each of the seven record members parses', () => {
+    const members = [
+      { target_type: 'measure_label', action: 'withdraw' },
+      {
+        target_type: 'measure_label',
+        action: 'set',
+        yes_means: 'reverses',
+        family_id: 'rent-housing.limit-rent-increases',
+        clean: 'clean',
+      },
+      { target_type: 'member_vote', action: 'set', option: 'no' },
+      { target_type: 'member_vote', action: 'withdraw' },
+      { target_type: 'person_quote', action: 'withdraw' },
+      { target_type: 'topic_line', action: 'under_review' },
+      { target_type: 'entity_topic_link', action: 'withdraw' },
+    ];
+    for (const value of members) {
+      expect(OverrideValueRowSchema.safeParse(value).success, JSON.stringify(value)).toBe(true);
+    }
+  });
+
+  it('a claim member, a vote set with no option, a set with no count and a mismatched action fail', () => {
     expect(
-      OverrideValueRowSchema.safeParse({ target_type: 'measure_label', action: 'withdraw' })
-        .success,
+      OverrideValueRowSchema.safeParse({ target_type: 'claim', action: 'withdraw' }).success,
+    ).toBe(false);
+    expect(
+      OverrideValueRowSchema.safeParse({ target_type: 'member_vote', action: 'set' }).success,
     ).toBe(false);
     expect(
       OverrideValueRowSchema.safeParse({

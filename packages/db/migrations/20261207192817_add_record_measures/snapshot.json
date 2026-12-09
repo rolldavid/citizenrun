@@ -1,0 +1,3024 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "3ddcfcd7-0312-4134-8dc1-df167e643df8",
+  "prevIds": [
+    "4b1a29a6-1123-48d3-9204-a8adb65722ec",
+    "1d31d1fd-6995-40ad-8b9a-8fb55bed89d7",
+    "98b08409-6c73-4c1c-ad13-4d8b2bc07ea1",
+    "fc0f2d0f-3dda-47fb-b0f4-c391230c3556"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "issue_families"
+      ],
+      "writes": [
+        "s|tbl|public.issue_families",
+        "n|tbl|public.issue_families",
+        "e|tbl|public.issue_families",
+        "n|rel|public.issue_families",
+        "n|type|public.issue_families",
+        "n|rel|public.issue_families_pkey",
+        "n|rel|public.issue_families_source_key_key",
+        "n|rel|public.issue_families_sort_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "measure_labels"
+      ],
+      "writes": [
+        "s|tbl|public.measure_labels",
+        "n|tbl|public.measure_labels",
+        "e|tbl|public.measure_labels",
+        "n|rel|public.measure_labels",
+        "n|type|public.measure_labels",
+        "n|rel|public.measure_labels_pkey",
+        "n|rel|public.measure_labels_source_key_key",
+        "n|rel|public.measure_labels_version_issue_family_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "measure_sponsors"
+      ],
+      "writes": [
+        "s|tbl|public.measure_sponsors",
+        "n|tbl|public.measure_sponsors",
+        "e|tbl|public.measure_sponsors",
+        "n|rel|public.measure_sponsors",
+        "n|type|public.measure_sponsors",
+        "n|rel|public.measure_sponsors_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "measure_versions"
+      ],
+      "writes": [
+        "s|tbl|public.measure_versions",
+        "n|tbl|public.measure_versions",
+        "e|tbl|public.measure_versions",
+        "n|rel|public.measure_versions",
+        "n|type|public.measure_versions",
+        "n|rel|public.measure_versions_pkey",
+        "n|rel|public.measure_versions_source_key_key",
+        "n|rel|public.measure_versions_measure_code_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "measures"
+      ],
+      "writes": [
+        "s|tbl|public.measures",
+        "n|tbl|public.measures",
+        "e|tbl|public.measures",
+        "n|rel|public.measures",
+        "n|type|public.measures",
+        "n|rel|public.measures_pkey",
+        "n|rel|public.measures_source_key_key",
+        "n|rel|public.measures_slug_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "record_bodies"
+      ],
+      "writes": [
+        "s|tbl|public.record_bodies",
+        "n|tbl|public.record_bodies",
+        "e|tbl|public.record_bodies",
+        "n|rel|public.record_bodies",
+        "n|type|public.record_bodies",
+        "n|rel|public.record_bodies_pkey",
+        "n|rel|public.record_bodies_source_key_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "measure_labels",
+        "measure_labels_measure"
+      ],
+      "writes": [
+        "s|idx|public.measure_labels_measure",
+        "n|idx|public.measure_labels_measure",
+        "e|idx|public.measure_labels_measure",
+        "n|rel|public.measure_labels_measure"
+      ],
+      "reads": [
+        "n|tbl|public.measure_labels",
+        "n|sch|public",
+        "n|col|public.measure_labels.measure_id",
+        "n|col|public.measure_labels.issue_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "measure_labels",
+        "measure_labels_version"
+      ],
+      "writes": [
+        "s|idx|public.measure_labels_version",
+        "n|idx|public.measure_labels_version",
+        "e|idx|public.measure_labels_version",
+        "n|rel|public.measure_labels_version"
+      ],
+      "reads": [
+        "n|tbl|public.measure_labels",
+        "n|sch|public",
+        "n|col|public.measure_labels.measure_version_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "measure_labels",
+        "measure_labels_family"
+      ],
+      "writes": [
+        "s|idx|public.measure_labels_family",
+        "n|idx|public.measure_labels_family",
+        "e|idx|public.measure_labels_family",
+        "n|rel|public.measure_labels_family"
+      ],
+      "reads": [
+        "n|tbl|public.measure_labels",
+        "n|sch|public",
+        "n|col|public.measure_labels.family_id",
+        "n|col|public.measure_labels.status"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "measure_sponsors",
+        "measure_sponsors_person"
+      ],
+      "writes": [
+        "s|idx|public.measure_sponsors_person",
+        "n|idx|public.measure_sponsors_person",
+        "e|idx|public.measure_sponsors_person",
+        "n|rel|public.measure_sponsors_person"
+      ],
+      "reads": [
+        "n|tbl|public.measure_sponsors",
+        "n|sch|public",
+        "n|col|public.measure_sponsors.person_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "measures",
+        "measures_body"
+      ],
+      "writes": [
+        "s|idx|public.measures_body",
+        "n|idx|public.measures_body",
+        "e|idx|public.measures_body",
+        "n|rel|public.measures_body"
+      ],
+      "reads": [
+        "n|tbl|public.measures",
+        "n|sch|public",
+        "n|col|public.measures.body_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "record_bodies",
+        "record_bodies_scope"
+      ],
+      "writes": [
+        "s|idx|public.record_bodies_scope",
+        "n|idx|public.record_bodies_scope",
+        "e|idx|public.record_bodies_scope",
+        "n|rel|public.record_bodies_scope"
+      ],
+      "reads": [
+        "n|tbl|public.record_bodies",
+        "n|sch|public",
+        "n|col|public.record_bodies.scope",
+        "n|col|public.record_bodies.sort"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "issue_families"
+      ],
+      "writes": [
+        "s|fk|public.issue_families.issue_families_issue_id_fkey",
+        "n|fk|public.issue_families.issue_families_issue_id_fkey",
+        "e|fk|public.issue_families.issue_families_issue_id_fkey",
+        "n|con|public.issue_families.issue_families_issue_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.issue_families",
+        "n|sch|public",
+        "n|tbl|public.issues",
+        "n|sch|public",
+        "n|col|public.issue_families.issue_id",
+        "n|col|public.issues.id",
+        "e|uniqueness|public.issues.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "measure_labels"
+      ],
+      "writes": [
+        "s|fk|public.measure_labels.measure_labels_measure_version_id_fkey",
+        "n|fk|public.measure_labels.measure_labels_measure_version_id_fkey",
+        "e|fk|public.measure_labels.measure_labels_measure_version_id_fkey",
+        "n|con|public.measure_labels.measure_labels_measure_version_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.measure_labels",
+        "n|sch|public",
+        "n|tbl|public.measure_versions",
+        "n|sch|public",
+        "n|col|public.measure_labels.measure_version_id",
+        "n|col|public.measure_versions.id",
+        "e|uniqueness|public.measure_versions.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "measure_labels"
+      ],
+      "writes": [
+        "s|fk|public.measure_labels.measure_labels_measure_id_fkey",
+        "n|fk|public.measure_labels.measure_labels_measure_id_fkey",
+        "e|fk|public.measure_labels.measure_labels_measure_id_fkey",
+        "n|con|public.measure_labels.measure_labels_measure_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.measure_labels",
+        "n|sch|public",
+        "n|tbl|public.measures",
+        "n|sch|public",
+        "n|col|public.measure_labels.measure_id",
+        "n|col|public.measures.id",
+        "e|uniqueness|public.measures.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "measure_labels"
+      ],
+      "writes": [
+        "s|fk|public.measure_labels.measure_labels_issue_id_fkey",
+        "n|fk|public.measure_labels.measure_labels_issue_id_fkey",
+        "e|fk|public.measure_labels.measure_labels_issue_id_fkey",
+        "n|con|public.measure_labels.measure_labels_issue_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.measure_labels",
+        "n|sch|public",
+        "n|tbl|public.issues",
+        "n|sch|public",
+        "n|col|public.measure_labels.issue_id",
+        "n|col|public.issues.id",
+        "e|uniqueness|public.issues.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "measure_labels"
+      ],
+      "writes": [
+        "s|fk|public.measure_labels.measure_labels_family_id_fkey",
+        "n|fk|public.measure_labels.measure_labels_family_id_fkey",
+        "e|fk|public.measure_labels.measure_labels_family_id_fkey",
+        "n|con|public.measure_labels.measure_labels_family_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.measure_labels",
+        "n|sch|public",
+        "n|tbl|public.issue_families",
+        "n|sch|public",
+        "n|col|public.measure_labels.family_id",
+        "n|col|public.issue_families.id",
+        "e|uniqueness|public.issue_families.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "measure_sponsors"
+      ],
+      "writes": [
+        "s|fk|public.measure_sponsors.measure_sponsors_measure_id_fkey",
+        "n|fk|public.measure_sponsors.measure_sponsors_measure_id_fkey",
+        "e|fk|public.measure_sponsors.measure_sponsors_measure_id_fkey",
+        "n|con|public.measure_sponsors.measure_sponsors_measure_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.measure_sponsors",
+        "n|sch|public",
+        "n|tbl|public.measures",
+        "n|sch|public",
+        "n|col|public.measure_sponsors.measure_id",
+        "n|col|public.measures.id",
+        "e|uniqueness|public.measures.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "measure_sponsors"
+      ],
+      "writes": [
+        "s|fk|public.measure_sponsors.measure_sponsors_person_id_fkey",
+        "n|fk|public.measure_sponsors.measure_sponsors_person_id_fkey",
+        "e|fk|public.measure_sponsors.measure_sponsors_person_id_fkey",
+        "n|con|public.measure_sponsors.measure_sponsors_person_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.measure_sponsors",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.measure_sponsors.person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "measure_versions"
+      ],
+      "writes": [
+        "s|fk|public.measure_versions.measure_versions_measure_id_fkey",
+        "n|fk|public.measure_versions.measure_versions_measure_id_fkey",
+        "e|fk|public.measure_versions.measure_versions_measure_id_fkey",
+        "n|con|public.measure_versions.measure_versions_measure_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.measure_versions",
+        "n|sch|public",
+        "n|tbl|public.measures",
+        "n|sch|public",
+        "n|col|public.measure_versions.measure_id",
+        "n|col|public.measures.id",
+        "e|uniqueness|public.measures.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "measures"
+      ],
+      "writes": [
+        "s|fk|public.measures.measures_body_id_fkey",
+        "n|fk|public.measures.measures_body_id_fkey",
+        "e|fk|public.measures.measures_body_id_fkey",
+        "n|con|public.measures.measures_body_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.measures",
+        "n|sch|public",
+        "n|tbl|public.record_bodies",
+        "n|sch|public",
+        "n|col|public.measures.body_id",
+        "n|col|public.record_bodies.id",
+        "e|uniqueness|public.record_bodies.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "record_bodies"
+      ],
+      "writes": [
+        "s|fk|public.record_bodies.record_bodies_jurisdiction_id_fkey",
+        "n|fk|public.record_bodies.record_bodies_jurisdiction_id_fkey",
+        "e|fk|public.record_bodies.record_bodies_jurisdiction_id_fkey",
+        "n|con|public.record_bodies.record_bodies_jurisdiction_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.record_bodies",
+        "n|sch|public",
+        "n|tbl|public.jurisdictions",
+        "n|sch|public",
+        "n|col|public.record_bodies.jurisdiction_id",
+        "n|col|public.jurisdictions.id",
+        "e|uniqueness|public.jurisdictions.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "issue_families",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "measure_labels",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "measure_sponsors",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "measure_versions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "measures",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "record_bodies",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "issue_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "topic_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "issue_topic_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "effect_phrase",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "reverse_phrase",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "outcome_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "topic_name_es",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "issue_topic_name_es",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "effect_phrase_es",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "reverse_phrase_es",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "outcome_name_es",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "exclusions",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "country",
+        "type": "char(2)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "sort",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "retired_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_version_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "issue_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "family_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "country",
+        "type": "char(2)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "yes_means",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "clean",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "clean_quote",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "binding",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "quote",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "quote_source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "method",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "rubric_version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "audited_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_sponsors",
+        "name": "measure_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_sponsors",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_sponsors",
+        "name": "role",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_sponsors",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "measure_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "version_code",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "version_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "text_basis",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "text_sha256",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "text_chars",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "source_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "slug",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "body_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "session",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "identifier",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "measure_type",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "source_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "field_meta",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "retired_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "tier",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "state",
+        "type": "char(2)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "office_type_ids",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "jurisdiction_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "legistar_client",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "coverage",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "coverage_reason",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "stage",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "audit_status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "audited_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "listed_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "directed_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "window_from",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "as_of",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "composition",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "asymmetry",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "motion_rules",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "motion_rules_version",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "minutes_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "source_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "official_hosts",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "sort",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "retired_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_measure",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "measure_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "issue_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_version",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "measure_version_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_family",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "family_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "family_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_sponsors",
+        "name": "measure_sponsors_person",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "person_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "measures_body",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "body_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "body_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_scope",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "scope",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "sort",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "retired_at is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "issue_families_issue_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "issue_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "issues",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_measure_version_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "measure_version_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "measure_versions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_measure_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "measure_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "measures",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_issue_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "issue_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "issues",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_family_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "family_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "issue_families",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_sponsors",
+        "name": "measure_sponsors_measure_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "measure_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "measures",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_sponsors",
+        "name": "measure_sponsors_person_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "measure_versions_measure_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "measure_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "measures",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "measures_body_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "body_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "record_bodies",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_jurisdiction_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "jurisdiction_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "jurisdictions",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_sponsors",
+        "name": "measure_sponsors_pkey",
+        "columns": [
+          "measure_id",
+          "person_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "issue_families_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "measure_versions_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "measures_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "issue_families_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "issue_families_sort_key",
+        "nameExplicit": true,
+        "columns": [
+          "issue_id",
+          "sort"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_version_issue_family_key",
+        "nameExplicit": true,
+        "columns": [
+          "measure_version_id",
+          "issue_id",
+          "family_id"
+        ],
+        "nullsNotDistinct": true,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "measure_versions_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "measure_versions_measure_code_key",
+        "nameExplicit": true,
+        "columns": [
+          "measure_id",
+          "version_code"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "measures_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "measures_slug_key",
+        "nameExplicit": true,
+        "columns": [
+          "slug"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "issue_families_source_key_check",
+        "value": "source_key ~ '^[a-z0-9]+(-[a-z0-9]+)*\\.[a-z0-9]+(-[a-z0-9]+)*$' and source_key like issue_id || '.%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "issue_families_country_check",
+        "value": "country ~ '^[A-Z]{2}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "issue_families",
+        "name": "issue_families_version_check",
+        "value": "version ~ '^[0-9]{4}\\.[0-9]+$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_country_check",
+        "value": "country ~ '^[A-Z]{2}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_yes_means_check",
+        "value": "yes_means in ('advances', 'reverses')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_clean_check",
+        "value": "clean in ('clean', 'mixed')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_quote_source_check",
+        "value": "quote_source in ('text', 'abstract', 'summary', 'title')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_method_check",
+        "value": "method in ('two_pass', 'tag_only', 'title_only')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_status_check",
+        "value": "status in ('tagged', 'audited', 'withdrawn')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_method_shape_check",
+        "value": "(method = 'two_pass' and family_id is not null and clean is not null and binding is not null\n      and rubric_version is not null and model is not null and quote_source <> 'title')\n    or (method = 'tag_only' and family_id is null and yes_means is null and clean is null and country is null\n      and model is not null and quote_source <> 'title')\n    or (method = 'title_only' and family_id is null and yes_means is null and clean is null and country is null\n      and quote_source = 'title')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_mixed_check",
+        "value": "clean is distinct from 'mixed' or clean_quote is not null",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_audited_check",
+        "value": "(status = 'audited' and method = 'two_pass' and audited_on is not null)\n    or (status <> 'audited' and audited_on is null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_labels",
+        "name": "measure_labels_rubric_version_check",
+        "value": "rubric_version ~ '^[0-9]{4}\\.[0-9]+$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_sponsors",
+        "name": "measure_sponsors_role_check",
+        "value": "role in ('primary', 'co')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "measure_versions_version_code_check",
+        "value": "version_code ~ '^[a-z0-9]+(-[a-z0-9]+)*$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "measure_versions_text_basis_check",
+        "value": "text_basis in ('whole', 'abstract', 'capped', 'title')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "measure_versions_text_check",
+        "value": "(text_basis = 'title' and text_sha256 is null and text_chars is null)\n    or (text_basis <> 'title' and text_sha256 is not null and text_chars is not null and text_chars > 0)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "measure_versions_text_sha256_check",
+        "value": "text_sha256 ~ '^[0-9a-f]{64}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measure_versions",
+        "name": "measure_versions_source_url_check",
+        "value": "source_url like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "measures_source_key_check",
+        "value": "source_key ~ '^(congress:[0-9]{1,3}:[a-z]+:[0-9]+|openstates:ocd-bill/[0-9a-f-]{36}|legistar:[a-z0-9]+(-[a-z0-9]+)*:[0-9]+)$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "measures_slug_check",
+        "value": "slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and char_length(slug) <= 120",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "measures_scope_check",
+        "value": "scope ~ '^(US|[A-Z]{2})$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "measures_measure_type_check",
+        "value": "measure_type in (\n    'bill', 'joint_resolution', 'concurrent_resolution', 'resolution', 'local_matter', 'other')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "measures",
+        "name": "measures_source_url_check",
+        "value": "source_url like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_official_hosts_check",
+        "value": "cardinality(official_hosts) >= 1",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_source_key_check",
+        "value": "source_key ~ '^(us-house|us-senate|[a-z]{2}-[a-z]+(-[a-z]+)*|legistar:[a-z0-9]+(-[a-z0-9]+)*)$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_tier_check",
+        "value": "tier in ('congress', 'state', 'local')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_scope_check",
+        "value": "(tier = 'congress' and scope = 'US' and state is null and jurisdiction_id is null\n      and source_key in ('us-house', 'us-senate'))\n    or (tier = 'state' and state is not null and scope = state and jurisdiction_id is null\n      and source_key like lower(state) || '-%')\n    or (tier = 'local' and state is not null and scope = state and jurisdiction_id is not null\n      and legistar_client is not null and source_key = 'legistar:' || legistar_client)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_state_check",
+        "value": "state ~ '^[A-Z]{2}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_office_type_ids_check",
+        "value": "cardinality(office_type_ids) > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_coverage_check",
+        "value": "coverage in (\n    'votes', 'no_vote_data', 'documents_only', 'no_recorded_votes')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_stage_check",
+        "value": "stage in ('off', 'listed', 'directed')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_audit_status_check",
+        "value": "audit_status in ('none', 'in_progress', 'passed', 'failed')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_stage_coverage_check",
+        "value": "stage = 'off' or coverage = 'votes'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_directed_check",
+        "value": "stage <> 'directed' or (audit_status = 'passed' and audited_on is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_local_check",
+        "value": "tier <> 'local' or stage <> 'directed'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_dates_check",
+        "value": "(stage = 'off' or listed_on is not null) and (stage <> 'directed' or directed_on is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_minutes_url_check",
+        "value": "minutes_url like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_source_url_check",
+        "value": "source_url like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "record_bodies",
+        "name": "record_bodies_legistar_client_check",
+        "value": "legistar_client ~ '^[a-z0-9]+(-[a-z0-9]+)*$'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

@@ -52,3 +52,80 @@ export async function toPersonPhoto(
     durationMs: null,
   };
 }
+
+/** One post_media row as the post media mapper reads it. */
+export type PostMediaRow = {
+  id: string;
+  kind: 'image' | 'video';
+  objectKey: string;
+  thumbKey: string | null;
+  posterKey: string | null;
+  width: number | null;
+  height: number | null;
+  durationMs: number | null;
+  blurhash: string | null;
+};
+
+// The thumbnail is the 320-wide JPEG; a video's poster is at most 1080 wide, never enlarged.
+const THUMB_WIDTH = 320;
+const POSTER_MAX_WIDTH = 1080;
+
+/** True when J-media.process has finished the row: width, height and blurhash all set (L-post-view step 2). */
+export function isFinishedMedia(row: PostMediaRow): boolean {
+  return row.width !== null && row.height !== null && row.blurhash !== null;
+}
+
+/** The display Media of one finished post_media row (PostMedia.display). Throws on an unfinished row. */
+export async function toPostMedia(
+  row: PostMediaRow,
+  media: MediaBucket,
+  now: Date,
+): Promise<Media> {
+  const { width, height, blurhash, thumbKey } = row;
+  if (width === null || height === null || blurhash === null) {
+    throw new Error('toPostMedia needs a finished post_media row');
+  }
+  if (thumbKey === null) {
+    throw new Error('A finished post_media row has no thumbnail key');
+  }
+  const thumb = {
+    key: thumbKey,
+    url: await mediaUrl(media.client, media.bucket, thumbKey, now),
+    width: THUMB_WIDTH,
+    height: Math.round((height * THUMB_WIDTH) / width),
+  };
+  const url = await mediaUrl(media.client, media.bucket, row.objectKey, now);
+  if (row.kind === 'image') {
+    return {
+      kind: 'image',
+      key: row.objectKey,
+      url,
+      width,
+      height,
+      blurhash,
+      thumb,
+      poster: null,
+      durationMs: null,
+    };
+  }
+  if (row.posterKey === null) {
+    throw new Error('A finished video row has no poster key');
+  }
+  const posterWidth = Math.min(width, POSTER_MAX_WIDTH);
+  return {
+    kind: 'video',
+    key: row.objectKey,
+    url,
+    width,
+    height,
+    blurhash,
+    thumb,
+    poster: {
+      key: row.posterKey,
+      url: await mediaUrl(media.client, media.bucket, row.posterKey, now),
+      width: posterWidth,
+      height: Math.round((height * posterWidth) / width),
+    },
+    durationMs: row.durationMs,
+  };
+}

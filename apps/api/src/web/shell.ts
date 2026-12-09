@@ -123,10 +123,12 @@ function metaTag(attribute: 'name' | 'property', key: string, content: string): 
 /**
  * The head tags of a page the server fills (L-public-page-meta), in their order, every value escaped. An
  * indexed page carries no robots meta (the record pages, D-949); an image's tags appear only when
- * the page has one, and the Smart App Banner only when it is set. URLs must pass isSafeHref.
+ * the page has one, and the Smart App Banner only when it is set. URLs must pass isSafeHref or
+ * sit under `origin`, the server's own configured origin (an http one on the local stack).
  */
-export function renderPageHead(meta: PublicPageMeta, appName: string): string {
-  if (!isSafeHref(meta.canonicalUrl) || (meta.image !== null && !isSafeHref(meta.image.url))) {
+export function renderPageHead(meta: PublicPageMeta, appName: string, origin: string): string {
+  const safe = (url: string): boolean => url.startsWith(`${origin}/`) || isSafeHref(url);
+  if (!safe(meta.canonicalUrl) || (meta.image !== null && !safe(meta.image.url))) {
     throw new Error('A head URL is not a safe link');
   }
   const tags = [

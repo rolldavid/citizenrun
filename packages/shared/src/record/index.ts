@@ -18,3 +18,5 @@ export * from './item-url.ts';
 export * from './override-value.ts';
 export * from './label-change.ts';
 export * from './render-line.ts';
+export * from './summary.ts';
+export * from './recompute.ts';

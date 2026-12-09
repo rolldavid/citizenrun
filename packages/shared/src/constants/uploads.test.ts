@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AVATAR_UPLOADS_PER_DAY,
+  DAILY_UPLOAD_QUOTA,
   PHOTO_CONTENT_TYPES,
   PHOTO_MAX_BYTES,
   UPLOAD_EXTENSIONS,
@@ -35,6 +36,18 @@ describe('upload constants', () => {
     expect(PHOTO_MAX_BYTES).toBe(8_388_608);
     expect(VIDEO_MAX_BYTES_PHONE).toBe(62_914_560);
     expect(VIDEO_MAX_BYTES_WEB).toBe(262_144_000);
+  });
+
+  it("the quota and video limits equal 03a's values", () => {
+    expect(VIDEO_MAX_BYTES_PHONE).toBe(62_914_560);
+    expect(VIDEO_MAX_BYTES_WEB).toBe(262_144_000);
+    expect(DAILY_UPLOAD_QUOTA).toEqual({
+      established: { photos: 200, videos: 10, bytes: 1_073_741_824 },
+      newAccount: { photos: 50, videos: 3, bytes: 314_572_800 },
+    });
+    // 1 GiB and 300 MiB.
+    expect(DAILY_UPLOAD_QUOTA.established.bytes).toBe(1024 * 1024 * 1024);
+    expect(DAILY_UPLOAD_QUOTA.newAccount.bytes).toBe(300 * 1024 * 1024);
   });
 
   it('the policy lives 300 seconds and an avatar has 20 tickets a day', () => {

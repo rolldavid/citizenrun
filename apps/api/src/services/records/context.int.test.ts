@@ -1,10 +1,10 @@
-import { insertMoneyScope } from '@citizenrun/db/testing';
+import { insertMoneyScope, setRecordScopeRule } from '@citizenrun/db/testing';
 import { fundingShown } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { resetRecordContextCache, resolveRecordContext } from './context.ts';
+import { resetRecordContextCache, resolveRecordContext, topicListsPublished } from './context.ts';
 
 let testApp: TestApp;
 
@@ -26,7 +26,7 @@ async function setFunding(enabled: boolean): Promise<void> {
 describe('resolveRecordContext', () => {
   it('funding is off with the migration rows', async () => {
     const ctx = await context();
-    expect(ctx.switches).toEqual({ fundingOn: false });
+    expect(ctx.switches).toEqual({ fundingOn: false, recordsOn: false, topicLinesOn: false });
     expect(ctx.moneyScopes.size).toBe(0);
     expect(fundingShown(ctx, 'federal')).toBe(false);
   });
@@ -62,5 +62,88 @@ describe('resolveRecordContext', () => {
     expect(fundingShown(await context(), 'federal')).toBe(true);
     testApp.deps.clock.advance(1);
     expect(fundingShown(await context(), 'federal')).toBe(false);
+  });
+
+  it('the record switches and scope rules are read', async () => {
+    const before = await context();
+    expect(before.switches).toEqual({ fundingOn: false, recordsOn: false, topicLinesOn: false });
+    expect(before.scopeRules.size).toBe(57);
+    expect(before.scopeRules.get('NC')).toEqual({ lists: 'on', directions: 'off' });
+    expect(before.scopeRules.get('LA')).toEqual({ lists: 'on', directions: 'off' });
+
+    await testApp.deps.db.execute(
+      sql`update app_flags set enabled = true where key in ('records_on', 'topic_lines_on')`,
+    );
+    await setRecordScopeRule(testApp.deps.db, 'NC', { directions: 'on' });
+    // Within 30 seconds of the change the cached values stay.
+    testApp.deps.clock.advance(29_999);
+    const cached = await context();
+    expect(cached.switches).toEqual({ fundingOn: false, recordsOn: false, topicLinesOn: false });
+    expect(cached.scopeRules.get('NC')).toEqual({ lists: 'on', directions: 'off' });
+    // After 30 seconds the new ones show.
+    testApp.deps.clock.advance(1);
+    const after = await context();
+    expect(after.switches).toEqual({ fundingOn: false, recordsOn: true, topicLinesOn: true });
+    expect(after.scopeRules.get('NC')).toEqual({ lists: 'on', directions: 'on' });
+    expect(after.scopeRules.get('US')).toEqual({ lists: 'on', directions: 'off' });
+  });
+
+  it("records and topic lines are off with the migration's rows", async () => {
+    const ctx = await context();
+    expect(ctx.switches.recordsOn).toBe(false);
+    expect(ctx.switches.topicLinesOn).toBe(false);
+    expect(topicListsPublished(ctx)).toBe(false);
+  });
+
+  it('the scope rules come from the table', async () => {
+    const ctx = await context();
+    expect(ctx.scopeRules.size).toBe(57);
+    expect(ctx.scopeRules.get('LA')).toEqual({ lists: 'on', directions: 'off' });
+    expect([...ctx.scopeRules.values()].every((rule) => rule.lists === 'on')).toBe(true);
+  });
+
+  it('resetting the cache shows a scope rule change at once', async () => {
+    expect((await context()).scopeRules.get('NC')).toEqual({ lists: 'on', directions: 'off' });
+    await setRecordScopeRule(testApp.deps.db, 'NC', { directions: 'on' });
+    expect((await context()).scopeRules.get('NC')).toEqual({ lists: 'on', directions: 'off' });
+    resetRecordContextCache();
+    expect((await context()).scopeRules.get('NC')).toEqual({ lists: 'on', directions: 'on' });
+  });
+
+  it('topic lists are published only with all four conditions', async () => {
+    const { db } = testApp.deps;
+    // The `US` lists rule counts only while records are on, as the Record section's own rule.
+    await db.execute(
+      sql`update app_flags set enabled = true
+          where key in ('funding_on', 'topic_lines_on', 'records_on')`,
+    );
+    await insertMoneyScope(db, { topicLinesLive: true });
+    /** The context read afresh: past the flag helper's 30 seconds, with the scope cache emptied. */
+    async function fresh() {
+      testApp.deps.clock.advance(30_000);
+      resetRecordContextCache();
+      return context();
+    }
+    expect(topicListsPublished(await fresh())).toBe(true);
+
+    await setFunding(false);
+    expect(topicListsPublished(await fresh())).toBe(false);
+    await setFunding(true);
+
+    await db.execute(sql`update app_flags set enabled = false where key = 'topic_lines_on'`);
+    expect(topicListsPublished(await fresh())).toBe(false);
+    await db.execute(sql`update app_flags set enabled = true where key = 'topic_lines_on'`);
+
+    await db.execute(sql`update money_scopes set topic_lines_live = false where scope = 'federal'`);
+    expect(topicListsPublished(await fresh())).toBe(false);
+    await db.execute(sql`update money_scopes set topic_lines_live = true where scope = 'federal'`);
+
+    await setRecordScopeRule(db, 'US', { lists: 'off' });
+    expect(topicListsPublished(await fresh())).toBe(false);
+    await setRecordScopeRule(db, 'US', { lists: 'on' });
+    expect(topicListsPublished(await fresh())).toBe(true);
+
+    await db.execute(sql`update app_flags set enabled = false where key = 'records_on'`);
+    expect(topicListsPublished(await fresh())).toBe(false);
   });
 });

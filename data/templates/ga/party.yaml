@@ -1,0 +1,63 @@
+# Georgia: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# O.C.G.A. § 21-2-111(a) requires each political party to keep a state executive committee and a county
+# executive committee in each county in which it holds a primary, and leaves the selection of their members
+# to the party: "The membership of such committees shall be selected in the manner determined by the state
+# executive committee." The code puts no party office on the public ballot of its own accord and names no
+# precinct committee, so the county executive committee member is the office, selected as the party
+# determines, with no election and no filing (D-318). The code fixes neither the number of members nor
+# their term. The subsection's text is that of Ga. L. 2001, p. 240, § 6 (Act 165, H.B. 479), read in the
+# official session laws as published by the Digital Library of Georgia.
+schema_version: 1
+state: GA
+party_committee:
+  selection:
+    value: party_meeting
+    source_url: https://dlg.usg.edu/record/dlg_ggpd_y-ga-bl407-b2001-bv-p1/fulltext.text
+    quote: The membership of such committees shall be selected in the manner determined by the state executive committee.
+    citation: O.C.G.A. § 21-2-111(a)
+  unit: county
+  seats_rule:
+    value: a county executive committee of each party in each county in which it holds a primary, whose members are selected in the manner the party's state executive committee determines
+    source_url: https://dlg.usg.edu/record/dlg_ggpd_y-ga-bl407-b2001-bv-p1/fulltext.text
+    quote: a county executive committee in each county in which it holds a primary, exercising county-wide jurisdiction and control over party affairs
+    citation: O.C.G.A. § 21-2-111(a)
+  term_years: null
+  # The two parties whose May 19, 2026 general primaries the county boards' sample ballots show
+  # ("Republican Party Primary" and "Democratic Party Primary", Houston County; "DEMOCRATIC Sample
+  # Ballot", Fulton County); a county executive committee exists in each county in which a party holds a
+  # primary (§ 21-2-111(a)).
+  parties:
+    - democratic
+    - republican
+  offices:
+    # The number of members is the party's to set (§ 21-2-111(a)): no count is written.
+    - key: county-executive-committee-member
+      office_type: party-committee
+      applies_to: null
+      title: '{jurisdiction} Executive Committee Member'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: ga_party_county_executive
+      track_set: ga_party_no_filing
+      partisan:
+        value: true
+        source_url: https://dlg.usg.edu/record/dlg_ggpd_y-ga-bl407-b2001-bv-p1/fulltext.text
+        quote: Each political party shall establish and maintain a state executive committee exercising state-wide jurisdiction and control over party affairs and a county executive committee in each county in which it holds a primary, exercising county-wide jurisdiction and control over party affairs.
+        citation: O.C.G.A. § 21-2-111(a)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

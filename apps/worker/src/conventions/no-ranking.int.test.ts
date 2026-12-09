@@ -2,18 +2,20 @@ import { gunzipSync } from 'node:zlib';
 import {
   captureStatements,
   clearMoneyTables,
+  clearRecordTables,
   getTestDb,
   getTestObject,
   insertDeclaration,
   insertFollow,
   insertMoneySurfaceFixture,
+  insertRecordSurfaceFixture,
   insertTileWorld,
   insertUser,
   listTestKeys,
   resetStorage,
   statementsNamingFeatureTables,
 } from '@citizenrun/db/testing';
-import type { MoneySurfaceFixture } from '@citizenrun/db/testing';
+import type { MoneySurfaceFixture, RecordSurfaceFixture } from '@citizenrun/db/testing';
 import type { JobName, JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
@@ -25,11 +27,12 @@ import { tilesPrewarmJob } from '../jobs/tiles/prewarm.ts';
 import type { JobDefinition } from '../jobs/types.ts';
 import { runJob } from '../testing/job.ts';
 
-// TEST-money-no-ranking, the worker paths (CTL-109, INV-73, INV-85, as
-// D-948 reads them), which the API may not import. No job here reads a money table yet: each reads
-// no table of the feature and writes the same with those tables emptied. A change that adds a reader
-// to one of them replaces its case with one proving the reader applies the switch, the holds and
-// the race rule. J-sitemap.build, J-suggestions.build and J-ml.export are built later; their cases
+// TEST-money-no-ranking and TEST-records-no-ranking, the worker paths (CTL-109, INV-73, INV-85, as
+// D-948 reads them), which the API may not import. No job here reads a money or record table yet:
+// each reads no table of the feature and writes the same with those tables emptied. A change that
+// adds a reader to one of them replaces its case with one proving the reader applies the switch,
+// the scope rules, the holds and the race rule. J-sitemap.build, J-suggestions.build and
+// J-ml.export are built later, and J-notify.event's `new_candidacy` event with them; their cases
 // join this file with them.
 
 const NOW = '2027-03-02T15:00:00.000Z';
@@ -181,5 +184,114 @@ describe('J-notify.event', () => {
     await emptyFeature();
     await runCaptured(notifyEvent, { event: 'public_declaration', declarationId });
     expect(await notificationRows()).toEqual(filled);
+  });
+});
+
+// TEST-records-no-ranking, the worker half: the same jobs on the record fixture, which turns
+// `records_on` and `topic_lines_on` on with a House body at `listed`.
+
+describe('the worker paths read no record', () => {
+  let record: RecordSurfaceFixture;
+
+  beforeEach(async () => {
+    record = await insertRecordSurfaceFixture(getTestDb());
+  });
+
+  /** Empties the record tables, the switches back off, and the stored objects. */
+  async function emptyRecords(): Promise<void> {
+    await clearRecordTables(getTestDb());
+    await resetStorage();
+  }
+
+  it('J-score.offices and J-score.issues read no record table and write the same with them emptied', async () => {
+    const statements = [
+      ...(await runCaptured(scoreOffices, { scope: 'all', reason: 'nightly' })),
+      ...(await runCaptured(scoreIssues, { scope: 'all' })),
+    ];
+    expect(statements.length).toBeGreaterThan(0);
+    expect(statementsNamingFeatureTables(statements)).toEqual([]);
+    const filled = { scores: await officeScores(), issues: await officeIssues() };
+    expect(JSON.stringify(filled.scores)).toContain(record.officeId);
+    await emptyRecords();
+    await getTestDb().execute(sql`delete from office_issues`);
+    await runCaptured(scoreOffices, { scope: 'all', reason: 'nightly' });
+    await runCaptured(scoreIssues, { scope: 'all' });
+    expect({ scores: await officeScores(), issues: await officeIssues() }).toEqual(filled);
+  });
+
+  it(
+    'J-tiles.prewarm reads no record table and writes the same tiles with them emptied',
+    { timeout: RUN_TIMEOUT_MS },
+    async () => {
+      await insertTileWorld(getTestDb());
+      const statements = await runCaptured(tilesPrewarmJob, { reason: 'score' });
+      expect(statements.length).toBeGreaterThan(0);
+      expect(statementsNamingFeatureTables(statements)).toEqual([]);
+      const filled = await tileObjects();
+      expect(filled.size).toBeGreaterThan(0);
+      await emptyRecords();
+      await getTestDb().execute(sql`delete from tile_versions`);
+      await runCaptured(tilesPrewarmJob, { reason: 'score' });
+      expect(await tileObjects()).toEqual(filled);
+    },
+  );
+
+  describe('J-notify.event', () => {
+    async function declarationScene(): Promise<{ declarationId: string }> {
+      const db = getTestDb();
+      const declarer = await insertUser(db);
+      const follower = await insertUser(db);
+      await insertFollow(db, {
+        followerId: follower.id,
+        targetType: 'office',
+        targetId: record.officeId,
+      });
+      const declaration = await insertDeclaration(db, {
+        userId: declarer.id,
+        officeId: record.officeId,
+        public: true,
+        announcedAt: null,
+      });
+      return { declarationId: declaration.id };
+    }
+
+    async function followPayload(): Promise<JobPayload<'notify.event'>> {
+      const follower = await insertUser(getTestDb());
+      return {
+        event: 'follow',
+        followerId: follower.id,
+        targetType: 'person',
+        targetId: record.holderId,
+      };
+    }
+
+    it('a public declaration on the record office reads no record table and writes the same with them emptied', async () => {
+      const { declarationId } = await declarationScene();
+      const statements = await runCaptured(notifyEvent, {
+        event: 'public_declaration',
+        declarationId,
+      });
+      expect(statements.length).toBeGreaterThan(0);
+      expect(statementsNamingFeatureTables(statements)).toEqual([]);
+      const filled = await notificationRows();
+      expect(filled.length).toBeGreaterThan(0);
+      await getTestDb().execute(sql`delete from notifications`);
+      await getTestDb().execute(
+        sql`update declarations set announced_at = null where id = ${declarationId}::uuid`,
+      );
+      await emptyRecords();
+      await runCaptured(notifyEvent, { event: 'public_declaration', declarationId });
+      expect(await notificationRows()).toEqual(filled);
+    });
+
+    it('a follow of the record holder reads no record table and writes the same with them emptied', async () => {
+      const payload = await followPayload();
+      const statements = await runCaptured(notifyEvent, payload);
+      expect(statementsNamingFeatureTables(statements)).toEqual([]);
+      const filled = await notificationRows();
+      await emptyRecords();
+      await runCaptured(notifyEvent, payload);
+      expect(await notificationRows()).toEqual(filled);
+    });
   });
 });

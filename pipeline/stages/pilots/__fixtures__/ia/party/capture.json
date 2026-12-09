@@ -1,0 +1,24 @@
+{
+  "state": "IA",
+  "counties": [
+    "19153",
+    "19003"
+  ],
+  "captured_at": "2026-12-08T22:11:23.889Z",
+  "stage1_finished_at": "2026-12-06T18:18:23.049Z",
+  "stage2_finished_at": "2026-12-04T11:38:06.846Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 1,
+    "districts": 3,
+    "district_fallbacks": 0,
+    "geometry": 3,
+    "listing": 0,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the state's own jurisdiction and district and the tiger:county districts of the counties 19153 and 19003.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut for the party family: no listing row, no unit of the two counties and no stage 2 office ref."
+  ]
+}

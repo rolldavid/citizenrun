@@ -135,10 +135,11 @@ describe('createFlagReader', () => {
 
   it('every switch reads its launch value', async () => {
     const flags = createFlagReader(getTestDb(), new FakeClock());
+    const offAtLaunch: readonly string[] = ['funding_on', 'records_on', 'topic_lines_on'];
     for (const key of KILL_SWITCH_KEYS) {
-      expect(await flags.isOn(key)).toBe(key !== 'funding_on');
+      expect(await flags.isOn(key)).toBe(!offAtLaunch.includes(key));
     }
-    expect(KILL_SWITCH_KEYS.filter((key) => key !== 'funding_on')).toHaveLength(8);
+    expect(KILL_SWITCH_KEYS.filter((key) => !offAtLaunch.includes(key))).toHaveLength(8);
     expect(await flags.outsideMediaSeen()).toBe(false);
   });
 

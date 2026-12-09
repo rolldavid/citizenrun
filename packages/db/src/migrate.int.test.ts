@@ -11,6 +11,9 @@ import {
 } from './testing/settings.ts';
 
 const PACKAGE_DIR = fileURLToPath(new URL('..', import.meta.url));
+// The first case migrates a scratch database from empty and then starts the command: under ten
+// seconds alone, past the project's 20 seconds inside a full parallel run, so it has three times that.
+const FROM_EMPTY_MS = 60_000;
 
 type Exit = { code: number | null; lines: Record<string, unknown>[]; output: string };
 
@@ -46,7 +49,7 @@ function runCommand(variables: readonly string[]): Promise<Exit> {
 }
 
 describe('the migrate command', () => {
-  it('exits 0 when there is nothing to do', async () => {
+  it('exits 0 when there is nothing to do', { timeout: FROM_EMPTY_MS }, async () => {
     const { databaseUrl } = harnessSettings();
     const name = scratchDatabaseName(inject('harness').stamp, inject('harness').runId, 'mig_cmd');
     const admin = await connectHarnessClient(databaseUrl, 'os-test-migrate');

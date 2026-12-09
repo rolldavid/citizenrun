@@ -1,0 +1,2 @@
+congress,chamber,rollnumber,date,session,clerk_rollnumber,majority_requirement,yea_count,nay_count,nominate_mid_1,nominate_mid_2,nominate_spread_1,nominate_spread_2,nominate_log_likelihood,bill_number,vote_result,vote_desc,vote_question,dtl_desc
+119,Senate,838,2026-06-17,2,179,1/2,44,50,-0.068,0.973,0.357,0.436,-5.389,SRES616,Motion to Discharge Rejected,A resolution requesting information on Honduras's human rights practices pursuant to section 502B(c) of the Foreign Assistance Act of 1961.,On the Motion to Discharge,

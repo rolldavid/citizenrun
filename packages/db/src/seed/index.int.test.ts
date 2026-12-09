@@ -1,8 +1,10 @@
 import { readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createLogger } from '@citizenrun/shared';
-import { sql } from 'drizzle-orm';
+import { Table, getTableName, is, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Db, Tx } from '../client.ts';
+import * as recordsSchema from '../schema/records.ts';
 import { createEnqueue } from '../queue/enqueue.ts';
 import {
   KEEP_TABLES,
@@ -25,6 +27,7 @@ import {
 import type { SeedMedia, SeedStep } from './index.ts';
 import { step as sanity } from './steps/000-sanity.ts';
 import { step as users } from './steps/010-users.ts';
+import { seedMoneyRecords } from './steps/090-money-records.ts';
 import { restorePowersAfterEach } from '../testing/keep-powers.ts';
 
 // The sample bundle holds power_phrases, which write the kept powers table.
@@ -34,15 +37,23 @@ const STEPS_DIR = new URL('./steps/', import.meta.url);
 const NOW = new Date('2027-03-05T22:17:42.123Z');
 // The full seed loads the sample bundle; every case that runs it may take longer than the default.
 const SEED_TIMEOUT_MS = 300_000;
-// The tables steps 010, 030 and 040 write.
+// The tables steps 010, 030, 040 and 050 write.
 const SEEDED_TABLES = [
   'auth_identities',
+  'blocks',
   'bookmarks',
+  'comments',
   'data_exports',
   'declarations',
   'field_reports',
   'follows',
+  'likes',
+  'moderation_flags',
   'notifications',
+  'post_media',
+  'post_tags',
+  'posts',
+  'reports',
   'uploads',
   'user_consents',
   'user_districts',
@@ -85,8 +96,18 @@ const MONEY_TABLES = [
   'money_receipts',
   'money_scopes',
 ];
+// The tables only the records loader writes (step 090): every table of schema/records.ts but
+// record_scope_rules, which its migration fills; empty while no sample records folder exists.
+const RECORD_TABLES = (Object.values(recordsSchema) as unknown[]) // the module's exports, tables and others
+  .filter((value): value is Table => is(value, Table))
+  .map((table) => getTableName(table))
+  .filter((name) => name !== 'record_scope_rules');
 // Every bio a seed user may carry.
 const BIO_TEMPLATE = /^Seed account \d{2} for local testing\.$/;
+// Every caption, comment body and report note the seed writes.
+const CAPTION_TEMPLATE = /^Seed post \d+\.$/;
+const COMMENT_TEMPLATE = /^Seed comment \d+\.$/;
+const REPORT_NOTE_TEMPLATE = /^Seed report\.$/;
 
 async function media(): Promise<SeedMedia> {
   return getTestBucket('media');
@@ -99,6 +120,17 @@ async function seedOptions() {
     enqueue: createEnqueue(await createTestBoss()),
     log: createLogger({ service: 'api', level: 'error', sink: () => undefined }),
   };
+}
+
+/** Every media key a seed post's media rows name: object, thumbnail and poster keys. */
+async function seedPostMediaKeys(db: Db): Promise<string[]> {
+  const rows = await db.execute<{ key: string }>(
+    sql`select object_key as key from post_media
+        union all select thumb_key from post_media where thumb_key is not null
+        union all select poster_key from post_media where poster_key is not null`,
+    'objects',
+  );
+  return rows.map((row) => row.key).sort();
 }
 
 /** Every media key a seed row names: the avatar keys and their 1080 siblings. */
@@ -159,6 +191,7 @@ describe('runSeed', () => {
       '020-sample-bundle',
       '030-locations',
       '040-declarations',
+      '050-posts',
       '090-money-records',
     ]);
     expect(SEED_STEPS.filter((step) => step.ownTransactions === true).map((s) => s.name)).toEqual([
@@ -241,6 +274,17 @@ describe('runSeed', () => {
       'objects',
     );
     expect(exports?.n).toBe(1);
+    // Step 090 turned the record switches on, and a second run keeps them so.
+    const [rules] = await db.execute<{ n: number }>(
+      sql`select count(*)::int as n from record_scope_rules`,
+      'objects',
+    );
+    expect(rules?.n).toBe(57);
+    const directions = await texts(
+      db,
+      sql`select scope as value from record_scope_rules where directions = 'on' order by scope`,
+    );
+    expect(directions).toEqual(['NC', 'US', 'WA']);
 
     // The reference tables a migration fills keep their rows across resets: the seed leaves
     // them as it found them. The seeded and civic tables hold rows; every other table stays empty.
@@ -264,6 +308,10 @@ describe('runSeed', () => {
       expect(await getTestObject('media', key), key).not.toBeNull();
     }
     expect((await listTestKeys('media', 'avatars/')).sort()).toEqual(named);
+    // The same for the seed posts' media, and no object under posts/ is left without a row.
+    const postKeys = await seedPostMediaKeys(db);
+    expect(postKeys).toHaveLength(163 * 2 + 4 * 3);
+    expect((await listTestKeys('media', 'posts/')).sort()).toEqual(postKeys);
   });
 
   it('marks every person and account as fake', { timeout: SEED_TIMEOUT_MS }, async () => {
@@ -288,6 +336,24 @@ describe('runSeed', () => {
     for (const bio of bios) {
       expect(bio).toMatch(BIO_TEMPLATE);
     }
+    const captions = await texts(
+      db,
+      sql`select caption as value from posts where caption is not null`,
+    );
+    expect(captions.length).toBeGreaterThan(0);
+    for (const caption of captions) {
+      expect(caption).toMatch(CAPTION_TEMPLATE);
+    }
+    const bodies = await texts(db, sql`select body as value from comments`);
+    expect(bodies.length).toBeGreaterThan(0);
+    for (const body of bodies) {
+      expect(body).toMatch(COMMENT_TEMPLATE);
+    }
+    const notes = await texts(db, sql`select note as value from reports where note is not null`);
+    expect(notes.length).toBeGreaterThan(0);
+    for (const note of notes) {
+      expect(note).toMatch(REPORT_NOTE_TEMPLATE);
+    }
   });
 
   it('writes civic rows only through the loader', async () => {
@@ -297,10 +363,21 @@ describe('runSeed', () => {
       ownTransactions: true,
       run: () => Promise.resolve(),
     };
-    // Step 090 with its money load stubbed: it writes no money row of its own.
+    // Step 090 with its money and records loads stubbed (neither folder exists): it writes no
+    // money or record row of its own, only the switches.
     const loadsNoMoney: SeedStep = {
       name: '090-money-records',
-      run: () => Promise.resolve(),
+      async run(tx, ctx) {
+        await seedMoneyRecords(tx, ctx.anchor, {
+          moneyManifestPath: fileURLToPath(
+            new URL('./no-sample/money/manifest.json', import.meta.url),
+          ),
+          recordsManifestPath: fileURLToPath(
+            new URL('./no-sample/records/manifest.json', import.meta.url),
+          ),
+          enqueue: ctx.enqueue,
+        });
+      },
     };
     await runSeed(db, {
       appEnv: 'local',
@@ -310,7 +387,8 @@ describe('runSeed', () => {
       steps: [sanity, users, loadsNothing, loadsNoMoney],
     });
     const counts = await rowCounts(db);
-    for (const name of [...CIVIC_TABLES, ...MONEY_TABLES]) {
+    expect(RECORD_TABLES).toHaveLength(13);
+    for (const name of [...CIVIC_TABLES, ...MONEY_TABLES, ...RECORD_TABLES]) {
       expect(counts[name] ?? 0, name).toBe(0);
     }
     const keep = new Set(KEEP_TABLES);
@@ -360,6 +438,30 @@ describe('runSeed', () => {
       'objects',
     );
     expect(declared).toEqual({ n: 10, public: 4 });
+    const [posted] = await db.execute<{
+      live: number;
+      held: number;
+      removed: number;
+      images: number;
+      videos: number;
+      comments: number;
+    }>(
+      sql`select (select count(*)::int from posts where status = 'live') as live,
+                 (select count(*)::int from posts where status = 'held') as held,
+                 (select count(*)::int from posts where status = 'removed') as removed,
+                 (select count(*)::int from post_media where kind = 'image') as images,
+                 (select count(*)::int from post_media where kind = 'video') as videos,
+                 (select count(*)::int from comments) as comments`,
+      'objects',
+    );
+    expect(posted).toEqual({
+      live: 125,
+      held: 1,
+      removed: 1,
+      images: 163,
+      videos: 4,
+      comments: 107,
+    });
   });
 
   it('refuses where it must', { timeout: SEED_TIMEOUT_MS }, async () => {

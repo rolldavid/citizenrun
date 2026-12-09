@@ -58,11 +58,10 @@ export function cellsOf(
   toEntry: (office: OfficeSummary) => OfficeEntry,
 ): ExploreCell[] {
   return officeCellsOf(
-    items.flatMap((item) => {
+    items.flatMap((item) =>
       // An item of a kind this build does not draw yet is dropped.
-      const kind: string = item.kind;
-      return kind === 'office' ? [item.office] : [];
-    }),
+      item.kind === 'office' ? [item.office] : [],
+    ),
     toEntry,
   );
 }

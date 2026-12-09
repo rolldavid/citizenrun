@@ -1,0 +1,10 @@
+{
+  "url": "https://voteview.com/static/data/out/rollcalls/HS119_rollcalls.csv",
+  "fetchedAt": "2026-12-09T05:57:55.654Z",
+  "sha256": "2b54d78630789ca9ed73b7f494ab71b48cce1446807756e28a60a0818fe61567",
+  "contentType": "application/octet-stream",
+  "originalSha256": "1a996a0708b40ce0beed2bc4d59eb6e82671e3db351c0ef8ed79407610d603ed",
+  "transformations": [
+    "kept the header and the 1 row where chamber is Senate, session is 1 and clerk_rollnumber is 630"
+  ]
+}

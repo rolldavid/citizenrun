@@ -1,8 +1,12 @@
 import {
+  insertBlock,
   insertDistrict,
   insertJurisdiction,
   insertOffice,
+  insertPost,
+  insertPostTag,
   insertRateCounter,
+  insertRepost,
   insertUser,
   setUserDistricts,
 } from '@citizenrun/db/testing';
@@ -74,8 +78,9 @@ async function pageOf(
   return ExploreItemPageSchema.parse(JSON.parse(text));
 }
 
+/** The office ids of a page, in order. */
 function idsOf(page: ExploreItemPage): string[] {
-  return page.items.map((item) => item.office.id);
+  return page.items.flatMap((item) => (item.kind === 'office' ? [item.office.id] : []));
 }
 
 /** Every page of the grid, following nextCursor. */
@@ -182,7 +187,9 @@ describe(`GET /v1/explore (seed ${String(RANKED_SEED)})`, () => {
     expect(page.items).toHaveLength(5);
     expect(page.nextCursor).not.toBeNull();
     for (const item of page.items) {
-      expect(item.kind).toBe('office');
+      if (item.kind !== 'office') {
+        throw new Error('The fixture has no post, so every item is an office.');
+      }
       expect(item.office.viewer).toMatchObject({ following: false, bookmarked: false });
     }
   });
@@ -448,5 +455,177 @@ describe(`GET /v1/explore (seed ${String(RANKED_SEED)})`, () => {
     expect(after).toEqual(before);
     const lines = testApp.logs.filter((line) => line.parsed['event'] !== 'request.done');
     expect(lines.filter((line) => line.raw.includes('explore'))).toEqual([]);
+  });
+});
+
+// Posts are made an hour before NOW, inside the stream's 14 days; their authors are factory users
+// made 30 days before the real time, so establishedAuthor (the database's clock) admits them.
+const POST_AT = new Date(NOW.getTime() - 60 * MINUTE_MS);
+
+/** A post tagging the office, made at POST_AT; returns its id. */
+async function exploredPost(
+  officeId: string,
+  overrides: Parameters<typeof insertPost>[1] = {},
+): Promise<string> {
+  const { db } = testApp.deps;
+  const post = await insertPost(db, { createdAt: POST_AT, ...overrides });
+  await insertPostTag(db, { postId: post.id, targetType: 'office', targetId: officeId });
+  return post.id;
+}
+
+/** Ranked counters, each with its plain counter at the same value. */
+function counted(likes: number, comments = 0) {
+  return {
+    likeCount: likes,
+    commentCount: comments,
+    rankedLikeCount: likes,
+    rankedCommentCount: comments,
+  };
+}
+
+function visibleOffices(): string[] {
+  return fixture.offices.filter((office) => !office.hidden).map((office) => office.id);
+}
+
+/** Each item as `<kind>:<id>`, in order. */
+function keysOf(page: ExploreItemPage): string[] {
+  return page.items.map((item) =>
+    item.kind === 'office' ? `office:${item.office.id}` : `${item.kind}:${item.post.id}`,
+  );
+}
+
+function postIdsOf(page: ExploreItemPage): string[] {
+  return page.items.flatMap((item) => (item.kind === 'post' ? [item.post.id] : []));
+}
+
+describe(`GET /v1/explore posts (seed ${String(RANKED_SEED)})`, () => {
+  it('the pattern places a post at positions 6, 12 and 18', async () => {
+    const offices = visibleOffices();
+    const posts = [
+      await exploredPost(offices[0] ?? '', counted(50)),
+      await exploredPost(offices[1] ?? '', counted(20)),
+      await exploredPost(offices[2] ?? '', counted(5)),
+    ];
+    const { auth } = await viewer();
+    const page = await pageOf(auth, { limit: '24' });
+    const kinds = page.items.map((item) => item.kind);
+    expect(kinds).toHaveLength(24);
+    const postPositions = kinds.flatMap((kind, index) => (kind === 'post' ? [index + 1] : []));
+    expect(postPositions).toEqual([6, 12, 18]);
+    expect(postIdsOf(page)).toEqual(posts);
+    // The post slot after the stream ends goes to an office.
+    expect(kinds[23]).toBe('office');
+    const post = page.items[5];
+    if (post?.kind !== 'post') {
+      throw new Error('Position 6 holds a post.');
+    }
+    expect(post.post).toMatchObject({ id: posts[0], kind: 'post', status: 'live' });
+  });
+
+  it("a post from an account under 7 days old, a held post, a blocked user's post (either direction) and a repost never appear", async () => {
+    const { db } = testApp.deps;
+    const offices = visibleOffices();
+    const { userId, auth } = await viewer();
+    const shown = await exploredPost(offices[0] ?? '');
+    const newcomer = await insertUser(db, { newAccount: true });
+    await exploredPost(offices[1] ?? '', { authorId: newcomer.id });
+    await exploredPost(offices[2] ?? '', { status: 'held' });
+    const blocker = await insertUser(db);
+    await insertBlock(db, { blockerId: blocker.id, blockedId: userId });
+    await exploredPost(offices[3] ?? '', { authorId: blocker.id });
+    const blocked = await insertUser(db);
+    await insertBlock(db, { blockerId: userId, blockedId: blocked.id });
+    await exploredPost(offices[4] ?? '', { authorId: blocked.id });
+    const repost = await insertRepost(db, { original: shown, createdAt: POST_AT });
+    await insertPostTag(db, {
+      postId: repost.id,
+      targetType: 'office',
+      targetId: offices[5] ?? '',
+    });
+    // Eight post slots in 48 cells: room for every post that may appear.
+    const page = await pageOf(auth, { limit: '48' });
+    expect(postIdsOf(page)).toEqual([shown]);
+    // A third user sees the blocked pair's posts.
+    const { auth: third } = await viewer();
+    expect(postIdsOf(await pageOf(third, { limit: '48' }))).toHaveLength(3);
+  });
+
+  it('posts order by the ranked E term', async () => {
+    const offices = visibleOffices();
+    const low = await exploredPost(offices[0] ?? '', counted(1));
+    const high = await exploredPost(offices[1] ?? '', counted(100, 20));
+    const middle = await exploredPost(offices[2] ?? '', counted(10, 2));
+    // Plain counters alone do not rank: a post liked only by new accounts.
+    const plainOnly = await exploredPost(offices[3] ?? '', { likeCount: 5000 });
+    const { auth } = await viewer();
+    expect(postIdsOf(await pageOf(auth, { limit: '48' }))).toEqual([high, middle, low, plainOnly]);
+  });
+
+  it('when offices run out posts fill the slots, and when every stream of every phase is exhausted nextCursor is null', async () => {
+    const home = await homeDistrict();
+    const posts: string[] = [];
+    for (let n = 0; n < 5; n += 1) {
+      posts.push(await exploredPost(home.officeIds[n % 2] ?? '', counted(5 - n)));
+    }
+    const { auth } = await viewer([home.districtId]);
+    const whole = await pageOf(auth, { scope: 'mine', limit: '24' });
+    expect(whole.items.map((item) => item.kind)).toEqual([
+      'office',
+      'office',
+      'post',
+      'post',
+      'post',
+      'post',
+      'post',
+    ]);
+    expect(postIdsOf(whole)).toEqual(posts);
+    expect(whole.nextCursor).toBeNull();
+    // The same grid three cells a page: the cursor carries the post stream's place.
+    const keys: string[] = [];
+    const sizes: number[] = [];
+    let cursor: string | null = null;
+    do {
+      const page: ExploreItemPage = await pageOf(auth, {
+        scope: 'mine',
+        limit: '3',
+        ...(cursor === null ? {} : { cursor }),
+      });
+      keys.push(...keysOf(page));
+      sizes.push(page.items.length);
+      cursor = page.nextCursor;
+    } while (cursor !== null);
+    expect(sizes).toEqual([3, 3, 1]);
+    expect(keys).toEqual(keysOf(whole));
+  });
+
+  it('paging with the returned cursor yields no duplicate item across 10 pages', async () => {
+    const offices = visibleOffices();
+    const posts: string[] = [];
+    // More posts than one read of the stream (24), with ties on E.
+    for (let n = 0; n < 30; n += 1) {
+      posts.push(await exploredPost(offices[n] ?? '', counted(n % 7)));
+    }
+    const { auth } = await viewer();
+    const keys: string[] = [];
+    const seenPosts: string[] = [];
+    let cursor: string | null = null;
+    for (let n = 0; n < 10; n += 1) {
+      const page: ExploreItemPage = await pageOf(auth, {
+        limit: '24',
+        ...(cursor === null ? {} : { cursor }),
+      });
+      keys.push(...keysOf(page));
+      seenPosts.push(...postIdsOf(page));
+      cursor = page.nextCursor;
+      expect(cursor).not.toBeNull();
+    }
+    expect(keys).toHaveLength(240);
+    expect(new Set(keys).size).toBe(240);
+    // Every post appears once, best E first, ties by id descending.
+    const order = posts
+      .map((id, n) => ({ id, likes: n % 7 }))
+      .sort((a, b) => b.likes - a.likes || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0))
+      .map((row) => row.id);
+    expect(seenPosts).toEqual(order);
   });
 });

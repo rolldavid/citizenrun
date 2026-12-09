@@ -352,10 +352,10 @@ describe('TEST-api-conventions', () => {
     });
     expect(response.status).toBe(404);
     const line = requestLine(conventions, response.headers.get('x-request-id'));
-    // The catch-all `GET *` (registered as `/*`) is the endpoint every unclaimed GET matches.
-    expect(line?.['route']).toBe('/*');
+    // E-USR-01 claims the path, so the line names its registered pattern.
+    expect(line?.['route']).toBe('/v1/users/:handle');
     expectNoLineHolds(conventions, marker());
-    expectNoLineHolds(conventions, '/v1/users');
+    expectNoLineHolds(conventions, '?q=');
   });
 
   it('a route over its memory limit answers 429 with Retry-After', async () => {

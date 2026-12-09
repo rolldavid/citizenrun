@@ -22,6 +22,26 @@ export const RECORD_TEMPLATE_IDS = [
   'record.sponsored',
   'record.label_changed',
   'record.correction_in_force',
+  'record.larger_bills',
+  'record.summary_lead',
+  'record.summary_topic',
+  'record.summary_more',
+  'record.footer_recorded_only',
+  'record.footer_one_part',
+  'record.no_votes_yet',
+  'record.no_vote_data',
+  'record.no_covered_office',
+  'record.member_incomplete',
+  'record.as_of',
+  'record.lopsided',
+  'record.party_tallies',
+  'record.tally_result',
+  'record.text_changed',
+  'record.tagged_by_model',
+  'record.under_review',
+  'record.has_said',
+  'record.office_pointer',
+  'record.office_pointer_no_issues',
 ] as const;
 export type RecordTemplateId = (typeof RECORD_TEMPLATE_IDS)[number];
 
@@ -93,6 +113,13 @@ export const FUNDING_TEMPLATE_IDS = [
   'money.link_form7',
   'money.link_form9',
   'money.link_committee',
+  'money.pointer',
+  'money.pointer_none',
+  'money.pointer_none_unchecked',
+  'money.basis_name',
+  'money.basis_own_statement',
+  'money.basis_connected_org',
+  'money.limits_topic',
 ] as const;
 export type FundingTemplateId = (typeof FUNDING_TEMPLATE_IDS)[number];
 
@@ -118,6 +145,7 @@ const CYCLE_ONLY = ['cycle'] as const;
 const REPORT_LINK = ['committee', 'report', 'coverageFrom', 'coverageThrough'] as const;
 const ORGANIZATION_ONLY = ['organization'] as const;
 const DIRECTION = ['count', 'phrase', 'firstYear', 'lastYear', 'body'] as const;
+const POINTER_NONE = ['floorCents', 'name', 'fromCycle', 'toCycle', 'count', 'through'] as const;
 
 /**
  * The keys of `RenderedLine.values` each template carries on the wire. A nested phrase travels as
@@ -156,6 +184,26 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
     'newName',
   ],
   'record.correction_in_force': ['date'],
+  'record.larger_bills': COUNT_ONLY,
+  'record.summary_lead': ['count', 'recorded', 'sinceYear', 'body'],
+  'record.summary_topic': ['topic', 'k', 'count', 'outcome'],
+  'record.summary_more': COUNT_ONLY,
+  'record.footer_recorded_only': NONE,
+  'record.footer_one_part': NONE,
+  'record.no_votes_yet': NONE,
+  'record.no_vote_data': ['reason'],
+  'record.no_covered_office': NONE,
+  'record.member_incomplete': NONE,
+  'record.as_of': ['date', 'body'],
+  'record.lopsided': NONE,
+  'record.party_tallies': ['party', 'yes', 'no'],
+  'record.tally_result': ['yes', 'no', 'result'],
+  'record.text_changed': NONE,
+  'record.tagged_by_model': NONE,
+  'record.under_review': NONE,
+  'record.has_said': ['quote', 'source', 'date'],
+  'record.office_pointer': ['count', 'issues'],
+  'record.office_pointer_no_issues': COUNT_ONLY,
   'money.raised': RAISED,
   'money.raised_campaigns': RAISED,
   'money.direct': ['committee', 'amountCents', 'recipientCommittee', 'cycle'],
@@ -230,6 +278,13 @@ export const TEMPLATE_VALUES: Readonly<Record<TemplateId, readonly string[]>> = 
   'money.link_form7': ORGANIZATION_ONLY,
   'money.link_form9': ORGANIZATION_ONLY,
   'money.link_committee': COMMITTEE_ONLY,
+  'money.pointer': ['name', 'fromCycle', 'toCycle', 'names'],
+  'money.pointer_none': POINTER_NONE,
+  'money.pointer_none_unchecked': [...POINTER_NONE, 'unchecked'],
+  'money.basis_name': ['term'],
+  'money.basis_own_statement': ['quote', 'site', 'readOn'],
+  'money.basis_connected_org': ['organization', 'quote', 'site', 'readOn'],
+  'money.limits_topic': NONE,
 };
 
 /** A rendered line; throws `RangeError` when the value keys are not exactly the template's. */

@@ -25,8 +25,14 @@ import {
   parseMoneyFilingKey,
   parseMoneyRowKey,
   parseMoneyScopeKey,
+  issueMoneyListKey,
+  parseIssueMoneyListKey,
   parsePersonCycleKey,
+  parseTopicLineTargetKey,
+  parseTopicLinkKey,
   personCycleKey,
+  topicLineTargetKey,
+  topicLinkKey,
   type MoneyRowKeyParts,
 } from './keys.ts';
 
@@ -434,5 +440,47 @@ describe('via_jfc and spending forms', () => {
         jfcCommitteeId: 'C99999904',
       }),
     ).toThrow(RangeError);
+  });
+});
+
+describe('topic keys', () => {
+  const PIPE_PERSON =
+    'filing:NC|nc-sbe|2028-03-07|nc house of representatives district 012|Jane Q. Doe';
+
+  it('a topic link key and an issue money list key parse', () => {
+    expect(parseTopicLinkKey('fec:C00797670|defund-israel')).toEqual({
+      entityKey: 'fec:C00797670',
+      issueId: 'defund-israel',
+    });
+    expect(topicLinkKey({ entityKey: 'fec:C99999901', issueId: 'defund-israel' })).toBe(
+      'fec:C99999901|defund-israel',
+    );
+    expect(parseIssueMoneyListKey('defund-israel')).toEqual({ issueId: 'defund-israel' });
+    expect(issueMoneyListKey('defund-israel')).toBe('defund-israel');
+  });
+
+  it('a topic line target key with a filing key round-trips', () => {
+    const key = topicLineTargetKey({ personKey: PIPE_PERSON, issueId: 'defund-israel' });
+    expect(key).toBe(`${PIPE_PERSON}|defund-israel`);
+    expect(parseTopicLineTargetKey(key)).toEqual({
+      personKey: PIPE_PERSON,
+      issueId: 'defund-israel',
+    });
+  });
+
+  it('a malformed entity, issue or person part is refused', () => {
+    expect(parseTopicLinkKey('fec:C123|defund-israel')).toBeNull();
+    expect(parseTopicLinkKey('fec:C99999901|Defund')).toBeNull();
+    expect(parseTopicLinkKey('fec:C99999901')).toBeNull();
+    expect(parseIssueMoneyListKey('defund israel')).toBeNull();
+    expect(parseTopicLineTargetKey('|defund-israel')).toBeNull();
+    expect(parseTopicLineTargetKey('bioguide:X000001')).toBeNull();
+    expect(() => topicLinkKey({ entityKey: 'fec:C123', issueId: 'defund-israel' })).toThrow(
+      RangeError,
+    );
+    expect(() => issueMoneyListKey('')).toThrow(RangeError);
+    expect(() => topicLineTargetKey({ personKey: '', issueId: 'defund-israel' })).toThrow(
+      RangeError,
+    );
   });
 });

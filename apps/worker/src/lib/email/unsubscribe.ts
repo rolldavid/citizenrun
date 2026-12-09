@@ -35,12 +35,12 @@ const PLAIN_TEXT = { interpolation: { escapeValue: false } } as const;
 
 /**
  * The footer of an email a user can turn off (CTL-79): the address line
- * while the postal address is known, the template's `why` sentence, the unsubscribe link and the
- * settings link.
+ * while the postal address is known, the template's `why` sentence when it has one, the
+ * unsubscribe link and the settings link.
  */
 export function optOutFooterLines(
   data: { contacts: EmailContacts; publicUrl: string; unsubscribeUrl: string },
-  why: string,
+  why: string | null,
   t: NotificationsT,
 ): FooterLine[] {
   const { postalAddress } = data.contacts;
@@ -51,8 +51,10 @@ export function optOutFooterLines(
       url: null,
     });
   }
+  if (why !== null) {
+    lines.push({ text: why, url: null });
+  }
   lines.push(
-    { text: why, url: null },
     {
       text: t('notifications:email.footerUnsubscribe', PLAIN_TEXT),
       url: data.unsubscribeUrl,

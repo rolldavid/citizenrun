@@ -277,6 +277,25 @@ describe('District of Columbia, the merged template', () => {
       }
     }
   });
+
+  it('every family run passes the deadlines check', () => {
+    // Stage 5 drops a track that closes after its election and fails the blocking check (08
+    // PIPE-plausibility). The write-in declaration of § 1-1001.08(r) is due after the election, so
+    // the module gives no write-in track and no track is dropped.
+    for (const name of FAMILIES) {
+      const { deadlines } = family(name);
+      const plausible = deadlines.checks.find((c) => c.name === 'rules_plausible');
+      expect(plausible, name).toEqual({
+        name: 'rules_plausible',
+        passed: true,
+        detail: 'rule_implausible=0',
+      });
+      expect(
+        deadlines.tracks.filter((t) => t.track === 'write_in').map((t) => t.source_key),
+        name,
+      ).toEqual([]);
+    }
+  });
 });
 
 describe('District of Columbia statute pass, merged', () => {

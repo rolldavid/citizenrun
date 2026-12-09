@@ -23,6 +23,73 @@ const FIRST_RECORD_IDS = [
   'record.sponsored',
 ];
 
+// The record ids appended after the label change and the correction, in the template table's order.
+const APPENDED_RECORD_IDS = [
+  'record.larger_bills',
+  'record.summary_lead',
+  'record.summary_topic',
+  'record.summary_more',
+  'record.footer_recorded_only',
+  'record.footer_one_part',
+  'record.no_votes_yet',
+  'record.no_vote_data',
+  'record.no_covered_office',
+  'record.member_incomplete',
+  'record.as_of',
+  'record.lopsided',
+  'record.party_tallies',
+  'record.tally_result',
+  'record.text_changed',
+  'record.tagged_by_model',
+  'record.under_review',
+  'record.has_said',
+  'record.office_pointer',
+  'record.office_pointer_no_issues',
+];
+
+// The 39 record ids the template table marks 15, in its row order.
+const MARKED_RECORD_IDS = [
+  'record.direction_line',
+  'record.all_for',
+  'record.all_against',
+  'record.fast_track_note',
+  'record.body_line',
+  'record.side_line',
+  'record.side_rule',
+  'record.category_for',
+  'record.category_against',
+  'record.too_few',
+  'record.one_or_two',
+  'record.listed_only',
+  'record.larger_bills',
+  'record.absences',
+  'record.summary_lead',
+  'record.summary_topic',
+  'record.summary_more',
+  'record.composition',
+  'record.composition_procedural',
+  'record.footer_recorded_only',
+  'record.footer_one_part',
+  'record.no_votes_yet',
+  'record.no_vote_data',
+  'record.no_covered_office',
+  'record.member_incomplete',
+  'record.as_of',
+  'record.lopsided',
+  'record.party_tallies',
+  'record.tally_result',
+  'record.yes_stopped_measure',
+  'record.procedural_vote',
+  'record.text_changed',
+  'record.tagged_by_model',
+  'record.effect',
+  'record.under_review',
+  'record.has_said',
+  'record.sponsored',
+  'record.office_pointer',
+  'record.office_pointer_no_issues',
+];
+
 // The wire values of every template, written out by hand.
 const DIRECTION = ['count', 'phrase', 'firstYear', 'lastYear', 'body'];
 const EXPECTED_VALUES: Record<string, string[]> = {
@@ -58,6 +125,26 @@ const EXPECTED_VALUES: Record<string, string[]> = {
     'newName',
   ],
   'record.correction_in_force': ['date'],
+  'record.larger_bills': ['count'],
+  'record.summary_lead': ['count', 'recorded', 'sinceYear', 'body'],
+  'record.summary_topic': ['topic', 'k', 'count', 'outcome'],
+  'record.summary_more': ['count'],
+  'record.footer_recorded_only': [],
+  'record.footer_one_part': [],
+  'record.no_votes_yet': [],
+  'record.no_vote_data': ['reason'],
+  'record.no_covered_office': [],
+  'record.member_incomplete': [],
+  'record.as_of': ['date', 'body'],
+  'record.lopsided': [],
+  'record.party_tallies': ['party', 'yes', 'no'],
+  'record.tally_result': ['yes', 'no', 'result'],
+  'record.text_changed': [],
+  'record.tagged_by_model': [],
+  'record.under_review': [],
+  'record.has_said': ['quote', 'source', 'date'],
+  'record.office_pointer': ['count', 'issues'],
+  'record.office_pointer_no_issues': ['count'],
   'money.raised': ['name', 'totalCents', 'cycle'],
   'money.raised_campaigns': ['name', 'totalCents', 'cycle'],
   'money.direct': ['committee', 'amountCents', 'recipientCommittee', 'cycle'],
@@ -132,42 +219,72 @@ const EXPECTED_VALUES: Record<string, string[]> = {
   'money.link_form7': ['organization'],
   'money.link_form9': ['organization'],
   'money.link_committee': ['committee'],
+  'money.pointer': ['name', 'fromCycle', 'toCycle', 'names'],
+  'money.pointer_none': ['floorCents', 'name', 'fromCycle', 'toCycle', 'count', 'through'],
+  'money.pointer_none_unchecked': [
+    'floorCents',
+    'name',
+    'fromCycle',
+    'toCycle',
+    'count',
+    'through',
+    'unchecked',
+  ],
+  'money.basis_name': ['term'],
+  'money.basis_own_statement': ['quote', 'site', 'readOn'],
+  'money.basis_connected_org': ['organization', 'quote', 'site', 'readOn'],
+  'money.limits_topic': [],
 };
 
 const VOTE_KEYS = ['x', 'k', 'j', 'recorded', 'outcome', 'effect', 'reverse', 'phrase', 'issues'];
 
 describe('the template ids', () => {
   it('every funding id is listed once', () => {
-    expect(FUNDING_TEMPLATE_IDS).toHaveLength(66);
-    expect(new Set(FUNDING_TEMPLATE_IDS).size).toBe(66);
+    expect(FUNDING_TEMPLATE_IDS).toHaveLength(73);
+    expect(new Set(FUNDING_TEMPLATE_IDS).size).toBe(73);
     for (const id of FUNDING_TEMPLATE_IDS) {
       expect(id.startsWith('money.'), id).toBe(true);
     }
   });
 
-  it('the record ids are the first nineteen then the label change and the correction', () => {
-    expect([...RECORD_TEMPLATE_IDS]).toEqual([
-      ...FIRST_RECORD_IDS,
+  it('every record id is listed once', () => {
+    expect(RECORD_TEMPLATE_IDS).toHaveLength(41);
+    expect(new Set(RECORD_TEMPLATE_IDS).size).toBe(41);
+    for (const id of RECORD_TEMPLATE_IDS) {
+      expect(id.startsWith('record.'), id).toBe(true);
+    }
+  });
+
+  it('record ids keep their order', () => {
+    expect(RECORD_TEMPLATE_IDS.slice(0, 19)).toEqual(FIRST_RECORD_IDS);
+    expect(RECORD_TEMPLATE_IDS.slice(19, 21)).toEqual([
       'record.label_changed',
       'record.correction_in_force',
     ]);
-    expect(new Set(RECORD_TEMPLATE_IDS).size).toBe(21);
+    expect(RECORD_TEMPLATE_IDS.slice(21)).toEqual(APPENDED_RECORD_IDS);
   });
 
-  it('every id has its wire values', () => {
+  it('every id marked 15 is listed', () => {
+    expect(MARKED_RECORD_IDS).toHaveLength(39);
+    const ids: readonly string[] = RECORD_TEMPLATE_IDS;
+    for (const id of MARKED_RECORD_IDS) {
+      expect(ids, id).toContain(id);
+    }
+  });
+
+  it('every listed id has its values', () => {
     const ids = [...FUNDING_TEMPLATE_IDS, ...RECORD_TEMPLATE_IDS];
-    expect(ids).toHaveLength(87);
+    expect(ids).toHaveLength(114);
     expect(Object.keys(TEMPLATE_VALUES).sort()).toEqual([...ids].sort());
     expect(TEMPLATE_VALUES).toEqual(EXPECTED_VALUES);
-    expect(TEMPLATE_VALUES['record.direction_line']).toEqual([
-      'x',
-      'count',
-      'phrase',
-      'firstYear',
-      'lastYear',
-      'body',
-    ]);
     expect(TEMPLATE_VALUES['record.too_few']).toEqual([]);
+  });
+
+  it("a topic line's window travels as cycles", () => {
+    expect(TEMPLATE_VALUES['money.pointer']).toEqual(['name', 'fromCycle', 'toCycle', 'names']);
+    for (const keys of Object.values(TEMPLATE_VALUES)) {
+      expect(keys).not.toContain('window');
+    }
   });
 
   it('no record template carries an amount', () => {
@@ -189,16 +306,13 @@ describe('the template ids', () => {
   it('later ids are absent', () => {
     const ids: readonly string[] = [...FUNDING_TEMPLATE_IDS, ...RECORD_TEMPLATE_IDS];
     for (const later of [
-      'money.pointer',
-      'money.pointer_none',
-      'money.basis_name',
-      'money.limits_topic',
+      'record.prior_office',
+      'record.documents_only',
+      'record.no_recorded_votes',
+      'record.approved_unanimous',
       'money.bundled',
       'money.state_row',
       'money.link_form3l',
-      'record.as_of',
-      'record.under_review',
-      'record.prior_office',
     ]) {
       expect(ids).not.toContain(later);
     }
@@ -254,5 +368,6 @@ describe('line', () => {
       values: { phrase: 'cut taxes' },
     });
     expect(line('record.too_few', {})).toEqual({ template: 'record.too_few', values: {} });
+    expect(() => line('record.side_line', { k: 1 })).toThrow(RangeError);
   });
 });

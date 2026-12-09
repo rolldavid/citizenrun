@@ -1,0 +1,34 @@
+COPY public.opencivicdata_billversion (id, note, date, bill_id, extras, classification) FROM stdin;
+3d7e2330-1aca-4f8c-afd4-e6a3b1440940	Filed		ocd-bill/3eb292d5-d705-454d-bf36-805f8b2faa16	{}	
+9d96f0cc-61f9-43a9-92c7-4d42fb16b120	Edition 1		ocd-bill/3eb292d5-d705-454d-bf36-805f8b2faa16	{}	
+2233f82f-5d13-46c4-8019-66106607c950	Resolution 2026-7		ocd-bill/3eb292d5-d705-454d-bf36-805f8b2faa16	{}	
+55f5bcd4-4b73-4403-b6f3-278b5f456213	Introduction		ocd-bill/75bf2492-f82e-4ed6-ba44-82284ea403f4	{}	
+455b381e-c1e2-4435-b0da-17e4ed079ee4	Enrollment		ocd-bill/75bf2492-f82e-4ed6-ba44-82284ea403f4	{}	
+b15e9d69-0941-4b4c-9fbc-200b4d23b5d1	Filed		ocd-bill/325cf3b8-bc7a-484e-8d59-c19fa3bb34c8	{}	
+4e880fee-ff09-4a79-9bbe-54cb5ffb5cb9	Edition 1		ocd-bill/325cf3b8-bc7a-484e-8d59-c19fa3bb34c8	{}	
+c83b0b22-c8a0-4542-9897-160e3623b1cc	Adopted		ocd-bill/325cf3b8-bc7a-484e-8d59-c19fa3bb34c8	{}	
+754f8d4e-34ca-432b-b364-12c1e2fbc959	Introduced		ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	{}	
+5b28d4be-ad14-4f2c-9053-bba48930e783	House Committee Report		ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	{}	
+020acba3-e07b-4e5e-b202-721f6af6e6ac	Engrossed		ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	{}	
+deda6cc9-04ab-4a12-b971-bbce324ce84c	Enrolled		ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	{}	
+ac0ab6c3-58fb-4242-b382-f82a72ebc722	Introduced		ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	{}	
+87797949-8cd2-4678-ac2e-babde6b1814c	House Committee Report		ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	{}	
+3d9f71be-d18d-4246-b462-9ca518fcd406	Engrossed		ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	{}	
+326e1759-b2b1-4661-a4f1-b87c8ebfbf8e	Senate Committee Report		ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	{}	
+986d4dec-3a97-43aa-bd34-de63af206868	Enrolled		ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	{}	
+3f968ebf-9973-47cc-9ef1-50ce7034f22e	Introduced		ocd-bill/ac53221c-dd7c-4acb-9948-44eab5f9fdb8	{}	
+33501db2-7999-4fd0-847d-ea385af0a2af	Engrossed		ocd-bill/ac53221c-dd7c-4acb-9948-44eab5f9fdb8	{}	
+67b94e66-6a61-48b5-84db-c2185ab2e1d6	Enrolled		ocd-bill/ac53221c-dd7c-4acb-9948-44eab5f9fdb8	{}	
+c09e5137-bb22-4ef3-a8e1-08e2340b1ff3	Filed		ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	{}	
+4c6a38c1-e7d6-4400-b7fd-4f7626d424da	Edition 1		ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	{}	
+27f616b8-9485-4d01-9c95-05366fcdc8dc	Edition 2		ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	{}	
+27db2be1-2c1b-4c8b-8cb5-ce59070bdef3	Ratified		ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	{}	
+207b9a66-c470-4133-9842-0fb4a998c374	SL 2026-58		ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	{}	
+f5a64c5a-3c63-4756-bab4-18ed6f585221	Filed		ocd-bill/14115a1e-0a08-4f65-ba22-a7df139c3d69	{}	
+960a0db1-d088-415d-add4-837b614799d5	Edition 1		ocd-bill/14115a1e-0a08-4f65-ba22-a7df139c3d69	{}	
+60ebb688-80bc-4aea-bc96-621180f6dd6a	Edition 2		ocd-bill/14115a1e-0a08-4f65-ba22-a7df139c3d69	{}	
+cc2830f8-807d-4296-a6e2-5225d1b4947e	Edition 3		ocd-bill/14115a1e-0a08-4f65-ba22-a7df139c3d69	{}	
+ac688a12-2823-461c-a62b-020fa7e47a01	Edition 4		ocd-bill/14115a1e-0a08-4f65-ba22-a7df139c3d69	{}	
+34ea70ef-7ff7-4342-92bb-801648a64956	Ratified		ocd-bill/14115a1e-0a08-4f65-ba22-a7df139c3d69	{}	
+24aa50a7-8774-4c58-ac0c-561c9a935804	A2: ACE-133-V-1		ocd-bill/14115a1e-0a08-4f65-ba22-a7df139c3d69	{}	amendment
+075e6543-2412-412d-8b6f-a59c3d6bc11a	A1: ABB-39-V-6		ocd-bill/14115a1e-0a08-4f65-ba22-a7df139c3d69	{}	amendment

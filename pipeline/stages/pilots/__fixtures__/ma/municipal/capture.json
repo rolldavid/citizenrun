@@ -1,0 +1,24 @@
+{
+  "state": "MA",
+  "counties": [
+    "25019",
+    "25025"
+  ],
+  "captured_at": "2026-12-07T21:52:26.165Z",
+  "stage1_finished_at": "2026-12-06T18:18:43.630Z",
+  "stage2_finished_at": "2026-12-04T11:38:23.091Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 4,
+    "districts": 4,
+    "district_fallbacks": 0,
+    "geometry": 4,
+    "listing": 3,
+    "known_refs": 211
+  },
+  "transformations": [
+    "Kept the state jurisdiction and district and 3 city and town units chosen by PID6 in the counties 25019, 25025.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

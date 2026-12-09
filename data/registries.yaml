@@ -1,4 +1,11 @@
 # State registries of special districts, read as a second source.
+- state: CO
+  name: Colorado Special District Mapping Project
+  url: https://gis.dola.colorado.gov/CO_SpecialDistrict
+  publisher: Colorado Department of Local Affairs
+  licence_text: The creator (DOLA) and contributors to this project do not guarantee the accuracy of any information presented, are not liable for any errors or omissions and are not responsible for determining fitness for use, either in this map or in its associated data. This data should not be considered an authoritative source of information.
+  retrieved_on: 2026-12-08
+  provides: [boundaries, district_list]
 - state: MN
   name: Minnesota Special District Finances - Data 12/31/23
   url: https://www.osa.state.mn.us/media/jh2p43s2/sdred_data_23.xlsx

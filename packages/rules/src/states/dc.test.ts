@@ -75,24 +75,6 @@ const declaredRules: readonly RuleDeclaration[] = [
       reason: STATEWIDE_REASON,
     },
   },
-  // Statewide: the primary write-in declaration of 2026 falls on Juneteenth (Friday 19 June).
-  {
-    id: 'dc.dc_partisan.write_in',
-    trackSet: 'dc_partisan',
-    track: 'write_in',
-    rolled: {
-      sparse: true,
-      publishedYears: PUBLISHED_YEARS,
-      awaited: AWAITED,
-      roll: {
-        caseId: 'dc-statewide-2026-primary-council-ward',
-        field: 'closesOn',
-        unrolled: '2026-06-19',
-        direction: 'next_business_day',
-      },
-      reason: STATEWIDE_REASON,
-    },
-  },
   // Municipal: the commissioner's petition, due on the 90th day before the general.
   {
     id: 'dc.dc_muni_anc_petition.nonpartisan',

@@ -13,7 +13,7 @@ import { createAppReport } from '../../services/records/create-report.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
-/** E-REC-05 `POST /v1/record-reports`: a sourced dispute on a money item, held at once. */
+/** E-REC-05 `POST /v1/record-reports`: a sourced dispute on a record or money item, held at once. */
 export const createRecordReportRoute = defineRoute({
   method: 'post',
   path: '/record-reports',
@@ -31,7 +31,8 @@ export const createRecordReportRoute = defineRoute({
       content: { 'application/json': { schema: RecordReportCreatedSchema } },
     },
     400: {
-      description: 'The request is not valid, or the target does not take the reason.',
+      description:
+        'The request is not valid, the target does not take the reason, or a measure is named on a target that is not a claim.',
       content: ERROR_RESPONSE,
     },
     401: { description: 'No valid session.', content: ERROR_RESPONSE },
@@ -41,7 +42,12 @@ export const createRecordReportRoute = defineRoute({
       content: ERROR_RESPONSE,
     },
     404: {
-      description: 'The target does not resolve, does not show, or Funding is off.',
+      description: 'The target does not resolve, or its item does not show.',
+      content: ERROR_RESPONSE,
+    },
+    409: {
+      description:
+        'A report on the measure was rejected in the last 30 days with the same official page.',
       content: ERROR_RESPONSE,
     },
     422: {
@@ -65,6 +71,7 @@ export const createRecordReportRoute = defineRoute({
     'account_too_new',
     'link_invalid',
     'source_not_official',
+    'measure_recently_reviewed',
     'daily_limit_reached',
     'rate_limited',
   ],
@@ -76,8 +83,8 @@ type CreateRecordReportInput = {
 };
 
 /**
- * The handler of E-REC-05. The router sends it with `Cache-Control: no-store`; the cited link and
- * the note are never logged.
+ * The handler of E-REC-05. The router sends it with `Cache-Control: no-store`; the cited link, the
+ * note and the measure key are never logged.
  */
 export function createRecordReportHandler(
   deps: Deps,

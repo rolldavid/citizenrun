@@ -1,0 +1,164 @@
+schema_version: 1
+state: 'IA'
+statewide:
+  - key: 'supreme-court-justice'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Justice of the Iowa Supreme Court'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://www.legis.iowa.gov/docs/code/602.pdf'
+        quote: 'The supreme court consists of seven justices.'
+        citation: 'Iowa Code § 602.4101(1)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 8
+      source_url: 'https://www.legis.iowa.gov/docs/code/46.pdf'
+      quote: 'The regular term of office of judges of the supreme court retained at a judicial election shall be eight years, and of judges of the court of appeals and district court so retained shall be six years'
+      citation: 'Iowa Code § 46.16(1)(b)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legis.iowa.gov/docs/code/46.pdf'
+      quote: 'The initial term of office of judges of the supreme court, court of appeals, and district court shall be for one year after appointment and until January 1 following the next judicial election after expiration of such year'
+      citation: 'Iowa Code § 46.16(1)(a)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://www.legis.iowa.gov/docs/code/46.pdf'
+        quote: 'must receive more affirmative than negative votes to be retained in office'
+        citation: 'Iowa Code § 46.24(1)'
+      comparison: 'more_than'
+    schedule: 'ia_court_retention'
+    track_set: 'ia_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://www.legis.iowa.gov/docs/code/46.pdf'
+      quote: 'Voting at judicial elections shall be by separate paper ballot or optical scan ballot in the space provided for public measures.'
+      citation: 'Iowa Code § 46.22'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'admitted to the practice of law in Iowa'
+        source_url: 'https://www.legis.iowa.gov/docs/code/602.pdf'
+        quote: 'A person is not eligible for, and shall not hold the office of supreme court justice, court of appeals judge, district judge, or district associate judge unless admitted to the practice of law in this state.'
+        citation: 'Iowa Code § 602.1603'
+      - kind: 'residency'
+        value: 'resident of Iowa when nominated'
+        source_url: 'https://www.legis.iowa.gov/docs/code/46.pdf'
+        quote: 'Nominees shall be members of the bar of Iowa, shall be residents of the state or district of the court or a county contiguous with the district to which they are nominated, and shall be of such age that they will be able to serve an initial and one regular term of office to which they are nominated before reaching the age of seventy-eight years.'
+        citation: 'Iowa Code § 46.14(1)'
+      - kind: 'other'
+        value: 'young enough when nominated to serve an initial and one regular term before age seventy-eight'
+        source_url: 'https://www.legis.iowa.gov/docs/code/46.pdf'
+        quote: 'Nominees shall be members of the bar of Iowa, shall be residents of the state or district of the court or a county contiguous with the district to which they are nominated, and shall be of such age that they will be able to serve an initial and one regular term of office to which they are nominated before reaching the age of seventy-eight years.'
+        citation: 'Iowa Code § 46.14(1)'
+      - kind: 'other'
+        value: 'a justice seeking another term files a declaration of candidacy with the state commissioner of elections at least 104 days before the judicial election'
+        source_url: 'https://www.legis.iowa.gov/docs/code/46.20.pdf'
+        quote: 'At least one hundred four days before the judicial election preceding expiration of the initial or regular term of office, a judge of the supreme court, court of appeals, or district court including district associate judges, full-time associate juvenile judges, or full-time associate probate judges, or a clerk of the district court who is required to stand for retention under section 602.1216 may file a declaration of candidacy with the state commissioner of elections'
+        citation: 'Iowa Code § 46.20'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice as an attorney or counselor while holding office'
+        source_url: 'https://www.legis.iowa.gov/docs/code/602.pdf'
+        quote: 'While holding office, a supreme court justice, court of appeals judge, district judge, or district associate judge shall not practice as an attorney or counselor or give advice in relation to any action pending or about to be brought in any of the courts of the state.'
+        citation: 'Iowa Code § 602.1604'
+    district: null
+    wikidata_position: 'Q104764560'
+    roster_url: 'https://www.iowacourts.gov/iowa-courts/supreme-court/justices/'
+  - key: 'court-of-appeals-judge'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Judge of the Iowa Court of Appeals'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 9
+        source_url: 'https://www.legis.iowa.gov/docs/code/602.pdf'
+        quote: 'The court of appeals consists of nine judges'
+        citation: 'Iowa Code § 602.5102(1)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.legis.iowa.gov/docs/code/46.pdf'
+      quote: 'The regular term of office of judges of the supreme court retained at a judicial election shall be eight years, and of judges of the court of appeals and district court so retained shall be six years'
+      citation: 'Iowa Code § 46.16(1)(b)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legis.iowa.gov/docs/code/46.pdf'
+      quote: 'The initial term of office of judges of the supreme court, court of appeals, and district court shall be for one year after appointment and until January 1 following the next judicial election after expiration of such year'
+      citation: 'Iowa Code § 46.16(1)(a)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://www.legis.iowa.gov/docs/code/46.pdf'
+        quote: 'must receive more affirmative than negative votes to be retained in office'
+        citation: 'Iowa Code § 46.24(1)'
+      comparison: 'more_than'
+    schedule: 'ia_court_retention'
+    track_set: 'ia_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://www.legis.iowa.gov/docs/code/46.pdf'
+      quote: 'Voting at judicial elections shall be by separate paper ballot or optical scan ballot in the space provided for public measures.'
+      citation: 'Iowa Code § 46.22'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'admitted to the practice of law in Iowa'
+        source_url: 'https://www.legis.iowa.gov/docs/code/602.pdf'
+        quote: 'A person is not eligible for, and shall not hold the office of supreme court justice, court of appeals judge, district judge, or district associate judge unless admitted to the practice of law in this state.'
+        citation: 'Iowa Code § 602.1603'
+      - kind: 'other'
+        value: 'must meet every requirement for a justice of the supreme court'
+        source_url: 'https://www.legis.iowa.gov/docs/code/602.pdf'
+        quote: 'A person appointed as a judge of the court of appeals must satisfy all requirements for a justice of the supreme court.'
+        citation: 'Iowa Code § 602.5102(3)'
+      - kind: 'residency'
+        value: 'resident of Iowa when nominated'
+        source_url: 'https://www.legis.iowa.gov/docs/code/46.pdf'
+        quote: 'Nominees shall be members of the bar of Iowa, shall be residents of the state or district of the court or a county contiguous with the district to which they are nominated, and shall be of such age that they will be able to serve an initial and one regular term of office to which they are nominated before reaching the age of seventy-eight years.'
+        citation: 'Iowa Code § 46.14(1)'
+      - kind: 'other'
+        value: 'young enough when nominated to serve an initial and one regular term before age seventy-eight'
+        source_url: 'https://www.legis.iowa.gov/docs/code/46.pdf'
+        quote: 'Nominees shall be members of the bar of Iowa, shall be residents of the state or district of the court or a county contiguous with the district to which they are nominated, and shall be of such age that they will be able to serve an initial and one regular term of office to which they are nominated before reaching the age of seventy-eight years.'
+        citation: 'Iowa Code § 46.14(1)'
+      - kind: 'other'
+        value: 'a judge seeking another term files a declaration of candidacy with the state commissioner of elections at least 104 days before the judicial election'
+        source_url: 'https://www.legis.iowa.gov/docs/code/46.20.pdf'
+        quote: 'At least one hundred four days before the judicial election preceding expiration of the initial or regular term of office, a judge of the supreme court, court of appeals, or district court including district associate judges, full-time associate juvenile judges, or full-time associate probate judges, or a clerk of the district court who is required to stand for retention under section 602.1216 may file a declaration of candidacy with the state commissioner of elections'
+        citation: 'Iowa Code § 46.20'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice as an attorney or counselor while holding office'
+        source_url: 'https://www.legis.iowa.gov/docs/code/602.pdf'
+        quote: 'While holding office, a supreme court justice, court of appeals judge, district judge, or district associate judge shall not practice as an attorney or counselor or give advice in relation to any action pending or about to be brought in any of the courts of the state.'
+        citation: 'Iowa Code § 602.1604'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.iowacourts.gov/iowa-courts/court-of-appeals/judges/'

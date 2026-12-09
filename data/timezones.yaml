@@ -229,3 +229,97 @@
   source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-12.html
   quote: The seventh zone, the Hawaii-Aleutian standard time zone, includes the entire State of Hawaii and, in the State of Alaska, that part of the Aleutian Islands that is west of 169 degrees 30 minutes west longitude.
   citation: 49 CFR 71.12
+
+- state: NM
+  default: America/Denver
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-8.html
+  quote: The fourth zone, the mountain standard time zone, includes that part of the United States that is west of the boundary line between the central and mountain standard time zones described in § 71.7 and east of the boundary line between the mountain and Pacific standard time zones described in § 71.9.
+  citation: 49 CFR 71.8
+
+- state: MD
+  default: America/New_York
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-4.html
+  quote: The second zone, the eastern standard time zone, includes that part of the United States that is west of 67°30″ W. longitude and east of the boundary line described in § 71.5, and includes all of the State of Maine, but does not include any part of the Commonwealth of Puerto Rico.
+  citation: 49 CFR 71.4
+
+- state: MA
+  default: America/New_York
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-4.html
+  quote: The second zone, the eastern standard time zone, includes that part of the United States that is west of 67°30″ W. longitude and east of the boundary line described in § 71.5, and includes all of the State of Maine, but does not include any part of the Commonwealth of Puerto Rico.
+  citation: 49 CFR 71.4
+
+- state: ID
+  default: America/Boise
+  county_overrides:
+    - { county_geoid: '16009', zone: America/Los_Angeles }
+    - { county_geoid: '16017', zone: America/Los_Angeles }
+    - { county_geoid: '16021', zone: America/Los_Angeles }
+    - { county_geoid: '16035', zone: America/Los_Angeles }
+    - { county_geoid: '16055', zone: America/Los_Angeles }
+    - { county_geoid: '16057', zone: America/Los_Angeles }
+    - { county_geoid: '16061', zone: America/Los_Angeles }
+    - { county_geoid: '16069', zone: America/Los_Angeles }
+    - { county_geoid: '16079', zone: America/Los_Angeles }
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-9.html
+  quote: From the junction of the Idaho-Montana boundary with the boundary between the United States and Canada southerly along the Idaho-Montana boundary to the boundary line between Idaho County, Idaho, and Lemhi County, Idaho; thence southwesterly along the boundary line between those two counties to the main channel of the Salmon River; thence westerly along the main channel of the Salmon River to the Idaho-Oregon boundary;
+  citation: 49 CFR 71.9(a)
+
+- state: MO
+  default: America/Chicago
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-6.html
+  quote: The third zone, the central standard time zone, includes that part of the United States that is west of the boundary line between the eastern and central standard time zones described in § 71.5 and east of the boundary line between the central and mountain standard time zones described in § 71.7.
+  citation: 49 CFR 71.6
+
+- state: NY
+  default: America/New_York
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-4.html
+  quote: The second zone, the eastern standard time zone, includes that part of the United States that is west of 67°30″ W. longitude and east of the boundary line described in § 71.5, and includes all of the State of Maine, but does not include any part of the Commonwealth of Puerto Rico.
+  citation: 49 CFR 71.4
+
+- state: GA
+  default: America/New_York
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-4.html
+  quote: The second zone, the eastern standard time zone, includes that part of the United States that is west of 67°30″ W. longitude and east of the boundary line described in § 71.5, and includes all of the State of Maine, but does not include any part of the Commonwealth of Puerto Rico.
+  citation: 49 CFR 71.4
+
+- state: IA
+  default: America/Chicago
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-6.html
+  quote: The third zone, the central standard time zone, includes that part of the United States that is west of the boundary line between the eastern and central standard time zones described in § 71.5 and east of the boundary line between the central and mountain standard time zones described in § 71.7.
+  citation: 49 CFR 71.6
+
+- state: NV
+  default: America/Los_Angeles
+  county_overrides:
+    - { county_geoid: '32007', zone: America/Denver }
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-10.html
+  quote: The fifth zone, the Pacific standard time zone, includes that part of the continental United States that is west of the boundary line between the mountain and Pacific standard time zones described in § 71.9, but does not include any part of the State of Alaska.
+  citation: 49 CFR 71.10
+
+- state: AZ
+  default: America/Phoenix
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-8.html
+  quote: The fourth zone, the mountain standard time zone, includes that part of the United States that is west of the boundary line between the central and mountain standard time zones described in § 71.7 and east of the boundary line between the mountain and Pacific standard time zones described in § 71.9.
+  citation: 49 CFR 71.8
+
+- state: SC
+  default: America/New_York
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-4.html
+  quote: The second zone, the eastern standard time zone, includes that part of the United States that is west of 67°30″ W. longitude and east of the boundary line described in § 71.5, and includes all of the State of Maine, but does not include any part of the Commonwealth of Puerto Rico.
+  citation: 49 CFR 71.4
+
+- state: NJ
+  default: America/New_York
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-4.html
+  quote: The second zone, the eastern standard time zone, includes that part of the United States that is west of 67°30″ W. longitude and east of the boundary line described in § 71.5, and includes all of the State of Maine, but does not include any part of the Commonwealth of Puerto Rico.
+  citation: 49 CFR 71.4

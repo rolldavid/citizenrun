@@ -1,0 +1,984 @@
+schema_version: 1
+state: 'NY'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://www.monroecounty.gov/elections'
+    scope: 'county'
+    notes: "Monroe County Board of Elections: the political calendar and the year's election dates"
+  - url: 'https://www.nassaucountyny.gov/3409/Political-Calendar'
+    scope: 'county'
+    notes: 'Nassau County Board of Elections: political calendar'
+  - url: 'https://www.tompkinscountyny.gov/All-Departments/Board-of-Elections'
+    scope: 'county'
+    notes: 'Tompkins County Board of Elections: political calendars and offices to be filled'
+county_sets:
+  - id: 'nyc-borough-bronx'
+    name: 'Bronx County'
+    counties:
+      - '36005'
+    source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+    quote: 'Table 5.2: New York City Boroughs/Counties'
+    citation: 'N.Y. Department of State, Local Government Handbook (2024), Table 5.2'
+  - id: 'nyc-borough-kings'
+    name: 'Kings County'
+    counties:
+      - '36047'
+    source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+    quote: 'Table 5.2: New York City Boroughs/Counties'
+    citation: 'N.Y. Department of State, Local Government Handbook (2024), Table 5.2'
+  - id: 'nyc-borough-new-york'
+    name: 'New York County'
+    counties:
+      - '36061'
+    source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+    quote: 'Table 5.2: New York City Boroughs/Counties'
+    citation: 'N.Y. Department of State, Local Government Handbook (2024), Table 5.2'
+  - id: 'nyc-borough-queens'
+    name: 'Queens County'
+    counties:
+      - '36081'
+    source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+    quote: 'Table 5.2: New York City Boroughs/Counties'
+    citation: 'N.Y. Department of State, Local Government Handbook (2024), Table 5.2'
+  - id: 'nyc-borough-richmond'
+    name: 'Richmond County'
+    counties:
+      - '36085'
+    source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+    quote: 'Table 5.2: New York City Boroughs/Counties'
+    citation: 'N.Y. Department of State, Local Government Handbook (2024), Table 5.2'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+      quote: 'In counties organized under the County Law, the following officials must be elected: district attorney, sheriff,'
+      citation: 'N.Y. Department of State, Local Government Handbook (2024), § 5.5.4'
+    offices:
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to:
+          name_pattern: '^(?!(Nassau|Westchester) County$).+ County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://dos.ny.gov/system/files/documents/2025/12/constitution-january-1-2026.pdf'
+            quote: 'the sheriff and the clerk of each county shall be chosen by the electors once in every three or four years as the legislature shall direct.'
+            citation: 'N.Y. Const. art. XIII, § 13(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/12/constitution-january-1-2026.pdf'
+          quote: 'the sheriff and the clerk of each county shall be chosen by the electors once in every three or four years as the legislature shall direct.'
+          citation: 'N.Y. Const. art. XIII, § 13(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.tompkinscountyny.gov/files/assets/county/v/3/board-of-elections/documents/calendars/2026-calendars/2026-tri-fold-political-calendar.pdf'
+          quote: 'COUNTY: Sheriff - 4 Year Term'
+          citation: 'N.Y. Const. art. XIII, § 13(a), as the Tompkins County Board of Elections’ 2026 Political Calendar states the term'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_county_constitutional'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds no other office'
+            source_url: 'https://dos.ny.gov/system/files/documents/2025/12/constitution-january-1-2026.pdf'
+            quote: 'Sheriffs shall hold no other office.'
+            citation: 'N.Y. Const. art. XIII, § 13(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-clerk'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://dos.ny.gov/system/files/documents/2025/12/constitution-january-1-2026.pdf'
+            quote: 'the sheriff and the clerk of each county shall be chosen by the electors once in every three or four years as the legislature shall direct.'
+            citation: 'N.Y. Const. art. XIII, § 13(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/12/constitution-january-1-2026.pdf'
+          quote: 'the sheriff and the clerk of each county shall be chosen by the electors once in every three or four years as the legislature shall direct.'
+          citation: 'N.Y. Const. art. XIII, § 13(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.tompkinscountyny.gov/files/assets/county/v/3/board-of-elections/documents/calendars/2026-calendars/2026-tri-fold-political-calendar.pdf'
+          quote: 'County Clerk - 4 Year Term'
+          citation: 'N.Y. Const. art. XIII, § 13(a), as the Tompkins County Board of Elections’ 2026 Political Calendar states the term'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_county_constitutional'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney'
+        office_type: 'district-attorney'
+        applies_to: null
+        title: '{jurisdiction} District Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://dos.ny.gov/system/files/documents/2025/12/constitution-january-1-2026.pdf'
+            quote: 'In each county a district attorney shall be chosen by the electors once in every three or four years as the legislature shall direct.'
+            citation: 'N.Y. Const. art. XIII, § 13(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/12/constitution-january-1-2026.pdf'
+          quote: 'In each county a district attorney shall be chosen by the electors once in every three or four years as the legislature shall direct.'
+          citation: 'N.Y. Const. art. XIII, § 13(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://elections.erie.gov/pdfs/2024%20Offices%20to%20be%20Elected%203-18-24.pdf'
+          quote: 'Erie County Family Court Judge 10 year VACANT District Attorney 4 year'
+          citation: 'N.Y. Const. art. XIII, § 13(a), as the Erie County Board of Elections’ 2024 Offices to be Elected states the term'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_county_constitutional'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer-1'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(Allegany|Cattaraugus|Cayuga|Chenango|Clinton|Columbia|Cortland|Delaware|Essex|Franklin|Fulton|Genesee|Greene|Hamilton|Jefferson|Lewis|Livingston|Madison) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+            quote: 'The treasurer must also be elected, but this office may be eliminated under either the County Law or a home rule charter.'
+            citation: 'N.Y. Department of State, Local Government Handbook (2024), § 5.5.4'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'The treasurer must also be elected, but this office may be eliminated under either the County Law or a home rule charter.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 5.5.4'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.nysenate.gov/legislation/laws/CNT/400'
+          quote: 'the terms of office of sheriff, county clerk, county treasurer and coroner shall be four years from and including the first day of January next succeeding his election.'
+          citation: 'N.Y. County Law § 400(1)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_county_even_year'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer-2'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(Niagara|Ontario|Orleans|Oswego|Otsego|St\. Lawrence|Saratoga|Schoharie|Schuyler|Seneca|Steuben|Tioga|Warren|Washington|Wayne|Wyoming|Yates) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+            quote: 'The treasurer must also be elected, but this office may be eliminated under either the County Law or a home rule charter.'
+            citation: 'N.Y. Department of State, Local Government Handbook (2024), § 5.5.4'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'The treasurer must also be elected, but this office may be eliminated under either the County Law or a home rule charter.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 5.5.4'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.nysenate.gov/legislation/laws/CNT/400'
+          quote: 'the terms of office of sheriff, county clerk, county treasurer and coroner shall be four years from and including the first day of January next succeeding his election.'
+          citation: 'N.Y. County Law § 400(1)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_county_even_year'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^(Albany|Broome|Chautauqua|Chemung|Dutchess|Erie|Monroe|Montgomery|Nassau|Oneida|Onondaga|Orange|Putnam|Rensselaer|Rockland|Suffolk|Ulster|Westchester) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+            quote: 'Of the 23 charter counties in the state, 18 have elected executives, while 3 have professional managers, and 2 have administrators.'
+            citation: 'N.Y. Department of State, Local Government Handbook (2024), § 5.5.1.2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'Of the 23 charter counties in the state, 18 have elected executives, while 3 have professional managers, and 2 have administrators.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 5.5.1.2'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_county_even_year'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-legislature'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?!(Chenango|Columbia|Delaware|Essex|Fulton|Hamilton|Livingston|Madison|Ontario|Saratoga|Schoharie|Seneca|Warren|Washington|Wayne|Wyoming) County$).+ County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Legislature'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_county_even_year'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  - key: 'city'
+    offices:
+      - key: 'nyc-borough-president-bronx'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^New York city$'
+          population_min: null
+          population_max: null
+        title: 'Bronx Borough President'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2025/9_11_2025_3_39_53_PM_General_ContestList_Web_Version.pdf'
+            quote: 'Borough President - Bronx, # to be elected: 1'
+            citation: 'Board of Elections in the City of New York, General Election 2025 contest list'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2025/9_11_2025_3_39_53_PM_General_ContestList_Web_Version.pdf'
+          quote: 'Borough President - Bronx, # to be elected: 1'
+          citation: 'Board of Elections in the City of New York, General Election 2025 contest list'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2025
+        term_years:
+          value: 4
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The borough president shall be elected by the electors of the borough at the same time and for the same term as in this charter prescribed for the mayor.'
+          citation: 'New York City Charter §§ 4, 81(b)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'no person shall be eligible to be elected to or serve in the office of mayor, public advocate, comptroller, borough president or council member if that person had previously held such office for two or more consecutive full terms, unless one full term or more has elapsed since that person last held such office.'
+          citation: 'New York City Charter § 1138(a)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The mayor shall hold office for a term of 4 years commencing on the first day of January after each such election.'
+          citation: 'New York City Charter §§ 4, 81(b)'
+        retention: null
+        schedule: 'ny_county_nyc'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 21180000
+          period: 'year'
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The salary of the borough president shall be $211,800 a year.'
+          citation: 'New York City Charter § 81(c)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the borough at the time of election and throughout the term'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'There shall be a president of each borough, who shall be a resident thereof at the time of election and remain a resident thereof throughout the term of office.'
+            citation: 'New York City Charter § 81(a)'
+        job_restrictions: []
+        district:
+          county_union: 'nyc-borough-bronx'
+        wikidata_position: null
+        roster_url: null
+      - key: 'nyc-borough-president-kings'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^New York city$'
+          population_min: null
+          population_max: null
+        title: 'Kings Borough President'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2025/9_11_2025_3_39_53_PM_General_ContestList_Web_Version.pdf'
+            quote: 'Borough President - Kings, # to be elected: 1'
+            citation: 'Board of Elections in the City of New York, General Election 2025 contest list'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2025/9_11_2025_3_39_53_PM_General_ContestList_Web_Version.pdf'
+          quote: 'Borough President - Kings, # to be elected: 1'
+          citation: 'Board of Elections in the City of New York, General Election 2025 contest list'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2025
+        term_years:
+          value: 4
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The borough president shall be elected by the electors of the borough at the same time and for the same term as in this charter prescribed for the mayor.'
+          citation: 'New York City Charter §§ 4, 81(b)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'no person shall be eligible to be elected to or serve in the office of mayor, public advocate, comptroller, borough president or council member if that person had previously held such office for two or more consecutive full terms, unless one full term or more has elapsed since that person last held such office.'
+          citation: 'New York City Charter § 1138(a)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The mayor shall hold office for a term of 4 years commencing on the first day of January after each such election.'
+          citation: 'New York City Charter §§ 4, 81(b)'
+        retention: null
+        schedule: 'ny_county_nyc'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 21180000
+          period: 'year'
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The salary of the borough president shall be $211,800 a year.'
+          citation: 'New York City Charter § 81(c)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the borough at the time of election and throughout the term'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'There shall be a president of each borough, who shall be a resident thereof at the time of election and remain a resident thereof throughout the term of office.'
+            citation: 'New York City Charter § 81(a)'
+        job_restrictions: []
+        district:
+          county_union: 'nyc-borough-kings'
+        wikidata_position: null
+        roster_url: null
+      - key: 'nyc-borough-president-new-york'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^New York city$'
+          population_min: null
+          population_max: null
+        title: 'New York Borough President'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2025/9_11_2025_3_39_53_PM_General_ContestList_Web_Version.pdf'
+            quote: 'Borough President - New York, # to be elected: 1'
+            citation: 'Board of Elections in the City of New York, General Election 2025 contest list'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2025/9_11_2025_3_39_53_PM_General_ContestList_Web_Version.pdf'
+          quote: 'Borough President - New York, # to be elected: 1'
+          citation: 'Board of Elections in the City of New York, General Election 2025 contest list'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2025
+        term_years:
+          value: 4
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The borough president shall be elected by the electors of the borough at the same time and for the same term as in this charter prescribed for the mayor.'
+          citation: 'New York City Charter §§ 4, 81(b)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'no person shall be eligible to be elected to or serve in the office of mayor, public advocate, comptroller, borough president or council member if that person had previously held such office for two or more consecutive full terms, unless one full term or more has elapsed since that person last held such office.'
+          citation: 'New York City Charter § 1138(a)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The mayor shall hold office for a term of 4 years commencing on the first day of January after each such election.'
+          citation: 'New York City Charter §§ 4, 81(b)'
+        retention: null
+        schedule: 'ny_county_nyc'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 21180000
+          period: 'year'
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The salary of the borough president shall be $211,800 a year.'
+          citation: 'New York City Charter § 81(c)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the borough at the time of election and throughout the term'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'There shall be a president of each borough, who shall be a resident thereof at the time of election and remain a resident thereof throughout the term of office.'
+            citation: 'New York City Charter § 81(a)'
+        job_restrictions: []
+        district:
+          county_union: 'nyc-borough-new-york'
+        wikidata_position: null
+        roster_url: null
+      - key: 'nyc-borough-president-queens'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^New York city$'
+          population_min: null
+          population_max: null
+        title: 'Queens Borough President'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2025/9_11_2025_3_39_53_PM_General_ContestList_Web_Version.pdf'
+            quote: 'Borough President - Queens, # to be elected: 1'
+            citation: 'Board of Elections in the City of New York, General Election 2025 contest list'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2025/9_11_2025_3_39_53_PM_General_ContestList_Web_Version.pdf'
+          quote: 'Borough President - Queens, # to be elected: 1'
+          citation: 'Board of Elections in the City of New York, General Election 2025 contest list'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2025
+        term_years:
+          value: 4
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The borough president shall be elected by the electors of the borough at the same time and for the same term as in this charter prescribed for the mayor.'
+          citation: 'New York City Charter §§ 4, 81(b)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'no person shall be eligible to be elected to or serve in the office of mayor, public advocate, comptroller, borough president or council member if that person had previously held such office for two or more consecutive full terms, unless one full term or more has elapsed since that person last held such office.'
+          citation: 'New York City Charter § 1138(a)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The mayor shall hold office for a term of 4 years commencing on the first day of January after each such election.'
+          citation: 'New York City Charter §§ 4, 81(b)'
+        retention: null
+        schedule: 'ny_county_nyc'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 21180000
+          period: 'year'
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The salary of the borough president shall be $211,800 a year.'
+          citation: 'New York City Charter § 81(c)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the borough at the time of election and throughout the term'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'There shall be a president of each borough, who shall be a resident thereof at the time of election and remain a resident thereof throughout the term of office.'
+            citation: 'New York City Charter § 81(a)'
+        job_restrictions: []
+        district:
+          county_union: 'nyc-borough-queens'
+        wikidata_position: null
+        roster_url: null
+      - key: 'nyc-borough-president-richmond'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^New York city$'
+          population_min: null
+          population_max: null
+        title: 'Richmond Borough President'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2025/9_11_2025_3_39_53_PM_General_ContestList_Web_Version.pdf'
+            quote: 'Borough President - Richmond, # to be elected: 1'
+            citation: 'Board of Elections in the City of New York, General Election 2025 contest list'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2025/9_11_2025_3_39_53_PM_General_ContestList_Web_Version.pdf'
+          quote: 'Borough President - Richmond, # to be elected: 1'
+          citation: 'Board of Elections in the City of New York, General Election 2025 contest list'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2025
+        term_years:
+          value: 4
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The borough president shall be elected by the electors of the borough at the same time and for the same term as in this charter prescribed for the mayor.'
+          citation: 'New York City Charter §§ 4, 81(b)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'no person shall be eligible to be elected to or serve in the office of mayor, public advocate, comptroller, borough president or council member if that person had previously held such office for two or more consecutive full terms, unless one full term or more has elapsed since that person last held such office.'
+          citation: 'New York City Charter § 1138(a)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The mayor shall hold office for a term of 4 years commencing on the first day of January after each such election.'
+          citation: 'New York City Charter §§ 4, 81(b)'
+        retention: null
+        schedule: 'ny_county_nyc'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 21180000
+          period: 'year'
+          source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+          quote: 'The salary of the borough president shall be $211,800 a year.'
+          citation: 'New York City Charter § 81(c)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the borough at the time of election and throughout the term'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'There shall be a president of each borough, who shall be a resident thereof at the time of election and remain a resident thereof throughout the term of office.'
+            citation: 'New York City Charter § 81(a)'
+        job_restrictions: []
+        district:
+          county_union: 'nyc-borough-richmond'
+        wikidata_position: null
+        roster_url: null
+      - key: 'nyc-district-attorney-bronx'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^New York city$'
+          population_min: null
+          population_max: null
+        title: 'Bronx County District Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2023/9_21_2023%203_47_27%20PM_General%20Contest%20List%20Web%20Version.pdf'
+            quote: 'District Attorney - Bronx, # to be elected: 1'
+            citation: 'N.Y. Const. art. XIII, § 13(a); Board of Elections in the City of New York, General Election 2023 contest list'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2023/9_21_2023%203_47_27%20PM_General%20Contest%20List%20Web%20Version.pdf'
+          quote: 'District Attorney - Bronx, # to be elected: 1'
+          citation: 'N.Y. Const. art. XIII, § 13(a); Board of Elections in the City of New York, General Election 2023 contest list'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2023
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_county_nyc'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'nyc-borough-bronx'
+        wikidata_position: null
+        roster_url: null
+      - key: 'nyc-district-attorney-kings'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^New York city$'
+          population_min: null
+          population_max: null
+        title: 'Kings County District Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2025/9_11_2025_3_39_53_PM_General_ContestList_Web_Version.pdf'
+            quote: 'District Attorney - Kings, # to be elected: 1'
+            citation: 'N.Y. Const. art. XIII, § 13(a); Board of Elections in the City of New York, General Election 2025 contest list'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2025/9_11_2025_3_39_53_PM_General_ContestList_Web_Version.pdf'
+          quote: 'District Attorney - Kings, # to be elected: 1'
+          citation: 'N.Y. Const. art. XIII, § 13(a); Board of Elections in the City of New York, General Election 2025 contest list'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2025
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_county_nyc'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'nyc-borough-kings'
+        wikidata_position: null
+        roster_url: null
+      - key: 'nyc-district-attorney-new-york'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^New York city$'
+          population_min: null
+          population_max: null
+        title: 'New York County District Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2025/9_11_2025_3_39_53_PM_General_ContestList_Web_Version.pdf'
+            quote: 'District Attorney - New York, # to be elected: 1'
+            citation: 'N.Y. Const. art. XIII, § 13(a); Board of Elections in the City of New York, General Election 2025 contest list'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2025/9_11_2025_3_39_53_PM_General_ContestList_Web_Version.pdf'
+          quote: 'District Attorney - New York, # to be elected: 1'
+          citation: 'N.Y. Const. art. XIII, § 13(a); Board of Elections in the City of New York, General Election 2025 contest list'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2025
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_county_nyc'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'nyc-borough-new-york'
+        wikidata_position: null
+        roster_url: null
+      - key: 'nyc-district-attorney-queens'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^New York city$'
+          population_min: null
+          population_max: null
+        title: 'Queens County District Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2023/9_21_2023%203_47_27%20PM_General%20Contest%20List%20Web%20Version.pdf'
+            quote: 'District Attorney - Queens, # to be elected: 1'
+            citation: 'N.Y. Const. art. XIII, § 13(a); Board of Elections in the City of New York, General Election 2023 contest list'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2023/9_21_2023%203_47_27%20PM_General%20Contest%20List%20Web%20Version.pdf'
+          quote: 'District Attorney - Queens, # to be elected: 1'
+          citation: 'N.Y. Const. art. XIII, § 13(a); Board of Elections in the City of New York, General Election 2023 contest list'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2023
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_county_nyc'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'nyc-borough-queens'
+        wikidata_position: null
+        roster_url: null
+      - key: 'nyc-district-attorney-richmond'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^New York city$'
+          population_min: null
+          population_max: null
+        title: 'Richmond County District Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2023/9_21_2023%203_47_27%20PM_General%20Contest%20List%20Web%20Version.pdf'
+            quote: 'District Attorney - Richmond, # to be elected: 1'
+            citation: 'N.Y. Const. art. XIII, § 13(a); Board of Elections in the City of New York, General Election 2023 contest list'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://vote.nyc/sites/default/files/pdf/candidates/2023/9_21_2023%203_47_27%20PM_General%20Contest%20List%20Web%20Version.pdf'
+          quote: 'District Attorney - Richmond, # to be elected: 1'
+          citation: 'N.Y. Const. art. XIII, § 13(a); Board of Elections in the City of New York, General Election 2023 contest list'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2023
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'ny_county_nyc'
+        track_set: 'ny_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
+          quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
+          citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district:
+          county_union: 'nyc-borough-richmond'
+        wikidata_position: null
+        roster_url: null

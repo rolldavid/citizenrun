@@ -6,11 +6,15 @@ import {
   DumpColumnMissing,
   DumpRowInvalid,
   decodeCopyField,
+  decodeRestoredTable,
+  decodeTable,
   decodeTableData,
+  parsePgTextArray,
   parseTextArray,
 } from './tables.ts';
-import type { DumpRow } from './tables.ts';
+import type { DumpRow, DumpTableName } from './tables.ts';
 import { buildDataBlock, buildDataBlockFromText, copyText } from './testing-dump.ts';
+import { DumpTableMissing } from './toc.ts';
 import type { FixtureRow } from './testing-dump.ts';
 
 const COLUMNS = ['id', 'name', 'note', 'search_vector'];
@@ -136,5 +140,173 @@ describe('table data decoding', () => {
       'plain',
     ]);
     expect(() => parseTextArray('passage')).toThrow(RangeError);
+  });
+
+  describe('decodeTable', () => {
+    async function all(
+      block: Uint8Array,
+      columns: readonly string[],
+      table: DumpTableName,
+      keep: (row: DumpRow) => boolean = () => true,
+    ): Promise<DumpRow[]> {
+      const rows: DumpRow[] = [];
+      for await (const row of decodeTable(body(block, 11), columns, keep, { table, dumpId: 77 })) {
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    const VOTE_COLUMNS = ['id', 'option', 'voter_name', 'note', 'vote_event_id', 'voter_id'];
+    const VOTES: FixtureRow[] = [
+      ['1', 'yes', 'Fixture One', '', 'ocd-vote/a', 'ocd-person/1'],
+      ['2', 'no', 'Present', '', 'ocd-vote/a', null],
+      ['3', 'not voting', 'Fixture Three', '', 'ocd-vote/b', 'ocd-person/3'],
+    ];
+
+    it('synthetic COPY block decodes', async () => {
+      const rows = await all(
+        buildDataBlock(77, VOTES, 13),
+        VOTE_COLUMNS,
+        'opencivicdata_personvote',
+      );
+      expect(rows).toEqual([
+        {
+          vote_event_id: 'ocd-vote/a',
+          option: 'yes',
+          voter_name: 'Fixture One',
+          voter_id: 'ocd-person/1',
+        },
+        { vote_event_id: 'ocd-vote/a', option: 'no', voter_name: 'Present', voter_id: null },
+        {
+          vote_event_id: 'ocd-vote/b',
+          option: 'not voting',
+          voter_name: 'Fixture Three',
+          voter_id: 'ocd-person/3',
+        },
+      ]);
+      const kept = await all(
+        buildDataBlock(77, VOTES, 13),
+        VOTE_COLUMNS,
+        'opencivicdata_personvote',
+        (row) => row['vote_event_id'] === 'ocd-vote/b',
+      );
+      expect(kept.map((row) => row['voter_id'])).toEqual(['ocd-person/3']);
+    });
+
+    it('escapes and nulls', async () => {
+      // As pg_dump writes it: `\t`, `\\`, octal `\011`, hex `\x41` and `\N` for null.
+      const copy = `${['v1', 'yes', 'tab\\there back\\\\slash \\011 hex \\x41', '\\N', 'ocd-vote/a', '\\N'].join('\t')}\n\\.\n`;
+      const rows = await all(
+        buildDataBlockFromText(77, copy, 5),
+        VOTE_COLUMNS,
+        'opencivicdata_personvote',
+      );
+      expect(rows).toEqual([
+        {
+          vote_event_id: 'ocd-vote/a',
+          option: 'yes',
+          voter_name: 'tab\there back\\slash \t hex A',
+          voter_id: null,
+        },
+      ]);
+    });
+
+    it('arrays', () => {
+      expect(parsePgTextArray('{bill,"joint resolution",NULL}')).toEqual([
+        'bill',
+        'joint resolution',
+      ]);
+      expect(parsePgTextArray('{}')).toEqual([]);
+      expect(parsePgTextArray('{"a \\"b\\"",passage}')).toEqual(['a "b"', 'passage']);
+    });
+
+    it('columns follow the copy statement', async () => {
+      const reordered = ['voter_id', 'note', 'vote_event_id', 'id', 'voter_name', 'option'];
+      const rows = await all(
+        buildDataBlock(
+          77,
+          VOTES.map((row) => [
+            row[5] ?? null,
+            row[3] ?? null,
+            row[4] ?? null,
+            row[0] ?? null,
+            row[2] ?? null,
+            row[1] ?? null,
+          ]),
+          17,
+        ),
+        reordered,
+        'opencivicdata_personvote',
+      );
+      expect(rows[0]).toEqual({
+        vote_event_id: 'ocd-vote/a',
+        option: 'yes',
+        voter_name: 'Fixture One',
+        voter_id: 'ocd-person/1',
+      });
+    });
+
+    it('person decodes id only', async () => {
+      // A synthetic person excerpt: the contact column is split and dropped, never decoded.
+      const columns = ['created_at', 'id', 'name', 'email', 'biography'];
+      const rows = await all(
+        buildDataBlock(
+          77,
+          [['2026-01-01', 'ocd-person/1', 'Fixture Person', 'fixture@example.invalid', 'Fixture']],
+          9,
+        ),
+        columns,
+        'opencivicdata_person',
+      );
+      expect(rows).toEqual([{ id: 'ocd-person/1' }]);
+      expect(Object.keys(rows[0] ?? {})).toEqual(['id']);
+    });
+
+    it('missing column fails', async () => {
+      let thrown: unknown = null;
+      try {
+        await all(
+          buildDataBlock(77, VOTES, 13),
+          ['id', 'option', 'vote_event_id', 'voter_id'],
+          'opencivicdata_personvote',
+        );
+      } catch (error) {
+        thrown = error;
+      }
+      expect(thrown).toBeInstanceOf(DumpTableMissing);
+      expect((thrown as DumpTableMissing).code).toBe('dump_table_missing');
+      expect((thrown as DumpTableMissing).table).toBe('opencivicdata_personvote.voter_name');
+    });
+
+    it('a restored table decodes from its COPY line to the end marker', async () => {
+      const file = [
+        '--',
+        '-- PostgreSQL database dump',
+        '--',
+        "SET client_encoding = 'UTF8';",
+        '',
+        'COPY public.opencivicdata_personvote (id, option, voter_name, note, vote_event_id, voter_id) FROM stdin;',
+        copyText(VOTES, false).trimEnd(),
+        '\\.',
+        '',
+        '-- after the data',
+        '',
+      ].join('\n');
+      const rows: DumpRow[] = [];
+      for await (const row of decodeRestoredTable(
+        Readable.from([Buffer.from(file)]),
+        'opencivicdata_personvote',
+        () => true,
+      )) {
+        rows.push(row);
+      }
+      expect(rows.map((row) => row['voter_id'])).toEqual(['ocd-person/1', null, 'ocd-person/3']);
+      const noCopy = decodeRestoredTable(
+        Readable.from([Buffer.from('-- empty\n')]),
+        'opencivicdata_personvote',
+        () => true,
+      );
+      await expect(noCopy.next()).rejects.toThrow(DumpTableMissing);
+    });
   });
 });

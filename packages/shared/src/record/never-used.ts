@@ -230,9 +230,28 @@ export const SECOND_PERSON: Readonly<Record<'en' | 'es', RegExp>> = {
   es: phrasePattern(['usted', 'ustedes', 'tú']),
 };
 
+/**
+ * One case-insensitive pattern for a list of phrases in the imperative form: the phrase opens the
+ * sentence, after any punctuation and any hyphenated prefix (`Re-elect`), so the noun in
+ * "counted as a vote for the measure" passes.
+ */
+function imperativePattern(phrases: readonly string[]): RegExp {
+  const body = phrases.map((phrase) => phraseSource(phrase, false)).join('|');
+  return new RegExp(`^[^\\p{L}\\p{N}]*(?:[\\p{L}\\p{N}]+-)*(?:${body})`, 'iu');
+}
+
+/** D-356's four, in the imperative form only; tested against each sentence. */
 export const EXPRESS_ADVOCACY: Readonly<Record<'en' | 'es', RegExp>> = {
-  en: phrasePattern(['vote for', 'vote against', 'elect', 'defeat']),
-  es: phrasePattern(['vote por', 'vota por', 'voten por', 'elija', 'elige', 'derrote', 'derrota']),
+  en: imperativePattern(['vote for', 'vote against', 'elect', 'defeat']),
+  es: imperativePattern([
+    'vote por',
+    'vota por',
+    'voten por',
+    'elija',
+    'elige',
+    'derrote',
+    'derrota',
+  ]),
 };
 
 /** Key families that hold a phrase placed inside a template, never a sentence of its own. */
@@ -326,9 +345,12 @@ export function scanCatalog(
     if (second !== null) {
       findings.push({ rule: 'second_person', key, match: second[0] });
     }
-    const advocacy = EXPRESS_ADVOCACY[locale].exec(stripped);
-    if (advocacy !== null) {
-      findings.push({ rule: 'express_advocacy', key, match: advocacy[0] });
+    for (const sentence of sentences(unvaried)) {
+      const advocacy = EXPRESS_ADVOCACY[locale].exec(collapse(sentence));
+      if (advocacy !== null) {
+        findings.push({ rule: 'express_advocacy', key, match: advocacy[0] });
+        break;
+      }
     }
   }
   return findings;

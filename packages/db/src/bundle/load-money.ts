@@ -1,5 +1,5 @@
-import { KindBundleStatsSchema, MONEY_FILES_R6 } from '@citizenrun/shared/kinds';
-import type { KindBundleStats, KindManifest, MoneyFileName } from '@citizenrun/shared/kinds';
+import { KindBundleStatsSchema, MONEY_FILES_R7 } from '@citizenrun/shared/kinds';
+import type { KindBundleStats, KindManifest, MoneyFileNameR7 } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import { BundleManifestTooLargeError } from './errors.ts';
@@ -113,7 +113,7 @@ const passed = (name: string, detail: string | null = null): GateEntry => ({
 const failed = (name: string, detail: string): GateEntry => ({ name, passed: false, detail });
 
 /**
- * Loads the revision 6 `money` bundle whose manifest is at `manifestPath` (relative to the
+ * Loads the `money` bundle whose manifest is at `manifestPath` (relative to the
  * reader's root manifest folder) into the money tables under `opts.bundleId`, which J-money.poll
  * inserted as `loading`. Returns `rejected` when a gate fails, `held` when money_gate_14 holds
  * (unless approved), else `loaded`. A failure inside the load transaction other than an
@@ -208,8 +208,8 @@ export async function loadMoneyBundle(
   }
 
   // 6 to 11, in one transaction.
-  const listed = new Set<MoneyFileName>(
-    MONEY_FILES_R6.filter((file) => manifest.files.some((entry) => entry.name === file)),
+  const listed = new Set<MoneyFileNameR7>(
+    MONEY_FILES_R7.filter((file) => manifest.files.some((entry) => entry.name === file)),
   );
   const files = filesOf(manifest);
   let outcome: { stats: KindBundleStats; ignored: MoneyLoadResult['ignored'] };

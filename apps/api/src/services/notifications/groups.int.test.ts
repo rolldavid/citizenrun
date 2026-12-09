@@ -1,6 +1,6 @@
 import { notifications } from '@citizenrun/db';
 import type { Db, NotificationRow, Tx } from '@citizenrun/db';
-import { getTestDb, insertNotification, insertUser } from '@citizenrun/db/testing';
+import { getTestDb, insertBlock, insertNotification, insertUser } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
 import { eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
@@ -12,6 +12,7 @@ import {
   uuidV7Time,
 } from './groups.ts';
 import type { GroupDescriptor } from './groups.ts';
+import { countUnreadNotifications } from './unread.ts';
 
 // L-notification-groups at the query level (TEST-notify-grouping). Milestone 4 has no likes, so the
 // grouped rows are factory rows of type `like` sharing a group_key.
@@ -324,5 +325,48 @@ describe('L-notification-groups', () => {
     });
     // The first statement is the window query.
     expect(plans[0]).toContain('notifications_user');
+  });
+
+  it("a blocked actor's rows are left out of the group count", async () => {
+    const db = getTestDb();
+    const viewer = await insertUser(db);
+    const [a, b, c] = [await insertUser(db), await insertUser(db), await insertUser(db)];
+    const groupKey = `like:${newId()}`;
+    await like(db, viewer.id, at(1, 9), { groupKey, actorId: a.id });
+    const newest = await like(db, viewer.id, at(1, 10), { groupKey, actorId: b.id });
+    // The viewer blocks c; d blocks the viewer: the block rule is symmetric.
+    const d = await insertUser(db);
+    await like(db, viewer.id, at(1, 11), { groupKey, actorId: c.id });
+    await like(db, viewer.id, at(1, 12), { groupKey, actorId: d.id });
+    await insertBlock(db, { blockerId: viewer.id, blockedId: c.id });
+    await insertBlock(db, { blockerId: d.id, blockedId: viewer.id });
+    const { groups } = await selectGroupPage(db, viewer.id, null, 20, NOW);
+    expect(groups).toEqual([
+      { groupKey, day: '2027-03-09', headId: newest.id, count: 2, read: false },
+    ]);
+    // A group whose every actor is blocked is absent.
+    const alone = `like:${newId()}`;
+    await like(db, viewer.id, at(2, 9), { groupKey: alone, actorId: c.id });
+    expect((await selectGroupPage(db, viewer.id, null, 20, NOW)).groups).toHaveLength(1);
+  });
+
+  it('admin alerts are never listed or counted', async () => {
+    const db = getTestDb();
+    const admin = await insertUser(db, { role: 'admin' });
+    const actor = await insertUser(db);
+    await insertNotification(db, {
+      userId: admin.id,
+      type: 'admin_alert',
+      target: { type: 'queue', id: newId(), alert: 'threat_report', subject_type: 'report' },
+      createdAt: at(1, 9),
+    });
+    const liked = await like(db, admin.id, at(1, 10), {
+      groupKey: `like:${newId()}`,
+      actorId: actor.id,
+    });
+    const { groups } = await selectGroupPage(db, admin.id, null, 20, NOW);
+    expect(groups.map((group) => group.headId)).toEqual([liked.id]);
+    expect(await selectPinned(db, admin.id)).toEqual([]);
+    expect(await countUnreadNotifications(db, admin.id)).toBe(1);
   });
 });

@@ -1,9 +1,14 @@
-// L-record-keys: the body, measure, measure-version, roll-call and family keys. Keys are compared
-// byte for byte; a parser returns null for anything that is not exactly the form, and a builder
-// throws RangeError on an invalid part.
+// L-record-keys: the body, measure, measure-version, roll-call and family keys, the keys built
+// from them and the measure slug. Keys are compared byte for byte; a parser returns null for
+// anything that is not exactly the form, and a builder throws RangeError on an invalid part or a
+// key longer than SourceKeySchema allows. A person key may hold `|`, so a key that holds one is
+// parsed from its fixed parts.
+import { sha256Hex } from '../bundle/sha256.ts';
+import { kebab } from '../bundle/slug.ts';
 import { STATE_CODES } from '../constants/geo.ts';
 import { ISSUE_IDS } from '../design/issues.ts';
-import type { MeasureType } from './vocab.ts';
+import { CLAIM_KINDS } from './vocab.ts';
+import type { ClaimKind, MeasureType } from './vocab.ts';
 
 const CONGRESS_MAX = 200; // L-record-keys
 const SESSION_MAX = 3; // L-record-keys
@@ -21,7 +26,8 @@ const FAMILY_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 type Chamber = 'house' | 'senate' | 'assembly' | 'legislature';
 const CHAMBERS: readonly Chamber[] = ['house', 'senate', 'assembly', 'legislature'];
-const STATES: ReadonlySet<string> = new Set(STATE_CODES);
+/** The state codes a body key may carry: the state list and the fixture state `ZZ`. */
+const BODY_STATES: ReadonlySet<string> = new Set([...STATE_CODES, 'ZZ']);
 const ISSUES: ReadonlySet<string> = new Set(ISSUE_IDS);
 
 function isChamber(value: string): value is Chamber {
@@ -60,7 +66,7 @@ export function bodyKey(
     }
     throw new RangeError('Congress has a House and a Senate only');
   }
-  if (!STATES.has(p.scope)) {
+  if (!BODY_STATES.has(p.scope)) {
     throw new RangeError('unknown state code');
   }
   const scope = p.scope.toLowerCase() as Lowercase<string>;
@@ -80,7 +86,7 @@ export function parseBodyKey(key: string): { scope: string; chamber: Chamber } |
     return chamber === 'house' || chamber === 'senate' ? { scope: 'US', chamber } : null;
   }
   const upper = scope.toUpperCase();
-  return STATES.has(upper) ? { scope: upper, chamber } : null;
+  return BODY_STATES.has(upper) ? { scope: upper, chamber } : null;
 }
 
 // Measure ------------------------------------------------------------------------------------
@@ -287,4 +293,299 @@ export function parseFamilyKey(key: string): { issueId: string; name: string } |
   const issueId = key.slice(0, dot);
   const name = key.slice(dot + 1);
   return ISSUES.has(issueId) && isFamilyName(name) ? { issueId, name } : null;
+}
+
+// Keys built from the keys above -------------------------------------------------------------
+
+const KEY_MAX = 600; // SourceKeySchema
+const QUOTE_HASH_CHARS = 16; // L-record-keys
+const SLUG_HEAD_MAX = 111; // L-record-keys: the kebab part of a measure slug
+const SLUG_HASH_CHARS = 8; // L-record-keys
+const QUOTE_HASH = /^[0-9a-f]{16}$/;
+
+function hasControl(s: string): boolean {
+  for (let i = 0; i < s.length; i += 1) {
+    const code = s.charCodeAt(i);
+    if (code <= 0x1f || code === 0x7f) {
+      return true;
+    }
+  }
+  return false;
+}
+/** A people key or a `filing:` key: any text with no control character, copied whole. */
+function isPersonKey(s: string): boolean {
+  return s.length > 0 && s.length <= KEY_MAX && !hasControl(s);
+}
+function isIssueId(s: string): boolean {
+  return ISSUES.has(s);
+}
+function isClaimKind(s: string): s is ClaimKind {
+  return (CLAIM_KINDS as readonly string[]).includes(s);
+}
+function done(key: string): string {
+  if (key.length > KEY_MAX) {
+    throw new RangeError('a key is at most 600 characters');
+  }
+  return key;
+}
+function fail(message: string): never {
+  throw new RangeError(message);
+}
+/** `key` split at its first `|`; null when it has none. */
+function splitFirst(key: string): [string, string] | null {
+  const bar = key.indexOf('|');
+  return bar < 0 ? null : [key.slice(0, bar), key.slice(bar + 1)];
+}
+/** `key` split at its last `count` `|`: the head, which may hold `|`, and the tail parts. */
+function splitRight(key: string, count: number): { head: string; tail: string[] } | null {
+  const tail: string[] = [];
+  let end = key.length;
+  for (let i = 0; i < count; i += 1) {
+    const bar = key.lastIndexOf('|', end - 1);
+    if (bar < 0) {
+      return null;
+    }
+    tail.unshift(key.slice(bar + 1, end));
+    end = bar;
+  }
+  return { head: key.slice(0, end), tail };
+}
+function familyOfIssue(familyId: string, issueId: string): boolean {
+  return parseFamilyKey(familyId)?.issueId === issueId;
+}
+
+/** `<version key>|<issue id>|<family id, or empty>`. */
+export function measureLabelKey(p: {
+  versionKey: string;
+  issueId: string;
+  familyId: string | null;
+}): string {
+  if (parseMeasureVersionKey(p.versionKey) === null) {
+    fail('not a measure version key');
+  }
+  if (!isIssueId(p.issueId)) {
+    fail('unknown issue id');
+  }
+  if (p.familyId !== null && !familyOfIssue(p.familyId, p.issueId)) {
+    fail('not a family of the issue');
+  }
+  return done(`${p.versionKey}|${p.issueId}|${p.familyId ?? ''}`);
+}
+
+export function parseMeasureLabelKey(
+  key: string,
+): { versionKey: string; issueId: string; familyId: string | null } | null {
+  const parts = key.split('|');
+  if (key.length > KEY_MAX || parts.length !== 3) {
+    return null;
+  }
+  const [versionKey = '', issueId = '', family = ''] = parts;
+  const familyId = family === '' ? null : family;
+  if (parseMeasureVersionKey(versionKey) === null || !isIssueId(issueId)) {
+    return null;
+  }
+  return familyId === null || familyOfIssue(familyId, issueId)
+    ? { versionKey, issueId, familyId }
+    : null;
+}
+
+/** `<measure key>|<person key>`, the key of a sponsor row. */
+export function measureSponsorKey(p: { measureKey: string; personKey: string }): string {
+  if (parseMeasureKey(p.measureKey) === null) {
+    fail('not a measure key');
+  }
+  if (!isPersonKey(p.personKey)) {
+    fail('not a person key');
+  }
+  return done(`${p.measureKey}|${p.personKey}`);
+}
+
+export function parseMeasureSponsorKey(
+  key: string,
+): { measureKey: string; personKey: string } | null {
+  const split = key.length <= KEY_MAX ? splitFirst(key) : null;
+  if (split === null) {
+    return null;
+  }
+  const [measureKey, personKey] = split;
+  return parseMeasureKey(measureKey) !== null && isPersonKey(personKey)
+    ? { measureKey, personKey }
+    : null;
+}
+
+/** `<roll call key>|<person key>`, the key of a member's vote. */
+export function memberVoteKey(p: { rollCallKey: string; personKey: string }): string {
+  if (parseRollCallKey(p.rollCallKey) === null) {
+    fail('not a roll-call key');
+  }
+  if (!isPersonKey(p.personKey)) {
+    fail('not a person key');
+  }
+  return done(`${p.rollCallKey}|${p.personKey}`);
+}
+
+export function parseMemberVoteKey(key: string): { rollCallKey: string; personKey: string } | null {
+  const split = key.length <= KEY_MAX ? splitFirst(key) : null;
+  if (split === null) {
+    return null;
+  }
+  const [rollCallKey, personKey] = split;
+  return parseRollCallKey(rollCallKey) !== null && isPersonKey(personKey)
+    ? { rollCallKey, personKey }
+    : null;
+}
+
+/** `<body key>|<person key>`, the key of a body member. */
+export function bodyMemberKey(p: { bodyKey: string; personKey: string }): string {
+  if (parseBodyKey(p.bodyKey) === null) {
+    fail('not a body key');
+  }
+  if (!isPersonKey(p.personKey)) {
+    fail('not a person key');
+  }
+  return done(`${p.bodyKey}|${p.personKey}`);
+}
+
+export function parseBodyMemberKey(key: string): { bodyKey: string; personKey: string } | null {
+  const split = key.length <= KEY_MAX ? splitFirst(key) : null;
+  if (split === null) {
+    return null;
+  }
+  const [bodyKey, personKey] = split;
+  return parseBodyKey(bodyKey) !== null && isPersonKey(personKey) ? { bodyKey, personKey } : null;
+}
+
+/** `<person key>|<body key>|<family id>|<kind>`. */
+export function claimKey(p: {
+  personKey: string;
+  bodyKey: string;
+  familyId: string;
+  kind: ClaimKind;
+}): string {
+  if (!isPersonKey(p.personKey)) {
+    fail('not a person key');
+  }
+  if (parseBodyKey(p.bodyKey) === null) {
+    fail('not a body key');
+  }
+  if (parseFamilyKey(p.familyId) === null) {
+    fail('not a family key');
+  }
+  if (!isClaimKind(p.kind)) {
+    fail('unknown claim kind');
+  }
+  return done(`${p.personKey}|${p.bodyKey}|${p.familyId}|${p.kind}`);
+}
+
+export function parseClaimKey(
+  key: string,
+): { personKey: string; bodyKey: string; familyId: string; kind: ClaimKind } | null {
+  const split = key.length <= KEY_MAX ? splitRight(key, 3) : null;
+  if (split === null) {
+    return null;
+  }
+  const [bodyKey = '', familyId = '', kind = ''] = split.tail;
+  if (
+    !isPersonKey(split.head) ||
+    parseBodyKey(bodyKey) === null ||
+    parseFamilyKey(familyId) === null ||
+    !isClaimKind(kind)
+  ) {
+    return null;
+  }
+  return { personKey: split.head, bodyKey, familyId, kind };
+}
+
+/** `<claim key>#<ordinal>`, the ordinal counting from 1. */
+export function claimEvidenceKey(p: { claimKey: string; ordinal: number }): string {
+  if (parseClaimKey(p.claimKey) === null) {
+    fail('not a claim key');
+  }
+  if (!isPositive(p.ordinal)) {
+    fail('an ordinal is a positive integer');
+  }
+  return done(`${p.claimKey}#${String(p.ordinal)}`);
+}
+
+export function parseClaimEvidenceKey(key: string): { claimKey: string; ordinal: number } | null {
+  const hash = key.lastIndexOf('#');
+  if (key.length > KEY_MAX || hash < 0) {
+    return null;
+  }
+  const claim = key.slice(0, hash);
+  const ordinal = parsePositive(key.slice(hash + 1));
+  return ordinal !== null && parseClaimKey(claim) !== null ? { claimKey: claim, ordinal } : null;
+}
+
+/** The first 16 hex characters of the SHA-256 of the quote's UTF-8 bytes, after NFC. */
+export function quoteHash16(quote: string): string {
+  return sha256Hex(quote.normalize('NFC')).slice(0, QUOTE_HASH_CHARS);
+}
+
+/** `<person key>|<issue id>|<quoteHash16 of the quote>`. */
+export function personQuoteKey(p: { personKey: string; issueId: string; quote: string }): string {
+  if (!isPersonKey(p.personKey)) {
+    fail('not a person key');
+  }
+  if (!isIssueId(p.issueId)) {
+    fail('unknown issue id');
+  }
+  if (p.quote.length === 0) {
+    fail('a quote is not empty');
+  }
+  return done(`${p.personKey}|${p.issueId}|${quoteHash16(p.quote)}`);
+}
+
+export function parsePersonQuoteKey(
+  key: string,
+): { personKey: string; issueId: string; quoteHash: string } | null {
+  const split = key.length <= KEY_MAX ? splitRight(key, 2) : null;
+  if (split === null) {
+    return null;
+  }
+  const [issueId = '', quoteHash = ''] = split.tail;
+  return isPersonKey(split.head) && isIssueId(issueId) && QUOTE_HASH.test(quoteHash)
+    ? { personKey: split.head, issueId, quoteHash }
+    : null;
+}
+
+/** `<person key>|*`, the target key of the hold a split places on every claim of a person. */
+export function splitClaimsTargetKey(personKey: string): string {
+  if (!isPersonKey(personKey)) {
+    fail('not a person key');
+  }
+  return done(`${personKey}|*`);
+}
+
+export function parseSplitClaimsTargetKey(key: string): { personKey: string } | null {
+  if (key.length > KEY_MAX || !key.endsWith('|*')) {
+    return null;
+  }
+  const personKey = key.slice(0, -2);
+  return isPersonKey(personKey) ? { personKey } : null;
+}
+
+// Measure slug -------------------------------------------------------------------------------
+
+/**
+ * The kebab of scope, session and identifier, cut at its last hyphen at or before 111 characters,
+ * then `-` and the first 8 hex characters of the SHA-256 of the measure key: at most 120.
+ */
+export function measureSlug(
+  scope: string,
+  session: string,
+  identifier: string,
+  sourceKey: string,
+): string {
+  const k = kebab(`${scope} ${session} ${identifier}`);
+  if (k === '') {
+    fail('a measure slug needs letters or digits');
+  }
+  let head = k;
+  if (k.length > SLUG_HEAD_MAX) {
+    const cut = k.slice(0, SLUG_HEAD_MAX + 1);
+    const hyphen = cut.lastIndexOf('-');
+    head = hyphen > 0 ? cut.slice(0, hyphen) : cut.slice(0, SLUG_HEAD_MAX);
+  }
+  return `${head}-${sha256Hex(sourceKey).slice(0, SLUG_HASH_CHARS)}`;
 }

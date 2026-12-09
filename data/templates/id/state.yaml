@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'ID'
+name: 'Idaho'
+rules_module: 'id'
+notes: null

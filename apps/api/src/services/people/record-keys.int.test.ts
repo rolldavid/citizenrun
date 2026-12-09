@@ -1,19 +1,25 @@
-import { insertMoneyPersonCycle, insertPerson } from '@citizenrun/db/testing';
+import { insertMoneyPersonCycle, insertPerson, insertRecordHold } from '@citizenrun/db/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { insertCoveredCycle } from '../funding/testing/worked-examples.ts';
-import { personFunding } from './record-keys.ts';
+import { insertRecordFixture } from '../records/testing/record-fixture.ts';
+import type { RecordFixture } from '../records/testing/record-fixture.ts';
+import { personFunding, personRecordKey } from './record-keys.ts';
 
 // PersonDetail.funding: the person's default period when it is covered, behind funding_on.
 
 type RecordContext = Parameters<typeof personFunding>[1];
 
 const ON: RecordContext = {
-  switches: { fundingOn: true },
+  switches: { fundingOn: true, recordsOn: false, topicLinesOn: false },
+  scopeRules: new Map(),
   moneyScopes: new Map([['federal', { loadedCycles: [2024, 2026], topicLinesLive: false }]]),
 };
-const OFF: RecordContext = { ...ON, switches: { fundingOn: false } };
+const OFF: RecordContext = {
+  ...ON,
+  switches: { fundingOn: false, recordsOn: false, topicLinesOn: false },
+};
 
 let testApp: TestApp;
 
@@ -55,5 +61,99 @@ describe('personFunding', () => {
   it('a person with no rows gets a null cycle', async () => {
     const { row } = await person();
     expect(await personFunding(testApp.deps.db, ON, row.id)).toEqual({ cycle: null });
+  });
+});
+
+// PersonDetail.record: the person's coverage, and the counts of a directed body after holds.
+describe('personRecordKey', () => {
+  const DIRECTED: RecordContext = {
+    switches: { fundingOn: false, recordsOn: true, topicLinesOn: false },
+    scopeRules: new Map([['US', { lists: 'on', directions: 'on' }]]),
+    moneyScopes: new Map(),
+  };
+  const LISTED: RecordContext = {
+    ...DIRECTED,
+    scopeRules: new Map([['US', { lists: 'on', directions: 'off' }]]),
+  };
+  const RECORDS_OFF: RecordContext = {
+    ...DIRECTED,
+    switches: { fundingOn: false, recordsOn: false, topicLinesOn: false },
+  };
+
+  let f: RecordFixture;
+
+  beforeEach(async () => {
+    f = await insertRecordFixture(testApp.deps.db);
+  });
+
+  async function holdMeasure(index: number): Promise<void> {
+    const m = f.measures[index];
+    if (m === undefined) {
+      throw new Error('no such fixture measure');
+    }
+    await insertRecordHold(testApp.deps.db, {
+      targetType: 'measure_label',
+      targetKey: m.key,
+      targetId: m.id,
+      measureId: m.id,
+    });
+  }
+
+  it('record is null with records off', async () => {
+    expect(await personRecordKey(testApp.deps.db, RECORDS_OFF, f.member.id)).toBeNull();
+  });
+
+  it('record is null for a person with no record scope', async () => {
+    const { row } = await person();
+    expect(await personRecordKey(testApp.deps.db, DIRECTED, row.id)).toBeNull();
+    // A scope whose lists rule is off shows no Record section either.
+    const hidden: RecordContext = {
+      ...DIRECTED,
+      scopeRules: new Map([['US', { lists: 'off', directions: 'off' }]]),
+    };
+    expect(await personRecordKey(testApp.deps.db, hidden, f.member.id)).toBeNull();
+  });
+
+  it('a directed member gets counted votes and topics with counts of three or more', async () => {
+    const db = testApp.deps.db;
+    // Six advancing measures, all yes: six roll calls on one topic.
+    expect(await personRecordKey(db, DIRECTED, f.member.id)).toEqual({
+      coverage: 'covered',
+      countedVotes: 6,
+      topicsWithCounts: 1,
+    });
+    // Four held leave two counted votes, below the three a topic needs.
+    for (const index of [0, 1, 2, 3]) {
+      await holdMeasure(index);
+    }
+    expect(await personRecordKey(db, DIRECTED, f.member.id)).toEqual({
+      coverage: 'covered',
+      countedVotes: 2,
+      topicsWithCounts: 0,
+    });
+  });
+
+  it('a listed member gets coverage and null counts', async () => {
+    expect(await personRecordKey(testApp.deps.db, LISTED, f.member.id)).toEqual({
+      coverage: 'covered',
+      countedVotes: null,
+      topicsWithCounts: null,
+    });
+  });
+
+  it('a held measure lowers counted votes at once', async () => {
+    const db = testApp.deps.db;
+    expect((await personRecordKey(db, DIRECTED, f.other.id))?.countedVotes).toBe(6);
+    await holdMeasure(0);
+    expect((await personRecordKey(db, DIRECTED, f.other.id))?.countedVotes).toBe(5);
+    expect((await personRecordKey(db, DIRECTED, f.member.id))?.countedVotes).toBe(5);
+  });
+
+  it('a candidate for a covered office reads no_covered_office', async () => {
+    expect(await personRecordKey(testApp.deps.db, DIRECTED, f.candidate.id)).toEqual({
+      coverage: 'no_covered_office',
+      countedVotes: null,
+      topicsWithCounts: null,
+    });
   });
 });

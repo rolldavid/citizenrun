@@ -1,0 +1,184 @@
+# Georgia: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/ga/).
+schema_version: 1
+state: 'GA'
+calendar_pages:
+  - url: 'https://www.decaturcountyga.gov/wp-content/uploads/2025/12/2026-Elections-Calendar_0.pdf'
+    scope: 'school_district'
+    notes: 'The Secretary of State election calendar as a county board of elections publishes it: the general primary and the nonpartisan election held with it, at which local boards of education are elected, their runoff, and the candidate qualifying week.'
+government_types:
+  # Every county and independent (city) school system. Each board's size, districts and partisanship
+  # are set by its own local Act; a system whose Act was not read gets PIPE-expand step 3's
+  # placeholder office, decided per unit.
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: 'offices of local school boards, and nonpartisan offices elected pursuant to Code Section 21-2-139 shall be elected in the nonpartisan general election next preceding the expiration of the term of office.'
+      citation: 'O.C.G.A. § 21-2-9(b)'
+    offices:
+      - key: 'gwinnett-county-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Gwinnett County School District$'
+          population_min: null
+          population_max: null
+        title: 'Gwinnett County Board of Education Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/hb-872/download'
+            quote: 'For the purpose of electing members of the board of education, the Gwinnett County School District is divided into five education districts'
+            citation: 'Ga. L. 1972, p. 4058, § 1(b), as amended by HB 872 (2022)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/hb-872/download'
+          quote: 'For the purpose of electing members of the board of education, the Gwinnett County School District is divided into five education districts'
+          citation: 'Ga. L. 1972, p. 4058, § 1(b), as amended by HB 872 (2022)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.gwinnettcounty.gov/government/departments/elections/elected-officials/board-of-education'
+          quote: 'BOARD OF EDUCATION (Four Year Term)'
+          citation: 'Gwinnett County Voter Registrations and Elections, Elected Officials, Board of Education'
+        term_limit_terms: null
+        schedule: 'ga_school_nonpartisan'
+        track_set: 'ga_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/sb-369/download'
+          quote: 'All elections for members of the board conducted after the effective date of this subsection shall be nonpartisan elections as provided for in Code Section 21-2-139 of the O.C.G.A.'
+          citation: 'Ga. L. 1972, p. 4058, § 1(g), as amended by SB 369 (2022)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'dekalb-county-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^DeKalb County School District$'
+          population_min: null
+          population_max: null
+        title: 'DeKalb County Board of Education Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/sb-466/download'
+            quote: 'For purposes of electing members of the board of education, the DeKalb County School District is divided into seven education districts. One member of the board shall be elected from each such district.'
+            citation: 'Ga. L. 1963, p. 3424, § 1(b)(1), as amended by SB 466 (2022)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/sb-466/download'
+          quote: 'The board of education shall consist of seven members elected as provided in subsection (b) of this section.'
+          citation: 'Ga. L. 1963, p. 3424, § 1(a), as amended by SB 466 (2022)'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ga_school_nonpartisan'
+        track_set: 'ga_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://dekalbcountyga.gov/sites/default/files/2026-06/Sample%20Ballot%20booklet_6.26.pdf'
+          quote: 'Nonpartisan General Election For County Board of Education District 4'
+          citation: 'DeKalb County Voter Registration and Elections, General Primary and Nonpartisan Runoff Sample Ballots, June 16, 2026 (O.C.G.A. § 21-2-139)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'fulton-county-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Fulton County School District$'
+          population_min: null
+          population_max: null
+        title: 'Fulton County Board of Education Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/hb-991/download'
+            quote: 'For the purpose of electing members of the Board of Education of Fulton County, the Fulton County School District is divided into seven education districts. One member of the board shall be elected from each such district.'
+            citation: 'Ga. L. 1984, p. 3591, § 1(a), as amended by HB 991 (2022)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/hb-991/download'
+          quote: 'The Board of Education of Fulton County shall be comprised of seven members to be elected as hereinafter provided.'
+          citation: 'Ga. L. 1984, p. 3591, § 1(a), as amended by HB 991 (2022)'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ga_school_nonpartisan'
+        track_set: 'ga_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.fultoncountyga.gov/-/media/2026-Election/May-19-Election/Non-Partisan-Sample-Ballot-4212026-v2.pdf'
+          quote: 'May 19, 2026 General Primary Consolidated NONPARTISAN Sample Ballot'
+          citation: 'Fulton County Elections, May 19, 2026 General Primary Nonpartisan Sample Ballot (O.C.G.A. § 21-2-139)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+statewide:
+  - key: 'state-school-superintendent'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State School Superintendent'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+        quote: 'The Governor, Lieutenant Governor, Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, Commissioner of Labor, members of Congress, district attorneys, members of the General Assembly, and county officers not elected pursuant to Code Section 21-2-139 shall be elected in the November election next preceding the expiration of the term of office.'
+        citation: 'O.C.G.A. § 21-2-9(a)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+      quote: 'The Governor, Lieutenant Governor, Secretary of State, Attorney General, State School Superintendent, Commissioner of Insurance, Commissioner of Agriculture, Commissioner of Labor, members of Congress, district attorneys, members of the General Assembly, and county officers not elected pursuant to Code Section 21-2-139 shall be elected in the November election next preceding the expiration of the term of office.'
+      citation: 'O.C.G.A. § 21-2-9(a)'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'ga_school_superintendent'
+    track_set: 'ga_school_partisan'
+    partisan:
+      value: true
+      source_url: 'https://assets.cobbcounty.gov/files/2026-04/CONSOLIDATED%20REP%20BALLOT%20-%20WEB%20FINAL.pdf'
+      quote: 'STATE SCHOOL SUPERINTENDENT'
+      citation: 'Cobb County Board of Elections and Registration, May 19, 2026 Republican Sample Ballot (O.C.G.A. § 21-2-150)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata position item; holders come from the Department of Education's own page.
+    wikidata_position: null
+    roster_url: 'https://gadoe.org/about/superintendent/'

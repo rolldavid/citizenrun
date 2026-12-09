@@ -1,9 +1,15 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { newId } from '@citizenrun/shared';
-import type { KindManifest, MoneyFileName } from '@citizenrun/shared/kinds';
-import { comparisonKey, filerKey, moneyRowKey } from '@citizenrun/shared/funding';
+import { ISSUE_IDS, newId } from '@citizenrun/shared';
+import type { KindManifest, MoneyFileNameR7 } from '@citizenrun/shared/kinds';
+import {
+  comparisonKey,
+  filerKey,
+  labelChangeKey,
+  moneyRowKey,
+  moneyScopeKey,
+} from '@citizenrun/shared/funding';
 import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
@@ -14,19 +20,26 @@ import {
   FIXTURE_CANDIDATE,
   FIXTURE_CONDUIT,
   FIXTURE_GIVER,
+  FIXTURE_CHECKED_AT,
+  MONEY_FIRST_REVISION,
   MONEY_GATE_CASES,
   baseMoneyRows,
   buildMoneyFixture,
   campaignLink,
   closedCycleRows,
+  committeeEntity,
   directReceipt,
   earmarkedReceipt,
   filerRow,
   personCycle,
   replaceRow,
+  topicBundle,
+  topicChecks,
+  topicLink,
   withChange,
   writeMoneyFixture,
 } from './__fixtures__/money/build.ts';
+import type { TopicRows } from './__fixtures__/money/build.ts';
 import type { MoneyFixtureRows } from './__fixtures__/money/build.ts';
 import {
   MONEY_LOAD_NOW,
@@ -39,23 +52,47 @@ import {
 } from './__fixtures__/money/world.ts';
 import type { InsertedMoneyWorld, MoneyLoadInput } from './__fixtures__/money/world.ts';
 import { loadMoneyBundle } from './load-money.ts';
+import { MONEY_TOPICS_REVISION } from './load-money-stage.ts';
 import {
+  IDENTITY_NOT_CARRIED,
   moneyGate04,
   moneyGate05,
   moneyGate06,
   moneyGate07,
+  moneyGate10,
   MONEY_GATE_ORDER,
 } from './money-gates.ts';
 import type { MoneyGateContext } from './money-gates.ts';
 import { diskReader } from './reader.ts';
 
-// TEST-money-bundle-gates (INV-70): one failing bundle per gate a revision 6 bundle can fail, each
-// leaving every live money table as it was and no staged row behind.
+// TEST-money-bundle-gates (INV-70, INV-74, INV-78): one failing bundle per gate a money bundle can
+// fail, each leaving every live money table as it was and no staged row behind; the topic files'
+// gates at the topic revision, with the pipeline's money_gate_10 check carried unless a case says
+// otherwise.
 
 const fec = (id: string): string => `fec:${id}`;
 const DIRECT_2026 = String(
   directReceipt(FIXTURE_GIVER, FIXTURE_CAMPAIGN, 2026, 90000001).source_key,
 );
+const FIRST_ISSUE = ISSUE_IDS[0];
+const SECOND_ISSUE = ISSUE_IDS[1];
+const NEVER_LISTED = 'C99999903';
+
+/** Topic lines live on the federal scope. */
+function federalLive(rows: TopicRows): void {
+  replaceRow(rows, 'money_scopes', 'federal', (row) => ({ ...row, topic_lines_live: true }));
+}
+
+/** Replaces the issue money list of `issueId`. */
+function replaceList(
+  rows: TopicRows,
+  issueId: string,
+  next: (row: Record<string, unknown>) => Record<string, unknown>,
+): void {
+  rows.issue_money_lists = rows.issue_money_lists.map((row) =>
+    row.issue_id === issueId ? next(row) : row,
+  );
+}
 
 let db: Db;
 let dir: string;
@@ -193,8 +230,11 @@ describe('loadMoneyBundle gates', () => {
       expect(detail).toBe('manifest kind');
     });
 
-    it('rejects a manifest listing entity_topic_links', async () => {
-      const fx = buildMoneyFixture(baseMoneyRows(world), { version: nextVersion() });
+    it('rejects a revision 6 manifest listing entity_topic_links', async () => {
+      const fx = buildMoneyFixture(baseMoneyRows(world), {
+        version: nextVersion(),
+        schemaRevision: MONEY_FIRST_REVISION,
+      });
       const extra = fx.manifest.files.find((file) => file.name === 'label_changes');
       if (extra === undefined) {
         throw new Error('no label_changes entry');
@@ -217,9 +257,80 @@ describe('loadMoneyBundle gates', () => {
       expect(result.stats.gates.at(-1)?.detail).toBe('entity_topic_links');
       expect(await snapshotMoney(db)).toEqual(before);
     });
+
+    it('rejects a money label change of a measure label', async () => {
+      const measureKey = 'fixture:measure:one';
+      const detail = await expectRejected(
+        topicBundle(world, (rows) => {
+          rows.label_changes.push({
+            source_key: labelChangeKey({
+              subjectType: 'measure_label',
+              subjectKey: measureKey,
+              changedOn: '2026-05-01',
+              n: 1,
+            }),
+            subject_type: 'measure_label',
+            subject_key: measureKey,
+            measure_key: measureKey,
+            entity_key: null,
+            issue_id: FIRST_ISSUE,
+            old_value: null,
+            new_value: {
+              issue_id: FIRST_ISSUE,
+              family: null,
+              yes_means: null,
+              clean: null,
+              status: 'tagged',
+            },
+            reason: 'owner_review',
+            report_id: null,
+            changed_on: '2026-05-01',
+          });
+        }),
+        'schema_valid',
+      );
+      expect(detail).toBe('1 failing rows: label_changes:2');
+    });
+
+    it('rejects a topic link whose key is not the entity key and the issue id', async () => {
+      const detail = await expectRejected(
+        topicBundle(world, (rows) => {
+          rows.entity_topic_links = rows.entity_topic_links.map((row) => ({
+            ...row,
+            source_key: `${FIRST_ISSUE}|${fec(FIXTURE_GIVER)}`,
+          }));
+        }),
+        'schema_valid',
+      );
+      expect(detail).toBe('1 failing rows: entity_topic_links:1');
+    });
   });
 
   describe('references', () => {
+    it('rejects a topic link naming an entity the bundle does not carry', async () => {
+      const detail = await expectRejected(
+        topicBundle(world, (rows) => {
+          rows.entity_topic_links.push(topicLink(fec('C99999999'), SECOND_ISSUE));
+        }),
+        'references',
+      );
+      expect(detail).toBe('1 failing rows: entity_topic_links:2');
+    });
+
+    it('rejects an issue money list of an issue that does not exist', async () => {
+      const detail = await expectRejected(
+        topicBundle(world, (rows) => {
+          rows.issue_money_lists.push({
+            ...rows.issue_money_lists[0],
+            source_key: 'not-an-issue',
+            issue_id: 'not-an-issue',
+          });
+        }),
+        'references',
+      );
+      expect(detail).toBe(`1 failing rows: issue_money_lists:${String(ISSUE_IDS.length + 1)}`);
+    });
+
     it('rejects a link to a person no row has', async () => {
       const missing = 'fixture:people:missing';
       await expectRejected(
@@ -493,7 +604,158 @@ describe('loadMoneyBundle gates', () => {
     });
   });
 
-  it('the gate cases name every gate a revision 6 bundle can fail', () => {
+  describe('the topic files', () => {
+    it('an r7 bundle with topic files loads', async () => {
+      const { bundleId, result } = await load(topicBundle(world, federalLive));
+      expect(firstFailedGate(result)).toBeNull();
+      expect(result.status).toBe('loaded');
+      for (const gate of ['money_gate_10', 'money_gate_11']) {
+        expect(result.stats.gates.find((entry) => entry.name === gate)).toEqual({
+          name: gate,
+          passed: true,
+          detail: null,
+        });
+      }
+      expect(await stagedCount(db, bundleId)).toBe(0);
+    });
+
+    it('money_gate_10 passes without the file', async () => {
+      const gate10 = (result: { stats: { gates: { name: string; detail: string | null }[] } }) =>
+        result.stats.gates.find((entry) => entry.name === 'money_gate_10')?.detail;
+      const before = await load({ rows: baseMoneyRows(world) });
+      expect(before.result.status).toBe('loaded');
+      expect(gate10(before.result)).toBe('no entity_topic_links file at revision 6');
+      const after = await load({
+        rows: baseMoneyRows(world),
+        options: { schemaRevision: MONEY_TOPICS_REVISION },
+      });
+      expect(after.result.status).toBe('loaded');
+      expect(gate10(after.result)).toBe('no entity_topic_links file');
+    });
+
+    it('money_gate_10: a listed name link with no money_gate_10 check in the manifest', async () => {
+      const { rows } = topicBundle(world);
+      const detail = await expectRejected(
+        { rows, options: { schemaRevision: MONEY_TOPICS_REVISION } },
+        'money_gate_10',
+      );
+      expect(detail).toBe(IDENTITY_NOT_CARRIED);
+    });
+
+    const neverListed: readonly [string, Record<string, unknown>][] = [
+      ['a party committee', { fec_committee_type: 'Y' }],
+      ['a candidate committee', { fec_committee_type: 'H' }],
+      ['a leadership PAC', { fec_designation: 'D' }],
+      ['a platform', { is_platform: true, platform_basis: 'recipient_count' }],
+    ];
+    for (const [label, overrides] of neverListed) {
+      it(`money_gate_10: a listed link of ${label}`, async () => {
+        const detail = await expectRejected(
+          topicBundle(world, (rows) => {
+            rows.donor_entities.push(
+              committeeEntity(NEVER_LISTED, 'FIXTURE NEVER LISTED', overrides),
+            );
+            rows.entity_topic_links.push(topicLink(fec(NEVER_LISTED), SECOND_ISSUE));
+          }),
+          'money_gate_10',
+        );
+        expect(detail).toBe('1 failing rows: entity_topic_links:2');
+      });
+    }
+
+    it('money_gate_10: a withdrawn link of a party committee passes', async () => {
+      const { bundleId, result } = await load(
+        topicBundle(world, (rows) => {
+          rows.donor_entities.push(
+            committeeEntity(NEVER_LISTED, 'FIXTURE PARTY', { fec_committee_type: 'Y' }),
+          );
+          rows.entity_topic_links.push(
+            topicLink(fec(NEVER_LISTED), SECOND_ISSUE, { status: 'withdrawn' }),
+          );
+        }),
+      );
+      expect(firstFailedGate(result)).toBeNull();
+      expect(result.status).toBe('loaded');
+      expect(await stagedCount(db, bundleId)).toBe(0);
+    });
+
+    it('money_gate_11: one issue has a queued committee', async () => {
+      await expectRejected(
+        topicBundle(world, (rows) => {
+          federalLive(rows);
+          replaceList(rows, SECOND_ISSUE, (row) => ({ ...row, queued_count: 1 }));
+        }),
+        'money_gate_11',
+      );
+    });
+
+    it('money_gate_11: 18 of the 19 issues have a list', async () => {
+      expect(ISSUE_IDS).toHaveLength(19);
+      await expectRejected(
+        topicBundle(world, (rows) => {
+          federalLive(rows);
+          rows.issue_money_lists = rows.issue_money_lists.slice(0, -1);
+        }),
+        'money_gate_11',
+      );
+    });
+
+    it('money_gate_11: one list is not approved', async () => {
+      await expectRejected(
+        topicBundle(world, (rows) => {
+          federalLive(rows);
+          replaceList(rows, SECOND_ISSUE, (row) => ({ ...row, approved_on: null }));
+        }),
+        'money_gate_11',
+      );
+    });
+
+    it('money_gate_11: a state scope live while the federal scope is not', async () => {
+      const detail = await expectRejected(
+        topicBundle(world, (rows) => {
+          rows.money_scopes.push({
+            source_key: moneyScopeKey('ZZ'),
+            scope: 'ZZ',
+            topic_lines_live: true,
+            topics_matched_on: '2026-11-01',
+            cycles: [2026],
+            current_cycle: 2026,
+            through: '2026-05-31',
+            periods: [
+              { cycle: 2026, summary_through: '2026-03-31', spending_through: '2026-05-31' },
+            ],
+            window_rule: 'latest_campaign',
+            rule_m: null,
+            official_hosts: ['fixture.example.test'],
+            totals_as_filed: false,
+            state_site_url: 'https://fixture.example.test/finance',
+            checked_at: FIXTURE_CHECKED_AT,
+          });
+        }),
+        'money_gate_11',
+      );
+      expect(detail).toBe('1 failing rows: money_scopes:2');
+    });
+
+    it('money_gate_12 with topic lines live', async () => {
+      await expectRejected(
+        topicBundle(world, (rows) => {
+          federalLive(rows);
+          rows.money_person_cycles.push(
+            personCycle(world.personB, 2026, {
+              election_key: world.electionKey,
+              coverage: 'no_committee_link',
+              linked_committees: [],
+              candidate_ids: [],
+            }),
+          );
+        }),
+        'money_gate_12',
+      );
+    });
+  });
+
+  it('the gate cases name every gate a bundle can fail', () => {
     expect(MONEY_GATE_CASES.map((gateCase) => gateCase.gate)).toEqual([
       'schema_compatible',
       'pipeline_checks',
@@ -507,6 +769,7 @@ describe('loadMoneyBundle gates', () => {
       'money_gate_05',
       'money_gate_07',
       'money_gate_09',
+      'money_gate_10',
       'money_gate_11',
       'money_gate_12',
       'money_gate_13',
@@ -519,17 +782,17 @@ describe('loadMoneyBundle gates', () => {
 describe('gate rules the row schemas also enforce, on rows staged directly', () => {
   const bundleId = newId();
 
-  function context(): MoneyGateContext {
+  function context(manifest: KindManifest = buildMoneyFixture({}).manifest): MoneyGateContext {
     return {
       db,
       bundleId,
-      manifest: buildMoneyFixture({}).manifest,
+      manifest,
       now: MONEY_LOAD_NOW,
       persons: new Map(),
     };
   }
 
-  async function stage(file: MoneyFileName, rows: Record<string, unknown>[]): Promise<void> {
+  async function stage(file: MoneyFileNameR7, rows: Record<string, unknown>[]): Promise<void> {
     await db.execute(
       sql`delete from staging.money_records_rows where bundle_id = ${bundleId}::uuid`,
     );
@@ -552,7 +815,7 @@ describe('gate rules the row schemas also enforce, on rows staged directly', () 
     gate: (
       c: MoneyGateContext,
     ) => Promise<{ passed: boolean; failures: readonly { line: number }[] }>,
-    file: MoneyFileName,
+    file: MoneyFileNameR7,
     bad: Record<string, unknown>,
     good: Record<string, unknown>,
   ): Promise<void> {
@@ -600,6 +863,25 @@ describe('gate rules the row schemas also enforce, on rows staged directly', () 
         refund_source: 'recipient_22z',
       },
     );
+  });
+
+  it('money_gate_10: a listed own_statement link with no saved copy, and a listed link with no review date', async () => {
+    const manifest = buildMoneyFixture(
+      { entity_topic_links: [] },
+      { schemaRevision: MONEY_TOPICS_REVISION, checks: topicChecks() },
+    ).manifest;
+    const gate = (c: MoneyGateContext) => moneyGate10({ ...c, manifest });
+    const quoted = topicLink(fec(FIXTURE_GIVER), FIRST_ISSUE, {
+      basis: 'own_statement',
+      term: null,
+      quote: 'FIXTURE states a purpose.',
+      quote_url: 'https://fixture.example.test/about',
+      quote_read_on: '2026-10-01',
+      saved_copy_sha256: 'a'.repeat(64),
+    });
+    await expectGate(gate, 'entity_topic_links', { ...quoted, saved_copy_sha256: null }, quoted);
+    const named = topicLink(fec(FIXTURE_GIVER), FIRST_ISSUE);
+    await expectGate(gate, 'entity_topic_links', { ...named, reviewed_on: null }, named);
   });
 
   it('money_gate_07: counts of individuals under five', async () => {

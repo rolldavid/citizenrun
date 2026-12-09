@@ -1,0 +1,26 @@
+{
+  "state": "NM",
+  "counties": [
+    "35001",
+    "35025",
+    "35043"
+  ],
+  "captured_at": "2026-12-07T19:52:00.661Z",
+  "stage1_finished_at": "2026-12-06T18:19:15.160Z",
+  "stage2_finished_at": "2026-12-04T11:38:52.782Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 14,
+    "districts": 17,
+    "district_fallbacks": 13,
+    "geometry": 17,
+    "listing": 13,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 35001, 35025, 35043 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept only 13 special districts: one per block of the fragment and two no block classifies.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

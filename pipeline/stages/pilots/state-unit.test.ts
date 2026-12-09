@@ -1,8 +1,9 @@
-// The five pilot state units, Illinois, California and Ohio, and Nebraska, Minnesota, Maine, South
-// Dakota, Mississippi, Utah and Tennessee (PIPE-state-unit items 1, 2, 3, 6 and 7): each state's template,
-// registered rules module, fixtures, time-zone entry and legislator mapping, read from the
-// committed files and the rules package's public entry. PILOT_EXPECT is written by hand from the
-// states' unit records, never computed by the code under test.
+// The five pilot state units, Illinois, California and Ohio, Nebraska, Minnesota, Maine, South
+// Dakota, Mississippi, Utah and Tennessee, and West Virginia, Indiana, Montana, Colorado,
+// Pennsylvania, the District of Columbia and Hawaii (PIPE-state-unit items 1, 2, 3, 6 and 7): each
+// state's template, registered rules module, fixtures, time-zone entry and legislator mapping, read
+// from the committed files and the rules package's public entry. PILOT_EXPECT is written by hand
+// from the states' unit records, never computed by the code under test.
 import { access, readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { rulesFor } from '@citizenrun/rules';
@@ -78,7 +79,14 @@ const PILOT_EXPECT: Readonly<
     | 'SD'
     | 'MS'
     | 'UT'
-    | 'TN',
+    | 'TN'
+    | 'WV'
+    | 'IN'
+    | 'MT'
+    | 'CO'
+    | 'PA'
+    | 'DC'
+    | 'HI',
     PilotExpect
   >
 > = {
@@ -494,6 +502,218 @@ const PILOT_EXPECT: Readonly<
     // 2-8-110), with no day or deadline.
     certificationNotFixed: ['tn_state_federal', 'tn_county_partisan'],
   },
+  WV: {
+    name: 'West Virginia',
+    fips: '54',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [WATER, SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'mixed',
+    countyPayRuleEntries: true,
+    chambers: [
+      { officeType: 'state-senate', highest: 17 },
+      { officeType: 'state-house', highest: 100 },
+    ],
+    pensionBoard: false,
+    // The board of canvassers begins its canvass on the fifth day after the election (W. Va. Code
+    // 3-6-9); no section fixes the day the result is certified.
+    certificationNotFixed: [
+      'wv_state_officers',
+      'wv_court_supreme',
+      'wv_court_appeals',
+      'wv_general',
+    ],
+  },
+  IN: {
+    name: 'Indiana',
+    fips: '18',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, HOSPITAL, SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 50 },
+      { officeType: 'state-house', highest: 100 },
+    ],
+    pensionBoard: false,
+    // No section fixes the day the state's results are final.
+    certificationNotFixed: ['in_primary', 'in_convention', 'in_court_small_claims'],
+  },
+  MT: {
+    name: 'Montana',
+    fips: '30',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'statewide-executive-other',
+      'trial-judge',
+      'utility-commission',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 50 },
+      { officeType: 'state-house', highest: 100 },
+    ],
+    pensionBoard: false,
+    // The state canvass is held within 27 days after the election or sooner (MCA 13-15-502), with
+    // no fixed day.
+    certificationNotFixed: [
+      'mt_executive',
+      'mt_psc',
+      'mt_school_partisan',
+      'mt_court_supreme',
+      'mt_court_district',
+      'mt_federal',
+    ],
+  },
+  CO: {
+    name: 'Colorado',
+    fips: '08',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+      'university-regent',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, HOSPITAL, SOIL],
+    partySelection: 'caucus',
+    countyPay: 'mixed',
+    countyPayRuleEntries: true,
+    chambers: [
+      { officeType: 'state-senate', highest: 35 },
+      { officeType: 'state-house', highest: 65 },
+    ],
+    pensionBoard: true,
+    // C.R.S. 1-10-105(1) fixes no day for the state canvass.
+    certificationNotFixed: [
+      'co_state_executive',
+      'co_school_statewide_board',
+      'co_court_retention',
+      'co_federal',
+    ],
+  },
+  PA: {
+    name: 'Pennsylvania',
+    fips: '42',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'pension-board',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [WATER, HOSPITAL],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 50 },
+      { officeType: 'state-house', highest: 203 },
+    ],
+    pensionBoard: true,
+    // The Secretary tabulates and canvasses "forthwith" (Election Code section 1409), with no
+    // fixed day.
+    certificationNotFixed: ['pa_primary_general', 'pa_court_judicial'],
+  },
+  // The District has no county government and no state legislature: the Council is its one
+  // chamber, written as `state-senate` (08 section 5.6 rule 11), elected one member a ward.
+  DC: {
+    name: 'District of Columbia',
+    fips: '11',
+    unitKinds: ['city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'mayor',
+      'pension-board',
+      'state-education-board',
+      'state-senate',
+    ],
+    specialDistrictFunctions: [],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      {
+        officeType: 'state-senate',
+        highest: 8,
+        labels: [
+          ['Ward 1', '11001'],
+          ['Ward 8', '11008'],
+        ],
+      },
+    ],
+    pensionBoard: true,
+    // D.C. Code 1-1001.05(a)(11) ties certification to the federal absentee voting act, with no
+    // computable day.
+    certificationNotFixed: [
+      'dc_council_chair',
+      'dc_council_at_large',
+      'dc_mayor',
+      'dc_attorney_general',
+      'dc_school_sboe',
+      'dc_delegate',
+    ],
+  },
+  HI: {
+    name: 'Hawaii',
+    fips: '15',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: ['governor', 'pension-board', 'statewide-executive-other'],
+    specialDistrictFunctions: [SOIL],
+    partySelection: 'party_meeting',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 25 },
+      { officeType: 'state-house', highest: 51 },
+    ],
+    pensionBoard: true,
+    // The result is certified "after the expiration of the time for bringing an election contest"
+    // (HRS 11-155), with no fixed day.
+    certificationNotFixed: ['hi_primary_general', 'hi_oha'],
+  },
 };
 
 const YEARS = [2026, 2027, 2028] as const;
@@ -831,7 +1051,10 @@ for (const [state, expected] of Object.entries(PILOT_EXPECT)) {
       let imports = 0;
       for (const name of indexes) {
         const index = await readFile(join(dir, name), 'utf8');
-        imports += [...index.matchAll(/from '\.\/([^'/]+\.fixtures)\.ts'/g)].length;
+        // A file both imported and re-exported by one index counts once.
+        imports += new Set(
+          [...index.matchAll(/from '\.\/([^'/]+\.fixtures)\.ts'/g)].map((m) => m[1]),
+        ).size;
       }
       expect(imports).toBe(files.length);
       expect(files.length).toBeGreaterThanOrEqual(3);
@@ -846,7 +1069,8 @@ for (const [state, expected] of Object.entries(PILOT_EXPECT)) {
     it('item 6: the time zone entry exists', async () => {
       const entry = (await loadTimezones()).find((zone) => zone.state === state);
       expect(entry).toBeDefined();
-      expect(entry?.default.startsWith('America/')).toBe(true);
+      // Hawaii keeps standard time all year in its own zone (49 CFR 71.12).
+      expect(/^(America|Pacific)\//.test(entry?.default ?? '')).toBe(true);
       expect(entry?.source_url.startsWith('https://')).toBe(true);
       expect(entry?.quote.trim()).not.toBe('');
       expect(entry?.citation.trim()).not.toBe('');

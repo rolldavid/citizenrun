@@ -2,6 +2,13 @@ import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import * as entry from './index.ts';
 import { STATE_MODULES } from './states/index.ts';
+import { azCountiesPart } from './states/az/counties.ts';
+import { azCourtsPart } from './states/az/courts.ts';
+import { azMunicipalPart } from './states/az/municipal.ts';
+import { azPartyPart } from './states/az/party.ts';
+import { azSchoolsPart } from './states/az/schools.ts';
+import { azSpecialDistrictsPart } from './states/az/special-districts.ts';
+import { azStatewidePart } from './states/az/statewide.ts';
 import { coCountiesPart } from './states/co/counties.ts';
 import { coCourtsPart } from './states/co/courts.ts';
 import { coMunicipalPart } from './states/co/municipal.ts';
@@ -16,6 +23,13 @@ import { dcPartyPart } from './states/dc/party.ts';
 import { dcSchoolsPart } from './states/dc/schools.ts';
 import { dcSpecialDistrictsPart } from './states/dc/special-districts.ts';
 import { dcStatewidePart } from './states/dc/statewide.ts';
+import { gaCountiesPart } from './states/ga/counties.ts';
+import { gaCourtsPart } from './states/ga/courts.ts';
+import { gaMunicipalPart } from './states/ga/municipal.ts';
+import { gaPartyPart } from './states/ga/party.ts';
+import { gaSchoolsPart } from './states/ga/schools.ts';
+import { gaSpecialDistrictsPart } from './states/ga/special-districts.ts';
+import { gaStatewidePart } from './states/ga/statewide.ts';
 import { hiCountiesPart } from './states/hi/counties.ts';
 import { hiCourtsPart } from './states/hi/courts.ts';
 import { hiMunicipalPart } from './states/hi/municipal.ts';
@@ -23,6 +37,20 @@ import { hiPartyPart } from './states/hi/party.ts';
 import { hiSchoolsPart } from './states/hi/schools.ts';
 import { hiSpecialDistrictsPart } from './states/hi/special-districts.ts';
 import { hiStatewidePart } from './states/hi/statewide.ts';
+import { iaCountiesPart } from './states/ia/counties.ts';
+import { iaCourtsPart } from './states/ia/courts.ts';
+import { iaMunicipalPart } from './states/ia/municipal.ts';
+import { iaPartyPart } from './states/ia/party.ts';
+import { iaSchoolsPart } from './states/ia/schools.ts';
+import { iaSpecialDistrictsPart } from './states/ia/special-districts.ts';
+import { iaStatewidePart } from './states/ia/statewide.ts';
+import { idCountiesPart } from './states/id/counties.ts';
+import { idCourtsPart } from './states/id/courts.ts';
+import { idMunicipalPart } from './states/id/municipal.ts';
+import { idPartyPart } from './states/id/party.ts';
+import { idSchoolsPart } from './states/id/schools.ts';
+import { idSpecialDistrictsPart } from './states/id/special-districts.ts';
+import { idStatewidePart } from './states/id/statewide.ts';
 import { inCountiesPart } from './states/in/counties.ts';
 import { inCourtsPart } from './states/in/courts.ts';
 import { inMunicipalPart } from './states/in/municipal.ts';
@@ -30,6 +58,20 @@ import { inPartyPart } from './states/in/party.ts';
 import { inSchoolsPart } from './states/in/schools.ts';
 import { inSpecialDistrictsPart } from './states/in/special-districts.ts';
 import { inStatewidePart } from './states/in/statewide.ts';
+import { maCountiesPart } from './states/ma/counties.ts';
+import { maCourtsPart } from './states/ma/courts.ts';
+import { maMunicipalPart } from './states/ma/municipal.ts';
+import { maPartyPart } from './states/ma/party.ts';
+import { maSchoolsPart } from './states/ma/schools.ts';
+import { maSpecialDistrictsPart } from './states/ma/special-districts.ts';
+import { maStatewidePart } from './states/ma/statewide.ts';
+import { mdCountiesPart } from './states/md/counties.ts';
+import { mdCourtsPart } from './states/md/courts.ts';
+import { mdMunicipalPart } from './states/md/municipal.ts';
+import { mdPartyPart } from './states/md/party.ts';
+import { mdSchoolsPart } from './states/md/schools.ts';
+import { mdSpecialDistrictsPart } from './states/md/special-districts.ts';
+import { mdStatewidePart } from './states/md/statewide.ts';
 import { meCountiesPart } from './states/me/counties.ts';
 import { meCourtsPart } from './states/me/courts.ts';
 import { meMunicipalPart } from './states/me/municipal.ts';
@@ -44,6 +86,13 @@ import { mnPartyPart } from './states/mn/party.ts';
 import { mnSchoolsPart } from './states/mn/schools.ts';
 import { mnSpecialDistrictsPart } from './states/mn/special-districts.ts';
 import { mnStatewidePart } from './states/mn/statewide.ts';
+import { moCountiesPart } from './states/mo/counties.ts';
+import { moCourtsPart } from './states/mo/courts.ts';
+import { moMunicipalPart } from './states/mo/municipal.ts';
+import { moPartyPart } from './states/mo/party.ts';
+import { moSchoolsPart } from './states/mo/schools.ts';
+import { moSpecialDistrictsPart } from './states/mo/special-districts.ts';
+import { moStatewidePart } from './states/mo/statewide.ts';
 import { msCountiesPart } from './states/ms/counties.ts';
 import { msCourtsPart } from './states/ms/courts.ts';
 import { msMunicipalPart } from './states/ms/municipal.ts';
@@ -65,6 +114,34 @@ import { nePartyPart } from './states/ne/party.ts';
 import { neSchoolsPart } from './states/ne/schools.ts';
 import { neSpecialDistrictsPart } from './states/ne/special-districts.ts';
 import { neStatewidePart } from './states/ne/statewide.ts';
+import { njCountiesPart } from './states/nj/counties.ts';
+import { njCourtsPart } from './states/nj/courts.ts';
+import { njMunicipalPart } from './states/nj/municipal.ts';
+import { njPartyPart } from './states/nj/party.ts';
+import { njSchoolsPart } from './states/nj/schools.ts';
+import { njSpecialDistrictsPart } from './states/nj/special-districts.ts';
+import { njStatewidePart } from './states/nj/statewide.ts';
+import { nmCountiesPart } from './states/nm/counties.ts';
+import { nmCourtsPart } from './states/nm/courts.ts';
+import { nmMunicipalPart } from './states/nm/municipal.ts';
+import { nmPartyPart } from './states/nm/party.ts';
+import { nmSchoolsPart } from './states/nm/schools.ts';
+import { nmSpecialDistrictsPart } from './states/nm/special-districts.ts';
+import { nmStatewidePart } from './states/nm/statewide.ts';
+import { nvCountiesPart } from './states/nv/counties.ts';
+import { nvCourtsPart } from './states/nv/courts.ts';
+import { nvMunicipalPart } from './states/nv/municipal.ts';
+import { nvPartyPart } from './states/nv/party.ts';
+import { nvSchoolsPart } from './states/nv/schools.ts';
+import { nvSpecialDistrictsPart } from './states/nv/special-districts.ts';
+import { nvStatewidePart } from './states/nv/statewide.ts';
+import { nyCountiesPart } from './states/ny/counties.ts';
+import { nyCourtsPart } from './states/ny/courts.ts';
+import { nyMunicipalPart } from './states/ny/municipal.ts';
+import { nyPartyPart } from './states/ny/party.ts';
+import { nySchoolsPart } from './states/ny/schools.ts';
+import { nySpecialDistrictsPart } from './states/ny/special-districts.ts';
+import { nyStatewidePart } from './states/ny/statewide.ts';
 import { paCountiesPart } from './states/pa/counties.ts';
 import { paCourtsPart } from './states/pa/courts.ts';
 import { paMunicipalPart } from './states/pa/municipal.ts';
@@ -72,6 +149,13 @@ import { paPartyPart } from './states/pa/party.ts';
 import { paSchoolsPart } from './states/pa/schools.ts';
 import { paSpecialDistrictsPart } from './states/pa/special-districts.ts';
 import { paStatewidePart } from './states/pa/statewide.ts';
+import { scCountiesPart } from './states/sc/counties.ts';
+import { scCourtsPart } from './states/sc/courts.ts';
+import { scMunicipalPart } from './states/sc/municipal.ts';
+import { scPartyPart } from './states/sc/party.ts';
+import { scSchoolsPart } from './states/sc/schools.ts';
+import { scSpecialDistrictsPart } from './states/sc/special-districts.ts';
+import { scStatewidePart } from './states/sc/statewide.ts';
 import { sdCountiesPart } from './states/sd/counties.ts';
 import { sdCourtsPart } from './states/sd/courts.ts';
 import { sdMunicipalPart } from './states/sd/municipal.ts';
@@ -111,7 +195,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(22);
+      expect(STATE_MODULES.size).toBe(34);
     });
   });
 
@@ -126,21 +210,33 @@ describe('@citizenrun/rules', () => {
         expect(rules?.trackSets.length ?? 0).toBeGreaterThan(0);
       }
       expect([...STATE_MODULES.keys()]).toEqual([
+        'AZ',
         'CA',
         'CO',
         'DC',
+        'GA',
         'HI',
+        'IA',
+        'ID',
         'IL',
         'IN',
         'LA',
+        'MA',
+        'MD',
         'ME',
         'MN',
+        'MO',
         'MS',
         'MT',
         'NC',
         'NE',
+        'NJ',
+        'NM',
+        'NV',
+        'NY',
         'OH',
         'PA',
+        'SC',
         'SD',
         'TN',
         'TX',
@@ -149,6 +245,36 @@ describe('@citizenrun/rules', () => {
         'WA',
         'WV',
       ]);
+    });
+  });
+
+  it('rulesFor returns NY', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('NY');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('NY');
+      expect(STATE_MODULES.get('NY')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...nyStatewidePart.schedules,
+        ...nyCountiesPart.schedules,
+        ...nyMunicipalPart.schedules,
+        ...nySchoolsPart.schedules,
+        ...nySpecialDistrictsPart.schedules,
+        ...nyCourtsPart.schedules,
+        ...nyPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...nyStatewidePart.trackSets,
+        ...nyCountiesPart.trackSets,
+        ...nyMunicipalPart.trackSets,
+        ...nySchoolsPart.trackSets,
+        ...nySpecialDistrictsPart.trackSets,
+        ...nyCourtsPart.trackSets,
+        ...nyPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('ny_primary_general');
+      expect(rules?.trackSets).toContain('ny_partisan');
     });
   });
 
@@ -179,6 +305,36 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ne_legislature');
       expect(rules?.trackSets).toContain('ne_county_partisan');
+    });
+  });
+
+  it('rulesFor returns MO', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('MO');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('MO');
+      expect(STATE_MODULES.get('MO')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...moStatewidePart.schedules,
+        ...moCountiesPart.schedules,
+        ...moMunicipalPart.schedules,
+        ...moSchoolsPart.schedules,
+        ...moSpecialDistrictsPart.schedules,
+        ...moCourtsPart.schedules,
+        ...moPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...moStatewidePart.trackSets,
+        ...moCountiesPart.trackSets,
+        ...moMunicipalPart.trackSets,
+        ...moSchoolsPart.trackSets,
+        ...moSpecialDistrictsPart.trackSets,
+        ...moCourtsPart.trackSets,
+        ...moPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('mo_primary');
+      expect(rules?.trackSets).toContain('mo_partisan');
     });
   });
 
@@ -568,6 +724,318 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('hi_senate');
       expect(rules?.trackSets).toContain('hi_partisan');
+    });
+  });
+
+  it('rulesFor returns ID', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('ID');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('ID');
+      expect(STATE_MODULES.get('ID')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...idStatewidePart.schedules,
+        ...idCountiesPart.schedules,
+        ...idMunicipalPart.schedules,
+        ...idSchoolsPart.schedules,
+        ...idSpecialDistrictsPart.schedules,
+        ...idCourtsPart.schedules,
+        ...idPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...idStatewidePart.trackSets,
+        ...idCountiesPart.trackSets,
+        ...idMunicipalPart.trackSets,
+        ...idSchoolsPart.trackSets,
+        ...idSpecialDistrictsPart.trackSets,
+        ...idCourtsPart.trackSets,
+        ...idPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('id_legislature');
+      expect(rules?.trackSets).toContain('id_partisan');
+    });
+  });
+
+  it('rulesFor returns MA', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('MA');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('MA');
+      expect(STATE_MODULES.get('MA')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...maStatewidePart.schedules,
+        ...maCountiesPart.schedules,
+        ...maMunicipalPart.schedules,
+        ...maSchoolsPart.schedules,
+        ...maSpecialDistrictsPart.schedules,
+        ...maCourtsPart.schedules,
+        ...maPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...maStatewidePart.trackSets,
+        ...maCountiesPart.trackSets,
+        ...maMunicipalPart.trackSets,
+        ...maSchoolsPart.trackSets,
+        ...maSpecialDistrictsPart.trackSets,
+        ...maCourtsPart.trackSets,
+        ...maPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('ma_state_election');
+      expect(rules?.trackSets).toContain('ma_partisan');
+    });
+  });
+
+  it('rulesFor returns MD', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('MD');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('MD');
+      expect(STATE_MODULES.get('MD')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...mdStatewidePart.schedules,
+        ...mdCountiesPart.schedules,
+        ...mdMunicipalPart.schedules,
+        ...mdSchoolsPart.schedules,
+        ...mdSpecialDistrictsPart.schedules,
+        ...mdCourtsPart.schedules,
+        ...mdPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...mdStatewidePart.trackSets,
+        ...mdCountiesPart.trackSets,
+        ...mdMunicipalPart.trackSets,
+        ...mdSchoolsPart.trackSets,
+        ...mdSpecialDistrictsPart.trackSets,
+        ...mdCourtsPart.trackSets,
+        ...mdPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('md_gubernatorial');
+      expect(rules?.trackSets).toContain('md_partisan');
+    });
+  });
+
+  it('rulesFor returns NM', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('NM');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('NM');
+      expect(STATE_MODULES.get('NM')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...nmStatewidePart.schedules,
+        ...nmCountiesPart.schedules,
+        ...nmMunicipalPart.schedules,
+        ...nmSchoolsPart.schedules,
+        ...nmSpecialDistrictsPart.schedules,
+        ...nmCourtsPart.schedules,
+        ...nmPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...nmStatewidePart.trackSets,
+        ...nmCountiesPart.trackSets,
+        ...nmMunicipalPart.trackSets,
+        ...nmSchoolsPart.trackSets,
+        ...nmSpecialDistrictsPart.trackSets,
+        ...nmCourtsPart.trackSets,
+        ...nmPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('nm_legislature');
+      expect(rules?.trackSets).toContain('nm_partisan');
+    });
+  });
+
+  it('rulesFor returns GA', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('GA');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('GA');
+      expect(STATE_MODULES.get('GA')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...gaStatewidePart.schedules,
+        ...gaCountiesPart.schedules,
+        ...gaMunicipalPart.schedules,
+        ...gaSchoolsPart.schedules,
+        ...gaSpecialDistrictsPart.schedules,
+        ...gaCourtsPart.schedules,
+        ...gaPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...gaStatewidePart.trackSets,
+        ...gaCountiesPart.trackSets,
+        ...gaMunicipalPart.trackSets,
+        ...gaSchoolsPart.trackSets,
+        ...gaSpecialDistrictsPart.trackSets,
+        ...gaCourtsPart.trackSets,
+        ...gaPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('ga_psc');
+      expect(rules?.trackSets).toContain('ga_partisan');
+    });
+  });
+
+  it('rulesFor returns IA', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('IA');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('IA');
+      expect(STATE_MODULES.get('IA')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...iaStatewidePart.schedules,
+        ...iaCountiesPart.schedules,
+        ...iaMunicipalPart.schedules,
+        ...iaSchoolsPart.schedules,
+        ...iaSpecialDistrictsPart.schedules,
+        ...iaCourtsPart.schedules,
+        ...iaPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...iaStatewidePart.trackSets,
+        ...iaCountiesPart.trackSets,
+        ...iaMunicipalPart.trackSets,
+        ...iaSchoolsPart.trackSets,
+        ...iaSpecialDistrictsPart.trackSets,
+        ...iaCourtsPart.trackSets,
+        ...iaPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('ia_primary');
+      expect(rules?.trackSets).toContain('ia_partisan');
+    });
+  });
+
+  it('rulesFor returns NV', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('NV');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('NV');
+      expect(STATE_MODULES.get('NV')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...nvStatewidePart.schedules,
+        ...nvCountiesPart.schedules,
+        ...nvMunicipalPart.schedules,
+        ...nvSchoolsPart.schedules,
+        ...nvSpecialDistrictsPart.schedules,
+        ...nvCourtsPart.schedules,
+        ...nvPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...nvStatewidePart.trackSets,
+        ...nvCountiesPart.trackSets,
+        ...nvMunicipalPart.trackSets,
+        ...nvSchoolsPart.trackSets,
+        ...nvSpecialDistrictsPart.trackSets,
+        ...nvCourtsPart.trackSets,
+        ...nvPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('nv_executive');
+      expect(rules?.trackSets).toContain('nv_partisan');
+    });
+  });
+
+  it('rulesFor returns AZ', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('AZ');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('AZ');
+      expect(STATE_MODULES.get('AZ')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...azStatewidePart.schedules,
+        ...azCountiesPart.schedules,
+        ...azMunicipalPart.schedules,
+        ...azSchoolsPart.schedules,
+        ...azSpecialDistrictsPart.schedules,
+        ...azCourtsPart.schedules,
+        ...azPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...azStatewidePart.trackSets,
+        ...azCountiesPart.trackSets,
+        ...azMunicipalPart.trackSets,
+        ...azSchoolsPart.trackSets,
+        ...azSpecialDistrictsPart.trackSets,
+        ...azCourtsPart.trackSets,
+        ...azPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('az_state_executive');
+      expect(rules?.trackSets).toContain('az_partisan');
+    });
+  });
+
+  it('rulesFor returns SC', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('SC');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('SC');
+      expect(STATE_MODULES.get('SC')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...scStatewidePart.schedules,
+        ...scCountiesPart.schedules,
+        ...scMunicipalPart.schedules,
+        ...scSchoolsPart.schedules,
+        ...scSpecialDistrictsPart.schedules,
+        ...scCourtsPart.schedules,
+        ...scPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...scStatewidePart.trackSets,
+        ...scCountiesPart.trackSets,
+        ...scMunicipalPart.trackSets,
+        ...scSchoolsPart.trackSets,
+        ...scSpecialDistrictsPart.trackSets,
+        ...scCourtsPart.trackSets,
+        ...scPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('sc_senate');
+      expect(rules?.trackSets).toContain('sc_partisan');
+    });
+  });
+
+  it('rulesFor returns NJ', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('NJ');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('NJ');
+      expect(STATE_MODULES.get('NJ')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...njStatewidePart.schedules,
+        ...njCountiesPart.schedules,
+        ...njMunicipalPart.schedules,
+        ...njSchoolsPart.schedules,
+        ...njSpecialDistrictsPart.schedules,
+        ...njCourtsPart.schedules,
+        ...njPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...njStatewidePart.trackSets,
+        ...njCountiesPart.trackSets,
+        ...njMunicipalPart.trackSets,
+        ...njSchoolsPart.trackSets,
+        ...njSpecialDistrictsPart.trackSets,
+        ...njCourtsPart.trackSets,
+        ...njPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('nj_senate');
+      expect(rules?.trackSets).toContain('nj_partisan');
+    });
+  });
+
+  it("rulesFor returns the wave's modules", async () => {
+    await eachZone(() => {
+      for (const state of ['GA', 'IA', 'NV', 'AZ', 'SC', 'NJ']) {
+        const rules = entry.rulesFor(state);
+        expect(rules, state).not.toBeNull();
+        expect(rules?.state).toBe(state);
+        expect(rules?.schedules.length ?? 0, state).toBeGreaterThan(0);
+        expect(rules?.trackSets.length ?? 0, state).toBeGreaterThan(0);
+      }
     });
   });
 

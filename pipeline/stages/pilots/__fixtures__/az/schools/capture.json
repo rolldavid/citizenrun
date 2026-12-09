@@ -1,0 +1,25 @@
+{
+  "state": "AZ",
+  "counties": [
+    "04011",
+    "04013",
+    "04019"
+  ],
+  "captured_at": "2026-12-09T00:20:42.831Z",
+  "stage1_finished_at": "2026-12-06T18:17:41.339Z",
+  "stage2_finished_at": "2026-12-04T11:37:46.395Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 11,
+    "districts": 12,
+    "district_fallbacks": 4,
+    "geometry": 12,
+    "listing": 10,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 04011, 04013, 04019 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut to the state and 10 units chosen by PID6 (two counties and eight school district units); no stage 2 office ref."
+  ]
+}

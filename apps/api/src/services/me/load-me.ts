@@ -17,9 +17,10 @@ import {
   resolveNotificationSettings,
 } from '@citizenrun/shared';
 import { ApiError } from '@citizenrun/shared';
-import type { ConsentState, Me } from '@citizenrun/shared';
+import type { ConsentState, FlagState, KillSwitches, Me } from '@citizenrun/shared';
 import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { toAvatarMedia } from '../../lib/media.ts';
 import { countUnreadNotifications } from '../notifications/unread.ts';
@@ -74,6 +75,25 @@ export async function loadConsentState(db: Db | Tx, userId: string): Promise<Con
 }
 
 /**
+ * The five user-facing kill switches, read only through the server flag helper and its
+ * 30-second cache; `ai_screening_on`, the logging switches and the notice rows are never sent.
+ */
+async function loadKillSwitches(deps: Deps): Promise<KillSwitches> {
+  const flags = await flagsOf(deps).clientFlags();
+  const state = (key: keyof typeof flags): FlagState => ({
+    enabled: flags[key].enabled,
+    message: flags[key].message,
+  });
+  return {
+    signupsOpen: state('signups_open'),
+    postingOpen: state('posting_open'),
+    uploadsOpen: state('uploads_open'),
+    webVideoOpen: state('web_video_open'),
+    dmsOpen: state('dms_open'),
+  };
+}
+
+/**
  * The signed-in user's `Me` (E-ME-01), read by the user's id and the session in use.
  * `Me` carries no admin key (D-801). Throws `unauthenticated` when the user row is gone or
  * `deleting`, or the session row is gone.
@@ -114,6 +134,8 @@ export async function loadMe(
       locationPrecision: users.locationPrecision,
       districtsStaleAt: users.districtsStaleAt,
       notificationSettings: users.notificationSettings,
+      tagPolicy: users.tagPolicy,
+      bioHeld: users.bioHeld,
       calendarFeedEnabled: sql<boolean>`users.calendar_token_hash is not null`,
     })
     .from(users)
@@ -226,5 +248,8 @@ export async function loadMe(
     notificationSettings: resolveNotificationSettings(user.notificationSettings),
     unreadNotifications: await countUnreadNotifications(db, userId),
     calendarFeedEnabled: user.calendarFeedEnabled,
+    tagPolicy: user.tagPolicy,
+    bioHeld: user.bioHeld,
+    flags: await loadKillSwitches(deps),
   });
 }

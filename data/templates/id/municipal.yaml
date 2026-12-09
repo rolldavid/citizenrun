@@ -1,0 +1,166 @@
+# Idaho: cities (the municipal fragment, D-950). Idaho has no township government: its municipal
+# corporations are cities (Idaho Code 50-101).
+schema_version: 1
+state: ID
+government_types:
+  - key: city
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH4/SECT50-402/
+      quote: means the election held on the first Tuesday succeeding the first Monday in November in each odd-numbered year at which there shall be chosen all mayors and councilmen as are by law to be elected in such years.
+      citation: Idaho Code § 50-402(a)
+    offices:
+      - key: mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?!Twin Falls city$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH6/SECT50-602/
+            quote: shall be the chief administrative official of the city, preside over the meetings of the city council
+            citation: Idaho Code § 50-602
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH6/SECT50-601/
+          quote: The term of office of mayor shall be for a period of four (4) years except as otherwise specifically provided.
+          citation: Idaho Code § 50-601
+        term_limit_terms: null
+        schedule: id_muni_unanchored
+        track_set: id_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH4/SECT50-406/
+          quote: There shall be no mention relating to party or principal of the nominee.
+          citation: Idaho Code § 50-406
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the city
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH6/SECT50-601/
+            quote: Any person shall be eligible to hold the office of mayor who is a qualified elector of the city at the time his declaration of candidacy or declaration of intent is submitted to the city clerk and remains a qualified elector during his term of office.
+            citation: Idaho Code § 50-601
+          - kind: min_age
+            value: '18'
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH4/SECT50-402/
+            quote: A "qualified elector" means any person who is at least eighteen (18) years of age, is a United States citizen and who has resided in the city at least thirty (30) days next preceding the election
+            citation: Idaho Code § 50-402(c)
+          - kind: residency
+            value: resided in the city at least 30 days before the election
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH4/SECT50-402/
+            quote: A "qualified elector" means any person who is at least eighteen (18) years of age, is a United States citizen and who has resided in the city at least thirty (30) days next preceding the election
+            citation: Idaho Code § 50-402(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: boise-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Boise City city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://www.cityofboise.org/departments/city-council/council-districts/
+            quote: In 2023 all six council districts were up for election using a map that was updated using 2020 census data.
+            citation: City of Boise, City Council Election Districts
+          label_pattern: District {n}
+        body_size:
+          value: 6
+          source_url: https://www.cityofboise.org/departments/city-council/council-districts/
+          quote: In 2023 all six council districts were up for election using a map that was updated using 2020 census data.
+          citation: City of Boise, City Council Election Districts
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH7/SECT50-702/
+          quote: Each councilman elected at a general city election, except as otherwise specifically provided, shall hold office for a term of four (4) years, and until his successor is elected and qualified.
+          citation: Idaho Code § 50-702
+        term_limit_terms: null
+        schedule: id_muni_general
+        track_set: id_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH4/SECT50-406/
+          quote: There shall be no mention relating to party or principal of the nominee.
+          citation: Idaho Code § 50-406
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: qualified elector of the city
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH7/SECT50-702/
+            quote: Any person shall be eligible to hold the office of councilman of his city who is a qualified elector at the time his declaration of candidacy or declaration of intent is submitted to the city clerk, and remains a qualified elector under the constitution and laws of the state of Idaho.
+            citation: Idaho Code § 50-702
+          - kind: residency
+            value: resident of the council district
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH7/SECT50-707A/
+            quote: Upon establishment of city election districts, council members are to be elected by the electors of the said geographic district, and any candidate must be a resident of said geographic district.
+            citation: Idaho Code § 50-707A(4)
+          - kind: min_age
+            value: '18'
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH4/SECT50-402/
+            quote: A "qualified elector" means any person who is at least eighteen (18) years of age, is a United States citizen and who has resided in the city at least thirty (30) days next preceding the election
+            citation: Idaho Code § 50-402(c)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-council
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: id_muni_general
+        track_set: id_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH4/SECT50-406/
+          quote: There shall be no mention relating to party or principal of the nominee.
+          citation: Idaho Code § 50-406
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+calendar_pages:
+  - url: https://voteidaho.gov/calendar/
+    scope: city
+    notes: The Secretary of State's election calendar, with the city and nonpartisan candidate filing window and the write-in deadline of each November election.

@@ -1,0 +1,211 @@
+# South Carolina: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/sc/).
+schema_version: 1
+state: 'SC'
+calendar_pages:
+  - url: 'https://chsvotes.gov/files/Candidate-Filing-Guide.pdf'
+    scope: 'school_district'
+    notes: 'Charleston County Board of Voter Registration and Elections candidate filing guide: school board of trustees and constituent school board seats and filing periods'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+      quote: 'The provisions of this section do not apply to nonpartisan school trustee elections in a school district where local law provisions provide for other dates and procedures for filing statements of candidacy or petitions, and to the extent the provisions of this section and the local law provisions conflict, the local law provisions control.'
+      citation: 'S.C. Code § 7-11-15(H)'
+    offices:
+      - key: 'charleston-board-of-trustees'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Charleston County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 9
+            source_url: 'https://www.scstatehouse.gov/sess123_2019-2020/bills/5034.htm'
+            quote: 'One member of the Charleston County School District Board of Trustees must be elected from each of the nine defined single-member election districts.'
+            citation: 'Act 340 of 1967, § 2(A)(2), as amended by Act 182 of 2020'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://www.scstatehouse.gov/sess123_2019-2020/bills/5034.htm'
+          quote: 'The governing body of the Charleston County School District shall be a board of trustees which shall be composed of nine members, each of whom shall be a qualified elector of the area he represents.'
+          citation: 'Act 340 of 1967, § 2, as amended by Act 182 of 2020'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.scstatehouse.gov/sess123_2019-2020/bills/5034.htm'
+          quote: 'Members of the Charleston County School District Board of Trustees elected at the General Election of 2024, and thereafter, shall be elected to four-year terms.'
+          citation: 'Act 340 of 1967, § 2(B)(2), as amended by Act 182 of 2020'
+        term_limit_terms: null
+        schedule: 'sc_school_general'
+        track_set: 'sc_school_statement'
+        partisan:
+          value: false
+          source_url: 'https://www.scstatehouse.gov/sess123_2019-2020/bills/5034.htm'
+          quote: 'The results of the elections must be determined by the nonpartisan plurality method contained in Section 5-15-61.'
+          citation: 'Act 340 of 1967, § 2(C), as amended by Act 182 of 2020'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the election district'
+            source_url: 'https://www.scstatehouse.gov/sess123_2019-2020/bills/5034.htm'
+            quote: 'A school district board member must be a qualified elector of the election district from which he is elected.'
+            citation: 'Act 340 of 1967, § 2(A)(2), as amended by Act 182 of 2020'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'berkeley-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Berkeley County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 8
+            source_url: 'https://www.scstatehouse.gov/sess124_2021-2022/bills/910.htm'
+            quote: 'Eight board members shall be elected from single-member districts in which they are residents, coterminous with county council districts and sharing the corresponding district numbers, updated consistently with the county council districts thereafter when county council districts change.'
+            citation: 'Act 518 of 1982, § 1, as amended by Act 251 of 2022'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://www.scstatehouse.gov/sess124_2021-2022/bills/910.htm'
+          quote: 'The governing body of the School District of Berkeley County shall be a nine-member board known as the Berkeley County Board of Education.'
+          citation: 'Act 518 of 1982, § 1, as amended by Act 251 of 2022'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.scstatehouse.gov/sess124_2021-2022/bills/910.htm'
+          quote: 'the members of the board must be elected in a nonpartisan election to be held at the same time as the general election for terms of four years.'
+          citation: 'Act 518 of 1982, § 2(A)(1), as amended by Act 251 of 2022'
+        term_limit_terms: null
+        schedule: 'sc_school_general'
+        track_set: 'sc_school_statement'
+        partisan:
+          value: false
+          source_url: 'https://www.scstatehouse.gov/sess124_2021-2022/bills/910.htm'
+          quote: 'the members of the board must be elected in a nonpartisan election to be held at the same time as the general election for terms of four years.'
+          citation: 'Act 518 of 1982, § 2(A)(1), as amended by Act 251 of 2022'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the single-member district'
+            source_url: 'https://www.scstatehouse.gov/sess124_2021-2022/bills/910.htm'
+            quote: 'Eight board members shall be elected from single-member districts in which they are residents, coterminous with county council districts and sharing the corresponding district numbers, updated consistently with the county council districts thereafter when county council districts change.'
+            citation: 'Act 518 of 1982, § 1, as amended by Act 251 of 2022'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'berkeley-board-of-education-at-large'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Berkeley County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Education, At Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.scstatehouse.gov/sess124_2021-2022/bills/910.htm'
+            quote: 'One member shall be elected from the county at large.'
+            citation: 'Act 518 of 1982, § 1, as amended by Act 251 of 2022'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.scstatehouse.gov/sess124_2021-2022/bills/910.htm'
+          quote: 'One member shall be elected from the county at large.'
+          citation: 'Act 518 of 1982, § 1, as amended by Act 251 of 2022'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: 'https://www.scstatehouse.gov/sess124_2021-2022/bills/910.htm'
+          quote: 'Beginning with the 2024 election, the at-large member shall be elected to a four-year term.'
+          citation: 'Act 518 of 1982, § 2(A)(2), as amended by Act 251 of 2022'
+        term_limit_terms: null
+        schedule: 'sc_school_general'
+        track_set: 'sc_school_statement'
+        partisan:
+          value: false
+          source_url: 'https://www.scstatehouse.gov/sess124_2021-2022/bills/910.htm'
+          quote: 'the members of the board must be elected in a nonpartisan election to be held at the same time as the general election for terms of four years.'
+          citation: 'Act 518 of 1982, § 2(A)(1), as amended by Act 251 of 2022'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+statewide:
+  - key: 'state-superintendent-of-education'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Superintendent of Education'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+        quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+        citation: 'S.C. Const. art. VI, § 7'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+      quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+      citation: 'S.C. Const. art. VI, § 7'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://www.scstatehouse.gov/scconstitution/A06.pdf'
+      quote: 'There shall be elected by the qualified voters of the State a Secretary of State, an Attorney General, a Treasurer, a Superintendent of Education, Comptroller General, Commissioner of Agriculture, and an Adjutant General who shall hold their respective offices for a term of four years, coterminous with that of the Governor.'
+      citation: 'S.C. Const. art. VI, § 7'
+    term_limit_terms: null
+    schedule: 'sc_school_partisan'
+    track_set: 'sc_school_partisan'
+    partisan:
+      value: true
+      source_url: 'https://electionhistory.scvotes.gov/contest/3154'
+      quote: '2022 Jun 14 • Republican Primary • State Superintendent of Public Education • State of South Carolina'
+      citation: 'S.C. State Election Commission, election history: 2022 Republican Primary (S.C. Code § 7-13-40)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q115824243'
+    roster_url: 'https://ed.sc.gov/about/superintendent-of-education/'

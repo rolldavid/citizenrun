@@ -69,6 +69,7 @@ const LINK_PATH_PREFIXES = [
   '/settings',
   '/activity',
   '/committees/',
+  '/measures/',
   '/how-we-count',
   '/corrections',
 ] as const;

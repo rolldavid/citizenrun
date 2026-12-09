@@ -40,6 +40,7 @@ import {
   loadTraining,
   loadSearchSynonyms,
   loadUnitOverrides,
+  isReadSource,
   loadWaveDates,
   sourceHostRules,
   validateDataFiles,
@@ -132,21 +133,33 @@ describe('the register files', () => {
       { canonical: 'francisco', alias: 'paco', note: 'Spanish hypocorism' },
     ]);
     expect(timezones.map((entry) => entry.state).sort()).toEqual([
+      'AZ',
       'CA',
       'CO',
       'DC',
+      'GA',
       'HI',
+      'IA',
+      'ID',
       'IL',
       'IN',
       'LA',
+      'MA',
+      'MD',
       'ME',
       'MN',
+      'MO',
       'MS',
       'MT',
       'NC',
       'NE',
+      'NJ',
+      'NM',
+      'NV',
+      'NY',
       'OH',
       'PA',
+      'SC',
       'SD',
       'TN',
       'TX',
@@ -181,9 +194,10 @@ describe('the register files', () => {
     expect(sources.every((entry) => entry.ci_status === 'unknown')).toBe(true);
     // The five hosts whose terms forbid reuse, and lda.gov, lda.senate.gov, LittleSis, Track AIPAC
     // and LegiScan (D-331), and the Colorado and Nebraska Secretaries of State, whose terms forbid
-    // automated collection and whose lists are read only from owner-saved copies (D-989);
+    // automated collection and whose lists (the candidate lists and TRACER's candidate
+    // registrations) are read only from owner-saved copies (D-989);
     // robots.txt alone forbids none (D-982).
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(12);
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(13);
     expect(
       sources
         .filter((entry) => entry.results_host)
@@ -560,6 +574,18 @@ describe('sourceHostRules', () => {
       'www.electionreturns.pa.gov',
       'www.ohiosos.gov',
     ]);
+  });
+
+  it('reads the Tennessee code mirror, a public domain release, and names its release', async () => {
+    const entry = (await loadSources()).find((source) => source.id === 'tn-cic-code');
+    expect(entry).toMatchObject({
+      kind: 'crawl_host',
+      url: 'https://unicourt.github.io/cic-code-tn/',
+      licence_spdx: 'CC0-1.0',
+    });
+    expect(entry !== undefined && isReadSource(entry)).toBe(true);
+    expect(entry?.notes).toContain('release is 76 of 2021-05-21');
+    expect(sourceHostRules(entry === undefined ? [] : [entry]).forbiddenHosts).toEqual([]);
   });
 
   it('takes the host of the url when an entry gives no hosts', () => {

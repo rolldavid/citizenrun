@@ -1,0 +1,26 @@
+{
+  "state": "NV",
+  "counties": [
+    "32003",
+    "32031",
+    "32510"
+  ],
+  "captured_at": "2026-12-08T23:43:30.405Z",
+  "stage1_finished_at": "2026-12-06T18:19:06.991Z",
+  "stage2_finished_at": "2026-12-04T11:38:54.992Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 4,
+    "districts": 4,
+    "district_fallbacks": 0,
+    "geometry": 4,
+    "listing": 3,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 32003, 32031, 32510 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut to the state, Clark and Washoe counties and Carson City: the family writes the county type and the Carson City officers.",
+    "Kept no stage 2 office ref: the county offices read none."
+  ]
+}

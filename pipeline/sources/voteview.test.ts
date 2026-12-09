@@ -11,8 +11,13 @@ import { readSavedSample } from '../testing/saved-sample.ts';
 import {
   MEMBER_COLUMNS,
   VoteviewHeaderError,
+  castOption,
+  congressesInWindow,
+  currentCongress,
+  downloadVoteview,
   emptyVoteviewCounts,
   loadVoteview,
+  readVoteviewCongress,
   measureKeyFromBillNumber,
   memberOption,
   parseMembers,
@@ -183,12 +188,19 @@ describe('Voteview', () => {
       parse<Record<string, string>>(text, { columns: true }).map((row) => row['bioname']),
     );
     for (const member of members) {
-      expect(Object.keys(member).sort()).toEqual(['bioguideId', 'chamber', 'congress', 'icpsr']);
+      // The party code is read for party tallies only; never a name.
+      expect(Object.keys(member).sort()).toEqual([
+        'bioguideId',
+        'chamber',
+        'congress',
+        'icpsr',
+        'partyCode',
+      ]);
       expect(Object.values(member).some((value) => names.has(value as string))).toBe(false);
     }
     expect(members.filter((member) => member.bioguideId !== null).length).toBeGreaterThan(500);
     expect(MEMBER_COLUMNS).not.toContain('bioname');
-    expect(MEMBER_COLUMNS).not.toContain('party_code');
+    expect(MEMBER_COLUMNS.filter((name) => name.startsWith('nominate'))).toEqual([]);
   });
 
   it('loadVoteview reads the three files through the fetcher', async () => {
@@ -233,6 +245,190 @@ describe('Voteview', () => {
       name: 'DatasetUnavailableError',
       dataset: 'voteview-rollcalls',
     });
+  });
+
+  it('cast codes', async () => {
+    const expected: Record<number, string | null> = {
+      0: null,
+      1: 'yes',
+      2: 'not_voting',
+      3: 'not_voting',
+      4: 'not_voting',
+      5: 'not_voting',
+      6: 'no',
+      7: 'present',
+      8: 'present',
+      9: 'not_voting',
+      10: null,
+    };
+    for (const [code, option] of Object.entries(expected)) {
+      expect(castOption(Number(code))).toBe(option);
+    }
+    const fields = await fieldsOf('voteview-votes');
+    const counts = emptyVoteviewCounts();
+    const csv = `${fields.join(',')}\n119,House,683,400001,0,1\n119,House,683,400002,10,1\n`;
+    expect(parseVotes(csv, fields, counts)).toEqual([]);
+    // Code 0 is no member and makes no row; code 10 is outside PC12B-35 and counted.
+    expect(counts.bad_cast_code).toBe(1);
+  });
+
+  it('paired yea is not voting', async () => {
+    // No row of the 118th or 119th files carries a paired or announced code (2 to 5), so a saved
+    // House roll 323 row is given code 2 here.
+    const fields = await fieldsOf('voteview-votes');
+    const lines = (await sample('HS119_votes.excerpt.csv')).split('\n');
+    const row = lines.find((line) => line.startsWith('119,House,683,')) ?? '';
+    const cells = row.split(',');
+    cells[4] = '2';
+    const votes = parseVotes(`${lines[0] ?? ''}\n${cells.join(',')}\n`, fields);
+    expect(votes).toHaveLength(1);
+    expect(votes[0]?.option).toBe('not_voting');
+  });
+
+  it('header gate', async () => {
+    const fields = await fieldsOf('voteview-rollcalls');
+    const text = await sample('HS119_rollcalls.excerpt.csv');
+    const renamed = text.replace('vote_question', 'vote_questions');
+    const error = (() => {
+      try {
+        parseRollcalls(renamed, fields);
+      } catch (caught) {
+        return caught;
+      }
+      return null;
+    })();
+    expect(error).toBeInstanceOf(VoteviewHeaderError);
+    expect((error as VoteviewHeaderError).column).toBe('vote_questions');
+    expect((error as VoteviewHeaderError).code).toBe('voteview_header');
+  });
+
+  it('icpsr to bioguide', async () => {
+    for (const congress of [118, 119]) {
+      const members = parseMembers(
+        await sample(`HS${String(congress)}_members.excerpt.csv`),
+        await fieldsOf('voteview-members'),
+      );
+      const byKey = new Map(members.map((m) => [`${m.chamber}|${String(m.icpsr)}`, m]));
+      const president = new Set(
+        members.filter((m) => m.chamber === 'President').map((m) => m.icpsr),
+      );
+      const votes = parseVotes(
+        await sample(`HS${String(congress)}_votes.excerpt.csv`),
+        await fieldsOf('voteview-votes'),
+      );
+      // The excerpts carry no President row; the President's positions (icpsr 99912 and 99913
+      // in these files) are the votes the stage skips with that row.
+      const unmatched = votes.filter((vote) => !byKey.has(`${vote.chamber}|${String(vote.icpsr)}`));
+      expect(new Set(unmatched.map((vote) => vote.icpsr)).size).toBeLessThanOrEqual(1);
+      expect(unmatched.every((vote) => vote.icpsr >= 99_900)).toBe(true);
+      expect(president.size).toBe(0);
+      for (const vote of votes.filter((v) => v.icpsr < 99_900)) {
+        expect(byKey.get(`${vote.chamber}|${String(vote.icpsr)}`)?.bioguideId).toMatch(
+          /^[A-Z]\d{6}$/,
+        );
+      }
+    }
+    // A President row parses with its own chamber, which the stage skips.
+    const fields = await fieldsOf('voteview-members');
+    const header = (await sample('HS119_members.excerpt.csv')).split('\n')[0] ?? '';
+    const president = fields.map((name) =>
+      name === 'chamber'
+        ? 'President'
+        : name === 'congress'
+          ? '119'
+          : name === 'icpsr'
+            ? '99912'
+            : name === 'party_code'
+              ? '200'
+              : '',
+    );
+    const parsed = parseMembers(`${header}\n${president.join(',')}\n`, fields);
+    expect(parsed.map((member) => member.chamber)).toEqual(['President']);
+  });
+
+  it('keys use the clerk roll number and session', async () => {
+    const rows = parseRollcalls(
+      await sample('HS119_rollcalls.excerpt.csv'),
+      await fieldsOf('voteview-rollcalls'),
+    );
+    const roll = rows.find((row) => row.chamber === 'House' && row.rollnumber === 683);
+    expect(roll?.rollCallKey).toBe('house:119:2:323');
+    expect(roll?.clerkRollnumber).not.toBe(roll?.rollnumber);
+  });
+
+  it('congresses in window', () => {
+    expect(congressesInWindow('2026-11-16')).toEqual([118, 119]);
+    expect(congressesInWindow('2027-01-02')).toEqual([118, 119]);
+    expect(congressesInWindow('2027-01-03')).toEqual([118, 119, 120]);
+    expect(currentCongress('2023-01-03')).toBe(118);
+    expect(currentCongress('2023-01-02')).toBe(117);
+  });
+
+  it('missing newest Congress is empty', async () => {
+    const bucket = createMemoryBucket();
+    const { fetcher, transport } = await makeFetcher({
+      bucket,
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt' ? robotsAnswer(url) : { status: 404, body: 'none' },
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2027-01-05T12:00:00.000Z') });
+    const files = await readVoteviewCongress(ctx, 120, await loadSources(), true);
+    expect(files).toEqual({ kind: 'empty', congress: 120 });
+    expect(bucket.keys().filter((key) => key.startsWith('datasets/'))).toEqual([]);
+    expect(transport.pages().filter((req) => req.path !== '/robots.txt')).toHaveLength(1);
+    // Any other Congress's 404 fails the dataset.
+    await expect(readVoteviewCongress(ctx, 119, await loadSources(), false)).rejects.toMatchObject({
+      name: 'DatasetUnavailableError',
+      dataset: 'voteview-rollcalls',
+    });
+  });
+
+  it('downloads conditionally and names the edition by Last-Modified', async () => {
+    const body = await sample('HS118_rollcalls.excerpt.csv');
+    let answered = 0;
+    const bucket = createMemoryBucket();
+    const { fetcher } = await makeFetcher({
+      bucket,
+      handler: (req, url) => {
+        if (url.pathname === '/robots.txt') return robotsAnswer(url);
+        answered += 1;
+        if (req.headers['If-Modified-Since'] === 'Sun, 15 Nov 2026 08:00:00 GMT') {
+          return { status: 304, body: '' };
+        }
+        return {
+          status: 200,
+          headers: {
+            'content-type': 'text/csv',
+            'last-modified': 'Sun, 15 Nov 2026 08:00:00 GMT',
+          },
+          body,
+        };
+      },
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-11-30T12:00:00.000Z') });
+    const first = await downloadVoteview(ctx, 'rollcalls', 118);
+    expect(first).toEqual({
+      kind: 'ok',
+      key: 'datasets/voteview-rollcalls/2026-11-15/HS118_rollcalls.csv',
+      edition: '2026-11-15',
+      fresh: true,
+    });
+    const later = fixtureContext({ bucket, fetcher, now: new Date('2026-12-01T12:00:00.000Z') });
+    const second = await downloadVoteview(later, 'rollcalls', 118);
+    expect(second).toMatchObject({ kind: 'ok', edition: '2026-11-15', fresh: false });
+    expect(answered).toBe(2);
+    expect(bucket.keys().filter((key) => key.includes('.part-'))).toEqual([]);
+  });
+
+  it('no street address in any output row', async () => {
+    const out = JSON.stringify([
+      parseMembers(await sample('HS119_members.excerpt.csv'), await fieldsOf('voteview-members')),
+      parseRollcalls(
+        await sample('HS119_rollcalls.excerpt.csv'),
+        await fieldsOf('voteview-rollcalls'),
+      ),
+    ]);
+    expect(out).not.toMatch(/address|\b\d+ [A-Z][a-z]+ (St|Street|Ave|Avenue|Rd|Road)\b/);
   });
 
   it('the recorded header of each file is the saved header', async () => {

@@ -9,7 +9,12 @@ import type {
   UseMutationResult,
 } from '@tanstack/react-query';
 
-import type { CreateClientErrorBody, ErrorEnvelope } from '../model';
+import type {
+  CreateClientErrorBody,
+  CreateReportResponse,
+  ErrorEnvelope,
+  ReportInput,
+} from '../model';
 
 import { apiFetch } from '../../http/mutator.ts';
 import type { ErrorType } from '../../http/mutator.ts';
@@ -128,4 +133,82 @@ export const useCreateClientError = <TError = ErrorType<ErrorEnvelope>, TContext
   TContext
 > => {
   return useMutation(getCreateClientErrorMutationOptions(options), queryClient);
+};
+export const getCreateReportUrl = () => {
+  return `/v1/reports`;
+};
+
+export const createReport = async (
+  reportInput: ReportInput,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CreateReportResponse> => {
+  return apiFetch<CreateReportResponse>(getCreateReportUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(reportInput),
+  });
+};
+
+export const getCreateReportMutationKey = () => ['createReport'] as const;
+
+export const getCreateReportMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createReport>>,
+    TError,
+    CreateReportMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createReport>>,
+  TError,
+  CreateReportMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateReportMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createReport>>,
+    CreateReportMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createReport(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateReportMutationResult = NonNullable<Awaited<ReturnType<typeof createReport>>>;
+export type CreateReportMutationBody = ReportInput;
+export type CreateReportMutationError = ErrorType<ErrorEnvelope>;
+export type CreateReportMutationVariables = { data: ReportInput };
+
+export const useCreateReport = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createReport>>,
+      TError,
+      CreateReportMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createReport>>,
+  TError,
+  CreateReportMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateReportMutationOptions(options), queryClient);
 };

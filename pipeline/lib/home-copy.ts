@@ -7,6 +7,7 @@ import type { z } from 'zod';
 import {
   BucketJsonError,
   MONEY_PREFIXES,
+  RECORDS_PREFIXES,
   bucketKeyParts,
   bucketKeys,
   isPrivateKey,
@@ -60,6 +61,7 @@ const POINTER_KINDS = ['full', 'filings', 'geometry'] as const;
 // The money and records kinds: their pointers and manifests have their own schemas.
 const KIND_POINTER_KEYS: ReadonlySet<string> = new Set([
   `${bucketKeys.bundlesIndexPrefix()}money.json`,
+  `${bucketKeys.bundlesIndexPrefix()}records.json`,
 ]);
 const KIND_VERSION = /-(money|records)$/;
 const AI_LEDGER_WORKER = /^ai-ledger\/\d{4}-(0[1-9]|1[0-2])\/worker\.json$/;
@@ -72,8 +74,8 @@ function isRawKey(key: string): boolean {
 }
 
 /**
- * The files a local worker wrote and local data that is never registered on staging: they stay
- * in the local home (PIPE-home-copy "Never copied").
+ * The files a local worker wrote, local notice lists and local data that is never registered on
+ * staging: they stay in the local home (PIPE-home-copy "Never copied"; D-588, D-589).
  */
 export function isNeverCopied(key: string): boolean {
   return (
@@ -85,7 +87,9 @@ export function isNeverCopied(key: string): boolean {
     key.startsWith(bucketKeys.modelsPrefix()) ||
     // A local worker's record-report and override exports (D-589).
     key.startsWith(MONEY_PREFIXES.recordReports) ||
-    key.startsWith(MONEY_PREFIXES.recordOverrides)
+    key.startsWith(MONEY_PREFIXES.recordOverrides) ||
+    // Notice lists are written in the bucket of the environment whose worker sends them (D-588).
+    key.startsWith(RECORDS_PREFIXES.noticesPrivate)
   );
 }
 
@@ -227,7 +231,7 @@ async function verify(
  * write when a key to be copied is in the target at another length; (3) copies every object the
  * target lacks, everything outside `bundles/index/` first in byte order of key, then the pointers;
  * (4) verifies lengths, the hashes of every copied manifest's files and every copied pointer
- * (`money.json` with KindPointerSchema). A dry run runs steps 1 and 2 and reports the counts of
+ * (`money.json` and `records.json` with KindPointerSchema). A dry run runs steps 1 and 2 and reports the counts of
  * step 3. Logs keys only for a failure, and never a key under a private prefix.
  */
 export async function homeCopy(

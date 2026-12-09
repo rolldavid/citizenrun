@@ -1,10 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadMotionRules } from '../lib/data-files-records.ts';
+import type { BillStatus } from '../sources/govinfo.ts';
 import type { DumpRow } from '../sources/openstates-dump/tables.ts';
 import type { VoteviewRollCall } from '../sources/voteview.ts';
-import { compileMotionRules } from './motion-rules.ts';
+import { classifyRollCalls, compileMotionRules } from './motion-rules.ts';
+import { classifiedRow, ingestRow } from './motion-rules.rows.fixtures.ts';
 import type { CompiledMotionRules } from './motion-rules.ts';
 import {
+  selectMeasures,
   congressRollCallFacts,
   contestOf,
   rollCallStoredReason,
@@ -18,9 +21,13 @@ beforeAll(async () => {
 }, 30_000);
 
 function committed(body: string): CompiledMotionRules {
+  return compileMotionRules(committedFile(body));
+}
+
+function committedFile(body: string) {
   const file = files?.get(body);
   if (file === undefined) throw new Error(`no rule file for ${body}`);
-  return compileMotionRules(file);
+  return file;
 }
 
 /** A made-up Voteview roll call (fixture values). */
@@ -65,7 +72,18 @@ describe('contestOf (PIPE-records-select rule 1)', () => {
 describe('a roll call classified with the Senate file', () => {
   it('a 50-50 point of order is contested and killing', () => {
     const senate = committed('us-senate');
-    const [facts] = congressRollCallFacts({ rules: senate, rollCalls: [rollCall({})], bill: null });
+    // A point of order is killing on a measure under a fast-track statute, procedure otherwise.
+    const bill = {
+      measureKey: 'congress:119:sjres:1',
+      title:
+        'A joint resolution to direct the removal of United States Armed Forces from hostilities within or against a Fixture.',
+      officialTitle: null,
+      versions: [],
+    } as unknown as BillStatus;
+    const [facts] = congressRollCallFacts({ rules: senate, rollCalls: [rollCall({})], bill });
+    expect(
+      congressRollCallFacts({ rules: senate, rollCalls: [rollCall({})], bill: null })[0]?.kind,
+    ).toBe('procedure');
     expect(facts).toMatchObject({
       kind: 'killing',
       yesRelation: 'stopped_measure',
@@ -230,6 +248,142 @@ describe('stateRollCallFacts', () => {
     ).toEqual([
       ['2023-03-06', 75, 21, 'passage', false, 'not_deciding', 'taaaaaaaaaaaa', true],
       ['2023-04-18', 79, 18, 'passage', true, null, 'taaaaaaaaaaaa', true],
+    ]);
+  });
+});
+
+describe('selectMeasures (PIPE-records-select rules 2 and 3)', () => {
+  it('412-10 is lopsided and listed in Congress', () => {
+    const [row] = selectMeasures('congress', 'us-house', [
+      classifiedRow({ yes_count: 412, no_count: 10 }),
+    ]);
+    expect(row).toEqual({
+      body_key: 'us-house',
+      measure_key: 'congress:119:hr:1',
+      selected: true,
+      basis: 'non_unanimous_deciding',
+      lopsided_only: true,
+      screen: null,
+    });
+  });
+
+  it('412-10 is not labelled in a state', () => {
+    const [row] = selectMeasures('state', 'wa-house', [
+      classifiedRow({ body_key: 'wa-house', yes_count: 412, no_count: 10 }),
+    ]);
+    expect(row).toMatchObject({ selected: false, basis: null, lopsided_only: true });
+  });
+
+  it('211-213 is contested', () => {
+    const rollCall = classifiedRow({ yes_count: 211, no_count: 213 });
+    expect(rollCall.contest).toBe('contested');
+    expect(selectMeasures('congress', 'us-house', [rollCall])[0]).toMatchObject({
+      selected: true,
+      basis: 'non_unanimous_deciding',
+      lopsided_only: false,
+    });
+    expect(
+      selectMeasures('state', 'wa-house', [{ ...rollCall, body_key: 'wa-house' }])[0],
+    ).toMatchObject({ selected: true, basis: 'contested_floor', lopsided_only: false });
+  });
+
+  it('a 50-50 point of order is contested and killing, and its measure is selected', () => {
+    const [pointOfOrder] = classifyRollCalls(committedFile('us-senate'), [
+      ingestRow({
+        source_key: 'senate:119:2:9',
+        body_key: 'us-senate',
+        question: 'On the Point of Order',
+        motion_text:
+          'On the Point of Order: A joint resolution to direct the removal of a fixture.',
+        measure_key: 'congress:119:sjres:98',
+        measure_type: 'joint_resolution',
+        measure_title:
+          'A joint resolution to direct the removal of United States Armed Forces from hostilities within or against a Fixture.',
+        yes_count: 50,
+        no_count: 50,
+      }),
+    ]);
+    expect(pointOfOrder).toMatchObject({ kind: 'killing', contest: 'contested' });
+    expect(
+      selectMeasures('congress', 'us-senate', pointOfOrder === undefined ? [] : [pointOfOrder]),
+    ).toEqual([
+      {
+        body_key: 'us-senate',
+        measure_key: 'congress:119:sjres:98',
+        selected: true,
+        basis: 'non_unanimous_deciding',
+        lopsided_only: false,
+        screen: null,
+      },
+    ]);
+  });
+
+  it('procedural-only measure selected', () => {
+    const rows = [
+      classifiedRow({
+        source_key: 'senate:119:1:1',
+        body_key: 'us-senate',
+        kind: 'procedure',
+        yes_count: 99,
+        no_count: 0,
+      }),
+      classifiedRow({
+        source_key: 'senate:119:1:2',
+        body_key: 'us-senate',
+        kind: 'procedure',
+        yes_count: 52,
+        no_count: 47,
+      }),
+    ];
+    expect(selectMeasures('congress', 'us-senate', rows)[0]).toMatchObject({
+      selected: true,
+      basis: 'procedural_only',
+      lopsided_only: false,
+    });
+    // Unanimous procedure alone selects nothing.
+    expect(selectMeasures('congress', 'us-senate', rows.slice(0, 1))[0]).toMatchObject({
+      selected: false,
+      basis: null,
+    });
+  });
+
+  it('committee votes do not select a state measure', () => {
+    const [row] = selectMeasures('state', 'wa-house', [
+      classifiedRow({ body_key: 'wa-house', kind: 'committee', yes_count: 7, no_count: 6 }),
+    ]);
+    expect(row).toMatchObject({ selected: false, basis: null, lopsided_only: false });
+  });
+
+  it('unknown kinds select a state measure (a body with no rule file yet)', () => {
+    const rows = classifyRollCalls(null, [
+      ingestRow({ body_key: 'nc-house', yes_count: 60, no_count: 55 }),
+    ]);
+    expect(rows[0]?.kind).toBe('unknown');
+    expect(selectMeasures('state', 'nc-house', rows)[0]).toMatchObject({
+      selected: true,
+      basis: 'contested_floor',
+    });
+  });
+
+  it('one row per measure with a roll call in the body; none for a roll call with no measure', () => {
+    const rows = selectMeasures('congress', 'us-house', [
+      classifiedRow({ source_key: 'house:119:1:1' }),
+      classifiedRow({ source_key: 'house:119:1:2', roll_number: '2' }),
+      classifiedRow({ source_key: 'house:119:1:3', measure_key: null, measure_type: null }),
+      classifiedRow({
+        source_key: 'senate:119:1:4',
+        body_key: 'us-senate',
+        measure_key: 'congress:119:s:4',
+      }),
+      classifiedRow({
+        source_key: 'house:119:1:5',
+        measure_key: 'congress:119:hr:5',
+        kind: 'amendment',
+      }),
+    ]);
+    expect(rows.map((row) => [row.measure_key, row.selected])).toEqual([
+      ['congress:119:hr:1', true],
+      ['congress:119:hr:5', false],
     ]);
   });
 });

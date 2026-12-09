@@ -50,6 +50,7 @@ export { registerScanValue, registerScanSource, scanForLeaks, PrivacyLeakError }
 export { KEEP_TABLES } from './keep-tables.ts';
 export * from './factories/index.ts';
 export * from './factories-money.ts';
+export * from './factories-records.ts';
 export {
   MONEY_GATE_CASES,
   baseMoneyRows,
@@ -65,6 +66,33 @@ export {
   insertMoneyWorld,
 } from '../bundle/__fixtures__/money/world.ts';
 export type { InsertedMoneyWorld } from '../bundle/__fixtures__/money/world.ts';
+export {
+  FIXTURE_HOUSE,
+  RECORDS_GATE_CASES,
+  baseClaimKey,
+  baseRecordsRows,
+  bodyRow,
+  buildRecordsFixture,
+  corruptFile as corruptRecordsFile,
+  measureKeyOf,
+  putRecordsFixture,
+  removeRecordsRows,
+  replaceRecordsRow,
+  rollCallKeyOf,
+  withRecordsChange,
+} from '../bundle/__fixtures__/records/build.ts';
+export type {
+  RecordsFixtureOptions,
+  RecordsFixtureRows,
+  RecordsGateCase,
+} from '../bundle/__fixtures__/records/build.ts';
+export {
+  RECORDS_LIVE_TABLES,
+  RECORDS_LOAD_NOW,
+  insertRecordsWorld,
+  snapshotRecords,
+} from '../bundle/__fixtures__/records/world.ts';
+export type { InsertedRecordsWorld } from '../bundle/__fixtures__/records/world.ts';
 export type { BucketKind } from './names.ts';
 export {
   TILE_WORLD_BOXES,
@@ -76,9 +104,17 @@ export {
 } from './tile-world.ts';
 export {
   FEATURE_TABLES,
+  RECORDS_LIVE_MARKER,
   captureStatements,
+  isRecordsLiveStatement,
   statementsNamingFeatureTables,
 } from './statement-capture.ts';
+export {
+  RECORD_MARKER,
+  clearRecordTables,
+  insertRecordSurfaceFixture,
+} from './record-surface-fixture.ts';
+export type { RecordSurfaceFixture } from './record-surface-fixture.ts';
 export {
   MONEY_MARKER_CENTS,
   MONEY_MARKER_NAME,

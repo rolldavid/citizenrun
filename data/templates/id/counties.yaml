@@ -1,0 +1,449 @@
+schema_version: 1
+state: 'ID'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://voteidaho.gov/calendar/category/candidates-measures/'
+    scope: 'county'
+    notes: 'Secretary of State election calendar, Candidates and Measures: filing, write-in and withdrawal deadlines with the county clerk'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH20/SECT31-2001/'
+      quote: '31-2001. County officers enumerated. The officers of a county are:'
+      citation: 'Idaho Code § 31-2001'
+    offices:
+      - key: 'county-commissioners'
+        office_type: 'county-commission'
+        applies_to: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-701/'
+            quote: '31-701. Constitution of board. Each county must have a board of county commissioners consisting of three (3) members.'
+            citation: 'Idaho Code § 31-701'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH7/SECT31-701/'
+          quote: '31-701. Constitution of board. Each county must have a board of county commissioners consisting of three (3) members.'
+          citation: 'Idaho Code § 31-701'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 2
+            first: 2022
+          - group: 'B'
+            seats: 1
+            every: 4
+            first: 2022
+          - group: 'C'
+            seats: 1
+            every: 4
+            first: 2024
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'id_county_commission'
+        track_set: 'id_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
+          quote: '(3) Each political party candidate for county office, single countywide highway district office pursuant to section 40-1404A, Idaho Code, or precinct committeeman office shall file a declaration of candidacy with the county clerk’s office between 8:00 a.m. on the twelfth Monday before the primary election and 5:00 p.m. on the tenth Friday before the primary election.'
+          citation: 'Idaho Code § 34-704(3)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-617/'
+            quote: '(2) No person shall be elected to the board of county commissioners unless he has attained the age of twenty-one (21) years at the time of the election, is a citizen of the United States, and shall have resided in the county one (1) year next preceding his election and in the district which he represents for a period of ninety (90) days next preceding the primary election.'
+            citation: 'Idaho Code § 34-617(2)'
+          - kind: 'other'
+            value: 'a citizen of the United States'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-617/'
+            quote: '(2) No person shall be elected to the board of county commissioners unless he has attained the age of twenty-one (21) years at the time of the election, is a citizen of the United States, and shall have resided in the county one (1) year next preceding his election and in the district which he represents for a period of ninety (90) days next preceding the primary election.'
+            citation: 'Idaho Code § 34-617(2)'
+          - kind: 'residency'
+            value: 'resided in the county for one year before the election'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-617/'
+            quote: '(2) No person shall be elected to the board of county commissioners unless he has attained the age of twenty-one (21) years at the time of the election, is a citizen of the United States, and shall have resided in the county one (1) year next preceding his election and in the district which he represents for a period of ninety (90) days next preceding the primary election.'
+            citation: 'Idaho Code § 34-617(2)'
+          - kind: 'residency'
+            value: 'resided in the commissioner district for 90 days before the primary election'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-617/'
+            quote: '(2) No person shall be elected to the board of county commissioners unless he has attained the age of twenty-one (21) years at the time of the election, is a citizen of the United States, and shall have resided in the county one (1) year next preceding his election and in the district which he represents for a period of ninety (90) days next preceding the primary election.'
+            citation: 'Idaho Code § 34-617(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clerk-of-the-district-court'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Clerk of the District Court'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH20/SECT31-2001/'
+            quote: '2. A clerk of the district court, who shall be ex officio auditor and recorder, and ex officio clerk of the board of county commissioners.'
+            citation: 'Idaho Code § 31-2001(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH20/SECT31-2001/'
+          quote: '2. A clerk of the district court, who shall be ex officio auditor and recorder, and ex officio clerk of the board of county commissioners.'
+          citation: 'Idaho Code § 31-2001(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-619/'
+          quote: '(1) At the general election, 1974, and every four (4) years thereafter, a clerk of the district court shall be elected in every county. The clerk of the district court shall be the ex officio auditor and recorder.'
+          citation: 'Idaho Code § 34-619(1)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'id_county_officer'
+        track_set: 'id_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
+          quote: '(3) Each political party candidate for county office, single countywide highway district office pursuant to section 40-1404A, Idaho Code, or precinct committeeman office shall file a declaration of candidacy with the county clerk’s office between 8:00 a.m. on the twelfth Monday before the primary election and 5:00 p.m. on the tenth Friday before the primary election.'
+          citation: 'Idaho Code § 34-704(3)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-619/'
+            quote: '(2) No person shall be elected to the office of clerk of the district court unless he has attained the age of twenty-one (21) years at the time of his election, is a citizen of the United States, and shall have resided within the county one (1) year next preceding his election.'
+            citation: 'Idaho Code § 34-619(2)'
+          - kind: 'other'
+            value: 'a citizen of the United States'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-619/'
+            quote: '(2) No person shall be elected to the office of clerk of the district court unless he has attained the age of twenty-one (21) years at the time of his election, is a citizen of the United States, and shall have resided within the county one (1) year next preceding his election.'
+            citation: 'Idaho Code § 34-619(2)'
+          - kind: 'residency'
+            value: 'resided in the county for one year before the election'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-619/'
+            quote: '(2) No person shall be elected to the office of clerk of the district court unless he has attained the age of twenty-one (21) years at the time of his election, is a citizen of the United States, and shall have resided within the county one (1) year next preceding his election.'
+            citation: 'Idaho Code § 34-619(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH20/SECT31-2001/'
+            quote: '1. A sheriff.'
+            citation: 'Idaho Code § 31-2001(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH20/SECT31-2001/'
+          quote: '1. A sheriff.'
+          citation: 'Idaho Code § 31-2001(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-618/'
+          quote: '(1) At the general election, 1972, and every four (4) years thereafter, a sheriff shall be elected in every county.'
+          citation: 'Idaho Code § 34-618(1)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'id_county_officer'
+        track_set: 'id_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
+          quote: '(3) Each political party candidate for county office, single countywide highway district office pursuant to section 40-1404A, Idaho Code, or precinct committeeman office shall file a declaration of candidacy with the county clerk’s office between 8:00 a.m. on the twelfth Monday before the primary election and 5:00 p.m. on the tenth Friday before the primary election.'
+          citation: 'Idaho Code § 34-704(3)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-618/'
+            quote: '(2) No person shall be elected to the office of sheriff unless he has attained the age of twenty-one (21) years at the time of election, is a citizen of the United States and shall have resided within the county one (1) year next preceding his election.'
+            citation: 'Idaho Code § 34-618(2)'
+          - kind: 'other'
+            value: 'a citizen of the United States'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-618/'
+            quote: '(2) No person shall be elected to the office of sheriff unless he has attained the age of twenty-one (21) years at the time of election, is a citizen of the United States and shall have resided within the county one (1) year next preceding his election.'
+            citation: 'Idaho Code § 34-618(2)'
+          - kind: 'residency'
+            value: 'resided in the county for one year before the election'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-618/'
+            quote: '(2) No person shall be elected to the office of sheriff unless he has attained the age of twenty-one (21) years at the time of election, is a citizen of the United States and shall have resided within the county one (1) year next preceding his election.'
+            citation: 'Idaho Code § 34-618(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'treasurer'
+        office_type: 'county-treasurer'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH20/SECT31-2001/'
+            quote: '5. A county treasurer, who shall be ex officio public administrator and ex officio tax collector.'
+            citation: 'Idaho Code § 31-2001(5)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH20/SECT31-2001/'
+          quote: '5. A county treasurer, who shall be ex officio public administrator and ex officio tax collector.'
+          citation: 'Idaho Code § 31-2001(5)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-620/'
+          quote: '(1) At the general election, 1974, and every four (4) years thereafter, a county treasurer shall be elected in every county. The county treasurer shall be the ex officio public administrator and ex officio tax collector.'
+          citation: 'Idaho Code § 34-620(1)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'id_county_officer'
+        track_set: 'id_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
+          quote: '(3) Each political party candidate for county office, single countywide highway district office pursuant to section 40-1404A, Idaho Code, or precinct committeeman office shall file a declaration of candidacy with the county clerk’s office between 8:00 a.m. on the twelfth Monday before the primary election and 5:00 p.m. on the tenth Friday before the primary election.'
+          citation: 'Idaho Code § 34-704(3)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-620/'
+            quote: '(2) No person shall be elected to the office of county treasurer unless he has attained the age of twenty-one (21) years at the time of his election, is a citizen of the United States and shall have resided within the county one (1) year next preceding his election.'
+            citation: 'Idaho Code § 34-620(2)'
+          - kind: 'other'
+            value: 'a citizen of the United States'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-620/'
+            quote: '(2) No person shall be elected to the office of county treasurer unless he has attained the age of twenty-one (21) years at the time of his election, is a citizen of the United States and shall have resided within the county one (1) year next preceding his election.'
+            citation: 'Idaho Code § 34-620(2)'
+          - kind: 'residency'
+            value: 'resided in the county for one year before the election'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-620/'
+            quote: '(2) No person shall be elected to the office of county treasurer unless he has attained the age of twenty-one (21) years at the time of his election, is a citizen of the United States and shall have resided within the county one (1) year next preceding his election.'
+            citation: 'Idaho Code § 34-620(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'assessor'
+        office_type: 'county-assessor'
+        applies_to: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH20/SECT31-2001/'
+            quote: '3. An assessor.'
+            citation: 'Idaho Code § 31-2001(3)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH20/SECT31-2001/'
+          quote: '3. An assessor.'
+          citation: 'Idaho Code § 31-2001(3)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-621/'
+          quote: '(1) At the general election, 1974, and every four (4) years thereafter, a county assessor shall be elected in every county.'
+          citation: 'Idaho Code § 34-621(1)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'id_county_officer'
+        track_set: 'id_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
+          quote: '(3) Each political party candidate for county office, single countywide highway district office pursuant to section 40-1404A, Idaho Code, or precinct committeeman office shall file a declaration of candidacy with the county clerk’s office between 8:00 a.m. on the twelfth Monday before the primary election and 5:00 p.m. on the tenth Friday before the primary election.'
+          citation: 'Idaho Code § 34-704(3)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-621/'
+            quote: '(2) No person shall be elected to the office of county assessor unless he has attained the age of twenty-one (21) years at the time of his election, is a citizen of the United States and shall have resided within the county one (1) year next preceding his election.'
+            citation: 'Idaho Code § 34-621(2)'
+          - kind: 'other'
+            value: 'a citizen of the United States'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-621/'
+            quote: '(2) No person shall be elected to the office of county assessor unless he has attained the age of twenty-one (21) years at the time of his election, is a citizen of the United States and shall have resided within the county one (1) year next preceding his election.'
+            citation: 'Idaho Code § 34-621(2)'
+          - kind: 'residency'
+            value: 'resided in the county for one year before the election'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-621/'
+            quote: '(2) No person shall be elected to the office of county assessor unless he has attained the age of twenty-one (21) years at the time of his election, is a citizen of the United States and shall have resided within the county one (1) year next preceding his election.'
+            citation: 'Idaho Code § 34-621(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coroner'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH20/SECT31-2001/'
+            quote: '6. A coroner.'
+            citation: 'Idaho Code § 31-2001(6)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH20/SECT31-2001/'
+          quote: '6. A coroner.'
+          citation: 'Idaho Code § 31-2001(6)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-622/'
+          quote: '(1) At the general election, 1986, and every four (4) years thereafter, a coroner shall be elected in every county.'
+          citation: 'Idaho Code § 34-622(1)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'id_county_officer'
+        track_set: 'id_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
+          quote: '(3) Each political party candidate for county office, single countywide highway district office pursuant to section 40-1404A, Idaho Code, or precinct committeeman office shall file a declaration of candidacy with the county clerk’s office between 8:00 a.m. on the twelfth Monday before the primary election and 5:00 p.m. on the tenth Friday before the primary election.'
+          citation: 'Idaho Code § 34-704(3)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-622/'
+            quote: '(2) No person shall be elected to the office of coroner unless he has attained twenty-one (21) years of age at the time of his election, is a citizen of the United States and shall have resided within the county one (1) year next preceding his election.'
+            citation: 'Idaho Code § 34-622(2)'
+          - kind: 'other'
+            value: 'a citizen of the United States'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-622/'
+            quote: '(2) No person shall be elected to the office of coroner unless he has attained twenty-one (21) years of age at the time of his election, is a citizen of the United States and shall have resided within the county one (1) year next preceding his election.'
+            citation: 'Idaho Code § 34-622(2)'
+          - kind: 'residency'
+            value: 'resided in the county for one year before the election'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-622/'
+            quote: '(2) No person shall be elected to the office of coroner unless he has attained twenty-one (21) years of age at the time of his election, is a citizen of the United States and shall have resided within the county one (1) year next preceding his election.'
+            citation: 'Idaho Code § 34-622(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'prosecuting-attorney'
+        office_type: 'district-attorney'
+        applies_to: null
+        title: '{jurisdiction} Prosecuting Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH20/SECT31-2001/'
+            quote: '4. A prosecuting attorney.'
+            citation: 'Idaho Code § 31-2001(4)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title31/T31CH20/SECT31-2001/'
+          quote: '4. A prosecuting attorney.'
+          citation: 'Idaho Code § 31-2001(4)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-623/'
+          quote: '(1) At the general election, 1984, and every four (4) years thereafter, a prosecuting attorney shall be elected in every county.'
+          citation: 'Idaho Code § 34-623(1)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'id_county_officer'
+        track_set: 'id_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
+          quote: '(3) Each political party candidate for county office, single countywide highway district office pursuant to section 40-1404A, Idaho Code, or precinct committeeman office shall file a declaration of candidacy with the county clerk’s office between 8:00 a.m. on the twelfth Monday before the primary election and 5:00 p.m. on the tenth Friday before the primary election.'
+          citation: 'Idaho Code § 34-704(3)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-623/'
+            quote: '(2) No person shall be elected to the office of prosecuting attorney unless he has attained the age of twenty-one (21) years at the time of his election, is admitted to the practice of law within this state, is a citizen of the United States and a qualified elector within the county.'
+            citation: 'Idaho Code § 34-623(2)'
+          - kind: 'other'
+            value: 'a citizen of the United States'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-623/'
+            quote: '(2) No person shall be elected to the office of prosecuting attorney unless he has attained the age of twenty-one (21) years at the time of his election, is admitted to the practice of law within this state, is a citizen of the United States and a qualified elector within the county.'
+            citation: 'Idaho Code § 34-623(2)'
+          - kind: 'other'
+            value: 'admitted to the practice of law in Idaho'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-623/'
+            quote: '(2) No person shall be elected to the office of prosecuting attorney unless he has attained the age of twenty-one (21) years at the time of his election, is admitted to the practice of law within this state, is a citizen of the United States and a qualified elector within the county.'
+            citation: 'Idaho Code § 34-623(2)'
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the county'
+            source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-623/'
+            quote: '(2) No person shall be elected to the office of prosecuting attorney unless he has attained the age of twenty-one (21) years at the time of his election, is admitted to the practice of law within this state, is a citizen of the United States and a qualified elector within the county.'
+            citation: 'Idaho Code § 34-623(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

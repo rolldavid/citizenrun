@@ -1,5 +1,6 @@
 import { refreshOfficeSearch, scorePowers } from '@citizenrun/db';
 import {
+  insertBlock,
   insertOffice,
   insertRateCounter,
   insertUser,
@@ -13,7 +14,7 @@ import {
   normalizeQuery,
   synonymGroups,
 } from '@citizenrun/shared';
-import type { ErrorCode, SearchResult } from '@citizenrun/shared';
+import type { ErrorCode, SearchItem, SearchResult } from '@citizenrun/shared';
 import { marker } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -32,6 +33,13 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
+
+type OfficeItem = Extract<SearchItem, { kind: 'office' }>;
+
+/** The office items of a result, in order; user items come after them. */
+function officeItems(result: SearchResult): OfficeItem[] {
+  return result.items.flatMap((item) => (item.kind === 'office' ? [item] : []));
+}
 
 // E-EXP-04 GET /v1/search on the fixture world of TEST-search, with the committed sample's phrases
 // and synonyms.
@@ -199,7 +207,7 @@ describe('GET /v1/search', () => {
     const result = await search({ q: 'Who sets my electric rates?' });
     expect(result.intent).toBe('power');
     expect(result.powers[0]?.powerId).toBe('utility-rates');
-    const first = result.items[0];
+    const first = officeItems(result)[0];
     expect(first?.via).toBe('power');
     expect(first?.powerId).toBe('utility-rates');
     expect(await holders('utility-rates')).toContain(first?.office.id);
@@ -211,7 +219,7 @@ describe('GET /v1/search', () => {
     const scores = await scorePowers(testApp.deps.db, groups, normalized);
     expect(keptPowers(scores)[0]?.powerId).toBe('utility-rates');
     const result = await search({ q: 'electrc rates' });
-    const types = result.items.map((item) => item.office.officeTypeId);
+    const types = officeItems(result).map((item) => item.office.officeTypeId);
     expect(types).toContain('utility-commission');
   });
 
@@ -219,9 +227,9 @@ describe('GET /v1/search', () => {
     const result = await search({ q: 'Fixture City Council' });
     expect(result.intent).toBe('name');
     expect(result.powers).toEqual([]);
-    expect(result.items[0]?.office.id).toBe(world.officeIdByType.get('city-council'));
-    expect(result.items[0]?.via).toBe('name');
-    expect(result.items[0]?.powerId).toBeNull();
+    expect(officeItems(result)[0]?.office.id).toBe(world.officeIdByType.get('city-council'));
+    expect(officeItems(result)[0]?.via).toBe('name');
+    expect(officeItems(result)[0]?.powerId).toBeNull();
   });
 
   it("the viewer's districts come first in the power branch", async () => {
@@ -232,7 +240,7 @@ describe('GET /v1/search', () => {
       expiresAt: SESSION_EXPIRES_AT,
     });
     const result = await search({ q: 'who sets my electric rates' }, viewer);
-    const ids = result.items.map((item) => item.office.id);
+    const ids = officeItems(result).map((item) => item.office.id);
     expect(ids[0]).toBe(town.councilId);
     const commission = ids.indexOf(world.officeIdByType.get('utility-commission') ?? '');
     expect(commission).toBeGreaterThan(0);
@@ -271,7 +279,7 @@ describe('GET /v1/search', () => {
     const forged = `${token.slice(0, -1)}${token.endsWith('A') ? 'B' : 'A'}`;
     const response = await testApp.request.post(`/v1/search/${forged}/click`, {
       auth,
-      body: { officeId: result.items[0]?.office.id },
+      body: { officeId: officeItems(result)[0]?.office.id },
     });
     await expectEnvelope(response, 'not_found');
   });
@@ -281,15 +289,15 @@ describe('GET /v1/search', () => {
     testApp.deps.clock.advance(1_801_000);
     const response = await testApp.request.post(`/v1/search/${result.searchId ?? ''}/click`, {
       auth,
-      body: { officeId: result.items[0]?.office.id },
+      body: { officeId: officeItems(result)[0]?.office.id },
     });
     await expectEnvelope(response, 'not_found');
   });
 
-  it('no user or person item yet', async () => {
-    for (const type of ['user', 'person']) {
-      expect(await search({ q: 'Who sets my electric rates?', type })).toEqual(EMPTY_RESULT);
-    }
+  it('no person item yet', async () => {
+    expect(await search({ q: 'Who sets my electric rates?', type: 'person' })).toEqual(
+      EMPTY_RESULT,
+    );
     expect(await searchLogCount()).toBe(0);
   });
 
@@ -330,5 +338,137 @@ describe('GET /v1/search', () => {
     const response = await get({ q: 'Who sets my electric rates?' });
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
+  });
+});
+
+type UserItem = Extract<SearchItem, { kind: 'user' }>;
+
+/** The user items of a result, in order. */
+function userItems(result: SearchResult): UserItem[] {
+  return result.items.flatMap((item) => (item.kind === 'user' ? [item] : []));
+}
+
+function userIdsOf(result: SearchResult): string[] {
+  return userItems(result).map((item) => item.user.id);
+}
+
+describe('GET /v1/search users', () => {
+  it('type=user matches a handle prefix', async () => {
+    const { db } = testApp.deps;
+    const one = await insertUser(db, { handle: 'zqa_one' });
+    const two = await insertUser(db, { handle: 'zqa.two' });
+    await insertUser(db, { handle: 'zqb_three' });
+    const result = await search({ q: 'zqa', type: 'user' });
+    expect(result.intent).toBe('name');
+    expect(result.powers).toEqual([]);
+    expect(result.searchId).toBeNull();
+    expect(result.items.every((item) => item.kind === 'user')).toBe(true);
+    // The order among them is the database collation's order of handles.
+    expect(userIdsOf(result).sort()).toEqual([one.id, two.id].sort());
+    expect(userItems(result)[0]?.user).toMatchObject({ handle: expect.stringMatching(/^zqa/) });
+    // The cap is `limit` for type=user.
+    expect(await search({ q: 'zqa', type: 'user', limit: '1' })).toMatchObject({
+      items: [{ kind: 'user' }],
+    });
+  });
+
+  it('matches a name prefix, case-insensitive', async () => {
+    const { db } = testApp.deps;
+    const named = await insertUser(db, { handle: 'other_handle', name: 'Quillon Marsh' });
+    await insertUser(db, { handle: 'other_two', name: 'Marsh Quillon' });
+    for (const q of ['QUILL', 'quillon m', '@Quillon']) {
+      expect(userIdsOf(await search({ q, type: 'user' })), q).toEqual([named.id]);
+    }
+  });
+
+  it('type=user excludes a suspended user and a user who blocked the viewer, and the reverse', async () => {
+    const { db } = testApp.deps;
+    const viewer = await insertUser(db);
+    const as = await signIn(db, viewer, 'bearer', { expiresAt: SESSION_EXPIRES_AT });
+    const shown = await insertUser(db, { handle: 'zqc_shown' });
+    await insertUser(db, {
+      handle: 'zqc_suspended',
+      status: 'suspended',
+      suspendedAt: testApp.deps.clock.now(),
+    });
+    const blocker = await insertUser(db, { handle: 'zqc_blocker' });
+    await insertBlock(db, { blockerId: blocker.id, blockedId: viewer.id });
+    const blocked = await insertUser(db, { handle: 'zqc_blocked' });
+    await insertBlock(db, { blockerId: viewer.id, blockedId: blocked.id });
+    expect(userIdsOf(await search({ q: 'zqc', type: 'user' }, as))).toEqual([shown.id]);
+    // Each side of a block is hidden from the other only.
+    const blockerAuth = await signIn(db, blocker, 'bearer', { expiresAt: SESSION_EXPIRES_AT });
+    expect(userIdsOf(await search({ q: viewer.handle ?? '', type: 'user' }, blockerAuth))).toEqual(
+      [],
+    );
+    expect(userIdsOf(await search({ q: 'zqc', type: 'user' })).sort()).toEqual(
+      [shown.id, blocker.id, blocked.id].sort(),
+    );
+  });
+
+  it('the exact handle comes first', async () => {
+    const { db } = testApp.deps;
+    // Name matches whose handles sort before the exact handle.
+    await insertUser(db, { handle: 'aaa_one', name: 'zqd' });
+    await insertUser(db, { handle: 'aab_two', name: 'Zqd More' });
+    await insertUser(db, { handle: 'zqd_longer' });
+    const exact = await insertUser(db, { handle: 'zqd' });
+    const result = userIdsOf(await search({ q: 'zqd', type: 'user' }));
+    expect(result).toHaveLength(4);
+    expect(result[0]).toBe(exact.id);
+    // An exact handle holding a LIKE character counts as exact too.
+    await insertUser(db, { handle: 'aac_three', name: 'zq_e friend' });
+    const underscored = await insertUser(db, { handle: 'zq_e' });
+    const withUnderscore = userIdsOf(await search({ q: '@zq_e', type: 'user' }));
+    expect(withUnderscore).toHaveLength(2);
+    expect(withUnderscore[0]).toBe(underscored.id);
+  });
+
+  it('a leading @ is ignored and LIKE characters are literal', async () => {
+    const { db } = testApp.deps;
+    await insertUser(db, { handle: 'zqf_one' });
+    const atTest = userItems(await search({ q: '@test_', type: 'user' }));
+    expect(atTest.length).toBeGreaterThan(0);
+    for (const item of atTest) {
+      expect(item.user.handle.startsWith('test_')).toBe(true);
+    }
+    // Patterns that would match every handle above if `%` and `_` were not escaped.
+    for (const q of ['%%', 't%', '_est', 'zq_%', '@%q']) {
+      expect(userIdsOf(await search({ q, type: 'user' })), q).toEqual([]);
+    }
+  });
+
+  it('one character is refused for type=user', async () => {
+    await insertUser(testApp.deps.db, { handle: 'zqg_one' });
+    for (const q of ['z', '@z', '%', '@@']) {
+      await expectEnvelope(await get({ q, type: 'user' }), 'invalid_request', { q: 'too_short' });
+    }
+    const all = await search({ q: 'z', type: 'all' });
+    expect(userItems(all)).toEqual([]);
+  });
+
+  it('users come after offices in all and are left out after a question word', async () => {
+    const { db } = testApp.deps;
+    const fan = await insertUser(db, { handle: 'zqh_fan', name: 'Fixture County Fan' });
+    const result = await search({ q: 'fixture county', type: 'all', limit: '50' });
+    const kinds = result.items.map((item) => item.kind);
+    expect(kinds.filter((kind) => kind === 'office').length).toBeGreaterThan(0);
+    expect(userIdsOf(result)).toEqual([fan.id]);
+    expect(kinds.at(-1)).toBe('user');
+    expect(kinds.indexOf('user')).toBe(kinds.lastIndexOf('office') + 1);
+    // A question word leaves users out of `all`, and only out of `all`.
+    const asker = await insertUser(db, { handle: 'zqh_asker', name: 'Who Sets Rates' });
+    expect(userIdsOf(await search({ q: 'who sets', type: 'all' }))).toEqual([]);
+    expect(userIdsOf(await search({ q: 'who sets', type: 'user' }))).toEqual([asker.id]);
+  });
+
+  it('a user result writes no search_log row', async () => {
+    await insertUser(testApp.deps.db, { handle: 'zqi_one' });
+    expect(userIdsOf(await search({ q: 'zqi', type: 'user' }))).toHaveLength(1);
+    const all = await search({ q: 'zqi', type: 'all' });
+    expect(userIdsOf(all)).toHaveLength(1);
+    expect(officeItems(all)).toEqual([]);
+    expect(all.searchId).toBeNull();
+    expect(await searchLogCount()).toBe(0);
   });
 });

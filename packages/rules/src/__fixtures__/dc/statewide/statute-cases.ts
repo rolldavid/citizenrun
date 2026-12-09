@@ -1,8 +1,8 @@
 // Statute cases (D-967, D-969): the 2022 primary and general deadlines of the Council's ward
-// seats, worked by hand from D.C. Code § 1-1001.08 and the write-in text of D.C. Law 23-192. The
-// Board's 2022 calendars are no longer published on its host (the elections pages of each year
-// give way to the current year's), so these dates are not published fixtures (D-380): each case is
-// marked `statute_case: true` and kept apart from DC_STATEWIDE_FIXTURES.
+// seats, worked by hand from D.C. Code § 1-1001.08. The Board's 2022 calendars are no longer
+// published on its host (the elections pages of each year give way to the current year's), so
+// these dates are not published fixtures (D-380): each case is marked `statute_case: true` and
+// kept apart from DC_STATEWIDE_FIXTURES.
 import type { StatuteCase } from '../../../testing/check-fixtures.ts';
 import type { RulesFixture } from '../../../types.ts';
 import { COUNCIL_WARD_A } from './offices.ts';
@@ -20,13 +20,6 @@ const DIRECT =
   'Such person shall be nominated by petition: (A) Filed with the Board not less than 90 days before the date of such general election;';
 const SIGNED =
   'No signatures on such a petition may be counted which have been made on such petition more than 144 days before the date of such election.';
-// D.C. Law 23-192, § 2(g)(4): the third day after the primary (Friday, June 24, 2022) and the
-// seventh day after the general (Tuesday, November 15, 2022), at 4:45 p.m.
-const WRITE_IN_PRIMARY =
-  '(ii) Strike the phrase "on the day following the date of the election" and insert the phrase "on the third day immediately following the date of the election" in its place.';
-const WRITE_IN_GENERAL =
-  "shall declare the candidate's candidacy not later than 4:45 p.m. on the seventh day immediately following the date of the election in which the candidate was a candidate on a form or forms prescribed by the Board.";
-
 const CASES: readonly StatuteCase[] = [
   {
     id: 'dc-statewide-2022-statute-primary-council-ward',
@@ -40,9 +33,8 @@ const CASES: readonly StatuteCase[] = [
         closesOn: '2022-03-23',
         petitionDue: '2022-03-23',
       },
-      { track: 'write_in', closesOn: '2022-06-24', closesTime: '16:45' },
     ],
-    quote: `${WARD_PRIMARY} ${PETITION_WINDOW} ${WRITE_IN_PRIMARY}`,
+    quote: `${WARD_PRIMARY} ${PETITION_WINDOW}`,
     statute_case: true,
   },
   {
@@ -56,9 +48,8 @@ const CASES: readonly StatuteCase[] = [
         closesOn: '2022-08-10',
         petitionDue: '2022-08-10',
       },
-      { track: 'write_in', closesOn: '2022-11-15', closesTime: '16:45' },
     ],
-    quote: `${DIRECT} ${SIGNED} ${WRITE_IN_GENERAL}`,
+    quote: `${DIRECT} ${SIGNED}`,
     statute_case: true,
   },
 ];

@@ -124,6 +124,55 @@ export const SEED_FACTS: readonly { key: string; sql: string }[] = [
       order by (f.state <> 'NC'), (f.ballot_line is not null), f.source_key, o.slug
       limit 1`,
   },
+  {
+    // Every unclaimed, current, listed person with a covered federal money period, as
+    // `[{ id, slug }]` by slug; [] when none (TC-33).
+    key: 'fundingPeople',
+    sql: `
+      select coalesce(json_agg(json_build_object('id', p.id, 'slug', p.slug) order by p.slug),
+                      '[]'::json)
+      from people p
+      where p.claimed_by is null and p.retired_at is null and p.merged_into is null
+        and p.roster_only = false
+        and exists (select 1 from money_person_cycles m
+                    where m.person_id = p.id and m.scope = 'federal' and m.coverage = 'covered')`,
+  },
+  {
+    // The House or Senate office that lists the most people with a covered federal money period
+    // among its current officeholders and the people of its candidacies in elections today or
+    // later, ties by slug; null when none.
+    key: 'fundingOffice',
+    sql: `
+      with listed as (
+        select o.slug, oh.person_id from offices o
+          join officeholders oh on oh.office_id = o.id and oh.until is null
+          where o.office_type_id in ('us-house', 'us-senate')
+        union
+        select o.slug, c.person_id from offices o
+          join elections e on e.office_id = o.id and e.election_date >= current_date
+          join candidacies c on c.election_id = e.id
+          where o.office_type_id in ('us-house', 'us-senate')
+      )
+      select to_json(l.slug) from listed l
+      where exists (select 1 from money_person_cycles m
+                    where m.person_id = l.person_id and m.scope = 'federal'
+                      and m.coverage = 'covered')
+      group by l.slug order by count(distinct l.person_id) desc, l.slug limit 1`,
+  },
+  {
+    // The target keys of the money rows the seed holds or corrects (its own report's hold and its
+    // override), sorted bytewise; [] when none. A journey never picks one of these rows.
+    key: 'fundingExcludedKeys',
+    sql: `
+      select coalesce(json_agg(k.target_key order by k.target_key collate "C"), '[]'::json)
+      from (
+        select target_key from record_holds
+          where target_type = 'money_row' and status = 'active'
+        union all
+        select target_key from record_overrides
+          where target_type = 'money_row' and status = 'active'
+      ) k`,
+  },
 ];
 
 /**

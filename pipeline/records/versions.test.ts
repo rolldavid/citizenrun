@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadMotionRules } from '../lib/data-files-records.ts';
@@ -6,17 +8,26 @@ import type { BillTextVersion } from '../sources/govinfo.ts';
 import { billXmlToText } from '../sources/govinfo-text.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import { compileMotionRules } from './motion-rules.ts';
-import { fixturesDir, readBodyFixtures } from './motion-rules.fixtures.ts';
-import type { BodyFixtures } from './motion-rules.fixtures.ts';
+import { fixturesDir, readBodyFixtures, runBodyFixtures } from './motion-rules.fixtures.ts';
+import type { BodyFixtures, FixtureResult } from './motion-rules.fixtures.ts';
+import { decideRollCalls } from './motion-rules.ts';
+import { classifiedRow, mapRow } from './motion-rules.rows.fixtures.ts';
+import { datedVersions } from './openstates-build.ts';
+import { VersionMapRowSchema } from './rows.ts';
+import type { ClassifiedRollCall, DatedVersion, RollCallRow, VersionRow } from './types.ts';
 import {
   LABEL_TOKEN_LIMIT,
   STATE_TEXT_CAP,
   codeHalfMixed,
   congressLabelText,
+  isPassedTextNote,
   passageSubtype,
   stateLabelText,
+  textChangedOn,
+  textToLabel,
   tieCongressVersion,
   tieStateVersion,
+  tieVersions,
 } from './versions.ts';
 import type { LabelText } from './versions.ts';
 
@@ -433,5 +444,416 @@ describe('congressLabelText (rule 5, Congress)', () => {
     );
     expect(single.parts[0]?.text).toBe('y'.repeat(MAX_CHARS - 1));
     expect(partsUnderLimit(single, 0)).toBe(true);
+  });
+});
+
+// --- tieVersions, rule 3 and textToLabel ---
+
+const VERSIONS_FIXTURES = join(repoRoot(), 'pipeline/records/__fixtures__/versions');
+
+let houseCases: readonly FixtureResult[] = [];
+beforeAll(async () => {
+  const file = (await loadMotionRules()).get('us-house');
+  if (file === undefined) throw new Error('no us-house rule file');
+  houseCases = await runBodyFixtures(repoRoot(), 'us-house', file);
+}, 120_000);
+
+function houseCase(file: string): RollCallRow {
+  const found = houseCases.find((r) => r.file === file)?.decided;
+  if (found === undefined || found === null) throw new Error(`no case ${file}`);
+  return found;
+}
+
+/** A state bill's one version row with the dated versions given. */
+function stateVersion(dated: DatedVersion[], measureKey = STATE_BILL): VersionRow {
+  return {
+    source_key: `${measureKey}@title`,
+    measure_key: measureKey,
+    version_code: 'title',
+    version_date: dated.at(-1)?.date ?? null,
+    dated_versions: dated,
+    source_url: null,
+    raw_sha256: null,
+    full_text_sha256: null,
+    full_text_chars: null,
+    text_basis: null,
+    text_sha256: null,
+    text_chars: null,
+    division_text_sha256: [],
+    units_from_summary: false,
+    code_half: null,
+  };
+}
+
+const STATE_BILL = 'openstates:ocd-bill/00000000-0000-4000-8000-000000000001';
+
+function stateVote(date: string, partial: Partial<ClassifiedRollCall> = {}): ClassifiedRollCall {
+  return classifiedRow({
+    source_key: `openstates:ocd-vote/00000000-0000-4000-8000-0000000000${date.slice(8, 10)}`,
+    body_key: 'wa-house',
+    roll_number: date,
+    vote_date: date,
+    measure_key: STATE_BILL,
+    yes_count: 60,
+    no_count: 38,
+    ...partial,
+  });
+}
+
+/** Ties and decides one state vote against the dated versions given. */
+function tieState(dated: DatedVersion[], date: string) {
+  const vote = stateVote(date);
+  const map = tieVersions('state', [vote], [stateVersion(dated)], '2026-12-01');
+  const [row] = decideRollCalls([vote], map);
+  return { map: map[0], row };
+}
+
+describe('tieVersions (rules 1 to 4 and 7)', () => {
+  it("H.R. 6500's two roll calls tie to two versions", () => {
+    expect(houseCase('house_119_2_14.csv').version_key).toBe('congress:119:hr:6500@eh');
+    expect(houseCase('house_119_2_286.csv').version_key).toBe('congress:119:hr:6500@enr');
+  });
+
+  it("H.R. 1834's passage ties to the engrossed text, not the introduced shell", () => {
+    const passage = houseCase('house_119_2_11.csv');
+    expect(passage.vote_date).toBe('2026-01-08');
+    expect(passage.version_key).toBe('congress:119:hr:1834@eh');
+    expect(passage.not_counted_reason).toBeNull();
+  });
+
+  it('a vote 10 days old with no engrossed version is awaiting_text, 40 days old is no_version', () => {
+    const introduced: VersionRow = {
+      ...stateVersion([], 'congress:119:hr:1'),
+      source_key: 'congress:119:hr:1@ih',
+      version_code: 'ih',
+      version_date: '2025-01-03',
+    };
+    const vote = (date: string) => classifiedRow({ vote_date: date });
+    const [fresh] = tieVersions('congress', [vote('2025-03-01')], [introduced], '2025-03-11');
+    const [old] = tieVersions('congress', [vote('2025-03-01')], [introduced], '2025-04-10');
+    expect(fresh).toMatchObject({ version_key: null, reason: 'awaiting_text' });
+    expect(old).toMatchObject({ version_key: null, reason: 'no_version' });
+    expect(VersionMapRowSchema.safeParse(fresh).success).toBe(true);
+  });
+
+  it('a state vote before the latest version with no later deciding vote is text_changed', () => {
+    const { map, row } = tieState(
+      [
+        { date: '2023-01-10', note: 'Introduced' },
+        { date: '2023-03-01', note: 'Engrossed' },
+      ],
+      '2023-02-20',
+    );
+    expect(map).toMatchObject({ version_key: `${STATE_BILL}@title`, reason: 'text_changed' });
+    expect(row).toMatchObject({
+      version_key: `${STATE_BILL}@title`,
+      not_counted_reason: 'text_changed',
+    });
+  });
+
+  it('an untied vote is no_version, never text_changed', () => {
+    const vote = stateVote('2023-02-20');
+    const [row] = decideRollCalls(
+      [vote],
+      [mapRow(vote.source_key, null, 'no_version', STATE_BILL)],
+    );
+    expect(row?.not_counted_reason).toBe('no_version');
+    expect(
+      VersionMapRowSchema.safeParse(mapRow(vote.source_key, null, 'text_changed', STATE_BILL))
+        .success,
+    ).toBe(false);
+  });
+
+  it.each(['Enrolled', 'CHAPTERED', 'Passed Legislature', 'Session Law 2023-123'])(
+    "a final vote followed only by the bill's %s version is not text_changed",
+    (note) => {
+      const { map, row } = tieState(
+        [
+          { date: '2023-01-10', note: 'Introduced' },
+          { date: '2023-04-20', note },
+        ],
+        '2023-04-18',
+      );
+      expect(map).toMatchObject({ version_key: `${STATE_BILL}@title`, reason: null });
+      expect(row).toMatchObject({ version_key: `${STATE_BILL}@title`, not_counted_reason: null });
+    },
+  );
+
+  it('a later version with no note is a changed text', () => {
+    const { map } = tieState(
+      [
+        { date: '2023-01-10', note: 'Introduced' },
+        { date: '2023-04-20', note: null },
+      ],
+      '2023-04-18',
+    );
+    expect(map).toMatchObject({ version_key: `${STATE_BILL}@title`, reason: 'text_changed' });
+  });
+
+  it('a vote on the day of the latest changed version is tied', () => {
+    const { row } = tieState(
+      [
+        { date: '2023-01-10', note: 'Introduced' },
+        { date: '2023-03-01', note: 'Engrossed' },
+      ],
+      '2023-03-01',
+    );
+    expect(row).toMatchObject({ version_key: `${STATE_BILL}@title`, not_counted_reason: null });
+  });
+
+  it('a state bill without version dates is no_version', () => {
+    const { map, row } = tieState([], '2023-03-01');
+    expect(map).toMatchObject({ version_key: null, reason: 'no_version' });
+    expect(row?.not_counted_reason).toBe('no_version');
+    const [none] = tieVersions('state', [stateVote('2023-03-01')], [], '2026-12-01');
+    expect(none).toMatchObject({ version_key: null, reason: 'no_version' });
+  });
+
+  it('E2SHB 1110 comes out as its expected.yaml row: its saved billversion rows carry no date', async () => {
+    const dir = fixturesDir('wa-house');
+    const name = 'openstates_ocd-vote_8bc548e9-a8e0-468a-910e-900c169df463.json';
+    const doc = JSON.parse(await savedText(join(dir, name))) as {
+      billversion: { columns: string[]; rows: (string | null)[][] };
+    };
+    const at = (column: string) => doc.billversion.columns.indexOf(column);
+    const dated = datedVersions(
+      doc.billversion.rows.map((row) => ({
+        date: row[at('date')] ?? null,
+        note: row[at('note')] ?? null,
+      })),
+    );
+    expect(dated.versions).toEqual([]);
+    expect(dated.undated).toBe(doc.billversion.rows.length);
+    const { map, row } = tieState(dated.versions, '2023-04-18');
+    expect(map).toMatchObject({ version_key: null, reason: 'no_version' });
+    expect(row?.not_counted_reason).toBe('no_version');
+  });
+
+  it('one map row per roll call', () => {
+    const votes = [
+      classifiedRow({ source_key: 'house:119:1:1' }),
+      classifiedRow({ source_key: 'house:119:1:2', measure_key: null, measure_type: null }),
+      classifiedRow({ source_key: 'house:119:1:3', kind: 'procedure' }),
+    ];
+    const map = tieVersions('congress', votes, [], '2026-12-01');
+    expect(map.map((row) => row.roll_call_key)).toEqual(votes.map((vote) => vote.source_key));
+    for (const row of map) expect(VersionMapRowSchema.safeParse(row).success).toBe(true);
+  });
+});
+
+describe('rule 3: passed-text notes', () => {
+  it('passed-text notes', () => {
+    for (const note of ['ENROLLED BILL', 'Chaptered', 'passed legislature', 'Session Law 2023-1']) {
+      expect(isPassedTextNote(note), note).toBe(true);
+    }
+    for (const note of ['Engrossed', 'Introduced', '', null]) {
+      expect(isPassedTextNote(note), String(note)).toBe(false);
+    }
+  });
+
+  it('textChangedOn', () => {
+    expect(
+      textChangedOn([
+        { date: '2023-01-10', note: 'Introduced' },
+        { date: '2023-03-01', note: 'Engrossed' },
+        { date: '2023-04-20', note: 'Enrolled' },
+      ]),
+    ).toBe('2023-03-01');
+    expect(
+      textChangedOn([
+        { date: '2023-04-20', note: 'Enrolled' },
+        { date: '2023-05-01', note: 'Chaptered' },
+      ]),
+    ).toBeNull();
+    // A passed-text version dated before a changed one does not hide it.
+    expect(
+      textChangedOn([
+        { date: '2023-02-01', note: 'Passed Legislature' },
+        { date: '2023-03-01', note: 'Substitute' },
+      ]),
+    ).toBe('2023-03-01');
+  });
+});
+
+const FILLER = 'SEC. 9. A fixture provision that fills the text with words.';
+const BLOCK = 4000;
+
+/** Each line `heading` gives, followed by `count` filler lines. */
+function padAfter(text: string, heading: RegExp, count: number): string {
+  return text
+    .trimEnd()
+    .split('\n')
+    .flatMap((line) => (heading.test(line) ? [line, ...Array<string>(count).fill(FILLER)] : [line]))
+    .join('\n');
+}
+
+function estimate(text: string): number {
+  return Math.ceil((BLOCK + text.length) / 2.5);
+}
+
+describe('textToLabel (rules 5 and 6)', () => {
+  it('a 25,000-character state text is cut and capped', () => {
+    // Astral characters count as one code point each.
+    const text = '𝔄'.repeat(10_000) + 'b'.repeat(15_000);
+    const out = textToLabel({ tier: 'state', abstract: null, rawText: text, title: 'Fixture' });
+    expect(out.basis).toBe('capped');
+    expect(out.units).toHaveLength(1);
+    expect(Array.from(out.units[0]?.text ?? '')).toHaveLength(STATE_TEXT_CAP);
+    expect(out.units[0]?.text).toBe('𝔄'.repeat(10_000) + 'b'.repeat(10_000));
+    expect(out.units[0]?.sha256).toBe(
+      createHash('sha256')
+        .update(out.units[0]?.text ?? '', 'utf8')
+        .digest('hex'),
+    );
+    const whole = textToLabel({
+      tier: 'state',
+      abstract: null,
+      rawText: 'b'.repeat(20_000),
+      title: 'Fixture',
+    });
+    expect(whole.basis).toBe('whole');
+  });
+
+  it('abstract wins over text', () => {
+    const out = textToLabel({
+      tier: 'state',
+      abstract: 'A fixture abstract.',
+      rawText: 'A fixture text.',
+      title: 'Fixture',
+    });
+    expect(out.basis).toBe('abstract');
+    expect(out.units.map((unit) => unit.text)).toEqual(['A fixture abstract.']);
+  });
+
+  it('neither gives title with no unit', () => {
+    const out = textToLabel({ tier: 'state', abstract: null, rawText: null, title: 'Fixture' });
+    expect(out).toMatchObject({ basis: 'title', units: [], unitsFromSummary: false });
+  });
+
+  it('a large federal text splits by division', async () => {
+    const base = await readFile(join(VERSIONS_FIXTURES, 'zz-three-divisions.txt'), 'utf8');
+    const text = padAfter(base, /^DIVISION /u, 900);
+    expect(estimate(text)).toBeGreaterThan(LABEL_TOKEN_LIMIT);
+    const out = textToLabel({
+      tier: 'congress',
+      versionKey: 'congress:119:hr:1@enr',
+      text,
+      crsSummary: null,
+      labelBlockChars: BLOCK,
+    });
+    expect(out.basis).toBe('capped');
+    expect(out.units.map((unit) => unit.division)).toEqual([
+      'DIVISION A—FIXTURE AGRICULTURE',
+      'DIVISION B—FIXTURE DEFENSE',
+      'DIVISION C—FIXTURE RESCISSIONS',
+    ]);
+    expect(out.unitsFromSummary).toBe(false);
+    expect(out.codeHalf).toEqual({ mixed: true, quote: 'DIVISION A—FIXTURE AGRICULTURE' });
+    expect(new Set(out.units.map((unit) => unit.sha256)).size).toBe(3);
+  });
+
+  it('CRS divisions when the text has none', async () => {
+    const summary = await readFile(join(VERSIONS_FIXTURES, 'zz-crs-summary-divisions.txt'), 'utf8');
+    const text = Array<string>(2400).fill(FILLER).join('\n');
+    expect(estimate(text)).toBeGreaterThan(LABEL_TOKEN_LIMIT);
+    const out = textToLabel({
+      tier: 'congress',
+      versionKey: 'congress:119:hr:1@enr',
+      text,
+      crsSummary: summary,
+      labelBlockChars: BLOCK,
+    });
+    expect(out.basis).toBe('capped');
+    expect(out.unitsFromSummary).toBe(true);
+    expect(out.units.map((unit) => unit.division)).toEqual([
+      null,
+      'Division A—Fixture Agriculture Appropriations Act',
+      'Division B—Fixture Defense Appropriations Act',
+    ]);
+    expect(out.codeHalf.mixed).toBe(true);
+  });
+
+  it('a text over the token limit with title headings and no division headings is split at its titles', () => {
+    const text = padAfter(
+      'TITLE I—FIXTURE ONE\nTITLE II—FIXTURE TWO\nTITLE III—FIXTURE THREE',
+      /^TITLE /u,
+      900,
+    );
+    expect(estimate(text)).toBeGreaterThan(LABEL_TOKEN_LIMIT);
+    const out = textToLabel({
+      tier: 'congress',
+      versionKey: 'congress:119:hr:1@eh',
+      text,
+      crsSummary: 'A fixture summary with no division heading.',
+      labelBlockChars: BLOCK,
+    });
+    expect(out.basis).toBe('capped');
+    expect(out.unitsFromSummary).toBe(false);
+    expect(out.units.map((unit) => unit.division)).toEqual([
+      'TITLE I—FIXTURE ONE',
+      'TITLE II—FIXTURE TWO',
+      'TITLE III—FIXTURE THREE',
+    ]);
+    expect(out.codeHalf).toEqual({ mixed: true, quote: 'TITLE I—FIXTURE ONE' });
+  });
+
+  it('a part over the limit is cut at a line break', () => {
+    const text = Array<string>(2600).fill(FILLER).join('\n');
+    const out = textToLabel({
+      tier: 'congress',
+      versionKey: 'congress:119:hr:1@eh',
+      text,
+      crsSummary: null,
+      labelBlockChars: BLOCK,
+    });
+    expect(out.basis).toBe('capped');
+    expect(out.units).toHaveLength(1);
+    const unit = out.units[0]?.text ?? '';
+    expect(estimate(unit)).toBeLessThanOrEqual(LABEL_TOKEN_LIMIT);
+    expect(text.startsWith(`${unit}\n`)).toBe(true);
+    // The same holds for one oversized division of a split text.
+    const split = textToLabel({
+      tier: 'congress',
+      versionKey: 'congress:119:hr:1@eh',
+      text: `DIVISION A—FIXTURE ONE\n${text}\nDIVISION B—FIXTURE TWO\n${FILLER}`,
+      crsSummary: null,
+      labelBlockChars: BLOCK,
+    });
+    expect(split.units).toHaveLength(2);
+    for (const part of split.units)
+      expect(estimate(part.text)).toBeLessThanOrEqual(LABEL_TOKEN_LIMIT);
+    expect(split.units[0]?.text.endsWith(FILLER)).toBe(true);
+  });
+
+  it('a whole text under the limit is one unit with no division', () => {
+    const out = textToLabel({
+      tier: 'congress',
+      versionKey: 'congress:119:hr:1@eh',
+      text: 'A fixture text.',
+      crsSummary: null,
+      labelBlockChars: BLOCK,
+    });
+    expect(out).toMatchObject({
+      basis: 'whole',
+      unitsFromSummary: false,
+      codeHalf: { mixed: false, quote: null },
+    });
+    expect(out.units.map((unit) => unit.division)).toEqual([null]);
+  });
+
+  it('H.R. 6126 is mixed by the code half', async () => {
+    const eh = billXmlToText(
+      await savedText(join(fixturesDir('us-house'), 'texts/BILLS-118hr6126eh.xml')),
+    );
+    const out = textToLabel({
+      tier: 'congress',
+      versionKey: 'congress:118:hr:6126@eh',
+      text: eh.text,
+      crsSummary: null,
+      labelBlockChars: BLOCK,
+    });
+    expect(out.basis).toBe('whole');
+    expect(out.codeHalf.mixed).toBe(true);
+    expect(out.codeHalf.quote).toMatch(/rescinded|rescission|TITLE/iu);
   });
 });

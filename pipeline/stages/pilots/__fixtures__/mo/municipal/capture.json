@@ -1,0 +1,25 @@
+{
+  "state": "MO",
+  "counties": [
+    "29215",
+    "29510"
+  ],
+  "captured_at": "2026-12-07T23:13:03.640Z",
+  "stage1_finished_at": "2026-12-06T18:18:58.966Z",
+  "stage2_finished_at": "2026-12-04T11:38:34.533Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 6,
+    "districts": 6,
+    "district_fallbacks": 0,
+    "geometry": 6,
+    "listing": 5,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 29215, 29510 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut the counties to the state and 5 units: 169159, 208658, 107736, 213284, 186274.",
+    "Kept no stage 2 office ref: the municipal and township offices read none."
+  ]
+}

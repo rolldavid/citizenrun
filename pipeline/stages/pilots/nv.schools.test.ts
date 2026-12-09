@@ -1,0 +1,294 @@
+// Nevada's school and education boards fragment (D-950): checked alone, and expanded over saved
+// units of Clark, Esmeralda and Washoe counties with the family's rules part. Every expected value
+// below is written by hand from the fragment, the saved units and the cited sections, never
+// computed by the code under test. Only this family's offices are asserted on.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRulesPart } from '@citizenrun/rules';
+import { nvSchoolsPart } from '@citizenrun/rules/states/nv/schools';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { checkFragment } from '../../templates/fragments.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import type { FragmentTemplate } from '../../templates/testing.ts';
+import { templateOfficeEntries } from '../../templates/validate.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun, PilotUnits } from './harness.ts';
+
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'nv', 'schools.yaml');
+const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'nv', 'schools');
+const TODAY = '2026-01-15';
+const NOW = new Date('2026-01-15T12:00:00.000Z');
+
+const CLARK = 'census:108934'; // 03, Clark County School District
+const WASHOE = 'census:108940'; // 03, Washoe County School District
+const ESMERALDA = 'census:181131'; // 01, Esmeralda County School District
+const STATE = 'state:NV';
+
+const STATE_BOARD_KEYS = [1, 2, 3, 4].map((n) => `state-board-of-education-district-${String(n)}`);
+const REGENTS_KEYS = Array.from(
+  { length: 13 },
+  (_, i) => `board-of-regents-district-${String(i + 1)}`,
+);
+/** This family's office keys. */
+const OWN_KEYS: ReadonlySet<string> = new Set([
+  'clark-county-school-district-trustees',
+  'washoe-county-school-district-trustees',
+  'school-board-placeholder',
+  ...STATE_BOARD_KEYS,
+  ...REGENTS_KEYS,
+]);
+
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+
+let fragment: FragmentTemplate;
+let units: PilotUnits;
+let run: PilotRun;
+let scratch: string;
+
+/**
+ * The schedule and track-set ids of the sections `fragmentTemplateForTest` stubbed from the
+ * fixture template, which the part does not export: answered with no contests and no tracks, so
+ * the stubbed offices add no election to the ones asserted here.
+ */
+function stubbedSectionsPart(template: StateTemplate, own: StateRulesPart): StateRulesPart {
+  const schedules = new Set<string>();
+  const trackSets = new Set<string>();
+  for (const { entry } of templateOfficeEntries(template)) {
+    schedules.add(entry.schedule);
+    trackSets.add(entry.track_set);
+  }
+  for (const chamber of template.legislature) {
+    schedules.add(chamber.schedule);
+    trackSets.add(chamber.track_set);
+  }
+  for (const federal of [template.federal.us_house, template.federal.us_senate]) {
+    schedules.add(federal.schedule);
+    trackSets.add(federal.track_set);
+  }
+  return {
+    family: 'stubbed-sections',
+    schedules: [...schedules].filter((id) => !own.schedules.includes(id)),
+    trackSets: [...trackSets].filter((id) => !own.trackSets.includes(id)),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+}
+
+beforeAll(async () => {
+  fragment = await fragmentTemplateForTest(FRAGMENT);
+  units = await loadPilotUnits(FIXTURE);
+  scratch = await mkdtemp(join(tmpdir(), 'nv-schools-'));
+  const templatePath = join(scratch, 'nv.yaml');
+  await writeFile(templatePath, fragment.text);
+  const rules = composeStateRules({
+    state: 'NV',
+    holidays: (year) => ({ state: 'NV', year, holidays: federalHolidays(year) }),
+    parts: [nvSchoolsPart, stubbedSectionsPart(fragment.template, nvSchoolsPart)],
+  });
+  run = await runPilotExpansion({ templatePath, rules, units, today: TODAY, now: NOW });
+}, 120_000);
+
+afterAll(async () => {
+  await rm(scratch, { recursive: true, force: true });
+});
+
+/** The template key of each expanded office, by slug. */
+function templateKeyOf(slug: string): string | null {
+  return run.expand.officeRefs.find((ref) => ref.slug === slug)?.template_key ?? null;
+}
+
+/** This family's offices of a unit, and its placeholder: [office type, title, seats, placeholder]. */
+function own(key: string): readonly (readonly [string, string, number, boolean])[] {
+  return officesOf(run, key)
+    .filter((o) => {
+      const k = templateKeyOf(o.slug);
+      return k === null || OWN_KEYS.has(k);
+    })
+    .map((o) => [o.office_type_id, o.title, o.seats, o.placeholder] as const)
+    .sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
+}
+
+function officeTitled(title: string) {
+  const found = run.expand.offices.find((o) => o.title === title);
+  if (found === undefined) {
+    throw new Error(`no office ${title}`);
+  }
+  return found;
+}
+
+function elections(title: string) {
+  return electionsOf(run, officeTitled(title).slug).map((e) => [e.election_date, e.kind, e.party]);
+}
+
+describe('NV school and education boards', () => {
+  it('the fragment checks alone', async () => {
+    const { officeTypeIds } = await loadReferenceIds(repoRoot());
+    const result = checkFragment(
+      await readFile(FRAGMENT, 'utf8'),
+      'schools',
+      { officeTypeIds },
+      { state: 'NV' },
+    );
+    expect(result.ok ? [] : result.errors).toEqual([]);
+  });
+
+  it("the part's ids are the ones the fragment names", async () => {
+    const text = await readFile(FRAGMENT, 'utf8');
+    for (const id of [...nvSchoolsPart.schedules]) {
+      expect(text.includes(`schedule: '${id}'`), id).toBe(true);
+    }
+    for (const id of nvSchoolsPart.trackSets) {
+      expect(text.includes(`track_set: '${id}'`), id).toBe(true);
+    }
+    const named = templateOfficeEntries(fragment.template).filter(({ entry }) =>
+      OWN_KEYS.has(entry.key),
+    );
+    expect(named.map(({ entry }) => entry.key).sort()).toEqual([...OWN_KEYS].sort());
+    for (const { entry } of named) {
+      expect(entry.track_set, entry.key).toBe('nv_school_nonpartisan');
+      expect(entry.partisan?.value, entry.key).toBe(false);
+    }
+  });
+
+  it('the school district type is elected; the superintendent and college boards are not offices', () => {
+    const school = fragment.template.government_types.find((t) => t.key === 'school-district');
+    expect(school?.elected.value).toBe(true);
+    expect(school?.elected.citation).toBe('NRS 386.250(1)');
+    // Esmeralda is listed as 01 - ELEMENTARY ONLY, the rest 03: one type for all 17.
+    expect(school?.school_levels).toBeNull();
+    const types = new Set(
+      templateOfficeEntries(fragment.template).map(({ entry }) => entry.office_type),
+    );
+    // The Superintendent of Public Instruction is appointed (NRS 385.150) and the community
+    // colleges are the Board of Regents' (NRS 396.020).
+    expect(types.has('school-superintendent')).toBe(false);
+    expect(types.has('community-college-board')).toBe(false);
+  });
+
+  it('school trustees by district', () => {
+    // NRS 386.165(1), (2)(a): Clark's seven elected trustees, one per district A to G.
+    expect(own(CLARK)).toEqual(
+      LETTERS.map((l) => [
+        'school-board',
+        `Clark County School District Board of Trustees, District ${l}`,
+        1,
+        false,
+      ]),
+    );
+    // NRS 386.165(3), (5): Washoe's seven, five from fifths and two from halves of the county.
+    expect(own(WASHOE)).toEqual(
+      LETTERS.map((l) => [
+        'school-board',
+        `Washoe County School District Board of Trustees, District ${l}`,
+        1,
+        false,
+      ]),
+    );
+    for (const [unit, title, size] of [
+      [CLARK, 'Clark County School District Board of Trustees', 11],
+      [WASHOE, 'Washoe County School District Board of Trustees', 7],
+    ] as const) {
+      const office = officeTitled(`${title}, District B`);
+      expect(office.district_key, title).toBe(`parent_fallback:${unit}:district-b`);
+      expect(office.body_size, title).toBe(size);
+      expect(office.term_years, title).toBe(4);
+      expect(office.partisan, title).toBe(false);
+      // No stagger group can be written for a by-district board, so no election year is guessed
+      // (D-923, D-997 item 8).
+      expect(electionsOf(run, office.slug), title).toEqual([]);
+      expect(office.seats_up_next, title).toBeNull();
+    }
+  });
+
+  it('another county school district gets the placeholder entry, with its elections', () => {
+    // NRS 386.120: five or seven trustees by enrollment, which no entry can narrow by.
+    expect(own(ESMERALDA)).toEqual([
+      ['school-board', 'Esmeralda County School District Board of Trustees', 1, true],
+    ]);
+    const office = officeTitled('Esmeralda County School District Board of Trustees');
+    expect(office.district_key).toBe('tiger:unsd:3200150');
+    expect(office.body_size).toBeNull();
+    expect(office.term_years).toBeNull();
+    expect(office.partisan).toBe(false);
+    // NRS 293.175(1) and 293.12755: the second Tuesday in June and the November general of each
+    // even year in the window: 9 June and 3 November 2026, 13 June and 7 November 2028.
+    expect(elections('Esmeralda County School District Board of Trustees')).toEqual([
+      ['2026-06-09', 'primary', null],
+      ['2026-11-03', 'general', null],
+      ['2028-06-13', 'primary', null],
+      ['2028-11-07', 'general', null],
+    ]);
+  });
+
+  it('the filing tracks are the part rules', () => {
+    const primary = electionsOf(
+      run,
+      officeTitled('Esmeralda County School District Board of Trustees').slug,
+    ).find((e) => e.election_date === '2028-06-13');
+    expect(primary).toBeDefined();
+    // 2028: 6 March is the first Monday; 17 March the second Friday after it.
+    expect(
+      tracksOf(run, primary?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
+    ).toEqual([['nonpartisan', '2028-03-06', '2028-03-17']]);
+  });
+
+  it('the State Board of Education and the Regents by district statewide', () => {
+    const titles = officesOf(run, STATE)
+      .filter((o) => OWN_KEYS.has(templateKeyOf(o.slug) ?? ''))
+      .map((o) => o.title)
+      .sort();
+    expect(titles).toEqual(
+      [
+        ...[1, 2, 3, 4].map((n) => `State Board of Education, District ${String(n)}`),
+        ...Array.from({ length: 13 }, (_, i) => `Board of Regents, District ${String(i + 1)}`),
+      ].sort(),
+    );
+    const board = officeTitled('State Board of Education, District 2');
+    expect([board.seats, board.body_size, board.term_years, board.partisan]).toEqual([
+      1,
+      11,
+      4,
+      false,
+    ]);
+    expect(board.district_key).toBe('parent_fallback:state:NV:district-2');
+    const regent = officeTitled('Board of Regents, District 10');
+    expect([regent.seats, regent.body_size, regent.term_years, regent.partisan]).toEqual([
+      1,
+      13,
+      null,
+      false,
+    ]);
+    expect(regent.district_key).toBe('parent_fallback:state:NV:district-10');
+  });
+
+  it('elections follow the schedules', () => {
+    // NRS 385.021(7)(a) and the 2024 election of all four: 2028.
+    expect(elections('State Board of Education, District 3')).toEqual([
+      ['2028-06-13', 'primary', null],
+      ['2028-11-07', 'general', null],
+    ]);
+    // NRS 396.040(2): District 2 in 2026 (2002 every six years); District 1 in 2028 under the
+    // nine-district text; District 10 in 2026 and never again; District 12 not in the window.
+    expect(elections('Board of Regents, District 2')).toEqual([
+      ['2026-06-09', 'primary', null],
+      ['2026-11-03', 'general', null],
+    ]);
+    expect(elections('Board of Regents, District 1')).toEqual([
+      ['2028-06-13', 'primary', null],
+      ['2028-11-07', 'general', null],
+    ]);
+    expect(elections('Board of Regents, District 10')).toEqual([
+      ['2026-06-09', 'primary', null],
+      ['2026-11-03', 'general', null],
+    ]);
+    expect(elections('Board of Regents, District 12')).toEqual([]);
+  });
+});

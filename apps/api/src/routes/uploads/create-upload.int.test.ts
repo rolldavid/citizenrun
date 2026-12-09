@@ -1,17 +1,20 @@
 import { uploads } from '@citizenrun/db';
+import type { NewUploadRow } from '@citizenrun/db';
 import {
   getTestObject,
   idAt,
   insertRateCounter,
   insertUpload,
   insertUser,
+  makeUpload,
   registerScanValue,
   uploadWithPolicy,
 } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, UploadTicketSchema } from '@citizenrun/shared';
 import type { ErrorCode, UploadTicket } from '@citizenrun/shared';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { flagsOf } from '../../deps.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import { withWritesHeld } from '../../testing/held-writes.ts';
@@ -157,7 +160,7 @@ describe('POST /v1/uploads', () => {
     expect(await uploadsOf(user.id)).toEqual([]);
   });
 
-  it('video for an avatar is refused', async () => {
+  it('a video with purpose avatar is 400', async () => {
     const { user, auth } = await member();
     const body = await expectEnvelope(
       await createUpload(
@@ -192,10 +195,10 @@ describe('POST /v1/uploads', () => {
     expect(body.error.fields['contentType']).toBe('invalid_value');
   });
 
-  it('purpose post answers 400 on purpose', async () => {
+  it('a purpose of a later release answers 400 on purpose', async () => {
     const { user, auth } = await member();
     const body = await expectEnvelope(
-      await createUpload({ ...AVATAR_JPEG, purpose: 'post' }, { auth }),
+      await createUpload({ ...AVATAR_JPEG, purpose: 'message' }, { auth }),
       'invalid_request',
     );
     expect(Object.keys(body.error.fields)).toEqual(['purpose']);
@@ -409,5 +412,239 @@ describe('POST /v1/uploads', () => {
       expect(line.raw).not.toContain(policy);
       expect(line.raw).not.toContain(ticket.url);
     }
+  });
+});
+
+describe('POST /v1/uploads for posts', () => {
+  const POST_PHOTO = { kind: 'photo', purpose: 'post', contentType: 'image/jpeg', size: 500_000 };
+  const POST_VIDEO = { kind: 'video', purpose: 'post', contentType: 'video/mp4', size: 5_000_000 };
+  const PHONE_VIDEO_LIMIT = 62_914_560;
+  const WEB_VIDEO_LIMIT = 262_144_000;
+
+  /** A finished account `days` old, signed in by bearer (`ios`) and by cookie (`web`). */
+  async function aged(days: number) {
+    const createdAt = ago(days * DAY_MS);
+    const user = await insertUser(testApp.deps.db, { createdAt, onboardedAt: createdAt });
+    const auth = await signIn(testApp.deps.db, user, 'bearer');
+    const cookie = await signIn(testApp.deps.db, user, 'cookie');
+    return { user, auth, cookie };
+  }
+
+  /** `count` rows of the user, the oldest at `oldest` and one a minute after it. */
+  async function rows(
+    userId: string,
+    oldest: Date,
+    count: number,
+    overrides: Partial<NewUploadRow> = {},
+  ): Promise<void> {
+    const values = Array.from({ length: count }, (_, index) => {
+      const createdAt = new Date(oldest.getTime() + index * MINUTE_MS);
+      return makeUpload({ userId, createdAt, id: idAt(createdAt), purpose: 'post', ...overrides });
+    });
+    await testApp.deps.db.insert(uploads).values(values);
+  }
+
+  async function turnOff(key: 'uploads_open' | 'web_video_open'): Promise<void> {
+    await testApp.deps.db.execute(sql`update app_flags set enabled = false where key = ${key}`);
+    flagsOf(testApp.deps).invalidate();
+  }
+
+  it('post at onboarding step issues is 403 onboarding_incomplete', async () => {
+    const { user, auth } = await member({ onboardingStep: 'issues', onboardedAt: null });
+    await expectEnvelope(await createUpload(POST_PHOTO, { auth }), 'onboarding_incomplete');
+    await expectEnvelope(await createUpload(POST_VIDEO, { auth }), 'onboarding_incomplete');
+    expect(await uploadsOf(user.id)).toEqual([]);
+    // An avatar is still allowed at that step.
+    await expectTicket(await createUpload(AVATAR_JPEG, { auth }));
+  });
+
+  it('a post photo and a post video are issued once onboarding is done', async () => {
+    const { user, auth } = await aged(30);
+    const photo = await expectTicket(await createUpload(POST_PHOTO, { auth }));
+    expect(photo.maxBytes).toBe(PHOTO_LIMIT);
+    const video = await expectTicket(await createUpload(POST_VIDEO, { auth }));
+    expect(video.key).toBe(`incoming/${user.id}/${video.uploadId}.mp4`);
+    const stored = await uploadsOf(user.id);
+    expect(stored.map((row) => [row.purpose, row.kind, row.declaredBytes])).toEqual([
+      ['post', 'photo', 500_000],
+      ['post', 'video', 5_000_000],
+    ]);
+  });
+
+  it('a web video of 200,000,000 bytes succeeds and an ios one is 422 upload_too_large', async () => {
+    const { user, auth, cookie } = await aged(30);
+    const web = await expectTicket(
+      await createUpload({ ...POST_VIDEO, size: 200_000_000 }, { auth: cookie }),
+    );
+    expect(web.maxBytes).toBe(WEB_VIDEO_LIMIT);
+    const body = await expectEnvelope(
+      await createUpload({ ...POST_VIDEO, size: 200_000_000 }, { auth }),
+      'upload_too_large',
+    );
+    expect(body.error.fields).toEqual({ size: 'out_of_range' });
+    const ios = await expectTicket(await createUpload(POST_VIDEO, { auth }));
+    expect(ios.maxBytes).toBe(PHONE_VIDEO_LIMIT);
+    const stored = await uploadsOf(user.id);
+    expect(stored.map((row) => [row.platform, row.maxBytes])).toEqual([
+      ['web', WEB_VIDEO_LIMIT],
+      ['ios', PHONE_VIDEO_LIMIT],
+    ]);
+  });
+
+  it('60 MiB is accepted from android and 60 MiB plus 1 byte is refused', async () => {
+    const { user, auth } = await aged(30);
+    const client = 'android/1.4.0';
+    const ticket = await expectTicket(
+      await createUpload({ ...POST_VIDEO, size: PHONE_VIDEO_LIMIT }, { auth, client }),
+    );
+    expect(ticket.maxBytes).toBe(PHONE_VIDEO_LIMIT);
+    await expectEnvelope(
+      await createUpload({ ...POST_VIDEO, size: PHONE_VIDEO_LIMIT + 1 }, { auth, client }),
+      'upload_too_large',
+    );
+    expect(await uploadsOf(user.id)).toHaveLength(1);
+  });
+
+  it('250 MiB from web and 250 MiB plus 1 byte refused', async () => {
+    const { user, cookie } = await aged(30);
+    // The bare value `web` counts as web.
+    for (const client of ['web/1.4.0', 'web']) {
+      const ticket = await expectTicket(
+        await createUpload({ ...POST_VIDEO, size: WEB_VIDEO_LIMIT }, { auth: cookie, client }),
+      );
+      expect(ticket.maxBytes).toBe(WEB_VIDEO_LIMIT);
+      await expectEnvelope(
+        await createUpload({ ...POST_VIDEO, size: WEB_VIDEO_LIMIT + 1 }, { auth: cookie, client }),
+        'upload_too_large',
+      );
+    }
+    // A photo keeps its own limit on the web.
+    await expectEnvelope(
+      await createUpload({ ...POST_PHOTO, size: PHOTO_LIMIT + 1 }, { auth: cookie }),
+      'upload_too_large',
+    );
+    expect(await uploadsOf(user.id)).toHaveLength(2);
+  });
+
+  it('uploads_open off is 403 uploads_paused for every purpose', async () => {
+    const { user, auth, cookie } = await aged(30);
+    await turnOff('uploads_open');
+    for (const body of [AVATAR_JPEG, POST_PHOTO, POST_VIDEO]) {
+      await expectEnvelope(await createUpload(body, { auth }), 'uploads_paused');
+      await expectEnvelope(await createUpload(body, { auth: cookie }), 'uploads_paused');
+    }
+    expect(await uploadsOf(user.id)).toEqual([]);
+  });
+
+  it('web_video_open off refuses a web video and accepts a phone video and a web photo', async () => {
+    const { user, auth, cookie } = await aged(30);
+    await turnOff('web_video_open');
+    await expectEnvelope(await createUpload(POST_VIDEO, { auth: cookie }), 'web_video_paused');
+    await expectEnvelope(
+      await createUpload(POST_VIDEO, { auth: cookie, client: 'web' }),
+      'web_video_paused',
+    );
+    await expectTicket(await createUpload(POST_VIDEO, { auth }));
+    await expectTicket(await createUpload(POST_VIDEO, { auth, client: 'android/1.4.0' }));
+    await expectTicket(await createUpload(POST_PHOTO, { auth: cookie }));
+    expect((await uploadsOf(user.id)).map((row) => [row.platform, row.kind])).toEqual([
+      ['ios', 'video'],
+      ['android', 'video'],
+      ['web', 'photo'],
+    ]);
+  });
+
+  it("a 3-day-old account's fourth video in 24 hours is 429", async () => {
+    const { user, auth } = await aged(3);
+    await rows(user.id, ago(DAY_MS - 10 * SECOND_MS), 3, {
+      kind: 'video',
+      contentType: 'video/mp4',
+    });
+    const response = await createUpload(POST_VIDEO, { auth });
+    await expectEnvelope(response, 'daily_limit_reached');
+    expect(response.headers.get('retry-after')).toBe('10');
+    expect(await uploadsOf(user.id)).toHaveLength(3);
+    // A photo is counted apart.
+    await expectTicket(await createUpload(POST_PHOTO, { auth }));
+    // Once the oldest is 24 hours old, the video is issued.
+    testApp.deps.clock.advance(11 * SECOND_MS);
+    await expectTicket(await createUpload(POST_VIDEO, { auth }));
+  });
+
+  it("an established account's eleventh video is 429", async () => {
+    const { user, auth } = await aged(30);
+    await rows(user.id, ago(HOUR_MS), 9, { kind: 'video', contentType: 'video/mp4' });
+    await expectTicket(await createUpload(POST_VIDEO, { auth }));
+    const response = await createUpload(POST_VIDEO, { auth });
+    await expectEnvelope(response, 'daily_limit_reached');
+    expect(response.headers.get('retry-after')).toBe(String((DAY_MS - HOUR_MS) / SECOND_MS));
+    expect(await uploadsOf(user.id)).toHaveLength(10);
+  });
+
+  it('the 51st photo of a new account and the 201st of an established one are 429', async () => {
+    const young = await aged(3);
+    await rows(young.user.id, ago(2 * HOUR_MS), 49);
+    await expectTicket(await createUpload(POST_PHOTO, { auth: young.auth }));
+    await expectEnvelope(
+      await createUpload(POST_PHOTO, { auth: young.auth }),
+      'daily_limit_reached',
+    );
+    expect(await uploadsOf(young.user.id)).toHaveLength(50);
+
+    const established = await aged(30);
+    await rows(established.user.id, ago(4 * HOUR_MS), 199);
+    await expectTicket(await createUpload(POST_PHOTO, { auth: established.auth }));
+    await expectEnvelope(
+      await createUpload(POST_PHOTO, { auth: established.auth }),
+      'daily_limit_reached',
+    );
+    expect(await uploadsOf(established.user.id)).toHaveLength(200);
+  });
+
+  it('declared bytes over the quota are 429', async () => {
+    const { user, auth } = await aged(3);
+    // 300 MiB minus 10 bytes declared already.
+    await rows(user.id, ago(HOUR_MS), 2, { declaredBytes: 157_286_395 });
+    await expectEnvelope(
+      await createUpload({ ...POST_PHOTO, size: 11 }, { auth }),
+      'daily_limit_reached',
+    );
+    await expectTicket(await createUpload({ ...POST_PHOTO, size: 10 }, { auth }));
+    await expectEnvelope(
+      await createUpload({ ...POST_PHOTO, size: 1 }, { auth }),
+      'daily_limit_reached',
+    );
+    expect(await uploadsOf(user.id)).toHaveLength(3);
+  });
+
+  it('avatar uploads count toward the quota', async () => {
+    const { user, auth } = await aged(3);
+    await rows(user.id, ago(2 * HOUR_MS), 30);
+    // Alone, thirty post photos leave room under the 50 of a new account.
+    await expectTicket(await createUpload(POST_PHOTO, { auth }));
+    await rows(user.id, ago(HOUR_MS), 19, { purpose: 'avatar' });
+    await expectEnvelope(await createUpload(POST_PHOTO, { auth }), 'daily_limit_reached');
+    await expectEnvelope(await createUpload(AVATAR_JPEG, { auth }), 'daily_limit_reached');
+    expect(await uploadsOf(user.id)).toHaveLength(50);
+  });
+
+  it('a marker key and URL appear in no log line', async () => {
+    const { auth, cookie } = await aged(30);
+    for (const options of [{ auth }, { auth: cookie }]) {
+      const ticket = await expectTicket(await createUpload(POST_VIDEO, options));
+      const signature = ticket.fields['X-Amz-Signature'];
+      if (signature === undefined) {
+        throw new Error('The ticket carries no signed policy.');
+      }
+      registerScanValue(ticket.key);
+      registerScanValue(signature);
+      for (const line of testApp.logs) {
+        expect(line.raw).not.toContain(ticket.key);
+        expect(line.raw).not.toContain('incoming/');
+        expect(line.raw).not.toContain(signature);
+        expect(line.raw).not.toContain(ticket.url);
+      }
+    }
+    expect(testApp.logs.length).toBeGreaterThan(0);
   });
 });

@@ -1,0 +1,217 @@
+# DATA-records-bodies
+- key: us-house
+  name: U.S. House of Representatives
+  tier: congress
+  scope: US
+  state: null
+  office_type_ids: [us-house]
+  jurisdiction: null
+  legistar_client: null
+  source: voteview
+  screen: null
+  clerk_contact_url: https://clerk.house.gov/About
+  coverage: votes
+  coverage_reason: null
+  stage_target: directed
+  window_from: 2023-01-03
+  minutes_url: null
+  official_hosts: [clerk.house.gov, www.congress.gov, www.govinfo.gov]
+  sort: 10
+- key: us-senate
+  name: U.S. Senate
+  tier: congress
+  scope: US
+  state: null
+  office_type_ids: [us-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: voteview
+  screen: null
+  clerk_contact_url: https://www.senate.gov/general/contacting.htm
+  coverage: votes
+  coverage_reason: null
+  stage_target: directed
+  window_from: 2023-01-03
+  minutes_url: null
+  official_hosts: [www.senate.gov, www.congress.gov, www.govinfo.gov]
+  sort: 20
+- key: nc-house
+  name: North Carolina House of Representatives
+  tier: state
+  scope: NC
+  state: NC
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://www.ncleg.gov/About/ContactInfo
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-11
+  minutes_url: null
+  official_hosts: [www.ncleg.gov]
+  sort: 110
+- key: nc-senate
+  name: North Carolina Senate
+  tier: state
+  scope: NC
+  state: NC
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://www.ncleg.gov/About/ContactInfo
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-11
+  minutes_url: null
+  official_hosts: [www.ncleg.gov]
+  sort: 120
+- key: wa-house
+  name: Washington State House of Representatives
+  tier: state
+  scope: WA
+  state: WA
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://leg.wa.gov/about-the-legislature/house-of-representatives/
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-09
+  minutes_url: null
+  official_hosts: [leg.wa.gov, app.leg.wa.gov, lawfilesext.leg.wa.gov]
+  sort: 210
+- key: wa-senate
+  name: Washington State Senate
+  tier: state
+  scope: WA
+  state: WA
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://leg.wa.gov/about-the-legislature/senate/
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-09
+  minutes_url: null
+  official_hosts: [leg.wa.gov, app.leg.wa.gov, lawfilesext.leg.wa.gov]
+  sort: 220
+- key: tx-house
+  name: Texas House of Representatives
+  tier: state
+  scope: TX
+  state: TX
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://house.texas.gov/resources/offices
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-10
+  minutes_url: null
+  official_hosts: [capitol.texas.gov, journals.house.texas.gov, journals.senate.texas.gov]
+  sort: 310
+- key: tx-senate
+  name: Texas Senate
+  tier: state
+  scope: TX
+  state: TX
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://senate.texas.gov/sos.php
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-10
+  minutes_url: null
+  official_hosts: [capitol.texas.gov, journals.house.texas.gov, journals.senate.texas.gov]
+  sort: 320
+- key: la-house
+  name: Louisiana House of Representatives
+  tier: state
+  scope: LA
+  state: LA
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://house.louisiana.gov/H_Staff/H_Staff_ClerksOffice
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-30
+  minutes_url: null
+  official_hosts: [legis.la.gov, www.legis.la.gov]
+  sort: 410
+- key: la-senate
+  name: Louisiana State Senate
+  tier: state
+  scope: LA
+  state: LA
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://senate.la.gov/Officers
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-30
+  minutes_url: null
+  official_hosts: [legis.la.gov, www.legis.la.gov]
+  sort: 420
+- key: va-house
+  name: Virginia House of Delegates
+  tier: state
+  scope: VA
+  state: VA
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://publications.virginiageneralassembly.gov/display_publication/224
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-11
+  minutes_url: null
+  official_hosts: [lis.virginia.gov, legacylis.virginia.gov]
+  sort: 510
+- key: va-senate
+  name: Senate of Virginia
+  tier: state
+  scope: VA
+  state: VA
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://vga.virginia.gov/about/senate/senate-clerks-office-staff/
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-11
+  minutes_url: null
+  official_hosts: [lis.virginia.gov, legacylis.virginia.gov]
+  sort: 520

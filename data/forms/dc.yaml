@@ -1,0 +1,45 @@
+# The District of Columbia's official candidate forms (PIPE-forms, D-334): the Board of Elections' own
+# files and the Office of Campaign Finance's registration statements. The Board issues each candidate's
+# nominating petition sheets in person when the candidate picks them up, so no petition has a file of
+# its own. The Retirement Board's trustees are elected by the members of their plans, not through the
+# Board of Elections, so no form names their office type.
+- id: dc-declaration-of-candidacy
+  kind: declaration
+  title: Declaration of Candidacy
+  office_types: &boe
+    - us-house
+    - mayor
+    - state-senate
+    - attorney-general
+    - state-education-board
+    - city-council
+    - party-committee
+    - statewide-executive-other
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://dcboe.org/getmedia/6c2952a9-c1fa-492e-a2ca-137168647619/02-Declaration-of-Candidacy-01152024.pdf
+  field_map: null
+- id: dc-affirmation-of-write-in-candidacy
+  kind: declaration
+  title: Affirmation of Write-in Candidacy
+  office_types: *boe
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://dcboe.org/getmedia/fd1e6e46-b32d-41b1-99c0-fd7ab2d0339e/Affirmation-of-Write-in-Candidacy.pdf
+  field_map: null
+- id: dc-ocf-statement-of-candidacy
+  kind: finance_registration
+  title: Statement of Candidacy (OCF Form 15)
+  office_types: *boe
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://ocf.dc.gov/sites/default/files/dc/sites/ocf/publication/attachments/ocfform15_0_0.pdf
+  field_map: data/forms/dc/dc-ocf-statement-of-candidacy.fieldmap.yaml
+- id: dc-ocf-statement-of-organization
+  kind: finance_registration
+  title: Statement of Organization (OCF Form 14)
+  office_types: *boe
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://ocf.dc.gov/sites/default/files/dc/sites/ocf/publication/attachments/OCF%20Form%2014%20Revised%209-2021.pdf
+  field_map: data/forms/dc/dc-ocf-statement-of-organization.fieldmap.yaml

@@ -1,0 +1,194 @@
+schema_version: 1
+state: 'SC'
+special_districts:
+  - key: 'rural-community-water-district'
+    enabling_statute:
+      value: 'S.C. Code Title 6, Chapter 13, Article 1 (rural community water districts)'
+      source_url: 'https://www.scstatehouse.gov/code/t06c013.php'
+      quote: 'There may be created in the counties of this State water districts which shall be bodies corporate and politic of perpetual succession.'
+      citation: 'S.C. Code § 6-13-10'
+    elected:
+      value: false
+      source_url: 'https://www.scstatehouse.gov/code/t06c013.php'
+      quote: 'The board shall consist of five resident electors of the area who shall be appointed by the Governor, upon the recommendation of a majority of the county legislative delegation.'
+      citation: 'S.C. Code § 6-13-30(A)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - 'rural community water district'
+    offices: []
+  - key: 'joint-municipal-water-system'
+    enabling_statute:
+      value: 'S.C. Code Title 6, Chapter 25 (joint municipal water systems)'
+      source_url: 'https://www.scstatehouse.gov/code/t06c025.php'
+      quote: 'The governing body of an authority may join another authority to form a joint system after ascertaining by resolution that a joint system best serves the interests of the authority, its citizens, and its customers.'
+      citation: 'S.C. Code § 6-25-30(A)'
+    elected:
+      value: false
+      source_url: 'https://www.scstatehouse.gov/code/t06c025.php'
+      quote: 'The governing body of each voting member of a joint system shall appoint one or more commissioners to serve as a commissioner of the joint system.'
+      citation: 'S.C. Code § 6-25-60(B)(1)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+      name_patterns:
+        - 'joint municipal water'
+    offices: []
+  - key: 'pioneer-rural-water-district'
+    enabling_statute:
+      value: 'S.C. Code Title 6, Chapter 13, Article 3 (Pioneer Rural Water District of Oconee and Anderson Counties)'
+      source_url: 'https://www.scstatehouse.gov/code/t06c013.php'
+      quote: 'There is hereby created a body corporate and politic of perpetual succession to be known as the Pioneer Rural Water District of Oconee and Anderson Counties'
+      citation: 'S.C. Code § 6-13-210'
+    elected:
+      value: false
+      source_url: 'https://www.scstatehouse.gov/code/t06c013.php'
+      quote: "Each board member must be elected by the qualified customers of Pioneer Rural Water District who are both (a) residents of the district's service area and (b) qualified electors of Anderson or Oconee County."
+      citation: 'S.C. Code § 6-13-230(A)(2)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - '^pioneer rural water district of oconee and anderson counties$'
+    offices: []
+  - key: 'soil-and-water-conservation-district'
+    enabling_statute:
+      value: 'S.C. Code Title 48, Chapter 9 (soil and water conservation districts)'
+      source_url: 'https://www.scstatehouse.gov/code/t48c009.php'
+      quote: '"District" or "soil and water conservation district" means a governmental subdivision of this State, a public body corporate and politic, organized in accordance with the provisions of this chapter for the purposes, with the powers and subject to the restrictions herein set forth;'
+      citation: 'S.C. Code § 48-9-30(1)'
+    elected:
+      value: true
+      source_url: 'https://www.scstatehouse.gov/code/t48c009.php'
+      quote: 'Effective November, 1982, and in November of the appropriate years thereafter, three commissioners from each district must be elected.'
+      citation: 'S.C. Code § 48-9-1220'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+      name_patterns:
+        - 'soil (and water |and )?conservation district$'
+    offices:
+      - key: 'soil-water-conservation-district-commissioners'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://www.scstatehouse.gov/code/t48c009.php'
+            quote: 'Effective November, 1982, and in November of the appropriate years thereafter, three commissioners from each district must be elected.'
+            citation: 'S.C. Code § 48-9-1220'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: 'https://www.scstatehouse.gov/code/t48c009.php'
+          quote: 'Effective November, 1982, and in November of the appropriate years thereafter, three commissioners from each district must be elected.'
+          citation: 'S.C. Code § 48-9-1220'
+        stagger:
+          - group: 'A'
+            seats: 2
+            every: 4
+            first: 1994
+          - group: 'B'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.scstatehouse.gov/code/t48c009.php'
+          quote: 'Thereafter, their successors must be elected in a nonpartisan election to be held at the same time as the general election for terms of four years each.'
+          citation: 'S.C. Code § 48-9-1220'
+        term_limit_terms: null
+        term_start:
+          value: { month: 2, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://www.scstatehouse.gov/code/t48c009.php'
+          quote: 'The three candidates who receive the largest number of votes cast in the election are elected and shall assume office the following February first.'
+          citation: 'S.C. Code § 48-9-1220'
+        retention: null
+        schedule: 'sc_district_swcd'
+        track_set: 'sc_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.scstatehouse.gov/code/t48c009.php'
+          quote: 'The election must be nonpartisan and must be conducted by the county election commission at the same time as other county officers are elected in the general election.'
+          citation: 'S.C. Code § 48-9-1220'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.scstatehouse.gov/code/t48c009.php'
+          quote: 'A commissioner shall receive no compensation for his services, but he shall be entitled to expenses, including travel expenses, necessarily incurred in the discharge of his duties.'
+          citation: 'S.C. Code § 48-9-1240'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified registered elector'
+            source_url: 'https://www.scstatehouse.gov/code/t48c009.php'
+            quote: 'Candidates must be qualified registered electors and residents of the district in which elected.'
+            citation: 'S.C. Code § 48-9-1220'
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://www.scstatehouse.gov/code/t48c009.php'
+            quote: 'Candidates must be qualified registered electors and residents of the district in which elected.'
+            citation: 'S.C. Code § 48-9-1220'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'S.C. Code Title 31, Chapter 3 (housing authorities)'
+      source_url: 'https://www.scstatehouse.gov/code/t31c003.php'
+      quote: 'In each city of the State there may be created in the manner herein prescribed a public body corporate and politic to be known as the "Housing Authority of __________."'
+      citation: 'S.C. Code § 31-3-310'
+    elected:
+      value: false
+      source_url: 'https://www.scstatehouse.gov/code/t31c003.php'
+      quote: 'When the council of a municipality adopts a resolution as provided in this chapter, the council shall appoint not less than five nor more than seven persons as commissioners of the authority created for the municipality.'
+      citation: 'S.C. Code § 31-3-340'
+    classifier:
+      function_names:
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+      name_patterns: []
+    offices: []
+  - key: 'regional-transportation-authority'
+    enabling_statute:
+      value: 'S.C. Code Title 58, Chapter 25 (Regional Transportation Authority Law)'
+      source_url: 'https://www.scstatehouse.gov/code/t58c025.php'
+      quote: '"Authority" means a regional transportation authority created pursuant to this chapter'
+      citation: 'S.C. Code § 58-25-20(1)'
+    elected:
+      value: false
+      source_url: 'https://www.scstatehouse.gov/code/t58c025.php'
+      quote: 'The members of the authority must be represented on the governing board of the authority by appointees of the governing bodies of the municipalities and counties within the service area as set forth in Section 58-25-35.'
+      citation: 'S.C. Code § 58-25-40(1)'
+    classifier:
+      function_names:
+        - '94 - PUBLIC MASS TRANSIT UTILITY'
+      name_patterns:
+        - 'regional (transit|transportation) authority'
+    offices: []
+  - key: 'joint-municipal-electric-agency'
+    enabling_statute:
+      value: 'S.C. Code Title 6, Chapter 23 (joint municipal electric power agencies)'
+      source_url: 'https://www.scstatehouse.gov/code/t06c023.php'
+      quote: 'the governing body of each municipality which determines that its participation in the proposed joint agency is in its best interest shall by resolution appoint one representative of the proposed joint agency.'
+      citation: 'S.C. Code § 6-23-50'
+    elected:
+      value: false
+      source_url: 'https://www.scstatehouse.gov/code/t06c023.php'
+      quote: 'The governing body of each member municipality of a joint agency shall appoint a representative, as provided in SECTION 6-23-80 who shall be a director of the joint agency.'
+      citation: 'S.C. Code § 6-23-70(a)'
+    classifier:
+      function_names:
+        - '92 - ELECTRIC POWER UTILITY'
+      name_patterns:
+        - 'municipal power agency$'
+    offices: []

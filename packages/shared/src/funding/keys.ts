@@ -706,3 +706,57 @@ export function parseFundingNoneTargetKey(
   const cycleKey = parsePersonCycleKey(key.slice(0, bar));
   return cycleKey !== null && oneOf(line, NONE_LINES) ? { ...cycleKey, line } : null;
 }
+
+// Topic link, issue money list and topic line target -----------------------------------------
+
+/** `<entity key>|<issue id>`. */
+export function topicLinkKey(p: { entityKey: string; issueId: string }): string {
+  if (!isEntityKey(p.entityKey)) {
+    fail('not an entity key');
+  }
+  if (!SLUG.test(p.issueId)) {
+    fail('not an issue id');
+  }
+  return done(`${p.entityKey}|${p.issueId}`);
+}
+
+export function parseTopicLinkKey(key: string): { entityKey: string; issueId: string } | null {
+  const bar = key.indexOf('|');
+  if (key.length > KEY_MAX || bar < 0) {
+    return null;
+  }
+  const entityKey = key.slice(0, bar);
+  const issueId = key.slice(bar + 1);
+  return isEntityKey(entityKey) && SLUG.test(issueId) ? { entityKey, issueId } : null;
+}
+
+/** `<issue id>`: an issue's money list is keyed by the issue alone. */
+export function issueMoneyListKey(issueId: string): string {
+  return SLUG.test(issueId) ? done(issueId) : fail('not an issue id');
+}
+
+export function parseIssueMoneyListKey(key: string): { issueId: string } | null {
+  return key.length <= KEY_MAX && SLUG.test(key) ? { issueId: key } : null;
+}
+
+/** `<person key>|<issue id>`, the target key of a disputed topic line. */
+export function topicLineTargetKey(p: { personKey: string; issueId: string }): string {
+  if (!isPersonKey(p.personKey)) {
+    fail('not a person key');
+  }
+  if (!SLUG.test(p.issueId)) {
+    fail('not an issue id');
+  }
+  return done(`${p.personKey}|${p.issueId}`);
+}
+
+export function parseTopicLineTargetKey(
+  key: string,
+): { personKey: string; issueId: string } | null {
+  const split = key.length <= KEY_MAX ? splitRight(key, 1) : null;
+  if (split === null) {
+    return null;
+  }
+  const [issueId = ''] = split.tail;
+  return isPersonKey(split.head) && SLUG.test(issueId) ? { personKey: split.head, issueId } : null;
+}

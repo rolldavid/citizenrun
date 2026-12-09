@@ -2,9 +2,9 @@ import { createReadStream } from 'node:fs';
 import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { dataExports, users } from '@citizenrun/db';
+import { dataExports, people, users } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
-import { recordReports } from '@citizenrun/db/records';
+import { personReplies, recordReports } from '@citizenrun/db/records';
 import { BRAND, EXPORT_FILE_TTL_MS } from '@citizenrun/shared';
 import type { ExportFile } from '@citizenrun/shared';
 import { exportKey } from '@citizenrun/shared/storage';
@@ -54,6 +54,33 @@ export async function recordReportsFiledBy(
     resolution: row.resolution,
     createdAt: row.createdAt.toISOString(),
     decidedAt: isoOrNull(row.decidedAt),
+  }));
+}
+
+/** The replies the user wrote, by the person's slug and the issue, oldest first. */
+export async function repliesWrittenBy(
+  db: Db,
+  userId: string,
+): Promise<ExportFile['repliesWritten']> {
+  // index: person_replies_author
+  const rows = await db
+    .select({
+      personSlug: people.slug,
+      issueId: personReplies.issueId,
+      body: personReplies.body,
+      createdAt: personReplies.createdAt,
+      updatedAt: personReplies.updatedAt,
+    })
+    .from(personReplies)
+    .innerJoin(people, eq(people.id, personReplies.personId))
+    .where(eq(personReplies.authorId, userId))
+    .orderBy(asc(personReplies.id));
+  return rows.map((row) => ({
+    personSlug: row.personSlug,
+    issueId: row.issueId,
+    body: row.body,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
   }));
 }
 
@@ -135,7 +162,11 @@ export const accountExport: JobDefinition<'account.export'> = {
     try {
       const now = ctx.now();
       const filed = await recordReportsFiledBy(ctx.db, row.userId);
-      const file = await buildExportFile(ctx.db, ctx.storage.media, row.userId, now, filed);
+      const replies = await repliesWrittenBy(ctx.db, row.userId);
+      const file = await buildExportFile(ctx.db, ctx.storage.media, row.userId, now, {
+        recordReportsFiled: filed,
+        repliesWritten: replies,
+      });
       await ctx.touch();
       const key = exportKey(row.userId, exportId);
       const bytes = await uploadExport(ctx, key, JSON.stringify(file), now);

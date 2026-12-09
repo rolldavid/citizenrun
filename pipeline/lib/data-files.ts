@@ -29,6 +29,7 @@ import {
   loadMotionRules,
   loadRubricFiles,
   loadScreenKeywords,
+  validateRecordsDir,
 } from './data-files-records.ts';
 import { validateFundingDir } from './data-files-funding.ts';
 import { loadOwnerSaves } from './data-files-owner-saves.ts';
@@ -1302,6 +1303,8 @@ export {
   DisplayNamesFileSchema,
   FUNDING_FILES,
   FundingScopesFileSchema,
+  FundingTopicsFileSchema,
+  IdentityTermsFileSchema,
   GroupsFileSchema,
   HeldSpendersFileSchema,
   LinksFileSchema,
@@ -1318,14 +1321,62 @@ export type {
   DisplayNameEntry,
   DisplayNameFinding,
   FundingFiles,
+  FundingTopicsFile,
   GroupEntry,
+  IdentityTermsFile,
   HeldSpenderEntry,
   LinkEntry,
   PlatformEntry,
   RowCorrection,
   SenateSpecialElection,
   ToleranceEntry,
+  TopicDecision,
 } from './data-files-funding.ts';
+
+// --- data/rubric/ and data/records/ (DATA-rubric, DATA-records-*) ---
+
+export {
+  FAIRNESS_ISSUES,
+  FORBIDDEN_SCAN_TERMS,
+  LABEL_OVERRIDE_REASONS,
+  LabelOverridesFileSchema,
+  MotionRulesFileSchema,
+  OwnWordsSourcesFileSchema,
+  RecordsAuditsFileSchema,
+  RecordsBodiesFileSchema,
+  RecordsCorrectionsFileSchema,
+  RecordsFairnessFileSchema,
+  RubricFileSchema,
+  RubricMoneyBlockSchema,
+  ScanTermSchema,
+  ScreenKeywordsFileSchema,
+  auditBodyKeyOfStem,
+  checkRecordsFiles,
+  isPlaceholder,
+  loadRecordsDir,
+  loadRecordsFiles,
+  loadRubricFilesSync,
+  parseDataYaml,
+  validateRecordsDir,
+} from './data-files-records.ts';
+export type {
+  DataFileFinding,
+  LabelOverrideEntry,
+  LabelOverridesFile,
+  MotionRulesFile,
+  OwnWordsSourcesEntry,
+  OwnWordsSourcesFile,
+  RecordsAuditsFile,
+  RecordsBodiesFile,
+  RecordsBodyEntry,
+  RecordsCheckContext,
+  RecordsCorrectionEntry,
+  RecordsCorrectionsFile,
+  RecordsFairnessFile,
+  RecordsFiles,
+  RubricFile,
+  ScreenKeywordsFile,
+} from './data-files-records.ts';
 
 // --- the start of every command ---
 
@@ -1358,6 +1409,9 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     funding: validateFundingDir,
     // PIPE-owner-saves: the files the owner saves by hand.
     ownerSaves: loadOwnerSaves,
+    // DATA-records-*: the body registry, overrides, corrections, audits, fairness and own-words
+    // sources, then the cross-file rules (the three records loaders above cover their own files).
+    records: validateRecordsDir,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */

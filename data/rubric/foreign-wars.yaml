@@ -155,3 +155,8 @@ families:
       counted:
         - congress:119:sjres:124
       not_counted: []
+money:
+  subject: Forces abroad
+  scan_terms: []
+  exclusions: []
+  approved_on: null

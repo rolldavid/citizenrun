@@ -1,0 +1,584 @@
+import { createHash } from 'node:crypto';
+import { mkdtempSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ZodType } from 'zod';
+import { bucketKeys, selectionKey, versionMapKey } from '../lib/bucket.ts';
+import type * as DataFiles from '../lib/data-files.ts';
+import type { RecordsBodyEntry } from '../lib/data-files.ts';
+import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
+import { billTextUrl } from '../sources/govinfo-text.ts';
+import { clerkUrl } from '../sources/house-clerk.ts';
+import { senateXmlUrl } from '../sources/senate-lis.ts';
+import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
+import type { MemoryBucket } from '../testing/memory-bucket.ts';
+import { readSavedSample } from '../testing/saved-sample.ts';
+import { createRecordsCongressStage, readPassed, STAGE_ID } from './congress.ts';
+import type { Answer, CongressFetcher } from './congress.fixtures.ts';
+import {
+  capturingLog,
+  congressBucket,
+  congressFetcher,
+  fixtureBodies,
+  savedText,
+  stubMethod,
+} from './congress.fixtures.ts';
+import { cleanText, congressGovUrl, ordinal, shrinkFailures } from './congress-rows.ts';
+import { INGEST_REPORT_FILE } from './io.ts';
+import {
+  ClerkCheckRowSchema,
+  RecordsIngestReportSchema,
+  RecordsMeasureRowSchema,
+  RecordsMemberVoteRowSchema,
+  RecordsRollCallRowSchema,
+  RecordsVersionRowSchema,
+} from './rows.ts';
+import type { RecordsIngestReport, RecordsRollCallRow } from './rows.ts';
+
+// bodies.yaml is written beside this package; the stage reads these two entries instead.
+let FIXTURE_BODIES: RecordsBodyEntry[] = fixtureBodies();
+vi.mock('../lib/data-files.ts', async (importOriginal) => {
+  const real = await importOriginal<typeof DataFiles>();
+  const emptyDir = mkdtempSync(join(tmpdir(), 'records-bodies-'));
+  return {
+    ...real,
+    loadRecordsFiles: () => ({ ...real.loadRecordsFiles(emptyDir), bodies: FIXTURE_BODIES }),
+  };
+});
+
+const SOURCES = join(import.meta.dirname, '..', 'sources', '__fixtures__');
+const NOW = new Date('2026-12-08T12:00:00.000Z');
+/** A case runs the whole stage over the saved files up to three times. */
+const STAGE_CASE_MS = 60_000;
+
+beforeEach(() => {
+  FIXTURE_BODIES = fixtureBodies();
+});
+
+/** Every saved Clerk file by its URL, and the saved BILLS texts by theirs. */
+async function savedAnswers(): Promise<Map<string, Answer>> {
+  const answers = new Map<string, Answer>();
+  for (const name of readdirSync(join(SOURCES, 'congress', 'clerk'))) {
+    const match = /^house_(\d+)_(\d)_(\d+)\.xml$/.exec(name);
+    if (match === null) continue;
+    answers.set(clerkUrl(Number(match[1]), Number(match[2]) as 1 | 2, Number(match[3])), {
+      body: await savedText('congress', 'clerk', name),
+      contentType: 'application/xml',
+    });
+  }
+  for (const [congress, session, type, number, code, dir] of [
+    [119, 2, 'hr', 1834, 'eh', 'govinfo'],
+    [119, 2, 'hr', 6500, 'eh', 'govinfo'],
+    [118, 1, 'hr', 6126, 'eh', join('congress', 'bills')],
+  ] as const) {
+    answers.set(billTextUrl(congress, session, type, number, code), {
+      body: await savedText(dir, `BILLS-${String(congress)}${type}${String(number)}${code}.xml`),
+      contentType: 'text/xml',
+    });
+  }
+  return answers;
+}
+
+type Run = {
+  exitCode: 0 | 1;
+  bucket: MemoryBucket;
+  fetcher: CongressFetcher;
+  lines: string[];
+};
+
+async function runCongress(
+  opts: {
+    bucket?: MemoryBucket;
+    now?: Date;
+    answers?: (answers: Map<string, Answer>) => void;
+    fallback?: (url: string) => Answer | undefined;
+    voteview?: (name: string, text: string) => string;
+    selected?: (measureKey: string) => boolean;
+    runId?: string;
+  } = {},
+): Promise<Run> {
+  const bucket =
+    opts.bucket ??
+    (await congressBucket(opts.voteview === undefined ? {} : { voteview: opts.voteview }));
+  if (opts.bucket !== undefined && opts.voteview !== undefined) {
+    await congressBucket({ bucket, voteview: opts.voteview });
+  }
+  const answers = await savedAnswers();
+  opts.answers?.(answers);
+  const fetcher = congressFetcher(bucket, answers, opts.fallback);
+  const { log, lines } = capturingLog();
+  const ctx = fixtureContext({
+    bucket,
+    fetcher,
+    now: opts.now ?? NOW,
+    log,
+    runId: opts.runId ?? 'congress-run-1',
+  });
+  const stage = createRecordsCongressStage(stubMethod(opts.selected));
+  const { exitCode } = await runStage(stage, ctx, ['US'], { dryRun: false });
+  return { exitCode, bucket, fetcher, lines };
+}
+
+async function rows<T>(bucket: MemoryBucket, file: string, schema: ZodType<T>) {
+  const out: T[] = [];
+  for await (const row of readStageRows(bucket, STAGE_ID, 'US', file, schema)) out.push(row);
+  return out;
+}
+
+async function report(bucket: MemoryBucket): Promise<RecordsIngestReport> {
+  const bytes = await bucket.getBytes(bucketKeys.stageOut(STAGE_ID, 'US', INGEST_REPORT_FILE));
+  return RecordsIngestReportSchema.parse(JSON.parse(Buffer.from(bytes ?? []).toString('utf8')));
+}
+
+async function rollCall(bucket: MemoryBucket, key: string): Promise<RecordsRollCallRow> {
+  const found = (await rows(bucket, 'roll_calls', RecordsRollCallRowSchema)).find(
+    (row) => row.source_key === key,
+  );
+  if (found === undefined) throw new Error(`no roll call ${key}`);
+  return found;
+}
+
+/** Replaces the cast code of one member-vote row of a Voteview votes file. */
+function setCastCode(text: string, rollnumber: number, icpsr: string, code: string): string {
+  const pattern = new RegExp(`^(119,House,${String(rollnumber)},${icpsr},)\\d+,`, 'm');
+  if (!pattern.test(text)) throw new Error('no such vote row');
+  return text.replace(pattern, `$1${code},`);
+}
+
+const NO_CLERK = (url: string): Answer | undefined =>
+  url.startsWith('https://clerk.house.gov/')
+    ? { kind: 'error', status: 503, reason: 'http_status' }
+    : undefined;
+
+describe('the Congress ingest', { timeout: STAGE_CASE_MS }, () => {
+  it('writes every file, the report and, after the meta, the state', async () => {
+    const run = await runCongress();
+    expect(run.exitCode).toBe(0);
+    const meta = await readStageMeta(run.bucket, STAGE_ID, 'US');
+    expect(meta?.files.map((file) => file.name).sort()).toEqual(
+      [
+        'clerk_checks',
+        'congress_counts',
+        'measure_sponsors',
+        'measure_versions',
+        'measures',
+        'member_votes',
+        'members',
+        'recorded_votes',
+        'report.json',
+        'roll_calls',
+        'selection',
+      ].sort(),
+    );
+    for (const body of ['us-house', 'us-senate']) {
+      expect(await run.bucket.head(versionMapKey(body))).not.toBeNull();
+      expect(await run.bucket.head(selectionKey(body))).not.toBeNull();
+    }
+    const out = await report(run.bucket);
+    expect(out.counts['roll_calls_us_house']).toBe(11);
+    expect(out.counts['window_from_unknown_us_house']).toBe(1);
+    expect(out.source_hosts).toEqual(
+      expect.arrayContaining(['clerk.house.gov', 'www.senate.gov', 'www.congress.gov']),
+    );
+    expect(Object.keys(meta?.datasets ?? {})).toEqual(
+      expect.arrayContaining(['voteview-rollcalls:118', 'govinfo-billstatus:119-hr']),
+    );
+  });
+
+  it('House party tallies equal the XML totals', async () => {
+    const run = await runCongress();
+    const roll = await rollCall(run.bucket, 'house:119:2:323');
+    expect(roll.cross_check).toBe('clerk');
+    expect(roll.party_tallies).toEqual([
+      { party: 'democratic', yes: 210, no: 0, other: 4 },
+      { party: 'independent', yes: 1, no: 0, other: 0 },
+      { party: 'republican', yes: 181, no: 18, other: 19 },
+    ]);
+    expect([roll.yes_count, roll.no_count, roll.present_count, roll.not_voting_count]).toEqual([
+      392, 18, 0, 23,
+    ]);
+    expect(roll.source_url).toBe('https://clerk.house.gov/evs/2026/roll323.xml');
+    expect(roll.question).toBe('On Passage');
+    expect(roll.motion_text).toBe('On Passage: Major Richard Star Act');
+    expect(roll.passed).toBe(true);
+    expect(roll.tally_only).toBe(false);
+  });
+
+  it('Clerk wins a disagreement', async () => {
+    // Adams (A000370) voted Yea on roll 323 (Voteview rollnumber 683); Voteview is given Nay.
+    const icpsr = '21545';
+    const run = await runCongress({
+      voteview: (name, text) =>
+        name === 'HS119_votes.csv' ? setCastCode(text, 683, icpsr, '6') : text,
+    });
+    const votes = await rows(run.bucket, 'member_votes', RecordsMemberVoteRowSchema);
+    expect(votes.find((row) => row.source_key === 'house:119:2:323|bioguide:A000370')?.option).toBe(
+      'yes',
+    );
+    const out = await report(run.bucket);
+    expect(out.counts['clerk_disagreements_us_house']).toBe(1);
+    const checks = await rows(run.bucket, 'clerk_checks', ClerkCheckRowSchema);
+    expect(checks.find((row) => row.roll_call_key === 'house:119:2:323')?.disagreements).toBe(1);
+  });
+
+  it('Clerk missing member kept from Voteview', async () => {
+    const run = await runCongress({
+      answers: (answers) => {
+        const url = clerkUrl(119, 2, 323);
+        const saved = answers.get(url);
+        if (saved === undefined || 'kind' in saved) throw new Error('no roll 323');
+        // The first recorded vote (A000370, Yea) taken out, with the totals that count it.
+        const body = saved.body
+          .replace(/<recorded-vote>[\s\S]*?<\/recorded-vote>/, '')
+          .replace('<yea-total>392</yea-total>', '<yea-total>391</yea-total>');
+        answers.set(url, { body, contentType: 'application/xml' });
+      },
+    });
+    const votes = await rows(run.bucket, 'member_votes', RecordsMemberVoteRowSchema);
+    expect(votes.find((row) => row.source_key === 'house:119:2:323|bioguide:A000370')?.option).toBe(
+      'yes',
+    );
+    expect((await report(run.bucket)).counts['clerk_missing_member_us_house']).toBe(1);
+    expect((await rollCall(run.bucket, 'house:119:2:323')).cross_check).toBe('clerk');
+  });
+
+  it('Senate tallies counted with party codes', async () => {
+    const run = await runCongress();
+    const roll = await rollCall(run.bucket, 'senate:119:1:372');
+    expect(roll.cross_check).toBe('voteview_only');
+    expect(roll.party_tallies?.map((tally) => tally.party)).toEqual([
+      'democratic',
+      'independent',
+      'republican',
+    ]);
+    const total = (roll.party_tallies ?? []).reduce((sum, t) => sum + t.yes, 0);
+    expect(total).toBe(roll.yes_count);
+    expect(roll.source_url).toBe(
+      'https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00372.htm',
+    );
+  });
+
+  it('unmapped party code gives no tallies', async () => {
+    const run = await runCongress({
+      voteview: (name, text) =>
+        name === 'HS119_members.csv'
+          ? text.replace(/^(119,Senate,\d+,\d+,\d+,[A-Z]{2},)200,/m, '$1999,')
+          : text,
+    });
+    const roll = await rollCall(run.bucket, 'senate:119:1:372');
+    expect(roll.party_tallies).toBeNull();
+    expect((await report(run.bucket)).counts['party_code_unmapped_us_senate']).toBeGreaterThan(0);
+  });
+
+  it('BILLSTATUS reassigns the measure', async () => {
+    const base = await runCongress({
+      fallback: NO_CLERK,
+      answers: (a) => {
+        a.clear();
+      },
+    });
+    expect((await report(base.bucket)).counts['measure_from_billstatus_us_house']).toBe(0);
+    // House roll 286 of 2026 (Voteview rollnumber 646) is on H.R. 6500; Voteview is given H.R. 1834.
+    const run = await runCongress({
+      fallback: NO_CLERK,
+      answers: (a) => {
+        a.clear();
+      },
+      voteview: (name, text) =>
+        name === 'HS119_rollcalls.csv'
+          ? text.replace(/^(119,House,646,[^\n]*?),HR6500,/m, '$1,HR1834,')
+          : text,
+    });
+    const roll = await rollCall(run.bucket, 'house:119:2:286');
+    expect(roll.measure_key).toBe('congress:119:hr:6500');
+    expect((await report(run.bucket)).counts['measure_from_billstatus_us_house']).toBe(1);
+  });
+
+  it('no-measure roll call kept', async () => {
+    const run = await runCongress({
+      fallback: NO_CLERK,
+      answers: (a) => {
+        a.clear();
+      },
+      voteview: (name, text) =>
+        name === 'HS119_rollcalls.csv'
+          ? text.replace(/^(119,House,683,[^\n]*?),HR2102,/m, '$1,,')
+          : text,
+    });
+    const roll = await rollCall(run.bucket, 'house:119:2:323');
+    expect(roll.measure_key).toBeNull();
+    expect(roll.measure_type).toBeNull();
+    const out = await report(run.bucket);
+    expect(out.counts['roll_calls_no_measure_us_house']).toBe(1);
+  });
+
+  it('window', async () => {
+    // The fixture set's earliest House roll call is 2023-10-25 (roll 528 of 2023).
+    FIXTURE_BODIES = fixtureBodies({ house: '2023-10-26' });
+    const run = await runCongress();
+    const keys = (await rows(run.bucket, 'roll_calls', RecordsRollCallRowSchema)).map(
+      (row) => row.source_key,
+    );
+    expect(keys).not.toContain('house:118:1:528');
+    expect(keys).toContain('house:118:1:577');
+    const out = await report(run.bucket);
+    expect(out.counts['window_from_unknown_us_house']).toBe(0);
+    expect(out.counts['window_from_unknown_us_senate']).toBe(1);
+  });
+
+  it('Clerk reuse', async () => {
+    const first = await runCongress({ now: new Date('2026-11-22T12:00:00.000Z'), runId: 'run-a' });
+    expect(first.exitCode).toBe(0);
+    const second = await runCongress({
+      bucket: first.bucket,
+      now: new Date('2026-11-22T13:00:00.000Z'),
+      runId: 'run-b',
+    });
+    const asked = second.fetcher.requests.map((req) => req.url);
+    // Roll 323 (2026-11-12) is 10 days old and fetched again; roll 286 (2026-09-01) is reused.
+    expect(asked).toContain(clerkUrl(119, 2, 323));
+    expect(asked).not.toContain(clerkUrl(119, 2, 286));
+    expect((await rollCall(second.bucket, 'house:119:2:286')).cross_check).toBe('clerk');
+    const third = await runCongress({
+      bucket: first.bucket,
+      now: new Date('2026-12-02T12:00:00.000Z'),
+      runId: 'run-c',
+    });
+    // Twenty days on, roll 323 is reused too.
+    expect(third.fetcher.requests.map((req) => req.url)).not.toContain(clerkUrl(119, 2, 323));
+    const votes = await rows(third.bucket, 'member_votes', RecordsMemberVoteRowSchema);
+    expect(votes.filter((row) => row.roll_call_key === 'house:119:2:323')).toHaveLength(433);
+  });
+
+  it('daily cap', async () => {
+    const run = await runCongress({
+      answers: (a) => {
+        for (const url of [...a.keys()])
+          if (url.startsWith('https://clerk.house.gov/')) a.delete(url);
+      },
+      fallback: (url) =>
+        url.startsWith('https://clerk.house.gov/')
+          ? { kind: 'disallowed', reason: 'daily_cap' }
+          : undefined,
+    });
+    expect(run.exitCode).toBe(0);
+    const out = await report(run.bucket);
+    expect(out.fallbacks).toContain('clerk_deferred');
+    expect(out.counts['clerk_deferred_us_house']).toBe(11);
+    expect((await rollCall(run.bucket, 'house:119:2:323')).cross_check).toBe('voteview_only');
+    // The first cap stops the host for the run: one request, the rest deferred without one.
+    expect(
+      run.fetcher.requests.filter((req) => req.url.startsWith('https://clerk.house.gov/')),
+    ).toHaveLength(1);
+  });
+
+  it('Senate refused', async () => {
+    const run = await runCongress({
+      fallback: (url) =>
+        url.startsWith('https://www.senate.gov/')
+          ? { kind: 'error', status: 403, reason: 'http_status' }
+          : undefined,
+    });
+    const out = await report(run.bucket);
+    expect(out.fallbacks).toContain('senate_voteview_only');
+    const senate = (await rows(run.bucket, 'roll_calls', RecordsRollCallRowSchema)).filter(
+      (row) => row.body_key === 'us-senate',
+    );
+    expect(senate.length).toBeGreaterThan(40);
+    expect(senate.every((row) => row.cross_check === 'voteview_only')).toBe(true);
+    expect(senate.every((row) => new URL(row.source_url).hostname === 'www.senate.gov')).toBe(true);
+    // One probe and no more Senate requests.
+    expect(
+      run.fetcher.requests.filter((req) => req.url.startsWith('https://www.senate.gov/')),
+    ).toHaveLength(1);
+  });
+
+  it('probe answer in the report', async () => {
+    const xml = await savedText('congress', 'senate_119_2_279.xml');
+    const newest = senateXmlUrl(119, 2, 228);
+    const answered = await runCongress({
+      answers: (a) => a.set(newest, { body: xml, contentType: 'text/xml' }),
+    });
+    expect((await report(answered.bucket)).senate_lis).toEqual({
+      status: 'ok',
+      http_status: 200,
+      roll_call_key: 'senate:119:2:228',
+      xml_sha256: createHash('sha256').update(xml).digest('hex'),
+    });
+    expect((await report(answered.bucket)).fallbacks).not.toContain('senate_voteview_only');
+    const refused = await runCongress({
+      answers: (a) => a.set(newest, { kind: 'error', status: 403, reason: 'http_status' }),
+    });
+    expect((await report(refused.bucket)).senate_lis).toEqual({
+      status: 'refused',
+      http_status: 403,
+      roll_call_key: 'senate:119:2:228',
+      xml_sha256: null,
+    });
+  });
+
+  it('the Senate file supplies the question, the result and the member votes', async () => {
+    // Roll 279's file given the number of the fixture set's newest Senate roll call.
+    const xml = (await savedText('congress', 'senate_119_2_279.xml')).replace(
+      '<vote_number>279</vote_number>',
+      '<vote_number>228</vote_number>',
+    );
+    const run = await runCongress({
+      answers: (a) => a.set(senateXmlUrl(119, 2, 228), { body: xml, contentType: 'text/xml' }),
+    });
+    const roll = await rollCall(run.bucket, 'senate:119:2:228');
+    expect(roll.cross_check).toBe('senate_lis');
+    expect(roll.question).toBe('On the Cloture Motion');
+    expect(roll.result).toBe('Cloture Motion Agreed to');
+    expect([roll.yes_count, roll.no_count, roll.not_voting_count]).toEqual([45, 33, 22]);
+    const out = await report(run.bucket);
+    expect(out.counts['senate_lis_ok_us_senate']).toBe(1);
+    expect(out.counts['lis_unmapped_us_senate']).toBe(1);
+  });
+
+  it('shrink gate', async () => {
+    const at = (current: number) => [
+      { congress: 118, chamber: 'house' as const, roll_calls: current },
+    ];
+    const before = [{ congress: 118, chamber: 'house' as const, roll_calls: 1000 }];
+    expect(shrinkFailures(at(949), before, 119)).toHaveLength(1);
+    expect(shrinkFailures(at(950), before, 119)).toHaveLength(0);
+    const now = (current: number) => [
+      { congress: 119, chamber: 'senate' as const, roll_calls: current },
+    ];
+    const was = [{ congress: 119, chamber: 'senate' as const, roll_calls: 1000 }];
+    expect(shrinkFailures(now(799), was, 119)).toHaveLength(1);
+    expect(shrinkFailures(now(800), was, 119)).toHaveLength(0);
+    expect(shrinkFailures(at(1), null, 119)).toEqual([]);
+
+    const first = await runCongress({ runId: 'run-a' });
+    const meta = await readStageMeta(first.bucket, STAGE_ID, 'US');
+    // The closed 118th's House falls from 2 roll calls to 1: the run fails and keeps its output.
+    const second = await runCongress({
+      bucket: first.bucket,
+      runId: 'run-b',
+      voteview: (name, text) =>
+        name === 'HS118_rollcalls.csv' ? text.replace(/^118,House,523,[^\n]*\n/m, '') : text,
+    });
+    expect(second.exitCode).toBe(1);
+    expect(await readStageMeta(second.bucket, STAGE_ID, 'US')).toEqual(meta);
+    const failed = second.bucket.keys().filter((key) => key.includes('_failed-run-b'));
+    expect(failed).toHaveLength(1);
+    expect(
+      second.fetcher.requests.some((req) => req.url.startsWith('https://clerk.house.gov/')),
+    ).toBe(false);
+  });
+
+  it('header mismatch keeps the last good output', async () => {
+    const first = await runCongress({ runId: 'run-a' });
+    const meta = await readStageMeta(first.bucket, STAGE_ID, 'US');
+    const second = await runCongress({
+      bucket: first.bucket,
+      runId: 'run-b',
+      voteview: (name, text) =>
+        name === 'HS119_rollcalls.csv' ? text.replace('vote_question', 'question_text') : text,
+    });
+    expect(second.exitCode).toBe(1);
+    expect(await readStageMeta(second.bucket, STAGE_ID, 'US')).toEqual(meta);
+    expect(second.lines.some((line) => line.includes('records.voteview_header'))).toBe(true);
+  });
+
+  it('state files after meta', async () => {
+    const bucket = await congressBucket();
+    const metaKey = bucketKeys.stageMeta(STAGE_ID, 'US');
+    const putJson = bucket.putJson.bind(bucket);
+    bucket.putJson = (key, value, schema) =>
+      key === metaKey ? Promise.reject(new Error('store down')) : putJson(key, value, schema);
+    await expect(runCongress({ bucket })).rejects.toThrow('store down');
+    expect(await bucket.head(versionMapKey('us-house'))).toBeNull();
+    expect(await bucket.head(selectionKey('us-senate'))).toBeNull();
+  });
+
+  it('texts only for selected measures', async () => {
+    const run = await runCongress({
+      selected: (key) => key === 'congress:119:hr:1834',
+    });
+    const bills = run.fetcher.requests.filter((req) => req.url.includes('/bulkdata/BILLS/'));
+    expect(bills.map((req) => req.url)).toEqual([billTextUrl(119, 2, 'hr', 1834, 'eh')]);
+    const versions = await rows(run.bucket, 'measure_versions', RecordsVersionRowSchema);
+    const eh = versions.find((row) => row.source_key === 'congress:119:hr:1834@eh');
+    expect(eh?.text_basis).toBe('whole');
+    expect(eh?.text_sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(await run.bucket.head(bucketKeys.textCache(eh?.text_sha256 ?? ''))).not.toBeNull();
+    expect(versions.filter((row) => row.text_sha256 !== null)).toHaveLength(1);
+    const measures = await rows(run.bucket, 'measures', RecordsMeasureRowSchema);
+    expect(measures.find((row) => row.source_key === 'congress:119:hr:1834')).toMatchObject({
+      identifier: 'H.R. 1834',
+      source_url: 'https://www.congress.gov/bill/119th-congress/house-bill/1834',
+      body_key: 'us-house',
+      session: '119',
+    });
+    // A later run finds the text in the last good output and asks for no BILLS file.
+    const again = await runCongress({
+      bucket: run.bucket,
+      runId: 'run-2',
+      selected: (key) => key === 'congress:119:hr:1834',
+    });
+    expect(
+      again.fetcher.requests.filter((req) => req.url.includes('/bulkdata/BILLS/')),
+    ).toHaveLength(0);
+  });
+
+  it('logs hold counts only', async () => {
+    const run = await runCongress();
+    const text = run.lines.join('\n');
+    const clerk = await savedText('congress', 'clerk', 'house_119_2_323.xml');
+    const names = [...clerk.matchAll(/<legislator[^>]*>([^<]+)<\/legislator>/g)].map(
+      (m) => m[1] ?? '',
+    );
+    expect(names.length).toBeGreaterThan(400);
+    for (const name of names.filter((n) => n.length > 5)) {
+      expect(text.includes(name)).toBe(false);
+    }
+    const bill = Buffer.from(
+      (await readSavedSample(join(SOURCES, 'govinfo', 'BILLS-119hr1834eh.xml'))).bytes,
+    ).toString('utf8');
+    expect(bill).toContain('To advance policy priorities');
+    expect(text).not.toContain('To advance policy priorities');
+    // Keys and counts only: no person key either.
+    expect(text).not.toContain('bioguide:');
+    expect(run.lines.some((line) => line.includes('"stage.done"'))).toBe(true);
+  });
+
+  it('Congress.gov links, ordinals and cleaned text', () => {
+    expect(congressGovUrl('congress:119:hjres:35')).toBe(
+      'https://www.congress.gov/bill/119th-congress/house-joint-resolution/35',
+    );
+    expect(congressGovUrl('congress:118:sconres:2')).toBe(
+      'https://www.congress.gov/bill/118th-congress/senate-concurrent-resolution/2',
+    );
+    expect(['120', '121', '122', '123', '111', '112'].map((n) => ordinal(Number(n)))).toEqual([
+      '120th',
+      '121st',
+      '122nd',
+      '123rd',
+      '111th',
+      '112th',
+    ]);
+    expect(cleanText(' On  Passage\n\tof the Bill ', 300)).toBe('On Passage of the Bill');
+    expect(cleanText('\u0007', 10)).toBeNull();
+    expect(cleanText('x'.repeat(20), 5)).toBe('xxxxx');
+  });
+
+  it('readPassed', () => {
+    for (const value of ['Passed', 'Agreed to', 'Bill Passed', 'Veto Overridden']) {
+      expect(readPassed(value)).toBe(true);
+    }
+    for (const value of [
+      'Failed',
+      'Not Agreed to',
+      'Motion Rejected',
+      'Joint Resolution Defeated',
+      'Veto Sustained',
+    ]) {
+      expect(readPassed(value)).toBe(false);
+    }
+    expect(readPassed('Point of Order Well Taken')).toBeNull();
+  });
+});

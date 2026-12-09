@@ -1,0 +1,121 @@
+import { describe, expect, it } from 'vitest';
+import {
+  BucketKeyError,
+  RECORDS_PREFIXES,
+  bucketKeys,
+  equalTreatmentKey,
+  isPrivateKey,
+  loggedKey,
+  noticeListKey,
+  recordsAuditKey,
+  recordsReportKey,
+  recordsStateKey,
+  selectionKey,
+  versionMapKey,
+  versionMapPrefix,
+} from './bucket.ts';
+
+const SHA = 'cd'.repeat(32);
+const AUDIT_RUN = '0f8c2d1e-3b4a-4c5d-8e6f-7a8b9c0d1e2f';
+
+describe('the records keys', () => {
+  it('each builder gives its key for a valid input', () => {
+    expect(recordsStateKey('labels-published.ndjson.gz')).toBe(
+      'pipeline-state/records/labels-published.ndjson.gz',
+    );
+    expect(recordsStateKey('dump-cursor.json')).toBe('pipeline-state/records/dump-cursor.json');
+    expect(recordsStateKey('own-words-pages.ndjson.gz')).toBe(
+      'pipeline-state/records/own-words-pages.ndjson.gz',
+    );
+    expect(versionMapPrefix()).toBe('pipeline-state/records/version-map/');
+    expect(versionMapKey('us-house')).toBe('pipeline-state/records/version-map/us-house.ndjson.gz');
+    expect(versionMapKey('tx-house')).toBe('pipeline-state/records/version-map/tx-house.ndjson.gz');
+    expect(selectionKey('us-senate')).toBe('pipeline-state/records/selection/us-senate.ndjson.gz');
+    expect(recordsReportKey('20261204T120000Z-records', 'recall/sample.json')).toBe(
+      'reports/records/20261204T120000Z-records/recall/sample.json',
+    );
+    expect(recordsAuditKey('nc-house', AUDIT_RUN, 'labels.csv')).toBe(
+      `reports/records/audit/nc-house/${AUDIT_RUN}/labels.csv`,
+    );
+    expect(recordsAuditKey('fairness', AUDIT_RUN, 'counts.json')).toBe(
+      `reports/records/audit/fairness/${AUDIT_RUN}/counts.json`,
+    );
+    expect(recordsAuditKey('us-house', 'monthly-2026-12-01', 'batch.ndjson.gz')).toBe(
+      'reports/records/audit/us-house/monthly-2026-12-01/batch.ndjson.gz',
+    );
+    expect(noticeListKey('body_go_live', '20261116T120000Z')).toBe(
+      'notices-private/body_go_live/20261116T120000Z.ndjson.gz',
+    );
+    expect(noticeListKey('committee_listed', '20261204T083015Z')).toBe(
+      'notices-private/committee_listed/20261204T083015Z.ndjson.gz',
+    );
+    expect(equalTreatmentKey('20261204T120000Z-money')).toBe(
+      'funding-private/equal-treatment/20261204T120000Z-money.json',
+    );
+  });
+
+  it('the prefixes are the ones the keys start with', () => {
+    expect(versionMapKey('us-house').startsWith(RECORDS_PREFIXES.state)).toBe(true);
+    expect(
+      recordsAuditKey('fairness', AUDIT_RUN, 'x.json').startsWith(RECORDS_PREFIXES.audit),
+    ).toBe(true);
+    expect(
+      recordsAuditKey('fairness', AUDIT_RUN, 'x.json').startsWith(RECORDS_PREFIXES.reports),
+    ).toBe(true);
+    expect(
+      noticeListKey('body_go_live', '20261116T120000Z').startsWith(RECORDS_PREFIXES.noticesPrivate),
+    ).toBe(true);
+    expect(
+      equalTreatmentKey('20261204T120000Z-money').startsWith(RECORDS_PREFIXES.equalTreatment),
+    ).toBe(true);
+    expect(bucketKeys.labelFindings(SHA, 'LA').startsWith(RECORDS_PREFIXES.findings)).toBe(true);
+  });
+
+  it('each builder throws on an invalid input', () => {
+    const invalid: readonly (() => string)[] = [
+      () => versionMapKey('TX-house'),
+      () => versionMapKey('us-assembly'),
+      () => versionMapKey('zq-house'),
+      () => versionMapKey('../us-house'),
+      () => selectionKey('tx-council'),
+      () => selectionKey(''),
+      () => recordsStateKey('legistar-clients.json' as 'dump-cursor.json'),
+      () => recordsReportKey('20261204-records', 'a.json'),
+      () => recordsReportKey('20261204T120000Z-records', '../a.json'),
+      () => recordsReportKey('20261204T120000Z-records', ''),
+      () => recordsAuditKey('TX-house', AUDIT_RUN, 'a.csv'),
+      () => recordsAuditKey('everyone', AUDIT_RUN, 'a.csv'),
+      () => recordsAuditKey('us-house', 'run-1', 'a.csv'),
+      () => recordsAuditKey('us-house', 'monthly-2026-13-01', 'a.csv'),
+      () => recordsAuditKey('us-house', AUDIT_RUN, 'a/../b.csv'),
+      () => noticeListKey('body_go_live', '2026-11-16'),
+      () => noticeListKey('body_go_live', '20261316T120000Z'),
+      () => noticeListKey('member_listed' as 'body_go_live', '20261116T120000Z'),
+      () => equalTreatmentKey('latest'),
+      () => equalTreatmentKey('20261204T120000Z-money/x'),
+    ];
+    for (const build of invalid) {
+      expect(build).toThrow(BucketKeyError);
+    }
+  });
+
+  it('isPrivateKey holds for notices-private and funding-private, not for the records state', () => {
+    expect(isPrivateKey('notices-private/body_go_live/20261116T120000Z.ndjson.gz')).toBe(true);
+    expect(isPrivateKey('funding-private/equal-treatment/x.json')).toBe(true);
+    expect(isPrivateKey(equalTreatmentKey('20261204T120000Z-money'))).toBe(true);
+    expect(isPrivateKey('pipeline-state/records/dump-cursor.json')).toBe(false);
+    expect(isPrivateKey(versionMapKey('us-house'))).toBe(false);
+    expect(isPrivateKey('labels/findings/x/LA.json')).toBe(false);
+    expect(isPrivateKey('reports/records/audit/fairness/x/y.json')).toBe(false);
+  });
+
+  it('a private records key is logged as its prefix only', () => {
+    expect(loggedKey('notices-private/body_go_live/20261116T120000Z.ndjson.gz')).toBe(
+      'notices-private/body_go_live/',
+    );
+    expect(loggedKey(equalTreatmentKey('20261204T120000Z-money'))).toBe(
+      'funding-private/equal-treatment/',
+    );
+    expect(loggedKey(versionMapKey('us-house'))).toBe(versionMapKey('us-house'));
+  });
+});

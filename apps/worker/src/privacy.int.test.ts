@@ -1809,6 +1809,20 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
     run: dataOpsDigestPaths,
     noPermanentPath: 'a scheduled scan has no subject that can vanish; a failed send is retried',
   },
+  'records.poll': {
+    covered: false,
+    reason: `${EMPTY_PAYLOAD}; it reads the records pointer and bundle rows only`,
+  },
+  'records.load': {
+    covered: false,
+    reason:
+      'reads public vote rows of a bundle; its log lines carry ids and counts only, and the core logs nothing',
+  },
+  'record-notices.send': {
+    covered: false,
+    reason:
+      'idle unless an admin starts a run; its own suite puts the marker in every address of the private list and scans the logs, the job table and record_notices',
+  },
 };
 
 async function runCovered(name: JobName): Promise<void> {

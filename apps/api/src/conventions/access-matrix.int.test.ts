@@ -1,4 +1,4 @@
-import { ERROR_CODES, newId } from '@citizenrun/shared';
+import { ERROR_CODES, ISSUE_IDS, newId } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { PUBLIC_ROUTES } from '../config/public-routes.ts';
 import { RATE_LIMIT_POLICIES } from '../config/rate-limits.ts';
@@ -96,6 +96,30 @@ const FUNDING_PUBLIC_ROUTES = [
   'GET /v1/people/:id/money/rows',
 ];
 
+// The level and policy of each record route (E-REC-01 to E-REC-04 and E-REC-07 to E-REC-10, and
+// E-FND-05): operation id, x-route.auth and x-route.rateLimit.
+const RECORD_ROUTES: ReadonlyArray<readonly [string, string, string]> = [
+  ['getPersonRecord', 'optional', 'record.read'],
+  ['listPersonRecordVotes', 'optional', 'record.read'],
+  ['getMeasure', 'optional', 'record.read'],
+  ['getRubric', 'optional', 'record.read'],
+  ['getRecordCoverage', 'optional', 'record.read'],
+  ['listPersonQuotes', 'optional', 'record.read'],
+  ['putPersonReply', 'onboarded', 'record.reply'],
+  ['deletePersonReply', 'onboarded', 'record.reply'],
+  ['getTopicMoneyList', 'optional', 'funding.read'],
+];
+// The logged-out routes the record feature adds: the seven reads, and no write.
+const RECORD_PUBLIC_ROUTES = [
+  'GET /v1/measures/:idOrSlug',
+  'GET /v1/money/topics/:issueId',
+  'GET /v1/people/:id/quotes',
+  'GET /v1/people/:id/record',
+  'GET /v1/people/:id/record/:issueId/votes',
+  'GET /v1/records/coverage',
+  'GET /v1/rubric',
+];
+
 // The per-address rule each logged-out civic read holds, as the contracts write it.
 const CIVIC_IP_RULE: RateLimitRule = {
   subject: 'ip',
@@ -160,6 +184,13 @@ const EXACT_IP_RULES: Readonly<Record<string, RateLimitRule>> = {
   getCommittee: FUNDING_IP_RULE,
   getMoneyMethod: FUNDING_IP_RULE,
   listCorrections: RECORD_IP_RULE,
+  getPersonRecord: RECORD_IP_RULE,
+  listPersonRecordVotes: RECORD_IP_RULE,
+  getMeasure: RECORD_IP_RULE,
+  getRubric: RECORD_IP_RULE,
+  getRecordCoverage: RECORD_IP_RULE,
+  listPersonQuotes: RECORD_IP_RULE,
+  getTopicMoneyList: FUNDING_IP_RULE,
 };
 
 // Every request comes from its own address, so no case nears a per-address limit.
@@ -274,8 +305,10 @@ describe('the access matrix', () => {
     }
     expect(answered).toContain('getMe');
     expect(answered).toContain('createUpload');
-    // Reporting a problem needs a session (E-REC-05).
+    // Reporting a problem needs a session (E-REC-05), and so does a reply (E-REC-09, E-REC-10).
     expect(answered).toContain('createRecordReport');
+    expect(answered).toContain('putPersonReply');
+    expect(answered).toContain('deletePersonReply');
     for (const operationId of [
       'listNotifications',
       'markNotificationsRead',
@@ -359,6 +392,60 @@ describe('the access matrix', () => {
         .sort(),
     ).toEqual(FUNDING_PUBLIC_ROUTES);
     expect(listed.has('POST /v1/record-reports')).toBe(false);
+  });
+
+  it('record routes declare their levels and policies', () => {
+    const byId = new Map(
+      documentOperations().map((operation) => [operation.operationId, operation]),
+    );
+    const declared = RECORD_ROUTES.map(([operationId]) => {
+      const route = byId.get(operationId)?.route;
+      return [operationId, route?.['auth'], route?.['rateLimit']];
+    });
+    expect(declared).toEqual(RECORD_ROUTES);
+  });
+
+  it('the record reads are exactly the new logged-out routes', () => {
+    const listed: ReadonlySet<string> = new Set(PUBLIC_ROUTES);
+    const feature = documentOperations()
+      .filter(isV1)
+      .filter((operation) =>
+        RECORD_ROUTES.some(([operationId]) => operationId === operation.operationId),
+      );
+    expect(feature).toHaveLength(RECORD_ROUTES.length);
+    expect(
+      feature
+        .map(routeKey)
+        .filter((key) => listed.has(key))
+        .sort(),
+    ).toEqual(RECORD_PUBLIC_ROUTES);
+    for (const write of feature.filter((operation) => operation.method !== 'get')) {
+      expect(listed.has(routeKey(write)), routeKey(write)).toBe(false);
+    }
+  });
+
+  it('a reply answers 401 logged out', async () => {
+    const testApp = await createTestApp();
+    const path = `/v1/people/${newId()}/replies/${ISSUE_IDS[0]}`;
+    for (const method of ['put', 'delete'] as const) {
+      const response = await testApp.request[method](path, {
+        auth: null,
+        client: IOS,
+        ip: freshIp(),
+        ...(method === 'put' ? { body: { text: 'Fixture reply.' } } : {}),
+      });
+      await expectError(response, 'unauthenticated');
+    }
+  });
+
+  it('no public route is an admin route', () => {
+    const byKey = new Map(
+      documentOperations().map((operation) => [routeKey(operation), operation]),
+    );
+    for (const entry of PUBLIC_ROUTES) {
+      expect(entry.split(' ')[1]?.startsWith('/v1/admin'), entry).toBe(false);
+      expect(byKey.get(entry)?.route['auth'], entry).not.toBe('admin');
+    }
   });
 
   it('notification routes declare their levels and policies', () => {

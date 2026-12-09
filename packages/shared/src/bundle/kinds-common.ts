@@ -67,7 +67,18 @@ export const RubricPhraseSchema = text(120).refine(
 
 // Files both kinds carry ---------------------------------------------------------------------
 
-/** record_overrides.value: the money members of OverrideValue, snake case. */
+const YES_MEANS_VALUES = ['advances', 'reverses'] as const;
+const MEMBER_VOTE_OPTION_VALUES = [
+  'yes',
+  'no',
+  'present',
+  'abstain',
+  'absent',
+  'excused',
+  'not_voting',
+] as const;
+
+/** record_overrides.value: the members of OverrideValue, snake case. No member exists for a claim. */
 export const OverrideValueRowSchema = z.union([
   z.strictObject({ target_type: z.literal('money_row'), action: z.literal('withdraw') }),
   z.strictObject({
@@ -80,13 +91,46 @@ export const OverrideValueRowSchema = z.union([
   z.strictObject({ target_type: z.literal('entity_link'), action: z.literal('withdraw') }),
   z.strictObject({ target_type: z.literal('entity_platform'), action: z.literal('set_platform') }),
   z.strictObject({ target_type: z.literal('finance_link'), action: z.literal('withdraw') }),
+  z.strictObject({ target_type: z.literal('measure_label'), action: z.literal('withdraw') }),
+  z.strictObject({
+    target_type: z.literal('measure_label'),
+    action: z.literal('set'),
+    yes_means: z.enum(YES_MEANS_VALUES).nullable(),
+    family_id: FamilyIdSchema.nullable(),
+    clean: z.enum(['clean', 'mixed']),
+  }),
+  z.strictObject({
+    target_type: z.literal('member_vote'),
+    action: z.literal('set'),
+    option: z.enum(MEMBER_VOTE_OPTION_VALUES),
+  }),
+  z.strictObject({ target_type: z.literal('member_vote'), action: z.literal('withdraw') }),
+  z.strictObject({ target_type: z.literal('person_quote'), action: z.literal('withdraw') }),
+  z.strictObject({ target_type: z.literal('topic_line'), action: z.literal('under_review') }),
+  z.strictObject({ target_type: z.literal('entity_topic_link'), action: z.literal('withdraw') }),
 ]);
 /** record_reports.source_official_value for a money_row report. */
 export const SourceOfficialValueSchema = z.strictObject({
   amount_net_cents: CentsSchema,
   count: z.int().min(0).nullable(),
 });
-/** label_changes.old_value and new_value, by subject type (the money subjects). */
+/** record_reports.source_official_value for a member_vote report. */
+export const MemberVoteOfficialValueSchema = z.strictObject({
+  option: z.enum(MEMBER_VOTE_OPTION_VALUES),
+});
+/** label_changes.old_value and new_value, by subject type. */
+export const MeasureLabelLabelValueSchema = z.strictObject({
+  issue_id: IssueIdSchema,
+  family: FamilyIdSchema.nullable(),
+  yes_means: z.enum(YES_MEANS_VALUES).nullable(),
+  clean: z.enum(['clean', 'mixed']).nullable(),
+  status: z.enum(['tagged', 'audited', 'withdrawn']),
+});
+export const EntityTopicLinkLabelValueSchema = z.strictObject({
+  issue_id: IssueIdSchema,
+  status: z.enum(['queued', 'listed', 'rejected', 'withdrawn']),
+  basis: z.enum(['name', 'own_statement', 'connected_org_statement']).nullable(),
+});
 export const EntityLinkLabelValueSchema = z.strictObject({
   link_type: z.enum([
     'affiliated_transfer',
@@ -101,7 +145,9 @@ export const EntityLinkLabelValueSchema = z.strictObject({
 export const EntityPlatformLabelValueSchema = z.strictObject({ is_platform: z.boolean() });
 export const EntityDisplayNameLabelValueSchema = z.strictObject({ display_name: text(300) });
 
-const ENTITY_LABEL_VALUE: Readonly<Record<string, z.ZodType>> = {
+const LABEL_VALUE: Readonly<Record<string, z.ZodType>> = {
+  measure_label: MeasureLabelLabelValueSchema,
+  entity_topic_link: EntityTopicLinkLabelValueSchema,
   entity_link: EntityLinkLabelValueSchema,
   entity_platform: EntityPlatformLabelValueSchema,
   entity_display_name: EntityDisplayNameLabelValueSchema,
@@ -138,12 +184,24 @@ export const BLabelChangeSchema = z
     if (c.old_value === null && c.new_value === null) {
       ctx.addIssue({ code: 'custom', message: 'label_changes_values_check' });
     }
-    const shape = ENTITY_LABEL_VALUE[c.subject_type];
+    const shape = LABEL_VALUE[c.subject_type];
     if (shape === undefined) {
-      ctx.addIssue({ code: 'custom', message: 'subject type not carried before revision 6' });
       return;
     }
-    if (c.entity_key === null || c.measure_key !== null) {
+    if (c.subject_type === 'measure_label') {
+      // The subject of a label change is the measure; the issue names the label.
+      if (c.measure_key === null || c.issue_id === null || c.entity_key !== null) {
+        ctx.addIssue({ code: 'custom', message: 'label_changes_kind_subject_check' });
+      } else if (c.subject_key !== c.measure_key) {
+        ctx.addIssue({ code: 'custom', message: 'subject_key must be the measure key' });
+      }
+    } else if (c.subject_type === 'entity_topic_link') {
+      if (c.entity_key === null || c.issue_id === null || c.measure_key !== null) {
+        ctx.addIssue({ code: 'custom', message: 'label_changes_kind_subject_check' });
+      } else if (c.subject_key !== `${c.entity_key}|${c.issue_id}`) {
+        ctx.addIssue({ code: 'custom', message: 'subject_key must be the topic link key' });
+      }
+    } else if (c.entity_key === null || c.measure_key !== null) {
       ctx.addIssue({ code: 'custom', message: 'label_changes_kind_subject_check' });
     }
     for (const side of ['old_value', 'new_value'] as const) {
@@ -194,7 +252,7 @@ export const BRecordReportResolutionSchema = z
       'host_not_allowed',
       'unreachable',
     ]),
-    official_value: z.record(z.string(), z.unknown()).nullable(), // null, or the money_row shape (a refinement)
+    official_value: z.record(z.string(), z.unknown()).nullable(), // null, or one of the two official value shapes (a refinement)
     result: z.enum(['fixed', 'not_supported']),
     checked_at: IsoInstantSchema,
   })
@@ -207,7 +265,8 @@ export const BRecordReportResolutionSchema = z
     }
     if (
       r.official_value !== null &&
-      !SourceOfficialValueSchema.safeParse(r.official_value).success
+      !SourceOfficialValueSchema.safeParse(r.official_value).success &&
+      !MemberVoteOfficialValueSchema.safeParse(r.official_value).success
     ) {
       ctx.addIssue({
         code: 'custom',

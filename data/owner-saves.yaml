@@ -152,6 +152,18 @@
     kind: none
   consumer: null
   closed: false
+- id: co-tracer-candidate-lists
+  state: CO
+  title: 'Colorado TRACER: the candidate registrations of each election year'
+  url: https://tracer.sos.colorado.gov/PublicSite/Search.aspx
+  folder: co
+  save_as: 'tracer-candidate-list-2026.csv'
+  also_named: []
+  name_pattern: '^tracer-candidate-list-20[0-9]{2}\.csv$'
+  seed:
+    kind: none
+  consumer: null
+  closed: true
 - id: hi-hawaii-county-charter
   state: HI
   title: 'County of Hawaii: the County Charter'
@@ -200,6 +212,23 @@
     kind: none
   consumer: null
   closed: false
+- id: ma-sec-candidate-guides
+  state: MA
+  title: 'Massachusetts Secretary of the Commonwealth: the candidate guides, the county election calendar and the party pages'
+  url: https://www.sec.state.ma.us/divisions/elections/getting-on-the-ballot/how-to-run-for-office.htm
+  folder: ma
+  save_as: 'ma-candidates-guide-2026.pdf'
+  also_named:
+    - 'ma-candidates-guide-2022.pdf'
+    - 'ma-candidates-guide-2024.html'
+    - 'ma-county-elections-calendar-2024.html'
+    - 'ma-how-to-run-ward-town-committee.html'
+    - 'ma-political-parties-designations.html'
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
 - id: me-sos-candidate-guide
   state: ME
   title: "Maine Secretary of State: the 2026 Candidate's Guide to Ballot Access"
@@ -208,6 +237,45 @@
   save_as: 'me-guide-2026.pdf'
   also_named:
     - 'me-guide-2026.pdf .pdf'
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: mo-stlouis-city-pages
+  state: MO
+  title: "City of St. Louis: the Board of Aldermen and the election board's candidate filing page"
+  url: https://www.stlouis-mo.gov/government/departments/aldermen/index.cfm
+  folder: mo
+  save_as: 'mo-stlouis-board-of-aldermen.html'
+  also_named:
+    - 'mo-stlouis-boe-candidate-filing.html'
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: mo-charter-county-charters
+  state: MO
+  title: 'Missouri charter counties: the St. Louis, Jackson, Jefferson and St. Charles charters and the Clay County Constitution'
+  url: https://www.jacksongov.org/
+  folder: mo
+  save_as: 'jackson-county-charter.pdf'
+  also_named:
+    - 'clay-county-constitution.pdf'
+  name_pattern: '^(st-louis|jefferson|st-charles)-county-charter\.(pdf|html)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: mt-sos-candidate-lists
+  state: MT
+  title: 'Montana Secretary of State: the candidate list exports, without their contact columns'
+  url: https://candidatefiling.mt.gov/candidatefiling/CandidateList.aspx
+  folder: mt
+  save_as: 'candidatefiling-2026-general-no-contact.csv'
+  also_named:
+    - 'candidatefiling-2026-primary-no-contact.csv'
   name_pattern: null
   seed:
     kind: none
@@ -266,6 +334,96 @@
     kind: none
   consumer: null
   closed: false
+- id: nm-local-charters-and-rosters
+  state: NM
+  title: 'New Mexico: the Las Cruces charter, the San Juan County commission and the Bernalillo County election notices'
+  url: https://www.lascruces.gov/
+  folder: nm
+  save_as: 'las-cruces-city-charter.pdf'
+  also_named:
+    - 'san-juan-county-commissioners.html'
+    - 'bernalillo-2023-regular-local-election-proclamation.pdf'
+    - 'bernalillo-2022-updated-candidate-filing-day.html'
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: nm-ped-public-education-commission
+  state: NM
+  title: 'New Mexico Public Education Department: the Public Education Commission, its commissioners and districts'
+  url: https://webnew.ped.state.nm.us/bureaus/public-education-commission/
+  folder: nm
+  save_as: 'public-education-commission-page.html'
+  also_named:
+    - 'pec-districts-and-charter-school-directory.html'
+    - 'pec-contact-the-commissioners-2025.pdf'
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: ny-sbe-political-calendars
+  state: NY
+  title: 'New York State Board of Elections: the political calendars'
+  url: https://elections.ny.gov/system/files/documents/2025/12/2026-political-calendar-quad-fold-12.9.2025-final.pdf
+  folder: ny
+  save_as: 'ny-political-calendar-2026.pdf'
+  also_named: []
+  name_pattern: '^ny-political-calendar-20[0-9]{2}\.pdf$'
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: ny-law-sections
+  state: NY
+  title: 'New York consolidated laws: the County, Judiciary, Education and Election Law sections the New York offices cite'
+  url: https://www.nysenate.gov/legislation/laws/CNT/400
+  folder: ny
+  save_as: 'county-law-400.html'
+  also_named: []
+  name_pattern: '^(county|judiciary|education|election)-law-[0-9a-z-]+\.html$'
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: ny-city-charters
+  state: NY
+  title: 'New York cities: the Buffalo, Rochester, Syracuse, Albany and Yonkers charters, and the 2004 New York City Charter'
+  url: https://ecode360.com/
+  folder: ny
+  save_as: 'syracuse-charter-full.pdf'
+  also_named:
+    - 'nyc-charter.pdf'
+  name_pattern: '^(buffalo|rochester|albany|yonkers)-charter-[a-z0-9-]+\.html$'
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: ny-nyc-codes-amlegal
+  state: NY
+  title: 'New York City: the Charter, the Administrative Code and the Rules of the City of New York as American Legal Publishing publishes them'
+  url: https://codelibrary.amlegal.com/
+  folder: ny
+  save_as: 'newyorkcity-ny-1.pdf'
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
+- id: ny-dos-local-government-handbook
+  state: NY
+  title: 'New York Department of State: the Local Government Handbook'
+  url: https://dos.ny.gov/
+  folder: ny
+  save_as: 'ny-local-government-handbook-2024.pdf'
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: true
 - id: oh-sos-candidate-lists
   state: OH
   title: 'Ohio Secretary of State: the certified candidate lists'
@@ -528,6 +686,18 @@
     kind: none
   consumer: null
   closed: false
+- id: tn-cic-code-sections
+  state: TN
+  title: "Tennessee Code sections from the Code Improvement Commission's structured release (release 76, 2021)"
+  url: https://unicourt.github.io/cic-code-tn/
+  folder: tn
+  save_as: 'tn-code-16-2-512.html'
+  also_named: []
+  name_pattern: '^tn-code-[0-9]+-[0-9]+-[0-9a-z]+\.html$'
+  seed:
+    kind: none
+  consumer: null
+  closed: true
 - id: tx-sos-candidate-lists
   state: TX
   title: 'Texas Secretary of State: the candidate lists'

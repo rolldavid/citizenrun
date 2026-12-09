@@ -8,10 +8,14 @@ export type MoneyChanges = {
   heldRows: ReadonlySet<string>;
   heldFinanceLinks: ReadonlySet<string>;
   heldEntityLinks: ReadonlySet<string>;
+  heldPlacements: ReadonlySet<string>;
+  heldTopicLines: ReadonlySet<string>;
   rowOverrides: ReadonlyMap<string, OverrideValue>;
   financeLinkOverrides: ReadonlySet<string>;
   platformOverrides: ReadonlySet<string>;
+  placementOverrides: ReadonlySet<string>;
   entityLinkOverrides: ReadonlySet<string>;
+  topicLineOverrides: ReadonlySet<string>;
   heldNoneLines: ReadonlySet<string>;
   noneLineOverrides: ReadonlySet<string>;
 };
@@ -22,10 +26,14 @@ export const NO_CHANGES: MoneyChanges = {
   heldRows: EMPTY,
   heldFinanceLinks: EMPTY,
   heldEntityLinks: EMPTY,
+  heldPlacements: EMPTY,
+  heldTopicLines: EMPTY,
   rowOverrides: new Map<string, OverrideValue>(),
   financeLinkOverrides: EMPTY,
   platformOverrides: EMPTY,
+  placementOverrides: EMPTY,
   entityLinkOverrides: EMPTY,
+  topicLineOverrides: EMPTY,
   heldNoneLines: EMPTY,
   noneLineOverrides: EMPTY,
 };
@@ -38,17 +46,23 @@ export function buildMoneyChanges(
   const heldRows = new Set<string>();
   const heldFinanceLinks = new Set<string>();
   const heldEntityLinks = new Set<string>();
+  const heldPlacements = new Set<string>();
+  const heldTopicLines = new Set<string>();
   const heldNoneLines = new Set<string>();
   for (const hold of holds) {
     if (hold.targetType === 'money_row') heldRows.add(hold.targetKey);
     else if (hold.targetType === 'finance_link') heldFinanceLinks.add(hold.targetKey);
     else if (hold.targetType === 'entity_link') heldEntityLinks.add(hold.targetKey);
+    else if (hold.targetType === 'entity_topic_link') heldPlacements.add(hold.targetKey);
+    else if (hold.targetType === 'topic_line') heldTopicLines.add(hold.targetKey);
     else if (hold.targetType === 'funding_none') heldNoneLines.add(hold.targetKey);
   }
   const rowOverrides = new Map<string, OverrideValue>();
   const financeLinkOverrides = new Set<string>();
   const platformOverrides = new Set<string>();
+  const placementOverrides = new Set<string>();
   const entityLinkOverrides = new Set<string>();
+  const topicLineOverrides = new Set<string>();
   const noneLineOverrides = new Set<string>();
   for (const o of overrides) {
     const v = o.value;
@@ -72,6 +86,16 @@ export function buildMoneyChanges(
       case 'funding_none':
         noneLineOverrides.add(o.targetKey);
         break;
+      case 'entity_topic_link':
+        placementOverrides.add(o.targetKey);
+        break;
+      case 'topic_line':
+        topicLineOverrides.add(o.targetKey);
+        break;
+      case 'measure_label':
+      case 'member_vote':
+      case 'person_quote':
+        break;
       default:
         return assertNever(v);
     }
@@ -80,10 +104,14 @@ export function buildMoneyChanges(
     heldRows,
     heldFinanceLinks,
     heldEntityLinks,
+    heldPlacements,
+    heldTopicLines,
     rowOverrides,
     financeLinkOverrides,
     platformOverrides,
+    placementOverrides,
     entityLinkOverrides,
+    topicLineOverrides,
     heldNoneLines,
     noneLineOverrides,
   };
@@ -160,4 +188,14 @@ export function factHidden(entityLinkKey: string, c: MoneyChanges): boolean {
 /** True when a Funding "none" line is held or under review. */
 export function noneLineHeld(noneKey: string, c: MoneyChanges): boolean {
   return c.heldNoneLines.has(noneKey) || c.noneLineOverrides.has(noneKey);
+}
+
+/** The committee is off every topic line (a held or withdrawn placement), its Funding rows unchanged. */
+export function placementHidden(topicLinkKey: string, c: MoneyChanges): boolean {
+  return c.heldPlacements.has(topicLinkKey) || c.placementOverrides.has(topicLinkKey);
+}
+
+/** That person's line on that topic reads "Under review". */
+export function topicLineHeld(topicLineKey: string, c: MoneyChanges): boolean {
+  return c.heldTopicLines.has(topicLineKey) || c.topicLineOverrides.has(topicLineKey);
 }

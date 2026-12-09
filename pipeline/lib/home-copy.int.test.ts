@@ -381,3 +381,79 @@ describe('homeCopy', () => {
     expect(lines.some((line) => line.parsed.event === 'home_copy.done')).toBe(true);
   });
 });
+
+describe('homeCopy of the records prefixes', () => {
+  const TEXT = sha256(Buffer.from('fixture text'));
+  const RECORDS_VERSION = '20261205T120000Z-records';
+  const RECORDS_POINTER = 'bundles/index/records.json';
+
+  it('never copies notices-private', async () => {
+    const { source, target } = await buckets();
+    const carried = [
+      'stage-out/s13-records-congress/US/roll_calls.ndjson.gz',
+      'stage-out/s13-records-openstates/NC/_meta.json',
+      'pipeline-state/records/version-map/us-house.ndjson.gz',
+      'pipeline-state/records/dump-cursor.json',
+      `labels/findings/${TEXT}/LA.json`,
+      `cache/text/${TEXT}.txt.gz`,
+      'datasets/voteview-rollcalls/119-2026-12-02/HS119_rollcalls.csv',
+      'datasets/govinfo-billstatus/119-2026-12-02/BILLSTATUS-119-hr.zip',
+      'datasets/house-clerk-votes/2026-12-02/roll323.xml',
+    ];
+    const notices = [
+      'notices-private/body_go_live/20261205T120000Z.ndjson.gz',
+      'notices-private/committee_listed/20261205T120000Z.ndjson.gz',
+    ];
+    for (const key of [...carried, ...notices]) {
+      await source.putBytes(key, Buffer.from(`content of ${key}`), 'application/octet-stream');
+    }
+    const { log, lines } = captureLogger();
+    const report = await homeCopy(source, target, { dryRun: false, log });
+    const copied = await keysOf(target);
+    for (const key of carried) {
+      expect(copied, key).toContain(key);
+    }
+    for (const key of notices) {
+      expect(isNeverCopied(key)).toBe(true);
+      expect(copied).not.toContain(key);
+    }
+    expect(report.neverCopied).toBe(NEVER.length + notices.length);
+    expect(report.copied['notices-private']).toBeUndefined();
+    expect(isNeverCopied('notices-privatex/a')).toBe(false);
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('body_go_live');
+  });
+
+  it('verifies records.json', async () => {
+    const { source, target } = await buckets();
+    await source.putJson(
+      RECORDS_POINTER,
+      {
+        kind: 'records',
+        version: RECORDS_VERSION,
+        manifest: `bundles/${RECORDS_VERSION}/manifest.json`,
+        published_at: '2026-12-05T12:10:00.000Z',
+      },
+      KindPointerSchema,
+    );
+    await homeCopy(source, target, { dryRun: false, log: captureLogger().log });
+    expect(await target.getJson(RECORDS_POINTER, KindPointerSchema)).toMatchObject({
+      kind: 'records',
+      version: RECORDS_VERSION,
+    });
+
+    // A pointer that arrives corrupted in the target fails the verify.
+    await resetStorage();
+    const fresh = await buckets();
+    await fresh.source.putBytes(
+      RECORDS_POINTER,
+      Buffer.from(JSON.stringify({ kind: 'records', version: RECORDS_VERSION })),
+      'application/json',
+    );
+    await expect(
+      homeCopy(fresh.source, fresh.target, { dryRun: false, log: captureLogger().log }),
+    ).rejects.toMatchObject({
+      errorCode: 'home_copy.verify_failed',
+      keys: [RECORDS_POINTER],
+    });
+  });
+});

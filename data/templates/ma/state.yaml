@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'MA'
+name: 'Massachusetts'
+rules_module: 'ma'
+notes: null

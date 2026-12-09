@@ -1,24 +1,34 @@
+import { createHash } from 'node:crypto';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadSources } from '../lib/data-files.ts';
 import { makeFetcher, removeStateDirs, robotsAnswer } from '../lib/fetch/test-fakes.ts';
 import { storedZip } from '../lib/zip.fixtures.ts';
-import { fixtureContext } from '../templates/__fixtures__/zz-fake-fetcher.ts';
+import {
+  fakeFetcher,
+  fixtureContext as fakeContext,
+  fixtureContext,
+} from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
+import { billTextUrl, billXmlToText, loadBillText } from './govinfo-text.ts';
 import {
   BILLSTATUS_PATHS,
+  BILLSTATUS_SPONSOR_PATHS,
   BillStatusShapeError,
   billStatusFileName,
   billStatusZipUrl,
   emptyBillStatusCounts,
+  loadBillStatusGroup,
   loadBillStatuses,
+  measureIdentifier,
   parseBillStatus,
   summaryText,
 } from './govinfo.ts';
 
 const DIR = join(import.meta.dirname, '__fixtures__', 'govinfo');
+const CONGRESS_DIR = join(import.meta.dirname, '__fixtures__', 'congress');
 
 afterEach(async () => {
   await removeStateDirs();
@@ -135,24 +145,29 @@ describe('GovInfo bill status', () => {
     expect(summaryText('<p>A&amp;B&nbsp;C</p><p>D</p>')).toBe('A&B C\nD');
   });
 
-  it('policy area and subjects are read; sponsors are not', async () => {
-    const hr6500 = parseBillStatus(
-      await sample('BILLSTATUS-119hr6500.xml'),
-      'congress:119:hr:6500',
-    );
+  it('policy area and subjects are read; sponsors only by bioguide id', async () => {
+    const xml = await sample('BILLSTATUS-119hr6500.xml');
+    const hr6500 = parseBillStatus(xml, 'congress:119:hr:6500');
     expect(hr6500.policyArea).toBe('Economics and Public Finance');
     expect(hr6500.subjects.length).toBe(249);
     expect(Object.keys(hr6500).sort()).toEqual([
+      'identifier',
       'measureKey',
+      'measureType',
       'officialTitle',
       'policyArea',
       'recordedVotes',
+      'sponsors',
       'subjects',
       'summaries',
       'title',
       'versions',
     ]);
-    expect(JSON.stringify(hr6500)).not.toContain('bioguide');
+    // Milestone 15 reads sponsors for sponsorship rows: ids and roles, never a name.
+    const out = JSON.stringify(hr6500);
+    for (const name of xml.matchAll(/<fullName>([^<]+)<\/fullName>/g)) {
+      expect(out.includes(name[1] ?? '')).toBe(false);
+    }
   });
 
   it('a file missing a required path fails the measure with billstatus_shape', async () => {
@@ -202,5 +217,175 @@ describe('GovInfo bill status', () => {
     const found = await loadBillStatuses(ctx, 119, 'hr', new Set([1834, 6500, 9999]));
     expect([...found.keys()]).toEqual(['congress:119:hr:1834']);
     expect(found.get('congress:119:hr:1834')?.recordedVotes).toHaveLength(1);
+  });
+});
+
+/** Every saved file under a folder, recursively, sidecars left out. */
+async function savedFiles(dir: string): Promise<string[]> {
+  const out: string[] = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...(await savedFiles(path)));
+    else if (!entry.name.endsWith('.meta.json')) out.push(path);
+  }
+  return out;
+}
+
+describe('GovInfo for the records stage', () => {
+  it('every Congress fixture has a sidecar whose sha256 is its bytes', async () => {
+    const files = await savedFiles(CONGRESS_DIR);
+    expect(files.length).toBeGreaterThanOrEqual(15);
+    for (const path of files) {
+      const { bytes, meta } = await readSavedSample(path);
+      expect(createHash('sha256').update(bytes).digest('hex')).toBe(meta.sha256);
+    }
+  });
+
+  it('H.R. 6500 has both versions', async () => {
+    const hr6500 = parseBillStatus(
+      await sample('BILLSTATUS-119hr6500.xml'),
+      'congress:119:hr:6500',
+    );
+    // The January House text and the Senate's August text, each with its code and date.
+    expect(hr6500.versions.find((v) => v.code === 'eh')?.date).toBe('2026-01-12');
+    expect(hr6500.versions.find((v) => v.code === 'eas')?.date).toBe('2026-08-08');
+    expect(hr6500.recordedVotes.map((v) => `${v.chamber}:${String(v.rollNumber)}`)).toEqual(
+      expect.arrayContaining(['House:14', 'House:286']),
+    );
+  });
+
+  it('recorded votes', async () => {
+    const hr1834 = parseBillStatus(
+      await sample('BILLSTATUS-119hr1834.xml'),
+      'congress:119:hr:1834',
+    );
+    expect(hr1834.recordedVotes).toContainEqual({
+      chamber: 'House',
+      congress: 119,
+      session: 2,
+      rollNumber: 11,
+      date: '2026-01-08',
+    });
+  });
+
+  it('sponsors', async () => {
+    const xml = await sample('BILLSTATUS-119hr6500.xml');
+    const hr6500 = parseBillStatus(xml, 'congress:119:hr:6500');
+    expect(hr6500.sponsors).toEqual([
+      { bioguide: 'S001195', role: 'primary' },
+      { bioguide: 'S001172', role: 'co' },
+    ]);
+    // No saved file has a withdrawn cosponsor, so one is marked withdrawn here.
+    const withdrawn = xml.replace(
+      '<sponsorshipDate>2025-12-09</sponsorshipDate>',
+      '<sponsorshipDate>2025-12-09</sponsorshipDate><sponsorshipWithdrawnDate>2026-01-02</sponsorshipWithdrawnDate>',
+    );
+    expect(withdrawn).not.toBe(xml);
+    expect(parseBillStatus(withdrawn, 'congress:119:hr:6500').sponsors).toEqual([
+      { bioguide: 'S001195', role: 'primary' },
+    ]);
+    expect(BILLSTATUS_SPONSOR_PATHS).toContain('billStatus/bill/cosponsors/item/bioguideId');
+  });
+
+  it('identifier and type', async () => {
+    const hjres = parseBillStatus(
+      await sample('BILLSTATUS-119hjres35.xml'),
+      'congress:119:hjres:35',
+    );
+    expect(hjres.identifier).toBe('H.J.Res. 35');
+    expect(hjres.measureType).toBe('joint_resolution');
+    expect(measureIdentifier('hconres', 64)).toBe('H.Con.Res. 64');
+    expect(measureIdentifier('s', 9)).toBe('S. 9');
+    const hres = parseBillStatus(
+      await sample('BILLSTATUS-118hres771.xml'),
+      'congress:118:hres:771',
+    );
+    expect([hres.identifier, hres.measureType]).toEqual(['H.Res. 771', 'resolution']);
+  });
+
+  it('BILLS text', async () => {
+    const xml = await sample('BILLS-119hr1834eh.xml');
+    const converted = billXmlToText(xml);
+    expect(xml).toContain('dublinCore');
+    expect(converted.text).not.toMatch(/dc:|dublinCore|Text: Engrossed/);
+    expect(converted.text.normalize('NFC')).toBe(converted.text);
+    // The length the converter gave on the saved file.
+    expect(converted.text.length).toBe(1043);
+    const hr6126 = billXmlToText(
+      Buffer.from(
+        (await readSavedSample(join(CONGRESS_DIR, 'bills', 'BILLS-118hr6126eh.xml'))).bytes,
+      ).toString('utf8'),
+    );
+    expect(hr6126.text.length).toBeGreaterThan(1000);
+    const divisions = billXmlToText(
+      '<bill><legis-body><division><enum>A</enum><header>Trade</header><section><text>One.</text></section></division></legis-body></bill>',
+    );
+    expect(divisions.text.split('\n')).toContain('DIVISION A—Trade');
+  });
+
+  it('session fallback', async () => {
+    const xml = await sample('BILLS-119hr1834eh.xml');
+    const bucket = createMemoryBucket();
+    const fetcher = fakeFetcher(bucket, {
+      [billTextUrl(119, 2, 'hr', 1834, 'enr')]: {
+        kind: 'error',
+        status: 404,
+        reason: 'http_status',
+      },
+      [billTextUrl(119, 1, 'hr', 1834, 'enr')]: { body: xml, contentType: 'text/xml' },
+    });
+    const ctx = fakeContext({ bucket, fetcher, now: new Date('2026-11-30T12:00:00.000Z') });
+    const loaded = await loadBillText(ctx, {
+      congress: 119,
+      type: 'hr',
+      number: 1834,
+      code: 'enr',
+      versionDate: null,
+      session: 2,
+    });
+    expect(fetcher.requests.map((req) => req.url)).toEqual([
+      billTextUrl(119, 2, 'hr', 1834, 'enr'),
+      billTextUrl(119, 1, 'hr', 1834, 'enr'),
+    ]);
+    expect(loaded.url).toBe(billTextUrl(119, 1, 'hr', 1834, 'enr'));
+    expect(loaded.rawSha256).toBe(createHash('sha256').update(xml).digest('hex'));
+  });
+
+  it('loadBillStatusGroup reads the wanted entries front to back', async () => {
+    const zip = storedZip([
+      {
+        name: billStatusFileName(119, 'hr', 1),
+        data: Buffer.from(await sample('BILLSTATUS-119hr1.xml')),
+      },
+      {
+        name: billStatusFileName(119, 'hr', 1834),
+        data: Buffer.from(await sample('BILLSTATUS-119hr1834.xml')),
+      },
+    ]);
+    const bucket = createMemoryBucket();
+    const { fetcher } = await makeFetcher({
+      bucket,
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt'
+          ? robotsAnswer(url)
+          : url.href === billStatusZipUrl(119, 'hr')
+            ? {
+                status: 200,
+                headers: {
+                  'content-type': 'application/zip',
+                  'last-modified': 'Mon, 30 Nov 2026 01:00:00 GMT',
+                },
+                body: zip,
+              }
+            : { status: 404, body: 'none' },
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-11-30T12:00:00.000Z') });
+    const group = await loadBillStatusGroup(ctx, 119, 'hr', new Set([1834, 4242]));
+    expect([...group.statuses.keys()]).toEqual(['congress:119:hr:1834']);
+    expect(group.edition).toBe('2026-11-30');
+    expect(group.counts.missing).toBe(1);
+    const none = await loadBillStatusGroup(ctx, 119, 'sres', new Set([5]));
+    expect(none).toMatchObject({ edition: null });
+    expect(none.counts.missing).toBe(1);
   });
 });

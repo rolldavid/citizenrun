@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { APPENDIX_MEMBERS } from './__fixtures__/appendix.ts';
 import {
   countClaim,
   notCountedReason,
@@ -182,6 +183,38 @@ describe('countClaim', () => {
     expect(counts.bodyPassed).toEqual({ advances: 1, reverses: 1 });
   });
 
+  it('a repeal reads the right way round', () => {
+    const counts = countClaim(votes(repeat(3, R_YES)), 'votes');
+    expect(counts.reverses).toEqual({ for: 3, of: 3 });
+    expect(counts.advances).toEqual({ for: 0, of: 0 });
+    expect(counts.kSide).toBe(0);
+    expect(counts.mCounted).toBe(3);
+    expect(counts.category).toBeNull();
+  });
+
+  it('a Congressional Review Act disapproval', () => {
+    const counts = countClaim(votes(repeat(4, R_YES_FAST)), 'votes');
+    expect(counts.reverses).toEqual({ for: 4, of: 4 });
+    expect(counts.fastTrack).toEqual({ advances: 0, reverses: 4 });
+    expect(counts.kSide).toBe(0);
+    expect(counts.mCounted).toBe(4);
+    expect(counts.category).toBeNull();
+  });
+
+  it('a joint resolution of disapproval voted no', () => {
+    const counts = countClaim(votes(repeat(4, R_NO)), 'votes');
+    expect(counts.reverses).toEqual({ for: 0, of: 4 });
+    expect(counts.kSide).toBe(4);
+    expect(counts.mCounted).toBe(4);
+    expect(counts.category).toBeNull();
+  });
+
+  it('the six fixture members count as worked by hand', () => {
+    for (const member of APPENDIX_MEMBERS) {
+      expect(countClaim(member.evidence, 'votes'), member.name).toEqual(member.expected);
+    }
+  });
+
   it('gives prior-office votes a category and sponsorship never', () => {
     expect(countClaim(votes(repeat(6, A_YES)), 'prior_office_votes').category).toBe('mostly_for');
     expect(countClaim(votes(repeat(6, A_YES)), 'sponsorship').category).toBeNull();
@@ -221,10 +254,20 @@ describe('notCountedReason', () => {
     expect(notCountedReason(BASE, true)).toBeNull();
   });
 
-  it('returns a stored reason whatever the label says', () => {
+  it('a stored not_contested is returned whatever the label says', () => {
     expect(notCountedReason(withRollCall({ storedReason: 'not_contested' }), true)).toBe(
       'not_contested',
     );
+    expect(
+      notCountedReason(
+        {
+          ...withRollCall({ storedReason: 'not_contested' }),
+          label: null,
+          body: { auditStatus: 'none' },
+        },
+        true,
+      ),
+    ).toBe('not_contested');
   });
 
   it.each<[string, CountabilityInput, string]>([
@@ -270,7 +313,7 @@ describe('notCountedReason', () => {
     ).toBeNull();
   });
 
-  it('a vote that could not be tied gives no_version, never text_changed', () => {
+  it('a passage vote tied to no version gives no_version, never text_changed', () => {
     expect(
       notCountedReason(withRollCall({ versionTied: false, textChangedAfter: true }), true),
     ).toBe('no_version');

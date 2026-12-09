@@ -35,6 +35,23 @@ export const ListOfficeCandidatesQuerySchema = z
 
 export type ListOfficeCandidatesQuery = z.infer<typeof ListOfficeCandidatesQuerySchema>;
 
+/** The path of `GET /v1/offices/:id/posts` (E-OFF-03). */
+export const ListOfficePostsParamsSchema = z
+  .object({ id: z.uuid() })
+  .meta({ id: 'ListOfficePostsParams' });
+
+export type ListOfficePostsParams = z.infer<typeof ListOfficePostsParamsSchema>;
+
+/** The query of E-OFF-03. */
+export const ListOfficePostsQuerySchema = z
+  .object({
+    cursor: z.string().min(1).max(1024).optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+  })
+  .meta({ id: 'ListOfficePostsQuery' });
+
+export type ListOfficePostsQuery = z.infer<typeof ListOfficePostsQuerySchema>;
+
 /** The path of `GET /v1/offices/:id/declarations` (E-OFF-10). */
 export const ListOfficeDeclarationsParamsSchema = z
   .object({ id: z.uuid() })

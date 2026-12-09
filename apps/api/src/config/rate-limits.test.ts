@@ -28,6 +28,9 @@ const RECORD_ROWS = {
   'record.report': [
     { subject: 'user', action: 'record_report', limit: 5, window: '1m', store: 'db' },
   ],
+  'record.reply': [
+    { subject: 'user', action: 'record_reply', limit: 20, window: '1h', store: 'db' },
+  ],
 };
 
 describe('rate-limit policies', () => {
@@ -131,6 +134,28 @@ describe('rate-limit policies', () => {
       'funding.read': RECORD_ROWS['funding.read'],
       'record.read': RECORD_ROWS['record.read'],
       'record.report': RECORD_ROWS['record.report'],
+      'record.reply': RECORD_ROWS['record.reply'],
+      'social.publicRead': [
+        { subject: 'user', action: 'pub_read', limit: 300, window: '1m', store: 'db' },
+        { subject: 'ip', action: 'pub_read', limit: 120, window: '1m', store: 'memory' },
+      ],
+      'social.list': [{ subject: 'user', action: 'list', limit: 60, window: '1m', store: 'db' }],
+      'follow.write': [{ subject: 'user', action: 'follow', limit: 60, window: '1m', store: 'db' }],
+      'block.write': [{ subject: 'user', action: 'block', limit: 30, window: '1m', store: 'db' }],
+      'post.create': [{ subject: 'user', action: 'post', limit: 10, window: '1m', store: 'db' }],
+      'post.delete': [
+        { subject: 'user', action: 'post_del', limit: 30, window: '1m', store: 'db' },
+      ],
+      'like.write': [{ subject: 'user', action: 'like', limit: 120, window: '1m', store: 'db' }],
+      'comment.create': [
+        { subject: 'user', action: 'comment', limit: 20, window: '1m', store: 'db' },
+      ],
+      'comment.delete': [
+        { subject: 'user', action: 'comment_del', limit: 30, window: '1m', store: 'db' },
+      ],
+      'report.create': [
+        { subject: 'user', action: 'report', limit: 10, window: '1m', store: 'db' },
+      ],
       'v1.unmatched': [
         { subject: 'ip', action: 'v1_unmatched', limit: 120, window: '1m', store: 'memory' },
       ],
@@ -143,11 +168,17 @@ describe('rate-limit policies', () => {
       'funding.read': policies['funding.read'],
       'record.read': policies['record.read'],
       'record.report': policies['record.report'],
+      'record.reply': policies['record.reply'],
     }).toEqual(RECORD_ROWS);
     expect(
       Object.keys(RATE_LIMIT_POLICIES).filter((name) => name.startsWith('recordAdmin.')),
     ).toEqual([]);
-    expect(Object.hasOwn(RATE_LIMIT_POLICIES, 'record.reply')).toBe(false);
+  });
+
+  it('the reply policy is 20 an hour per user', () => {
+    expect(RATE_LIMIT_POLICIES['record.reply']).toEqual([
+      { subject: 'user', action: 'record_reply', limit: 20, window: '1h', store: 'db' },
+    ]);
   });
 
   it('the run, calendar, notification and unsubscribe policies hold their rows', () => {

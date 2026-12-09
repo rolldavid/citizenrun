@@ -1,0 +1,809 @@
+schema_version: 1
+state: 'NM'
+calendar_pages:
+  - url: 'https://www.sos.nm.gov/candidate-and-campaigns/how-to-become-a-candidate/2026-elections-candidate-information/'
+    scope: 'state'
+    notes: 'Secretary of State: the candidate information page of the current election cycle, linking its proclamation, candidate guide and filing-day notices.'
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of New Mexico'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+        citation: 'N.M. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'Such officers shall, after having served two terms in a state office, be ineligible to hold that state office until one full term has intervened.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    schedule: 'nm_state_executive'
+    track_set: 'nm_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
+      citation: 'NMSA 1978, § 1-8-1(A)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 16971400
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18508/1/document.do'
+      quote: 'governor . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . $169,714'
+      citation: 'NMSA 1978, § 8-1-1(A)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+      - kind: 'residency'
+        value: 'resident of New Mexico continuously for the five years before the election'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of New Mexico'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+        citation: 'N.M. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'Such officers shall, after having served two terms in a state office, be ineligible to hold that state office until one full term has intervened.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    schedule: 'nm_state_executive'
+    track_set: 'nm_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
+      citation: 'NMSA 1978, § 1-8-1(A)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 14471400
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18508/1/document.do'
+      quote: 'lieutenant governor . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 144,714'
+      citation: 'NMSA 1978, § 8-1-1(A)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+      - kind: 'residency'
+        value: 'resident of New Mexico continuously for the five years before the election'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'elected jointly with the governor by a single vote at the general election; nominated at the primary on its own'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'The governor and lieutenant governor shall be elected jointly by the casting by each voter of a single vote applicable to both offices.'
+        citation: 'N.M. Const. art. V, sec. 1'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'New Mexico Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+        citation: 'N.M. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'Such officers shall, after having served two terms in a state office, be ineligible to hold that state office until one full term has intervened.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    schedule: 'nm_state_executive'
+    track_set: 'nm_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
+      citation: 'NMSA 1978, § 1-8-1(A)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 14471400
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18508/1/document.do'
+      quote: 'secretary of state . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 144,714'
+      citation: 'NMSA 1978, § 8-1-1(A)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+      - kind: 'residency'
+        value: 'resident of New Mexico continuously for the five years before the election'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'New Mexico Attorney General'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+        citation: 'N.M. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'Such officers shall, after having served two terms in a state office, be ineligible to hold that state office until one full term has intervened.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    schedule: 'nm_state_executive'
+    track_set: 'nm_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
+      citation: 'NMSA 1978, § 1-8-1(A)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 15471400
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18508/1/document.do'
+      quote: 'attorney general . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 154,714'
+      citation: 'NMSA 1978, § 8-1-1(A)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+      - kind: 'residency'
+        value: 'resident of New Mexico continuously for the five years before the election'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'licensed attorney of the supreme court of New Mexico in good standing'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'nor to the office of attorney general, unless he be a licensed attorney of the supreme court of New Mexico in good standing;'
+        citation: 'N.M. Const. art. V, sec. 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-auditor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'New Mexico State Auditor'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+        citation: 'N.M. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'Such officers shall, after having served two terms in a state office, be ineligible to hold that state office until one full term has intervened.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    schedule: 'nm_state_executive'
+    track_set: 'nm_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
+      citation: 'NMSA 1978, § 1-8-1(A)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 14471400
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18508/1/document.do'
+      quote: 'secretary of state . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 144,714 state auditor . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 144,714'
+      citation: 'NMSA 1978, § 8-1-1(A)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+      - kind: 'residency'
+        value: 'resident of New Mexico continuously for the five years before the election'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q17090708'
+    roster_url: null
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'New Mexico State Treasurer'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+        citation: 'N.M. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'Such officers shall, after having served two terms in a state office, be ineligible to hold that state office until one full term has intervened.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    schedule: 'nm_state_executive'
+    track_set: 'nm_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
+      citation: 'NMSA 1978, § 1-8-1(A)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 14471400
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18508/1/document.do'
+      quote: 'state treasurer . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 144,714'
+      citation: 'NMSA 1978, § 8-1-1(A)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+      - kind: 'residency'
+        value: 'resident of New Mexico continuously for the five years before the election'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q17090715'
+    roster_url: null
+  - key: 'commissioner-of-public-lands'
+    office_type: 'oil-gas-land-commission'
+    applies_to: null
+    title: 'New Mexico Commissioner of Public Lands'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+        citation: 'N.M. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'Such officers shall, after having served two terms in a state office, be ineligible to hold that state office until one full term has intervened.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'The executive department shall consist of a governor, lieutenant governor, secretary of state, state auditor, state treasurer, attorney general and commissioner of public lands, who shall, unless otherwise provided in the constitution of New Mexico, be elected for terms of four years beginning on the first day of January next after their election.'
+      citation: 'N.M. Const. art. V, sec. 1'
+    schedule: 'nm_state_executive'
+    track_set: 'nm_partisan'
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
+      citation: 'NMSA 1978, § 1-8-1(A)'
+    powers: []
+    pay:
+      kind: 'salary'
+      amount_cents: 14971400
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18508/1/document.do'
+      quote: 'commissioner of public lands . . . . . . . . . . . . . . . . . . . . . . . . . . . . 149,714.'
+      citation: 'NMSA 1978, § 8-1-1(A)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+      - kind: 'residency'
+        value: 'resident of New Mexico continuously for the five years before the election'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to any office specified in Section One, hereof, unless he be a citizen of the United States, at least thirty years of age, nor unless he shall have resided continuously in New Mexico for five years next preceding his election;'
+        citation: 'N.M. Const. art. V, sec. 3'
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q17090701'
+    roster_url: null
+  - key: 'pera-board-state-coverage-plan-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'New Mexico PERA Retirement Board, State Coverage Plan Member'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+        quote: '(3) four members under a state coverage plan to be elected by the members under state coverage plans;'
+        citation: 'NMSA 1978, § 10-11-130(B)(3)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+      quote: 'D. The regular term of office of the elected members of the retirement board is four years.'
+      citation: 'NMSA 1978, § 10-11-130(D)'
+    term_limit_terms: null
+    schedule: 'nm_pension_board'
+    track_set: 'nm_pension_trustee'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+      quote: 'F. Members of the retirement board serve without salary for their services as retirement board members, but they shall receive those amounts authorized under the Per Diem and Mileage Act [10-8-1 through 10-8-8 NMSA 1978].'
+      citation: 'NMSA 1978, § 10-11-130(F)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a member under a state coverage plan, elected by the members under state coverage plans'
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+        quote: '(3) four members under a state coverage plan to be elected by the members under state coverage plans;'
+        citation: 'NMSA 1978, § 10-11-130(B)(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'pera-board-municipal-coverage-plan-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'New Mexico PERA Retirement Board, Municipal Coverage Plan Member'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+        quote: '(4) four members under a municipal coverage plan to be elected by the members under municipal coverage plans; provided that one member shall be a municipal member employed by a county; and'
+        citation: 'NMSA 1978, § 10-11-130(B)(4)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+      quote: 'D. The regular term of office of the elected members of the retirement board is four years.'
+      citation: 'NMSA 1978, § 10-11-130(D)'
+    term_limit_terms: null
+    schedule: 'nm_pension_board'
+    track_set: 'nm_pension_trustee'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+      quote: 'F. Members of the retirement board serve without salary for their services as retirement board members, but they shall receive those amounts authorized under the Per Diem and Mileage Act [10-8-1 through 10-8-8 NMSA 1978].'
+      citation: 'NMSA 1978, § 10-11-130(F)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a member under a municipal coverage plan, elected by the members under municipal coverage plans; one of the four is a municipal member employed by a county'
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+        quote: '(4) four members under a municipal coverage plan to be elected by the members under municipal coverage plans; provided that one member shall be a municipal member employed by a county; and'
+        citation: 'NMSA 1978, § 10-11-130(B)(4)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'pera-board-retired-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'New Mexico PERA Retirement Board, Retired Member'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+        quote: '(5) two retired members to be elected by the retired members of the association.'
+        citation: 'NMSA 1978, § 10-11-130(B)(5)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+      quote: 'D. The regular term of office of the elected members of the retirement board is four years.'
+      citation: 'NMSA 1978, § 10-11-130(D)'
+    term_limit_terms: null
+    schedule: 'nm_pension_board'
+    track_set: 'nm_pension_trustee'
+    partisan: null
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+      quote: 'F. Members of the retirement board serve without salary for their services as retirement board members, but they shall receive those amounts authorized under the Per Diem and Mileage Act [10-8-1 through 10-8-8 NMSA 1978].'
+      citation: 'NMSA 1978, § 10-11-130(F)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a retired member of the association, elected by the retired members'
+        source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do'
+        quote: '(5) two retired members to be elected by the retired members of the association.'
+        citation: 'NMSA 1978, § 10-11-130(B)(5)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'New Mexico State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'those senators from all other counties for the terms of four years, and members of the house of representatives for a term of two years.'
+      citation: 'N.M. Const. art. IV, sec. 4'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
+      citation: 'NMSA 1978, § 1-8-1(A)'
+    pay: null
+    schedule: 'nm_legislature'
+    track_set: 'nm_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '25'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'A. Senators shall not be less than twenty-five years of age and representatives not less than twenty-one years of age at the time of their election.'
+        citation: 'N.M. Const. art. IV, sec. 3(A)'
+      - kind: 'residency'
+        value: 'resident of the district; a member who removes his residence from it is deemed to have resigned'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'If any senator or representative permanently removes his residence from or maintains no residence in the district from which he was elected, then he shall be deemed to have resigned'
+        citation: 'N.M. Const. art. IV, sec. 3(A)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold an office of trust or profit with the state, a county or the national government, except notary public and unsalaried militia officer'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to serve in the legislature who, at the time of qualifying, holds any office of trust or profit with the state, county or national governments, except notaries public and officers of the militia who receive no salary.'
+        citation: 'N.M. Const. art. IV, sec. 3(A)'
+  - office_type: 'state-house'
+    title: 'New Mexico State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2026
+    term_years:
+      value: 2
+      source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+      quote: 'those senators from all other counties for the terms of four years, and members of the house of representatives for a term of two years.'
+      citation: 'N.M. Const. art. IV, sec. 4'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
+      citation: 'NMSA 1978, § 1-8-1(A)'
+    pay: null
+    schedule: 'nm_legislature'
+    track_set: 'nm_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '21'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'A. Senators shall not be less than twenty-five years of age and representatives not less than twenty-one years of age at the time of their election.'
+        citation: 'N.M. Const. art. IV, sec. 3(A)'
+      - kind: 'residency'
+        value: 'resident of the district; a member who removes his residence from it is deemed to have resigned'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'If any senator or representative permanently removes his residence from or maintains no residence in the district from which he was elected, then he shall be deemed to have resigned'
+        citation: 'N.M. Const. art. IV, sec. 3(A)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold an office of trust or profit with the state, a county or the national government, except notary public and unsalaried militia officer'
+        source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+        quote: 'No person shall be eligible to serve in the legislature who, at the time of qualifying, holds any office of trust or profit with the state, county or national governments, except notaries public and officers of the militia who receive no salary.'
+        citation: 'N.M. Const. art. IV, sec. 3(A)'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
+      citation: 'NMSA 1978, § 1-8-1(A)'
+    schedule: 'nm_federal'
+    track_set: 'nm_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+      quote: 'A. Any major political party in New Mexico, as defined in Section 1-7-7 NMSA 1978, shall nominate its candidates, other than its presidential candidates, by secret ballot at the next succeeding primary election as prescribed in the Primary Election Law [1-8-10 to 1-8-52 NMSA 1978].'
+      citation: 'NMSA 1978, § 1-8-1(A)'
+    schedule: 'nm_federal'
+    track_set: 'nm_partisan'
+eligibility_common:
+  - kind: 'registered_voter'
+    value: 'qualified elector of New Mexico'
+    source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
+    quote: 'Every citizen of the United States who is a legal resident of the state and is a qualified elector therein, shall be qualified to hold any elective public office except as otherwise provided in this constitution.'
+    citation: 'N.M. Const. art. VII, sec. 2(A)'

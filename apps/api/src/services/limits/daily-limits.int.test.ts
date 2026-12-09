@@ -1,10 +1,19 @@
-import { follows } from '@citizenrun/db';
-import { insertUser, makeFollow } from '@citizenrun/db/testing';
-import { LIMITS } from '@citizenrun/shared';
+import { comments, follows, likes, posts, reports } from '@citizenrun/db';
+import {
+  insertPost,
+  insertUser,
+  makeComment,
+  makeFollow,
+  makeLike,
+  makePost,
+  makeReport,
+} from '@citizenrun/db/testing';
+import { LIMITS, newId } from '@citizenrun/shared';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { checkDailyLimit } from './daily-limits.ts';
+import type { DailyLimitKind } from './daily-limits.ts';
 
 // L-social-limits, the follows kind.
 const SECOND_MS = 1000;
@@ -89,5 +98,205 @@ describe('checkDailyLimit', () => {
     );
     await insertFollows(viewer.userId, times);
     expect(await checkDailyLimit(testApp.deps.db, 'follows', viewer, NOW)).toEqual({ ok: true });
+  });
+});
+
+type SocialKind = Exclude<DailyLimitKind, 'follows'>;
+
+// A user created `ageMs` before NOW.
+async function userAged(ageMs: number) {
+  const createdAt = new Date(NOW.getTime() - ageMs);
+  const user = await insertUser(testApp.deps.db, { createdAt, onboardedAt: createdAt });
+  return { userId: user.id, createdAt };
+}
+
+/** Writes one row of `kind` by `userId` at each time; ids come from idAt, so the uuid floor sees them at those times. */
+async function insertRows(kind: SocialKind, userId: string, times: readonly Date[]): Promise<void> {
+  const db = testApp.deps.db;
+  switch (kind) {
+    case 'posts':
+      await db
+        .insert(posts)
+        .values(times.map((createdAt) => makePost({ authorId: userId, createdAt })));
+      return;
+    case 'comments': {
+      const post = await insertPost(db);
+      await db
+        .insert(comments)
+        .values(
+          times.map((createdAt) => makeComment({ postId: post.id, authorId: userId, createdAt })),
+        );
+      return;
+    }
+    case 'likes': {
+      // One post per like: a user likes a post once.
+      const author = await insertUser(db);
+      const liked = times.map(() => makePost({ authorId: author.id }));
+      await db.insert(posts).values(liked);
+      await db
+        .insert(likes)
+        .values(
+          times.map((createdAt, index) =>
+            makeLike({ userId, postId: liked[index]?.id ?? newId(), createdAt }),
+          ),
+        );
+      return;
+    }
+    case 'reports':
+      // One target per report: a reporter reports a target once.
+      await db
+        .insert(reports)
+        .values(
+          times.map((createdAt) =>
+            makeReport({ reporterId: userId, targetId: newId(), createdAt }),
+          ),
+        );
+      return;
+  }
+}
+
+/** `count` times inside the window, the oldest 23 hours before NOW. */
+function windowTimes(count: number): Date[] {
+  return Array.from({ length: count }, (_, index) =>
+    index === 0
+      ? new Date(NOW.getTime() - 23 * HOUR_MS)
+      : new Date(NOW.getTime() - index * SECOND_MS),
+  );
+}
+
+// The limits of L-social-limits: [kind, new account, established account].
+const SOCIAL_LIMITS: readonly (readonly [SocialKind, number, number])[] = [
+  ['posts', 5, 20],
+  ['comments', 30, 200],
+  ['likes', 1_000, 1_000],
+  ['reports', 20, 20],
+];
+const ACCOUNTS = [
+  ['a new account', 2 * DAY_MS],
+  ['an established account', 30 * DAY_MS],
+] as const;
+
+describe.each(SOCIAL_LIMITS)('checkDailyLimit %s', (kind, newLimit, establishedLimit) => {
+  describe.each(ACCOUNTS)('for %s', (_label, ageMs) => {
+    const limit = ageMs < 7 * DAY_MS ? newLimit : establishedLimit;
+
+    it(`${kind} at the limit minus one passes`, async () => {
+      const viewer = await userAged(ageMs);
+      await insertRows(kind, viewer.userId, windowTimes(limit - 1));
+      expect(await checkDailyLimit(testApp.deps.db, kind, viewer, NOW)).toEqual({ ok: true });
+    });
+
+    it(`${kind} at the limit is refused with Retry-After`, async () => {
+      const viewer = await userAged(ageMs);
+      await insertRows(kind, viewer.userId, windowTimes(limit));
+      expect(await checkDailyLimit(testApp.deps.db, kind, viewer, NOW)).toEqual({
+        ok: false,
+        retryAfterSeconds: 3_600,
+      });
+    });
+  });
+});
+
+describe('checkDailyLimit, the social kinds', () => {
+  it('the limits are the shared numbers', () => {
+    expect(LIMITS.postsPerDay).toEqual({ newAccount: 5, established: 20 });
+    expect(LIMITS.commentsPerDay).toEqual({ newAccount: 30, established: 200 });
+    expect(LIMITS.likesPerDay).toBe(1_000);
+    expect(LIMITS.reportsPerDay).toBe(20);
+  });
+
+  it('a row older than 24 hours does not count', async () => {
+    const viewer = await userAged(30 * DAY_MS);
+    const old = new Date(NOW.getTime() - DAY_MS - SECOND_MS);
+    await insertRows(
+      'posts',
+      viewer.userId,
+      Array.from({ length: 20 }, () => old),
+    );
+    expect(await checkDailyLimit(testApp.deps.db, 'posts', viewer, NOW)).toEqual({ ok: true });
+  });
+
+  it('new-account limits use account age', async () => {
+    const young = await userAged(6 * DAY_MS + 23 * HOUR_MS);
+    const week = await userAged(7 * DAY_MS);
+    await insertRows('posts', young.userId, windowTimes(5));
+    await insertRows('posts', week.userId, windowTimes(5));
+    expect(await checkDailyLimit(testApp.deps.db, 'posts', young, NOW)).toMatchObject({
+      ok: false,
+    });
+    expect(await checkDailyLimit(testApp.deps.db, 'posts', week, NOW)).toEqual({ ok: true });
+    await insertRows('posts', week.userId, windowTimes(15));
+    expect(await checkDailyLimit(testApp.deps.db, 'posts', week, NOW)).toMatchObject({
+      ok: false,
+    });
+  });
+
+  it('a post counts whatever its status and kind', async () => {
+    const viewer = await userAged(2 * DAY_MS);
+    const at = new Date(NOW.getTime() - HOUR_MS);
+    const original = await insertPost(testApp.deps.db);
+    await testApp.deps.db
+      .insert(posts)
+      .values([
+        makePost({ authorId: viewer.userId, createdAt: at, status: 'processing' }),
+        makePost({ authorId: viewer.userId, createdAt: at, status: 'held' }),
+        makePost({ authorId: viewer.userId, createdAt: at, status: 'failed' }),
+        makePost({ authorId: viewer.userId, createdAt: at, status: 'removed' }),
+      ]);
+    expect(await checkDailyLimit(testApp.deps.db, 'posts', viewer, NOW)).toEqual({ ok: true });
+    // A repost is the fifth row of the author's.
+    await testApp.deps.db.insert(posts).values({
+      ...makePost({ authorId: viewer.userId, createdAt: at, caption: null }),
+      kind: 'repost',
+      repostOf: original.id,
+    });
+    expect(await checkDailyLimit(testApp.deps.db, 'posts', viewer, NOW)).toMatchObject({
+      ok: false,
+    });
+  });
+
+  it('a comment counts whatever its status, replies included', async () => {
+    const viewer = await userAged(2 * DAY_MS);
+    const at = new Date(NOW.getTime() - HOUR_MS);
+    const post = await insertPost(testApp.deps.db);
+    await insertRows('comments', viewer.userId, windowTimes(25));
+    const parent = makeComment({ postId: post.id, authorId: viewer.userId, createdAt: at });
+    await testApp.deps.db
+      .insert(comments)
+      .values([
+        parent,
+        makeComment({ postId: post.id, authorId: viewer.userId, createdAt: at, status: 'pending' }),
+        makeComment({ postId: post.id, authorId: viewer.userId, createdAt: at, status: 'held' }),
+        makeComment({ postId: post.id, authorId: viewer.userId, createdAt: at, status: 'removed' }),
+      ]);
+    expect(await checkDailyLimit(testApp.deps.db, 'comments', viewer, NOW)).toEqual({ ok: true });
+    await testApp.deps.db.insert(comments).values(
+      makeComment({
+        postId: post.id,
+        authorId: viewer.userId,
+        createdAt: at,
+        parentId: parent.id,
+      }),
+    );
+    expect(await checkDailyLimit(testApp.deps.db, 'comments', viewer, NOW)).toMatchObject({
+      ok: false,
+    });
+  });
+
+  it('follows still count every target type', async () => {
+    const viewer = await follower(2);
+    await testApp.deps.db.insert(follows).values([
+      ...Array.from({ length: 99 }, (_, index) =>
+        makeFollow({
+          followerId: viewer.userId,
+          targetType: 'office',
+          createdAt: new Date(NOW.getTime() - (index + 1) * SECOND_MS),
+        }),
+      ),
+      makeFollow({ followerId: viewer.userId, targetType: 'user', createdAt: NOW }),
+    ]);
+    expect(await checkDailyLimit(testApp.deps.db, 'follows', viewer, NOW)).toMatchObject({
+      ok: false,
+    });
   });
 });

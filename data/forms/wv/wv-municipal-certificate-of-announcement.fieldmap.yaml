@@ -1,0 +1,49 @@
+form_id: wv-municipal-certificate-of-announcement
+sha256: 9cecc4bf45ca796246a4b941313670178fb7b547522c2a30339c1fc6c464041b
+flatten: true
+rows_per_sheet: null
+never_fill:
+  # Page 2, the date of the ballot drawing, which the recorder or clerk sets.
+  - candidate drawing will be held on
+  - undefined_3
+fields:
+  - {
+      pdf_name: 2  Name of Office Sought,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Item 2, name of office sought.',
+    }
+  - {
+      pdf_name: Ward,
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'Item 2, ward of the office sought.',
+    }
+  - {
+      pdf_name: 3 Candidates Legal Name,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'Item 3, legal name (first, middle and last).',
+    }
+  - {
+      pdf_name: '1',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'Item 6, current residence address, first line.',
+    }
+  - {
+      pdf_name: undefined,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'Item 8, party affiliation, for partisan elections only.',
+    }

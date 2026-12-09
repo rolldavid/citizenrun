@@ -1,10 +1,10 @@
-import type { KindBundleStats, MoneyFileName } from '@citizenrun/shared/kinds';
+import type { KindBundleStats, MoneyFileNameR7 } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
 import { personArrays } from './load-money-resolve.ts';
 
-// Step 6 of PIPE-money-loader: one statement per table, in MONEY_FILES_R6 order, inside the load
+// Step 6 of PIPE-money-loader: one statement per table, in MONEY_FILES_R7 order, inside the load
 // transaction. Each upsert writes every column its row schema carries, maps `_key` references
 // back to ids by joins on source_key (people through the person map), and writes a row only when a
 // value differs, so loading the same content twice writes nothing. No civic id is computed here:
@@ -16,11 +16,11 @@ export type MoneyUpsertContext = {
   readonly bundleId: string;
   readonly now: Date;
   /** The files the manifest lists; any other table is left untouched. */
-  readonly files: ReadonlySet<MoneyFileName>;
+  readonly files: ReadonlySet<MoneyFileNameR7>;
   /** Person key to resolved person id. */
   readonly persons: ReadonlyMap<string, string>;
   /** Rows staged per file. */
-  readonly rows: Readonly<Partial<Record<MoneyFileName, number>>>;
+  readonly rows: Readonly<Partial<Record<MoneyFileNameR7, number>>>;
 };
 
 type Col = { readonly name: string; readonly value: SQL };
@@ -77,11 +77,11 @@ const ident = (name: string): SQL => sql`${sql.identifier(name)}`;
 const join = (items: readonly SQL[]): SQL => sql.join([...items], sql`, `);
 
 /** The staged rows of `file` in this bundle, aliased `s`. */
-const fromStaged = (bundleId: string, file: MoneyFileName): SQL =>
+const fromStaged = (bundleId: string, file: MoneyFileNameR7): SQL =>
   sql`staging.money_records_rows s where s.bundle_id = ${bundleId}::uuid and s.file = ${file} and s.part = ''`;
 
 /** `not exists` a staged row of `file` whose source_key is `t.source_key`. */
-const notStaged = (bundleId: string, file: MoneyFileName, key: SQL = sql`t.source_key`): SQL =>
+const notStaged = (bundleId: string, file: MoneyFileNameR7, key: SQL = sql`t.source_key`): SQL =>
   sql`not exists (select 1 from staging.money_records_rows s
                   where s.bundle_id = ${bundleId}::uuid and s.file = ${file} and s.part = ''
                     and s.source_key = ${key})`;
@@ -147,7 +147,7 @@ function personMap(persons: ReadonlyMap<string, string>): SQL {
 const ENTITY_ID = sql`(select e.id from donor_entities e where e.source_key = s.data ->> 'entity_key')`;
 
 /** The upsert spec of each file that loads a table by id. */
-function specs(c: MoneyUpsertContext): Partial<Record<MoneyFileName, UpsertSpec>> {
+function specs(c: MoneyUpsertContext): Partial<Record<MoneyFileNameR7, UpsertSpec>> {
   const b = c.bundleId;
   return {
     entity_groups: {
@@ -430,6 +430,46 @@ function specs(c: MoneyUpsertContext): Partial<Record<MoneyFileName, UpsertSpec>
       ],
       from: fromStaged(b, 'money_comparisons'),
     },
+    entity_topic_links: {
+      table: 'entity_topic_links',
+      conflict: ['id'],
+      columns: [
+        ...idAndKey,
+        fixed('entity_id', ENTITY_ID),
+        text('issue_id'),
+        text('basis'),
+        text('term'),
+        text('quote'),
+        text('quote_url'),
+        day('quote_read_on'),
+        text('saved_copy_sha256'),
+        text('connected_org_name'),
+        text('connected_org_source'),
+        text('status'),
+        text('method'),
+        day('reviewed_on'),
+      ],
+      from: fromStaged(b, 'entity_topic_links'),
+    },
+    issue_money_lists: {
+      table: 'issue_money_lists',
+      conflict: ['id'],
+      columns: [
+        ...idAndKey,
+        text('issue_id'),
+        text('subject'),
+        textArray('scan_terms'),
+        textArray('exclusions'),
+        int('queued_count'),
+        int('listed_count'),
+        int('rejected_count'),
+        json('equal_treatment'),
+        day('approved_on'),
+        text('rubric_version'),
+        instant('checked_at'),
+      ],
+      from: fromStaged(b, 'issue_money_lists'),
+    },
     label_changes: {
       table: 'label_changes',
       conflict: ['id'],
@@ -456,7 +496,7 @@ function specs(c: MoneyUpsertContext): Partial<Record<MoneyFileName, UpsertSpec>
 }
 
 /** The tables deleted from before their upsert (rows the file no longer has), by the key the file stages. */
-const DELETE_FIRST: Readonly<Partial<Record<MoneyFileName, SQL>>> = {
+const DELETE_FIRST: Readonly<Partial<Record<MoneyFileNameR7, SQL>>> = {
   entity_links: sql`t.source_key`,
   money_scopes: sql`t.source_key`,
   money_filers: sql`t.source_key`,
@@ -464,6 +504,8 @@ const DELETE_FIRST: Readonly<Partial<Record<MoneyFileName, SQL>>> = {
   finance_filer_links: sql`t.source_key`,
   money_person_cycles: sql`t.source_key`,
   money_comparisons: sql`t.source_key`,
+  entity_topic_links: sql`t.source_key`,
+  issue_money_lists: sql`t.source_key`,
 };
 
 /** The donor names of every staged entity: the pairs the file no longer has deleted, the staged pairs inserted. */
@@ -510,7 +552,7 @@ async function upsertNames(tx: Tx, c: MoneyUpsertContext): Promise<UpsertCounts[
 }
 
 /**
- * Step 6: every listed file's table, in MONEY_FILES_R6 order. Groups and entities are retired,
+ * Step 6: every listed file's table, in MONEY_FILES_R7 order. Groups and entities are retired,
  * never deleted, and un-retired when they return; the other tables delete the rows the file no
  * longer has before their upsert, so a secondary unique key never meets a row the same
  * transaction deletes; receipts are deleted only within the scopes the bundle lists; the change
@@ -532,8 +574,10 @@ export async function applyMoneyUpsert(tx: Tx, c: MoneyUpsertContext): Promise<U
     'money_receipts',
     'money_person_cycles',
     'money_comparisons',
+    'entity_topic_links',
+    'issue_money_lists',
     'label_changes',
-  ] as const satisfies readonly MoneyFileName[]) {
+  ] as const satisfies readonly MoneyFileNameR7[]) {
     if (!c.files.has(file)) {
       continue;
     }

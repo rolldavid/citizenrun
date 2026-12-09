@@ -111,6 +111,10 @@ function originKind(origin: StageId, meta: FieldMetaRow | undefined): EvidenceKi
     case 's10-bundle':
     case 's11-lean':
     case 's12-forms':
+    case 's13-records-congress':
+    case 's13-records-openstates':
+    case 's13-records':
+    case 's13-own-words':
       throw new EvidenceOriginError(origin);
     default:
       return assertNever(origin);

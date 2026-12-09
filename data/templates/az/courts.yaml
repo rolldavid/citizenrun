@@ -1,0 +1,1653 @@
+# Arizona courts family (D-950): the Supreme Court and the Court of Appeals, whose justices and
+# judges stand for retention (the Court of Appeals on the county unions A.R.S. 12-120.02 elects them
+# from); the superior court of each county as an extension entry of the county type, standing for
+# retention in Maricopa, Pima, Pinal and Coconino counties and elected in the other eleven; and the
+# justices of the peace, one per justice precinct the board of supervisors draws (A.R.S. 22-101),
+# as the county type's placeholder entry for the body.
+schema_version: 1
+state: 'AZ'
+calendar_pages:
+  - url: 'https://greenlee.az.gov/ova_dep/elections/'
+    scope: 'county'
+    notes: 'Greenlee County Elections: the election dates and the offices on each ballot, including superior court judge and justices of the peace'
+  - url: 'https://www.mohave.gov/departments/elections/election-dates/'
+    scope: 'county'
+    notes: 'Mohave County Elections: the filing windows for partisan and nonpartisan offices'
+county_sets:
+  - id: 'court-appeals-division-1-maricopa'
+    name: 'Court of Appeals, Division One: Maricopa County'
+    counties:
+      - '04013'
+    source_url: 'https://www.azleg.gov/ars/12/00120-02.htm'
+    quote: 'In division 1, of the nineteen judges, ten of the judges shall be residents of and elected for retention from Maricopa county, five of the judges shall be residents of the remaining counties in the division and shall be elected for retention by the voters of the counties in division 1, excluding Maricopa county, and four of the judges shall be at-large judges and be residents of any county in the division.'
+    citation: 'A.R.S. § 12-120.02(A)'
+  - id: 'court-appeals-division-1-other'
+    name: 'Court of Appeals, Division One: Apache, Coconino, La Paz, Mohave, Navajo, Yavapai and Yuma counties'
+    counties:
+      - '04001'
+      - '04005'
+      - '04012'
+      - '04015'
+      - '04017'
+      - '04025'
+      - '04027'
+    source_url: 'https://www.azleg.gov/ars/12/00120.htm'
+    quote: 'Division 1 shall consist of the counties of Maricopa, Yuma, La Paz, Mohave, Coconino, Yavapai, Navajo and Apache.'
+    citation: 'A.R.S. § 12-120(C); § 12-120.02(A)'
+  - id: 'court-appeals-division-2-pima'
+    name: 'Court of Appeals, Division Two: Pima County'
+    counties:
+      - '04019'
+    source_url: 'https://www.azleg.gov/ars/12/00120-02.htm'
+    quote: 'In division 2, of the nine judges, four of the judges shall be residents of and elected from Pima county, two of the judges shall be residents of the remaining counties in the division and shall be elected by the voters of the counties in division 2, excluding Pima county, and three of the judges shall be at-large judges and be residents of any county in the division.'
+    citation: 'A.R.S. § 12-120.02(B)'
+  - id: 'court-appeals-division-2-other'
+    name: 'Court of Appeals, Division Two: Cochise, Gila, Graham, Greenlee, Pinal and Santa Cruz counties'
+    counties:
+      - '04003'
+      - '04007'
+      - '04009'
+      - '04011'
+      - '04021'
+      - '04023'
+    source_url: 'https://www.azleg.gov/ars/12/00120.htm'
+    quote: 'Division 2 shall consist of the counties of Pima, Pinal, Cochise, Santa Cruz, Greenlee, Graham and Gila.'
+    citation: 'A.R.S. § 12-120(D); § 12-120.02(B)'
+statewide:
+  - key: 'supreme-court-justice'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Justice, Arizona Supreme Court'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://www.azleg.gov/ars/12/00101.htm'
+        quote: 'The supreme court shall consist of seven justices.'
+        citation: 'A.R.S. § 12-101'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: 'https://www.azleg.gov/ars/12/00101.htm'
+      quote: 'The supreme court shall consist of seven justices.'
+      citation: 'A.R.S. § 12-101'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.azleg.gov/const/6/4.htm'
+      quote: 'Justices of the supreme court shall hold office for a regular term of six years except as provided by this article.'
+      citation: 'Ariz. Const. art. VI, sec. 4'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.azleg.gov/ars/12/00101.htm'
+      quote: 'The term of office of each justice shall be six years and shall take effect on the first Monday in January of the year in which it begins.'
+      citation: 'A.R.S. § 12-101'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://www.azleg.gov/const/6/38.htm'
+        quote: 'If a majority of those voting on the question votes "Yes," such justice or judge shall remain in office for another term, subject to removal as provided by this constitution.'
+        citation: 'Ariz. Const. art. VI, sec. 38(C)'
+      comparison: 'more_than'
+    schedule: 'az_court_retention'
+    track_set: 'az_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://www.azleg.gov/const/6/38.htm'
+      quote: 'The name of any justice or judge whose declaration is filed as provided in this section shall be placed on the appropriate official ballot at the next regular general election under a nonpartisan designation and in substantially the following form:'
+      citation: 'Ariz. Const. art. VI, sec. 38(B)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'a resident of Arizona for 10 years before taking office'
+        source_url: 'https://www.azleg.gov/const/6/6.htm'
+        quote: 'A justice of the supreme court shall be a person of good moral character and admitted to the practice of law in and a resident of the state of Arizona for ten years next preceding his taking office.'
+        citation: 'Ariz. Const. art. VI, sec. 6'
+      - kind: 'other'
+        value: 'admitted to the practice of law in Arizona for 10 years before taking office'
+        source_url: 'https://www.azleg.gov/const/6/6.htm'
+        quote: 'A justice of the supreme court shall be a person of good moral character and admitted to the practice of law in and a resident of the state of Arizona for ten years next preceding his taking office.'
+        citation: 'Ariz. Const. art. VI, sec. 6'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law or hold an office in a political party'
+        source_url: 'https://www.azleg.gov/const/6/28.htm'
+        quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+        citation: 'Ariz. Const. art. VI, sec. 28'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.azcourts.gov/meetthejustices'
+    elected_in_part:
+      value: true
+      source_url: 'https://www.azleg.gov/const/6/37.htm'
+      quote: 'Each justice or judge so appointed shall initially hold office for a term ending sixty days following the next regular general election after the expiration of a term of two years in office.'
+      citation: 'Ariz. Const. art. VI, sec. 37(C)'
+  - key: 'court-of-appeals-division-1-maricopa-judge'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Judge, Arizona Court of Appeals, Division One (Maricopa County)'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 10
+        source_url: 'https://www.azleg.gov/ars/12/00120-02.htm'
+        quote: 'In division 1, of the nineteen judges, ten of the judges shall be residents of and elected for retention from Maricopa county, five of the judges shall be residents of the remaining counties in the division and shall be elected for retention by the voters of the counties in division 1, excluding Maricopa county, and four of the judges shall be at-large judges and be residents of any county in the division.'
+        citation: 'A.R.S. § 12-120.02(A)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+      quote: 'Except for the initial term, each judge shall hold office for a term of six years to commence on the first Monday in January following his retention election and until his successor is appointed and qualified.'
+      citation: 'A.R.S. § 12-120.01(B)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+      quote: 'Except for the initial term, each judge shall hold office for a term of six years to commence on the first Monday in January following his retention election and until his successor is appointed and qualified.'
+      citation: 'A.R.S. § 12-120.01(B)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://www.azleg.gov/const/6/38.htm'
+        quote: 'If a majority of those voting on the question votes "Yes," such justice or judge shall remain in office for another term, subject to removal as provided by this constitution.'
+        citation: 'Ariz. Const. art. VI, sec. 38(C)'
+      comparison: 'more_than'
+    schedule: 'az_court_retention'
+    track_set: 'az_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://www.azleg.gov/const/6/38.htm'
+      quote: 'The name of any justice or judge whose declaration is filed as provided in this section shall be placed on the appropriate official ballot at the next regular general election under a nonpartisan designation and in substantially the following form:'
+      citation: 'Ariz. Const. art. VI, sec. 38(B)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+        quote: '1. Not less than thirty years of age.'
+        citation: 'A.R.S. § 12-120.01(A)(1)'
+      - kind: 'residency'
+        value: 'a qualified elector and resident of the county of residence for 3 years before taking office'
+        source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+        quote: '3. A qualified elector of the county of his residence, and a resident of such county for not less than three years next preceding taking office.'
+        citation: 'A.R.S. § 12-120.01(A)(3)'
+      - kind: 'residency'
+        value: 'a resident of the division'
+        source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+        quote: '4. A resident of the division in which he is elected.'
+        citation: 'A.R.S. § 12-120.01(A)(4)'
+      - kind: 'other'
+        value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+        source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+        quote: '5. Admitted to the practice of law in the state of Arizona for not less than five years next preceding taking office.'
+        citation: 'A.R.S. § 12-120.01(A)(5)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law or hold an office in a political party'
+        source_url: 'https://www.azleg.gov/const/6/28.htm'
+        quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+        citation: 'Ariz. Const. art. VI, sec. 28'
+    district:
+      county_union: 'court-appeals-division-1-maricopa'
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.azleg.gov/const/6/37.htm'
+      quote: 'Each justice or judge so appointed shall initially hold office for a term ending sixty days following the next regular general election after the expiration of a term of two years in office.'
+      citation: 'Ariz. Const. art. VI, sec. 37(C)'
+  - key: 'court-of-appeals-division-1-judge'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Judge, Arizona Court of Appeals, Division One (outside Maricopa County)'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 5
+        source_url: 'https://www.azleg.gov/ars/12/00120-02.htm'
+        quote: 'In division 1, of the nineteen judges, ten of the judges shall be residents of and elected for retention from Maricopa county, five of the judges shall be residents of the remaining counties in the division and shall be elected for retention by the voters of the counties in division 1, excluding Maricopa county, and four of the judges shall be at-large judges and be residents of any county in the division.'
+        citation: 'A.R.S. § 12-120.02(A)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+      quote: 'Except for the initial term, each judge shall hold office for a term of six years to commence on the first Monday in January following his retention election and until his successor is appointed and qualified.'
+      citation: 'A.R.S. § 12-120.01(B)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+      quote: 'Except for the initial term, each judge shall hold office for a term of six years to commence on the first Monday in January following his retention election and until his successor is appointed and qualified.'
+      citation: 'A.R.S. § 12-120.01(B)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://www.azleg.gov/const/6/38.htm'
+        quote: 'If a majority of those voting on the question votes "Yes," such justice or judge shall remain in office for another term, subject to removal as provided by this constitution.'
+        citation: 'Ariz. Const. art. VI, sec. 38(C)'
+      comparison: 'more_than'
+    schedule: 'az_court_retention'
+    track_set: 'az_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://www.azleg.gov/const/6/38.htm'
+      quote: 'The name of any justice or judge whose declaration is filed as provided in this section shall be placed on the appropriate official ballot at the next regular general election under a nonpartisan designation and in substantially the following form:'
+      citation: 'Ariz. Const. art. VI, sec. 38(B)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+        quote: '1. Not less than thirty years of age.'
+        citation: 'A.R.S. § 12-120.01(A)(1)'
+      - kind: 'residency'
+        value: 'a qualified elector and resident of the county of residence for 3 years before taking office'
+        source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+        quote: '3. A qualified elector of the county of his residence, and a resident of such county for not less than three years next preceding taking office.'
+        citation: 'A.R.S. § 12-120.01(A)(3)'
+      - kind: 'residency'
+        value: 'a resident of the division'
+        source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+        quote: '4. A resident of the division in which he is elected.'
+        citation: 'A.R.S. § 12-120.01(A)(4)'
+      - kind: 'other'
+        value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+        source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+        quote: '5. Admitted to the practice of law in the state of Arizona for not less than five years next preceding taking office.'
+        citation: 'A.R.S. § 12-120.01(A)(5)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law or hold an office in a political party'
+        source_url: 'https://www.azleg.gov/const/6/28.htm'
+        quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+        citation: 'Ariz. Const. art. VI, sec. 28'
+    district:
+      county_union: 'court-appeals-division-1-other'
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.azleg.gov/const/6/37.htm'
+      quote: 'Each justice or judge so appointed shall initially hold office for a term ending sixty days following the next regular general election after the expiration of a term of two years in office.'
+      citation: 'Ariz. Const. art. VI, sec. 37(C)'
+  - key: 'court-of-appeals-division-2-pima-judge'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Judge, Arizona Court of Appeals, Division Two (Pima County)'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://www.azleg.gov/ars/12/00120-02.htm'
+        quote: 'In division 2, of the nine judges, four of the judges shall be residents of and elected from Pima county, two of the judges shall be residents of the remaining counties in the division and shall be elected by the voters of the counties in division 2, excluding Pima county, and three of the judges shall be at-large judges and be residents of any county in the division.'
+        citation: 'A.R.S. § 12-120.02(B)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+      quote: 'Except for the initial term, each judge shall hold office for a term of six years to commence on the first Monday in January following his retention election and until his successor is appointed and qualified.'
+      citation: 'A.R.S. § 12-120.01(B)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+      quote: 'Except for the initial term, each judge shall hold office for a term of six years to commence on the first Monday in January following his retention election and until his successor is appointed and qualified.'
+      citation: 'A.R.S. § 12-120.01(B)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://www.azleg.gov/const/6/38.htm'
+        quote: 'If a majority of those voting on the question votes "Yes," such justice or judge shall remain in office for another term, subject to removal as provided by this constitution.'
+        citation: 'Ariz. Const. art. VI, sec. 38(C)'
+      comparison: 'more_than'
+    schedule: 'az_court_retention'
+    track_set: 'az_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://www.azleg.gov/const/6/38.htm'
+      quote: 'The name of any justice or judge whose declaration is filed as provided in this section shall be placed on the appropriate official ballot at the next regular general election under a nonpartisan designation and in substantially the following form:'
+      citation: 'Ariz. Const. art. VI, sec. 38(B)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+        quote: '1. Not less than thirty years of age.'
+        citation: 'A.R.S. § 12-120.01(A)(1)'
+      - kind: 'residency'
+        value: 'a qualified elector and resident of the county of residence for 3 years before taking office'
+        source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+        quote: '3. A qualified elector of the county of his residence, and a resident of such county for not less than three years next preceding taking office.'
+        citation: 'A.R.S. § 12-120.01(A)(3)'
+      - kind: 'residency'
+        value: 'a resident of the division'
+        source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+        quote: '4. A resident of the division in which he is elected.'
+        citation: 'A.R.S. § 12-120.01(A)(4)'
+      - kind: 'other'
+        value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+        source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+        quote: '5. Admitted to the practice of law in the state of Arizona for not less than five years next preceding taking office.'
+        citation: 'A.R.S. § 12-120.01(A)(5)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law or hold an office in a political party'
+        source_url: 'https://www.azleg.gov/const/6/28.htm'
+        quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+        citation: 'Ariz. Const. art. VI, sec. 28'
+    district:
+      county_union: 'court-appeals-division-2-pima'
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.azleg.gov/const/6/37.htm'
+      quote: 'Each justice or judge so appointed shall initially hold office for a term ending sixty days following the next regular general election after the expiration of a term of two years in office.'
+      citation: 'Ariz. Const. art. VI, sec. 37(C)'
+  - key: 'court-of-appeals-division-2-judge'
+    office_type: 'state-appellate-judge'
+    applies_to: null
+    title: 'Judge, Arizona Court of Appeals, Division Two (outside Pima County)'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://www.azleg.gov/ars/12/00120-02.htm'
+        quote: 'In division 2, of the nine judges, four of the judges shall be residents of and elected from Pima county, two of the judges shall be residents of the remaining counties in the division and shall be elected by the voters of the counties in division 2, excluding Pima county, and three of the judges shall be at-large judges and be residents of any county in the division.'
+        citation: 'A.R.S. § 12-120.02(B)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+      quote: 'Except for the initial term, each judge shall hold office for a term of six years to commence on the first Monday in January following his retention election and until his successor is appointed and qualified.'
+      citation: 'A.R.S. § 12-120.01(B)'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+      quote: 'Except for the initial term, each judge shall hold office for a term of six years to commence on the first Monday in January following his retention election and until his successor is appointed and qualified.'
+      citation: 'A.R.S. § 12-120.01(B)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://www.azleg.gov/const/6/38.htm'
+        quote: 'If a majority of those voting on the question votes "Yes," such justice or judge shall remain in office for another term, subject to removal as provided by this constitution.'
+        citation: 'Ariz. Const. art. VI, sec. 38(C)'
+      comparison: 'more_than'
+    schedule: 'az_court_retention'
+    track_set: 'az_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://www.azleg.gov/const/6/38.htm'
+      quote: 'The name of any justice or judge whose declaration is filed as provided in this section shall be placed on the appropriate official ballot at the next regular general election under a nonpartisan designation and in substantially the following form:'
+      citation: 'Ariz. Const. art. VI, sec. 38(B)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+        quote: '1. Not less than thirty years of age.'
+        citation: 'A.R.S. § 12-120.01(A)(1)'
+      - kind: 'residency'
+        value: 'a qualified elector and resident of the county of residence for 3 years before taking office'
+        source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+        quote: '3. A qualified elector of the county of his residence, and a resident of such county for not less than three years next preceding taking office.'
+        citation: 'A.R.S. § 12-120.01(A)(3)'
+      - kind: 'residency'
+        value: 'a resident of the division'
+        source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+        quote: '4. A resident of the division in which he is elected.'
+        citation: 'A.R.S. § 12-120.01(A)(4)'
+      - kind: 'other'
+        value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+        source_url: 'https://www.azleg.gov/ars/12/00120-01.htm'
+        quote: '5. Admitted to the practice of law in the state of Arizona for not less than five years next preceding taking office.'
+        citation: 'A.R.S. § 12-120.01(A)(5)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not practice law or hold an office in a political party'
+        source_url: 'https://www.azleg.gov/const/6/28.htm'
+        quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+        citation: 'Ariz. Const. art. VI, sec. 28'
+    district:
+      county_union: 'court-appeals-division-2-other'
+    wikidata_position: null
+    roster_url: null
+    elected_in_part:
+      value: true
+      source_url: 'https://www.azleg.gov/const/6/37.htm'
+      quote: 'Each justice or judge so appointed shall initially hold office for a term ending sixty days following the next regular general election after the expiration of a term of two years in office.'
+      citation: 'Ariz. Const. art. VI, sec. 37(C)'
+government_types:
+  - key: 'county'
+    offices:
+      - key: 'superior-court-judge-maricopa'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Maricopa County$'
+          population_min: null
+          population_max: null
+        title: 'Judge of the Superior Court, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 98
+            source_url: 'https://www.azcourts.gov/guidetoazcourts/How-Arizona-Courts-are-Organized'
+            quote: 'Superior Court 185 Judges, Four-year terms Presiding Judge in each county Apache 1 Greenlee 1 Pima 30 Cochise 6 LaPaz 1 Pinal 10 Coconino 7 Maricopa 98 Santa Cruz 2 Gila 2 Mohave 8 Yavapai 8 Graham 1 Navajo 4 Yuma 7'
+            citation: 'Arizona Judicial Branch, How Arizona Courts are Organized (2025 Annual Report); Ariz. Const. art. VI, sec. 10; A.R.S. § 12-121'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'Judges of the superior court in counties having a population of two hundred fifty thousand persons or more according to the most recent United States census shall hold office for a regular term of four years except as provided by this article.'
+          citation: 'Ariz. Const. art. VI, sec. 12'
+        term_limit_terms: null
+        term_start: null
+        retention:
+          threshold_pct:
+            value: 50
+            source_url: 'https://www.azleg.gov/const/6/38.htm'
+            quote: 'If a majority of those voting on the question votes "Yes," such justice or judge shall remain in office for another term, subject to removal as provided by this constitution.'
+            citation: 'Ariz. Const. art. VI, sec. 38(C)'
+          comparison: 'more_than'
+        schedule: 'az_court_retention'
+        track_set: 'az_court_retention'
+        partisan:
+          value: false
+          source_url: 'https://www.azleg.gov/const/6/38.htm'
+          quote: 'The name of any justice or judge whose declaration is filed as provided in this section shall be placed on the appropriate official ballot at the next regular general election under a nonpartisan designation and in substantially the following form:'
+          citation: 'Ariz. Const. art. VI, sec. 38(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a resident of Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'other'
+            value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not practice law or hold an office in a political party'
+            source_url: 'https://www.azleg.gov/const/6/28.htm'
+            quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+            citation: 'Ariz. Const. art. VI, sec. 28'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.azleg.gov/const/6/37.htm'
+          quote: 'Each justice or judge so appointed shall initially hold office for a term ending sixty days following the next regular general election after the expiration of a term of two years in office.'
+          citation: 'Ariz. Const. art. VI, sec. 37(C)'
+      - key: 'superior-court-judge-pima'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Pima County$'
+          population_min: null
+          population_max: null
+        title: 'Judge of the Superior Court, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 30
+            source_url: 'https://www.azcourts.gov/guidetoazcourts/How-Arizona-Courts-are-Organized'
+            quote: 'Superior Court 185 Judges, Four-year terms Presiding Judge in each county Apache 1 Greenlee 1 Pima 30 Cochise 6 LaPaz 1 Pinal 10 Coconino 7 Maricopa 98 Santa Cruz 2 Gila 2 Mohave 8 Yavapai 8 Graham 1 Navajo 4 Yuma 7'
+            citation: 'Arizona Judicial Branch, How Arizona Courts are Organized (2025 Annual Report); Ariz. Const. art. VI, sec. 10; A.R.S. § 12-121'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'Judges of the superior court in counties having a population of two hundred fifty thousand persons or more according to the most recent United States census shall hold office for a regular term of four years except as provided by this article.'
+          citation: 'Ariz. Const. art. VI, sec. 12'
+        term_limit_terms: null
+        term_start: null
+        retention:
+          threshold_pct:
+            value: 50
+            source_url: 'https://www.azleg.gov/const/6/38.htm'
+            quote: 'If a majority of those voting on the question votes "Yes," such justice or judge shall remain in office for another term, subject to removal as provided by this constitution.'
+            citation: 'Ariz. Const. art. VI, sec. 38(C)'
+          comparison: 'more_than'
+        schedule: 'az_court_retention'
+        track_set: 'az_court_retention'
+        partisan:
+          value: false
+          source_url: 'https://www.azleg.gov/const/6/38.htm'
+          quote: 'The name of any justice or judge whose declaration is filed as provided in this section shall be placed on the appropriate official ballot at the next regular general election under a nonpartisan designation and in substantially the following form:'
+          citation: 'Ariz. Const. art. VI, sec. 38(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a resident of Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'other'
+            value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not practice law or hold an office in a political party'
+            source_url: 'https://www.azleg.gov/const/6/28.htm'
+            quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+            citation: 'Ariz. Const. art. VI, sec. 28'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.azleg.gov/const/6/37.htm'
+          quote: 'Each justice or judge so appointed shall initially hold office for a term ending sixty days following the next regular general election after the expiration of a term of two years in office.'
+          citation: 'Ariz. Const. art. VI, sec. 37(C)'
+      - key: 'superior-court-judge-pinal'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Pinal County$'
+          population_min: null
+          population_max: null
+        title: 'Judge of the Superior Court, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 10
+            source_url: 'https://www.azcourts.gov/guidetoazcourts/How-Arizona-Courts-are-Organized'
+            quote: 'Superior Court 185 Judges, Four-year terms Presiding Judge in each county Apache 1 Greenlee 1 Pima 30 Cochise 6 LaPaz 1 Pinal 10 Coconino 7 Maricopa 98 Santa Cruz 2 Gila 2 Mohave 8 Yavapai 8 Graham 1 Navajo 4 Yuma 7'
+            citation: 'Arizona Judicial Branch, How Arizona Courts are Organized (2025 Annual Report); Ariz. Const. art. VI, sec. 10; A.R.S. § 12-121'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'Judges of the superior court in counties having a population of two hundred fifty thousand persons or more according to the most recent United States census shall hold office for a regular term of four years except as provided by this article.'
+          citation: 'Ariz. Const. art. VI, sec. 12'
+        term_limit_terms: null
+        term_start: null
+        retention:
+          threshold_pct:
+            value: 50
+            source_url: 'https://www.azleg.gov/const/6/38.htm'
+            quote: 'If a majority of those voting on the question votes "Yes," such justice or judge shall remain in office for another term, subject to removal as provided by this constitution.'
+            citation: 'Ariz. Const. art. VI, sec. 38(C)'
+          comparison: 'more_than'
+        schedule: 'az_court_retention'
+        track_set: 'az_court_retention'
+        partisan:
+          value: false
+          source_url: 'https://www.azleg.gov/const/6/38.htm'
+          quote: 'The name of any justice or judge whose declaration is filed as provided in this section shall be placed on the appropriate official ballot at the next regular general election under a nonpartisan designation and in substantially the following form:'
+          citation: 'Ariz. Const. art. VI, sec. 38(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a resident of Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'other'
+            value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not practice law or hold an office in a political party'
+            source_url: 'https://www.azleg.gov/const/6/28.htm'
+            quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+            citation: 'Ariz. Const. art. VI, sec. 28'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.azleg.gov/const/6/37.htm'
+          quote: 'Each justice or judge so appointed shall initially hold office for a term ending sixty days following the next regular general election after the expiration of a term of two years in office.'
+          citation: 'Ariz. Const. art. VI, sec. 37(C)'
+      - key: 'superior-court-judge-coconino'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Coconino County$'
+          population_min: null
+          population_max: null
+        title: 'Judge of the Superior Court, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.azcourts.gov/guidetoazcourts/How-Arizona-Courts-are-Organized'
+            quote: 'Superior Court 185 Judges, Four-year terms Presiding Judge in each county Apache 1 Greenlee 1 Pima 30 Cochise 6 LaPaz 1 Pinal 10 Coconino 7 Maricopa 98 Santa Cruz 2 Gila 2 Mohave 8 Yavapai 8 Graham 1 Navajo 4 Yuma 7'
+            citation: 'Arizona Judicial Branch, How Arizona Courts are Organized (2025 Annual Report); Ariz. Const. art. VI, sec. 10; A.R.S. § 12-121'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'Judges of the superior court in counties having a population of two hundred fifty thousand persons or more according to the most recent United States census shall hold office for a regular term of four years except as provided by this article.'
+          citation: 'Ariz. Const. art. VI, secs. 12 and 40'
+        term_limit_terms: null
+        term_start: null
+        retention:
+          threshold_pct:
+            value: 50
+            source_url: 'https://www.azleg.gov/const/6/38.htm'
+            quote: 'If a majority of those voting on the question votes "Yes," such justice or judge shall remain in office for another term, subject to removal as provided by this constitution.'
+            citation: 'Ariz. Const. art. VI, sec. 38(C)'
+          comparison: 'more_than'
+        schedule: 'az_court_retention'
+        track_set: 'az_court_retention'
+        partisan:
+          value: false
+          source_url: 'https://www.azleg.gov/const/6/38.htm'
+          quote: 'The name of any justice or judge whose declaration is filed as provided in this section shall be placed on the appropriate official ballot at the next regular general election under a nonpartisan designation and in substantially the following form:'
+          citation: 'Ariz. Const. art. VI, sec. 38(B)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a resident of Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'other'
+            value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not practice law or hold an office in a political party'
+            source_url: 'https://www.azleg.gov/const/6/28.htm'
+            quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+            citation: 'Ariz. Const. art. VI, sec. 28'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.azleg.gov/const/6/37.htm'
+          quote: 'Each justice or judge so appointed shall initially hold office for a term ending sixty days following the next regular general election after the expiration of a term of two years in office.'
+          citation: 'Ariz. Const. art. VI, sec. 37(C)'
+      - key: 'superior-court-judge-apache'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Apache County$'
+          population_min: null
+          population_max: null
+        title: 'Judge of the Superior Court, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azcourts.gov/guidetoazcourts/How-Arizona-Courts-are-Organized'
+            quote: 'Superior Court 185 Judges, Four-year terms Presiding Judge in each county Apache 1 Greenlee 1 Pima 30 Cochise 6 LaPaz 1 Pinal 10 Coconino 7 Maricopa 98 Santa Cruz 2 Gila 2 Mohave 8 Yavapai 8 Graham 1 Navajo 4 Yuma 7'
+            citation: 'Arizona Judicial Branch, How Arizona Courts are Organized (2025 Annual Report); Ariz. Const. art. VI, sec. 10; A.R.S. § 12-121'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        retention: null
+        schedule: 'az_court_superior'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a resident of Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'other'
+            value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a qualified elector residing in the county at the time of filing'
+            source_url: 'https://www.azleg.gov/ars/16/00311.htm'
+            quote: 'Except for a candidate for United States senator or representative in Congress, a candidate for public office shall be a qualified elector at the time of filing and shall reside in the county, district or precinct that the person proposes to represent.'
+            citation: 'A.R.S. § 16-311(A)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not practice law or hold an office in a political party'
+            source_url: 'https://www.azleg.gov/const/6/28.htm'
+            quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+            citation: 'Ariz. Const. art. VI, sec. 28'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'superior-court-judge-cochise'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Cochise County$'
+          population_min: null
+          population_max: null
+        title: 'Judge of the Superior Court, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 6
+            source_url: 'https://www.azcourts.gov/guidetoazcourts/How-Arizona-Courts-are-Organized'
+            quote: 'Superior Court 185 Judges, Four-year terms Presiding Judge in each county Apache 1 Greenlee 1 Pima 30 Cochise 6 LaPaz 1 Pinal 10 Coconino 7 Maricopa 98 Santa Cruz 2 Gila 2 Mohave 8 Yavapai 8 Graham 1 Navajo 4 Yuma 7'
+            citation: 'Arizona Judicial Branch, How Arizona Courts are Organized (2025 Annual Report); Ariz. Const. art. VI, sec. 10; A.R.S. § 12-121'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        retention: null
+        schedule: 'az_court_superior'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a resident of Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'other'
+            value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a qualified elector residing in the county at the time of filing'
+            source_url: 'https://www.azleg.gov/ars/16/00311.htm'
+            quote: 'Except for a candidate for United States senator or representative in Congress, a candidate for public office shall be a qualified elector at the time of filing and shall reside in the county, district or precinct that the person proposes to represent.'
+            citation: 'A.R.S. § 16-311(A)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not practice law or hold an office in a political party'
+            source_url: 'https://www.azleg.gov/const/6/28.htm'
+            quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+            citation: 'Ariz. Const. art. VI, sec. 28'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'superior-court-judge-gila'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Gila County$'
+          population_min: null
+          population_max: null
+        title: 'Judge of the Superior Court, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://www.azcourts.gov/guidetoazcourts/How-Arizona-Courts-are-Organized'
+            quote: 'Superior Court 185 Judges, Four-year terms Presiding Judge in each county Apache 1 Greenlee 1 Pima 30 Cochise 6 LaPaz 1 Pinal 10 Coconino 7 Maricopa 98 Santa Cruz 2 Gila 2 Mohave 8 Yavapai 8 Graham 1 Navajo 4 Yuma 7'
+            citation: 'Arizona Judicial Branch, How Arizona Courts are Organized (2025 Annual Report); Ariz. Const. art. VI, sec. 10; A.R.S. § 12-121'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        retention: null
+        schedule: 'az_court_superior'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a resident of Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'other'
+            value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a qualified elector residing in the county at the time of filing'
+            source_url: 'https://www.azleg.gov/ars/16/00311.htm'
+            quote: 'Except for a candidate for United States senator or representative in Congress, a candidate for public office shall be a qualified elector at the time of filing and shall reside in the county, district or precinct that the person proposes to represent.'
+            citation: 'A.R.S. § 16-311(A)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not practice law or hold an office in a political party'
+            source_url: 'https://www.azleg.gov/const/6/28.htm'
+            quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+            citation: 'Ariz. Const. art. VI, sec. 28'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'superior-court-judge-graham'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Graham County$'
+          population_min: null
+          population_max: null
+        title: 'Judge of the Superior Court, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azcourts.gov/guidetoazcourts/How-Arizona-Courts-are-Organized'
+            quote: 'Superior Court 185 Judges, Four-year terms Presiding Judge in each county Apache 1 Greenlee 1 Pima 30 Cochise 6 LaPaz 1 Pinal 10 Coconino 7 Maricopa 98 Santa Cruz 2 Gila 2 Mohave 8 Yavapai 8 Graham 1 Navajo 4 Yuma 7'
+            citation: 'Arizona Judicial Branch, How Arizona Courts are Organized (2025 Annual Report); Ariz. Const. art. VI, sec. 10; A.R.S. § 12-121'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        retention: null
+        schedule: 'az_court_superior'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a resident of Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'other'
+            value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a qualified elector residing in the county at the time of filing'
+            source_url: 'https://www.azleg.gov/ars/16/00311.htm'
+            quote: 'Except for a candidate for United States senator or representative in Congress, a candidate for public office shall be a qualified elector at the time of filing and shall reside in the county, district or precinct that the person proposes to represent.'
+            citation: 'A.R.S. § 16-311(A)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not practice law or hold an office in a political party'
+            source_url: 'https://www.azleg.gov/const/6/28.htm'
+            quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+            citation: 'Ariz. Const. art. VI, sec. 28'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'superior-court-judge-greenlee'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Greenlee County$'
+          population_min: null
+          population_max: null
+        title: 'Judge of the Superior Court, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azcourts.gov/guidetoazcourts/How-Arizona-Courts-are-Organized'
+            quote: 'Superior Court 185 Judges, Four-year terms Presiding Judge in each county Apache 1 Greenlee 1 Pima 30 Cochise 6 LaPaz 1 Pinal 10 Coconino 7 Maricopa 98 Santa Cruz 2 Gila 2 Mohave 8 Yavapai 8 Graham 1 Navajo 4 Yuma 7'
+            citation: 'Arizona Judicial Branch, How Arizona Courts are Organized (2025 Annual Report); Ariz. Const. art. VI, sec. 10; A.R.S. § 12-121'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        retention: null
+        schedule: 'az_court_superior'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a resident of Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'other'
+            value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a qualified elector residing in the county at the time of filing'
+            source_url: 'https://www.azleg.gov/ars/16/00311.htm'
+            quote: 'Except for a candidate for United States senator or representative in Congress, a candidate for public office shall be a qualified elector at the time of filing and shall reside in the county, district or precinct that the person proposes to represent.'
+            citation: 'A.R.S. § 16-311(A)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not practice law or hold an office in a political party'
+            source_url: 'https://www.azleg.gov/const/6/28.htm'
+            quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+            citation: 'Ariz. Const. art. VI, sec. 28'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'superior-court-judge-la-paz'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^La Paz County$'
+          population_min: null
+          population_max: null
+        title: 'Judge of the Superior Court, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.azcourts.gov/guidetoazcourts/How-Arizona-Courts-are-Organized'
+            quote: 'Superior Court 185 Judges, Four-year terms Presiding Judge in each county Apache 1 Greenlee 1 Pima 30 Cochise 6 LaPaz 1 Pinal 10 Coconino 7 Maricopa 98 Santa Cruz 2 Gila 2 Mohave 8 Yavapai 8 Graham 1 Navajo 4 Yuma 7'
+            citation: 'Arizona Judicial Branch, How Arizona Courts are Organized (2025 Annual Report); Ariz. Const. art. VI, sec. 10; A.R.S. § 12-121'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        retention: null
+        schedule: 'az_court_superior'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a resident of Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'other'
+            value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a qualified elector residing in the county at the time of filing'
+            source_url: 'https://www.azleg.gov/ars/16/00311.htm'
+            quote: 'Except for a candidate for United States senator or representative in Congress, a candidate for public office shall be a qualified elector at the time of filing and shall reside in the county, district or precinct that the person proposes to represent.'
+            citation: 'A.R.S. § 16-311(A)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not practice law or hold an office in a political party'
+            source_url: 'https://www.azleg.gov/const/6/28.htm'
+            quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+            citation: 'Ariz. Const. art. VI, sec. 28'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'superior-court-judge-mohave'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Mohave County$'
+          population_min: null
+          population_max: null
+        title: 'Judge of the Superior Court, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 8
+            source_url: 'https://www.azcourts.gov/guidetoazcourts/How-Arizona-Courts-are-Organized'
+            quote: 'Superior Court 185 Judges, Four-year terms Presiding Judge in each county Apache 1 Greenlee 1 Pima 30 Cochise 6 LaPaz 1 Pinal 10 Coconino 7 Maricopa 98 Santa Cruz 2 Gila 2 Mohave 8 Yavapai 8 Graham 1 Navajo 4 Yuma 7'
+            citation: 'Arizona Judicial Branch, How Arizona Courts are Organized (2025 Annual Report); Ariz. Const. art. VI, sec. 10; A.R.S. § 12-121'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        retention: null
+        schedule: 'az_court_superior'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a resident of Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'other'
+            value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a qualified elector residing in the county at the time of filing'
+            source_url: 'https://www.azleg.gov/ars/16/00311.htm'
+            quote: 'Except for a candidate for United States senator or representative in Congress, a candidate for public office shall be a qualified elector at the time of filing and shall reside in the county, district or precinct that the person proposes to represent.'
+            citation: 'A.R.S. § 16-311(A)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not practice law or hold an office in a political party'
+            source_url: 'https://www.azleg.gov/const/6/28.htm'
+            quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+            citation: 'Ariz. Const. art. VI, sec. 28'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'superior-court-judge-navajo'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Navajo County$'
+          population_min: null
+          population_max: null
+        title: 'Judge of the Superior Court, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 4
+            source_url: 'https://www.azcourts.gov/guidetoazcourts/How-Arizona-Courts-are-Organized'
+            quote: 'Superior Court 185 Judges, Four-year terms Presiding Judge in each county Apache 1 Greenlee 1 Pima 30 Cochise 6 LaPaz 1 Pinal 10 Coconino 7 Maricopa 98 Santa Cruz 2 Gila 2 Mohave 8 Yavapai 8 Graham 1 Navajo 4 Yuma 7'
+            citation: 'Arizona Judicial Branch, How Arizona Courts are Organized (2025 Annual Report); Ariz. Const. art. VI, sec. 10; A.R.S. § 12-121'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        retention: null
+        schedule: 'az_court_superior'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a resident of Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'other'
+            value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a qualified elector residing in the county at the time of filing'
+            source_url: 'https://www.azleg.gov/ars/16/00311.htm'
+            quote: 'Except for a candidate for United States senator or representative in Congress, a candidate for public office shall be a qualified elector at the time of filing and shall reside in the county, district or precinct that the person proposes to represent.'
+            citation: 'A.R.S. § 16-311(A)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not practice law or hold an office in a political party'
+            source_url: 'https://www.azleg.gov/const/6/28.htm'
+            quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+            citation: 'Ariz. Const. art. VI, sec. 28'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'superior-court-judge-santa-cruz'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Santa Cruz County$'
+          population_min: null
+          population_max: null
+        title: 'Judge of the Superior Court, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://www.azcourts.gov/guidetoazcourts/How-Arizona-Courts-are-Organized'
+            quote: 'Superior Court 185 Judges, Four-year terms Presiding Judge in each county Apache 1 Greenlee 1 Pima 30 Cochise 6 LaPaz 1 Pinal 10 Coconino 7 Maricopa 98 Santa Cruz 2 Gila 2 Mohave 8 Yavapai 8 Graham 1 Navajo 4 Yuma 7'
+            citation: 'Arizona Judicial Branch, How Arizona Courts are Organized (2025 Annual Report); Ariz. Const. art. VI, sec. 10; A.R.S. § 12-121'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        retention: null
+        schedule: 'az_court_superior'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a resident of Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'other'
+            value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a qualified elector residing in the county at the time of filing'
+            source_url: 'https://www.azleg.gov/ars/16/00311.htm'
+            quote: 'Except for a candidate for United States senator or representative in Congress, a candidate for public office shall be a qualified elector at the time of filing and shall reside in the county, district or precinct that the person proposes to represent.'
+            citation: 'A.R.S. § 16-311(A)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not practice law or hold an office in a political party'
+            source_url: 'https://www.azleg.gov/const/6/28.htm'
+            quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+            citation: 'Ariz. Const. art. VI, sec. 28'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'superior-court-judge-yavapai'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Yavapai County$'
+          population_min: null
+          population_max: null
+        title: 'Judge of the Superior Court, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 8
+            source_url: 'https://www.azcourts.gov/guidetoazcourts/How-Arizona-Courts-are-Organized'
+            quote: 'Superior Court 185 Judges, Four-year terms Presiding Judge in each county Apache 1 Greenlee 1 Pima 30 Cochise 6 LaPaz 1 Pinal 10 Coconino 7 Maricopa 98 Santa Cruz 2 Gila 2 Mohave 8 Yavapai 8 Graham 1 Navajo 4 Yuma 7'
+            citation: 'Arizona Judicial Branch, How Arizona Courts are Organized (2025 Annual Report); Ariz. Const. art. VI, sec. 10; A.R.S. § 12-121'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        retention: null
+        schedule: 'az_court_superior'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a resident of Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'other'
+            value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a qualified elector residing in the county at the time of filing'
+            source_url: 'https://www.azleg.gov/ars/16/00311.htm'
+            quote: 'Except for a candidate for United States senator or representative in Congress, a candidate for public office shall be a qualified elector at the time of filing and shall reside in the county, district or precinct that the person proposes to represent.'
+            citation: 'A.R.S. § 16-311(A)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not practice law or hold an office in a political party'
+            source_url: 'https://www.azleg.gov/const/6/28.htm'
+            quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+            citation: 'Ariz. Const. art. VI, sec. 28'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'superior-court-judge-yuma'
+        office_type: 'trial-judge'
+        applies_to:
+          name_pattern: '^Yuma County$'
+          population_min: null
+          population_max: null
+        title: 'Judge of the Superior Court, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.azcourts.gov/guidetoazcourts/How-Arizona-Courts-are-Organized'
+            quote: 'Superior Court 185 Judges, Four-year terms Presiding Judge in each county Apache 1 Greenlee 1 Pima 30 Cochise 6 LaPaz 1 Pinal 10 Coconino 7 Maricopa 98 Santa Cruz 2 Gila 2 Mohave 8 Yavapai 8 Graham 1 Navajo 4 Yuma 7'
+            citation: 'Arizona Judicial Branch, How Arizona Courts are Organized (2025 Annual Report); Ariz. Const. art. VI, sec. 10; A.R.S. § 12-121'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/6/12.htm'
+          quote: 'They shall hold office for a regular term of four years except as provided by this section from and after the first Monday in January next succeeding their election, and until their successors are elected and qualify.'
+          citation: 'Ariz. Const. art. VI, sec. 12(A)'
+        retention: null
+        schedule: 'az_court_superior'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '30'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a resident of Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'other'
+            value: 'admitted to the practice of law in Arizona for 5 years before taking office'
+            source_url: 'https://www.azleg.gov/const/6/22.htm'
+            quote: 'Judges of the superior court, intermediate appellate courts or courts inferior to the superior court having jurisdiction in civil cases of one thousand dollars or more, exclusive of interest and costs, established by law under the provisions of section 1 of this article, shall be at least thirty years of age, of good moral character and admitted to the practice of law in and a resident of the state for five years next preceding their taking office.'
+            citation: 'Ariz. Const. art. VI, sec. 22'
+          - kind: 'residency'
+            value: 'a qualified elector residing in the county at the time of filing'
+            source_url: 'https://www.azleg.gov/ars/16/00311.htm'
+            quote: 'Except for a candidate for United States senator or representative in Congress, a candidate for public office shall be a qualified elector at the time of filing and shall reside in the county, district or precinct that the person proposes to represent.'
+            citation: 'A.R.S. § 16-311(A)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not practice law or hold an office in a political party'
+            source_url: 'https://www.azleg.gov/const/6/28.htm'
+            quote: 'No justice or judge of any court of record shall practice law during his continuance in office, nor shall he hold any office in a political party or actively take part in any political campaign other than his own for his reelection or retention in office.'
+            citation: 'Ariz. Const. art. VI, sec. 28'
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justice-of-the-peace-placeholder'
+        office_type: 'justice-of-the-peace'
+        applies_to: null
+        title: 'Justice of the Peace, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'az_court_justice'
+        track_set: 'az_court_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true

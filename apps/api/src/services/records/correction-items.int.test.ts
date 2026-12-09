@@ -4,6 +4,7 @@ import type { ActiveOverrideRow } from '@citizenrun/db/records';
 import {
   insertDonorEntity,
   insertEntityLink,
+  insertEntityTopicLink,
   insertFinanceFilerLink,
   insertLabelChange,
   insertMoneyReceipt,
@@ -14,17 +15,28 @@ import {
 import type { PersonRef } from '@citizenrun/db/testing';
 import { marker } from '@citizenrun/shared/testing';
 import type { RecordContext } from '@citizenrun/shared/record';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { committeeCorrectionItems, correctionItems } from './correction-items.ts';
+import {
+  committeeCorrectionItems,
+  correctionItems,
+  measureCorrectionItems,
+} from './correction-items.ts';
 import type { CorrectionSource, LabelChangeSource } from './correction-items.ts';
+import { insertRecordFixture } from './testing/record-fixture.ts';
+import type { RecordFixture } from './testing/record-fixture.ts';
 
 const ON: RecordContext = {
-  switches: { fundingOn: true },
+  switches: { fundingOn: true, recordsOn: false, topicLinesOn: false },
+  scopeRules: new Map(),
   moneyScopes: new Map([['federal', { loadedCycles: [2026], topicLinesLive: false }]]),
 };
-const OFF: RecordContext = { ...ON, switches: { fundingOn: false } };
+const OFF: RecordContext = {
+  ...ON,
+  switches: { fundingOn: false, recordsOn: false, topicLinesOn: false },
+};
 
 let testApp: TestApp;
 let db: Db;
@@ -335,5 +347,270 @@ describe('committeeCorrectionItems', () => {
     });
     const items = await committeeCorrectionItems(db, ON, committee.id);
     expect(items.map((item) => item.id)).toEqual([first.id, second.id].sort().reverse());
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------
+// The record items: measure labels, topic placements and the person's record.
+
+const RECORD_ON: RecordContext = {
+  switches: { fundingOn: true, recordsOn: true, topicLinesOn: true },
+  scopeRules: new Map([['US', { lists: 'on', directions: 'on' }]]),
+  moneyScopes: new Map([['federal', { loadedCycles: [2026], topicLinesLive: true }]]),
+};
+
+describe('record change-log items', () => {
+  let f: RecordFixture;
+
+  beforeEach(async () => {
+    f = await insertRecordFixture(db);
+  });
+
+  function measure(index: number) {
+    const found = f.measures[index];
+    if (found === undefined) {
+      throw new Error('no such fixture measure');
+    }
+    return found;
+  }
+
+  function labelValue(yesMeans: 'advances' | 'reverses' | null) {
+    return {
+      issue_id: f.issueId,
+      family: f.familyKey,
+      yes_means: yesMeans,
+      clean: 'clean',
+      status: 'tagged',
+    };
+  }
+
+  /** A logged measure-label change of the first measure, from tagged to `yesMeans`, on `date`. */
+  async function measureChange(
+    date: string,
+    yesMeans: 'advances' | 'reverses' = 'advances',
+    index = 0,
+  ): Promise<LabelChangeSource> {
+    const m = measure(index);
+    const oldValue = labelValue(null);
+    const newValue = labelValue(yesMeans);
+    const change = await insertLabelChange(db, {
+      bundleKind: 'records',
+      subjectType: 'measure_label',
+      subjectKey: m.key,
+      sourceKey: `measure_label|${m.key}|${date}|${yesMeans}`,
+      entityId: null,
+      measureId: m.id,
+      issueId: f.issueId,
+      oldValue,
+      newValue,
+      reason: 'audit_correction',
+      changedOn: date,
+    });
+    return {
+      kind: 'label_change',
+      id: change.id,
+      subjectType: 'measure_label',
+      entityId: null,
+      measureId: m.id,
+      issueId: f.issueId,
+      oldValue,
+      newValue,
+      reason: 'audit_correction',
+      changedOn: date,
+    };
+  }
+
+  it('a measure label change names the measure and links its page', async () => {
+    const m = measure(0);
+    const [identifier] = await db.execute<{ identifier: string }>(
+      sql`select identifier from measures where id = ${m.id}::uuid`,
+      'objects',
+    );
+    const source = await measureChange('2026-10-02');
+    const [item] = await correctionItems(db, RECORD_ON, [source]);
+    expect(item).toEqual({
+      id: source.id,
+      kind: 'label_change',
+      date: '2026-10-02',
+      targetType: 'measure_label',
+      subject: {
+        kind: 'measure',
+        key: m.key,
+        name: identifier?.identifier,
+        href: `/measures/${m.slug}`,
+      },
+      line: {
+        template: 'record.label_changed',
+        values: {
+          date: '2026-10-02',
+          reason: 'audit_correction',
+          oldForm: 'tagged',
+          oldTopic: 'Fixture housing topic',
+          oldRubricPhrase: null,
+          oldName: null,
+          newForm: 'directed',
+          newTopic: 'Fixture housing topic',
+          newRubricPhrase: 'expand fixture housing',
+          newName: null,
+        },
+      },
+    });
+    // The measure's correction in force names it too.
+    await insertRecordOverride(db, {
+      targetType: 'measure_label',
+      targetKey: m.key,
+      targetId: m.id,
+      measureId: m.id,
+      value: { target_type: 'measure_label', action: 'withdraw' },
+    });
+    const [override] = await correctionItems(db, RECORD_ON, [
+      await correction('measure_label', m.key),
+    ]);
+    expect(override?.subject).toEqual(item?.subject);
+    expect(override?.line.template).toBe('record.correction_in_force');
+  });
+
+  it('a placement change names the committee and its topic', async () => {
+    const committee = await insertDonorEntity(db, {
+      displayName: 'Fixture Placement Committee',
+      displayNameOn: '2026-01-01',
+    });
+    const link = await insertEntityTopicLink(db, { entity: committee, issueId: f.issueId });
+    const oldValue = { issue_id: f.issueId, status: 'queued', basis: null };
+    const newValue = { issue_id: f.issueId, status: 'listed', basis: 'name' };
+    const change = await insertLabelChange(db, {
+      entity: committee,
+      subjectType: 'entity_topic_link',
+      subjectKey: link.sourceKey,
+      issueId: f.issueId,
+      oldValue,
+      newValue,
+      reason: 'owner_review',
+      changedOn: '2026-10-02',
+    });
+    await insertRecordOverride(db, {
+      targetType: 'entity_topic_link',
+      targetKey: link.sourceKey,
+      targetId: link.id,
+      issueId: f.issueId,
+      value: { target_type: 'entity_topic_link', action: 'withdraw' },
+    });
+    const source: LabelChangeSource = {
+      kind: 'label_change',
+      id: change.id,
+      subjectType: 'entity_topic_link',
+      entityId: committee.id,
+      issueId: f.issueId,
+      oldValue,
+      newValue,
+      reason: 'owner_review',
+      changedOn: '2026-10-02',
+    };
+    const items = await correctionItems(db, RECORD_ON, [
+      source,
+      await correction('entity_topic_link', link.sourceKey),
+    ]);
+    const fecId = committee.fecCommitteeId ?? '';
+    expect(items.map((item) => item.subject)).toEqual([
+      {
+        kind: 'committee',
+        key: committee.sourceKey,
+        name: 'Fixture Placement Committee',
+        href: `/committees/${fecId}`,
+      },
+      {
+        kind: 'committee',
+        key: committee.sourceKey,
+        name: 'Fixture Placement Committee',
+        href: `/committees/${fecId}?topic=${f.issueId}`,
+      },
+    ]);
+    expect(items[0]?.line.values).toMatchObject({
+      oldForm: 'notListed',
+      newForm: 'listed',
+      newTopic: 'Fixture housing topic',
+    });
+    // While the topic lists are not published, placements are not listed.
+    const unpublished: RecordContext = {
+      ...RECORD_ON,
+      moneyScopes: new Map([['federal', { loadedCycles: [2026], topicLinesLive: false }]]),
+    };
+    expect(
+      await correctionItems(db, unpublished, [
+        source,
+        await correction('entity_topic_link', link.sourceKey),
+      ]),
+    ).toEqual([]);
+    // The committee's own log carries them while they are published.
+    const log = await committeeCorrectionItems(db, RECORD_ON, committee.id);
+    expect(log.map((item) => item.targetType)).toEqual(['entity_topic_link', 'entity_topic_link']);
+    expect(await committeeCorrectionItems(db, unpublished, committee.id)).toEqual([]);
+  });
+
+  it('a vote correction names its person', async () => {
+    const m = measure(0);
+    const key = `${m.rollCallKey}|${f.member.key}`;
+    await insertRecordOverride(db, {
+      targetType: 'member_vote',
+      targetKey: key,
+      targetId: m.id,
+      personId: f.member.id,
+      measureId: m.id,
+      action: 'set',
+      value: { target_type: 'member_vote', action: 'set', option: 'no' },
+    });
+    const source = await correction('member_vote', key);
+    const [item] = await correctionItems(db, RECORD_ON, [source]);
+    expect(item?.subject).toEqual({
+      kind: 'person',
+      key: f.member.key,
+      name: 'Fixture Member A',
+      href: `/c/${f.member.slug}/record/${f.issueId}?vote=${encodeURIComponent(m.rollCallKey)}`,
+    });
+    expect(item?.targetType).toBe('member_vote');
+    // A person whose Record section does not show is left out.
+    const recordsOff: RecordContext = {
+      ...RECORD_ON,
+      switches: { fundingOn: true, recordsOn: false, topicLinesOn: true },
+    };
+    expect(await correctionItems(db, recordsOff, [source])).toEqual([]);
+  });
+
+  it('a measure of a scope whose lists is off is absent', async () => {
+    const source = await measureChange('2026-10-02');
+    const listsOff: RecordContext = {
+      ...RECORD_ON,
+      scopeRules: new Map([['US', { lists: 'off', directions: 'on' }]]),
+    };
+    expect(await correctionItems(db, listsOff, [source])).toEqual([]);
+    expect(await correctionItems(db, RECORD_ON, [source])).toHaveLength(1);
+  });
+
+  it("a measure's own log is newest first", async () => {
+    const m = measure(0);
+    const older = await measureChange('2026-09-01', 'advances');
+    const newer = await measureChange('2026-10-01', 'reverses');
+    const override = await insertRecordOverride(db, {
+      targetType: 'measure_label',
+      targetKey: m.key,
+      targetId: m.id,
+      measureId: m.id,
+      value: { target_type: 'measure_label', action: 'withdraw' },
+      createdAt: new Date('2026-10-05T12:00:00.000Z'),
+    });
+    // Another measure's change is not in this log.
+    await measureChange('2026-10-03', 'advances', 1);
+    const items = await measureCorrectionItems(db, RECORD_ON, m.id);
+    expect(items.map((item) => [item.date, item.id])).toEqual([
+      ['2026-10-05', override.id],
+      ['2026-10-01', newer.id],
+      ['2026-09-01', older.id],
+    ]);
+    expect(items[1]?.line.values.newRubricPhrase).toBe('cut fixture housing');
+    const recordsOff: RecordContext = {
+      ...RECORD_ON,
+      switches: { fundingOn: true, recordsOn: false, topicLinesOn: true },
+    };
+    expect(await measureCorrectionItems(db, recordsOff, m.id)).toEqual([]);
   });
 });

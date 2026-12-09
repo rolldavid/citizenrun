@@ -6,24 +6,50 @@ import {
   insertMoneyPersonCycle,
   insertMoneyReceipt,
   insertMoneyScope,
+  insertEntityTopicLink,
   insertPerson,
+  insertPositionClaim,
   insertRecordHold,
   insertRecordOverride,
 } from '@citizenrun/db/testing';
 import type { EntityRef, PersonRef } from '@citizenrun/db/testing';
-import { FEC_HOSTS } from '@citizenrun/shared/record';
+import { FEC_HOSTS, topicLineKey } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
+import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
-import { resolveItemUrl, resolveMoneyTarget } from './targets.ts';
+import {
+  resolveItemUrl,
+  resolveMoneyTarget,
+  resolveRecordTarget,
+  resolveTarget,
+} from './targets.ts';
+import { insertRecordFixture } from './testing/record-fixture.ts';
+import type { RecordFixture } from './testing/record-fixture.ts';
+
+/** The record fields a money target carries empty. */
+const NO_RECORD_FIELDS = {
+  issueId: null,
+  measureId: null,
+  measureKey: null,
+  measureSlug: null,
+  measureIdentifier: null,
+  bodyId: null,
+  evidenceMeasureKeys: [],
+  clockBodyId: null,
+};
 
 const ORIGIN = 'https://app.example.test';
 const ON: RecordContext = {
-  switches: { fundingOn: true },
+  switches: { fundingOn: true, recordsOn: false, topicLinesOn: false },
+  scopeRules: new Map(),
   moneyScopes: new Map([['federal', { loadedCycles: [2024, 2026], topicLinesLive: false }]]),
 };
-const OFF: RecordContext = { ...ON, switches: { fundingOn: false } };
+const OFF: RecordContext = {
+  ...ON,
+  switches: { fundingOn: false, recordsOn: false, topicLinesOn: false },
+};
 const SHA = 'a'.repeat(64);
 /** A committee with a page: rule M's independent spending in 2026. */
 const MAJOR = {
@@ -90,6 +116,7 @@ describe('resolveMoneyTarget', () => {
       recipientCommitteeId: link.fecCommitteeId,
     });
     expect(await resolve('money_row', row.sourceKey)).toEqual({
+      ...NO_RECORD_FIELDS,
       targetType: 'money_row',
       targetKey: row.sourceKey,
       targetId: row.id,
@@ -212,6 +239,7 @@ describe('resolveMoneyTarget', () => {
     await insertMoneyScope(db);
     await spendingRow(committee, candidateLink.fecCandidateId ?? '');
     expect(await resolve('entity_link', fact.sourceKey)).toEqual({
+      ...NO_RECORD_FIELDS,
       targetType: 'entity_link',
       targetKey: fact.sourceKey,
       targetId: fact.id,
@@ -291,6 +319,7 @@ describe('resolveMoneyTarget', () => {
     const person = await insertPerson(db);
     const link = await insertFinanceFilerLink(db, { person });
     expect(await resolve('finance_link', link.sourceKey)).toEqual({
+      ...NO_RECORD_FIELDS,
       targetType: 'finance_link',
       targetKey: link.sourceKey,
       targetId: link.id,
@@ -321,6 +350,7 @@ describe('resolveMoneyTarget', () => {
     await insertMoneyPersonCycle(db, { person, coverage: 'covered' });
     const key = `${person.sourceKey}|federal|2026|ie_none`;
     expect(await resolve('funding_none', key)).toEqual({
+      ...NO_RECORD_FIELDS,
       targetType: 'funding_none',
       targetKey: key,
       targetId: null,
@@ -497,6 +527,340 @@ describe('resolveItemUrl', () => {
         `${ORIGIN}/c/no-such-person/funding?none=ie_none&cycle=2026`,
         ORIGIN,
       ),
+    ).toBeNull();
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------
+// The record targets, on the shared record fixture.
+
+const RECORD_ON: RecordContext = {
+  switches: { fundingOn: true, recordsOn: true, topicLinesOn: true },
+  scopeRules: new Map([['US', { lists: 'on', directions: 'on' }]]),
+  moneyScopes: new Map([['federal', { loadedCycles: [2026], topicLinesLive: true }]]),
+};
+const HOUSE_HOSTS = ['clerk.house.gov', 'www.congress.gov', 'www.govinfo.gov'];
+
+describe('resolveRecordTarget', () => {
+  let f: RecordFixture;
+
+  beforeEach(async () => {
+    f = await insertRecordFixture(db);
+  });
+
+  function measure(index: number) {
+    const found = f.measures[index];
+    if (found === undefined) {
+      throw new Error('no such fixture measure');
+    }
+    return found;
+  }
+
+  async function idOf(table: 'roll_calls' | 'position_claims' | 'person_quotes', key: string) {
+    const [row] = await db.execute<{ id: string }>(
+      sql`select id from ${sql.identifier(table)} where source_key = ${key}`,
+      'objects',
+    );
+    return row?.id ?? null;
+  }
+
+  function record(targetType: string, targetKey: string, ctx: RecordContext = RECORD_ON) {
+    return resolveRecordTarget(db, ctx, { targetType, targetKey });
+  }
+
+  it('resolves a member vote to its roll call, voter, measure and body', async () => {
+    const m0 = measure(0);
+    const key = `${m0.rollCallKey}|${f.member.key}`;
+    expect(await record('member_vote', key)).toEqual({
+      targetType: 'member_vote',
+      targetKey: key,
+      targetId: await idOf('roll_calls', m0.rollCallKey),
+      personId: f.member.id,
+      personIds: [f.member.id],
+      personSlug: f.member.slug,
+      entityId: null,
+      committeeFecId: null,
+      cycle: null,
+      exists: true,
+      shows: true,
+      allowedHosts: HOUSE_HOSTS,
+      clockPersonIds: [f.member.id],
+      itemUrl: `/c/${f.member.slug}/record/${f.issueId}?vote=${encodeURIComponent(m0.rollCallKey)}`,
+      issueId: f.issueId,
+      measureId: m0.id,
+      measureKey: m0.key,
+      measureSlug: m0.slug,
+      measureIdentifier: expect.stringMatching(/^H\.R\. \d+$/),
+      bodyId: f.bodyId,
+      evidenceMeasureKeys: [],
+      clockBodyId: null,
+    });
+    // A vote the person did not cast does not exist; nor does a title-only measure's vote show.
+    expect((await record('member_vote', `${measure(6).rollCallKey}|${f.member.key}`))?.exists).toBe(
+      false,
+    );
+    const [titleRollCall] = await db.execute<{ source_key: string }>(
+      sql`select rc.source_key from roll_calls rc join measures m on m.id = rc.measure_id
+          where m.source_key = ${f.titleOnlyMeasureKey}`,
+      'objects',
+    );
+    const titleVote = await record(
+      'member_vote',
+      `${titleRollCall?.source_key ?? ''}|${f.member.key}`,
+    );
+    expect(titleVote?.exists).toBe(true);
+    expect(titleVote?.shows).toBe(false);
+  });
+
+  it('resolves a measure label to its measure, body hosts and body clock', async () => {
+    const m0 = measure(0);
+    const resolved = await record('measure_label', m0.key);
+    expect(resolved).toMatchObject({
+      targetType: 'measure_label',
+      targetKey: m0.key,
+      targetId: m0.id,
+      personId: null,
+      personIds: [],
+      exists: true,
+      shows: true,
+      allowedHosts: HOUSE_HOSTS,
+      clockPersonIds: [],
+      itemUrl: `/measures/${m0.slug}?label=1`,
+      issueId: f.issueId,
+      measureId: m0.id,
+      measureKey: m0.key,
+      measureSlug: m0.slug,
+      bodyId: f.bodyId,
+      clockBodyId: f.bodyId,
+    });
+    await db.execute(sql`update measures set retired_at = now() where id = ${m0.id}::uuid`);
+    expect((await record('measure_label', m0.key))?.exists).toBe(false);
+  });
+
+  it('resolves a claim to its person, issue and evidence measures', async () => {
+    const resolved = await record('claim', f.claimKeys.member);
+    const advancing = f.measures.slice(0, 6).map((m) => m.key);
+    expect(resolved).toMatchObject({
+      targetType: 'claim',
+      targetId: await idOf('position_claims', f.claimKeys.member),
+      personId: f.member.id,
+      personIds: [f.member.id],
+      exists: true,
+      shows: true,
+      allowedHosts: HOUSE_HOSTS,
+      clockPersonIds: [f.member.id],
+      issueId: f.issueId,
+      bodyId: f.bodyId,
+      measureId: null,
+      itemUrl: `/c/${f.member.slug}/record/${f.issueId}?family=${encodeURIComponent(f.familyKey)}&body=us-house`,
+    });
+    expect([...(resolved?.evidenceMeasureKeys ?? [])].sort()).toEqual([...advancing].sort());
+    // A claim shows only on a directed body.
+    const listed: RecordContext = {
+      ...RECORD_ON,
+      scopeRules: new Map([['US', { lists: 'on', directions: 'off' }]]),
+    };
+    expect((await record('claim', f.claimKeys.member, listed))?.shows).toBe(false);
+  });
+
+  it("resolves a quote to its person and the hosts of the person's pages", async () => {
+    await db.execute(
+      sql`update people set website = 'https://www.Member-Site.example.test/about'
+          where id = ${f.member.id}::uuid`,
+    );
+    expect(await record('person_quote', f.quoteKey)).toMatchObject({
+      targetType: 'person_quote',
+      targetId: await idOf('person_quotes', f.quoteKey),
+      personId: f.member.id,
+      issueId: f.issueId,
+      exists: true,
+      shows: true,
+      allowedHosts: ['www.member-site.example.test', 'fixture.example.test'],
+      clockPersonIds: [f.member.id],
+      itemUrl: `/c/${f.member.slug}/record/${f.issueId}?quote=${encodeURIComponent(f.quoteKey)}`,
+    });
+  });
+
+  it("resolves a topic line to the person's line on the issue", async () => {
+    const key = topicLineKey(f.member.key, f.issueId);
+    expect(await record('topic_line', key)).toMatchObject({
+      targetType: 'topic_line',
+      targetId: null,
+      personId: f.member.id,
+      issueId: f.issueId,
+      exists: true,
+      shows: true,
+      allowedHosts: [...FEC_HOSTS],
+      clockPersonIds: [f.member.id],
+      itemUrl: `/c/${f.member.slug}/record/${f.issueId}?topicLine=1`,
+    });
+    const linesOff: RecordContext = {
+      ...RECORD_ON,
+      switches: { fundingOn: true, recordsOn: true, topicLinesOn: false },
+    };
+    expect(await record('topic_line', key, linesOff)).toMatchObject({ exists: true, shows: false });
+    expect((await record('topic_line', `${f.member.key}|no-such-issue`))?.exists).toBe(false);
+  });
+
+  it("resolves a placement to its committee, the committee's pages and its spending clock", async () => {
+    const committee = await insertDonorEntity(db, MAJOR);
+    await insertEntityTopicLink(db, {
+      entity: committee,
+      issueId: f.issueId,
+      basis: 'own_statement',
+      term: null,
+      quote: 'Fixture own words',
+      quoteUrl: 'https://committee.example.test/about',
+      quoteReadOn: '2026-10-01',
+      savedCopySha256: SHA,
+    });
+    const key = `${committee.sourceKey}|${f.issueId}`;
+    expect(await record('entity_topic_link', key)).toMatchObject({
+      targetType: 'entity_topic_link',
+      entityId: committee.id,
+      committeeFecId: committee.fecCommitteeId,
+      issueId: f.issueId,
+      personId: null,
+      exists: true,
+      shows: true,
+      allowedHosts: [...FEC_HOSTS, 'committee.example.test'],
+      clockPersonIds: [],
+      itemUrl: `/committees/${committee.fecCommitteeId ?? ''}?topic=${f.issueId}`,
+    });
+  });
+
+  it('a vote on a body shown off does not show', async () => {
+    const key = `${measure(0).rollCallKey}|${f.member.key}`;
+    const off: RecordContext = {
+      ...RECORD_ON,
+      scopeRules: new Map([['US', { lists: 'off', directions: 'on' }]]),
+    };
+    expect(await record('member_vote', key, off)).toMatchObject({ exists: true, shows: false });
+    await db.execute(sql`update record_bodies set stage = 'off' where id = ${f.bodyId}::uuid`);
+    expect(await record('member_vote', key)).toMatchObject({ exists: true, shows: false });
+    expect(await record('measure_label', measure(0).key)).toMatchObject({
+      exists: true,
+      shows: false,
+    });
+  });
+
+  it('a withdrawn quote does not show and a held one does', async () => {
+    const quoteId = await idOf('person_quotes', f.quoteKey);
+    await insertRecordHold(db, {
+      targetType: 'person_quote',
+      targetKey: f.quoteKey,
+      targetId: quoteId,
+      personId: f.member.id,
+    });
+    expect((await record('person_quote', f.quoteKey))?.shows).toBe(true);
+    await insertRecordOverride(db, {
+      targetType: 'person_quote',
+      targetKey: f.quoteKey,
+      targetId: quoteId,
+      personId: f.member.id,
+      value: { target_type: 'person_quote', action: 'withdraw' },
+    });
+    expect(await record('person_quote', f.quoteKey)).toMatchObject({ exists: true, shows: false });
+  });
+
+  it('a placement while the lists are not published does not show', async () => {
+    const committee = await insertDonorEntity(db, MAJOR);
+    await insertEntityTopicLink(db, { entity: committee, issueId: f.issueId });
+    const key = `${committee.sourceKey}|${f.issueId}`;
+    const unpublished: RecordContext = {
+      ...RECORD_ON,
+      moneyScopes: new Map([['federal', { loadedCycles: [2026], topicLinesLive: false }]]),
+    };
+    expect(await record('entity_topic_link', key, unpublished)).toMatchObject({
+      exists: true,
+      shows: false,
+    });
+    expect((await record('entity_topic_link', key))?.shows).toBe(true);
+  });
+
+  it('records off shows no record target and a money type is not a record target', async () => {
+    const off: RecordContext = {
+      ...RECORD_ON,
+      switches: { fundingOn: true, recordsOn: false, topicLinesOn: true },
+    };
+    expect((await record('measure_label', measure(0).key, off))?.shows).toBe(false);
+    expect((await record('claim', f.claimKeys.member, off))?.shows).toBe(false);
+    expect((await record('person_quote', f.quoteKey, off))?.shows).toBe(false);
+    expect(await record('money_row', 'x')).toBeNull();
+    expect(
+      (await resolveTarget(db, RECORD_ON, { targetType: 'claim', targetKey: 'x' }))?.exists,
+    ).toBe(false);
+    expect(
+      await resolveTarget(db, RECORD_ON, { targetType: 'nothing', targetKey: 'x' }),
+    ).toBeNull();
+  });
+
+  it('an item link of a vote builds the member vote key from the slug', async () => {
+    const m0 = measure(0);
+    const url = `${ORIGIN}/c/${f.member.slug}/record/${f.issueId}?vote=${encodeURIComponent(m0.rollCallKey)}`;
+    const resolved = await resolveItemUrl(db, RECORD_ON, url, ORIGIN);
+    expect(resolved?.targetType).toBe('member_vote');
+    expect(resolved?.targetKey).toBe(`${m0.rollCallKey}|${f.member.key}`);
+    const label = await resolveItemUrl(
+      db,
+      RECORD_ON,
+      `${ORIGIN}/measures/${m0.slug}?label=1`,
+      ORIGIN,
+    );
+    expect(label?.targetKey).toBe(m0.key);
+    const line = await resolveItemUrl(
+      db,
+      RECORD_ON,
+      `${ORIGIN}/c/${f.member.slug}/record/${f.issueId}?topicLine=1`,
+      ORIGIN,
+    );
+    expect(line?.targetKey).toBe(topicLineKey(f.member.key, f.issueId));
+  });
+
+  it('an item link of a claim finds the votes claim, then the sponsorship claim', async () => {
+    const path = `/record/${f.issueId}?family=${encodeURIComponent(f.familyKey)}&body=us-house`;
+    const votes = await resolveItemUrl(
+      db,
+      RECORD_ON,
+      `${ORIGIN}/c/${f.member.slug}${path}`,
+      ORIGIN,
+    );
+    expect(votes?.targetKey).toBe(f.claimKeys.member);
+    const [family] = await db.execute<{ id: string }>(
+      sql`select id from issue_families where source_key = ${f.familyKey}`,
+      'objects',
+    );
+    const sponsored = await insertPositionClaim(db, {
+      person: { id: f.candidate.id, sourceKey: f.candidate.key },
+      body: { id: f.bodyId, sourceKey: 'us-house' },
+      family: { id: family?.id ?? '', sourceKey: f.familyKey, issueId: f.issueId },
+      kind: 'sponsorship',
+    });
+    const candidate = await resolveItemUrl(
+      db,
+      RECORD_ON,
+      `${ORIGIN}/c/${f.candidate.slug}${path}`,
+      ORIGIN,
+    );
+    expect(candidate?.targetKey).toBe(sponsored.sourceKey);
+    expect(candidate?.exists).toBe(true);
+  });
+
+  it("an item link of another person's quote resolves to nothing", async () => {
+    const own = `${ORIGIN}/c/${f.member.slug}/record/${f.issueId}?quote=${encodeURIComponent(f.quoteKey)}`;
+    expect((await resolveItemUrl(db, RECORD_ON, own, ORIGIN))?.targetKey).toBe(f.quoteKey);
+    const other = `${ORIGIN}/c/${f.other.slug}/record/${f.issueId}?quote=${encodeURIComponent(f.quoteKey)}`;
+    expect(await resolveItemUrl(db, RECORD_ON, other, ORIGIN)).toBeNull();
+  });
+
+  it('a record item link from another origin resolves to nothing', async () => {
+    const path = `/measures/${measure(0).slug}?label=1`;
+    expect((await resolveItemUrl(db, RECORD_ON, `${ORIGIN}${path}`, ORIGIN))?.exists).toBe(true);
+    expect(
+      await resolveItemUrl(db, RECORD_ON, `https://app.example.test.evil.test${path}`, ORIGIN),
+    ).toBeNull();
+    expect(
+      await resolveItemUrl(db, RECORD_ON, `https://evil.test/?u=${ORIGIN}${path}`, ORIGIN),
     ).toBeNull();
   });
 });

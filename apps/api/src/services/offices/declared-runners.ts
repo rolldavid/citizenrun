@@ -8,9 +8,10 @@ import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import type { MediaBucket } from '../../lib/media.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 
-// The public declared runners of an office (E-OFF-10, and E-OFF-01's first 20): "says they're
-// running, not verified". The SQL is a prefilter; each row then passes isListedPublicly with the
-// exact day count in the jurisdiction's zone (D-477). The ballot line, election, plan_state and
+// The public declared runners of an office (E-OFF-10, and E-OFF-01's first 20 and its count):
+// "says they're running, not verified". The SQL is a prefilter that also applies the block rule
+// for the viewer (visibleUser, D-236); each row then passes isListedPublicly with the exact day
+// count in the jurisdiction's zone (D-477). The ballot line, election, plan_state and
 // name_in_alerts are never selected.
 
 /** The declared runners the office page lists before the full list (E-OFF-01). */
@@ -59,7 +60,8 @@ export const InstantKeyCursorSchema = z.object({
 
 // The declaration fields isListedPublicly reads, as the prefilter guarantees them.
 const LISTED_ROW = { isPublic: true, endedAt: null, hiddenAt: null, candidacyId: null } as const;
-// The declarer test before L-visible-to exists: the prefilter kept only active users, and no block exists.
+// The declarer test: the prefilter kept only declarers the viewer may see, active and not blocked
+// either way (L-declaration-visibility).
 const ACTIVE_DECLARER = { status: 'active', blockedWithViewer: false } as const;
 
 function listedNow(
@@ -114,6 +116,7 @@ export async function listDeclaredRunners(
   const after = input.cursor === null ? null : decodeCursor(InstantKeyCursorSchema, input.cursor);
   const rows = await declaredRunnerRows(db, {
     officeId: input.officeId,
+    viewerId: input.viewerId,
     todayPagoPago: localDateTimeIn(PREFILTER_ZONE, input.now).date,
     after: after === null ? null : { announcedAtKey: after.s[0], id: after.i },
     take: input.limit + 1,
@@ -150,13 +153,14 @@ export async function listDeclaredRunners(
   return { items, nextCursor };
 }
 
-/** How many public declared runners the office lists now, exact in each jurisdiction's zone. */
+/** How many public declared runners the office lists now for the viewer, exact in each jurisdiction's zone. */
 export async function countDeclaredRunners(
   db: Db,
-  input: { officeId: string; now: Date },
+  input: { officeId: string; viewerId: string | null; now: Date },
 ): Promise<number> {
   const { sure, edge } = await declaredRunnerCounts(db, {
     officeId: input.officeId,
+    viewerId: input.viewerId,
     todayPagoPago: localDateTimeIn(PREFILTER_ZONE, input.now).date,
   });
   return (

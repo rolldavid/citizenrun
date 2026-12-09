@@ -1,0 +1,27 @@
+{
+  "state": "NM",
+  "counties": [
+    "35001",
+    "35021",
+    "35028",
+    "35049"
+  ],
+  "captured_at": "2026-12-07T19:52:30.375Z",
+  "stage1_finished_at": "2026-12-06T18:19:15.160Z",
+  "stage2_finished_at": "2026-12-04T11:38:52.782Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 6,
+    "district_fallbacks": 0,
+    "geometry": 6,
+    "listing": 4,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the Bernalillo, Harding, Los Alamos and Santa Fe county units of the counties 35001, 35021, 35028 and 35049, and the state jurisdiction and district.",
+    "Kept Rio Arriba County's tiger:county:35039 district, which stands in the 1st judicial district with Santa Fe and Los Alamos counties.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the county officers read none."
+  ]
+}

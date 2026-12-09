@@ -36,9 +36,12 @@ import { opsDeadJob } from './jobs/ops/dead.ts';
 import { opsHeartbeatJob } from './jobs/ops/heartbeat.ts';
 import { moneyLoad } from './jobs/records/money-load.ts';
 import { moneyPoll } from './jobs/records/money-poll.ts';
+import { recordNoticesSend } from './jobs/records/record-notices-send.ts';
 import { recordOverridesExport } from './jobs/records/record-overrides-export.ts';
 import { recordReportsExport } from './jobs/records/record-reports-export.ts';
 import { recordReportsSla } from './jobs/records/record-reports-sla.ts';
+import { recordsLoad } from './jobs/records/records-load.ts';
+import { recordsPoll } from './jobs/records/records-poll.ts';
 import { reportsSla } from './jobs/reports/sla.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
 import { scoreOffices } from './jobs/score/offices.ts';
@@ -97,6 +100,9 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   dataOpsIngest,
   dataOpsSaveCopy,
   dataOpsDigest,
+  recordsPoll,
+  recordsLoad,
+  recordNoticesSend,
 ];
 
 /** Every schedule, crons in UTC; nothing else calls pg-boss `schedule`. */
@@ -292,6 +298,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     data: {},
     key: '',
     missed: 'once',
+  },
+  // Hourly; a nightly records bundle is loaded within the hour of its publication.
+  {
+    id: 'S-records.poll',
+    queue: 'records.poll',
+    cron: '50 * * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
   },
 ];
 

@@ -1,12 +1,19 @@
 import { assertNever } from '@citizenrun/shared';
-import type { AdminAlertKind, DeadlineChangeField, EmailMessage } from '@citizenrun/shared';
+import type {
+  AdminAlertKind,
+  DeadlineChangeField,
+  EmailMessage,
+  SuspendedReason,
+} from '@citizenrun/shared';
 import { accountDeletedParts } from './account-deleted.ts';
+import { accountNoticeParts } from './account-notice.ts';
 import { adminAlertParts } from './admin-alert.ts';
 import { deadlineChangedParts } from './deadline-changed.ts';
 import { deadlineReminderParts } from './deadline-reminder.ts';
 import { renderLayout, renderLayoutText } from './layout.ts';
 import type { FooterLine, LayoutInput } from './layout.ts';
 import type { RenderedEmail, TFunction } from './ops-alert.ts';
+import { removalOutcomeParts } from './removal-outcome.ts';
 import { signinMethodAddedParts } from './signin-method-added.ts';
 
 /** The translate function a user email is rendered with, for the recipient's locale. */
@@ -53,6 +60,22 @@ export type EmailTemplateData = {
   };
   // `link` is ADMIN_URL followed by the item's admin path.
   admin_alert: { locale: string; contacts: EmailContacts; kind: AdminAlertKind; link: string };
+  // The two notices that are emailed; `suspendedReason` is read at send time.
+  account_notice: {
+    locale: string;
+    contacts: EmailContacts;
+    publicUrl: string;
+    unsubscribeUrl: string;
+    notice: 'suspended' | 'restored';
+    suspendedReason: SuspendedReason | null;
+  };
+  // In English: the requester has no account (04 J-notify.email).
+  removal_outcome: {
+    locale: string;
+    contacts: EmailContacts;
+    number: number;
+    outcome: 'upheld' | 'rejected';
+  };
 };
 
 export type EmailTemplate = keyof EmailTemplateData;
@@ -92,6 +115,10 @@ function partsOf<T extends EmailTemplate>(
       return deadlineChangedParts(data as EmailTemplateData['deadline_changed'], t); // T is this member here
     case 'admin_alert':
       return adminAlertParts(data as EmailTemplateData['admin_alert'], t); // T is this member here
+    case 'account_notice':
+      return accountNoticeParts(data as EmailTemplateData['account_notice'], t); // T is this member here
+    case 'removal_outcome':
+      return removalOutcomeParts(data as EmailTemplateData['removal_outcome'], t); // T is this member here
     default:
       return assertNever(name);
   }

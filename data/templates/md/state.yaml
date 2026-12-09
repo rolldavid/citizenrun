@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'MD'
+name: 'Maryland'
+rules_module: 'md'
+notes: null

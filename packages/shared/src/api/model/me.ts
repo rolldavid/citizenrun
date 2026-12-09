@@ -3,6 +3,7 @@
  */
 import type { AgeRecord } from './ageRecord.ts';
 import type { ConsentState } from './consentState.ts';
+import type { KillSwitches } from './killSwitches.ts';
 import type { LocationState } from './locationState.ts';
 import type { Media } from './media.ts';
 import type { MeEmailStatus } from './meEmailStatus.ts';
@@ -13,6 +14,7 @@ import type { MeSuspension } from './meSuspension.ts';
 import type { NotificationSettings } from './notificationSettings.ts';
 import type { OnboardingStep } from './onboardingStep.ts';
 import type { SessionState } from './sessionState.ts';
+import type { TagPolicy } from './tagPolicy.ts';
 import type { UserIssue } from './userIssue.ts';
 
 export interface Me {
@@ -55,4 +57,7 @@ export interface Me {
    */
   unreadNotifications: number;
   calendarFeedEnabled: boolean;
+  tagPolicy: TagPolicy;
+  bioHeld: boolean;
+  flags: KillSwitches;
 }

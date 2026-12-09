@@ -9,7 +9,8 @@ import {
   usesGenericAlert,
 } from '@citizenrun/shared';
 import type { JobPayload } from '@citizenrun/shared';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
+import { z } from 'zod';
 import type { JobContext } from '../../context.ts';
 import { adminAlertPath } from '../../lib/email/admin-alert.ts';
 import { renderEmail, toEmailMessage } from '../../lib/email/render.ts';
@@ -19,13 +20,19 @@ import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError, errorClassOf } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { countUserEmail } from './email-cap.ts';
-import { loadDeadlineEmailFacts } from './email-data.ts';
-import type { DeadlineEmailFacts } from './email-data.ts';
+import {
+  loadAccountNoticeEmailFacts,
+  loadDeadlineEmailFacts,
+  loadRemovalOutcomeFacts,
+} from './email-data.ts';
+import type { AccountNoticeEmailFacts, DeadlineEmailFacts } from './email-data.ts';
 
 type EmailPayload = JobPayload<'notify.email'>;
 type SigninMethodAdded = Extract<EmailPayload, { template: 'signin_method_added' }>;
 type DeadlineEmail = Extract<EmailPayload, { template: 'deadline_reminder' | 'deadline_changed' }>;
 type AdminAlertEmail = Extract<EmailPayload, { template: 'admin_alert' }>;
+type AccountNoticeEmail = Extract<EmailPayload, { template: 'account_notice' }>;
+type RemovalOutcomeEmail = Extract<EmailPayload, { template: 'removal_outcome' }>;
 
 /** Why an email was not sent; logged as `email.skipped`. */
 type SkipReason =
@@ -40,7 +47,11 @@ type SkipReason =
   | 'deadline_passed'
   | 'declaration_ended'
   | 'cap'
-  | 'template_not_built';
+  | 'no_support_email'
+  | 'no_request'
+  | 'not_decided'
+  | 'already_sent'
+  | 'contact_not_email';
 
 // One instance per process, made on first use: importing this file starts nothing.
 let i18n: ReturnType<typeof createI18n> | null = null;
@@ -88,25 +99,27 @@ async function loadRecipient(ctx: JobContext, userId: string): Promise<Recipient
   return { skip: null, userId, to: user.email, locale: user.locale };
 }
 
-// Sends one rendered email. A refusal is logged as `email.failed` and completes the job; an outage
-// throws so the job retries. Never logs the address, the subject, the body, a token or a URL.
+// Sends one rendered email; true once the provider took it. A refusal is logged as `email.failed`
+// and completes the job; an outage throws so the job retries. Never logs the address, the subject,
+// the body, a token or a URL.
 async function deliver(
   ctx: JobContext,
   template: EmailPayload['template'],
   rendered: RenderedUserEmail,
   to: string,
   contacts: EmailContacts,
-): Promise<void> {
+): Promise<boolean> {
   try {
     await ctx.mailer.sendEmail(toEmailMessage(rendered, { to, jobId: ctx.job.id, contacts }));
   } catch (error) {
     if (error instanceof PermanentJobError) {
       ctx.log.error('email.failed', { template, errorClass: errorClassOf(error) });
-      return;
+      return false;
     }
     throw error;
   }
   ctx.log.info('email.sent', { template });
+  return true;
 }
 
 async function sendSigninMethodAdded(payload: SigninMethodAdded, ctx: JobContext): Promise<void> {
@@ -298,6 +311,122 @@ async function sendAdminAlert(payload: AdminAlertEmail, ctx: JobContext): Promis
   await deliver(ctx, template, rendered, recipient.to, contacts);
 }
 
+/** The checks before an account notice email is counted: a skip reason, or the address. */
+type NoticeCheck =
+  { skip: SkipReason } | { skip: null; to: string; notice: 'suspended' | 'restored' };
+
+// J-notify.email step 2 for an account notice, in its order: no address, a bounced address, an
+// account not active (a suspension goes to its suspended user), the email setting off, the postal
+// address not known, and a suspension while the support address is not known.
+function checkAccountNotice(facts: AccountNoticeEmailFacts, contacts: EmailContacts): NoticeCheck {
+  const { user, notice } = facts;
+  // Only suspensions and restorations are emailed.
+  if (notice !== 'suspended' && notice !== 'restored') {
+    return { skip: 'no_notification' };
+  }
+  if (user.email === null) {
+    return { skip: 'no_address' };
+  }
+  if (user.emailStatus !== 'ok') {
+    return { skip: 'email_status' };
+  }
+  if (notice !== 'suspended' && user.status !== 'active') {
+    return { skip: 'not_active' };
+  }
+  if (!resolveNotificationSetting(user.notificationSettings, 'account_notice', 'email')) {
+    return { skip: 'opted_out' };
+  }
+  if (contacts.postalAddress === null) {
+    return { skip: 'no_postal_address' };
+  }
+  if (notice === 'suspended' && contacts.supportEmail === null) {
+    return { skip: 'no_support_email' };
+  }
+  return { skip: null, to: user.email, notice };
+}
+
+// A suspension or a restoration: an email the user can turn off, counted in the daily cap.
+async function sendAccountNotice(payload: AccountNoticeEmail, ctx: JobContext): Promise<void> {
+  const { template } = payload;
+  const now = ctx.now();
+  const skip = (reason: SkipReason): void => {
+    ctx.log.info('email.skipped', { template, reason });
+  };
+  const facts = await loadAccountNoticeEmailFacts(ctx.db, payload.notificationId);
+  if (facts === null) {
+    skip('no_notification');
+    return;
+  }
+  const contacts = brandContacts();
+  const check = checkAccountNotice(facts, contacts);
+  if (check.skip !== null) {
+    skip(check.skip);
+    return;
+  }
+  const count = await countUserEmail(ctx.db, facts.userId, now);
+  if (count > LIMITS.reminderEmailsPerDay) {
+    skip('cap');
+    return;
+  }
+  const rendered = renderEmail(
+    'account_notice',
+    {
+      locale: facts.user.locale,
+      contacts,
+      publicUrl: ctx.env.PUBLIC_URL,
+      unsubscribeUrl: unsubscribeUrl(ctx.keys, ctx.env.PUBLIC_URL, facts.userId, template, now),
+      notice: check.notice,
+      suspendedReason: facts.user.suspendedReason,
+    },
+    translatorFor(facts.user.locale),
+  );
+  await deliver(ctx, template, rendered, check.to, contacts);
+}
+
+// An email address as zod reads one; a contact that is not one is answered by other means.
+const EmailAddressSchema = z.email();
+
+// The decision on a removal request, to its requester (who has no account): in English, not
+// counted, never opted out of; sent once, marked by `outcome_sent_at`. Never logs the contact or
+// the request's number.
+async function sendRemovalOutcome(payload: RemovalOutcomeEmail, ctx: JobContext): Promise<void> {
+  const { template } = payload;
+  const skip = (reason: SkipReason): void => {
+    ctx.log.info('email.skipped', { template, reason });
+  };
+  const request = await loadRemovalOutcomeFacts(ctx.db, payload.requestId);
+  if (request === null) {
+    skip('no_request');
+    return;
+  }
+  if (request.status !== 'upheld' && request.status !== 'rejected') {
+    skip('not_decided');
+    return;
+  }
+  if (request.outcomeSentAt !== null) {
+    skip('already_sent');
+    return;
+  }
+  const to = EmailAddressSchema.safeParse(request.requesterContact);
+  if (!to.success) {
+    skip('contact_not_email');
+    return;
+  }
+  const contacts = brandContacts();
+  const rendered = renderEmail(
+    'removal_outcome',
+    { locale: 'en', contacts, number: request.number, outcome: request.status },
+    translatorFor('en'),
+  );
+  if (await deliver(ctx, template, rendered, to.data, contacts)) {
+    // index: removal_requests_pkey
+    await ctx.db.execute(
+      sql`update removal_requests set outcome_sent_at = ${ctx.now().toISOString()}::timestamptz
+          where id = ${payload.requestId}::uuid and outcome_sent_at is null`,
+    );
+  }
+}
+
 /**
  * J-notify.email: sends one user email by template. Skips, logging `email.skipped` with a reason,
  * when the recipient, the address or an active account is missing, the address bounced, the user
@@ -318,10 +447,10 @@ export const notifyEmail: JobDefinition<'notify.email'> = {
         return sendDeadlineEmail(payload, ctx);
       case 'admin_alert':
         return sendAdminAlert(payload, ctx);
+      case 'account_notice':
+        return sendAccountNotice(payload, ctx);
       case 'removal_outcome':
-        // No template renders it yet: the job completes and sends nothing (D-957).
-        ctx.log.info('email.skipped', { template: payload.template, reason: 'template_not_built' });
-        return;
+        return sendRemovalOutcome(payload, ctx);
       default:
         return assertNever(payload);
     }

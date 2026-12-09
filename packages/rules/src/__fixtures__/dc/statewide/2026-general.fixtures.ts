@@ -21,8 +21,6 @@ const LAST_DAY =
   'Wednesday, August 5, 2026 (5:00 p.m.) Last day to file nominating petitions, petition supplements, Declarations of Candidacy,';
 const ELECTION =
   'TUESDAY, NOVEMBER 3, 2026 – GENERAL ELECTION DAY';
-const WRITE_IN =
-  'Tuesday, November 10, 2026 Deadline (5:00 p.m.) for write-in candidate to file an Affirmation of Write-In Candidacy or Declaration of Candidacy with the Board to be eligible for nomination to office';
 
 export const fixture: RulesFixture = {
   state: 'DC',
@@ -40,9 +38,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2026-11-03', kind: 'general', party: null },
       expect: [
         { track: 'independent', petitionOpens: '2026-06-12', closesOn: '2026-08-05', closesTime: '17:00', petitionDue: '2026-08-05' },
-        { track: 'write_in', closesOn: '2026-11-10', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … Ward Member of the Council of the District of Columbia (Wards 1, 3, 5 & 6) … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … Ward Member of the Council of the District of Columbia (Wards 1, 3, 5 & 6) … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2026-general-council-at-large',
@@ -50,9 +47,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2026-11-03', kind: 'general', party: null },
       expect: [
         { track: 'independent', petitionOpens: '2026-06-12', closesOn: '2026-08-05', closesTime: '17:00', petitionDue: '2026-08-05' },
-        { track: 'write_in', closesOn: '2026-11-10', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … At-large Member of the Council of the District of Columbia … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … At-large Member of the Council of the District of Columbia … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2026-general-council-chair',
@@ -60,9 +56,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2026-11-03', kind: 'general', party: null },
       expect: [
         { track: 'independent', petitionOpens: '2026-06-12', closesOn: '2026-08-05', closesTime: '17:00', petitionDue: '2026-08-05' },
-        { track: 'write_in', closesOn: '2026-11-10', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … Chairman of the Council of the District of Columbia … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … Chairman of the Council of the District of Columbia … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2026-general-mayor',
@@ -70,9 +65,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2026-11-03', kind: 'general', party: null },
       expect: [
         { track: 'independent', petitionOpens: '2026-06-12', closesOn: '2026-08-05', closesTime: '17:00', petitionDue: '2026-08-05' },
-        { track: 'write_in', closesOn: '2026-11-10', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … Mayor of the District of Columbia … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … Mayor of the District of Columbia … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2026-general-attorney-general',
@@ -80,9 +74,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2026-11-03', kind: 'general', party: null },
       expect: [
         { track: 'independent', petitionOpens: '2026-06-12', closesOn: '2026-08-05', closesTime: '17:00', petitionDue: '2026-08-05' },
-        { track: 'write_in', closesOn: '2026-11-10', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … Attorney General … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … Attorney General … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2026-general-delegate',
@@ -90,9 +83,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2026-11-03', kind: 'general', party: null },
       expect: [
         { track: 'independent', petitionOpens: '2026-06-12', closesOn: '2026-08-05', closesTime: '17:00', petitionDue: '2026-08-05' },
-        { track: 'write_in', closesOn: '2026-11-10', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … Delegate to the United States House of Representatives … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … Delegate to the United States House of Representatives … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2026-general-shadow-senators',
@@ -100,9 +92,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2026-11-03', kind: 'general', party: null },
       expect: [
         { track: 'independent', petitionOpens: '2026-06-12', closesOn: '2026-08-05', closesTime: '17:00', petitionDue: '2026-08-05' },
-        { track: 'write_in', closesOn: '2026-11-10', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … United States Senator … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … United States Senator … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION}`,
     },
     {
       id: 'dc-statewide-2026-general-shadow-representative',
@@ -110,9 +101,8 @@ export const fixture: RulesFixture = {
       contest: { date: '2026-11-03', kind: 'general', party: null },
       expect: [
         { track: 'independent', petitionOpens: '2026-06-12', closesOn: '2026-08-05', closesTime: '17:00', petitionDue: '2026-08-05' },
-        { track: 'write_in', closesOn: '2026-11-10', closesTime: '17:00' },
       ],
-      quote: `${HEADER} … United States Representative … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION} … ${WRITE_IN}`,
+      quote: `${HEADER} … United States Representative … ${SIGNATURES} ${INDEPENDENT} … ${LAST_DAY} … ${ELECTION}`,
     },
   ],
 };

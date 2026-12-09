@@ -1,11 +1,64 @@
-// L-record-visibility: what may show, from the kill switches and the loaded money scopes.
+// L-record-visibility: what may show, from the kill switches, the per-scope record rules, a body's
+// stage and audit, and the loaded money scopes. Pure: no clock, no environment, no logging.
 
-/** The switches and scopes a request reads once (the record context). */
+type RecordStage = 'off' | 'listed' | 'directed';
+type RecordBodyCoverage = 'votes' | 'no_vote_data' | 'documents_only' | 'no_recorded_votes';
+type PersonRecordCoverage =
+  | 'covered'
+  | 'no_votes_yet'
+  | 'incomplete'
+  | 'no_vote_data'
+  | 'documents_only'
+  | 'no_recorded_votes'
+  | 'no_covered_office';
+
+/** The switches, scope rules and money scopes a request reads once (the record context). */
 export type RecordContext = {
-  switches: { fundingOn: boolean };
+  switches: { fundingOn: boolean; recordsOn: boolean; topicLinesOn: boolean };
+  /** Keyed by record scope: `US` and state codes. */
+  scopeRules: ReadonlyMap<string, { lists: 'on' | 'off'; directions: 'on' | 'off' }>;
   /** Keyed by money scope: `federal` and, later, state codes. */
   moneyScopes: ReadonlyMap<string, { loadedCycles: readonly number[]; topicLinesLive: boolean }>;
 };
+
+/**
+ * The stage a body is shown at: `off` unless `records_on`, the scope's `lists` rule and a stage of
+ * `listed` or `directed`; `directed` only with a passed audit and the scope's `directions` rule.
+ */
+export function bodyStageShown(
+  ctx: RecordContext,
+  body: { scope: string; stage: RecordStage; auditStatus: string },
+): RecordStage {
+  const rule = ctx.scopeRules.get(body.scope);
+  if (!ctx.switches.recordsOn || rule?.lists !== 'on' || body.stage === 'off') {
+    return 'off';
+  }
+  return body.stage === 'directed' && body.auditStatus === 'passed' && rule.directions === 'on'
+    ? 'directed'
+    : 'listed';
+}
+
+/** True when `records_on` is on and the scope's `lists` rule is on; false for no scope. */
+export function recordShownForScope(ctx: RecordContext, recordScope: string | null): boolean {
+  if (recordScope === null || !ctx.switches.recordsOn) {
+    return false;
+  }
+  return ctx.scopeRules.get(recordScope)?.lists === 'on';
+}
+
+/** A person's own words show where their Record section does. */
+export function ownWordsShown(ctx: RecordContext, recordScope: string | null): boolean {
+  return recordShownForScope(ctx, recordScope);
+}
+
+/** The right of reply: the Record section shows and the person's state has candidate tools on. */
+export function replyShown(
+  ctx: RecordContext,
+  recordScope: string | null,
+  candidateToolsOn: boolean,
+): boolean {
+  return recordShownForScope(ctx, recordScope) && candidateToolsOn;
+}
 
 /** True when `funding_on` is on and the money scope has at least one loaded cycle. */
 export function fundingShown(ctx: RecordContext, moneyScope: string): boolean {
@@ -14,4 +67,41 @@ export function fundingShown(ctx: RecordContext, moneyScope: string): boolean {
   }
   const scope = ctx.moneyScopes.get(moneyScope);
   return scope !== undefined && scope.loadedCycles.length > 0;
+}
+
+/** Topic lines: both switches, the money scope's topic lines live, and the Record section shown. */
+export function topicLinesShown(
+  ctx: RecordContext,
+  recordScope: string | null,
+  moneyScope: string,
+): boolean {
+  return (
+    ctx.switches.fundingOn &&
+    ctx.switches.topicLinesOn &&
+    ctx.moneyScopes.get(moneyScope)?.topicLinesLive === true &&
+    recordShownForScope(ctx, recordScope)
+  );
+}
+
+/**
+ * The record state of a person: the first current `votes` body's member coverage (`no_votes_yet`
+ * without a member row), else the first current body's own coverage, else `no_covered_office` for
+ * a candidate in a covered scope, else null (no Record section).
+ */
+export function personCoverage(i: {
+  currentBodies: Array<{
+    coverage: RecordBodyCoverage;
+    memberCoverage: 'covered' | 'no_votes_yet' | 'incomplete' | null;
+  }>;
+  hasCandidacyInCoveredScope: boolean;
+}): PersonRecordCoverage | null {
+  const votes = i.currentBodies.find((body) => body.coverage === 'votes');
+  if (votes !== undefined) {
+    return votes.memberCoverage ?? 'no_votes_yet';
+  }
+  const first = i.currentBodies[0];
+  if (first !== undefined && first.coverage !== 'votes') {
+    return first.coverage;
+  }
+  return i.hasCandidacyInCoveredScope ? 'no_covered_office' : null;
 }

@@ -1,4 +1,14 @@
-import { createPool } from '@citizenrun/db';
+import {
+  commentRow,
+  createPool,
+  followRow,
+  likeRow,
+  replyRow,
+  reportOutcomeRow,
+  tagRow,
+  users,
+} from '@citizenrun/db';
+import type { NotificationRowInput } from '@citizenrun/db';
 import {
   captureLogs,
   getTestDatabaseUrl,
@@ -9,10 +19,33 @@ import {
   insertUser,
 } from '@citizenrun/db/testing';
 import { createLogger, newId } from '@citizenrun/shared';
+import type * as Shared from '@citizenrun/shared';
+import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadPushRows } from './push-load.ts';
 import type { StoredNotification } from './push-load.ts';
+
+// The brand's support address as a case sets it: null, as brand.json holds it until the owner
+// gives it, or the fixture brand's.
+const brand = vi.hoisted(() => ({ supportEmail: null as string | null }));
+
+vi.mock('@citizenrun/shared', async (importOriginal) => {
+  const real = await importOriginal<typeof Shared>();
+  return {
+    ...real,
+    BRAND: {
+      ...real.BRAND,
+      get contacts() {
+        return { ...real.BRAND.contacts, supportEmail: brand.supportEmail };
+      },
+    },
+  };
+});
+
+beforeEach(() => {
+  brand.supportEmail = null;
+});
 
 const log = createLogger({ service: 'worker', level: 'debug', sink: captureLogs().sink });
 
@@ -33,6 +66,7 @@ function declarationRow(officeId: string, actorId: string): StoredNotification {
     type: 'public_declaration',
     actorId,
     target: { type: 'declaration', id: newId(), office_id: officeId },
+    groupKey: null,
   };
 }
 
@@ -51,6 +85,7 @@ function reminderRow(officeId: string): StoredNotification {
       closes_on: '2027-03-16',
       closes_time: null,
     },
+    groupKey: null,
   };
 }
 
@@ -69,6 +104,7 @@ function changedRow(officeId: string, declarationId: string): StoredNotification
       old: [5000],
       new: [7500],
     },
+    groupKey: null,
   };
 }
 
@@ -182,6 +218,7 @@ describe('loadPushRows', () => {
       type: 'public_declaration',
       actorId: actor.id,
       target: { type: 'declaration', id: newId() },
+      groupKey: null,
     };
     const good = declarationRow(target.id, actor.id);
     const rows = await loadPushRows(db, recipient.id, [broken, good], log);
@@ -208,7 +245,7 @@ describe('loadPushRows', () => {
     expect(rows).toEqual([]);
   });
 
-  it('an export notice needs no query', async () => {
+  it('an export notice is pushed and a suspension needs the support address', async () => {
     const db = getTestDb();
     const recipient = await insertUser(db);
     const exportId = newId();
@@ -228,6 +265,7 @@ describe('loadPushRows', () => {
             subject_type: 'export',
             subject_id: exportId,
           },
+          groupKey: null,
         },
         {
           id: newId(),
@@ -240,10 +278,180 @@ describe('loadPushRows', () => {
             subject_type: 'user',
             subject_id: recipient.id,
           },
+          groupKey: null,
         },
       ],
       log,
     );
-    expect(rows).toEqual([{ type: 'account_notice', id, notice: 'export_ready' }]);
+    expect(rows).toEqual([
+      {
+        type: 'account_notice',
+        id,
+        notice: 'export_ready',
+        subjectType: 'export',
+        suspendedReason: null,
+      },
+    ]);
+    // The suspension is left out while the support address is not known; the row stays.
+    expect(
+      captureLogs()
+        .lines.filter((line) => line.parsed.event === 'notify.push.skipped')
+        .map((line) => line.parsed),
+    ).toEqual([expect.objectContaining({ reason: 'no_support_email' })]);
+  });
+});
+
+// A stored row as J-notify.event writes it, through the one builder of its type.
+function storedOf(row: NotificationRowInput): StoredNotification {
+  return {
+    id: newId(),
+    type: row.type,
+    actorId: row.actorId,
+    target: row.target,
+    groupKey: row.groupKey,
+  };
+}
+
+async function countStatements(
+  recipientId: string,
+  rows: readonly StoredNotification[],
+): Promise<{ statements: number; loaded: number }> {
+  let statements = 0;
+  const pool = createPool(getTestDatabaseUrl(), { max: 3 });
+  try {
+    const counting = drizzle({
+      client: pool,
+      logger: {
+        logQuery: () => {
+          statements += 1;
+        },
+      },
+    });
+    const loaded = await loadPushRows(counting, recipientId, rows, log);
+    return { statements, loaded: loaded.length };
+  } finally {
+    await pool.end();
+  }
+}
+
+describe('loadPushRows, the social and account notice types', () => {
+  it('loads the new types in a fixed number of statements', async () => {
+    brand.supportEmail = 'support@example.test';
+    const db = getTestDb();
+    const recipient = await insertUser(db, {
+      status: 'suspended',
+      suspendedAt: new Date('2027-02-01T00:00:00Z'),
+      suspendedReason: 'spam',
+    });
+    const actors = [
+      await insertUser(db, { handle: 'fixture_a' }),
+      await insertUser(db, { handle: 'fixture_b' }),
+    ];
+    const day = '2027-03-05';
+    const sixTypes = (actorId: string): StoredNotification[] => {
+      const postId = newId();
+      const commentId = newId();
+      return [
+        storedOf(likeRow({ postId, actorId, utcDate: day })),
+        storedOf(commentRow({ commentId, postId, actorId, utcDate: day })),
+        storedOf(
+          replyRow({ replyId: newId(), postId, parentId: commentId, actorId, utcDate: day }),
+        ),
+        storedOf(followRow({ recipientId: recipient.id, actorId, utcDate: day })),
+        storedOf(tagRow({ postId, authorId: actorId })),
+        storedOf(reportOutcomeRow({ reportId: newId(), outcome: 'actioned' })),
+        {
+          id: newId(),
+          type: 'account_notice',
+          actorId: null,
+          target: {
+            type: 'user',
+            id: recipient.id,
+            notice: 'suspended',
+            subject_type: 'user',
+            subject_id: recipient.id,
+          },
+          groupKey: null,
+        },
+      ];
+    };
+    const one = await countStatements(recipient.id, sixTypes(actors[0]?.id ?? ''));
+    const many = await countStatements(recipient.id, [
+      ...sixTypes(actors[0]?.id ?? ''),
+      ...sixTypes(actors[1]?.id ?? ''),
+      ...sixTypes(actors[0]?.id ?? ''),
+    ]);
+    expect(one.loaded).toBe(7);
+    expect(many.loaded).toBe(21);
+    // The actors' handles and the suspension reason: two statements, whatever the rows.
+    expect(one.statements).toBe(2);
+    expect(many.statements).toBe(one.statements);
+    // A single social row costs one: the handles.
+    const single = await countStatements(recipient.id, sixTypes(actors[0]?.id ?? '').slice(0, 1));
+    expect(single.statements).toBe(1);
+  });
+
+  it('a social row carries its actor handle, post and group', async () => {
+    const db = getTestDb();
+    const recipient = await insertUser(db);
+    const actor = await insertUser(db, { handle: 'fixture_liker' });
+    const postId = newId();
+    const like = storedOf(likeRow({ postId, actorId: actor.id, utcDate: '2027-03-05' }));
+    const follow = storedOf(
+      followRow({ recipientId: recipient.id, actorId: actor.id, utcDate: '2027-03-05' }),
+    );
+    const rows = await loadPushRows(db, recipient.id, [like, follow], log);
+    expect(rows).toEqual(
+      expect.arrayContaining([
+        {
+          type: 'like',
+          id: like.id,
+          actorId: actor.id,
+          actorHandle: 'fixture_liker',
+          postId,
+          groupKey: `like:${postId}`,
+        },
+        {
+          type: 'follow',
+          id: follow.id,
+          actorId: actor.id,
+          actorHandle: 'fixture_liker',
+          groupKey: `follow:${recipient.id}`,
+        },
+      ]),
+    );
+  });
+
+  it('a suspended notice reads the reason at send time', async () => {
+    brand.supportEmail = 'support@example.test';
+    const db = getTestDb();
+    const recipient = await insertUser(db, {
+      status: 'suspended',
+      suspendedAt: new Date('2027-02-01T00:00:00Z'),
+      suspendedReason: 'spam',
+    });
+    const notice: StoredNotification = {
+      id: newId(),
+      type: 'account_notice',
+      actorId: null,
+      target: {
+        type: 'user',
+        id: recipient.id,
+        notice: 'suspended',
+        subject_type: 'user',
+        subject_id: recipient.id,
+      },
+      groupKey: null,
+    };
+    const reasonOf = async (): Promise<unknown> => {
+      const [row] = await loadPushRows(db, recipient.id, [notice], log);
+      return row?.type === 'account_notice' ? row.suspendedReason : undefined;
+    };
+    expect(await reasonOf()).toBe('spam');
+    await db
+      .update(users)
+      .set({ suspendedReason: 'impersonation' })
+      .where(eq(users.id, recipient.id));
+    expect(await reasonOf()).toBe('impersonation');
   });
 });

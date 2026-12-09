@@ -1,0 +1,91 @@
+# Idaho: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# Idaho Code 34-624(1) elects a precinct committeeman for each political party in every voting precinct
+# at each primary (D-318), so the selection is the primary ballot and the parties are the four recognized
+# parties a county clerk's elections page names. The county central committee is the precinct
+# committeemen and the chairman they elect (34-502); the legislative district and state central
+# committees are made the same way (34-503, 34-504), so neither has an entry of its own.
+schema_version: 1
+state: 'ID'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-624/'
+    quote: 'At the primary election, 1980, and every two (2) years thereafter, a precinct committeeman for each political party shall be elected in every voting precinct within each county.'
+    citation: 'Idaho Code § 34-624(1)'
+  unit: 'precinct'
+  seats_rule:
+    value: 'one precinct committeeman for each political party in every voting precinct, elected at each primary'
+    source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-624/'
+    quote: 'At the primary election, 1980, and every two (2) years thereafter, a precinct committeeman for each political party shall be elected in every voting precinct within each county.'
+    citation: 'Idaho Code § 34-624(1)'
+  term_years:
+    value: 2
+    source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-624/'
+    quote: 'The term of office of a precinct committeeman shall be from the eighth day following the primary election until the eighth day following the next succeeding primary election.'
+    citation: 'Idaho Code § 34-624(1)'
+  # The four recognized parties the Kootenai County Clerk's elections page names; 34-624(1) elects a
+  # precinct committeeman for each political party.
+  parties:
+    - 'constitution'
+    - 'democratic'
+    - 'libertarian'
+    - 'republican'
+  offices:
+    # One precinct committeeman per voting precinct and party (34-624(1)).
+    - key: 'precinct-committeeman'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} Precinct Committeeman'
+      seats:
+        arrangement: 'at_large'
+        count:
+          value: 1
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-624/'
+          quote: 'At the primary election, 1980, and every two (2) years thereafter, a precinct committeeman for each political party shall be elected in every voting precinct within each county.'
+          citation: 'Idaho Code § 34-624(1)'
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-624/'
+        quote: 'The term of office of a precinct committeeman shall be from the eighth day following the primary election until the eighth day following the next succeeding primary election.'
+        citation: 'Idaho Code § 34-624(1)'
+      term_limit_terms: null
+      schedule: 'id_party_primary'
+      track_set: 'id_party_precinct_committee'
+      partisan:
+        value: true
+        source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-624/'
+        quote: 'At the primary election, 1980, and every two (2) years thereafter, a precinct committeeman for each political party shall be elected in every voting precinct within each county.'
+        citation: 'Idaho Code § 34-624(1)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: 'min_age'
+          value: '18'
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-624/'
+          quote: 'No person shall be elected to the office of precinct committeeman unless he has attained the age of eighteen (18) years at the time of his election, is a citizen of the United States, and is a registered elector of the voting precinct for a period of six (6) months next preceding his election.'
+          citation: 'Idaho Code § 34-624(2)'
+        - kind: 'registered_voter'
+          value: 'registered elector of the voting precinct for the six months before the election'
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-624/'
+          quote: 'No person shall be elected to the office of precinct committeeman unless he has attained the age of eighteen (18) years at the time of his election, is a citizen of the United States, and is a registered elector of the voting precinct for a period of six (6) months next preceding his election.'
+          citation: 'Idaho Code § 34-624(2)'
+        - kind: 'other'
+          value: 'citizen of the United States'
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH6/SECT34-624/'
+          quote: 'No person shall be elected to the office of precinct committeeman unless he has attained the age of eighteen (18) years at the time of his election, is a citizen of the United States, and is a registered elector of the voting precinct for a period of six (6) months next preceding his election.'
+          citation: 'Idaho Code § 34-624(2)'
+        - kind: 'party_member'
+          value: 'affiliated with the party at the time of filing'
+          source_url: 'https://legislature.idaho.gov/statutesrules/idstat/Title34/T34CH7/SECT34-704/'
+          quote: 'All political party candidates shall declare their party affiliation in their declaration of candidacy and shall be affiliated with a party at the time of filing.'
+          citation: 'Idaho Code § 34-704(1)'
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null

@@ -16,6 +16,8 @@ export const APP_FLAG_KEYS = [
   'safety_registrations_done',
   'outside_media_seen',
   'funding_on',
+  'records_on',
+  'topic_lines_on',
 ] as const;
 export type AppFlagKey = (typeof APP_FLAG_KEYS)[number];
 
@@ -30,6 +32,8 @@ export const KILL_SWITCH_KEYS = [
   'feed_events_on',
   'feed_features_on',
   'funding_on',
+  'records_on',
+  'topic_lines_on',
 ] as const;
 export type KillSwitchKey = (typeof KILL_SWITCH_KEYS)[number];
 

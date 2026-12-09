@@ -6,9 +6,13 @@ import {
   buildMoneyChanges,
   factHidden,
   noneLineHeld,
+  placementHidden,
+  topicLineHeld,
   type RecomputeRow,
 } from './recompute.ts';
 import { shortList } from './row-order.ts';
+import { listedCommittee, topicLineInput } from './__fixtures__/topic-lines.ts';
+import { topicMoneyLine } from './topic-line.ts';
 
 function row(key: string, over: Partial<RecomputeRow> = {}): RecomputeRow {
   return {
@@ -383,5 +387,120 @@ describe('facts and none lines', () => {
       ),
     ).toBe(true);
     expect(noneLineHeld(key, NO_CHANGES)).toBe(false);
+  });
+});
+
+describe('topic placements and topic lines', () => {
+  const PLACEMENT = 'fec:C99000501|defund-israel';
+  const LINE = 'bioguide:X000001|defund-israel';
+
+  it('NO_CHANGES has the four empty sets', () => {
+    expect(NO_CHANGES.heldPlacements.size).toBe(0);
+    expect(NO_CHANGES.heldTopicLines.size).toBe(0);
+    expect(NO_CHANGES.placementOverrides.size).toBe(0);
+    expect(NO_CHANGES.topicLineOverrides.size).toBe(0);
+    expect(placementHidden(PLACEMENT, NO_CHANGES)).toBe(false);
+    expect(topicLineHeld(LINE, NO_CHANGES)).toBe(false);
+  });
+
+  it('sorts placement and topic-line holds and overrides', () => {
+    const c = buildMoneyChanges(
+      [
+        { targetType: 'entity_topic_link', targetKey: 'placement-1' },
+        { targetType: 'topic_line', targetKey: 'line-1' },
+      ],
+      [
+        {
+          targetType: 'entity_topic_link',
+          targetKey: 'placement-2',
+          value: { targetType: 'entity_topic_link', action: 'withdraw' },
+        },
+        {
+          targetType: 'topic_line',
+          targetKey: 'line-2',
+          value: { targetType: 'topic_line', action: 'under_review' },
+        },
+      ],
+    );
+    expect([...c.heldPlacements]).toEqual(['placement-1']);
+    expect([...c.heldTopicLines]).toEqual(['line-1']);
+    expect([...c.placementOverrides]).toEqual(['placement-2']);
+    expect([...c.topicLineOverrides]).toEqual(['line-2']);
+    expect(c.heldRows.size + c.heldEntityLinks.size + c.entityLinkOverrides.size).toBe(0);
+  });
+
+  it('a held or withdrawn placement hides the committee from topic lines and leaves its rows', () => {
+    const rows = [
+      row('a', { entityKey: 'fec:C99000501' }),
+      row('b', { entityKey: 'fec:C99000501' }),
+    ];
+    for (const c of [
+      buildMoneyChanges([{ targetType: 'entity_topic_link', targetKey: PLACEMENT }], []),
+      buildMoneyChanges(
+        [],
+        [
+          {
+            targetType: 'entity_topic_link',
+            targetKey: PLACEMENT,
+            value: { targetType: 'entity_topic_link', action: 'withdraw' },
+          },
+        ],
+      ),
+    ]) {
+      expect(placementHidden(PLACEMENT, c)).toBe(true);
+      expect(placementHidden('fec:C99000501|climate', c)).toBe(false);
+      expect(applyMoneyChanges(rows, c)).toEqual(applyMoneyChanges(rows, NO_CHANGES));
+    }
+  });
+
+  it('a topic_line hold and an under_review override hold the line', () => {
+    expect(
+      topicLineHeld(LINE, buildMoneyChanges([{ targetType: 'topic_line', targetKey: LINE }], [])),
+    ).toBe(true);
+    expect(
+      topicLineHeld(
+        LINE,
+        buildMoneyChanges(
+          [],
+          [
+            {
+              targetType: 'topic_line',
+              targetKey: LINE,
+              value: { targetType: 'topic_line', action: 'under_review' },
+            },
+          ],
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      topicLineHeld(
+        'bioguide:X000002|defund-israel',
+        buildMoneyChanges([{ targetType: 'topic_line', targetKey: LINE }], []),
+      ),
+    ).toBe(false);
+  });
+
+  it("a held finance link turns the person's topic line under review", () => {
+    const link = 'fixture-link-a';
+    const c = buildMoneyChanges([{ targetType: 'finance_link', targetKey: link }], []);
+    const giver = listedCommittee('C99000501', 'Fixture Giver', 'reconciled', '2026-09-30');
+    const input = topicLineInput({
+      listed: [giver],
+      rows: [
+        {
+          entityKey: giver.entityKey,
+          channel: 'direct',
+          recipientKind: 'campaign',
+          cycle: 2026,
+          amountNetCents: 500_000,
+          smallGroup: false,
+          held: false,
+        },
+      ],
+    });
+    expect(topicMoneyLine(input).status).toBe('names');
+    const line = topicMoneyLine({ ...input, financeLinkHeld: c.heldFinanceLinks.has(link) });
+    expect(line.status).toBe('under_review');
+    expect(line.committees).toEqual([]);
   });
 });

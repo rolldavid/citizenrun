@@ -1,0 +1,26 @@
+{
+  "state": "ID",
+  "counties": [
+    "16001",
+    "16027",
+    "16077"
+  ],
+  "captured_at": "2026-12-07T22:51:33.959Z",
+  "stage1_finished_at": "2026-12-06T18:18:11.356Z",
+  "stage2_finished_at": "2026-12-04T11:38:09.075Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 19,
+    "districts": 22,
+    "district_fallbacks": 18,
+    "geometry": 22,
+    "listing": 18,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 16001, 16027, 16077 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept only 18 special districts: one per block of the fragment (two for the countywide highway districts) and one no block classifies.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}
