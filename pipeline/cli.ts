@@ -84,19 +84,37 @@ import {
   sourceHostRules,
   validateDataFiles,
 } from './lib/data-files.ts';
-import type { RecordsBodyEntry, RecordsFiles, SnapshotSource } from './lib/data-files.ts';
-import { openBrowserSession } from './lib/fetch/browser.ts';
+import type {
+  RecordsBodyEntry,
+  RecordsFiles,
+  SnapshotSource,
+  SourceEntry,
+} from './lib/data-files.ts';
+import { openBrowserSession, refusePathFromRows } from './lib/fetch/browser.ts';
+import { openBrowserPath } from './lib/fetch/browser-path.ts';
 import type { BrowserSession } from './lib/fetch/browser.ts';
 import { systemClock } from './lib/fetch/clock.ts';
 import { createFetcher } from './lib/fetch/fetcher.ts';
 import type { PipelineFetcher } from './lib/fetch/fetcher.ts';
 import { fetchStateDir } from './lib/fetch/host-lock.ts';
+import { readHostModes as readRecordedHostModes } from './lib/fetch/host-modes.ts';
+import { NO_MODE_RULES, effectiveMode } from './lib/fetch/modes.ts';
 import { nodeTransport } from './lib/fetch/transport.ts';
 import { userAgent } from './lib/fetch/user-agent.ts';
 import { HOME_COPY_SOURCE, HomeCopyError, assertRemoteTarget, homeCopy } from './lib/home-copy.ts';
 import { readSources, runFreshness } from './lib/freshness.ts';
 import { housekeeping } from './lib/housekeeping.ts';
 import { runCollectLocal } from './collect/local.ts';
+import {
+  MAX_COLLECT_SHARDS,
+  entriesForIds,
+  planCollect,
+  readCollectPlan,
+  writeCollectPlan,
+} from './collect/plan.ts';
+import type { PlanInputs } from './collect/plan.ts';
+import { COLLECT_RECIPES, recipesById } from './collect/registry.ts';
+import { collectSummaryLine, runCollect } from './collect/run.ts';
 import { dataDir, repoRoot } from './lib/paths.ts';
 import { PIPELINE_STATES } from './lib/states.ts';
 import { ReachabilityReportSchema, probeReachability } from './lib/reachability.ts';
@@ -173,6 +191,7 @@ import type { LoadSource } from './owner-saves/load.ts';
 import { readOwnerSavesIndex } from './owner-saves/index-file.ts';
 import { OwnerFolderError } from './owner-saves/scan.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
+import { CoverageReportMissing, coverageDiffLines, runCoverageDiff } from './ops/coverage-diff.ts';
 import { MONEY_BULK_DATASETS } from './money/bulk.ts';
 import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
 import { pullMoneyExports } from './money/exports-pull.ts';
@@ -246,9 +265,11 @@ export type CliDeps = {
   readonly recordsStages?: (openstates: OpenstatesStageOptions) => RecordsStages;
   /** `collect-local` and its alias `fetch --hosts blocked`: runCollectLocal over the data files unless a test gives another. */
   readonly collectLocal?: CollectLocalRunner;
+  /** `collect`: the register's rows it plans from; data/sources.yaml unless a test gives others. */
+  readonly collectSources?: () => Promise<readonly SourceEntry[]>;
 };
 
-/** What `collect-local` and its alias `fetch --hosts blocked` hand the run (A8). */
+/** What `collect-local` and its alias `fetch --hosts blocked` hand the run (PIPE-collect). */
 export type CollectLocalArgs = {
   readonly state: string | null;
   readonly item: string | null;
@@ -2823,6 +2844,210 @@ function collectLocalCommand(
   };
 }
 
+const COLLECT_USAGE =
+  'collect [--state <ST,ST|all>] [--source <id>] [--plan-out <path>] [--shard <n>] [--dry-run]';
+const COLLECT_FLAGS: ReadonlySet<string> = new Set(['source', PLAN_OUT, 'shard']);
+/** A register row's id, as `--source` takes it. */
+const SOURCE_ID = /^[a-z0-9][a-z0-9-]{0,99}$/;
+
+/** What `collect` is asked to do (PIPE-collect). */
+type CollectArgs =
+  | { readonly mode: 'plan'; readonly out: string; readonly source: string | null }
+  | { readonly mode: 'shard'; readonly shard: number }
+  | { readonly mode: 'all'; readonly source: string | null };
+
+/** collect's arguments, or null for a usage error. `--shard` takes no other selection. */
+function collectArgs(args: ParsedArgs): CollectArgs | null {
+  if ([...args.flags.keys()].some((flag) => !COLLECT_FLAGS.has(flag))) {
+    return null;
+  }
+  const source = args.flags.get('source') ?? null;
+  const out = args.flags.get(PLAN_OUT);
+  const shard = args.flags.get('shard');
+  if (source !== null && !SOURCE_ID.test(source)) {
+    return null;
+  }
+  if (shard !== undefined) {
+    if (
+      out !== undefined ||
+      source !== null ||
+      args.states !== null ||
+      !/^\d{1,2}$/.test(shard) ||
+      Number(shard) >= MAX_COLLECT_SHARDS
+    ) {
+      return null;
+    }
+    return { mode: 'shard', shard: Number(shard) };
+  }
+  if (out !== undefined) {
+    return out === '' ? null : { mode: 'plan', out, source };
+  }
+  return { mode: 'all', source };
+}
+
+/** The plan's inputs: the register's rows and rules, the hosts' recorded modes and the recipes. */
+async function collectInputs(ctx: RunContext, rows: readonly SourceEntry[]): Promise<PlanInputs> {
+  return {
+    rows,
+    rules: sourceHostRules(rows).modeRules ?? NO_MODE_RULES,
+    hostModes: await readRecordedHostModes(ctx.bucket),
+    recipes: recipesById(COLLECT_RECIPES),
+  };
+}
+
+/**
+ * `collect` (PIPE-collect): with `--plan-out`, plans the sources and writes the shards to the
+ * file and to the run's plan in the bucket, collecting nothing; with `--shard <n>`, collects that
+ * shard of the run's plan (planned again when the run has none); otherwise collects every planned
+ * source in this process. `--dry-run` prints the shards and collects nothing.
+ */
+function collectCommand(deps: CliDeps): Command {
+  return {
+    name: 'collect',
+    usage: COLLECT_USAGE,
+    needsFetcher: (args) => !args.dryRun && !args.flags.has(PLAN_OUT),
+    beforeEnv(args) {
+      if (collectArgs(args) === null) {
+        console.error(`usage: pnpm run pipeline ${COLLECT_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args, fetcher) {
+      const parsed = collectArgs(args);
+      if (parsed === null) {
+        console.error(`usage: pnpm run pipeline ${COLLECT_USAGE}`);
+        return 2;
+      }
+      const rows = await (deps.collectSources ?? loadSources)();
+      const inputs = await collectInputs(ctx, rows);
+      const filter = {
+        states: args.states ?? ('all' as const),
+        source: parsed.mode === 'shard' ? null : parsed.source,
+      };
+      if (parsed.mode === 'plan') {
+        const plan = planCollect(inputs, filter);
+        const path = isAbsolute(parsed.out) ? parsed.out : resolve(repoRoot(), parsed.out);
+        mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(path, `${JSON.stringify({ shards: plan.shards })}\n`);
+        await writeCollectPlan(ctx.bucket, {
+          run_id: ctx.runId,
+          made_at: ctx.now.toISOString(),
+          shards: plan.shards.map((ids) => [...ids]),
+        });
+        console.log(`shards=${String(plan.shards.length)} sources=${String(plan.entries.length)}`);
+        return 0;
+      }
+      // The shards this process collects: one of the run's plan, or the whole plan.
+      let shards: readonly (readonly string[])[];
+      let first = 0;
+      if (parsed.mode === 'shard') {
+        const stored = await readCollectPlan(ctx.bucket, ctx.runId);
+        if (stored === null) {
+          ctx.log.warn('collect.plan_recomputed', { shard: parsed.shard });
+        }
+        const shard = (stored?.shards ?? planCollect(inputs, filter).shards)[parsed.shard];
+        if (shard === undefined) {
+          console.error(`the plan has no shard ${String(parsed.shard)}`);
+          return 1;
+        }
+        shards = [shard];
+        first = parsed.shard;
+      } else {
+        shards = planCollect(inputs, filter).shards;
+      }
+      if (args.dryRun) {
+        shards.forEach((ids, index) => {
+          console.log(`shard ${String(first + index)}: ${ids.join(' ')}`);
+        });
+        return 0;
+      }
+      const live = requireFetcher(fetcher);
+      const selected = entriesForIds(shards.flat(), inputs);
+      const result = await runCollect(ctx, selected, {
+        fetcher: live,
+        rows,
+        recipes: inputs.recipes,
+        openBrowser:
+          ctx.env.PIPELINE_BROWSER === true
+            ? (manifest) =>
+                openBrowserPath(live, ctx.log, {
+                  bucket: ctx.bucket,
+                  manifest,
+                  hostCap: ctx.env.PIPELINE_BROWSER_HOST_CAP ?? 0,
+                  runId: ctx.runId,
+                  refusePath: refusePathFromRows(rows),
+                  sourceIdFor: (url) => effectiveMode(url, inputs.rules, {}).sourceId,
+                })
+            : null,
+      });
+      console.log(collectSummaryLine(result));
+      return result.exitCode;
+    },
+  };
+}
+
+const COVERAGE_DIFF_USAGE = 'coverage-diff --before <version> --after <version> [--out <path>]';
+const COVERAGE_DIFF_FLAGS: ReadonlySet<string> = new Set(['before', 'after', 'out']);
+
+/** True when both versions make a coverage-diff key. */
+function isDiffPair(before: string, after: string): boolean {
+  try {
+    bucketKeys.coverageDiff(before, after);
+    return isBundleVersion(before) && isBundleVersion(after);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * `coverage-diff` (D-1005): the per-state, per-level difference of two coverage reports, written to
+ * `reports/coverage-diff/<before>..<after>.json` and, with `--out`, a local file (a relative path
+ * from the repository root). Exit 1 when either report is missing, 2 on a usage error.
+ */
+const coverageDiffCommand: Command = {
+  name: 'coverage-diff',
+  usage: COVERAGE_DIFF_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    const before = args.flags.get('before');
+    const after = args.flags.get('after');
+    const out = args.flags.get('out');
+    if (
+      [...args.flags.keys()].some((flag) => !COVERAGE_DIFF_FLAGS.has(flag)) ||
+      args.states !== null ||
+      before === undefined ||
+      after === undefined ||
+      out === '' ||
+      !isDiffPair(before, after)
+    ) {
+      console.error(`usage: pnpm run pipeline ${COVERAGE_DIFF_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const out = args.flags.get('out');
+    try {
+      const result = await runCoverageDiff(ctx, {
+        before: args.flags.get('before') ?? '',
+        after: args.flags.get('after') ?? '',
+        ...(out === undefined ? {} : { out: isAbsolute(out) ? out : resolve(repoRoot(), out) }),
+      });
+      for (const line of coverageDiffLines(result)) {
+        console.log(line);
+      }
+      return 0;
+    } catch (error) {
+      if (error instanceof CoverageReportMissing) {
+        console.error(error.message);
+        return 1;
+      }
+      throw error;
+    }
+  },
+};
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
@@ -3093,6 +3318,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       },
     },
     browserProbeCommand(),
+    collectCommand(deps),
     wavesCommand,
     freshnessCommand,
     contestsMeasureCommand,
@@ -3101,6 +3327,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     replayCommand(deps),
     filingsSeedCommand(deps),
     coverageCommand,
+    coverageDiffCommand,
     crawlSizeCommand,
     crawlInventoryCommand,
     crawlRegistryCommand,

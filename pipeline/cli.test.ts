@@ -10,6 +10,8 @@ import { defaultBundleDeps, runBundle } from './bundle/writer.ts';
 import type { BundleRunResult } from './bundle/writer.ts';
 import { commandNames, defaultCliDeps, main } from './cli.ts';
 import type { BundleOptions, CliDeps, CollectLocalArgs } from './cli.ts';
+import { SourceEntrySchema } from './lib/data-files.ts';
+import type { SourceEntry } from './lib/data-files.ts';
 import { loadEnv } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
 import { phrasesDraftCommand } from './extract/phrases-draft.ts';
@@ -234,6 +236,7 @@ describe('the command line', () => {
         'browser-probe',
         'fetch',
         'collect-local',
+        'collect',
         'housekeeping',
         'home-copy',
         'datasets seed',
@@ -256,6 +259,7 @@ describe('the command line', () => {
         'money-exports pull',
         'promote',
         'coverage',
+        'coverage-diff',
         'crawl-size',
         'crawl-inventory',
         'crawl-registry',
@@ -1501,6 +1505,219 @@ describe('collect-local', () => {
     expect(await main(['fetch', '--hosts', 'blocked'], deps)).toBe(2);
     expect(calls).toEqual([]);
     expect(events(lines, 'collect_local.ci_refused')).toHaveLength(2);
+  });
+});
+
+describe('collect', () => {
+  // The data files are checked by their own tests; skipping the check keeps each call quick.
+  const quick = { validateDataFiles: () => Promise.resolve() };
+
+  /** A fixture register: two `browser` pages on two hosts, and one http page that is not planned. */
+  function fixtureRows(): SourceEntry[] {
+    const row = (id: string, url: string, state: string, browser: boolean) =>
+      SourceEntrySchema.parse({
+        id,
+        kind: 'adapter',
+        name: `Fixture ${id}`,
+        publisher: 'Fixture publisher',
+        url,
+        terms_url: null,
+        terms_read_on: null,
+        basis: 'fixture row',
+        licence_spdx: null,
+        attribution: null,
+        robots_checked_on: null,
+        ci_status: 'reachable',
+        notes: null,
+        state,
+        ...(browser
+          ? { mode: 'browser', mode_reason: 'script_rendered', mode_checked_on: '2026-12-09' }
+          : {}),
+      });
+    return [
+      row('zz-nc-page', 'https://nc.example.test/board', 'NC', true),
+      row('zz-wa-page', 'https://wa.example.test/board', 'WA', true),
+      row('zz-plain', 'https://plain.example.test/', 'NC', false),
+    ];
+  }
+
+  /** A fetcher that refuses every request; with no browser in the job, none is made. */
+  const refusingFetcher = {
+    fetch: () => Promise.reject(new Error('no request is made')),
+    download: () => Promise.reject(new Error('no request is made')),
+    stream: () => Promise.reject(new Error('no request is made')),
+    isForbidden: () => false,
+    userAgent: 'fixture-agent',
+    close: () => Promise.resolve(),
+  } as unknown as PipelineFetcher;
+
+  function collectDeps() {
+    return fixtureDeps({
+      ...quick,
+      collectSources: () => Promise.resolve(fixtureRows()),
+      makeFetcher: () => Promise.resolve(refusingFetcher),
+    });
+  }
+
+  it('is registered with its options', async () => {
+    const { deps } = fixtureDeps(quick);
+    expect(await main(['--help'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain(
+      '  collect [--state <ST,ST|all>] [--source <id>] [--plan-out <path>] [--shard <n>] [--dry-run]',
+    );
+  });
+
+  it('a usage error exits 2 before the environment is read', async () => {
+    const { deps } = fixtureDeps({
+      ...quick,
+      loadEnv: () => {
+        throw new Error('a usage error reads no environment');
+      },
+      makeFetcher: () => Promise.reject(new Error('a usage error makes no fetcher')),
+    });
+    const out = join(dir, 'plan.json');
+    for (const argv of [
+      ['collect', '--shard', '20'],
+      ['collect', '--shard', 'one'],
+      ['collect', '--shard', '0', '--plan-out', out],
+      ['collect', '--shard', '0', '--state', 'NC'],
+      ['collect', '--shard', '0', '--source', 'zz-nc-page'],
+      ['collect', '--source', 'Not_An_Id'],
+      ['collect', '--kind', 'full'],
+    ]) {
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+    expect(existsSync(out)).toBe(false);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('--plan-out writes the shards to the file and to the run plan, and collects nothing', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps({
+      ...quick,
+      collectSources: () => Promise.resolve(fixtureRows()),
+      makeFetcher: () => Promise.reject(new Error('planning makes no fetcher')),
+    });
+    const out = join(dir, 'plan.json');
+    expect(await main(['collect', '--state', 'all', '--plan-out', out], deps)).toBe(0);
+    expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({
+      shards: [['zz-nc-page'], ['zz-wa-page']],
+    });
+    expect(printed).toContain('shards=2 sources=2');
+    const [bucket] = bucketCalls.made;
+    expect(bucket?.keys().filter((key) => key.startsWith('pipeline-state/browser/'))).toEqual([
+      expect.stringMatching(/^pipeline-state\/browser\/collect-plans\/[A-Za-z0-9-]+\.json$/),
+    ]);
+    expect(await main(['collect', '--state', 'WA', '--plan-out', out], deps)).toBe(0);
+    expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({ shards: [['zz-wa-page']] });
+  });
+
+  it('--dry-run prints the shards and makes no request', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps({
+      ...quick,
+      collectSources: () => Promise.resolve(fixtureRows()),
+      makeFetcher: () => Promise.reject(new Error('a dry run makes no fetcher')),
+    });
+    expect(await main(['collect', '--dry-run'], deps)).toBe(0);
+    expect(printed).toEqual(['shard 0: zz-nc-page', 'shard 1: zz-wa-page']);
+    printed.length = 0;
+    expect(await main(['collect', '--shard', '1', '--dry-run'], deps)).toBe(0);
+    expect(printed).toEqual(['shard 1: zz-wa-page']);
+  });
+
+  it('a shard of a plan that has none exits 1', async () => {
+    bucketCalls.memory = true;
+    const { deps } = collectDeps();
+    expect(await main(['collect', '--shard', '5'], deps)).toBe(1);
+  });
+
+  it('runs a shard and records its outcomes; a job with no browser gives needs_browser', async () => {
+    bucketCalls.memory = true;
+    const { deps, lines } = collectDeps();
+    expect(await main(['collect', '--shard', '0'], deps)).toBe(0);
+    expect(printed).toContain(
+      'collect: sources=1 saved=0 unchanged=0 challenge=0 disallowed=1 not_enabled=0 error=0',
+    );
+    expect(events(lines, 'collect.source')).toEqual([
+      expect.objectContaining({
+        source: 'zz-nc-page',
+        result: 'disallowed',
+        reason: 'needs_browser',
+      }),
+    ]);
+    const record = bucketCalls.records.at(-1)?.record as { counts: Record<string, number> };
+    expect(record.counts).toMatchObject({ collect_disallowed: 1, collect_saved: 0 });
+  });
+});
+
+describe('coverage-diff', () => {
+  const quick = { validateDataFiles: () => Promise.resolve() };
+
+  it('is registered with its options', async () => {
+    const { deps } = fixtureDeps(quick);
+    expect(await main(['--help'], deps)).toBe(0);
+    expect(printed.join('\n')).toContain(
+      '  coverage-diff --before <version> --after <version> [--out <path>]',
+    );
+  });
+
+  it('a usage error exits 2 before the environment is read', async () => {
+    const { deps } = fixtureDeps({
+      ...quick,
+      loadEnv: () => {
+        throw new Error('a usage error reads no environment');
+      },
+    });
+    for (const argv of [
+      ['coverage-diff'],
+      ['coverage-diff', '--before', '20261201T020000Z-full'],
+      ['coverage-diff', '--before', '../x', '--after', '20261208T020000Z-full'],
+      [
+        'coverage-diff',
+        '--before',
+        '20261201T020000Z-full',
+        '--after',
+        '20261208T020000Z-full',
+        '--state',
+        'NC',
+      ],
+      [
+        'coverage-diff',
+        '--before',
+        '20261201T020000Z-full',
+        '--after',
+        '20261208T020000Z-full',
+        '--kind',
+        'x',
+      ],
+    ]) {
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('a report the home does not hold exits 1 and writes nothing', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps(quick);
+    const out = join(dir, 'diff.json');
+    expect(
+      await main(
+        [
+          'coverage-diff',
+          '--before',
+          '20261201T020000Z-full',
+          '--after',
+          '20261208T020000Z-full',
+          '--out',
+          out,
+        ],
+        deps,
+      ),
+    ).toBe(1);
+    expect(existsSync(out)).toBe(false);
+    const [bucket] = bucketCalls.made;
+    expect(bucket?.keys().filter((key) => key.startsWith('reports/coverage-diff/'))).toEqual([]);
   });
 });
 

@@ -6,7 +6,13 @@ import type { SnapshotSource } from '../lib/data-files.ts';
 import type { BrowserSession } from '../lib/fetch/browser.ts';
 import { BrowserExportError } from '../lib/fetch/browser.ts';
 import { storeRawBody } from '../lib/fetch/cache.ts';
-import type { FetchRequest, FetchResult, Fetcher } from '../lib/fetch/types.ts';
+import type {
+  BrowserManifestRow,
+  FetchRequest,
+  FetchResult,
+  Fetcher,
+  ManifestWriter,
+} from '../lib/fetch/types.ts';
 import { runLocalFetch } from '../lib/local-fetch.ts';
 import { createRunContext } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -15,6 +21,8 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { MemoryBucket } from '../testing/memory-bucket.ts';
 import { mergeRunRecord, readRunRecord } from '../filings/run.ts';
 import type { OpenWindows } from '../filings/windows.ts';
+import { NeedsBrowserError } from '../collect/copies.ts';
+import type { CollectContext, CollectOutcome, CollectRecipe } from '../collect/types.ts';
 import {
   SnapshotSidecarSchema,
   changedSources,
@@ -690,5 +698,226 @@ describe('the hourly run (PIPE-snapshot-archiver)', () => {
     const record = await readRunRecord(bucket, 'hourly-run', 'NC');
     expect(record?.registration_list_changed).toEqual(['nc-list-fixture']);
     expect(record?.sources).toEqual([]);
+  });
+});
+
+describe('the collect kind (PIPE-collect)', () => {
+  const NOW = '2027-01-20T14:29:00.000Z';
+  const KEY = 'raw/filings/NC/2027-01-20/nc-sbe/142900Z.csv';
+
+  /** A manifest writer that keeps its rows and counts its flushes. */
+  function keptManifest(): ManifestWriter & { rows: BrowserManifestRow[]; flushes: number } {
+    const kept = {
+      rows: [] as BrowserManifestRow[],
+      flushes: 0,
+      add(row: BrowserManifestRow) {
+        kept.rows.push(row);
+      },
+      flush() {
+        kept.flushes += 1;
+        return Promise.resolve();
+      },
+    };
+    return kept;
+  }
+
+  /** A list recipe of `nc-sbe` that stores `body` at its raw/filings key, as a real one does. */
+  function listRecipe(
+    body: string,
+    seen: CollectContext[] = [],
+    overrides: Partial<CollectRecipe> = {},
+  ): CollectRecipe {
+    return {
+      id: 'nc-sbe-export',
+      sourceId: 'nc-sbe',
+      state: 'NC',
+      kind: 'postback',
+      hosts: [LIST_HOST],
+      sink: 'raw_filings',
+      async run(cctx): Promise<CollectOutcome> {
+        seen.push(cctx);
+        const written = await cctx.run.bucket.putBytes(
+          KEY,
+          new TextEncoder().encode(body),
+          'text/csv',
+        );
+        return {
+          result: 'saved',
+          rows: 1,
+          files: [
+            {
+              key: KEY,
+              sha256: written.sha256,
+              bytes: written.bytes,
+              contentType: 'text/csv',
+              url: LIST_URL,
+              finalUrl: LIST_URL,
+              fetchedAt: NOW,
+              via: 'browser',
+              capture: null,
+            },
+          ],
+        };
+      },
+      ...overrides,
+    };
+  }
+
+  const collectEntry = (recipe = 'nc-sbe-export') =>
+    getEntry({ recipe: { kind: 'collect', recipe } });
+
+  it("calls the registry's recipe for the list, with the run's browser and manifest", async () => {
+    const { ctx, fetcher } = setup({ now: NOW });
+    const seen: CollectContext[] = [];
+    const manifest = keptManifest();
+    const browser = () => Promise.reject(new Error('the fixture opens no browser'));
+    const outcomes = await runSnapshots(ctx, [collectEntry()], {
+      includeBlocked: false,
+      states: 'all',
+      browser: NO_BROWSER,
+      collect: { recipes: [listRecipe(LIST_BODY, seen)], browser, manifest },
+    });
+    expect(outcomes).toEqual([
+      {
+        source: 'nc-sbe',
+        state: 'NC',
+        result: 'saved',
+        reason: null,
+        bytes: Buffer.byteLength(LIST_BODY),
+      },
+    ]);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]?.state).toBe('NC');
+    expect(seen[0]?.local).toBe(false);
+    expect(seen[0]?.browser).toBe(browser);
+    expect(seen[0]?.manifest).toBe(manifest);
+    expect(seen[0]?.run).toBe(ctx);
+    // The archiver itself requests nothing: the recipe reads the list.
+    expect(fetcher.requests).toEqual([]);
+    expect(manifest.flushes).toBe(1);
+  });
+
+  it('a list that differs from the previous copy is changed; a first copy is not', async () => {
+    const first = setup({ now: NOW });
+    const [fresh] = await runSnapshots(first.ctx, [collectEntry()], {
+      includeBlocked: false,
+      states: 'all',
+      browser: NO_BROWSER,
+      collect: { recipes: [listRecipe(LIST_BODY)], manifest: keptManifest() },
+    });
+    expect(fresh?.changed).toBeUndefined();
+    const later = setup({ now: NOW });
+    await seedPrevious(
+      later.bucket,
+      'raw/filings/NC/2027-01-20/nc-sbe/132900Z.csv',
+      'raw/filings/NC/2027-01-20/nc-sbe/132900Z.json',
+      'county,contest,name\n',
+    );
+    const outcomes = await runSnapshots(later.ctx, [collectEntry()], {
+      includeBlocked: false,
+      states: 'all',
+      browser: NO_BROWSER,
+      collect: { recipes: [listRecipe(LIST_BODY)], manifest: keptManifest() },
+    });
+    expect(outcomes.map((outcome) => [outcome.result, outcome.changed])).toEqual([['saved', true]]);
+    expect(changedSources(outcomes)).toEqual(['nc-sbe']);
+  });
+
+  it("a recipe's challenge, refusal and switched-off answer are outcomes, not failures", async () => {
+    const answers: CollectOutcome[] = [
+      { result: 'challenge', host: LIST_HOST, marker: 'incapsula' },
+      { result: 'disallowed', reason: 'voter_file' },
+      { result: 'not_enabled', reason: 'export_not_known' },
+    ];
+    const results: (readonly SnapshotOutcome[])[] = [];
+    for (const answer of answers) {
+      const { ctx } = setup({ now: NOW });
+      results.push(
+        await runSnapshots(ctx, [collectEntry()], {
+          includeBlocked: false,
+          states: 'all',
+          browser: NO_BROWSER,
+          collect: {
+            recipes: [listRecipe('', [], { run: () => Promise.resolve(answer) })],
+            manifest: keptManifest(),
+          },
+        }),
+      );
+    }
+    expect(results.map((outcomes) => outcomes.map((o) => [o.result, o.reason]))).toEqual([
+      [['challenge', 'incapsula']],
+      [['disallowed', 'voter_file']],
+      [['skipped', 'export_not_known']],
+    ]);
+    expect(results.map((outcomes) => snapshotsExitCode(outcomes))).toEqual([0, 0, 0]);
+  });
+
+  it('an unknown recipe, or one that is not this list, is an error and runs nothing', async () => {
+    const { ctx } = setup({ now: NOW });
+    const seen: CollectContext[] = [];
+    const outcomes = await runSnapshots(
+      ctx,
+      [
+        collectEntry('nc-no-such-recipe'),
+        collectEntry('nc-page-copy'),
+        collectEntry('nc-other-list'),
+      ],
+      {
+        includeBlocked: false,
+        states: 'all',
+        browser: NO_BROWSER,
+        collect: {
+          recipes: [
+            listRecipe(LIST_BODY, seen, { id: 'nc-page-copy', sink: 'collected' }),
+            listRecipe(LIST_BODY, seen, { id: 'nc-other-list', sourceId: 'nc-other' }),
+          ],
+          manifest: keptManifest(),
+        },
+      },
+    );
+    expect(outcomes.map((outcome) => [outcome.result, outcome.reason])).toEqual([
+      ['error', 'unknown_recipe'],
+      ['error', 'not_this_list'],
+      ['error', 'not_this_list'],
+    ]);
+    expect(seen).toEqual([]);
+  });
+
+  it("reads the registry when no recipes are given, and a job with no browser refuses the recipe's browser", async () => {
+    const { ctx } = setup({ now: NOW });
+    expect(
+      await runSnapshots(ctx, [collectEntry('nc-no-such-recipe')], {
+        includeBlocked: false,
+        states: 'all',
+        browser: NO_BROWSER,
+        collect: { manifest: keptManifest() },
+      }),
+    ).toEqual([
+      { source: 'nc-sbe', state: 'NC', result: 'error', reason: 'unknown_recipe', bytes: null },
+    ]);
+    const refused: unknown[] = [];
+    const outcomes = await runSnapshots(ctx, [collectEntry()], {
+      includeBlocked: false,
+      states: 'all',
+      browser: NO_BROWSER,
+      collect: {
+        recipes: [
+          listRecipe('', [], {
+            async run(cctx) {
+              try {
+                await cctx.browser();
+              } catch (error) {
+                refused.push(error);
+              }
+              return { result: 'error', reason: 'browser' };
+            },
+          }),
+        ],
+        manifest: keptManifest(),
+      },
+    });
+    expect(refused).toHaveLength(1);
+    expect(refused[0]).toBeInstanceOf(NeedsBrowserError);
+    expect(outcomes.map((outcome) => outcome.reason)).toEqual(['browser']);
   });
 });

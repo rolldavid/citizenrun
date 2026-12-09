@@ -280,7 +280,8 @@ describe('pipeline-base.yml', () => {
       holds(job(base, 'known').if, { schedule: '', name: 'workflow_dispatch', command: 'pay' }),
     ).toBe(false);
     // The same Environment and data bucket as the daily known job, and no other secret.
-    expect(job(base, 'pay').env).toEqual(job(base, 'known').env);
+    // ...with the browser on: a pay page the register marks `browser` is rendered (D-1005).
+    expect(job(base, 'pay').env).toEqual({ ...job(base, 'known').env, PIPELINE_BROWSER: '1' });
     expect(job(base, 'pay').environment).toBe('staging');
   });
 
@@ -695,6 +696,8 @@ const SUBMIT_JOB = 'pipeline-ai-submit.yml ai-submit';
 const CRAWL_JOB = 'pipeline-crawl.yml crawl';
 /** The daily crawl's schedule, or a dispatch of the crawl command. */
 const CRAWL_TRIGGER = trigger('11 6 * * *', 'crawl');
+/** The weekly browser collection's schedule (PIPE-collect). */
+const COLLECT_CRON = '37 2 * * 0';
 /** The browser probe's job: a dispatch with `command: browser-probe` only. */
 const PROBE_IF = `${READY} && github.event_name == 'workflow_dispatch' && inputs.command == 'browser-probe'`;
 /** The pin every workflow of the repository uses for actions/upload-artifact. */
@@ -756,7 +759,7 @@ function runPlanScript(event: string, states: string) {
 
 describe('the stage 6 workflows', () => {
   it('the crawl runs daily at 06:11 and the AI workflows at 13:47 and hourly at 17', () => {
-    expect(crawl.on.schedule.map((entry) => entry.cron)).toEqual(['11 6 * * *']);
+    expect(crawl.on.schedule.map((entry) => entry.cron)).toEqual(['11 6 * * *', COLLECT_CRON]);
     expect(submit.on.schedule.map((entry) => entry.cron)).toEqual(['47 13 * * *']);
     expect(collect.on.schedule.map((entry) => entry.cron)).toEqual(['17 * * * *']);
     for (const [file, flow] of STAGE6) {
@@ -771,7 +774,7 @@ describe('the stage 6 workflows', () => {
       command: {
         description: expect.any(String),
         type: 'choice',
-        options: ['crawl', 'browser-probe'],
+        options: ['crawl', 'browser-probe', 'collect'],
         default: 'crawl',
       },
       states,
@@ -796,7 +799,13 @@ describe('the stage 6 workflows', () => {
   });
 
   it('has its jobs, each with its time limit and command', () => {
-    expect(Object.keys(crawl.jobs)).toEqual(['plan', 'crawl', 'browser-probe']);
+    expect(Object.keys(crawl.jobs)).toEqual([
+      'plan',
+      'crawl',
+      'browser-probe',
+      'collect-plan',
+      'collect',
+    ]);
     expect(Object.keys(submit.jobs)).toEqual([
       'ai-submit',
       'ai-calibrate',
@@ -807,6 +816,8 @@ describe('the stage 6 workflows', () => {
     expect(job(crawl, 'plan')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'crawl')['timeout-minutes']).toBe(360);
     expect(job(crawl, 'browser-probe')['timeout-minutes']).toBe(60);
+    expect(job(crawl, 'collect-plan')['timeout-minutes']).toBe(15);
+    expect(job(crawl, 'collect')['timeout-minutes']).toBe(360);
     expect(job(submit, 'ai-submit')['timeout-minutes']).toBe(60);
     expect(job(submit, 'ai-calibrate')['timeout-minutes']).toBe(60);
     expect(job(submit, 'phrases-draft')['timeout-minutes']).toBe(30);
@@ -970,9 +981,9 @@ describe('the stage 6 workflows', () => {
     expect(existsSync(join(injected.dir, 'ran'))).toBe(false);
   });
 
-  it('the crawl jobs have the data bucket and the run id and nothing else', () => {
+  it('the crawl jobs have the data bucket and the run id, and the crawl its browser (D-1005)', () => {
     expect(job(crawl, 'plan').env).toEqual(DATA_ENV);
-    expect(job(crawl, 'crawl').env).toEqual(DATA_ENV);
+    expect(job(crawl, 'crawl').env).toEqual({ ...DATA_ENV, PIPELINE_BROWSER: '1' });
   });
 
   it('only the AI jobs receive ANTHROPIC_API_KEY and AI_BUDGET_USD', () => {
@@ -1161,6 +1172,204 @@ describe('the browser-probe job of pipeline-crawl.yml', () => {
     const injected = runProbeScript(hostile);
     expect(injected.args).toEqual(['run', 'pipeline', 'browser-probe', '--hosts', hostile]);
     expect(existsSync(join(injected.dir, 'ran'))).toBe(false);
+  });
+});
+
+/**
+ * Runs the collect plan step's script in bash as the runner would, with `pnpm` and `jq` replaced by
+ * stubs: the `pnpm` stub records its arguments and writes a two-shard plan to its `--plan-out` path.
+ */
+function runCollectPlanScript(states: string) {
+  const dir = mkdtempSync(join(tmpdir(), 'collect-plan-'));
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  const calls = join(dir, 'calls.txt');
+  const output = join(dir, 'github-output.txt');
+  writeFileSync(
+    join(bin, 'pnpm'),
+    [
+      '#!/usr/bin/env bash',
+      'printf "%s\\n" "$@" >> "$STUB_CALLS"',
+      'out=""; prev=""',
+      'for arg in "$@"; do if [ "$prev" = "--plan-out" ]; then out="$arg"; fi; prev="$arg"; done',
+      'printf \'{"shards":[["zz-a"],["zz-b"]]}\' > "$out"',
+      '',
+    ].join('\n'),
+  );
+  writeFileSync(
+    join(bin, 'jq'),
+    [
+      '#!/usr/bin/env bash',
+      'printf "%s\\n" "$*" >> "$STUB_CALLS.jq"',
+      "printf '[0,1]\\n'",
+      '',
+    ].join('\n'),
+  );
+  chmodSync(join(bin, 'pnpm'), 0o755);
+  chmodSync(join(bin, 'jq'), 0o755);
+  const step = job(crawl, 'collect-plan').steps.find((entry) => entry.id === 'plan');
+  if (step?.run === undefined) {
+    throw new Error('no collect plan step');
+  }
+  execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', step.run], {
+    env: {
+      PATH: `${bin}:/usr/bin:/bin`,
+      STATES: states,
+      RUNNER_TEMP: dir,
+      GITHUB_OUTPUT: output,
+      STUB_CALLS: calls,
+    },
+  });
+  return {
+    dir,
+    args: readFileSync(calls, 'utf8').split('\n').slice(0, -1),
+    jq: readFileSync(`${calls}.jq`, 'utf8'),
+    output: readFileSync(output, 'utf8'),
+  };
+}
+
+const PLAYWRIGHT_IMAGE = 'mcr.microsoft.com/playwright:v1.65.1-noble';
+/** The collect jobs: the weekly schedule, or a dispatch of the collect command. */
+const COLLECT_TRIGGER = trigger(COLLECT_CRON, 'collect');
+
+describe('the collect jobs of pipeline-crawl.yml', () => {
+  it('run on the weekly schedule or a dispatch of collect, and no other job runs then', () => {
+    expect(job(crawl, 'collect-plan').if).toBe(`${READY} && ${COLLECT_TRIGGER}`);
+    expect(job(crawl, 'collect').if).toBe(
+      `${READY} && ${COLLECT_TRIGGER} && needs.collect-plan.outputs.shards != '[]'`,
+    );
+    expect(job(crawl, 'collect').needs).toBe('collect-plan');
+    for (const id of ['collect-plan', 'collect']) {
+      expect(admits(job(crawl, id).if, COLLECT_CRON), id).toBe(true);
+      expect(admits(job(crawl, id).if, '11 6 * * *'), id).toBe(false);
+    }
+    for (const id of ['plan', 'crawl', 'browser-probe']) {
+      expect(admits(job(crawl, id).if, COLLECT_CRON), id).toBe(false);
+      expect(job(crawl, id).if, id).not.toContain("inputs.command == 'collect'");
+    }
+  });
+
+  it('the plan job writes the shards with the states input only through env', () => {
+    const plan = job(crawl, 'collect-plan');
+    expect(plan.container).toBeUndefined();
+    expect(plan.env).toEqual(DATA_ENV);
+    expect(plan.outputs).toEqual({ shards: '${{ steps.plan.outputs.shards }}' });
+    expect(plan.steps[2]?.env).toEqual({ STATES: "${{ inputs.states || 'all' }}" });
+    expect(plan.steps[2]?.run).not.toContain('${{');
+
+    const planned = runCollectPlanScript('all');
+    expect(planned.args).toEqual([
+      'run',
+      'pipeline',
+      'collect',
+      '--state',
+      'all',
+      '--plan-out',
+      join(planned.dir, 'collect-plan.json'),
+    ]);
+    expect(planned.jq).toContain('[range(.shards | length)]');
+    expect(planned.output).toBe('shards=[0,1]\n');
+
+    const hostile = 'NC"; touch "$RUNNER_TEMP/ran';
+    const injected = runCollectPlanScript(hostile);
+    expect(injected.args[4]).toBe(hostile);
+    expect(existsSync(join(injected.dir, 'ran'))).toBe(false);
+  });
+
+  it('the matrix collects each shard, at most 20 at once, in the Playwright container with the browser on', () => {
+    const matrix = job(crawl, 'collect');
+    expect(matrix.strategy).toEqual({
+      matrix: { shard: '${{ fromJSON(needs.collect-plan.outputs.shards) }}' },
+      'max-parallel': 20,
+      'fail-fast': false,
+    });
+    expect(matrix.container).toBe(PLAYWRIGHT_IMAGE);
+    expect(matrix.environment).toBe('staging');
+    expect(matrix.env).toEqual({
+      ...DATA_ENV,
+      PIPELINE_BROWSER: '1',
+      PIPELINE_BROWSER_HOST_CAP: '500',
+      CORPUS_LAW_KEY: '${{ secrets.CORPUS_LAW_KEY }}',
+    });
+    expect(matrix.steps.map((step) => step.uses ?? null)).toEqual([
+      CHECKOUT,
+      './.github/actions/setup',
+      null,
+    ]);
+    expect(matrix.steps[2]?.env).toEqual({ SHARD: '${{ matrix.shard }}' });
+    expect(matrix.steps[2]?.run).toBe('pnpm run pipeline collect --shard "$SHARD"');
+  });
+
+  it('only the collect matrix holds the Corpus Law key', () => {
+    for (const [id, entry] of Object.entries(crawl.jobs)) {
+      if (id === 'collect') continue;
+      expect(JSON.stringify(entry), id).not.toContain('CORPUS_LAW_KEY');
+    }
+  });
+});
+
+const ConsumerWorkflowSchema = z.looseObject({
+  jobs: z.record(
+    z.string(),
+    z.looseObject({
+      container: z.string().optional(),
+      env: z.record(z.string(), z.string()).optional(),
+      services: z.unknown().optional(),
+    }),
+  ),
+});
+
+/** The jobs that may meet a page the register marks `browser` (D-1005), by workflow file. */
+const BROWSER_JOBS: readonly (readonly [string, string])[] = [
+  ['pipeline-base.yml', 'pay'],
+  ['pipeline-crawl-daily.yml', 'crawl'],
+  ['pipeline-crawl-daily.yml', 'reground'],
+  ['pipeline-crawl.yml', 'crawl'],
+  ['pipeline-crawl.yml', 'browser-probe'],
+  ['pipeline-crawl.yml', 'collect'],
+  ['pipeline-filings.yml', 'filings'],
+  ['pipeline-local.yml', 'local-bodies'],
+  ['pipeline-snapshots.yml', 'snapshots'],
+];
+
+describe('the jobs that read browser pages (D-1005)', () => {
+  const flows = new Map(
+    readdirSync(join(repoRoot(), '.github', 'workflows'))
+      .filter((file) => /^pipeline-.*\.yml$/.test(file))
+      .map((file) => [file, ConsumerWorkflowSchema.parse(parse(text(file)))] as const),
+  );
+
+  it('each listed job runs in the Playwright container with PIPELINE_BROWSER on', () => {
+    for (const [file, id] of BROWSER_JOBS) {
+      const entry = flows.get(file)?.jobs[id];
+      expect(entry, `${file} ${id}`).toBeDefined();
+      expect(entry?.container, `${file} ${id}`).toBe(PLAYWRIGHT_IMAGE);
+      expect(entry?.env?.PIPELINE_BROWSER, `${file} ${id}`).toBe('1');
+    }
+  });
+
+  it('a job with the browser on has the browser, and the container image is the one pin', () => {
+    for (const [file, flow] of flows) {
+      for (const [id, entry] of Object.entries(flow.jobs)) {
+        if (entry.env?.PIPELINE_BROWSER !== undefined) {
+          expect(entry.env.PIPELINE_BROWSER, `${file} ${id}`).toBe('1');
+          expect(entry.container, `${file} ${id}`).toBe(PLAYWRIGHT_IMAGE);
+        }
+        if (entry.container !== undefined) {
+          expect(entry.container, `${file} ${id}`).toBe(PLAYWRIGHT_IMAGE);
+        }
+      }
+    }
+  });
+
+  it('a job with a PostGIS service stays on the runner, where its service and psql are', () => {
+    for (const [file, flow] of flows) {
+      for (const [id, entry] of Object.entries(flow.jobs)) {
+        if (entry.services !== undefined) {
+          expect(entry.container, `${file} ${id}`).toBeUndefined();
+        }
+      }
+    }
   });
 });
 

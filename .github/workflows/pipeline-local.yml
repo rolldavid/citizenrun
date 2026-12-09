@@ -26,6 +26,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 120
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -34,6 +35,7 @@ jobs:
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
+      PIPELINE_BROWSER: '1'
       # The schedule reads every state; a dispatch reads the states it names. The input reaches
       # the command only through env.
       STATES: ${{ inputs.states || 'all' }}
