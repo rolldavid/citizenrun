@@ -207,3 +207,1281 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'athens-clarke-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^Athens-Clarke County unified government$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/athens-clarke_county/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'The mayor shall be elected from the unified government at-large and shall serve part-time for a term of four (4) years and until a successor is elected and qualified.'
+            citation: 'Athens-Clarke County Charter § 3-101'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/athens-clarke_county/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The mayor shall be elected from the unified government at-large and shall serve part-time for a term of four (4) years and until a successor is elected and qualified.'
+          citation: 'Athens-Clarke County Charter § 3-101'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://library.municode.com/ga/athens-clarke_county/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'Any mayor who has been elected for two (2) full consecutive four-year terms of office under the provisions of this Charter shall not be eligible to be elected for the succeeding term.'
+          citation: 'Athens-Clarke County Charter § 3-101'
+        term_start: null
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/athens-clarke_county/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'All regular elections for the elective public officers of the unified government of Athens-Clarke County, Georgia, and all special elections for such officers shall be nonpartisan elections without a prior nonpartisan primary, as provided in Code Section 21-2-139 of the O.C.G.A.'
+          citation: 'Athens-Clarke County Charter § 6-104'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'athens-clarke-commission-district'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Athens-Clarke County unified government$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 10
+            source_url: 'https://library.municode.com/ga/athens-clarke_county/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'the territory of the unified government of Athens-Clarke County is divided into ten commissioner districts.'
+            citation: 'Athens-Clarke County Charter § 6-201(a)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 10
+          source_url: 'https://library.municode.com/ga/athens-clarke_county/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The commission shall consist of ten (10) members, elected from districts as provided in section 6-201 of this Charter.'
+          citation: 'Athens-Clarke County Charter § 2-101'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/athens-clarke_county/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The terms of office of all members of the commission shall be four years and until their successors are elected and qualified'
+          citation: 'Athens-Clarke County Charter § 2-102(a)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/athens-clarke_county/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'All regular elections for the elective public officers of the unified government of Athens-Clarke County, Georgia, and all special elections for such officers shall be nonpartisan elections without a prior nonpartisan primary, as provided in Code Section 21-2-139 of the O.C.G.A.'
+          citation: 'Athens-Clarke County Charter § 6-104'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'augusta-richmond-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^Augusta-Richmond County consolidated government \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Augusta Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            quote: 'shall take office on the first day of January immediately following the date of the election, and shall have a term of office of four years and until a successor is elected and qualified. The Mayor shall be elected on a county-wide basis by the electors of the entire county.'
+            citation: 'Augusta-Richmond County Code, Charter § 1-29(c)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'The board shall consist of a Mayor and ten commissioners.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-27'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'shall take office on the first day of January immediately following the date of the election, and shall have a term of office of four years and until a successor is elected and qualified. The Mayor shall be elected on a county-wide basis by the electors of the entire county.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(c)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: "No person who has served two consecutive full four-year terms of office as Mayor shall again be eligible to hold office as Mayor until after the expiration of four years from the conclusion of that person's last term of office as Mayor."
+          citation: 'Augusta-Richmond County Code, Charter § 1-28(e)'
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'shall take office on the first day of January immediately following the date of the election, and shall have a term of office of four years and until a successor is elected and qualified. The Mayor shall be elected on a county-wide basis by the electors of the entire county.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(c)'
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'augusta-richmond-commission-district-1'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Augusta-Richmond County consolidated government \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Augusta Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
+            citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
+          label_pattern: 'District 1'
+        body_size:
+          value: 11
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'The board shall consist of a Mayor and ten commissioners.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-27'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'augusta-richmond-commission-district-2'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Augusta-Richmond County consolidated government \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Augusta Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
+            citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
+          label_pattern: 'District 2'
+        body_size:
+          value: 11
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'The board shall consist of a Mayor and ten commissioners.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-27'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'augusta-richmond-commission-district-3'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Augusta-Richmond County consolidated government \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Augusta Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
+            citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
+          label_pattern: 'District 3'
+        body_size:
+          value: 11
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'The board shall consist of a Mayor and ten commissioners.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-27'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'augusta-richmond-commission-district-4'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Augusta-Richmond County consolidated government \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Augusta Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
+            citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
+          label_pattern: 'District 4'
+        body_size:
+          value: 11
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'The board shall consist of a Mayor and ten commissioners.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-27'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'augusta-richmond-commission-district-5'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Augusta-Richmond County consolidated government \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Augusta Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
+            citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
+          label_pattern: 'District 5'
+        body_size:
+          value: 11
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'The board shall consist of a Mayor and ten commissioners.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-27'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'augusta-richmond-commission-district-6'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Augusta-Richmond County consolidated government \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Augusta Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
+            citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
+          label_pattern: 'District 6'
+        body_size:
+          value: 11
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'The board shall consist of a Mayor and ten commissioners.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-27'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'augusta-richmond-commission-district-7'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Augusta-Richmond County consolidated government \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Augusta Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
+            citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
+          label_pattern: 'District 7'
+        body_size:
+          value: 11
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'The board shall consist of a Mayor and ten commissioners.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-27'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'augusta-richmond-commission-district-8'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Augusta-Richmond County consolidated government \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Augusta Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
+            citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
+          label_pattern: 'District 8'
+        body_size:
+          value: 11
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'The board shall consist of a Mayor and ten commissioners.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-27'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'augusta-richmond-commission-district-9'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Augusta-Richmond County consolidated government \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Augusta Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
+            citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
+          label_pattern: 'District 9'
+        body_size:
+          value: 11
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'The board shall consist of a Mayor and ten commissioners.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-27'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'augusta-richmond-commission-district-10'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Augusta-Richmond County consolidated government \(balance\)$'
+          population_min: null
+          population_max: null
+        title: 'Augusta Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+            quote: 'Richmond County is divided into 10 commission districts. One member of the board shall be elected from each such district.'
+            citation: 'Augusta-Richmond County Code, Charter § 1-28(1)'
+          label_pattern: 'District 10'
+        body_size:
+          value: 11
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'The board shall consist of a Mayor and ten commissioners.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-27'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: "No person who has served two consecutive full four-year terms of office as Commissioner shall again be eligible to hold office as Commissioner until after the expiration of four years from the conclusion of that person's last term of office as Commissioner."
+          citation: 'Augusta-Richmond County Code, Charter § 1-28(d)'
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'Thereafter, their successors shall be nominated and elected by majority vote as provided in this section at the general election held in the even-numbered year immediately preceding the expiration of their respective terms of office, shall take the office on the first day of January immediately following the date of their election, and shall have terms of office of four years and until their respective successors are elected and qualified.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(b)(1)'
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances'
+          quote: 'All primaries and elections for such offices shall be conducted on a nonpartisan basis and candidates in any such primary or election shall not be listed on the ballot according to party affiliation.'
+          citation: 'Augusta-Richmond County Code, Charter § 1-29(d)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'columbus-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^Columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'The Mayor of the consolidated government (herein referred to as the "Mayor") shall be elected for a term of four (4) years and shall assume office on the first Monday in January next following his or her election'
+            citation: 'Columbus Charter § 4-200(1)(B)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The Mayor of the consolidated government (herein referred to as the "Mayor") shall be elected for a term of four (4) years and shall assume office on the first Monday in January next following his or her election'
+          citation: 'Columbus Charter § 4-200(1)(B)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'Any Mayor who is elected for two (2) consecutive four-year terms shall not be eligible to be elected for the succeeding term.'
+          citation: 'Columbus Charter § 4-202'
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The Mayor of the consolidated government (herein referred to as the "Mayor") shall be elected for a term of four (4) years and shall assume office on the first Monday in January next following his or her election'
+          citation: 'Columbus Charter § 4-200(1)(B)'
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
+          citation: 'Columbus Charter § 6-100(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'columbus-council-district-1'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Councilor, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'the territory of the consolidated government shall be divided into eight (8) Council Districts'
+            citation: 'Columbus Charter § 6-101(1)'
+          label_pattern: 'District 1'
+        body_size:
+          value: 10
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The Council shall consist of ten (10) members.'
+          citation: 'Columbus Charter § 3-100(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
+          citation: 'Columbus Charter § 3-100(2)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
+          citation: 'Columbus Charter § 6-100(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'columbus-council-district-2'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Councilor, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'the territory of the consolidated government shall be divided into eight (8) Council Districts'
+            citation: 'Columbus Charter § 6-101(1)'
+          label_pattern: 'District 2'
+        body_size:
+          value: 10
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The Council shall consist of ten (10) members.'
+          citation: 'Columbus Charter § 3-100(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
+          citation: 'Columbus Charter § 3-100(2)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
+          citation: 'Columbus Charter § 6-100(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'columbus-council-district-3'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Councilor, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'the territory of the consolidated government shall be divided into eight (8) Council Districts'
+            citation: 'Columbus Charter § 6-101(1)'
+          label_pattern: 'District 3'
+        body_size:
+          value: 10
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The Council shall consist of ten (10) members.'
+          citation: 'Columbus Charter § 3-100(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
+          citation: 'Columbus Charter § 3-100(2)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
+          citation: 'Columbus Charter § 6-100(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'columbus-council-district-4'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Councilor, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'the territory of the consolidated government shall be divided into eight (8) Council Districts'
+            citation: 'Columbus Charter § 6-101(1)'
+          label_pattern: 'District 4'
+        body_size:
+          value: 10
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The Council shall consist of ten (10) members.'
+          citation: 'Columbus Charter § 3-100(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
+          citation: 'Columbus Charter § 3-100(2)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
+          citation: 'Columbus Charter § 6-100(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'columbus-council-district-5'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Councilor, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'the territory of the consolidated government shall be divided into eight (8) Council Districts'
+            citation: 'Columbus Charter § 6-101(1)'
+          label_pattern: 'District 5'
+        body_size:
+          value: 10
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The Council shall consist of ten (10) members.'
+          citation: 'Columbus Charter § 3-100(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
+          citation: 'Columbus Charter § 3-100(2)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
+          citation: 'Columbus Charter § 6-100(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'columbus-council-district-6'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Councilor, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'the territory of the consolidated government shall be divided into eight (8) Council Districts'
+            citation: 'Columbus Charter § 6-101(1)'
+          label_pattern: 'District 6'
+        body_size:
+          value: 10
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The Council shall consist of ten (10) members.'
+          citation: 'Columbus Charter § 3-100(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
+          citation: 'Columbus Charter § 3-100(2)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
+          citation: 'Columbus Charter § 6-100(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'columbus-council-district-7'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Councilor, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'the territory of the consolidated government shall be divided into eight (8) Council Districts'
+            citation: 'Columbus Charter § 6-101(1)'
+          label_pattern: 'District 7'
+        body_size:
+          value: 10
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The Council shall consist of ten (10) members.'
+          citation: 'Columbus Charter § 3-100(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
+          citation: 'Columbus Charter § 3-100(2)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
+          citation: 'Columbus Charter § 6-100(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'columbus-council-district-8'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Councilor, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'the territory of the consolidated government shall be divided into eight (8) Council Districts'
+            citation: 'Columbus Charter § 6-101(1)'
+          label_pattern: 'District 8'
+        body_size:
+          value: 10
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The Council shall consist of ten (10) members.'
+          citation: 'Columbus Charter § 3-100(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
+          citation: 'Columbus Charter § 3-100(2)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
+          citation: 'Columbus Charter § 6-100(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'columbus-council-post-9'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Councilor, Post 9 At Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'After the regular elections in 1994 and 1996, the Council shall have eight (8) District Councilors and two (2) Councilors at large.'
+            citation: 'Columbus Charter § 3-100(3)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 10
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The Council shall consist of ten (10) members.'
+          citation: 'Columbus Charter § 3-100(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
+          citation: 'Columbus Charter § 3-100(2)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
+          citation: 'Columbus Charter § 6-100(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'columbus-council-post-10'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Columbus city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Councilor, Post 10 At Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+            quote: 'After the regular elections in 1994 and 1996, the Council shall have eight (8) District Councilors and two (2) Councilors at large.'
+            citation: 'Columbus Charter § 3-100(3)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 10
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The Council shall consist of ten (10) members.'
+          citation: 'Columbus Charter § 3-100(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The terms of Councilors shall be four (4) years commencing on the regular meeting time set by the Council within seven (7) days following the first Monday in January next following their election'
+          citation: 'Columbus Charter § 3-100(2)'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH'
+          quote: 'The regular election of the consolidated government shall be held on the date officially specified by state law for non-partisan office in each even-numbered year.'
+          citation: 'Columbus Charter § 6-100(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'macon-bibb-mayor'
+        office_type: 'mayor'
+        applies_to:
+          name_pattern: '^Macon-Bibb County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH'
+            quote: 'shall take office on the first day of January immediately following the date of the election, and shall have a term of office of four years and until a successor is elected and qualified. The mayor shall be elected by a majority vote on a county-wide basis by the electors of the entire county.'
+            citation: 'Macon-Bibb County Charter § 10(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 10
+          source_url: 'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH'
+          quote: 'The governing authority of Macon-Bibb County shall consist of a commission of said county composed of a mayor and nine commissioners.'
+          citation: 'Macon-Bibb County Charter § 5'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH'
+          quote: 'shall take office on the first day of January immediately following the date of the election, and shall have a term of office of four years and until a successor is elected and qualified. The mayor shall be elected by a majority vote on a county-wide basis by the electors of the entire county.'
+          citation: 'Macon-Bibb County Charter § 10(b)'
+        term_limit_terms:
+          value: 2
+          source_url: 'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH'
+          quote: 'The mayor shall be limited to serving a total of no more than two four-year terms. Each commission member shall be limited to serving a total of three four-year terms.'
+          citation: 'Macon-Bibb County Charter § 10(e)'
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH'
+          quote: 'shall take office on the first day of January immediately following the date of the election, and shall have a term of office of four years and until a successor is elected and qualified. The mayor shall be elected by a majority vote on a county-wide basis by the electors of the entire county.'
+          citation: 'Macon-Bibb County Charter § 10(b)'
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH'
+          quote: 'Thereafter, each successor to the office of mayor shall be elected at the general nonpartisan election'
+          citation: 'Macon-Bibb County Charter § 10(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'macon-bibb-commission-district'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Macon-Bibb County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Commissioner, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 9
+            source_url: 'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH'
+            quote: 'The territory of the restructured government shall consist of nine election districts to be designated as Commission Districts 1 through 9'
+            citation: 'Macon-Bibb County Charter § 9(a)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 10
+          source_url: 'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH'
+          quote: 'The governing authority of Macon-Bibb County shall consist of a commission of said county composed of a mayor and nine commissioners.'
+          citation: 'Macon-Bibb County Charter § 5'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH'
+          quote: 'Their successors shall be elected in nonpartisan elections for terms of four years and shall take office on the first day of January immediately following the date of the election.'
+          citation: 'Macon-Bibb County Charter § 9(c)'
+        term_limit_terms:
+          value: 3
+          source_url: 'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH'
+          quote: 'The mayor shall be limited to serving a total of no more than two four-year terms. Each commission member shall be limited to serving a total of three four-year terms.'
+          citation: 'Macon-Bibb County Charter § 10(e)'
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH'
+          quote: 'Their successors shall be elected in nonpartisan elections for terms of four years and shall take office on the first day of January immediately following the date of the election.'
+          citation: 'Macon-Bibb County Charter § 9(c)'
+        schedule: 'ga_muni_consolidated'
+        track_set: 'ga_muni_consolidated'
+        partisan:
+          value: false
+          source_url: 'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH'
+          quote: 'Their successors shall be elected in nonpartisan elections for terms of four years and shall take office on the first day of January immediately following the date of the election.'
+          citation: 'Macon-Bibb County Charter § 9(c)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
