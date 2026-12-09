@@ -11,13 +11,18 @@ import { join } from 'node:path';
 import { BDistrictSchema } from '@citizenrun/shared';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { wvRules } from '@citizenrun/rules/states/wv';
 import { wvHolidays } from '@citizenrun/rules/states/wv/holidays';
 import { wvStatewidePart } from '@citizenrun/rules/states/wv/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import { knownInput } from '../s02-known.fixtures.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -292,5 +297,187 @@ describe('WV statewide family', () => {
       ['tiger:sldu:54008', 2, [{ group: 'A', seats: 1, every: 2, first: 2022 }], 'wv_senate'],
       ['tiger:sldu:54017', 2, [{ group: 'A', seats: 1, every: 2, first: 2022 }], 'wv_senate'],
     ]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder data/templates/wv, expanded with the
+// registered module over this family's saved state unit. Every expected value is written by hand
+// from the fragment's entries and the sections they quote.
+describe('West Virginia statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'wv');
+  const CON = 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm';
+  const CODE = 'https://code.wvlegislature.gov/';
+  const IMB = `${CODE}12-6-3/`;
+  const BTI = `${CODE}12-6C-4/`;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: wvRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function slugOf(title: string): string {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return office.slug;
+  }
+
+  function powerRows(title: string): (readonly [string, number, string | null, string | null])[] {
+    const slug = slugOf(title);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const);
+  }
+
+  /** An entry's powers as rows, in the expansion's order (by power id). */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(FOLDER);
+    expect(text).toContain('W. Va. Code § 12-6C-4(c)');
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The veto (Const. art. VII, § 14), the seats on the Investment Management Board
+    // (§ 12-6-3(b)(3)) and the Board of Treasury Investments (§ 12-6C-4(c)), and the appointment
+    // of the Public Service Commission (§ 24-1-3(b)), the Insurance Commissioner (§ 33-2-1), the
+    // Commissioner of Labor (§ 21-1-2) and the Board of Education (Const. art. XII, § 2).
+    expect(powerRows('Governor of West Virginia').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['insurance-rate-review', 1, `${CODE}33-2-1/`],
+      ['labor-law-enforcement', 1, `${CODE}21-1-2/`],
+      ['pension-investment', 2, IMB],
+      ['public-fund-investment', 2, BTI],
+      ['state-education-policy', 1, CON],
+      ['state-legislation', 2, CON],
+      ['utility-rates', 1, `${CODE}24-1-3/`],
+    ]);
+    // The chief election official, whose rules share the field with the State Election
+    // Commission's (§ 3-1A-6(a)).
+    expect(powerRows('West Virginia Secretary of State').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['election-administration', 3, `${CODE}3-1A-6/`],
+      ['election-rules-enforcement', 2, `${CODE}3-1A-6/`],
+    ]);
+    // The Treasurer alone designates the depositories of state money (§ 12-1-2(a)).
+    expect(powerRows('West Virginia State Treasurer').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['pension-investment', 2, IMB],
+      ['public-fund-investment', 3, `${CODE}12-1-2/`],
+    ]);
+    expect(powerRows('West Virginia State Auditor').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['pension-investment', 2, IMB],
+      ['public-fund-investment', 2, BTI],
+    ]);
+    // The Commissioner chairs the State Conservation Committee (§ 19-21A-4(a)(2)(D)).
+    expect(
+      powerRows('West Virginia Commissioner of Agriculture').map((r) => [r[0], r[1], r[2]]),
+    ).toEqual([['soil-water-conservation', 2, `${CODE}19-21A-4/`]]);
+    // Each row carries its entry's quote and source.
+    for (const [title, key] of [
+      ['Governor of West Virginia', 'governor'],
+      ['West Virginia Secretary of State', 'secretary-of-state'],
+      ['West Virginia State Treasurer', 'state-treasurer'],
+      ['West Virginia State Auditor', 'state-auditor'],
+      ['West Virginia Commissioner of Agriculture', 'commissioner-of-agriculture'],
+    ] as const) {
+      expect(powerRows(title), key).toEqual(asRows(entry(key).powers));
+    }
+    expect(
+      powerRows('West Virginia Secretary of State').find(
+        (r) => r[0] === 'election-administration',
+      )?.[3],
+    ).toBe('The Secretary of State shall be the chief election official of the state.');
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // No section read grants the Attorney General a power an id names (§ 5-3-2: counsel for the
+    // state), so the entry has no powers and the office keeps the national default with no quote.
+    expect(entry('attorney-general').powers).toEqual([]);
+    const ag = slugOf('Attorney General of West Virginia');
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === ag)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence]),
+    ).toEqual([['labor-law-enforcement', 2, null, null, 'low']]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Const. art. IV, § 4 (age, five years a citizen of the state, a citizen entitled to vote),
+    // art. VI, § 12 (a year in the district), § 13 (no other lucrative office) and § 14 (the
+    // bribery and public-money bars). The House's age is the Secretary of State's guide's.
+    const shared = [
+      ['registered_voter', 'a citizen entitled to vote'],
+      [
+        'outside_employment_ban',
+        'may hold no other lucrative office or employment under the state or the United States, and may not be a member of Congress, a sheriff, a constable or a clerk of a court of record',
+      ],
+      ['other', 'not convicted of bribery, perjury or another infamous crime'],
+      [
+        'other',
+        'has accounted for and paid over any public money collected or entrusted to the person',
+      ],
+    ];
+    const district = [
+      'residency',
+      'resident of the district or county for the year before the election',
+    ];
+    const kinds = (type: string) =>
+      chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [e.kind, e.value]);
+    expect(kinds('state-senate')).toEqual([
+      ['min_age', '25'],
+      ['residency', 'citizen of West Virginia for the five years before the election'],
+      district,
+      ...shared,
+    ]);
+    expect(kinds('state-house')).toEqual([['min_age', '18'], district, ...shared]);
+  });
+
+  it('terms start as the law says', () => {
+    // Const. art. IV, § 7: members of the Legislature on the first day of December after their
+    // election. The 2026 winners take their seats on 1 December 2026.
+    for (const chamber of merged.template.template.legislature) {
+      const rule = chamber.term_start;
+      expect(rule?.value, chamber.office_type).toEqual({
+        month: 12,
+        day: 1,
+        nth_weekday: null,
+        year_offset: 0,
+      });
+      expect(rule?.citation, chamber.office_type).toBe('W. Va. Const. art. IV, § 7');
+      expect(rule === null ? null : termStartDate(rule.value, 2026), chamber.office_type).toBe(
+        '2026-12-01',
+      );
+    }
+    // Art. VII, § 1 starts the executives' terms on "the first Monday after the second Wednesday
+    // of January", which is the second or the third Monday as the year falls; a term-start rule
+    // holds a fixed day or one nth weekday, so no executive entry has one.
+    expect(
+      [
+        'governor',
+        'secretary-of-state',
+        'attorney-general',
+        'state-treasurer',
+        'state-auditor',
+        'commissioner-of-agriculture',
+      ].map((key) => entry(key).term_start),
+    ).toEqual([null, null, null, null, null, null]);
   });
 });
