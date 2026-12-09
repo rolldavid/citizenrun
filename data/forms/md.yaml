@@ -1,0 +1,45 @@
+# Maryland's official candidate forms (PIPE-forms, D-334): the State Board of Elections' own files,
+# as its "Petitions and Candidacy" forms page links them (https://elections.maryland.gov/forms/petitions.html).
+# The Certificate of Candidacy itself is filed in person with the State Board or the local board of
+# elections and is not published as a form, so it is not listed; the write-in candidate's certificate
+# is. Candidates for offices filed with a local board use the same State Board forms.
+- id: md-certificate-of-candidacy-write-in
+  kind: declaration
+  title: Certificate of Candidacy for Write-In Candidate
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://elections.maryland.gov/pdf/Cert_Cand_WRITEIN.pdf
+  field_map: null
+- id: md-candidate-nomination-petition
+  kind: petition
+  title: General Election Candidate Nomination Petition
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://elections.maryland.gov/forms/documents/candidate_petition_form_FINAL.pdf
+  field_map: null
+- id: md-declaration-of-intent-petition
+  kind: other
+  title: Declaration of Intent to Seek Nomination by Petition
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://elections.maryland.gov/candidacy/documents/DeclarationofIntenttoSeekNominationbyPetition.pdf
+  field_map: null
+- id: md-statement-of-organization
+  kind: finance_registration
+  title: Statement of Organization
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.maryland.gov/candidacy/documents/SOO.pdf
+  field_map: null
+- id: md-certificate-of-withdrawal-declination
+  kind: other
+  title: Certificate of Withdrawal or Declination
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.maryland.gov/candidacy/documents/Certificate_of_Withdrawal_Declination.pdf
+  field_map: null
