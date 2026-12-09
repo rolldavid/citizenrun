@@ -1,29 +1,43 @@
 {
   "limitBytes": 960000,
-  "routes": ["(tabs)/index", "office/[slug]/index", "c/[slug]/index"],
+  "routes": ["(tabs)/index", "office/[slug]/index", "c/[slug]/index", "u/[handle]", "p/[id]"],
   "lazy": [
     "node_modules/maplibre-gl/",
     "node_modules/@cantoo/pdf-lib/",
-    "packages/shared/src/forms/"
+    "packages/shared/src/forms/",
+    "apps/mobile/src/ui/components/composer.tsx",
+    "apps/mobile/src/ui/components/cropper.tsx"
   ],
   "baseline": {
     "(tabs)/index": {
-      "entry": 319526,
-      "common": 626473,
+      "entry": 328765,
+      "common": 749419,
       "route": 554,
-      "total": 946553
+      "total": 1078738
     },
     "office/[slug]/index": {
-      "entry": 319526,
-      "common": 633008,
+      "entry": 328765,
+      "common": 705405,
       "route": 568,
-      "total": 953102
+      "total": 1034738
     },
     "c/[slug]/index": {
-      "entry": 319526,
-      "common": 528252,
+      "entry": 328765,
+      "common": 590367,
       "route": 567,
-      "total": 848345
+      "total": 919699
+    },
+    "u/[handle]": {
+      "entry": 328765,
+      "common": 679032,
+      "route": 573,
+      "total": 1008370
+    },
+    "p/[id]": {
+      "entry": 328765,
+      "common": 610592,
+      "route": 564,
+      "total": 939921
     }
   }
 }

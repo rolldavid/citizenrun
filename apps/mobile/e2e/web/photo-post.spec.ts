@@ -1,0 +1,184 @@
+/// <reference lib="dom" />
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+import { expect, test } from '@playwright/test';
+import type { Response } from '@playwright/test';
+import { z } from 'zod';
+
+import { SELECTORS } from '../selectors.ts';
+import { expectNoA11yViolations } from './helpers/a11y.ts';
+import { operationPath } from './helpers/api.ts';
+import { t } from './helpers/catalog.ts';
+import { freezeClock } from './helpers/clock.ts';
+import { signedInState } from './helpers/session.ts';
+import type { SeedUser } from './helpers/session.ts';
+import { shot } from './helpers/shot.ts';
+
+// TEST-e2e-photo-post: one photo picked, kept at the portrait crop, a caption and one office tag,
+// then "Post": Home shows the post processing, the post page shows it live within ten seconds, and
+// another user finds it on the author's profile. As seed user 02, with seed user 03 in a second
+// context, in all four projects. The posts it makes stay in the seeded database, which every run
+// of the stack recreates.
+
+const { feed, post, profile, shell } = SELECTORS;
+
+const JOURNEY_TIMEOUT_MS = 180_000;
+/** The author, and the one client address it sends (TC-26). */
+const AUTHOR: SeedUser = {
+  handle: 'seed_user_02',
+  email: 'seed_user_02@example.test',
+  address: '198.51.100.102',
+};
+/** The reader, who does not follow the author in the seed. */
+const READER: SeedUser = {
+  handle: 'seed_user_03',
+  email: 'seed_user_03@example.test',
+  address: '198.51.100.103',
+};
+const MOBILE_DIR = resolve(import.meta.dirname, '../..');
+/** The seeded stack's facts (TC-33), written at each start of the stack. */
+const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
+/** Synthetic test media: 1600 by 2000, flat shapes only. */
+const PHOTO_FILE = resolve(MOBILE_DIR, 'e2e/fixtures/photo-1600x2000.jpg');
+const CAPTION = 'Fixture caption from the photo post journey.';
+/** How long a photo post may take from E-POST-01's answer to live (T:1266). */
+const LIVE_WITHIN_MS = 10_000;
+const LIVE_POLL_MS = 500;
+
+const SeedFactsSchema = z.object({ officeWithDeadline: z.string().min(1) });
+const OfficeSchema = z.object({ id: z.string().min(1), title: z.string().min(1) }).loose();
+const CreatedPostSchema = z.object({ id: z.string().min(1) }).loose();
+
+function seedFacts(): z.infer<typeof SeedFactsSchema> {
+  return SeedFactsSchema.parse(JSON.parse(readFileSync(SEED_FACTS_FILE, 'utf8')));
+}
+
+/** Whether a response answers E-POST-01. */
+function createsPost(response: Response): boolean {
+  return (
+    response.request().method() === 'POST' &&
+    new URL(response.url()).pathname === operationPath('createPost')
+  );
+}
+
+test.use({
+  extraHTTPHeaders: { 'x-real-ip': AUTHOR.address },
+  storageState: async ({ browser, baseURL }, use) => {
+    await use(await signedInState(browser, baseURL, AUTHOR));
+  },
+});
+
+test('a photo post goes live and shows on the profile', async ({
+  page,
+  browser,
+  baseURL,
+}, testInfo) => {
+  test.setTimeout(JOURNEY_TIMEOUT_MS);
+  const desktop = testInfo.project.name.startsWith('desktop');
+  await freezeClock(page);
+  let postId = '';
+  let postedAt = 0;
+
+  await test.step('1: one photo, at the portrait crop', async () => {
+    let choose = page.getByTestId(post.fileInput);
+    if (desktop) {
+      await page.goto('/');
+      await page.getByTestId(shell.createOpenDesktop.id('post')).click();
+      await expect(page.getByTestId(post.createDialog)).toBeVisible();
+      choose = page.getByTestId(post.dropZone);
+    } else {
+      await page.goto('/create');
+    }
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), choose.click()]);
+    await chooser.setFiles(PHOTO_FILE);
+    await expect(page.getByTestId(post.cropper)).toBeVisible();
+    await expect(page.getByTestId(post.cropperRatio.id('portrait'))).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await expectNoA11yViolations(page);
+    await shot(page, 'post-create');
+  });
+
+  await test.step('2: a caption and one office tag', async () => {
+    await page.getByTestId(post.cropConfirm).click();
+    const caption = page.getByTestId(post.captionField);
+    await caption.fill(CAPTION);
+    await expect(caption).toHaveValue(CAPTION);
+    const { officeWithDeadline } = seedFacts();
+    const read = await page.request.get(
+      operationPath('getOffice').replace('{idOrSlug}', encodeURIComponent(officeWithDeadline)),
+    );
+    expect(read.ok(), 'GET /v1/offices/:slug answers').toBe(true);
+    const office = OfficeSchema.parse(await read.json());
+
+    await page.getByTestId(post.tagRow).click();
+    await expect(page.getByTestId(post.tagSheet)).toBeVisible();
+    await page.getByTestId(post.tagOfficeSearch.id('search')).fill(office.title);
+    // A result row's id names its kind; the office searched for by its whole title comes first.
+    await page.getByTestId(post.tagOfficeResult.id('office')).first().click();
+    const chosen = page.getByTestId(post.tagOfficeChosen.id(office.id));
+    await expect(chosen).toBeVisible();
+    await expect(chosen).toContainText(office.title);
+    await expectNoA11yViolations(page);
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId(post.tagSheet)).toBeHidden();
+    await expect(page.getByTestId(post.tagRow)).toContainText(
+      t('post:create.tagCount', { count: 1 }),
+    );
+    await expectNoA11yViolations(page);
+  });
+
+  await test.step('3: Post returns to Home, where the post is processing', async () => {
+    const [created] = await Promise.all([
+      page.waitForResponse(createsPost),
+      page.getByTestId(post.submit).click(),
+    ]);
+    expect(created.status(), 'E-POST-01 creates the post').toBe(201);
+    postedAt = Date.now();
+    postId = CreatedPostSchema.parse(await created.json()).id;
+    await expect.poll(() => new URL(page.url()).pathname, { message: 'Home' }).toBe('/');
+    // Nothing polls the post, so the state stays until the page is loaded again.
+    await expect(page.getByTestId(feed.ownPost).getByTestId(post.processing)).toBeVisible();
+    await expectNoA11yViolations(page);
+    await shot(page, 'post-processing');
+  });
+
+  await test.step('4: the post page shows the photo within ten seconds', async () => {
+    await expect
+      .poll(
+        async () => {
+          await page.goto(`/p/${postId}`);
+          const drawn = page.getByTestId(post.media).or(page.getByTestId(post.processing));
+          await drawn.first().waitFor();
+          return page.getByTestId(post.processing).count();
+        },
+        { timeout: LIVE_WITHIN_MS, intervals: [LIVE_POLL_MS] },
+      )
+      .toBe(0);
+    await expect(page.getByTestId(post.media)).toBeVisible();
+    expect(Date.now() - postedAt, 'live within ten seconds of E-POST-01').toBeLessThanOrEqual(
+      LIVE_WITHIN_MS,
+    );
+    await expectNoA11yViolations(page);
+    await shot(page, 'post-live');
+  });
+
+  await test.step("5: another user finds the post on the author's profile", async () => {
+    const reader = await browser.newContext({
+      extraHTTPHeaders: { 'x-real-ip': READER.address },
+      storageState: await signedInState(browser, baseURL, READER),
+    });
+    try {
+      const other = await reader.newPage();
+      await freezeClock(other);
+      await other.goto(`/u/${AUTHOR.handle}`);
+      await expect(other.getByTestId(profile.postGrid)).toBeVisible();
+      await expect(other.getByTestId(profile.postCell.id(postId))).toBeVisible();
+      await expectNoA11yViolations(other);
+    } finally {
+      await reader.close();
+    }
+  });
+});

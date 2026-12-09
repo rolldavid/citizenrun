@@ -28,11 +28,12 @@ import { signedInState } from './helpers/session.ts';
 import type { SeedUser } from './helpers/session.ts';
 import { shot } from './helpers/shot.ts';
 
-// TEST-e2e-explore: the grid of offices, the filters, a question in plain language, the map with
-// its shared layers, a district's offices by click, hover, keyboard, mouse and touch, and the `/`
-// key, as seed user 01 in all four projects. The map draws over the fixture base map.
+// TEST-e2e-explore: the grid of offices and posts, a post opened from it, the filters, a question in
+// plain language, the map with its shared layers, a district's offices by click, hover, keyboard,
+// mouse and touch, and the `/` key, as seed user 01 in all four projects. The map draws over the
+// fixture base map.
 
-const { explore, office } = SELECTORS;
+const { explore, office, post } = SELECTORS;
 
 const JOURNEY_TIMEOUT_MS = 180_000;
 /** The seed user every step is signed in as, and the one client address it sends (TC-26). */
@@ -182,9 +183,27 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     await expect(page.getByTestId(explore.gridList).locator('a[href]').first()).toBeVisible();
     const hrefs = await hrefsIn(page, explore.gridList);
     expect(hrefs.length).toBeGreaterThan(0);
-    expect(hrefs.filter((href) => !href.startsWith('/office/'))).toEqual([]);
+    expect(
+      hrefs.filter((href) => !href.startsWith('/office/') && !href.startsWith('/p/')),
+      'every cell opens an office or a post',
+    ).toEqual([]);
     await expectNoA11yViolations(page);
     await shot(page, 'explore-grid');
+
+    // A post cell opens the post: a page on a phone, a dialog over Explore on a wide window.
+    const cell = page.getByTestId(explore.gridList).locator('a[href^="/p/"]').first();
+    await expect(cell).toBeVisible();
+    const before = await cell.boundingBox();
+    await cell.click();
+    await expect(page).toHaveURL(/\/p\/[^/]+$/);
+    const opened = desktop ? page.getByTestId(post.dialog) : page;
+    await expect(opened.getByTestId(post.actions)).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/explore$/);
+    await expect(cell).toBeVisible();
+    expect(await cell.boundingBox(), 'the grid is where it was').toEqual(before);
+    await expectNoA11yViolations(page);
   });
 
   await test.step('filters by issue, ease and minimum pay', async () => {

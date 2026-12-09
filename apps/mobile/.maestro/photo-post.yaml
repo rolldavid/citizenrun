@@ -1,0 +1,104 @@
+# TEST-maestro-photo-post: one photo from the device's library, kept at its crop, a caption and the
+# office of officeWithDeadline as its tag, then Post; Home shows the post processing and, pulled
+# down until it is live, the post itself. The newest item of the system's picker is chosen by its
+# words, which belong to the system, inside a flow for each platform. Every other target is found
+# by id. The flow reads no push state, so it passes with PUSH_CONFIGURED true or false.
+appId: ${APP_ID}
+tags:
+  - m05
+  - photo-post
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- addMedia:
+    - media/photo-1600x2000.jpg
+- runFlow:
+    file: subflows/sign-in-seed.yaml
+    env:
+      EMAIL: seed_user_04@example.test
+- extendedWaitUntil:
+    visible:
+      id: 'shell.tab-post'
+    timeout: 30000
+- tapOn:
+    id: 'shell.tab-post'
+- tapOn:
+    id: 'post.file-input'
+# The system's own picker: the photo just added is its newest item.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          text: 'Photo taken.*'
+          index: 0
+      - tapOn: 'Add'
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: 'Photo.*'
+          index: 0
+      - tapOn: 'Add'
+- extendedWaitUntil:
+    visible:
+      id: 'post.crop-confirm'
+    timeout: 30000
+- tapOn:
+    id: 'post.crop-confirm'
+- tapOn:
+    id: 'post.caption-field'
+- inputText: Fixture caption from the photo post flow.
+- hideKeyboard
+- tapOn:
+    id: 'post.tag-row'
+# The office's title, read from the local stack the flow runs against.
+- evalScript: "${output.officeTitle = json(http.get((typeof API_ORIGIN === 'undefined' ? 'http://localhost:8080' : API_ORIGIN) + '/v1/offices/' + officeWithDeadline).body).title}"
+- tapOn:
+    id: 'post.tag-office-search'
+- inputText: ${output.officeTitle}
+- extendedWaitUntil:
+    visible:
+      id: 'post.tag-office-office'
+    timeout: 15000
+- tapOn:
+    id: 'post.tag-office-office'
+    index: 0
+- assertVisible:
+    id: 'post.tag-office-chosen-.*'
+- hideKeyboard
+# The sheet is closed by drawing it down by its grabber.
+- swipe:
+    from:
+      id: 'post.tag-sheet-grabber'
+    direction: DOWN
+- extendedWaitUntil:
+    notVisible:
+      id: 'post.tag-sheet'
+    timeout: 15000
+- tapOn:
+    id: 'post.submit'
+# Home, at once: the post is sent, then processed.
+- extendedWaitUntil:
+    visible:
+      id: 'post.processing'
+    timeout: 60000
+- assertVisible:
+    id: 'post.processing'
+# Nothing polls the post: Home is pulled down until it is live.
+- repeat:
+    while:
+      visible:
+        id: 'post.processing'
+    times: 6
+    commands:
+      - swipe:
+          start: 50%, 30%
+          end: 50%, 80%
+      - waitForAnimationToEnd
+- assertNotVisible:
+    id: 'post.processing'
+- assertVisible:
+    id: 'feed.own-post'

@@ -28,6 +28,7 @@ import {
   howWeCountFixtures,
 } from '@/features/method';
 import { OfficeScreenView, officeFixtures } from '@/features/office';
+import { CreateScreenView, PostScreenView, createFixtures, postFixtures } from '@/features/post';
 import {
   OnboardingHandleScreenView,
   OnboardingIssuesScreenView,
@@ -43,14 +44,18 @@ import {
 import {
   OwnProfileScreenView,
   PersonScreenView,
+  UserProfileScreenView,
   ownProfileFixtures,
   personFixtures,
+  userProfileFixtures,
 } from '@/features/profile';
 import { RunPlanScreenView, runPlanFixtures } from '@/features/run';
+import { safetyFixtures } from '@/features/safety';
 import {
   SettingsAboutScreenView,
   SettingsAccountScreenView,
   SettingsAppearanceScreenView,
+  SettingsBlockedScreenView,
   SettingsCalendarScreenView,
   SettingsDeleteAccountScreenView,
   SettingsExportScreenView,
@@ -63,6 +68,7 @@ import {
   settingsAboutFixtures,
   settingsAccountFixtures,
   settingsAppearanceFixtures,
+  settingsBlockedFixtures,
   settingsCalendarFixtures,
   settingsDeleteAccountFixtures,
   settingsExportFixtures,
@@ -77,6 +83,9 @@ import {
   AdultsOnlyScreenView,
   AgreementsScreenView,
   NotFoundScreenView,
+  RootLayoutScreenView,
+  SuspendedBanner,
+  SuspendedScreenView,
   SystemErrorScreenView,
   SystemUpdateScreenView,
   UnavailableInStateScreenView,
@@ -85,15 +94,18 @@ import {
   notFoundFixtures,
   rootFixtures,
   stateUnavailableFixtures,
+  suspendedFixtures,
   systemErrorFixtures,
   systemUpdateFixtures,
 } from '@/features/system';
-import type { RootViewModel } from '@/features/system';
+import type { RootLayoutScreenViewProps, RootViewModel } from '@/features/system';
 import { NowOverrideContext } from '@/lib/now';
 import type { NavItemId } from '@/ui/shells/app-shell';
 
 import { withLiveExploreMap, withLiveRevealMap } from './live-map';
 import { RootLayoutFixtureView } from './screens/fixture-screen';
+import { SafetyPreviewScreenView } from './screens/safety-preview-screen';
+import type { SafetyPreviewViewModel } from './screens/safety-preview-screen';
 
 /** What stands around a fixture: the app's shell, nothing, or a shell the view draws itself. */
 export type ScreenShell =
@@ -152,10 +164,63 @@ export function defineStaticScreen(
 }
 
 // The renderer and this registry import each other, so the renderer's view is read when it is
-// drawn, not when this module loads.
+// drawn, not when this module loads. A suspended account's fixtures draw SCR-system-suspended in the
+// navigator's place, or the shell's banner over Home, as the root layout does.
 function RootLayoutView(props: { vm: RootViewModel }): ReactElement {
-  return createElement(RootLayoutFixtureView, props);
+  const { vm } = props;
+  if (vm.system !== 'suspended' && vm.shell.suspended === null) {
+    return createElement(RootLayoutFixtureView, props);
+  }
+  const shell: RootLayoutScreenViewProps = {
+    vm,
+    systemScreen:
+      vm.system === 'suspended' && vm.suspendedScreen !== null
+        ? createElement(SuspendedScreenView, { vm: vm.suspendedScreen })
+        : null,
+    overlay: null,
+    banner:
+      vm.shell.suspended === null
+        ? null
+        : createElement(SuspendedBanner, { onAppeal: vm.suspendedScreen?.onAppeal ?? null }),
+    children: createElement(HomeScreenView, { vm: homeFixtures.homeOfficesMine }),
+  };
+  return createElement(RootLayoutScreenView, shell);
 }
+
+/** The three safety overlays closed: each overlay fixture below opens one of them. */
+const SAFETY_CLOSED = {
+  report: safetyFixtures.reportClosed,
+  block: safetyFixtures.blockClosed,
+  shareMenu: safetyFixtures.shareClosed,
+} satisfies SafetyPreviewViewModel;
+
+/** Every state of the report and block flows and the share menu, each drawn by the safety preview. */
+const SAFETY_FLOW_FIXTURES = {
+  reportClosed: SAFETY_CLOSED,
+  reportChoosingPost: { ...SAFETY_CLOSED, report: safetyFixtures.reportChoosingPost },
+  reportChoosingComment: { ...SAFETY_CLOSED, report: safetyFixtures.reportChoosingComment },
+  reportChoosingUser: { ...SAFETY_CLOSED, report: safetyFixtures.reportChoosingUser },
+  reportChoosingPerson: { ...SAFETY_CLOSED, report: safetyFixtures.reportChoosingPerson },
+  reportChoosingDeclaration: {
+    ...SAFETY_CLOSED,
+    report: safetyFixtures.reportChoosingDeclaration,
+  },
+  reportSending: { ...SAFETY_CLOSED, report: safetyFixtures.reportSending },
+  reportSent: { ...SAFETY_CLOSED, report: safetyFixtures.reportSent },
+  reportError: { ...SAFETY_CLOSED, report: safetyFixtures.reportError },
+  reportRateLimited: { ...SAFETY_CLOSED, report: safetyFixtures.reportRateLimited },
+  blockClosed: SAFETY_CLOSED,
+  blockOpen: { ...SAFETY_CLOSED, block: safetyFixtures.blockOpen },
+  blockSending: { ...SAFETY_CLOSED, block: safetyFixtures.blockSending },
+  blockError: { ...SAFETY_CLOSED, block: safetyFixtures.blockError },
+  blockDone: { ...SAFETY_CLOSED, block: safetyFixtures.blockDone },
+  shareClosed: SAFETY_CLOSED,
+  shareOpenPhone: { ...SAFETY_CLOSED, shareMenu: safetyFixtures.shareOpenPhone },
+  shareOpenWeb: { ...SAFETY_CLOSED, shareMenu: safetyFixtures.shareOpenWeb },
+  shareOpenCopyOnly: { ...SAFETY_CLOSED, shareMenu: safetyFixtures.shareOpenCopyOnly },
+  shareCopied: { ...SAFETY_CLOSED, shareMenu: safetyFixtures.shareCopied },
+  shareFailed: { ...SAFETY_CLOSED, shareMenu: safetyFixtures.shareFailed },
+} satisfies Record<keyof typeof safetyFixtures, SafetyPreviewViewModel>;
 
 /** The time the office fixtures are written at: twelve days before their filing deadline. */
 const OFFICE_FIXTURE_TIME = new Date('2026-11-15T17:00:00.000Z');
@@ -296,6 +361,22 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     mode: 'app',
     active: null,
   }),
+  // SCR-create at compact is the Post tab's screen; its dialog fixtures draw it over the app.
+  create: defineScreen(CreateScreenView, createFixtures, { mode: 'app', active: 'post' }),
+  // A post and a user's profile are pushed pages: no navigation item lit on a direct load.
+  'p-id': defineScreen(PostScreenView, postFixtures, { mode: 'app', active: null }),
+  'u-handle': defineScreen(UserProfileScreenView, userProfileFixtures, {
+    mode: 'app',
+    active: null,
+  }),
+  'settings-blocked': defineScreen(
+    SettingsBlockedScreenView,
+    settingsBlockedFixtures,
+    SETTINGS_SHELL,
+  ),
+  'system-suspended': defineScreen(SuspendedScreenView, suspendedFixtures, { mode: 'bare' }),
+  // The safety feature's overlays over a plain page: one state of a flow in each fixture.
+  'dev-safety': defineScreen(SafetyPreviewScreenView, SAFETY_FLOW_FIXTURES, { mode: 'bare' }),
   // The person's Funding and a committee's page: pushed pages, no navigation item lit.
   'c-slug-funding': defineScreen(PersonFundingScreenView, personFundingFixtures, {
     mode: 'app',
