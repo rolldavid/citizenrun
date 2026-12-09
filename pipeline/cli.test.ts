@@ -214,6 +214,8 @@ describe('the command line', () => {
         'contests',
         'expand',
         'deadlines',
+        'finance-reports',
+        'campaign-links',
         'people',
         'local-bodies',
         'results',
