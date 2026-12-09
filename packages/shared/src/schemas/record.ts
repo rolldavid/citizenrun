@@ -17,6 +17,7 @@ import {
   YES_RELATIONS,
 } from '../record/vocab.ts';
 import { InstantSchema, pageSchema } from './common.ts';
+import { PersonRecordCoverageSchema } from './record-coverage.ts';
 
 // The dispute and correction shapes of the records and funding feature (REC), the line every
 // record or funding route sends, and the override value the read-time layer applies.
@@ -63,18 +64,8 @@ export type RecordBodyCoverage = z.infer<typeof RecordBodyCoverageSchema>;
 export const RecordStageSchema = z.enum(['off', 'listed', 'directed']).meta({ id: 'RecordStage' });
 export type RecordStage = z.infer<typeof RecordStageSchema>;
 
-export const PersonRecordCoverageSchema = z
-  .enum([
-    'covered',
-    'no_votes_yet',
-    'incomplete',
-    'no_vote_data',
-    'documents_only',
-    'no_recorded_votes',
-    'no_covered_office',
-  ])
-  .meta({ id: 'PersonRecordCoverage' });
-export type PersonRecordCoverage = z.infer<typeof PersonRecordCoverageSchema>;
+export { PersonRecordCoverageSchema } from './record-coverage.ts';
+export type { PersonRecordCoverage } from './record-coverage.ts';
 
 export const LabelMethodSchema = z
   .enum(['two_pass', 'tag_only', 'title_only'])

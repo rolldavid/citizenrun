@@ -18,7 +18,7 @@ import {
   pageSchema,
   sourcedSchema,
 } from './common.ts';
-import { PersonRecordCoverageSchema } from './record.ts';
+import { PersonRecordCoverageSchema } from './record-coverage.ts';
 import { UserSummarySchema } from './users.ts';
 
 // The civic shapes. Response schemas send every key, with null for a value not known and [] for a list
