@@ -2,6 +2,7 @@ import { SOURCE_CREDITS } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
 import * as aboutFixtures from './settings-about.fixtures';
+import * as blockedFixtures from './settings-blocked.fixtures';
 import * as deleteFixtures from './settings-delete-account.fixtures';
 import * as exportFixtures from './settings-export.fixtures';
 import * as privacyFixtures from './settings-privacy.fixtures';
@@ -17,13 +18,64 @@ function hoursBetween(from: string | null | undefined, to: string | null | undef
 describe('the privacy and data fixtures', () => {
   it('privacy fixtures are the states of the screen', () => {
     expect(namesOf(privacyFixtures)).toEqual(
-      ['privacyM1', 'privacyLoading', 'privacyError', 'privacyOffline', 'privacyStale'].sort(),
+      [
+        'privacyM1',
+        'privacyTags',
+        'privacyTagsSaving',
+        'privacySaveFailed',
+        'privacyLoading',
+        'privacyError',
+        'privacyOffline',
+        'privacyStale',
+      ].sort(),
     );
-    // The screen holds no control: its data is the person alone.
-    expect(Object.keys(privacyFixtures.privacyM1.data)).toEqual(['me']);
+    // The person and the tag policy's control; no AI-screening choice.
+    expect(Object.keys(privacyFixtures.privacyM1.data).sort()).toEqual(
+      ['me', 'saving', 'errorCode', 'onSetTagPolicy'].sort(),
+    );
     expect(privacyFixtures.privacyM1.data.me.consents).not.toHaveProperty('aiScreening');
+    expect(privacyFixtures.privacyM1.data).toMatchObject({ saving: null, errorCode: null });
+    expect(privacyFixtures.privacyTags.data.me.tagPolicy).toBe('following');
+    expect(privacyFixtures.privacyTagsSaving.data).toMatchObject({
+      me: { tagPolicy: 'following' },
+      saving: 'tagPolicy',
+      errorCode: null,
+    });
+    expect(privacyFixtures.privacySaveFailed.data).toMatchObject({
+      saving: null,
+      errorCode: 'unavailable',
+    });
     expect(privacyFixtures.privacyM1.stale).toBe(false);
     expect(privacyFixtures.privacyStale.stale).toBe(true);
+  });
+
+  it('blocked-accounts fixtures are the states of the screen', () => {
+    expect(namesOf(blockedFixtures)).toEqual(
+      [
+        'blockedList',
+        'blockedEmpty',
+        'blockedUnblocking',
+        'blockedLoading',
+        'blockedError',
+        'blockedOffline',
+      ].sort(),
+    );
+    const list = blockedFixtures.blockedList.data.blocked;
+    expect(list.items.map((row) => row.view.user.handle)).toEqual([
+      'test_ames',
+      'test_bell',
+      'test_diaz',
+    ]);
+    expect(list.items.every((row) => !row.unblocking && !row.view.user.viewer.following)).toBe(
+      true,
+    );
+    expect(blockedFixtures.blockedList.data.errorCode).toBeNull();
+    expect(blockedFixtures.blockedEmpty.data.blocked.items).toEqual([]);
+    expect(
+      blockedFixtures.blockedUnblocking.data.blocked.items.map((row) => row.unblocking),
+    ).toEqual([false, true, false]);
+    expect(blockedFixtures.blockedError.status).toBe('error');
+    expect(blockedFixtures.blockedOffline.status).toBe('offline');
   });
 
   it('export fixtures are the states of the screen', () => {

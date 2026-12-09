@@ -23,6 +23,7 @@ export const settings = {
     contentPolicy: 'Content policy',
     support: 'Contact support',
     calendar: 'Calendar feed',
+    blocked: 'Blocked accounts',
   },
   logout: 'Log out',
   version: 'Version {{version}}',
@@ -104,6 +105,14 @@ export const settings = {
   },
   privacy: {
     intro: 'Your issues, your districts and your private runs are never shown on your profile.',
+    tags: 'Who can tag me',
+    tagsEveryone: 'Everyone',
+    tagsFollowing: 'People I follow',
+    tagsNone: 'No one',
+  },
+  blocked: {
+    title: 'Blocked accounts',
+    empty: 'You have not blocked anyone.',
   },
   export: {
     body: 'Get a copy of your profile, issues, follows, posts, comments, runs and messages as one file.',

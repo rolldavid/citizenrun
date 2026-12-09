@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
 import { useMe } from '@/features/system';
+import { buildVariants, hidesAppleSignIn } from '@/lib/env';
 
 import { startSession } from '../data/session-start';
 
@@ -111,7 +112,8 @@ export function useReauth(): Reauth {
         flow.close();
       },
       providersBusy: providers.busy,
-      appleButton: providers.appleButton,
+      // D-455: before any other rule
+      appleButton: hidesAppleSignIn(buildVariants) ? null : providers.appleButton,
       googleButton: providers.googleButton,
       notice,
       code: flow.code,

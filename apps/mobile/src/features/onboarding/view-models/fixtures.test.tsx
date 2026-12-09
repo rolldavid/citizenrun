@@ -82,6 +82,7 @@ describe('the onboarding fixtures', () => {
         'handleCharacters',
         'handleDots',
         'handleNoLetter',
+        'handleNotAllowed',
         'handleSending',
         'handleRace',
         'handleChangeTooSoon',
@@ -89,6 +90,10 @@ describe('the onboarding fixtures', () => {
         'handleOffline',
       ].sort(),
     );
+    expect(handleFixtures.handleNotAllowed).toMatchObject({
+      check: 'invalid',
+      invalidReason: 'not_allowed',
+    });
     expect(handleFixtures.handleChangeTooSoon).toMatchObject({
       initialHandle: 'test_fixture',
       submit: {

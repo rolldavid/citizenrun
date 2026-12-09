@@ -50,6 +50,34 @@ function isRefusal(failure: ApiFailure, code: string): boolean {
   return failure.kind === 'api' && failure.code === code;
 }
 
+// E-ME-02's keyword refusal: on the field the answer names, name or bio (R-128)
+function textRefusalFields(failure: ApiFailure): Save['fields'] {
+  if (failure.kind !== 'api') return {};
+  const fields: Save['fields'] = {};
+  for (const key of ['name', 'bio'] as const) {
+    if (failure.fields[key] !== undefined) fields[key] = 'text_not_allowed';
+  }
+  return fields;
+}
+
+/** The save state of a refused E-ME-02. */
+function patchRefusal(failure: ApiFailure): Save {
+  if (isRefusal(failure, 'invalid_request')) {
+    return { status: 'idle', fields: fieldsOf(failure), errorCode: null };
+  }
+  if (isRefusal(failure, 'text_not_allowed')) {
+    const fields = textRefusalFields(failure);
+    return Object.keys(fields).length > 0
+      ? { status: 'idle', fields, errorCode: null }
+      : { status: 'idle', fields: {}, errorCode: 'text_not_allowed' };
+  }
+  // A new account's link (D-474)
+  if (isRefusal(failure, 'link_not_allowed_yet')) {
+    return { status: 'idle', fields: { bio: 'link_not_allowed_yet' }, errorCode: null };
+  }
+  return { status: 'idle', fields: {}, errorCode: failureCode(failure) };
+}
+
 function writeMe(me: Me): void {
   writeMeToCache(queryClient.get(), me);
 }
@@ -145,12 +173,7 @@ export function useSettingsProfileViewModel(): SettingsProfileViewModel {
       if (!patched.ok) {
         sending.current = false;
         if (!isMounted()) return;
-        const { failure } = patched;
-        if (isRefusal(failure, 'invalid_request')) {
-          setSave({ status: 'idle', fields: fieldsOf(failure), errorCode: null });
-          return;
-        }
-        setSave({ status: 'idle', fields: {}, errorCode: failureCode(failure) });
+        setSave(patchRefusal(patched.failure));
         return;
       }
       writeMe(patched.value);

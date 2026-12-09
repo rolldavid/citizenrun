@@ -38,6 +38,20 @@ vi.mock('expo-constants', () => ({
   default: { expoConfig: { extra: { variant: 'development' } } },
 }));
 
+// The build's variants, changed per test (D-455).
+const build = vi.hoisted(() => {
+  const value: { variants: { variant: string; apiVariant: string | null } } = {
+    variants: { variant: 'development', apiVariant: null },
+  };
+  return value;
+});
+vi.mock('@/lib/env', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  get buildVariants() {
+    return build.variants;
+  },
+}));
+
 const EMAIL = 'fixture@example.test';
 const CODE = '123456';
 const PENDING = 'p'.repeat(43);
@@ -198,6 +212,57 @@ afterEach(() => {
   resetRouterMock();
   resetNavigationState();
   resetSessionPresence();
+  build.variants = { variant: 'development', apiVariant: null };
+});
+
+describe('the sign-in refusals and the Apple rule', () => {
+  it('a banned identity returns to the methods with its notice', async () => {
+    answers({ verify: apiError(403, 'account_banned') });
+    const hook = render();
+    await submitCode(hook);
+    await reachStage(hook, 'methods');
+    expect(hook.result.current.notice).toEqual({ code: 'account_banned', retryAfterSeconds: null });
+    expect(hook.result.current.code).toBeNull();
+    expect(getSessionPresence()).not.toBe('present');
+  });
+
+  it('closed sign-ups return to the methods with their notice', async () => {
+    answers({ verify: newPerson(apiError(403, 'signups_closed')) });
+    ageAssuranceFake.setStoreSignalSupported(false);
+    const hook = render();
+    await submitCode(hook);
+    await reachStage(hook, 'agreements');
+    agree(hook);
+    await reachStage(hook, 'methods');
+    expect(hook.result.current.notice).toEqual({ code: 'signups_closed', retryAfterSeconds: null });
+    expect(hook.result.current.signingUp).toBe(false);
+    expect(verifyBodies()).toHaveLength(2);
+    expect(getSessionPresence()).not.toBe('present');
+  });
+
+  it("Apple is hidden when the build calls another variant's API", async () => {
+    build.variants = { variant: 'production', apiVariant: 'staging' };
+    const screen = renderWithButtons();
+    await waitFor(() => {
+      expect(screen.vm().googleButton).not.toBeNull();
+    });
+    expect(screen.vm().appleButton).toBeNull();
+    expect(
+      authFake.calls.filter((call) => call.op === 'mount' && call.provider === 'apple'),
+    ).toEqual([]);
+  });
+
+  it("Apple stays when the API is the build's own", async () => {
+    for (const apiVariant of [null, 'production']) {
+      build.variants = { variant: 'production', apiVariant };
+      const hook = render();
+      await waitFor(() => {
+        expect(hook.result.current.appleButton).not.toBeNull();
+      });
+      expect(hook.result.current.googleButton).not.toBeNull();
+      hook.unmount();
+    }
+  });
 });
 
 describe('useSignInViewModel', () => {
