@@ -1,0 +1,75 @@
+schema_version: 1
+state: 'SC'
+government_types:
+  - key: 'county'
+    offices:
+      - key: 'judge-of-probate'
+        office_type: 'trial-judge'
+        applies_to: null
+        title: '{jurisdiction} Probate Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.scstatehouse.gov/code/t14c023.php'
+            quote: 'There shall be a judge of probate for each probate court.'
+            citation: 'S.C. Code § 14-23-1020'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.scstatehouse.gov/code/t14c023.php'
+          quote: 'There shall be a judge of probate for each probate court.'
+          citation: 'S.C. Code § 14-23-1020'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://www.scstatehouse.gov/code/t14c023.php'
+          quote: 'The judges of the probate court shall be elected by the qualified electors of the respective counties for the term of four years.'
+          citation: 'S.C. Code § 14-23-30'
+        term_limit_terms: null
+        schedule: 'sc_court_probate'
+        track_set: 'sc_court_probate'
+        partisan:
+          value: true
+          source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
+          quote: 'Candidates seeking nomination for a countywide or less than countywide office shall file their statements of intention of candidacy and party pledge and submit any filing fees with the county board of voter registration and elections in the county of their residence.'
+          citation: 'S.C. Code § 7-11-15(A)(3)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'a citizen of the United States and of South Carolina at the time of election'
+            source_url: 'https://www.scstatehouse.gov/code/t14c023.php'
+            quote: "No person is eligible to hold the office of judge of probate who is not at the time of his election a citizen of the United States and of this State, has not attained the age of twenty-one years upon his election, has not become a qualified elector of the county in which he is to be a judge, and has not received a four-year bachelor's degree from an accredited post-secondary institution or if he has received no degree he must have four years' experience as an employee in a probate judge's office in this State."
+            citation: 'S.C. Code § 14-23-1040'
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.scstatehouse.gov/code/t14c023.php'
+            quote: "No person is eligible to hold the office of judge of probate who is not at the time of his election a citizen of the United States and of this State, has not attained the age of twenty-one years upon his election, has not become a qualified elector of the county in which he is to be a judge, and has not received a four-year bachelor's degree from an accredited post-secondary institution or if he has received no degree he must have four years' experience as an employee in a probate judge's office in this State."
+            citation: 'S.C. Code § 14-23-1040'
+          - kind: 'registered_voter'
+            value: 'a qualified elector of the county'
+            source_url: 'https://www.scstatehouse.gov/code/t14c023.php'
+            quote: "No person is eligible to hold the office of judge of probate who is not at the time of his election a citizen of the United States and of this State, has not attained the age of twenty-one years upon his election, has not become a qualified elector of the county in which he is to be a judge, and has not received a four-year bachelor's degree from an accredited post-secondary institution or if he has received no degree he must have four years' experience as an employee in a probate judge's office in this State."
+            citation: 'S.C. Code § 14-23-1040'
+          - kind: 'other'
+            value: "a four-year bachelor's degree, or four years' experience as an employee in a probate judge's office in South Carolina"
+            source_url: 'https://www.scstatehouse.gov/code/t14c023.php'
+            quote: "No person is eligible to hold the office of judge of probate who is not at the time of his election a citizen of the United States and of this State, has not attained the age of twenty-one years upon his election, has not become a qualified elector of the county in which he is to be a judge, and has not received a four-year bachelor's degree from an accredited post-secondary institution or if he has received no degree he must have four years' experience as an employee in a probate judge's office in this State."
+            citation: 'S.C. Code § 14-23-1040'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: "may not act as attorney or counsel, or receive fees as such, in a matter pending or originating in the judge's court"
+            source_url: 'https://www.scstatehouse.gov/code/t14c023.php'
+            quote: 'No judge or associate judge of probate shall act as attorney or counsel or receive fees as such in any matter pending or originating in his court.'
+            citation: 'S.C. Code § 14-23-1110'
+        district: null
+        wikidata_position: null
+        roster_url: null
