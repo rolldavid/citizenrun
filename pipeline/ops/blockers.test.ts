@@ -2,6 +2,7 @@ import { BlockerSchema } from '@citizenrun/shared';
 import type { Blocker } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { CrawlReport } from '../crawl/report.ts';
+import { SourcesFileSchema } from '../lib/data-files.ts';
 import { fixtureItem } from '../owner-saves/__fixtures__/zz-fixtures.ts';
 import { buildBlockers } from './blockers.ts';
 import type { BlockerCoverage } from './blockers.ts';
@@ -362,5 +363,295 @@ describe('buildBlockers', () => {
     );
     expect(blockers.map((blocker) => blocker.key)).toEqual(['owner_file:tn-long']);
     expect(blockers[0]?.title).toHaveLength(160);
+  });
+});
+
+describe('buildBlockers: source modes (D-1005)', () => {
+  const CHECKED = '2026-12-05';
+  const itemRow = (id: string, host: string) =>
+    fixtureItem({ id, state: 'TN', url: `https://${host}/official-page` });
+  const FLIPPED = {
+    mode: 'browser-local',
+    consecutive_challenges: 2,
+    last_result: 'challenge',
+    last_checked_at: '2026-12-06T02:37:00.000Z',
+    since: '2026-12-06T02:37:00.000Z',
+  } as const;
+
+  it('a browser-local row with an owner item is the owner saving it, through collect-local', () => {
+    const { blockers, skipped } = buildBlockers(
+      emptyInputs({
+        sources: [
+          sourceRow({
+            id: 'tn-app',
+            url: 'https://app.example.gov/search',
+            state: 'TN',
+            mode: 'browser-local',
+            mode_reason: 'challenge_honest_browser',
+            mode_checked_on: CHECKED,
+            owner_item: 'tn-app-save',
+          }),
+        ],
+        ownerItems: [itemRow('tn-app-save', 'app.example.gov')],
+      }),
+    );
+    expect(skipped).toBe(0);
+    const blocker = byKey(blockers).get('technical:app.example.gov');
+    expect(blocker).toMatchObject({
+      kind: 'technical',
+      action: 'owner_save',
+      reason: 'challenge_honest_browser',
+      evidence: { from: 'sources', since: `${CHECKED}T00:00:00.000Z`, count: null },
+      state: 'TN',
+      source_id: 'tn-app',
+      item_id: 'tn-app-save',
+      host: 'app.example.gov',
+      url: 'https://app.example.gov/official-page',
+      save: { folder: 'tn', save_as: 'tn-app-save.pdf', also_named: [] },
+      next_retry_at: null,
+    });
+    expect(blocker?.title).toContain(
+      'run pnpm pipeline collect-local --item tn-app-save, or save the page by hand',
+    );
+    // The item stays an owner file of its own.
+    expect(byKey(blockers).get('owner_file:tn-app-save')?.action).toBe('owner_save');
+  });
+
+  it('a long publisher is cut, never the instruction', () => {
+    const { blockers } = buildBlockers(
+      emptyInputs({
+        sources: [
+          sourceRow({
+            id: 'tn-long',
+            url: 'https://long.example.gov/',
+            publisher: 'P'.repeat(150),
+            mode: 'browser-local',
+            mode_reason: 'challenge_honest_browser',
+            mode_checked_on: CHECKED,
+            owner_item: 'tn-long-save',
+          }),
+        ],
+      }),
+    );
+    const title = byKey(blockers).get('technical:long.example.gov')?.title ?? '';
+    expect(title.length).toBeLessThanOrEqual(160);
+    expect(title.endsWith('collect-local --item tn-long-save, or save the page by hand')).toBe(
+      true,
+    );
+  });
+
+  it('a browser-local row without an item never reaches here: the register refuses it', () => {
+    const row = sourceRow({
+      id: 'tn-no-item',
+      url: 'https://noitem.example.gov/',
+      mode: 'browser-local',
+      mode_reason: 'challenge_honest_browser',
+      mode_checked_on: CHECKED,
+    });
+    const parsed = SourcesFileSchema.safeParse([row]);
+    expect(parsed.success).toBe(false);
+    expect(parsed.error?.issues.map((issue) => issue.message)).toContain(
+      'a browser-local or manual row needs owner_item and mode_reason',
+    );
+  });
+
+  it('a manual row whose terms forbid asks permission when the refusal is on record, else a terms decision', () => {
+    const manual = (id: string, host: string) =>
+      sourceRow({
+        id,
+        url: `https://${host}/`,
+        state: 'TN',
+        mode: 'manual',
+        mode_reason: 'terms_forbid',
+        mode_checked_on: CHECKED,
+        owner_item: `${id}-save`,
+      });
+    const { blockers } = buildBlockers(
+      emptyInputs({
+        termsDecisions: [
+          {
+            host: 'refused.example.gov',
+            decision: 'refuse',
+            sentence: 'No robots.',
+            read_on: '2026-12-01',
+          },
+        ],
+        sources: [
+          manual('tn-refused', 'refused.example.gov'),
+          manual('tn-unread', 'unread.example.gov'),
+        ],
+        ownerItems: [itemRow('tn-unread-save', 'unread.example.gov')],
+      }),
+    );
+    const found = byKey(blockers);
+    expect(found.get('policy:refused.example.gov')).toMatchObject({
+      kind: 'policy',
+      action: 'permission_email',
+      source_id: 'tn-refused',
+      item_id: 'tn-refused-save',
+    });
+    expect(found.get('policy:unread.example.gov')).toMatchObject({
+      kind: 'policy',
+      action: 'terms_decision',
+      reason: 'terms_forbid',
+      evidence: { from: 'sources', since: `${CHECKED}T00:00:00.000Z`, count: null },
+      item_id: 'tn-unread-save',
+      url: 'https://unread.example.gov/official-page',
+      save: { folder: 'tn', save_as: 'tn-unread-save.pdf', also_named: [] },
+    });
+    expect(found.get('policy:unread.example.gov')?.title).toContain('save the page by hand');
+  });
+
+  it('a manual row behind a login or a check is technical: an agency email or a save', () => {
+    const { blockers } = buildBlockers(
+      emptyInputs({
+        sources: [
+          sourceRow({
+            id: 'tn-login',
+            url: 'https://login.example.gov/portal',
+            state: 'TN',
+            mode: 'manual',
+            mode_reason: 'login_or_captcha',
+            mode_checked_on: CHECKED,
+            owner_item: 'tn-login-save',
+          }),
+        ],
+      }),
+    );
+    expect(byKey(blockers).get('technical:login.example.gov')).toMatchObject({
+      action: 'agency_email_or_save',
+      reason: 'login_or_captcha',
+      evidence: { from: 'sources' },
+      item_id: 'tn-login-save',
+      url: 'https://login.example.gov/portal',
+    });
+    expect(blockers.some((blocker) => blocker.kind === 'policy')).toBe(false);
+  });
+
+  it('an http row with a gap reason retries on its schedule', () => {
+    const gap = (id: string, reason: string, schedule?: unknown) =>
+      sourceRow({
+        id,
+        url: `https://${id}.example.gov/page`,
+        state: 'TN',
+        mode_reason: reason,
+        ...(schedule === undefined ? {} : { schedule }),
+      });
+    const { blockers } = buildBlockers(
+      emptyInputs({
+        sources: [
+          gap('tn-off', 'not_enabled', {
+            workflow: 'pipeline-base.yml',
+            job: 'known',
+            cron: '41 5 * * *',
+          }),
+          gap('tn-error', 'server_error'),
+          gap('tn-gone', 'page_missing'),
+          gap('tn-down', 'unreachable'),
+          sourceRow({ id: 'tn-fine', url: 'https://fine.example.gov/', state: 'TN' }),
+        ],
+        registry: [registryEntry('down-site', 'tn-down.example.gov', 'TN')],
+      }),
+    );
+    const found = byKey(blockers);
+    for (const [id, reason] of [
+      ['tn-off', 'not_enabled'],
+      ['tn-error', 'server_error'],
+      ['tn-gone', 'page_missing'],
+      ['tn-down', 'unreachable'],
+    ] as const) {
+      expect(found.get(`unreachable:${id}`), id).toMatchObject({
+        kind: 'unreachable',
+        action: 'auto_retry',
+        reason,
+        source_id: id,
+        evidence: { from: 'sources' },
+        url: `https://${id}.example.gov/page`,
+      });
+    }
+    // The schedule's next fire after NOW; a host the crawl watches retries with the crawl.
+    expect(found.get('unreachable:tn-off')?.next_retry_at).toBe('2026-12-08T05:41:00.000Z');
+    expect(found.get('unreachable:tn-down')?.next_retry_at).toBe(NEXT_CRAWL);
+    expect(found.get('unreachable:tn-error')?.next_retry_at).toBeNull();
+    expect(blockers.map((blocker) => blocker.key)).toEqual([
+      'unreachable:tn-down',
+      'unreachable:tn-error',
+      'unreachable:tn-gone',
+      'unreachable:tn-off',
+    ]);
+  });
+
+  it('a host the runs flipped to browser-local is a follow-up for the register', () => {
+    const { blockers } = buildBlockers(
+      emptyInputs({
+        sources: [
+          sourceRow({ id: 'tn-flip', url: 'https://flip.example.gov/list', state: 'TN' }),
+          sourceRow({
+            id: 'tn-decided',
+            url: 'https://decided.example.gov/list',
+            state: 'TN',
+            mode: 'browser-local',
+            mode_reason: 'challenge_honest_browser',
+            mode_checked_on: CHECKED,
+            owner_item: 'tn-decided-save',
+          }),
+          sourceRow({
+            id: 'tn-rechecked',
+            url: 'https://rechecked.example.gov/list',
+            state: 'TN',
+            mode: 'browser',
+            mode_reason: 'script_rendered',
+            mode_checked_on: '2026-12-07',
+          }),
+        ],
+        hostModes: {
+          'flip.example.gov': FLIPPED,
+          'decided.example.gov': FLIPPED,
+          'rechecked.example.gov': FLIPPED,
+          'once.example.gov': { ...FLIPPED, mode: 'browser', consecutive_challenges: 1 },
+        },
+      }),
+    );
+    const found = byKey(blockers);
+    expect(found.get('technical:flip.example.gov')).toMatchObject({
+      action: 'follow_up_package',
+      reason: 'flipped_browser_local',
+      evidence: { from: 'host_registry', since: FLIPPED.since, count: null },
+      source_id: 'tn-flip',
+      state: 'TN',
+      url: 'https://flip.example.gov/list',
+    });
+    expect(found.get('technical:flip.example.gov')?.title).toContain(
+      'run pnpm pipeline collect-local, or save the page by hand',
+    );
+    // The register already says browser-local: the owner's save, not a follow-up.
+    expect(found.get('technical:decided.example.gov')?.action).toBe('owner_save');
+    // A row checked after the flip has decided the host again; one strike is only `browser`.
+    expect(found.has('technical:rechecked.example.gov')).toBe(false);
+    expect(found.has('technical:once.example.gov')).toBe(false);
+  });
+
+  it('the flip leads a host the registry also blocks', () => {
+    const { blockers } = buildBlockers(
+      emptyInputs({
+        hostModes: { 'walled.example.gov': FLIPPED },
+        hostRegistry: {
+          'walled.example.gov': {
+            status: 'blocked_from_ci',
+            since: '2026-12-01T00:00:00.000Z',
+            last_status: 403,
+            last_checked_at: '2026-12-06T02:37:00.000Z',
+            reason: 'challenge',
+          },
+        },
+      }),
+    );
+    expect(blockers).toHaveLength(1);
+    expect(blockers[0]).toMatchObject({
+      key: 'technical:walled.example.gov',
+      action: 'follow_up_package',
+      reason: 'flipped_browser_local',
+      evidence: { from: 'host_registry', since: '2026-12-01T00:00:00.000Z' },
+    });
   });
 });
