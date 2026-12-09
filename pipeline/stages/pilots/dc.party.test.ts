@@ -8,9 +8,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { dcRules } from '@citizenrun/rules/states/dc';
 import { dcPartyPart } from '@citizenrun/rules/states/dc/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { OfficeEntry } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -247,5 +250,128 @@ describe('District of Columbia party family', () => {
         'the District of Columbia Board of Elections',
       ],
     ]);
+  });
+});
+
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'dc');
+const CODE_1001_08 = 'https://code.dccouncil.gov/us/dc/council/code/sections/1-1001.08';
+const DEMOCRATIC_PLAN =
+  'https://dcboe.org/getmedia/9facfe16-4846-4842-bb82-d68ab2a8a76b/DEM-2026-PARTY-PLAN_WEBSITE-VERSION.pdf';
+const REPUBLICAN_PLAN =
+  'https://dcboe.org/getmedia/6b2fde21-0d9a-4039-b281-3bfe0d93fce6/REP-2026-PARTY-PLAN_WEBSITE-VERSION.pdf';
+const DEMOCRATIC_PLAN_CITATION =
+  'D.C. Code § 1-1001.08(l)(1); DC Democratic 2026 Party Plan for Committee Offices';
+const REPUBLICAN_PLAN_CITATION =
+  'D.C. Code § 1-1001.08(l)(1); DC Republican 2026 Party Plan for Committee Offices';
+const REGISTERED_VOTER = [
+  'registered_voter',
+  'a qualified elector registered in the District',
+  CODE_1001_08,
+  'D.C. Code § 1-1001.08(a)(1)',
+] as const;
+
+/** The Code's residency qualification the statute pass adds to both entries (D-942). */
+const CODE_RESIDENCY = [
+  'residency',
+  'a bona fide resident of the District continuously since the start of the 90 days ending on the election date',
+  CODE_1001_08,
+  'D.C. Code § 1-1001.08(b)(1)(A)',
+] as const;
+
+/** Each entry's eligibility after the pass, by hand from the fragment: kind, value, page, citation. */
+const PASS_ROWS = {
+  'democratic-committee-member': [
+    REGISTERED_VOTER,
+    [
+      'party_member',
+      'registered as a Democrat in the District; a ward candidate registered in that ward',
+      DEMOCRATIC_PLAN,
+      DEMOCRATIC_PLAN_CITATION,
+    ],
+    CODE_RESIDENCY,
+  ],
+  'republican-committee-member': [
+    REGISTERED_VOTER,
+    ['party_member', 'a registered Republican', REPUBLICAN_PLAN, REPUBLICAN_PLAN_CITATION],
+    [
+      'residency',
+      'a ward chairperson resides in the ward, continuously since filing petitions',
+      REPUBLICAN_PLAN,
+      REPUBLICAN_PLAN_CITATION,
+    ],
+    CODE_RESIDENCY,
+  ],
+};
+
+/** The expansion's order of eligibility kinds (B-offices); entry order holds within a kind. */
+const KIND_ORDER = ['min_age', 'residency', 'registered_voter', 'party_member', 'other'];
+
+describe('District of Columbia statute pass, party', () => {
+  // The merged folder (every family's fragment) expanded with the registered module over the
+  // family's saved unit, the District's one TIGER county.
+  let mergedText: string;
+  let mergedOffices: readonly OfficeEntry[];
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    mergedText = await readTemplateFile(TEMPLATE);
+    mergedOffices = (parseYaml(mergedText, 'dc') as { party_committee: { offices: OfficeEntry[] } })
+      .party_committee.offices;
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: dcRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  it('party offices carry their statute fields', async () => {
+    // The merged template holds the fragment's committee unchanged.
+    const own = parseYaml(await readFile(FRAGMENT, 'utf8'), 'dc/party') as {
+      party_committee: unknown;
+    };
+    expect(parseYaml(mergedText, 'dc')).toMatchObject({ party_committee: own.party_committee });
+    // Each entry: the wave's rows, then § 1-1001.08(b)(1)(A)'s residency, quoted from the Code.
+    expect(
+      Object.fromEntries(
+        mergedOffices.map((o) => [
+          o.key,
+          o.eligibility.map((e) => [e.kind, e.value, e.source_url, e.citation]),
+        ]),
+      ),
+    ).toEqual(PASS_ROWS);
+    // O-D: no section read states when a committee member's term begins (party rules set the term).
+    expect(
+      merged.template.template.party_committee.offices.map((o) => [o.key, o.term_start]),
+    ).toEqual([
+      ['democratic-committee-member', null],
+      ['republican-committee-member', null],
+    ]);
+    // Each party office of the saved county carries its entry's rows in the expansion's kind order,
+    // with the fragment's quotes and pages; the harness grounds nothing, so each is low.
+    for (const [key, entryKey] of [
+      [DEMOCRATIC, 'democratic-committee-member'],
+      [REPUBLICAN, 'republican-committee-member'],
+    ] as const) {
+      const source = only(mergedOffices.filter((o) => o.key === entryKey));
+      const expected = source.eligibility
+        .map((e, index) => ({ e, index, rank: KIND_ORDER.indexOf(e.kind) }))
+        .sort((a, b) => a.rank - b.rank || a.index - b.index)
+        .map(({ e }) => ({
+          kind: e.kind,
+          value: e.value,
+          quote: e.quote,
+          source_url: e.source_url,
+          confidence: 'low',
+        }));
+      const office = only(officesOf(merged, key));
+      expect(office.office_type_id).toBe('party-committee');
+      expect(office.eligibility, key).toEqual(expected);
+      expect(
+        office.eligibility?.filter((e) => e.source_url === CODE_1001_08).map((e) => e.kind),
+        key,
+      ).toEqual(['residency', 'registered_voter']);
+    }
   });
 });
