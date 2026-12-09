@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { mtRules } from '@citizenrun/rules/states/mt';
 import {
   MT_COUNTY_CHARTER,
   MT_COUNTY_COMMISSION,
@@ -21,7 +22,7 @@ import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -250,5 +251,231 @@ describe('Montana counties fragment', () => {
       ]),
     ]);
     expect(offices.flatMap((o) => electionsOf(run, o.slug))).toEqual([]);
+  });
+});
+
+// The statute pass (D-942): the merged template (every family's fragment with state.yaml) expanded
+// over the same saved units with the registered module. Power ids and relevance are written by hand
+// from the fragment's entries and the sections they quote.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'mt');
+const CODE = 'https://mca.legmt.gov/bills/mca/';
+
+function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+describe('Montana statute pass, county', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: mtRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function entry(typeKey: string, key: string) {
+    const found = merged.template.template.government_types
+      .filter((t) => t.key === typeKey)
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) throw new Error(`no ${typeKey} entry ${key}`);
+    return found;
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found[0] === undefined) throw new Error(`no office titled ${title}`);
+    return found[0];
+  }
+
+  function powersOf(slug: string) {
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The board's powers: zoning (76-2-201(1)), building codes (50-60-301(1)), abatements and the
+  // school mills they cut (15-24-1402(2)(a), (4)), the detention center (7-32-2201(4)), the board of
+  // health it sits on (50-2-104(1)(a)), county roads (7-14-2101(1)(a)(i)), the levy (7-6-4036(1)),
+  // deputies' pay (7-4-2505(1)), investment (7-6-202(2)), the tax appeal board it appoints
+  // (15-15-101(1)), the canvass (13-15-401(1)) and the election judges (13-4-101).
+  const COMMISSION: [string, number][] = [
+    ['zoning-land-use', 3],
+    ['building-energy-codes', 2],
+    ['tax-abatements', 3],
+    ['school-tax-abatements', 2],
+    ['police-jail-budget', 2],
+    ['public-health-programs', 2],
+    ['local-transport-funding', 2],
+    ['property-tax-levy', 2],
+    ['public-employee-bargaining', 2],
+    ['public-fund-investment', 2],
+    ['assessment-appeals', 1],
+    ['election-administration', 2],
+    ['poll-worker-appointments', 3],
+  ];
+
+  const CASES: [
+    unit: string,
+    title: string,
+    typeKey: string,
+    key: string,
+    powers: [string, number][],
+  ][] = [
+    [
+      YELLOWSTONE,
+      'Yellowstone County Board of County Commissioners',
+      'county',
+      'county-commissioners',
+      COMMISSION,
+    ],
+    [
+      PETROLEUM,
+      'Petroleum County Board of County Commissioners',
+      'county',
+      'county-commissioners',
+      COMMISSION,
+    ],
+    [
+      BEAVERHEAD,
+      'Beaverhead County County Attorney',
+      'county',
+      'county-attorney',
+      [['charging-decisions', 3]],
+    ],
+    [
+      BEAVERHEAD,
+      'Beaverhead County Clerk and Recorder',
+      'county',
+      'clerk-and-recorder',
+      [['election-administration', 2]],
+    ],
+    [BEAVERHEAD, 'Beaverhead County Sheriff', 'county', 'sheriff', [['jail-and-patrol', 3]]],
+    [
+      BEAVERHEAD,
+      'Beaverhead County Treasurer',
+      'county',
+      'treasurer',
+      [['public-fund-investment', 2]],
+    ],
+    [
+      BUTTE_SILVER_BOW,
+      'Butte-Silver Bow Chief Executive',
+      'municipality',
+      'butte-silver-bow-chief-executive',
+      [['public-employee-bargaining', 2]],
+    ],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [unit, title, typeKey, key, powers] of CASES) {
+      const written = entry(typeKey, key);
+      expect(
+        written.powers.map((p) => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      const rows = powersOf(mergedOffice(unit, title).slug);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(byPower),
+        title,
+      ).toEqual(
+        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byPower),
+      );
+      for (const row of rows) {
+        expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(0);
+      }
+    }
+    // Every county entry's power cites the Code on the Legislature's host.
+    for (const [, , typeKey, key] of CASES.filter((c) => c[2] === 'county')) {
+      for (const power of entry(typeKey, key).powers) {
+        expect(power.source_url.startsWith(CODE), `${key} ${power.power}`).toBe(true);
+      }
+    }
+    const sheriff = powersOf(mergedOffice(BEAVERHEAD, 'Beaverhead County Sheriff').slug);
+    expect(sheriff[0]?.quote).toBe(
+      'The sheriff shall: (1) preserve the peace; (2) arrest and take before the nearest magistrate for examination all persons who attempt to commit or have committed a public offense;',
+    );
+    expect(sheriff[0]?.source_url).toBe(
+      'https://mca.legmt.gov/bills/mca/title_0070/chapter_0320/part_0210/section_0210/0070-0320-0210-0210.html',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // A commission's default that no section read grants is not carried.
+    const commission = powersOf(
+      mergedOffice(YELLOWSTONE, 'Yellowstone County Board of County Commissioners').slug,
+    );
+    expect(defaults.get('county-commission')?.has('local-wage-labor-standards')).toBe(true);
+    expect(commission.map((r) => r.power_id)).not.toContain('local-wage-labor-standards');
+    expect(commission.every((r) => r.quote !== null)).toBe(true);
+    // Nor is the clerk and recorder's statewide-rules default.
+    const clerk = powersOf(mergedOffice(BEAVERHEAD, 'Beaverhead County Clerk and Recorder').slug);
+    expect(clerk.map((r) => r.power_id)).toEqual(['election-administration']);
+    // The assessor's entry has no powers (15-8-101 gives the department of revenue full charge of
+    // assessing), so the expansion keeps its type's national default, at low with no quote.
+    expect(entry('county', 'assessor').powers).toEqual([]);
+    const assessor = powersOf(mergedOffice(BEAVERHEAD, 'Beaverhead County Assessor').slug);
+    expect(assessor.map((r) => [r.power_id, r.relevance, r.quote, r.confidence])).toEqual(
+      [...(defaults.get('county-assessor') ?? [])].map(([power, relevance]) => [
+        power,
+        relevance,
+        null,
+        'low',
+      ]),
+    );
+    // Butte-Silver Bow's council, whose charter was not read, keeps the commission defaults.
+    expect(entry('municipality', 'butte-silver-bow-council-of-commissioners').powers).toEqual([]);
+    const council = officesOf(merged, BUTTE_SILVER_BOW).filter(
+      (o) => o.title === 'Butte-Silver Bow Council of Commissioners',
+    );
+    expect(council).toHaveLength(12);
+    for (const office of council) {
+      expect(
+        powersOf(office.slug)
+          .map((r) => [r.power_id, r.relevance, r.quote])
+          .sort(byPower),
+      ).toEqual(
+        [...(defaults.get('county-commission') ?? [])]
+          .map(([power, relevance]) => [power, relevance, null])
+          .sort(byPower),
+      );
+    }
+    // The surveyor's type (county-row-other) has no national default and the entry no powers.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    expect(powersOf(mergedOffice(BEAVERHEAD, 'Beaverhead County Surveyor').slug)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // 7-4-2105(1): a commissioner takes office on January 1 after the election; 7-4-2205(3)(b):
+    // the officers of 7-4-2203 at 12:01 a.m. on January 1 following the election.
+    const rule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const commission = entry('county', 'county-commissioners').term_start;
+    expect(commission?.value).toEqual(rule);
+    expect(commission?.citation).toBe('MCA 7-4-2105(1)');
+    for (const key of [
+      'county-attorney',
+      'clerk-of-district-court',
+      'clerk-and-recorder',
+      'sheriff',
+      'treasurer',
+      'county-auditor',
+      'county-surveyor',
+      'assessor',
+      'coroner',
+      'public-administrator',
+    ]) {
+      const start = entry('county', key).term_start;
+      expect(start?.value, key).toEqual(rule);
+      expect(start?.citation, key).toBe('MCA 7-4-2205(3)(b)');
+      expect(start?.source_url, key).toBe(
+        'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0220/section_0050/0070-0040-0220-0050.html',
+      );
+    }
+    // Butte-Silver Bow's charter sets its officers' terms; it was not read, so no rule is written.
+    expect(entry('municipality', 'butte-silver-bow-chief-executive').term_start).toBeNull();
   });
 });

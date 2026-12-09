@@ -61,7 +61,72 @@ government_types:
           source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
           quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
           citation: 'MCA 13-10-201(5)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0760/chapter_0020/part_0020/section_0010/0760-0020-0020-0010.html'
+            quote: 'For the purpose of promoting the public health, safety, morals, and general welfare, a board of county commissioners that has adopted a growth policy pursuant to chapter 1 is authorized to adopt zoning regulations for all or parts of the jurisdictional area in accordance with the provisions of this part.'
+            citation: 'MCA 76-2-201(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0500/chapter_0600/part_0030/section_0010/0500-0600-0030-0010.html'
+            quote: 'The local legislative body of a county, city, or town may adopt a building code to apply to the county, city, or town by an ordinance or resolution, as appropriate:'
+            citation: 'MCA 50-60-301(1)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0150/chapter_0240/part_0140/section_0020/0150-0240-0140-0020.html'
+            quote: 'The governing body of the affected county or the incorporated city or town must have approved by separate resolution for each project, following due notice as provided in 7-1-2121 if a county or 7-1-4127 if an incorporated city or town and a public hearing, the use of the schedule provided for in subsection (1) for its respective jurisdiction.'
+            citation: 'MCA 15-24-1402(2)(a)'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0150/chapter_0240/part_0140/section_0020/0150-0240-0140-0020.html'
+            quote: 'The tax benefit described in subsection (1) applies only to the number of mills levied and assessed for local high school district and elementary school district purposes and to the number of mills levied and assessed by the governing body approving the benefit over which the governing body has sole discretion.'
+            citation: 'MCA 15-24-1402(4)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0320/part_0220/section_0010/0070-0320-0220-0010.html'
+            quote: 'The board of county commissioners has jurisdiction and power, under limitations and restrictions that are prescribed by law, to cause a detention center to be erected, furnished, maintained, and operated. The costs must be paid for out of the county treasury.'
+            citation: 'MCA 7-32-2201(4)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0500/chapter_0020/part_0010/section_0040/0500-0020-0010-0040.html'
+            quote: 'There is a county board of health in each county consisting of: (a) the county commissioners and two members who are appointed by the county commissioners and serve at their pleasure; or'
+            citation: 'MCA 50-2-104(1)(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0140/part_0210/section_0010/0070-0140-0210-0010.html'
+            quote: 'The board of county commissioners, under the limitations and restrictions that are prescribed by law, may: (a) (i) lay out, maintain, control, and manage county roads and bridges within the county;'
+            citation: 'MCA 7-14-2101(1)(a)(i)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0400/section_0360/0070-0060-0400-0360.html'
+            quote: 'The governing body shall fix the tax levy for each taxing jurisdiction within the county or municipality:'
+            citation: 'MCA 7-6-4036(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0250/section_0050/0070-0040-0250-0050.html'
+            quote: 'Subject to subsection (2), the boards of county commissioners in the several counties in the state shall fix the compensation allowed any deputy or assistant of the following officers:'
+            citation: 'MCA 7-4-2505(1)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0020/section_0020/0070-0060-0020-0020.html'
+            quote: 'A local governing body may invest public money not necessary for immediate use by the county, city, or town in the following eligible securities:'
+            citation: 'MCA 7-6-202(2)'
+          - power: 'assessment-appeals'
+            relevance: 1
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0150/chapter_0150/part_0010/section_0010/0150-0150-0010-0010.html'
+            quote: 'The board of county commissioners of each county shall appoint a county tax appeal board, with a minimum of three members and with the members to serve staggered terms of 3 years each.'
+            citation: 'MCA 15-15-101(1)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0150/part_0040/section_0010/0130-0150-0040-0010.html'
+            quote: 'The governing body of a county or consolidated local government is ex officio a board of county canvassers and shall meet as the board of county canvassers at the usual meeting place of the governing body at a time determined by the board and within 14 days after each election to complete the canvass of returns.'
+            citation: 'MCA 13-15-401(1)'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0040/part_0010/section_0010/0130-0040-0010-0010.html'
+            quote: 'At least 30 days before the primary election in even-numbered years, the county governing body shall appoint three or more election judges for each precinct, one of whom must be designated chief judge.'
+            citation: 'MCA 13-4-101'
         pay:
           local: true
         pay_range: null
@@ -126,7 +191,12 @@ government_types:
           source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
           quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
           citation: 'MCA 13-10-201(5)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0040/part_0270/section_0120/0070-0040-0270-0120.html'
+            quote: 'The county attorney is the public prosecutor and shall: (1) institute proceedings before magistrates for the arrest of persons charged with or reasonably suspected of public offenses when the county attorney has information that the offenses have been committed'
+            citation: 'MCA 7-4-2712(1)'
         pay:
           local: true
         pay_range: null
@@ -246,7 +316,12 @@ government_types:
           source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
           quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
           citation: 'MCA 13-10-201(5)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0010/part_0030/section_0010/0130-0010-0030-0010.html'
+            quote: 'The county clerk and recorder of each county is the election administrator unless the governing body of the county appoints an election administrator.'
+            citation: 'MCA 13-1-301(1)(a)'
         pay:
           local: true
         pay_range: null
@@ -306,7 +381,12 @@ government_types:
           source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
           quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
           citation: 'MCA 13-10-201(5)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0320/part_0210/section_0210/0070-0320-0210-0210.html'
+            quote: 'The sheriff shall: (1) preserve the peace; (2) arrest and take before the nearest magistrate for examination all persons who attempt to commit or have committed a public offense;'
+            citation: 'MCA 7-32-2121(1), (2)'
         pay:
           local: true
         pay_range: null
@@ -366,7 +446,12 @@ government_types:
           source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0100/part_0020/section_0010/0130-0100-0020-0010.html'
           quote: "The declaration, when filed, is conclusive evidence that the elector is a candidate for nomination by the elector's party."
           citation: 'MCA 13-10-201(5)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0060/part_0020/section_0010/0070-0060-0020-0010.html'
+            quote: 'it is the duty of all county and city treasurers and town clerks to deposit all public money in their possession and under their control only in solvent banks, building and loan associations, savings and loan associations, or credit unions, subject to national supervision or state examination as the local governing body may designate.'
+            citation: 'MCA 7-6-201(1)'
         pay:
           local: true
         pay_range: null
@@ -712,7 +797,12 @@ government_types:
         schedule: 'mt_county_charter'
         track_set: 'mt_county_charter'
         partisan: null
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.bsbmt.gov/27/Government'
+            quote: 'The Chief Executive informs the Council of Commissioners of the state of governmental affairs; recommends measures to improve governmental operations and conditions within the city-county; appoints Citizen Boards & Committees; approves or vetoes all Council Bills (which may be overridden by a 2/3 vote); calls special Council meetings; negotiates collective bargaining agreements; and presents and prepares financial reports.'
+            citation: 'Butte-Silver Bow, Government page'
         pay: null
         pay_range: null
         benefits: null
