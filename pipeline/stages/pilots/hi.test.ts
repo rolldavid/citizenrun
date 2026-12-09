@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { hiRules } from '@citizenrun/rules/states/hi';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -456,6 +457,138 @@ describe('Hawaii, the merged template', () => {
   it('every family run passes the expansion checks', () => {
     for (const [name, r] of runs) {
       expect(r.expand.checks.filter((c) => !c.passed).map((c) => `${name}: ${c.name}`)).toEqual([]);
+    }
+  });
+});
+
+describe('Hawaii statute pass, merged', () => {
+  const HRS = 'https://data.capitol.hawaii.gov/hrscurrent/';
+  const CONSTITUTION = 'https://lrb.hawaii.gov/constitution/';
+  const HONOLULU_CHARTER =
+    'https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf';
+  const KAUAI_CHARTER =
+    'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf';
+
+  /** The office's power rows of the merged run, by power id. */
+  function powersOf(name: Family, jurisdictionKey: string, title: string) {
+    const run = family(name);
+    const office = officeByTitle(run, jurisdictionKey, title);
+    return run.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0));
+  }
+
+  function powerRows(name: Family, jurisdictionKey: string, title: string) {
+    return powersOf(name, jurisdictionKey, title).map((p) => [
+      p.power_id,
+      p.relevance,
+      p.source_url,
+    ]);
+  }
+
+  it('statewide: the Governor signs bills and appoints, and the trustees invest the trust', () => {
+    // Haw. Const. art. III, § 16 and art. X, § 2; HRS §§ 269-2(a) and 88-24(3): the default
+    // state-legislation at 2, and three appointment powers at 1.
+    expect(powerRows('statewide', STATE, 'Governor of Hawaii')).toEqual([
+      ['pension-investment', 1, `${HRS}Vol02_Ch0046-0115/HRS0088/HRS_0088-0024.htm`],
+      ['state-education-policy', 1, CONSTITUTION],
+      ['state-legislation', 2, CONSTITUTION],
+      ['utility-rates', 1, `${HRS}Vol05_Ch0261-0319/HRS0269/HRS_0269-0002.htm`],
+    ]);
+    // HRS § 10-5(1): the board manages and invests the trust's proceeds (3).
+    expect(
+      powersOf('statewide', STATE, `${TRUSTEE}, Oahu Resident`).map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+        p.quote,
+      ]),
+    ).toEqual([
+      [
+        'public-fund-investment',
+        3,
+        `${HRS}Vol01_Ch0001-0042F/HRS0010/HRS_0010-0005.htm`,
+        'The board shall have the power in accordance with law to: (1) Manage, invest, and administer the proceeds from the sale or other disposition of lands, natural resources, minerals, and income derived from whatever sources for native Hawaiians and Hawaiians',
+      ],
+    ]);
+    // Haw. Const. art. V, §§ 1, 2: the Lieutenant Governor elected on 3 November 2026 takes office
+    // on the first Monday in December, 7 December 2026.
+    const lieutenant = family('statewide').template.template.statewide.find(
+      (e) => e.key === 'lieutenant-governor',
+    );
+    expect(lieutenant?.term_start?.citation).toBe('Haw. Const. art. V, §§ 1, 2');
+    expect(lieutenant?.term_start && termStartDate(lieutenant.term_start.value, 2026)).toBe(
+      '2026-12-07',
+    );
+  });
+
+  it("counties: Kauai's prosecutor charges under the charter; the County of Hawaii's keeps the default", () => {
+    // Kauai County Charter § 9A.03(A) replaces the default with a quoted row at 3.
+    expect(
+      powersOf('counties', KAUAI_COUNTY, 'Kauai County Prosecuting Attorney').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+        p.quote,
+      ]),
+    ).toEqual([
+      [
+        'charging-decisions',
+        3,
+        KAUAI_CHARTER,
+        'Attend all courts in the county and conduct on behalf of the people all prosecutions therein for offenses against the laws of the state and the ordinances and regulations of the county.',
+      ],
+    ]);
+    // The County of Hawaii's charter is unread (OI-local-fetches): its entry has no powers, so the
+    // type's default stays, with no quote.
+    expect(
+      powersOf('counties', HAWAII_COUNTY, 'Hawaii County Prosecuting Attorney').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.quote,
+        p.confidence,
+      ]),
+    ).toEqual([['charging-decisions', 3, null, 'low']]);
+  });
+
+  it('municipal: the Honolulu council carries its eight powers and the boards start on 1 July', () => {
+    // Revised Charter of Honolulu §§ 6-1514, 6-1705(1), 9-104(2), 17-106; HRS §§ 46-1.5(20),
+    // 89-10(b), 107-28(a); Haw. Const. art. VIII, § 3.
+    expect(powerRows('municipal', HONOLULU, 'Honolulu City Council Member, District II')).toEqual([
+      ['building-energy-codes', 2, `${HRS}Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm`],
+      ['local-transport-funding', 2, HONOLULU_CHARTER],
+      ['police-jail-budget', 2, HONOLULU_CHARTER],
+      ['property-tax-levy', 2, CONSTITUTION],
+      ['public-employee-bargaining', 2, `${HRS}Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm`],
+      ['rent-tenant-rules', 3, `${HRS}Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm`],
+      ['transit-service-fares', 3, HONOLULU_CHARTER],
+      ['zoning-land-use', 3, HONOLULU_CHARTER],
+    ]);
+    // Neighborhood Plan § 2-14-102(a): boards elected in May 2027 serve from 1 July 2027; the
+    // placeholder office has no power rows.
+    expect(powerRows('municipal', HONOLULU, 'Honolulu Neighborhood Board Member')).toEqual([]);
+    const boards = family('municipal')
+      .template.template.government_types.flatMap((t) => t.offices)
+      .find((o) => o.key === 'honolulu-neighborhood-board');
+    expect(boards?.term_start?.citation).toBe('Neighborhood Plan § 2-14-102(a)');
+    expect(boards?.term_start && termStartDate(boards.term_start.value, 2027)).toBe('2027-07-01');
+  });
+
+  it('courts: no judge, county set or retention contest reaches the merged runs', () => {
+    // Haw. Const. art. VI, § 3: every justice and judge is appointed, and a further term follows
+    // the judicial selection commission's decision, not a vote.
+    const courtTypes = new Set(['state-appellate-judge', 'trial-judge', 'justice-of-the-peace']);
+    for (const name of FAMILIES) {
+      const run = family(name);
+      expect(run.template.template.county_sets, name).toEqual([]);
+      expect(
+        run.expand.offices.filter((o) => courtTypes.has(o.office_type_id)),
+        name,
+      ).toEqual([]);
+      expect(
+        run.expand.elections.filter((e) => e.kind === 'retention'),
+        name,
+      ).toEqual([]);
     }
   });
 });
