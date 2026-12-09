@@ -1,0 +1,35 @@
+form_id: nm-petition-independent
+sha256: d7f2f3cf4304c2ff9d1a9bad55a5d6b085abd202c7aaf14d6fac568f29390fcc
+flatten: true
+rows_per_sheet: null
+# The form has no signature, oath, notary or office-use field: each signer's line is printed, not a
+# field. Its four fields are the nomination's blanks at the top of the sheet.
+never_fill: []
+fields:
+  # The "(candidate's name)" blank; the file names the field after a signer's column.
+  - {
+      pdf_name: name printed as registered_14,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  # The "(candidate's address as registered)" blank.
+  - {
+      pdf_name: address as registered_14,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: office sought including district division or position number if applicable,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  # "candidates county of residence" has no source and is left for the candidate.

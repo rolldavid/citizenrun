@@ -1,0 +1,62 @@
+# New Mexico's official candidate forms (PIPE-forms, D-334): the Secretary of State's own files for
+# the 2026 general election, as its 2026 Elections Candidate Information page links them. The page
+# also links each form in Spanish; those copies are not listed. Campaign committees register online
+# in the Campaign Finance Information System, which has no form to list.
+- id: nm-declaration-independent
+  kind: declaration
+  title: 2026 General Election – Declaration of Independent Candidacy
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.nm.gov/wp-content/uploads/2026/06/2026-Declaration-of-Candidacy_Independent.pdf
+  field_map: null
+- id: nm-declaration-minor-party
+  kind: declaration
+  title: 2026 General Election – Declaration of Minor Party Candidacy
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.nm.gov/wp-content/uploads/2026/06/2026-Declaration-of-Candidacy_Minor-Party.pdf
+  field_map: null
+- id: nm-declaration-write-in
+  kind: declaration
+  title: 2026 General Election – Declaration of Intent to be a Write-In Candidate
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.sos.nm.gov/wp-content/uploads/2026/06/2026-Declaration-of-Candidacy_Write-in.pdf
+  field_map: null
+- id: nm-declaration-judicial-retention
+  kind: declaration
+  title: 2026 General Election – Judicial Retention
+  office_types:
+    - state-appellate-judge
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.nm.gov/wp-content/uploads/2026/06/2026-Declaration-of-Candidacy-for-Judicial-Retention.pdf
+  field_map: null
+- id: nm-petition-independent
+  kind: petition
+  title: 2026 General Election – Nominating Petition Form (Independent Candidates)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://www.sos.nm.gov/wp-content/uploads/2026/04/2026-General-Statewide-Nominating-Petition-For-Independent-Candidacy_English.pdf
+  field_map: data/forms/nm/nm-petition-independent.fieldmap.yaml
+- id: nm-petition-minor-party
+  kind: petition
+  title: 2026 General Election – Nominating Petition Form (Minor Party Candidates)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.nm.gov/wp-content/uploads/2026/04/2026-General-Statewide-Nominating-Petition-For-Minor-Political-Party-Candidacy_English.pdf
+  field_map: data/forms/nm/nm-petition-minor-party.fieldmap.yaml
+- id: nm-petition-write-in
+  kind: petition
+  title: 2026 General Election – Nominating Petition for Write-in Candidates
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.sos.nm.gov/wp-content/uploads/2026/05/2026-General-Statewide-Nominating-Petition-For-Write-in-Candidacy.pdf
+  field_map: null
