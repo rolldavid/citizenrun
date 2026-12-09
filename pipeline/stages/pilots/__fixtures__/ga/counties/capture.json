@@ -1,0 +1,27 @@
+{
+  "state": "GA",
+  "counties": [
+    "13121",
+    "13089",
+    "13063",
+    "13129"
+  ],
+  "captured_at": "2026-12-08T16:32:34.844Z",
+  "stage1_finished_at": "2026-12-06T18:18:08.305Z",
+  "stage2_finished_at": "2026-12-04T11:38:02.341Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 252
+  },
+  "transformations": [
+    "Kept the rows of the counties 13121, 13089, 13063, 13129 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state.",
+    "Cut to the state and the county units: the counties family writes only the county government type."
+  ]
+}

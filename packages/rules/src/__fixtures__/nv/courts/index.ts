@@ -1,0 +1,7 @@
+// Every fixture of Nevada's courts family, in file-name order (PIPE-rules-fixtures rule 1).
+import type { RulesFixture } from '../../../types.ts';
+import { fixture as courts2022 } from './2022-courts.fixtures.ts';
+import { fixture as courts2024 } from './2024-courts.fixtures.ts';
+import { fixture as courts2026 } from './2026-courts.fixtures.ts';
+
+export const NV_COURTS_FIXTURES: readonly RulesFixture[] = [courts2022, courts2024, courts2026];

@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'NJ'
+name: 'New Jersey'
+rules_module: 'nj'
+notes: "The Senate's election years follow the Constitution's two- and four-year terms and come from the rules module's nj_senate schedule."

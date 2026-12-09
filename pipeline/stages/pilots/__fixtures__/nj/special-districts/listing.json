@@ -1,0 +1,1542 @@
+[
+ {
+  "pid6": "109182",
+  "unit_name": "NORTHWEST BERGEN COUNTY UTILITY AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34003",
+  "active": true
+ },
+ {
+  "pid6": "109184",
+  "unit_name": "EDGEWATER PARK TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "109185",
+  "unit_name": "MOORESTOWN TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "109187",
+  "unit_name": "CINNAMINSON FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "109189",
+  "unit_name": "BEVERLY FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "109191",
+  "unit_name": "PINE HILL BOROUGH FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34007",
+  "active": true
+ },
+ {
+  "pid6": "109192",
+  "unit_name": "LINDENWOLD FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34007",
+  "active": true
+ },
+ {
+  "pid6": "109194",
+  "unit_name": "GLOUCESTER TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34007",
+  "active": true
+ },
+ {
+  "pid6": "109195",
+  "unit_name": "HADDON TOWNSHIP FIRE DISTRICT 4",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34007",
+  "active": true
+ },
+ {
+  "pid6": "109196",
+  "unit_name": "MIDDLE TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34009",
+  "active": true
+ },
+ {
+  "pid6": "109198",
+  "unit_name": "DENNIS TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34009",
+  "active": true
+ },
+ {
+  "pid6": "109199",
+  "unit_name": "UPPER TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34009",
+  "active": true
+ },
+ {
+  "pid6": "109201",
+  "unit_name": "COMMERCIAL TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34011",
+  "active": true
+ },
+ {
+  "pid6": "109203",
+  "unit_name": "FRANKLIN TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34015",
+  "active": true
+ },
+ {
+  "pid6": "109212",
+  "unit_name": "HOPEWELL TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34021",
+  "active": true
+ },
+ {
+  "pid6": "109216",
+  "unit_name": "OLD BRIDGE TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "109217",
+  "unit_name": "PISCATAWAY TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "109218",
+  "unit_name": "WOODBRIDGE TOWNSHIP FIRE DISTRICT 4",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "109220",
+  "unit_name": "EAST BRUNSWICK FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "109221",
+  "unit_name": "PISCATAWAY TOWNSHIP FIRE DISTRICT 4",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "109223",
+  "unit_name": "NEPTUNE TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "109224",
+  "unit_name": "WALL TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "109225",
+  "unit_name": "TINTON FALLS FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "109227",
+  "unit_name": "ABERDEEN TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "109228",
+  "unit_name": "MARLBORO TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "109231",
+  "unit_name": "MONTVILLE TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34027",
+  "active": true
+ },
+ {
+  "pid6": "109232",
+  "unit_name": "HANOVER TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34027",
+  "active": true
+ },
+ {
+  "pid6": "109235",
+  "unit_name": "BRICK TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34029",
+  "active": true
+ },
+ {
+  "pid6": "109236",
+  "unit_name": "LITTLE EGG HARBOR TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34029",
+  "active": true
+ },
+ {
+  "pid6": "109240",
+  "unit_name": "PITTSGROVE TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34033",
+  "active": true
+ },
+ {
+  "pid6": "109243",
+  "unit_name": "HILLSBOROUGH TOWNSHIP FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34035",
+  "active": true
+ },
+ {
+  "pid6": "109244",
+  "unit_name": "UNION COUNTY UTILITIES AUTHORITY",
+  "function_name": "81 - SOLID WASTE MANAGEMENT",
+  "county_geoid": "34039",
+  "active": true
+ },
+ {
+  "pid6": "130917",
+  "unit_name": "CAPE ATLANTIC SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "34001",
+  "active": true
+ },
+ {
+  "pid6": "130918",
+  "unit_name": "BUENA BOROUGH FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34001",
+  "active": true
+ },
+ {
+  "pid6": "130919",
+  "unit_name": "BUENA VISTA TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34001",
+  "active": true
+ },
+ {
+  "pid6": "130920",
+  "unit_name": "BUENA VISTA TOWNSHIP FIRE DISTRICT 4",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34001",
+  "active": true
+ },
+ {
+  "pid6": "130921",
+  "unit_name": "BUENA VISTA TOWNSHIP FIRE DISTRICT 5",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34001",
+  "active": true
+ },
+ {
+  "pid6": "130923",
+  "unit_name": "RIVERSIDE TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "130924",
+  "unit_name": "BORDENTOWN FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "130928",
+  "unit_name": "FLORENCE TOWNSHIP FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "130931",
+  "unit_name": "HADDON TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34007",
+  "active": true
+ },
+ {
+  "pid6": "130932",
+  "unit_name": "HADDON TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34007",
+  "active": true
+ },
+ {
+  "pid6": "130938",
+  "unit_name": "GLOUCESTER TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34007",
+  "active": true
+ },
+ {
+  "pid6": "130939",
+  "unit_name": "GLOUCESTER TOWNSHIP FIRE DISTRICT 4",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34007",
+  "active": true
+ },
+ {
+  "pid6": "130942",
+  "unit_name": "UPPER TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34009",
+  "active": true
+ },
+ {
+  "pid6": "130943",
+  "unit_name": "MIDDLE TOWNSHIP FIRE DISTRICT 4",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34009",
+  "active": true
+ },
+ {
+  "pid6": "130946",
+  "unit_name": "MIDDLE TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34009",
+  "active": true
+ },
+ {
+  "pid6": "130947",
+  "unit_name": "UPPER TOWNSHIP FIRE DISTRICT 4",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34009",
+  "active": true
+ },
+ {
+  "pid6": "130948",
+  "unit_name": "MAURICE RIVER TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34011",
+  "active": true
+ },
+ {
+  "pid6": "130949",
+  "unit_name": "MAURICE RIVER TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34011",
+  "active": true
+ },
+ {
+  "pid6": "130953",
+  "unit_name": "FRANKLIN TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34015",
+  "active": true
+ },
+ {
+  "pid6": "130961",
+  "unit_name": "EAST AMWELL TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34019",
+  "active": true
+ },
+ {
+  "pid6": "130964",
+  "unit_name": "HOPEWELL BOROUGH FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34021",
+  "active": true
+ },
+ {
+  "pid6": "130965",
+  "unit_name": "JAMESBURG FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "130966",
+  "unit_name": "MONROE FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "130968",
+  "unit_name": "SOUTH BRUNSWICK TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "130969",
+  "unit_name": "FREEHOLD SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "130970",
+  "unit_name": "WALL TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "130971",
+  "unit_name": "OCEAN TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "130972",
+  "unit_name": "TWO RIVERS WATER RECLAMATION AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "130974",
+  "unit_name": "HOWELL TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "130975",
+  "unit_name": "MANALAPAN TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "130976",
+  "unit_name": "MARLBORO TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "130978",
+  "unit_name": "BAY SHORE REGIONAL SEWERAGE AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "130979",
+  "unit_name": "WESTERN MONMOUTH UTILITIES AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "130980",
+  "unit_name": "MONTVILLE TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34027",
+  "active": true
+ },
+ {
+  "pid6": "130981",
+  "unit_name": "PARSIPPANY-TROY HILLS TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34027",
+  "active": true
+ },
+ {
+  "pid6": "130982",
+  "unit_name": "PARSIPPANY-TROY HILLS TOWNSHIP FIRE DISTRICT 4",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34027",
+  "active": true
+ },
+ {
+  "pid6": "130987",
+  "unit_name": "OCEAN COUNTY SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "34029",
+  "active": true
+ },
+ {
+  "pid6": "130988",
+  "unit_name": "TOMS RIVER TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34029",
+  "active": true
+ },
+ {
+  "pid6": "130989",
+  "unit_name": "LAKEWOOD TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34029",
+  "active": true
+ },
+ {
+  "pid6": "130996",
+  "unit_name": "WANAQUE VALLEY REGIONAL SEWERAGE AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34031",
+  "active": true
+ },
+ {
+  "pid6": "131001",
+  "unit_name": "SOMERSET UNION SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "34035",
+  "active": true
+ },
+ {
+  "pid6": "139291",
+  "unit_name": "UPPER TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34009",
+  "active": true
+ },
+ {
+  "pid6": "139292",
+  "unit_name": "FRANKLIN TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34015",
+  "active": true
+ },
+ {
+  "pid6": "139300",
+  "unit_name": "ENGLISHTOWN BOROUGH FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "152253",
+  "unit_name": "BUENA VISTA TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34001",
+  "active": true
+ },
+ {
+  "pid6": "152254",
+  "unit_name": "BUENA VISTA TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34001",
+  "active": true
+ },
+ {
+  "pid6": "152260",
+  "unit_name": "BERGEN COUNTY SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "34003",
+  "active": true
+ },
+ {
+  "pid6": "152264",
+  "unit_name": "ROCKLEIGH BOROUGH SEWERAGE AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34003",
+  "active": true
+ },
+ {
+  "pid6": "152267",
+  "unit_name": "DELANCO TOWNSHIP FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "152268",
+  "unit_name": "EVESHAM TOWNSHIP FIRE DISTRICT NO 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "152269",
+  "unit_name": "BORDENTOWN SEWERAGE AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "152272",
+  "unit_name": "BURLINGTON TOWNSHIP FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "152273",
+  "unit_name": "BORDENTOWN FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "152274",
+  "unit_name": "MOUNT LAUREL FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "152281",
+  "unit_name": "DELRAN TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "152282",
+  "unit_name": "EASTAMPTON FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "152284",
+  "unit_name": "DELAWARE RIVER PORT AUTHORITY",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "34007",
+  "active": true
+ },
+ {
+  "pid6": "152286",
+  "unit_name": "BERLIN TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34007",
+  "active": true
+ },
+ {
+  "pid6": "152292",
+  "unit_name": "GLOUCESTER TOWNSHIP FIRE DISTRICT 5",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34007",
+  "active": true
+ },
+ {
+  "pid6": "152293",
+  "unit_name": "CHERRY HILL TOWNSHIP FIRE DISTRICT 13",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34007",
+  "active": true
+ },
+ {
+  "pid6": "152300",
+  "unit_name": "GLOUCESTER TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34007",
+  "active": true
+ },
+ {
+  "pid6": "152306",
+  "unit_name": "CAMDEN COUNTY MUNICIPAL UTILITIES AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34007",
+  "active": true
+ },
+ {
+  "pid6": "152309",
+  "unit_name": "LOWER TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34009",
+  "active": true
+ },
+ {
+  "pid6": "152310",
+  "unit_name": "MIDDLE TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34009",
+  "active": true
+ },
+ {
+  "pid6": "152314",
+  "unit_name": "DENNIS TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34009",
+  "active": true
+ },
+ {
+  "pid6": "152317",
+  "unit_name": "LOWER TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34009",
+  "active": true
+ },
+ {
+  "pid6": "152318",
+  "unit_name": "DENNIS TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34009",
+  "active": true
+ },
+ {
+  "pid6": "152319",
+  "unit_name": "LOWER TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34009",
+  "active": true
+ },
+ {
+  "pid6": "152324",
+  "unit_name": "MAURICE RIVER TOWNSHIP FIRE DISTRICT 4",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34011",
+  "active": true
+ },
+ {
+  "pid6": "152325",
+  "unit_name": "MAURICE RIVER TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34011",
+  "active": true
+ },
+ {
+  "pid6": "152328",
+  "unit_name": "COMMERCIAL TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34011",
+  "active": true
+ },
+ {
+  "pid6": "152330",
+  "unit_name": "DOWNE TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34011",
+  "active": true
+ },
+ {
+  "pid6": "152331",
+  "unit_name": "CUMBERLAND-SALEM SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "34011",
+  "active": true
+ },
+ {
+  "pid6": "152332",
+  "unit_name": "CUMBERLAND COUNTY UTILITIES AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34011",
+  "active": true
+ },
+ {
+  "pid6": "152333",
+  "unit_name": "PASSAIC VALLEY SEWERAGE DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34013",
+  "active": true
+ },
+ {
+  "pid6": "152335",
+  "unit_name": "HUDSON-ESSEX-PASSAIC SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "34013",
+  "active": true
+ },
+ {
+  "pid6": "152337",
+  "unit_name": "GLOUCESTER COUNTY SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "34015",
+  "active": true
+ },
+ {
+  "pid6": "152338",
+  "unit_name": "FRANKLIN TOWNSHIP FIRE DISTRICT 4",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34015",
+  "active": true
+ },
+ {
+  "pid6": "152339",
+  "unit_name": "HARRISON TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34015",
+  "active": true
+ },
+ {
+  "pid6": "152343",
+  "unit_name": "WASHINGTON TOWNSHIP FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34015",
+  "active": true
+ },
+ {
+  "pid6": "152344",
+  "unit_name": "FRANKLIN TOWNSHIP FIRE DISTRICT 5",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34015",
+  "active": true
+ },
+ {
+  "pid6": "152347",
+  "unit_name": "GLOUCESTER COUNTY UTILITIES AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34015",
+  "active": true
+ },
+ {
+  "pid6": "152359",
+  "unit_name": "READINGTON-LEBANON SEWERAGE AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34019",
+  "active": true
+ },
+ {
+  "pid6": "152361",
+  "unit_name": "LAMBERTVILLE FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34019",
+  "active": true
+ },
+ {
+  "pid6": "152362",
+  "unit_name": "HUNTERDON SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "34019",
+  "active": true
+ },
+ {
+  "pid6": "152372",
+  "unit_name": "PENNINGTON BOROUGH FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34021",
+  "active": true
+ },
+ {
+  "pid6": "152373",
+  "unit_name": "WASHINGTON TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34041",
+  "active": true
+ },
+ {
+  "pid6": "152374",
+  "unit_name": "EWING-LAWRENCE SEWERAGE AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34021",
+  "active": true
+ },
+ {
+  "pid6": "152378",
+  "unit_name": "STONY BROOK REGIONAL SEWER AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34021",
+  "active": true
+ },
+ {
+  "pid6": "152379",
+  "unit_name": "WOODBRIDGE TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "152380",
+  "unit_name": "PISCATAWAY TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "152381",
+  "unit_name": "PISCATAWAY TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "152382",
+  "unit_name": "WOODBRIDGE TOWNSHIP FIRE DISTRICT 5",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "152383",
+  "unit_name": "WOODBRIDGE TOWNSHIP FIRE DISTRICT 7",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "152384",
+  "unit_name": "WOODBRIDGE TOWNSHIP FIRE DISTRICT 9",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "152385",
+  "unit_name": "WOODBRIDGE TOWNSHIP FIRE DISTRICT 12",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "152387",
+  "unit_name": "EAST BRUNSWICK FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "152388",
+  "unit_name": "MONROE FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "152389",
+  "unit_name": "MONROE FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "152390",
+  "unit_name": "SOUTH BRUNSWICK TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "152396",
+  "unit_name": "OLD BRIDGE TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "152397",
+  "unit_name": "OLD BRIDGE TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "152398",
+  "unit_name": "OLD BRIDGE TOWNSHIP FIRE DISTRICT 4",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "152401",
+  "unit_name": "OCEAN TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "152402",
+  "unit_name": "WALL TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "152403",
+  "unit_name": "MANASQUAN BOROUGH FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "152404",
+  "unit_name": "NEPTUNE TOWNSHIP (OCEAN GROVE) FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "152406",
+  "unit_name": "TINTON FALLS FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "152407",
+  "unit_name": "HAZLET FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "152409",
+  "unit_name": "MILLSTONE FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "152413",
+  "unit_name": "FREEHOLD TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "152414",
+  "unit_name": "FREEHOLD TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "152415",
+  "unit_name": "HOWELL TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "152416",
+  "unit_name": "HOWELL TOWNSHIP FIRE DISTRICT 4",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "152417",
+  "unit_name": "HOWELL TOWNSHIP FIRE DISTRICT 5",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "152418",
+  "unit_name": "MANALAPAN TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "152419",
+  "unit_name": "MARLBORO TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "152423",
+  "unit_name": "SOUTH MONMOUTH REGIONAL SEWERAGE AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "152425",
+  "unit_name": "MANASQUAN RIVER REGIONAL SEWERAGE AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "152430",
+  "unit_name": "MORRIS COUNTY SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "34027",
+  "active": true
+ },
+ {
+  "pid6": "152433",
+  "unit_name": "PARSIPPANY-TROY HILLS TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34027",
+  "active": true
+ },
+ {
+  "pid6": "152435",
+  "unit_name": "ROCKAWAY VALLEY REGIONAL SEWAGE AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34027",
+  "active": true
+ },
+ {
+  "pid6": "152436",
+  "unit_name": "HANOVER TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34027",
+  "active": true
+ },
+ {
+  "pid6": "152438",
+  "unit_name": "SOUTHEAST MORRIS COUNTY MUNICIPAL UTILITIES AUTHORITY",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "34027",
+  "active": true
+ },
+ {
+  "pid6": "152439",
+  "unit_name": "PEQUANNOCK RIVER BASIN REGIONAL SEWERAGE AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34027",
+  "active": true
+ },
+ {
+  "pid6": "152443",
+  "unit_name": "PEQUANNOCK-LINCOLN PARK-FAIRFIELD SEWERAGE AUTH (TWO BRIDGES)",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34027",
+  "active": true
+ },
+ {
+  "pid6": "152444",
+  "unit_name": "BRICK TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34029",
+  "active": true
+ },
+ {
+  "pid6": "152445",
+  "unit_name": "BRICK TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34029",
+  "active": true
+ },
+ {
+  "pid6": "152446",
+  "unit_name": "TOMS RIVER TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34029",
+  "active": true
+ },
+ {
+  "pid6": "152447",
+  "unit_name": "JACKSON TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34029",
+  "active": true
+ },
+ {
+  "pid6": "152448",
+  "unit_name": "LITTLE EGG HARBOR TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34029",
+  "active": true
+ },
+ {
+  "pid6": "152449",
+  "unit_name": "PLUMSTED TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34029",
+  "active": true
+ },
+ {
+  "pid6": "152450",
+  "unit_name": "LITTLE EGG HARBOR TOWNSHIP FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34029",
+  "active": true
+ },
+ {
+  "pid6": "152454",
+  "unit_name": "JACKSON TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34029",
+  "active": true
+ },
+ {
+  "pid6": "152455",
+  "unit_name": "JACKSON TOWNSHIP FIRE DISTRICT 4",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34029",
+  "active": true
+ },
+ {
+  "pid6": "152459",
+  "unit_name": "OCEAN COUNTY UTILITIES AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34029",
+  "active": true
+ },
+ {
+  "pid6": "152470",
+  "unit_name": "PITTSGROVE TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34033",
+  "active": true
+ },
+ {
+  "pid6": "152476",
+  "unit_name": "BRIDGEWATER TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34035",
+  "active": true
+ },
+ {
+  "pid6": "152477",
+  "unit_name": "FRANKLIN TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34035",
+  "active": true
+ },
+ {
+  "pid6": "152478",
+  "unit_name": "MONTGOMERY FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34035",
+  "active": true
+ },
+ {
+  "pid6": "152479",
+  "unit_name": "MONTGOMERY FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34035",
+  "active": true
+ },
+ {
+  "pid6": "152481",
+  "unit_name": "BRIDGEWATER TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34035",
+  "active": true
+ },
+ {
+  "pid6": "152482",
+  "unit_name": "BRIDGEWATER TOWNSHIP FIRE DISTRICT 4",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34035",
+  "active": true
+ },
+ {
+  "pid6": "152483",
+  "unit_name": "FRANKLIN TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34035",
+  "active": true
+ },
+ {
+  "pid6": "152484",
+  "unit_name": "FRANKLIN TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34035",
+  "active": true
+ },
+ {
+  "pid6": "152490",
+  "unit_name": "RAHWAY VALLEY SEWERAGE AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34039",
+  "active": true
+ },
+ {
+  "pid6": "152493",
+  "unit_name": "PEQUEST RIVERS MUNICIPAL UTILITIES AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34041",
+  "active": true
+ },
+ {
+  "pid6": "186573",
+  "unit_name": "BURLINGTON COUNTY SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "186574",
+  "unit_name": "CAMDEN COUNTY SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "34007",
+  "active": true
+ },
+ {
+  "pid6": "186575",
+  "unit_name": "CAPE MAY COUNTY BRIDGE COMMISSION",
+  "function_name": "45 - TOLL HIGHWAYS",
+  "county_geoid": "34009",
+  "active": true
+ },
+ {
+  "pid6": "186576",
+  "unit_name": "DOWNE TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34011",
+  "active": true
+ },
+ {
+  "pid6": "186578",
+  "unit_name": "MERCER COUNTY SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "34021",
+  "active": true
+ },
+ {
+  "pid6": "186579",
+  "unit_name": "SOUTH BRUNSWICK TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "186580",
+  "unit_name": "HOWELL TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "186582",
+  "unit_name": "PITTSGROVE TOWNSHIP FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34033",
+  "active": true
+ },
+ {
+  "pid6": "190909",
+  "unit_name": "CHESTERFIELD AND HAMILTON TOWNSHIPS FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "190912",
+  "unit_name": "COMMERCIAL TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34011",
+  "active": true
+ },
+ {
+  "pid6": "190913",
+  "unit_name": "DEPTFORD TOWNSHIP FIRE DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34015",
+  "active": true
+ },
+ {
+  "pid6": "190921",
+  "unit_name": "SOMERSET RARITAN VALLEY SEWERAGE AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34035",
+  "active": true
+ },
+ {
+  "pid6": "192762",
+  "unit_name": "MERCHANTVILLE PENNSAUKEN WATER COMMISSION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "34007",
+  "active": true
+ },
+ {
+  "pid6": "192763",
+  "unit_name": "WINSLOW TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34007",
+  "active": true
+ },
+ {
+  "pid6": "192766",
+  "unit_name": "WESTVILLE BOROUGH FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34015",
+  "active": true
+ },
+ {
+  "pid6": "192767",
+  "unit_name": "WOODBRIDGE TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "192768",
+  "unit_name": "EAST BRUNSWICK FIRE DISTRICT 3",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "192769",
+  "unit_name": "MONMOUTH COUNTY BAYSHORE OUTFALL AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "202164",
+  "unit_name": "MUSCONETCONG SEWERAGE AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34027",
+  "active": true
+ },
+ {
+  "pid6": "202165",
+  "unit_name": "PASSAIC VALLEY WATER COMMISSION",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "34031",
+  "active": true
+ },
+ {
+  "pid6": "202166",
+  "unit_name": "FRANKLIN TOWNSHIP FIRE DISTRICT 4",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34035",
+  "active": true
+ },
+ {
+  "pid6": "204937",
+  "unit_name": "GLOUCESTER TOWNSHIP FIRE DISTRICT 6",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34007",
+  "active": true
+ },
+ {
+  "pid6": "204938",
+  "unit_name": "BRIDGEWATER TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34035",
+  "active": true
+ },
+ {
+  "pid6": "204939",
+  "unit_name": "LINDEN-ROSELLE SEWERAGE AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34039",
+  "active": true
+ },
+ {
+  "pid6": "206834",
+  "unit_name": "MOORESTOWN TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "206835",
+  "unit_name": "ABERDEEN TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "206836",
+  "unit_name": "MONTVILLE TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34027",
+  "active": true
+ },
+ {
+  "pid6": "206837",
+  "unit_name": "PARSIPPANY-TROY HILLS TOWNSHIP FIRE DISTRICT 2",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34027",
+  "active": true
+ },
+ {
+  "pid6": "206838",
+  "unit_name": "PARSIPPANY-TROY HILLS TOWNSHIP FIRE DISTRICT 6",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34027",
+  "active": true
+ },
+ {
+  "pid6": "211391",
+  "unit_name": "WOODBRIDGE TOWNSHIP FIRE DISTRICT 8",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "211392",
+  "unit_name": "PARSIPPANY-TROY HILLS TOWNSHIP FIRE DISTRICT 5",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34027",
+  "active": true
+ },
+ {
+  "pid6": "212760",
+  "unit_name": "WOODBRIDGE TOWNSHIP FIRE DISTRICT 11",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34023",
+  "active": true
+ },
+ {
+  "pid6": "217023",
+  "unit_name": "FRANKLIN TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34019",
+  "active": true
+ },
+ {
+  "pid6": "217025",
+  "unit_name": "MOUNT HOLLY TOWNSHIP FIRE DISTRICT 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34005",
+  "active": true
+ },
+ {
+  "pid6": "217032",
+  "unit_name": "PLAINFIELD AREA REGIONAL SEWER AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34039",
+  "active": true
+ },
+ {
+  "pid6": "225401",
+  "unit_name": "NORTH HUDSON SEWERAGE AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "34017",
+  "active": true
+ },
+ {
+  "pid6": "225402",
+  "unit_name": "SOUTHEAST MONMOUTH MUNICIPAL UTILITIES AUTHORITY",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "34025",
+  "active": true
+ },
+ {
+  "pid6": "235786",
+  "unit_name": "MANTUA TWP FIRE DIST 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34015",
+  "active": true
+ },
+ {
+  "pid6": "248663",
+  "unit_name": "NEW JERSEY PUBLIC POWER AUTHORITY",
+  "function_name": "92 - ELECTRIC POWER UTILITY",
+  "county_geoid": "34027",
+  "active": true
+ },
+ {
+  "pid6": "250755",
+  "unit_name": "WEYMOUTH TOWNSHIP FIRE DISTRICT NO. 1",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "34001",
+  "active": true
+ },
+ {
+  "pid6": "251328",
+  "unit_name": "UPPER DELAWARE SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "34041",
+  "active": true
+ }
+]

@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'GA'
+name: 'Georgia'
+rules_module: 'ga'
+notes: null

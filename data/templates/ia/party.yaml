@@ -1,0 +1,115 @@
+# Iowa: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# Each political party's county central committee members and its delegates to the county convention
+# are elected at the party's precinct caucuses (Iowa Code § 43.4(1)), whose date the parties' state
+# central committees set: no party office is on a public ballot, so the selection is a caucus and the
+# offices have no election and no filing deadline (D-318). The county central committee's officers are
+# elected by the committee itself (§ 43.100(1), § 43.101), and the state central committee by the
+# district convention or caucus (§ 43.111(2)), so neither is an office of this fragment.
+schema_version: 1
+state: IA
+party_committee:
+  selection:
+    value: caucus
+    source_url: https://www.legis.iowa.gov/docs/code/43.4.pdf
+    quote: Delegates to county conventions of political parties and party committee members shall be elected at precinct caucuses held not later than the fourth Monday in February of each even-numbered year.
+    citation: Iowa Code § 43.4(1)
+  unit: precinct
+  seats_rule:
+    value: two members of the county central committee for each political party from each precinct, elected at the precinct caucuses
+    source_url: https://www.legis.iowa.gov/docs/code/43.99.pdf
+    quote: Two members of the county central committee for each political party shall, at the precinct caucuses, be elected from each precinct.
+    citation: Iowa Code § 43.99
+  term_years:
+    value: 2
+    source_url: https://www.legis.iowa.gov/docs/code/43.99.pdf
+    quote: The term of office of a member shall begin at the time specified by the party’s state constitution or bylaws and shall continue for two years and until a successor is elected and qualified, unless sooner removed by the county central committee for inattention to duty or incompetency.
+    citation: Iowa Code § 43.99
+  # The political parties of § 43.2(1)(b) in 2026: Johnson County's 2026 primary page names the two
+  # full-status parties, the Democratic and the Republican.
+  parties:
+    - democratic
+    - republican
+  offices:
+    - key: precinct-committee-member
+      office_type: party-precinct-committee
+      applies_to: null
+      title: '{jurisdiction} Precinct Committee Member'
+      seats:
+        arrangement: at_large
+        count:
+          value: 2
+          source_url: https://www.legis.iowa.gov/docs/code/43.99.pdf
+          quote: Two members of the county central committee for each political party shall, at the precinct caucuses, be elected from each precinct.
+          citation: Iowa Code § 43.99
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: https://www.legis.iowa.gov/docs/code/43.99.pdf
+        quote: The term of office of a member shall begin at the time specified by the party’s state constitution or bylaws and shall continue for two years and until a successor is elected and qualified, unless sooner removed by the county central committee for inattention to duty or incompetency.
+        citation: Iowa Code § 43.99
+      term_limit_terms: null
+      schedule: ia_party_precinct_caucus
+      track_set: ia_party_no_filing
+      partisan:
+        value: true
+        source_url: https://www.legis.iowa.gov/docs/code/43.99.pdf
+        quote: Two members of the county central committee for each political party shall, at the precinct caucuses, be elected from each precinct.
+        citation: Iowa Code § 43.99
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+    # Delegates to the county convention, elected at the same caucus; the number from each precinct
+    # follows a ratio the party's county central committee adopts (§ 43.90), so no count is written.
+    - key: county-convention-delegate
+      office_type: party-precinct-committee
+      applies_to: null
+      title: '{jurisdiction} Delegate to the County Convention'
+      seats:
+        arrangement: at_large
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years:
+        value: 2
+        source_url: https://www.legis.iowa.gov/docs/code/43.94.pdf
+        quote: The term of office of delegates to the county convention shall begin on the day following their election at the precinct caucus, and shall continue for two years and until their successors are elected.
+        citation: Iowa Code § 43.94
+      term_limit_terms: null
+      schedule: ia_party_precinct_caucus
+      track_set: ia_party_no_filing
+      partisan:
+        value: true
+        source_url: https://www.legis.iowa.gov/docs/code/43.4.pdf
+        quote: Delegates to county conventions of political parties and party committee members shall be elected at precinct caucuses held not later than the fourth Monday in February of each even-numbered year.
+        citation: Iowa Code § 43.4(1)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: registered_voter
+          value: an eligible elector, or one by the date of the next general election
+          source_url: https://www.legis.iowa.gov/docs/code/43.90.pdf
+          quote: Delegates shall be persons who are or will by the date of the next general election become eligible electors and who are residents of the precinct.
+          citation: Iowa Code § 43.90
+        - kind: residency
+          value: resident of the precinct
+          source_url: https://www.legis.iowa.gov/docs/code/43.90.pdf
+          quote: Delegates shall be persons who are or will by the date of the next general election become eligible electors and who are residents of the precinct.
+          citation: Iowa Code § 43.90
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

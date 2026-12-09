@@ -1,0 +1,12 @@
+{
+  "url": "https://www2.census.gov/programs-surveys/gus/datasets/2026/gov_units_2026.zip",
+  "fetchedAt": "2026-12-09T01:59:27.000Z",
+  "sha256": "4b3aefa8fb7ba7e9e33d62cc87cae1d6dcfd83eb465be4691024221fc0712eac",
+  "contentType": "application/json",
+  "originalSha256": "175d1346edcf374a9cf28b7d5d61b5b65395732bdaa6488e0bad0f106e368b1d",
+  "transformations": [
+    "the original is the 2026 Government Units Listing zip; its rows were read from the pipeline's parsed listing of that edition",
+    "kept the 220 rows of the Special District tab whose FIPS_STATE is 34",
+    "kept PID6, UNIT_NAME, FUNCTION_NAME, the county GEOID (FIPS_STATE and FIPS_COUNTY) and the active flag, sorted by PID6, as JSON"
+  ]
+}

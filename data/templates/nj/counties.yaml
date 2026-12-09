@@ -1,0 +1,929 @@
+schema_version: 1
+state: 'NJ'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://www.essexclerk.com/Services/4'
+    scope: 'county'
+    notes: 'Essex County Clerk: election information, candidate petitions and results'
+  - url: 'https://oceancountyclerk.com/FrmElectionServices'
+    scope: 'county'
+    notes: 'Ocean County Clerk: election services, petitions and results'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://pub.njleg.gov/bills/2020/PL20/67_.HTM'
+      quote: 'The property, finances, and affairs of every county shall be managed, controlled, and governed by a board elected therein, to be known as "the board of county commissioners of the county of'
+      citation: 'N.J.S.A. 40:20-1, as amended by P.L.2020, c.67'
+    offices:
+      - key: 'county-clerk'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.njleg.state.nj.us/constitution'
+            quote: 'County clerks, surrogates and sheriffs shall be elected by the people of their respective counties at general elections.'
+            citation: 'N.J. Const. art. VII, § II, ¶ 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.njleg.state.nj.us/constitution'
+          quote: 'County clerks, surrogates and sheriffs shall be elected by the people of their respective counties at general elections.'
+          citation: 'N.J. Const. art. VII, § II, ¶ 2'
+        stagger: []
+        term_years:
+          value: 5
+          source_url: 'https://www.njleg.state.nj.us/constitution'
+          quote: 'The term of office of county clerks and surrogates shall be five years, and of sheriffs three years.'
+          citation: 'N.J. Const. art. VII, § II, ¶ 2'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_term'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-surrogate'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Surrogate'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.njleg.state.nj.us/constitution'
+            quote: 'County clerks, surrogates and sheriffs shall be elected by the people of their respective counties at general elections.'
+            citation: 'N.J. Const. art. VII, § II, ¶ 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.njleg.state.nj.us/constitution'
+          quote: 'County clerks, surrogates and sheriffs shall be elected by the people of their respective counties at general elections.'
+          citation: 'N.J. Const. art. VII, § II, ¶ 2'
+        stagger: []
+        term_years:
+          value: 5
+          source_url: 'https://www.njleg.state.nj.us/constitution'
+          quote: 'The term of office of county clerks and surrogates shall be five years, and of sheriffs three years.'
+          citation: 'N.J. Const. art. VII, § II, ¶ 2'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_term'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.njleg.state.nj.us/constitution'
+            quote: 'County clerks, surrogates and sheriffs shall be elected by the people of their respective counties at general elections.'
+            citation: 'N.J. Const. art. VII, § II, ¶ 2'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.njleg.state.nj.us/constitution'
+          quote: 'County clerks, surrogates and sheriffs shall be elected by the people of their respective counties at general elections.'
+          citation: 'N.J. Const. art. VII, § II, ¶ 2'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.njleg.state.nj.us/constitution'
+          quote: 'The term of office of county clerks and surrogates shall be five years, and of sheriffs three years.'
+          citation: 'N.J. Const. art. VII, § II, ¶ 2'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_term'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-executive-essex'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Essex County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://essexcountynj.org/general-information/'
+            quote: 'The County Executive, elected from the County at-large, for a four-year term, is the chief political and administrative officer of the County.'
+            citation: 'Optional County Charter Law (N.J.S.A. 40:41A), County Executive Plan, as the County of Essex states it'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://essexcountynj.org/general-information/'
+          quote: 'The County Executive, elected from the County at-large, for a four-year term, is the chief political and administrative officer of the County.'
+          citation: 'Optional County Charter Law (N.J.S.A. 40:41A), County Executive Plan, as the County of Essex states it'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://essexcountynj.org/general-information/'
+          quote: 'The County Executive, elected from the County at-large, for a four-year term, is the chief political and administrative officer of the County.'
+          citation: 'Optional County Charter Law (N.J.S.A. 40:41A), County Executive Plan, as the County of Essex states it'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_term'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-executive-atlantic'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Atlantic County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nj.gov/dca/divisions/dlgs/programs/lpcl_docs/cd_atlantic.docx'
+            quote: 'County Executive'
+            citation: 'N.J. Division of Local Government Services, List of Agencies with Elected Officials Required for Political Contribution Disclosure, Atlantic County (N.J.S.A. 19:44A-20.26)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nj.gov/dca/divisions/dlgs/programs/lpcl_docs/cd_atlantic.docx'
+          quote: 'County Executive'
+          citation: 'N.J. Division of Local Government Services, List of Agencies with Elected Officials Required for Political Contribution Disclosure, Atlantic County (N.J.S.A. 19:44A-20.26)'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_term'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-executive-bergen'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Bergen County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nj.gov/dca/divisions/dlgs/programs/lpcl_docs/cd_bergen.docx'
+            quote: 'County Executive'
+            citation: 'N.J. Division of Local Government Services, List of Agencies with Elected Officials Required for Political Contribution Disclosure, Bergen County (N.J.S.A. 19:44A-20.26)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nj.gov/dca/divisions/dlgs/programs/lpcl_docs/cd_bergen.docx'
+          quote: 'County Executive'
+          citation: 'N.J. Division of Local Government Services, List of Agencies with Elected Officials Required for Political Contribution Disclosure, Bergen County (N.J.S.A. 19:44A-20.26)'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_term'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-executive-hudson'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Hudson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nj.gov/dca/divisions/dlgs/programs/lpcl_docs/cd_hudson.docx'
+            quote: 'County Executive'
+            citation: 'N.J. Division of Local Government Services, List of Agencies with Elected Officials Required for Political Contribution Disclosure, Hudson County (N.J.S.A. 19:44A-20.26)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nj.gov/dca/divisions/dlgs/programs/lpcl_docs/cd_hudson.docx'
+          quote: 'County Executive'
+          citation: 'N.J. Division of Local Government Services, List of Agencies with Elected Officials Required for Political Contribution Disclosure, Hudson County (N.J.S.A. 19:44A-20.26)'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_term'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-executive-mercer'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^Mercer County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nj.gov/dca/divisions/dlgs/programs/lpcl_docs/cd_mercer.docx'
+            quote: 'County Executive'
+            citation: 'N.J. Division of Local Government Services, List of Agencies with Elected Officials Required for Political Contribution Disclosure, Mercer County (N.J.S.A. 19:44A-20.26)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nj.gov/dca/divisions/dlgs/programs/lpcl_docs/cd_mercer.docx'
+          quote: 'County Executive'
+          citation: 'N.J. Division of Local Government Services, List of Agencies with Elected Officials Required for Political Contribution Disclosure, Mercer County (N.J.S.A. 19:44A-20.26)'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_term'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-registrar-of-deeds-essex'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Essex County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Registrar of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nj.gov/dca/divisions/dlgs/programs/lpcl_docs/cd_essex.docx'
+            quote: 'Registrar of Deeds'
+            citation: 'N.J. Division of Local Government Services, List of Agencies with Elected Officials Required for Political Contribution Disclosure, Essex County (N.J.S.A. 19:44A-20.26)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nj.gov/dca/divisions/dlgs/programs/lpcl_docs/cd_essex.docx'
+          quote: 'Registrar of Deeds'
+          citation: 'N.J. Division of Local Government Services, List of Agencies with Elected Officials Required for Political Contribution Disclosure, Essex County (N.J.S.A. 19:44A-20.26)'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_term'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-registrar-of-deeds-hudson'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Hudson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Registrar of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nj.gov/dca/divisions/dlgs/programs/lpcl_docs/cd_hudson.docx'
+            quote: 'Registrar of Deeds'
+            citation: 'N.J. Division of Local Government Services, List of Agencies with Elected Officials Required for Political Contribution Disclosure, Hudson County (N.J.S.A. 19:44A-20.26)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nj.gov/dca/divisions/dlgs/programs/lpcl_docs/cd_hudson.docx'
+          quote: 'Registrar of Deeds'
+          citation: 'N.J. Division of Local Government Services, List of Agencies with Elected Officials Required for Political Contribution Disclosure, Hudson County (N.J.S.A. 19:44A-20.26)'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_term'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-registrar-of-deeds-passaic'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Passaic County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Registrar of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://nj.gov/dca/divisions/dlgs/programs/lpcl_docs/cd_passaic.docx'
+            quote: 'Registrar of Deeds'
+            citation: 'N.J. Division of Local Government Services, List of Agencies with Elected Officials Required for Political Contribution Disclosure, Passaic County (N.J.S.A. 19:44A-20.26)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://nj.gov/dca/divisions/dlgs/programs/lpcl_docs/cd_passaic.docx'
+          quote: 'Registrar of Deeds'
+          citation: 'N.J. Division of Local Government Services, List of Agencies with Elected Officials Required for Political Contribution Disclosure, Passaic County (N.J.S.A. 19:44A-20.26)'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_term'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-bergen'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Bergen County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://bergencountynj.gov/bergen-county-board-of-commissioners/'
+            quote: 'The seven members of the Bergen County Board of County Commissioners are elected at-large to three-year, staggered terms.'
+            citation: 'County of Bergen, Board of County Commissioners'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://bergencountynj.gov/bergen-county-board-of-commissioners/'
+          quote: 'The seven members of the Bergen County Board of County Commissioners are elected at-large to three-year, staggered terms.'
+          citation: 'County of Bergen, Board of County Commissioners'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://bergencountynj.gov/bergen-county-board-of-commissioners/'
+          quote: 'The seven members of the Bergen County Board of County Commissioners are elected at-large to three-year, staggered terms.'
+          citation: 'County of Bergen, Board of County Commissioners'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_annual'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://bergencountynj.gov/bergen-county-board-of-commissioners/'
+          quote: 'The seven members of the Bergen County Board of County Commissioners are elected at-large to three-year, staggered terms.'
+          citation: 'County of Bergen, Board of County Commissioners'
+      - key: 'county-commission-essex'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Essex County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'mixed'
+          count:
+            value: 4
+            source_url: 'https://ecfnj.com/cms/27/index.php'
+            quote: 'a. Term. The Board shall consist of nine (9) members whose terms shall be concurrent. Five (5) members shall be elected from districts and (4) shall be elected at large;'
+            citation: 'Essex County Board of County Commissioners, Rules of the Board, 2.1(a)'
+          district_count:
+            value: 5
+            source_url: 'https://ecfnj.com/cms/27/index.php'
+            quote: 'a. Term. The Board shall consist of nine (9) members whose terms shall be concurrent. Five (5) members shall be elected from districts and (4) shall be elected at large;'
+            citation: 'Essex County Board of County Commissioners, Rules of the Board, 2.1(a)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://ecfnj.com/cms/27/index.php'
+          quote: 'a. Term. The Board shall consist of nine (9) members whose terms shall be concurrent. Five (5) members shall be elected from districts and (4) shall be elected at large;'
+          citation: 'Essex County Board of County Commissioners, Rules of the Board, 2.1(a)'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_term'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-ocean'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Ocean County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://co.ocean.nj.us/frmMeetCommissioners.aspx'
+            quote: "Ocean County is governed by a five member Board of Commissioners. They are elected at-large by the registered voters of the county's 33 municipalities."
+            citation: 'County of Ocean, Meet the Commissioners'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://co.ocean.nj.us/frmMeetCommissioners.aspx'
+          quote: "Ocean County is governed by a five member Board of Commissioners. They are elected at-large by the registered voters of the county's 33 municipalities."
+          citation: 'County of Ocean, Meet the Commissioners'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://co.ocean.nj.us/frmMeetCommissioners.aspx'
+          quote: 'was sworn to his first three-year term on the Ocean County Board of Commissioners during the Board’s reorganization meeting Jan. 3, 2024.'
+          citation: 'County of Ocean, Meet the Commissioners'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_term'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-monmouth'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Monmouth County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.visitmonmouth.com/Page.aspx?Id=844'
+            quote: 'Monmouth County is governed by five Commissioners elected at-large for three year terms.'
+            citation: 'County of Monmouth, Board of County Commissioners'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.visitmonmouth.com/Page.aspx?Id=844'
+          quote: 'Monmouth County is governed by five Commissioners elected at-large for three year terms.'
+          citation: 'County of Monmouth, Board of County Commissioners'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.visitmonmouth.com/Page.aspx?Id=844'
+          quote: 'Monmouth County is governed by five Commissioners elected at-large for three year terms.'
+          citation: 'County of Monmouth, Board of County Commissioners'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_term'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-morris'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Morris County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.morriscountynj.gov/Departments/Board-of-County-Commissioners'
+            quote: 'Morris County is governed by a seven-member Board of County Commissioners. The members are elected at large to serve three-year terms.'
+            citation: 'County of Morris, Board of County Commissioners'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.morriscountynj.gov/Departments/Board-of-County-Commissioners'
+          quote: 'Morris County is governed by a seven-member Board of County Commissioners. The members are elected at large to serve three-year terms.'
+          citation: 'County of Morris, Board of County Commissioners'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.morriscountynj.gov/Departments/Board-of-County-Commissioners'
+          quote: 'Morris County is governed by a seven-member Board of County Commissioners. The members are elected at large to serve three-year terms.'
+          citation: 'County of Morris, Board of County Commissioners'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_term'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-cumberland'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Cumberland County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://cumberlandcountynj.gov/Government'
+            quote: 'By law, Cumberland County is allowed seven commissioners, who serve staggered, overlapping three year terms. Two are elected in two successive years, three in the third year, elected from the county at-large.'
+            citation: 'County of Cumberland, Government'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://cumberlandcountynj.gov/Government'
+          quote: 'By law, Cumberland County is allowed seven commissioners, who serve staggered, overlapping three year terms. Two are elected in two successive years, three in the third year, elected from the county at-large.'
+          citation: 'County of Cumberland, Government'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://cumberlandcountynj.gov/Government'
+          quote: 'By law, Cumberland County is allowed seven commissioners, who serve staggered, overlapping three year terms. Two are elected in two successive years, three in the third year, elected from the county at-large.'
+          citation: 'County of Cumberland, Government'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_annual'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://cumberlandcountynj.gov/Government'
+          quote: 'By law, Cumberland County is allowed seven commissioners, who serve staggered, overlapping three year terms. Two are elected in two successive years, three in the third year, elected from the county at-large.'
+          citation: 'County of Cumberland, Government'
+      - key: 'county-commission-hunterdon'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Hunterdon County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.co.hunterdon.nj.us/864/Board-of-County-Commissioners'
+            quote: 'As top governing officials of Hunterdon County, the five Commissioners are chosen by popular vote in the November general elections. The term of office is for three years and the current compensation is $16,000 a year, with an extra $1,000 for the Director. One or two of the five members is elected each year.'
+            citation: 'County of Hunterdon, Board of County Commissioners'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.co.hunterdon.nj.us/864/Board-of-County-Commissioners'
+          quote: 'As top governing officials of Hunterdon County, the five Commissioners are chosen by popular vote in the November general elections. The term of office is for three years and the current compensation is $16,000 a year, with an extra $1,000 for the Director. One or two of the five members is elected each year.'
+          citation: 'County of Hunterdon, Board of County Commissioners'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.co.hunterdon.nj.us/864/Board-of-County-Commissioners'
+          quote: 'As top governing officials of Hunterdon County, the five Commissioners are chosen by popular vote in the November general elections. The term of office is for three years and the current compensation is $16,000 a year, with an extra $1,000 for the Director. One or two of the five members is elected each year.'
+          citation: 'County of Hunterdon, Board of County Commissioners'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_annual'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 1600000
+          period: 'year'
+          source_url: 'https://www.co.hunterdon.nj.us/864/Board-of-County-Commissioners'
+          quote: 'As top governing officials of Hunterdon County, the five Commissioners are chosen by popular vote in the November general elections. The term of office is for three years and the current compensation is $16,000 a year, with an extra $1,000 for the Director. One or two of the five members is elected each year.'
+          citation: 'County of Hunterdon, Board of County Commissioners'
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.co.hunterdon.nj.us/864/Board-of-County-Commissioners'
+          quote: 'As top governing officials of Hunterdon County, the five Commissioners are chosen by popular vote in the November general elections. The term of office is for three years and the current compensation is $16,000 a year, with an extra $1,000 for the Director. One or two of the five members is elected each year.'
+          citation: 'County of Hunterdon, Board of County Commissioners'
+      - key: 'county-commission-sussex'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Sussex County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.sussex.nj.us/164/Board-of-County-Commissioners'
+            quote: 'Sussex County is governed by a five member Board of County Commissioners. The members are elected at large to serve three-year terms.'
+            citation: 'County of Sussex, Board of County Commissioners'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.sussex.nj.us/164/Board-of-County-Commissioners'
+          quote: 'Sussex County is governed by a five member Board of County Commissioners. The members are elected at large to serve three-year terms.'
+          citation: 'County of Sussex, Board of County Commissioners'
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://www.sussex.nj.us/164/Board-of-County-Commissioners'
+          quote: 'Sussex County is governed by a five member Board of County Commissioners. The members are elected at large to serve three-year terms.'
+          citation: 'County of Sussex, Board of County Commissioners'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_term'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-commission-placeholder'
+        office_type: 'county-commission'
+        applies_to: null
+        title: '{jurisdiction} Board of County Commissioners'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'nj_county_term'
+        track_set: 'nj_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml'
+          quote: 'Petitions nominating candidates to be voted for by the voters of a political party throughout a county or any county election district or subdivision of a county comprising more than a single municipality, shall be addressed to the clerk of the county.'
+          citation: 'N.J.S.A. 19:23-6'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true

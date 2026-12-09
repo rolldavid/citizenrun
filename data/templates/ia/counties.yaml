@@ -1,0 +1,1010 @@
+# Iowa: counties and county row offices (PIPE-template-schema; the counties fragment, D-950).
+schema_version: 1
+state: 'IA'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://dmcountyelections.iowa.gov/news/'
+    scope: 'county'
+    notes: 'Des Moines County Auditor and Commissioner of Elections: election news, with candidate filing periods and deadlines'
+  - url: 'https://blackhawkcountyelections.iowa.gov/news/'
+    scope: 'county'
+    notes: 'Black Hawk County Elections: election news, with the supervisor districts and candidate filing notices'
+  - url: 'https://www.polkcountyiowa.gov/county-auditor/election/'
+    scope: 'county'
+    notes: 'Polk County Auditor: elections, with its event calendar'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://www.legis.iowa.gov/docs/code/39.17.pdf'
+      quote: '1. There shall be elected in each county at the general election to be held in the year 1976 and every four years thereafter, an auditor and a sheriff, each to hold office for a term of four years.'
+      citation: 'Iowa Code § 39.17(1)'
+    offices:
+      - key: 'county-commission-placeholder'
+        office_type: 'county-commission'
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ia_county_partisan'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'polk-board-of-supervisors'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Polk County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://www.polkcountyiowa.gov/board-of-supervisors/faq/'
+            quote: 'How many members are there on the Board of Supervisors? Five.'
+            citation: 'Polk County Board of Supervisors, Frequently Asked Questions'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://www.polkcountyiowa.gov/board-of-supervisors/faq/'
+          quote: 'How many members are there on the Board of Supervisors? Five.'
+          citation: 'Polk County Board of Supervisors, Frequently Asked Questions'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+          quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
+          citation: 'Iowa Code § 331.201(4)'
+        term_limit_terms: null
+        schedule: 'ia_county_supervisor_district'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'registered voter of the county or of the supervisor district the supervisor represents'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+            quote: '2. A supervisor must be a registered voter of the county or supervisor district of the county which the supervisor represents.'
+            citation: 'Iowa Code § 331.201(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'johnson-supervisor-district-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Johnson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://johnsoncountyiowa.gov/supervisor-districts'
+            quote: 'Candidates must live in their districts, and voters will only vote in the contest for their own district.'
+            citation: 'Johnson County, Supervisor Districts'
+          label_pattern: 'District 1'
+        body_size:
+          value: 5
+          source_url: 'https://johnsoncountyiowa.gov/supervisor-districts'
+          quote: 'All five supervisor seats will be on the 2026 primary and general election ballot.'
+          citation: 'Johnson County, Supervisor Districts'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+          quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
+          citation: 'Iowa Code § 331.201(4)'
+        term_limit_terms: null
+        schedule: 'ia_county_supervisor_district'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'registered voter of the county or of the supervisor district the supervisor represents'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+            quote: '2. A supervisor must be a registered voter of the county or supervisor district of the county which the supervisor represents.'
+            citation: 'Iowa Code § 331.201(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'johnson-supervisor-district-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Johnson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://johnsoncountyiowa.gov/supervisor-districts'
+            quote: 'Candidates must live in their districts, and voters will only vote in the contest for their own district.'
+            citation: 'Johnson County, Supervisor Districts'
+          label_pattern: 'District 2'
+        body_size:
+          value: 5
+          source_url: 'https://johnsoncountyiowa.gov/supervisor-districts'
+          quote: 'All five supervisor seats will be on the 2026 primary and general election ballot.'
+          citation: 'Johnson County, Supervisor Districts'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+          quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
+          citation: 'Iowa Code § 331.201(4)'
+        term_limit_terms: null
+        schedule: 'ia_county_supervisor_district'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'registered voter of the county or of the supervisor district the supervisor represents'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+            quote: '2. A supervisor must be a registered voter of the county or supervisor district of the county which the supervisor represents.'
+            citation: 'Iowa Code § 331.201(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'johnson-supervisor-district-3'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Johnson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://johnsoncountyiowa.gov/supervisor-districts'
+            quote: 'Candidates must live in their districts, and voters will only vote in the contest for their own district.'
+            citation: 'Johnson County, Supervisor Districts'
+          label_pattern: 'District 3'
+        body_size:
+          value: 5
+          source_url: 'https://johnsoncountyiowa.gov/supervisor-districts'
+          quote: 'All five supervisor seats will be on the 2026 primary and general election ballot.'
+          citation: 'Johnson County, Supervisor Districts'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+          quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
+          citation: 'Iowa Code § 331.201(4)'
+        term_limit_terms: null
+        schedule: 'ia_county_supervisor_district'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'registered voter of the county or of the supervisor district the supervisor represents'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+            quote: '2. A supervisor must be a registered voter of the county or supervisor district of the county which the supervisor represents.'
+            citation: 'Iowa Code § 331.201(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'johnson-supervisor-district-4'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Johnson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://johnsoncountyiowa.gov/supervisor-districts'
+            quote: 'Candidates must live in their districts, and voters will only vote in the contest for their own district.'
+            citation: 'Johnson County, Supervisor Districts'
+          label_pattern: 'District 4'
+        body_size:
+          value: 5
+          source_url: 'https://johnsoncountyiowa.gov/supervisor-districts'
+          quote: 'All five supervisor seats will be on the 2026 primary and general election ballot.'
+          citation: 'Johnson County, Supervisor Districts'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+          quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
+          citation: 'Iowa Code § 331.201(4)'
+        term_limit_terms: null
+        schedule: 'ia_county_supervisor_district'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'registered voter of the county or of the supervisor district the supervisor represents'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+            quote: '2. A supervisor must be a registered voter of the county or supervisor district of the county which the supervisor represents.'
+            citation: 'Iowa Code § 331.201(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'johnson-supervisor-district-5'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Johnson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://johnsoncountyiowa.gov/supervisor-districts'
+            quote: 'Candidates must live in their districts, and voters will only vote in the contest for their own district.'
+            citation: 'Johnson County, Supervisor Districts'
+          label_pattern: 'District 5'
+        body_size:
+          value: 5
+          source_url: 'https://johnsoncountyiowa.gov/supervisor-districts'
+          quote: 'All five supervisor seats will be on the 2026 primary and general election ballot.'
+          citation: 'Johnson County, Supervisor Districts'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+          quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
+          citation: 'Iowa Code § 331.201(4)'
+        term_limit_terms: null
+        schedule: 'ia_county_supervisor_district'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'registered voter of the county or of the supervisor district the supervisor represents'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+            quote: '2. A supervisor must be a registered voter of the county or supervisor district of the county which the supervisor represents.'
+            citation: 'Iowa Code § 331.201(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'black-hawk-supervisor-district-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Black Hawk County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://blackhawkcountyelections.iowa.gov/news/_board_of_supervisors_to_be_elected_by_district_beginning_in_2026/'
+            quote: 'Instead, voters will elect one supervisor from each of five districts.'
+            citation: 'Black Hawk County Elections, Board of Supervisors to be Elected by District Beginning in 2026 (January 20, 2026)'
+          label_pattern: 'District 1'
+        body_size:
+          value: 5
+          source_url: 'https://blackhawkcountyelections.iowa.gov/news/_board_of_supervisors_to_be_elected_by_district_beginning_in_2026/'
+          quote: 'Under Senate File 75, Black Hawk County will no longer elect supervisors at large. Instead, voters will elect one supervisor from each of five districts.'
+          citation: 'Black Hawk County Elections, Board of Supervisors to be Elected by District Beginning in 2026 (January 20, 2026)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+          quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
+          citation: 'Iowa Code § 331.201(4)'
+        term_limit_terms: null
+        schedule: 'ia_county_supervisor_district'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'registered voter of the county or of the supervisor district the supervisor represents'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+            quote: '2. A supervisor must be a registered voter of the county or supervisor district of the county which the supervisor represents.'
+            citation: 'Iowa Code § 331.201(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'black-hawk-supervisor-district-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Black Hawk County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://blackhawkcountyelections.iowa.gov/news/_board_of_supervisors_to_be_elected_by_district_beginning_in_2026/'
+            quote: 'Instead, voters will elect one supervisor from each of five districts.'
+            citation: 'Black Hawk County Elections, Board of Supervisors to be Elected by District Beginning in 2026 (January 20, 2026)'
+          label_pattern: 'District 2'
+        body_size:
+          value: 5
+          source_url: 'https://blackhawkcountyelections.iowa.gov/news/_board_of_supervisors_to_be_elected_by_district_beginning_in_2026/'
+          quote: 'Under Senate File 75, Black Hawk County will no longer elect supervisors at large. Instead, voters will elect one supervisor from each of five districts.'
+          citation: 'Black Hawk County Elections, Board of Supervisors to be Elected by District Beginning in 2026 (January 20, 2026)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+          quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
+          citation: 'Iowa Code § 331.201(4)'
+        term_limit_terms: null
+        schedule: 'ia_county_supervisor_district'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'registered voter of the county or of the supervisor district the supervisor represents'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+            quote: '2. A supervisor must be a registered voter of the county or supervisor district of the county which the supervisor represents.'
+            citation: 'Iowa Code § 331.201(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'black-hawk-supervisor-district-3'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Black Hawk County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://blackhawkcountyelections.iowa.gov/news/_board_of_supervisors_to_be_elected_by_district_beginning_in_2026/'
+            quote: 'Instead, voters will elect one supervisor from each of five districts.'
+            citation: 'Black Hawk County Elections, Board of Supervisors to be Elected by District Beginning in 2026 (January 20, 2026)'
+          label_pattern: 'District 3'
+        body_size:
+          value: 5
+          source_url: 'https://blackhawkcountyelections.iowa.gov/news/_board_of_supervisors_to_be_elected_by_district_beginning_in_2026/'
+          quote: 'Under Senate File 75, Black Hawk County will no longer elect supervisors at large. Instead, voters will elect one supervisor from each of five districts.'
+          citation: 'Black Hawk County Elections, Board of Supervisors to be Elected by District Beginning in 2026 (January 20, 2026)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+          quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
+          citation: 'Iowa Code § 331.201(4)'
+        term_limit_terms: null
+        schedule: 'ia_county_supervisor_district'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'registered voter of the county or of the supervisor district the supervisor represents'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+            quote: '2. A supervisor must be a registered voter of the county or supervisor district of the county which the supervisor represents.'
+            citation: 'Iowa Code § 331.201(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'black-hawk-supervisor-district-4'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Black Hawk County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://blackhawkcountyelections.iowa.gov/news/_board_of_supervisors_to_be_elected_by_district_beginning_in_2026/'
+            quote: 'Instead, voters will elect one supervisor from each of five districts.'
+            citation: 'Black Hawk County Elections, Board of Supervisors to be Elected by District Beginning in 2026 (January 20, 2026)'
+          label_pattern: 'District 4'
+        body_size:
+          value: 5
+          source_url: 'https://blackhawkcountyelections.iowa.gov/news/_board_of_supervisors_to_be_elected_by_district_beginning_in_2026/'
+          quote: 'Under Senate File 75, Black Hawk County will no longer elect supervisors at large. Instead, voters will elect one supervisor from each of five districts.'
+          citation: 'Black Hawk County Elections, Board of Supervisors to be Elected by District Beginning in 2026 (January 20, 2026)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+          quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
+          citation: 'Iowa Code § 331.201(4)'
+        term_limit_terms: null
+        schedule: 'ia_county_supervisor_district'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'registered voter of the county or of the supervisor district the supervisor represents'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+            quote: '2. A supervisor must be a registered voter of the county or supervisor district of the county which the supervisor represents.'
+            citation: 'Iowa Code § 331.201(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'black-hawk-supervisor-district-5'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Black Hawk County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://blackhawkcountyelections.iowa.gov/news/_board_of_supervisors_to_be_elected_by_district_beginning_in_2026/'
+            quote: 'Instead, voters will elect one supervisor from each of five districts.'
+            citation: 'Black Hawk County Elections, Board of Supervisors to be Elected by District Beginning in 2026 (January 20, 2026)'
+          label_pattern: 'District 5'
+        body_size:
+          value: 5
+          source_url: 'https://blackhawkcountyelections.iowa.gov/news/_board_of_supervisors_to_be_elected_by_district_beginning_in_2026/'
+          quote: 'Under Senate File 75, Black Hawk County will no longer elect supervisors at large. Instead, voters will elect one supervisor from each of five districts.'
+          citation: 'Black Hawk County Elections, Board of Supervisors to be Elected by District Beginning in 2026 (January 20, 2026)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+          quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
+          citation: 'Iowa Code § 331.201(4)'
+        term_limit_terms: null
+        schedule: 'ia_county_supervisor_district'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'registered voter of the county or of the supervisor district the supervisor represents'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+            quote: '2. A supervisor must be a registered voter of the county or supervisor district of the county which the supervisor represents.'
+            citation: 'Iowa Code § 331.201(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'story-supervisor-district-1'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Story County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.206.pdf'
+            quote: 'Plan “three”. Election from single-member equal-population districts, in which the electors of each district shall elect one member who must reside in that district.'
+            citation: 'Iowa Code § 331.206(1)(c)'
+          label_pattern: 'District 1'
+        body_size:
+          value: 3
+          source_url: 'https://www.storycountyiowa.gov/AgendaCenter/ViewFile/Minutes/_01272026-3101'
+          quote: 'Martin reported on candidate requirements; all three Board seats will be on the ballot in 2026.'
+          citation: 'Story County Board of Supervisors, Minutes of January 27, 2026'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+          quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
+          citation: 'Iowa Code § 331.201(4)'
+        term_limit_terms: null
+        schedule: 'ia_county_supervisor_district'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'registered voter of the county or of the supervisor district the supervisor represents'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+            quote: '2. A supervisor must be a registered voter of the county or supervisor district of the county which the supervisor represents.'
+            citation: 'Iowa Code § 331.201(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'story-supervisor-district-2'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Story County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.206.pdf'
+            quote: 'Plan “three”. Election from single-member equal-population districts, in which the electors of each district shall elect one member who must reside in that district.'
+            citation: 'Iowa Code § 331.206(1)(c)'
+          label_pattern: 'District 2'
+        body_size:
+          value: 3
+          source_url: 'https://www.storycountyiowa.gov/AgendaCenter/ViewFile/Minutes/_01272026-3101'
+          quote: 'Martin reported on candidate requirements; all three Board seats will be on the ballot in 2026.'
+          citation: 'Story County Board of Supervisors, Minutes of January 27, 2026'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+          quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
+          citation: 'Iowa Code § 331.201(4)'
+        term_limit_terms: null
+        schedule: 'ia_county_supervisor_district'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'registered voter of the county or of the supervisor district the supervisor represents'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+            quote: '2. A supervisor must be a registered voter of the county or supervisor district of the county which the supervisor represents.'
+            citation: 'Iowa Code § 331.201(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'story-supervisor-district-3'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Story County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.206.pdf'
+            quote: 'Plan “three”. Election from single-member equal-population districts, in which the electors of each district shall elect one member who must reside in that district.'
+            citation: 'Iowa Code § 331.206(1)(c)'
+          label_pattern: 'District 3'
+        body_size:
+          value: 3
+          source_url: 'https://www.storycountyiowa.gov/AgendaCenter/ViewFile/Minutes/_01272026-3101'
+          quote: 'Martin reported on candidate requirements; all three Board seats will be on the ballot in 2026.'
+          citation: 'Story County Board of Supervisors, Minutes of January 27, 2026'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+          quote: '4. The term of office of a supervisor is four years unless a change in the supervisor district representation plan or in the number of supervisors on the board requires the election of one or two supervisors for an initial term of two years.'
+          citation: 'Iowa Code § 331.201(4)'
+        term_limit_terms: null
+        schedule: 'ia_county_supervisor_district'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'registered voter of the county or of the supervisor district the supervisor represents'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.201.pdf'
+            quote: '2. A supervisor must be a registered voter of the county or supervisor district of the county which the supervisor represents.'
+            citation: 'Iowa Code § 331.201(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-auditor'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.iowa.gov/docs/code/39.17.pdf'
+            quote: '1. There shall be elected in each county at the general election to be held in the year 1976 and every four years thereafter, an auditor and a sheriff, each to hold office for a term of four years.'
+            citation: 'Iowa Code § 39.17(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.17.pdf'
+          quote: '1. There shall be elected in each county at the general election to be held in the year 1976 and every four years thereafter, an auditor and a sheriff, each to hold office for a term of four years.'
+          citation: 'Iowa Code § 39.17(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.501.pdf'
+          quote: '3. The term of office of the auditor is four years.'
+          citation: 'Iowa Code § 331.501(3)'
+        term_limit_terms: null
+        schedule: 'ia_county_partisan'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.iowa.gov/docs/code/39.17.pdf'
+            quote: '1. There shall be elected in each county at the general election to be held in the year 1976 and every four years thereafter, an auditor and a sheriff, each to hold office for a term of four years.'
+            citation: 'Iowa Code § 39.17(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.17.pdf'
+          quote: '1. There shall be elected in each county at the general election to be held in the year 1976 and every four years thereafter, an auditor and a sheriff, each to hold office for a term of four years.'
+          citation: 'Iowa Code § 39.17(1)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1992
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.651.pdf'
+          quote: '4. The term of office of the sheriff is four years.'
+          citation: 'Iowa Code § 331.651(4)'
+        term_limit_terms: null
+        schedule: 'ia_county_partisan'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.651.pdf'
+            quote: 'b. Be age twenty-one or over at the time of assuming the office of sheriff.'
+            citation: 'Iowa Code § 331.651(2)(b)'
+          - kind: 'other'
+            value: 'no felony convictions'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.651.pdf'
+            quote: 'a. Have no felony convictions.'
+            citation: 'Iowa Code § 331.651(2)(a)'
+          - kind: 'other'
+            value: 'a certified peace officer, or completes the basic training course of the Iowa law enforcement academy within one year of taking office'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.651.pdf'
+            quote: 'c. Be a certified peace officer recognized by the Iowa law enforcement academy council under chapter 80B or complete the basic training course provided at the Iowa law enforcement academy’s central training facility or a location other than the central training facility within one year of taking office.'
+            citation: 'Iowa Code § 331.651(2)(c)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.iowa.gov/docs/code/39.17.pdf'
+            quote: '2. There shall be elected in each county at the general election to be held in 1974 and each four years thereafter, a treasurer, a recorder, and a county attorney who shall each hold office for a term of four years.'
+            citation: 'Iowa Code § 39.17(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.17.pdf'
+          quote: '2. There shall be elected in each county at the general election to be held in 1974 and each four years thereafter, a treasurer, a recorder, and a county attorney who shall each hold office for a term of four years.'
+          citation: 'Iowa Code § 39.17(2)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.551.pdf'
+          quote: '3. The term of office of the treasurer is four years.'
+          citation: 'Iowa Code § 331.551(3)'
+        term_limit_terms: null
+        schedule: 'ia_county_partisan'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-recorder'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Recorder'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.iowa.gov/docs/code/39.17.pdf'
+            quote: '2. There shall be elected in each county at the general election to be held in 1974 and each four years thereafter, a treasurer, a recorder, and a county attorney who shall each hold office for a term of four years.'
+            citation: 'Iowa Code § 39.17(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.17.pdf'
+          quote: '2. There shall be elected in each county at the general election to be held in 1974 and each four years thereafter, a treasurer, a recorder, and a county attorney who shall each hold office for a term of four years.'
+          citation: 'Iowa Code § 39.17(2)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.601.pdf'
+          quote: '3. The term of office of the recorder is four years.'
+          citation: 'Iowa Code § 331.601(3)'
+        term_limit_terms: null
+        schedule: 'ia_county_partisan'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-attorney'
+        office_type: 'district-attorney'
+        applies_to: null
+        title: '{jurisdiction} Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.legis.iowa.gov/docs/code/39.17.pdf'
+            quote: '2. There shall be elected in each county at the general election to be held in 1974 and each four years thereafter, a treasurer, a recorder, and a county attorney who shall each hold office for a term of four years.'
+            citation: 'Iowa Code § 39.17(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.legis.iowa.gov/docs/code/39.17.pdf'
+          quote: '2. There shall be elected in each county at the general election to be held in 1974 and each four years thereafter, a treasurer, a recorder, and a county attorney who shall each hold office for a term of four years.'
+          citation: 'Iowa Code § 39.17(2)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 1990
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/331.751.pdf'
+          quote: '3. The term of office of the county attorney is four years.'
+          citation: 'Iowa Code § 331.751(3)'
+        term_limit_terms: null
+        schedule: 'ia_county_partisan'
+        track_set: 'ia_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.legis.iowa.gov/docs/code/43.3.pdf'
+          quote: 'Candidates of all political parties for all offices which are filled at a regular biennial election by direct vote of the people shall be nominated at a primary election at the time and in the manner directed in this chapter.'
+          citation: 'Iowa Code § 43.3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter of the county'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.751.pdf'
+            quote: '2. A person elected or appointed to the office of county attorney shall be a registered voter of the county, be admitted to the practice of law in the courts of this state as provided by law, qualify by taking the oath of office as provided in section 63.10, and give bond as provided in section 64.8.'
+            citation: 'Iowa Code § 331.751(2)'
+          - kind: 'other'
+            value: 'admitted to the practice of law in the courts of Iowa, with no license suspended or revoked'
+            source_url: 'https://www.legis.iowa.gov/docs/code/331.751.pdf'
+            quote: 'A person is not qualified for the office of county attorney while the person’s license to practice law in this or any other state is suspended or revoked.'
+            citation: 'Iowa Code § 331.751(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

@@ -1,0 +1,14 @@
+# New Jersey: courts and judicial retention (a fragment of the folder data/templates/nj/, D-950).
+# The voters elect no judge in New Jersey: the judicial power is vested in a Supreme Court, a
+# Superior Court and other courts of limited jurisdiction (N.J. Const. art. VI, § I, ¶ 1); the
+# governor nominates and appoints, with the advice and consent of the Senate, the justices of the
+# Supreme Court, the judges of the Superior Court and the judges of the inferior courts with
+# jurisdiction extending to more than one municipality (art. VI, § VI, ¶ 1); after an initial term of
+# seven years a justice or judge holds office during good behavior upon reappointment, not upon a
+# vote, and retires at seventy (art. VI, § VI, ¶ 3); the Tax Court's judges hold office on the same
+# terms (N.J.S.A. 2B:13-7); and every municipal court judge is appointed by the mayor, the governing
+# body or the governor (N.J.S.A. 2B:12-4). So this fragment carries no court office, county set or
+# calendar page. The surrogates, elected by the people of the counties (N.J. Const. art. VII, § II,
+# ¶ 2), are county offices of the counties family, not court offices of this one.
+schema_version: 1
+state: 'NJ'

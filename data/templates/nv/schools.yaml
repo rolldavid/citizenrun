@@ -1,0 +1,1116 @@
+# Nevada: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/nv/).
+schema_version: 1
+state: 'NV'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+      quote: 'A candidate for election to the office of trustee of a county school district must: 1. Be nominated in the manner provided by the primary election laws of this State; and'
+      citation: 'NRS 386.250(1)'
+    offices:
+      # More than 75,000 pupils: seven voting members elected from seven districts, and four appointed members (NRS 386.165(1), (2)).
+      - key: 'clark-county-school-district-trustees'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Clark County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+            quote: 'Seven voting members must be elected in election districts established pursuant to subsection 1 by the board of trustees.'
+            citation: 'NRS 386.165(2)(a)'
+          label_pattern: 'District {letter}'
+        body_size:
+          value: 11
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'The board of trustees in each county school district in which more than 75,000 pupils are enrolled is composed of 11 members, of whom:'
+          citation: 'NRS 386.165(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'The term of office of a school trustee is 4 years, commencing on the first Monday of January thereafter next following the election of the trustee.'
+          citation: 'NRS 386.165(7)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'The term of office of a school trustee is 4 years, commencing on the first Monday of January thereafter next following the election of the trustee.'
+          citation: 'NRS 386.165(7)'
+        schedule: 'nv_school_trustee'
+        track_set: 'nv_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 75000
+          period: 'month'
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'Each member of the board of trustees of a school district in a county whose population is 100,000 or more must receive a salary of $750 per month.'
+          citation: 'NRS 386.320(3)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in the election district the trustee represents'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+            quote: 'Each elected trustee of a school district to which this section applies must reside in the election district which the trustee represents and be elected by the voters of that election district.'
+            citation: 'NRS 386.165(4)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the county school district'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+            quote: 'Be registered to vote in the county school district required for the office for which he or she seeks election.'
+            citation: 'NRS 386.240(3)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # More than 25,000 but not more than 75,000 pupils: seven members, five from fifths and two from halves of the county (NRS 386.165(3), (5)).
+      - key: 'washoe-county-school-district-trustees'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Washoe County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+            quote: 'In each school district in which more than 25,000 pupils but not more than 75,000 pupils are enrolled, the board of trustees is composed of seven members who must be elected in an election district established pursuant to subsection 3 by the board of trustees.'
+            citation: 'NRS 386.165(5)'
+          label_pattern: 'District {letter}'
+        body_size:
+          value: 7
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'In each school district in which more than 25,000 pupils but not more than 75,000 pupils are enrolled, the board of trustees is composed of seven members who must be elected in an election district established pursuant to subsection 3 by the board of trustees.'
+          citation: 'NRS 386.165(5)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'The term of office of a school trustee is 4 years, commencing on the first Monday of January thereafter next following the election of the trustee.'
+          citation: 'NRS 386.165(7)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'The term of office of a school trustee is 4 years, commencing on the first Monday of January thereafter next following the election of the trustee.'
+          citation: 'NRS 386.165(7)'
+        schedule: 'nv_school_trustee'
+        track_set: 'nv_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay:
+          kind: 'salary'
+          amount_cents: 75000
+          period: 'month'
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'Each member of the board of trustees of a school district in a county whose population is 100,000 or more must receive a salary of $750 per month.'
+          citation: 'NRS 386.320(3)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resides in the election district the trustee represents'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+            quote: 'Each elected trustee of a school district to which this section applies must reside in the election district which the trustee represents and be elected by the voters of that election district.'
+            citation: 'NRS 386.165(4)'
+          - kind: 'registered_voter'
+            value: 'registered to vote in the county school district'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+            quote: 'Be registered to vote in the county school district required for the office for which he or she seeks election.'
+            citation: 'NRS 386.240(3)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Every other county school district: NRS 386.120 sets five or seven trustees by the pupils enrolled the year
+      # before each general election, and NRS 386.200 and 386.205 let a district elect from areas; no
+      # entry can narrow by enrollment, so each such board is the placeholder office (PIPE-expand step 2).
+      - key: 'school-board-placeholder'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'nv_school_trustee'
+        track_set: 'nv_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+statewide:
+  - key: 'state-board-of-education-district-1'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'One member elected by the registered voters of each congressional district described in the shapefile adopted by NRS 304.095;'
+        citation: 'NRS 385.021(1)(a)'
+      label_pattern: 'District 1'
+    body_size:
+      value: 11
+      source_url: 'https://doe.nv.gov/boards-commissions-councils/state-board-of-education/'
+      quote: 'The State Board of Education is composed of eleven members; four members are elected from the four congressional districts in Nevada, and seven members are appointed.'
+      citation: 'NRS 385.021'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+      quote: 'Elected pursuant to paragraph (a) of subsection 1 serves a term of 4 years. A member may be elected to serve not more than three terms but may be appointed to serve pursuant to paragraph (b), (c) or (d) of subsection 1 or subsection 2 after service as an elected member, notwithstanding the number of terms the member served as an elected member.'
+      citation: 'NRS 385.021(7)(a)'
+    term_limit_terms:
+      value: 3
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+      quote: 'Elected pursuant to paragraph (a) of subsection 1 serves a term of 4 years. A member may be elected to serve not more than three terms but may be appointed to serve pursuant to paragraph (b), (c) or (d) of subsection 1 or subsection 2 after service as an elected member, notwithstanding the number of terms the member served as an elected member.'
+      citation: 'NRS 385.021(7)(a)'
+    schedule: 'nv_school_state_board'
+    track_set: 'nv_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+      citation: 'NRS 293.195(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'qualified elector of the congressional district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'A qualified elector of the district from which that member is elected; and'
+        citation: 'NRS 385.021(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the congressional district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'Registered to vote in the district.'
+        citation: 'NRS 385.021(3)(b)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not serve while holding an elected office of the State or of a political subdivision'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'Except as otherwise provided in paragraphs (a) and (c) of subsection 2, a person who is elected to serve as an officer of this State or any political subdivision thereof or a person appointed to serve for the unexpired term of such an office may not serve or continue to serve on the State Board.'
+        citation: 'NRS 385.021(5)'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://doe.nv.gov/boards-commissions-councils/state-board-of-education/'
+  - key: 'state-board-of-education-district-2'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'One member elected by the registered voters of each congressional district described in the shapefile adopted by NRS 304.095;'
+        citation: 'NRS 385.021(1)(a)'
+      label_pattern: 'District 2'
+    body_size:
+      value: 11
+      source_url: 'https://doe.nv.gov/boards-commissions-councils/state-board-of-education/'
+      quote: 'The State Board of Education is composed of eleven members; four members are elected from the four congressional districts in Nevada, and seven members are appointed.'
+      citation: 'NRS 385.021'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+      quote: 'Elected pursuant to paragraph (a) of subsection 1 serves a term of 4 years. A member may be elected to serve not more than three terms but may be appointed to serve pursuant to paragraph (b), (c) or (d) of subsection 1 or subsection 2 after service as an elected member, notwithstanding the number of terms the member served as an elected member.'
+      citation: 'NRS 385.021(7)(a)'
+    term_limit_terms:
+      value: 3
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+      quote: 'Elected pursuant to paragraph (a) of subsection 1 serves a term of 4 years. A member may be elected to serve not more than three terms but may be appointed to serve pursuant to paragraph (b), (c) or (d) of subsection 1 or subsection 2 after service as an elected member, notwithstanding the number of terms the member served as an elected member.'
+      citation: 'NRS 385.021(7)(a)'
+    schedule: 'nv_school_state_board'
+    track_set: 'nv_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+      citation: 'NRS 293.195(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'qualified elector of the congressional district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'A qualified elector of the district from which that member is elected; and'
+        citation: 'NRS 385.021(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the congressional district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'Registered to vote in the district.'
+        citation: 'NRS 385.021(3)(b)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not serve while holding an elected office of the State or of a political subdivision'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'Except as otherwise provided in paragraphs (a) and (c) of subsection 2, a person who is elected to serve as an officer of this State or any political subdivision thereof or a person appointed to serve for the unexpired term of such an office may not serve or continue to serve on the State Board.'
+        citation: 'NRS 385.021(5)'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://doe.nv.gov/boards-commissions-councils/state-board-of-education/'
+  - key: 'state-board-of-education-district-3'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'One member elected by the registered voters of each congressional district described in the shapefile adopted by NRS 304.095;'
+        citation: 'NRS 385.021(1)(a)'
+      label_pattern: 'District 3'
+    body_size:
+      value: 11
+      source_url: 'https://doe.nv.gov/boards-commissions-councils/state-board-of-education/'
+      quote: 'The State Board of Education is composed of eleven members; four members are elected from the four congressional districts in Nevada, and seven members are appointed.'
+      citation: 'NRS 385.021'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+      quote: 'Elected pursuant to paragraph (a) of subsection 1 serves a term of 4 years. A member may be elected to serve not more than three terms but may be appointed to serve pursuant to paragraph (b), (c) or (d) of subsection 1 or subsection 2 after service as an elected member, notwithstanding the number of terms the member served as an elected member.'
+      citation: 'NRS 385.021(7)(a)'
+    term_limit_terms:
+      value: 3
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+      quote: 'Elected pursuant to paragraph (a) of subsection 1 serves a term of 4 years. A member may be elected to serve not more than three terms but may be appointed to serve pursuant to paragraph (b), (c) or (d) of subsection 1 or subsection 2 after service as an elected member, notwithstanding the number of terms the member served as an elected member.'
+      citation: 'NRS 385.021(7)(a)'
+    schedule: 'nv_school_state_board'
+    track_set: 'nv_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+      citation: 'NRS 293.195(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'qualified elector of the congressional district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'A qualified elector of the district from which that member is elected; and'
+        citation: 'NRS 385.021(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the congressional district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'Registered to vote in the district.'
+        citation: 'NRS 385.021(3)(b)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not serve while holding an elected office of the State or of a political subdivision'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'Except as otherwise provided in paragraphs (a) and (c) of subsection 2, a person who is elected to serve as an officer of this State or any political subdivision thereof or a person appointed to serve for the unexpired term of such an office may not serve or continue to serve on the State Board.'
+        citation: 'NRS 385.021(5)'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://doe.nv.gov/boards-commissions-councils/state-board-of-education/'
+  - key: 'state-board-of-education-district-4'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'One member elected by the registered voters of each congressional district described in the shapefile adopted by NRS 304.095;'
+        citation: 'NRS 385.021(1)(a)'
+      label_pattern: 'District 4'
+    body_size:
+      value: 11
+      source_url: 'https://doe.nv.gov/boards-commissions-councils/state-board-of-education/'
+      quote: 'The State Board of Education is composed of eleven members; four members are elected from the four congressional districts in Nevada, and seven members are appointed.'
+      citation: 'NRS 385.021'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+      quote: 'Elected pursuant to paragraph (a) of subsection 1 serves a term of 4 years. A member may be elected to serve not more than three terms but may be appointed to serve pursuant to paragraph (b), (c) or (d) of subsection 1 or subsection 2 after service as an elected member, notwithstanding the number of terms the member served as an elected member.'
+      citation: 'NRS 385.021(7)(a)'
+    term_limit_terms:
+      value: 3
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+      quote: 'Elected pursuant to paragraph (a) of subsection 1 serves a term of 4 years. A member may be elected to serve not more than three terms but may be appointed to serve pursuant to paragraph (b), (c) or (d) of subsection 1 or subsection 2 after service as an elected member, notwithstanding the number of terms the member served as an elected member.'
+      citation: 'NRS 385.021(7)(a)'
+    schedule: 'nv_school_state_board'
+    track_set: 'nv_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+      citation: 'NRS 293.195(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'qualified elector of the congressional district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'A qualified elector of the district from which that member is elected; and'
+        citation: 'NRS 385.021(3)(a)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the congressional district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'Registered to vote in the district.'
+        citation: 'NRS 385.021(3)(b)'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not serve while holding an elected office of the State or of a political subdivision'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-385.html'
+        quote: 'Except as otherwise provided in paragraphs (a) and (c) of subsection 2, a person who is elected to serve as an officer of this State or any political subdivision thereof or a person appointed to serve for the unexpired term of such an office may not serve or continue to serve on the State Board.'
+        citation: 'NRS 385.021(5)'
+    district: null
+    wikidata_position: null
+    roster_url: 'https://doe.nv.gov/boards-commissions-councils/state-board-of-education/'
+  - key: 'board-of-regents-district-1'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Board of Regents, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+        citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+      label_pattern: 'District 1'
+    body_size:
+      value: 13
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+      citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'nv_school_regents'
+    track_set: 'nv_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+      citation: 'NRS 293.195(1)'
+    powers: []
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 8000
+      period: 'meeting'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'Each member of the Board of Regents is entitled to receive a salary of $80 for each meeting of the Board that he or she attends.'
+      citation: 'NRS 396.070(1)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://nshe.nevada.edu/regents/'
+  - key: 'board-of-regents-district-2'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Board of Regents, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+        citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+      label_pattern: 'District 2'
+    body_size:
+      value: 13
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+      citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'nv_school_regents'
+    track_set: 'nv_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+      citation: 'NRS 293.195(1)'
+    powers: []
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 8000
+      period: 'meeting'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'Each member of the Board of Regents is entitled to receive a salary of $80 for each meeting of the Board that he or she attends.'
+      citation: 'NRS 396.070(1)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://nshe.nevada.edu/regents/'
+  - key: 'board-of-regents-district-3'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Board of Regents, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+        citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+      label_pattern: 'District 3'
+    body_size:
+      value: 13
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+      citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'nv_school_regents'
+    track_set: 'nv_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+      citation: 'NRS 293.195(1)'
+    powers: []
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 8000
+      period: 'meeting'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'Each member of the Board of Regents is entitled to receive a salary of $80 for each meeting of the Board that he or she attends.'
+      citation: 'NRS 396.070(1)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://nshe.nevada.edu/regents/'
+  - key: 'board-of-regents-district-4'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Board of Regents, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+        citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+      label_pattern: 'District 4'
+    body_size:
+      value: 13
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+      citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'nv_school_regents'
+    track_set: 'nv_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+      citation: 'NRS 293.195(1)'
+    powers: []
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 8000
+      period: 'meeting'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'Each member of the Board of Regents is entitled to receive a salary of $80 for each meeting of the Board that he or she attends.'
+      citation: 'NRS 396.070(1)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://nshe.nevada.edu/regents/'
+  - key: 'board-of-regents-district-5'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Board of Regents, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+        citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+      label_pattern: 'District 5'
+    body_size:
+      value: 13
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+      citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'nv_school_regents'
+    track_set: 'nv_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+      citation: 'NRS 293.195(1)'
+    powers: []
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 8000
+      period: 'meeting'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'Each member of the Board of Regents is entitled to receive a salary of $80 for each meeting of the Board that he or she attends.'
+      citation: 'NRS 396.070(1)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://nshe.nevada.edu/regents/'
+  - key: 'board-of-regents-district-6'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Board of Regents, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+        citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+      label_pattern: 'District 6'
+    body_size:
+      value: 13
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+      citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'nv_school_regents'
+    track_set: 'nv_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+      citation: 'NRS 293.195(1)'
+    powers: []
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 8000
+      period: 'meeting'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'Each member of the Board of Regents is entitled to receive a salary of $80 for each meeting of the Board that he or she attends.'
+      citation: 'NRS 396.070(1)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://nshe.nevada.edu/regents/'
+  - key: 'board-of-regents-district-7'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Board of Regents, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+        citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+      label_pattern: 'District 7'
+    body_size:
+      value: 13
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+      citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'nv_school_regents'
+    track_set: 'nv_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+      citation: 'NRS 293.195(1)'
+    powers: []
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 8000
+      period: 'meeting'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'Each member of the Board of Regents is entitled to receive a salary of $80 for each meeting of the Board that he or she attends.'
+      citation: 'NRS 396.070(1)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://nshe.nevada.edu/regents/'
+  - key: 'board-of-regents-district-8'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Board of Regents, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+        citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+      label_pattern: 'District 8'
+    body_size:
+      value: 13
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+      citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'nv_school_regents'
+    track_set: 'nv_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+      citation: 'NRS 293.195(1)'
+    powers: []
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 8000
+      period: 'meeting'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'Each member of the Board of Regents is entitled to receive a salary of $80 for each meeting of the Board that he or she attends.'
+      citation: 'NRS 396.070(1)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://nshe.nevada.edu/regents/'
+  - key: 'board-of-regents-district-9'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Board of Regents, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+        citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+      label_pattern: 'District 9'
+    body_size:
+      value: 13
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+      citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'nv_school_regents'
+    track_set: 'nv_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+      citation: 'NRS 293.195(1)'
+    powers: []
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 8000
+      period: 'meeting'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'Each member of the Board of Regents is entitled to receive a salary of $80 for each meeting of the Board that he or she attends.'
+      citation: 'NRS 396.070(1)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://nshe.nevada.edu/regents/'
+  - key: 'board-of-regents-district-10'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Board of Regents, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+        citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+      label_pattern: 'District 10'
+    body_size:
+      value: 13
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+      citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'nv_school_regents'
+    track_set: 'nv_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+      citation: 'NRS 293.195(1)'
+    powers: []
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 8000
+      period: 'meeting'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'Each member of the Board of Regents is entitled to receive a salary of $80 for each meeting of the Board that he or she attends.'
+      citation: 'NRS 396.070(1)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://nshe.nevada.edu/regents/'
+  - key: 'board-of-regents-district-11'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Board of Regents, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+        citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+      label_pattern: 'District 11'
+    body_size:
+      value: 13
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+      citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'nv_school_regents'
+    track_set: 'nv_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+      citation: 'NRS 293.195(1)'
+    powers: []
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 8000
+      period: 'meeting'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'Each member of the Board of Regents is entitled to receive a salary of $80 for each meeting of the Board that he or she attends.'
+      citation: 'NRS 396.070(1)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://nshe.nevada.edu/regents/'
+  - key: 'board-of-regents-district-12'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Board of Regents, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+        citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+      label_pattern: 'District 12'
+    body_size:
+      value: 13
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+      citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'nv_school_regents'
+    track_set: 'nv_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+      citation: 'NRS 293.195(1)'
+    powers: []
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 8000
+      period: 'meeting'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'Each member of the Board of Regents is entitled to receive a salary of $80 for each meeting of the Board that he or she attends.'
+      citation: 'NRS 396.070(1)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://nshe.nevada.edu/regents/'
+  - key: 'board-of-regents-district-13'
+    office_type: 'university-regent'
+    applies_to: null
+    title: 'Board of Regents, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+        citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+      label_pattern: 'District 13'
+    body_size:
+      value: 13
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'The Board of Regents consists of 13 members elected by the registered voters within the districts described in the shapefile adopted by NRS 396.047.'
+      citation: 'NRS 396.040(1) [Effective through January 1, 2029.]'
+    stagger: []
+    term_years: null
+    term_limit_terms: null
+    schedule: 'nv_school_regents'
+    track_set: 'nv_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+      quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+      citation: 'NRS 293.195(1)'
+    powers: []
+    pay:
+      kind: 'per_meeting'
+      amount_cents: 8000
+      period: 'meeting'
+      source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+      quote: 'Each member of the Board of Regents is entitled to receive a salary of $80 for each meeting of the Board that he or she attends.'
+      citation: 'NRS 396.070(1)'
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+      - kind: 'registered_voter'
+        value: 'registered to vote in the district'
+        source_url: 'https://www.leg.state.nv.us/NRS/NRS-396.html'
+        quote: 'Each member of the Board of Regents must be a resident of the district from which the member is elected and registered to vote in the district.'
+        citation: 'NRS 396.040(3)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://nshe.nevada.edu/regents/'
+calendar_pages:
+  - url: 'https://www.clarkcountynv.gov/government/departments/elections/services/candidate-filing'
+    scope: 'school_district'
+    notes: 'Clark County Election Department candidate filing: the candidate guide, the offices up and the filing dates for the Clark County School District trustees and the Regents filing in Clark County.'
+  - url: 'https://www.washoecounty.gov/voters/contact/candidacy/index.php'
+    scope: 'school_district'
+    notes: 'Washoe County Registrar of Voters candidacy page: the filing period, the fees and the filing officer for the Washoe County School District trustees.'
