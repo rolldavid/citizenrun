@@ -982,7 +982,7 @@ function only(t: RunPlanTemplate): RunPlanTable[number]['versions'] {
 const IL_RUN_PLANS: RunPlanTable = [
   // The township caucus nominee: the caucus certificate is its party_primary track (contract gap 2).
   {
-    officeTypes: ['township-board'],
+    officeTypes: ['township-board', 'township-officer'],
     tracks: ['party_primary'],
     versions: only(runPlanTemplate({ choose_ballot_line: CAUCUS_PAPERS }, false)),
   },

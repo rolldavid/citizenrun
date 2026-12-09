@@ -629,6 +629,23 @@ describe('IL deadline rules: the cases of the state', () => {
     });
   });
 
+  it('a township highway commissioner nominated by caucus gets the caucus plan', async () => {
+    await eachZone(() => {
+      const officer = ilRules.runPlan('township-officer', 'party_primary', '2024-12-09');
+      const board = ilRules.runPlan('township-board', 'party_primary', '2024-12-09');
+      expect(officer).not.toBeNull();
+      if (officer !== null) {
+        expect(() => {
+          assertRunPlanTemplate(officer, 'IL');
+        }).not.toThrow();
+      }
+      expect(officer?.steps.find((s) => s.id === 'choose_ballot_line')?.note?.ruleCitation).toBe(
+        '60 ILCS 1/45-20',
+      );
+      expect(officer).toEqual(board);
+    });
+  });
+
   it('precinct committeepersons file with the county clerk at the general primary', async () => {
     await eachZone(() => {
       const committeeperson = fixtureOffice('IL', PRECINCT_COMMITTEEPERSON, 'committeeperson');
