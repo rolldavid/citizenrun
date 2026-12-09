@@ -6,7 +6,7 @@ import type { OwnProfileTab, RunningEntry } from './own-profile.types';
 
 // SCR-profile
 
-export const OWN_PROFILE_TABS: readonly OwnProfileTab[] = ['running', 'bookmarks'];
+export const OWN_PROFILE_TABS: readonly OwnProfileTab[] = ['posts', 'running', 'bookmarks'];
 
 /** 06b: 'running' when the viewer has an open declaration, else the first tab. */
 export function defaultTab(

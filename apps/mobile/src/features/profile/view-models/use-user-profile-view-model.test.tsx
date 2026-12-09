@@ -1,0 +1,358 @@
+import type { Page, PostView, UserProfile, UserSummary } from '@citizenrun/shared';
+import { act, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { writeMeToCache } from '@/features/system';
+import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { resetSessionPresence } from '@/lib/session-state';
+import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import {
+  FIXTURE_BELL_ID,
+  fixturePost,
+  fixtureUser,
+  fixtureUserProfile,
+} from '@/lib/view-models/__fixtures__/social';
+import { queryClient } from '@/platform/query-client';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import type { ApiStub, RecordedRequest, StubRoute } from '@/test/api-stub';
+import { queryClientFake } from '@/test/platform/query-client';
+import { shareFake } from '@/test/platform/share';
+import { renderHookWithClient } from '@/test/render-hook';
+import { resetRouterMock } from '@/test/router-mock';
+
+import { FOLLOW_PAGE_SIZE } from '../data/follow-list-queries';
+import { USER_POSTS_PAGE_SIZE } from '../data/user-queries';
+
+import type { UserProfileViewModel } from './user-profile.types';
+import { useUserProfileViewModel } from './use-user-profile-view-model';
+
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+vi.mock('expo-constants', () => ({
+  default: { expoConfig: { extra: { variant: 'development' } } },
+}));
+vi.mock('expo-splash-screen', () => ({ hideAsync: () => Promise.resolve() }));
+// The system feature's index also exports its screens: the web builds of these two libraries, as its
+// own tests use.
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a view-model test loads no asset');
+  },
+}));
+
+const HANDLE = 'test_bell';
+const PROFILE_PATH = `/v1/users/${HANDLE}`;
+const POSTS_PATH = `/v1/users/${HANDLE}/posts`;
+const FOLLOWERS_PATH = `/v1/users/${HANDLE}/followers`;
+const FOLLOWING_PATH = `/v1/users/${HANDLE}/following`;
+const BLOCK_PATH = `/v1/users/${FIXTURE_BELL_ID}/block`;
+const FOLLOW_PATH = `/v1/users/${FIXTURE_BELL_ID}/follow`;
+
+const BELL: UserProfile = fixtureUserProfile({
+  id: FIXTURE_BELL_ID,
+  handle: HANDLE,
+  name: 'Bell Fixture',
+  counts: { posts: 2, followers: 48, following: 31 },
+});
+const BELL_SUMMARY = fixtureUser({ id: FIXTURE_BELL_ID, handle: HANDLE, name: 'Bell Fixture' });
+const LIVE = fixturePost({ id: '01890000-0000-7000-8000-000000009201', author: BELL_SUMMARY });
+const PROCESSING = fixturePost({
+  id: '01890000-0000-7000-8000-000000009202',
+  author: BELL_SUMMARY,
+  status: 'processing',
+  media: [],
+});
+const POSTS_PAGE: Page<PostView> = { items: [PROCESSING, LIVE], nextCursor: null };
+const FOLLOWERS_PAGE: Page<UserSummary> = { items: [fixtureUser()], nextCursor: null };
+
+let stub: ApiStub;
+
+function profileRoutes(extra: readonly StubRoute[] = []): StubRoute[] {
+  return [
+    ...extra,
+    { method: 'GET', path: PROFILE_PATH, reply: json(200, BELL) },
+    { method: 'GET', path: POSTS_PATH, reply: json(200, POSTS_PAGE) },
+  ];
+}
+
+function requestsTo(path: string, method: RecordedRequest['method'] = 'GET'): RecordedRequest[] {
+  return stub.requests.filter((request) => request.method === method && request.path === path);
+}
+
+function dataOf(vm: UserProfileViewModel) {
+  if (vm.status !== 'ready') throw new Error(`expected ready, got ${vm.status}`);
+  return vm.data;
+}
+
+/** Lets the answers and the effects that follow them arrive. */
+async function settle(): Promise<void> {
+  for (let round = 0; round < 8; round += 1) {
+    await act(async () => {
+      await new Promise((resolve) => {
+        setTimeout(resolve, 0);
+      });
+    });
+  }
+}
+
+async function mount(options: { signedIn?: boolean } = {}) {
+  if (options.signedIn !== false) writeMeToCache(queryClient.get(), fixtureMe());
+  const hook = renderHookWithClient(() => useUserProfileViewModel({ handle: HANDLE }));
+  await settle();
+  return hook;
+}
+
+beforeEach(() => {
+  stub = installApiStub([]);
+  configureTestApiClient();
+  markNavigationReady();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  resetRouterMock();
+  resetNavigationState();
+  resetSessionPresence();
+  queryClientFake.setOnline(true);
+});
+
+describe('useUserProfileViewModel', () => {
+  it('reads the profile and the grid', async () => {
+    stub.use(profileRoutes());
+    const hook = await mount();
+    expect(requestsTo(PROFILE_PATH)).toHaveLength(1);
+    expect(requestsTo(POSTS_PATH).map((request) => request.query)).toEqual([
+      { limit: String(USER_POSTS_PAGE_SIZE) },
+    ]);
+    expect(USER_POSTS_PAGE_SIZE).toBe(24);
+    const data = dataOf(hook.result.current);
+    expect(data.profile).toEqual(BELL);
+    // The author's processing post has no finished media and no cell.
+    expect(data.posts.items).toEqual([{ post: LIVE, href: `/p/${LIVE.id}` }]);
+    expect(data.posts.status).toBe('end');
+    expect(data.blockedByViewer).toBe(false);
+    expect(data.editHref).toBeNull();
+    expect(data.followList).toBeNull();
+  });
+
+  it('a missing user is not found', async () => {
+    stub.use([
+      { method: 'GET', path: PROFILE_PATH, reply: apiError(404, 'not_found') },
+      { method: 'GET', path: POSTS_PATH, reply: apiError(404, 'not_found') },
+    ]);
+    const hook = await mount();
+    expect(hook.result.current).toMatchObject({ status: 'error', code: 'not_found' });
+  });
+
+  it('blocking shows the blocked state, not the 404', async () => {
+    stub.use([
+      { method: 'POST', path: BLOCK_PATH, reply: json(200, { blocked: true }) },
+      {
+        method: 'GET',
+        path: PROFILE_PATH,
+        reply: (_request, index) => (index === 0 ? json(200, BELL) : apiError(404, 'not_found')),
+      },
+      {
+        method: 'GET',
+        path: POSTS_PATH,
+        reply: (_request, index) =>
+          index === 0 ? json(200, POSTS_PAGE) : apiError(404, 'not_found'),
+      },
+    ]);
+    const hook = await mount();
+    act(() => {
+      dataOf(hook.result.current).menu.onBlock?.();
+    });
+    expect(dataOf(hook.result.current).block.target).toEqual({
+      userId: FIXTURE_BELL_ID,
+      handle: HANDLE,
+    });
+    act(() => {
+      dataOf(hook.result.current).block.onConfirm();
+    });
+    await settle();
+    expect(requestsTo(BLOCK_PATH, 'POST')).toHaveLength(1);
+    // Every query was asked again and the profile now answers 404.
+    expect(requestsTo(PROFILE_PATH)).toHaveLength(2);
+    expect(hook.result.current.status).toBe('ready');
+    const data = dataOf(hook.result.current);
+    expect(data.blockedByViewer).toBe(true);
+    expect(data.profile).toEqual(BELL);
+    expect(data.block.status).toBe('done');
+  });
+
+  it('unblocking returns to the profile', async () => {
+    let blocked = false;
+    stub.use([
+      {
+        method: 'POST',
+        path: BLOCK_PATH,
+        reply: () => {
+          blocked = true;
+          return json(200, { blocked: true });
+        },
+      },
+      {
+        method: 'DELETE',
+        path: BLOCK_PATH,
+        reply: () => {
+          blocked = false;
+          return json(200, { blocked: false });
+        },
+      },
+      {
+        method: 'GET',
+        path: PROFILE_PATH,
+        reply: () => (blocked ? apiError(404, 'not_found') : json(200, BELL)),
+      },
+      {
+        method: 'GET',
+        path: POSTS_PATH,
+        reply: () => (blocked ? apiError(404, 'not_found') : json(200, POSTS_PAGE)),
+      },
+    ]);
+    const hook = await mount();
+    act(() => {
+      dataOf(hook.result.current).menu.onBlock?.();
+    });
+    act(() => {
+      dataOf(hook.result.current).block.onConfirm();
+    });
+    await settle();
+    expect(dataOf(hook.result.current).blockedByViewer).toBe(true);
+    const before = requestsTo(PROFILE_PATH).length;
+
+    act(() => {
+      dataOf(hook.result.current).onUnblock();
+    });
+    // Never the 404 between the unblock and the profile's new answer.
+    await waitFor(() => {
+      expect(requestsTo(BLOCK_PATH, 'DELETE')).toHaveLength(1);
+    });
+    expect(hook.result.current.status).toBe('ready');
+    await settle();
+    expect(requestsTo(PROFILE_PATH).length).toBeGreaterThan(before);
+    expect(hook.result.current.status).toBe('ready');
+    const data = dataOf(hook.result.current);
+    expect(data.blockedByViewer).toBe(false);
+    expect(data.profile).toEqual(BELL);
+    expect(data.posts.items).toHaveLength(1);
+  });
+
+  it('follow is optimistic', async () => {
+    stub.use(profileRoutes([{ method: 'POST', path: FOLLOW_PATH, reply: { kind: 'hang' } }]));
+    const hook = await mount();
+    expect(dataOf(hook.result.current).profile.viewer.following).toBe(false);
+    act(() => {
+      dataOf(hook.result.current).onToggleFollow?.();
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).profile.viewer.following).toBe(true);
+    });
+    expect(dataOf(hook.result.current).profile.counts.followers).toBe(49);
+    expect(requestsTo(FOLLOW_PATH, 'POST')).toHaveLength(1);
+  });
+
+  it('the lists are fetched only when opened and signed in', async () => {
+    stub.use(
+      profileRoutes([
+        { method: 'GET', path: FOLLOWERS_PATH, reply: json(200, FOLLOWERS_PAGE) },
+        { method: 'GET', path: FOLLOWING_PATH, reply: json(200, { items: [], nextCursor: null }) },
+      ]),
+    );
+    const hook = await mount();
+    expect(requestsTo(FOLLOWERS_PATH)).toEqual([]);
+    expect(requestsTo(FOLLOWING_PATH)).toEqual([]);
+
+    act(() => {
+      dataOf(hook.result.current).onOpenFollowers?.();
+    });
+    await settle();
+    expect(requestsTo(FOLLOWERS_PATH).map((request) => request.query)).toEqual([
+      { limit: String(FOLLOW_PAGE_SIZE) },
+    ]);
+    expect(FOLLOW_PAGE_SIZE).toBe(50);
+    const list = dataOf(hook.result.current).followList;
+    expect(list?.which).toBe('followers');
+    expect(list?.capped).toBe(false);
+    expect(list?.list.status).toBe('end');
+    expect(list?.list.items).toEqual([
+      {
+        kind: 'user',
+        entry: expect.objectContaining({ user: fixtureUser(), href: '/u/test_ames' }),
+      },
+    ]);
+    expect(requestsTo(FOLLOWING_PATH)).toEqual([]);
+
+    act(() => {
+      dataOf(hook.result.current).followList?.onClose();
+    });
+    expect(dataOf(hook.result.current).followList).toBeNull();
+
+    act(() => {
+      dataOf(hook.result.current).onOpenFollowing?.();
+    });
+    await settle();
+    expect(requestsTo(FOLLOWING_PATH)).toHaveLength(1);
+    expect(dataOf(hook.result.current).followList).toMatchObject({
+      which: 'following',
+      list: { items: [], status: 'end' },
+    });
+  });
+
+  it('a visitor gets no lists and no follow', async () => {
+    stub.use(profileRoutes());
+    const hook = await mount({ signedIn: false });
+    const data = dataOf(hook.result.current);
+    expect(data.onOpenFollowers).toBeNull();
+    expect(data.onOpenFollowing).toBeNull();
+    expect(data.followList).toBeNull();
+    expect(data.onToggleFollow).toBeNull();
+    expect(data.menu.onReport).toBeNull();
+    expect(data.menu.onBlock).toBeNull();
+    expect(data.menu.onShare).not.toBeNull();
+    expect(requestsTo(FOLLOWERS_PATH)).toEqual([]);
+    expect(requestsTo(FOLLOWING_PATH)).toEqual([]);
+  });
+
+  it("sharing prepares the user's link", async () => {
+    stub.use(profileRoutes());
+    const hook = await mount();
+    act(() => {
+      dataOf(hook.result.current).share();
+    });
+    await settle();
+    const prepared = shareFake.calls.filter((call) => call.op === 'prepare');
+    expect(prepared).toHaveLength(1);
+    expect(prepared[0]?.kind).toBe('link');
+    expect(prepared[0]?.url.endsWith('/u/test_bell')).toBe(true);
+    expect(dataOf(hook.result.current).shareMenu.open).toBe(true);
+  });
+
+  it('a report targets the account', async () => {
+    stub.use(profileRoutes());
+    const hook = await mount();
+    act(() => {
+      dataOf(hook.result.current).menu.onReport?.();
+    });
+    expect(dataOf(hook.result.current).report.target).toEqual({
+      type: 'user',
+      id: FIXTURE_BELL_ID,
+    });
+  });
+
+  it("one's own profile offers editing and no follow", async () => {
+    stub.use([
+      { method: 'GET', path: PROFILE_PATH, reply: json(200, { ...BELL, isSelf: true }) },
+      { method: 'GET', path: POSTS_PATH, reply: json(200, POSTS_PAGE) },
+    ]);
+    const hook = await mount();
+    const data = dataOf(hook.result.current);
+    expect(data.editHref).toBe('/settings/profile');
+    expect(data.onToggleFollow).toBeNull();
+    expect(data.menu.onBlock).toBeNull();
+  });
+});
