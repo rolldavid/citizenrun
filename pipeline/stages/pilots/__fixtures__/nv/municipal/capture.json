@@ -1,0 +1,27 @@
+{
+  "state": "NV",
+  "counties": [
+    "32001",
+    "32003",
+    "32031",
+    "32510"
+  ],
+  "captured_at": "2026-12-08T23:58:40.311Z",
+  "stage1_finished_at": "2026-12-06T18:19:06.991Z",
+  "stage2_finished_at": "2026-12-04T11:38:54.992Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 6,
+    "districts": 6,
+    "district_fallbacks": 0,
+    "geometry": 6,
+    "listing": 5,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 32001, 32003, 32031, 32510 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut to 5 municipal units: 169988, 169993, 194943, 130690, 130691, with their place districts.",
+    "Kept no stage 2 office ref: the municipal offices read none."
+  ]
+}
