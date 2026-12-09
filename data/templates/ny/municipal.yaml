@@ -79,8 +79,23 @@ government_types:
           citation: New York City Charter § 4
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: 'other'
+            value: 'no conviction, not vacated or pardoned, of a felony of theft of public funds, federal program bribery, false statements through the office, mail or wire fraud, or extortion'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'no person shall be eligible to be elected to, or hold, the office of mayor, public advocate, comptroller, borough president or council member who has been convicted, provided such conviction has not been vacated pursuant to the criminal procedure law or title 28 of the United States code or pardoned by the governor pursuant to section 4 of article IV of the New York state constitution or the president pursuant to section 2 of article 2 of the United States constitution, of a felony'
+            citation: 'New York City Charter § 1139'
+          - kind: 'other'
+            value: 'a citizen of the United States and a resident of New York'
+            source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
+            quote: 'be a citizen of the United States, a resident of the state'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'holds no other city or county office'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'No person shall hold two city or county offices, except as expressly provided in this charter or by statute'
+            citation: 'New York City Charter § 1115'
         district: null
         wikidata_position: null
         roster_url: null
@@ -138,8 +153,23 @@ government_types:
           citation: New York City Charter § 26(a)
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: 'other'
+            value: 'no conviction, not vacated or pardoned, of a felony of theft of public funds, federal program bribery, false statements through the office, mail or wire fraud, or extortion'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'no person shall be eligible to be elected to, or hold, the office of mayor, public advocate, comptroller, borough president or council member who has been convicted, provided such conviction has not been vacated pursuant to the criminal procedure law or title 28 of the United States code or pardoned by the governor pursuant to section 4 of article IV of the New York state constitution or the president pursuant to section 2 of article 2 of the United States constitution, of a felony'
+            citation: 'New York City Charter § 1139'
+          - kind: 'other'
+            value: 'a citizen of the United States and a resident of New York'
+            source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
+            quote: 'be a citizen of the United States, a resident of the state'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'holds no other city or county office'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'No person shall hold two city or county offices, except as expressly provided in this charter or by statute'
+            citation: 'New York City Charter § 1115'
         district: null
         wikidata_position: null
         roster_url: null
@@ -187,7 +217,17 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
           citation: N.Y. Election Law § 6-110
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'The comptroller may appoint and at pleasure remove a third deputy comptroller who shall be a person qualified to advise and assist the comptroller in all matters relating to borrowings and the investment of funds.'
+            citation: 'New York City Charter § 94'
+          - power: 'pension-investment'
+            relevance: 1
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'the comptroller shall publish a statement for such year, including a full and detailed statement of the revenues and expenditures of the city and the surplus at the end of the fiscal year, including the average daily collected deposits in bank accounts of the city, the investment performance of city pension and other investment funds'
+            citation: 'New York City Charter § 93'
         pay:
           kind: salary
           amount_cents: 24710000
@@ -197,8 +237,23 @@ government_types:
           citation: New York City Charter § 91
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: 'other'
+            value: 'no conviction, not vacated or pardoned, of a felony of theft of public funds, federal program bribery, false statements through the office, mail or wire fraud, or extortion'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'no person shall be eligible to be elected to, or hold, the office of mayor, public advocate, comptroller, borough president or council member who has been convicted, provided such conviction has not been vacated pursuant to the criminal procedure law or title 28 of the United States code or pardoned by the governor pursuant to section 4 of article IV of the New York state constitution or the president pursuant to section 2 of article 2 of the United States constitution, of a felony'
+            citation: 'New York City Charter § 1139'
+          - kind: 'other'
+            value: 'a citizen of the United States and a resident of New York'
+            source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
+            quote: 'be a citizen of the United States, a resident of the state'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'holds no other city or county office'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'No person shall hold two city or county offices, except as expressly provided in this charter or by statute'
+            citation: 'New York City Charter § 1115'
         district: null
         wikidata_position: null
         roster_url: null
@@ -256,8 +311,28 @@ government_types:
           citation: New York City Charter § 26(b)
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: 'other'
+            value: 'no conviction, not vacated or pardoned, of a felony of theft of public funds, federal program bribery, false statements through the office, mail or wire fraud, or extortion'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'no person shall be eligible to be elected to, or hold, the office of mayor, public advocate, comptroller, borough president or council member who has been convicted, provided such conviction has not been vacated pursuant to the criminal procedure law or title 28 of the United States code or pardoned by the governor pursuant to section 4 of article IV of the New York state constitution or the president pursuant to section 2 of article 2 of the United States constitution, of a felony'
+            citation: 'New York City Charter § 1139'
+          - kind: 'other'
+            value: 'a citizen of the United States and a resident of New York'
+            source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
+            quote: 'be a citizen of the United States, a resident of the state'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'not an employee of any city agency'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'No council member shall be an employee of any agency in any capacity whatever.'
+            citation: 'New York City Charter § 23'
+          - kind: 'outside_employment_ban'
+            value: 'holds no other city or county office'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'No person shall hold two city or county offices, except as expressly provided in this charter or by statute'
+            citation: 'New York City Charter § 1115'
         district: null
         wikidata_position: null
         roster_url: null

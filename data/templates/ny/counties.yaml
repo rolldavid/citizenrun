@@ -425,7 +425,12 @@ government_types:
           source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
           quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'Establish and maintain a planning office for the borough to assist the borough president in planning for the growth, improvement and development of the borough; reviewing and making recommendations regarding applications and proposals for the use, development or improvement of land located within the borough'
+            citation: 'New York City Charter § 82(9)'
         pay:
           kind: 'salary'
           amount_cents: 21180000
@@ -441,7 +446,22 @@ government_types:
             source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
             quote: 'There shall be a president of each borough, who shall be a resident thereof at the time of election and remain a resident thereof throughout the term of office.'
             citation: 'New York City Charter § 81(a)'
-        job_restrictions: []
+          - kind: 'other'
+            value: 'no conviction, not vacated or pardoned, of a felony of theft of public funds, federal program bribery, false statements through the office, mail or wire fraud, or extortion'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'no person shall be eligible to be elected to, or hold, the office of mayor, public advocate, comptroller, borough president or council member who has been convicted, provided such conviction has not been vacated pursuant to the criminal procedure law or title 28 of the United States code or pardoned by the governor pursuant to section 4 of article IV of the New York state constitution or the president pursuant to section 2 of article 2 of the United States constitution, of a felony'
+            citation: 'New York City Charter § 1139'
+          - kind: 'other'
+            value: 'a citizen of the United States and a resident of New York'
+            source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
+            quote: 'be a citizen of the United States, a resident of the state'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'holds no other city or county office'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'No person shall hold two city or county offices, except as expressly provided in this charter or by statute'
+            citation: 'New York City Charter § 1115'
         district:
           county_union: 'nyc-borough-bronx'
         wikidata_position: null
@@ -499,7 +519,12 @@ government_types:
           source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
           quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'Establish and maintain a planning office for the borough to assist the borough president in planning for the growth, improvement and development of the borough; reviewing and making recommendations regarding applications and proposals for the use, development or improvement of land located within the borough'
+            citation: 'New York City Charter § 82(9)'
         pay:
           kind: 'salary'
           amount_cents: 21180000
@@ -515,7 +540,22 @@ government_types:
             source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
             quote: 'There shall be a president of each borough, who shall be a resident thereof at the time of election and remain a resident thereof throughout the term of office.'
             citation: 'New York City Charter § 81(a)'
-        job_restrictions: []
+          - kind: 'other'
+            value: 'no conviction, not vacated or pardoned, of a felony of theft of public funds, federal program bribery, false statements through the office, mail or wire fraud, or extortion'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'no person shall be eligible to be elected to, or hold, the office of mayor, public advocate, comptroller, borough president or council member who has been convicted, provided such conviction has not been vacated pursuant to the criminal procedure law or title 28 of the United States code or pardoned by the governor pursuant to section 4 of article IV of the New York state constitution or the president pursuant to section 2 of article 2 of the United States constitution, of a felony'
+            citation: 'New York City Charter § 1139'
+          - kind: 'other'
+            value: 'a citizen of the United States and a resident of New York'
+            source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
+            quote: 'be a citizen of the United States, a resident of the state'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'holds no other city or county office'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'No person shall hold two city or county offices, except as expressly provided in this charter or by statute'
+            citation: 'New York City Charter § 1115'
         district:
           county_union: 'nyc-borough-kings'
         wikidata_position: null
@@ -573,7 +613,12 @@ government_types:
           source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
           quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'Establish and maintain a planning office for the borough to assist the borough president in planning for the growth, improvement and development of the borough; reviewing and making recommendations regarding applications and proposals for the use, development or improvement of land located within the borough'
+            citation: 'New York City Charter § 82(9)'
         pay:
           kind: 'salary'
           amount_cents: 21180000
@@ -589,7 +634,22 @@ government_types:
             source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
             quote: 'There shall be a president of each borough, who shall be a resident thereof at the time of election and remain a resident thereof throughout the term of office.'
             citation: 'New York City Charter § 81(a)'
-        job_restrictions: []
+          - kind: 'other'
+            value: 'no conviction, not vacated or pardoned, of a felony of theft of public funds, federal program bribery, false statements through the office, mail or wire fraud, or extortion'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'no person shall be eligible to be elected to, or hold, the office of mayor, public advocate, comptroller, borough president or council member who has been convicted, provided such conviction has not been vacated pursuant to the criminal procedure law or title 28 of the United States code or pardoned by the governor pursuant to section 4 of article IV of the New York state constitution or the president pursuant to section 2 of article 2 of the United States constitution, of a felony'
+            citation: 'New York City Charter § 1139'
+          - kind: 'other'
+            value: 'a citizen of the United States and a resident of New York'
+            source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
+            quote: 'be a citizen of the United States, a resident of the state'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'holds no other city or county office'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'No person shall hold two city or county offices, except as expressly provided in this charter or by statute'
+            citation: 'New York City Charter § 1115'
         district:
           county_union: 'nyc-borough-new-york'
         wikidata_position: null
@@ -647,7 +707,12 @@ government_types:
           source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
           quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'Establish and maintain a planning office for the borough to assist the borough president in planning for the growth, improvement and development of the borough; reviewing and making recommendations regarding applications and proposals for the use, development or improvement of land located within the borough'
+            citation: 'New York City Charter § 82(9)'
         pay:
           kind: 'salary'
           amount_cents: 21180000
@@ -663,7 +728,22 @@ government_types:
             source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
             quote: 'There shall be a president of each borough, who shall be a resident thereof at the time of election and remain a resident thereof throughout the term of office.'
             citation: 'New York City Charter § 81(a)'
-        job_restrictions: []
+          - kind: 'other'
+            value: 'no conviction, not vacated or pardoned, of a felony of theft of public funds, federal program bribery, false statements through the office, mail or wire fraud, or extortion'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'no person shall be eligible to be elected to, or hold, the office of mayor, public advocate, comptroller, borough president or council member who has been convicted, provided such conviction has not been vacated pursuant to the criminal procedure law or title 28 of the United States code or pardoned by the governor pursuant to section 4 of article IV of the New York state constitution or the president pursuant to section 2 of article 2 of the United States constitution, of a felony'
+            citation: 'New York City Charter § 1139'
+          - kind: 'other'
+            value: 'a citizen of the United States and a resident of New York'
+            source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
+            quote: 'be a citizen of the United States, a resident of the state'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'holds no other city or county office'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'No person shall hold two city or county offices, except as expressly provided in this charter or by statute'
+            citation: 'New York City Charter § 1115'
         district:
           county_union: 'nyc-borough-queens'
         wikidata_position: null
@@ -721,7 +801,12 @@ government_types:
           source_url: 'https://dos.ny.gov/system/files/documents/2025/01/localgovernmenthandbook_2024.pdf'
           quote: 'but town, county and (with a few exceptions) city elections are contests between local representatives of statewide parties.'
           citation: 'N.Y. Department of State, Local Government Handbook (2024), § 10.1.6'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 1
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'Establish and maintain a planning office for the borough to assist the borough president in planning for the growth, improvement and development of the borough; reviewing and making recommendations regarding applications and proposals for the use, development or improvement of land located within the borough'
+            citation: 'New York City Charter § 82(9)'
         pay:
           kind: 'salary'
           amount_cents: 21180000
@@ -737,7 +822,22 @@ government_types:
             source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
             quote: 'There shall be a president of each borough, who shall be a resident thereof at the time of election and remain a resident thereof throughout the term of office.'
             citation: 'New York City Charter § 81(a)'
-        job_restrictions: []
+          - kind: 'other'
+            value: 'no conviction, not vacated or pardoned, of a felony of theft of public funds, federal program bribery, false statements through the office, mail or wire fraud, or extortion'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'no person shall be eligible to be elected to, or hold, the office of mayor, public advocate, comptroller, borough president or council member who has been convicted, provided such conviction has not been vacated pursuant to the criminal procedure law or title 28 of the United States code or pardoned by the governor pursuant to section 4 of article IV of the New York state constitution or the president pursuant to section 2 of article 2 of the United States constitution, of a felony'
+            citation: 'New York City Charter § 1139'
+          - kind: 'other'
+            value: 'a citizen of the United States and a resident of New York'
+            source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
+            quote: 'be a citizen of the United States, a resident of the state'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'holds no other city or county office'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'No person shall hold two city or county offices, except as expressly provided in this charter or by statute'
+            citation: 'New York City Charter § 1115'
         district:
           county_union: 'nyc-borough-richmond'
         wikidata_position: null

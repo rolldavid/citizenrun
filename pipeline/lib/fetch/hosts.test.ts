@@ -173,6 +173,24 @@ describe('record hosts and the docquery path rule', () => {
     expect(transport.pages().map((req) => req.path)).toEqual(['/dcdev/posted/2032495.fec']);
   });
 
+  it('the records hosts carry their classes', () => {
+    for (const host of ['voteview.com', 'www.govinfo.gov', 'data.openstates.org']) {
+      expect(RECORD_HOST_CLASSES[host], host).toBe('dataset');
+    }
+    for (const host of ['clerk.house.gov', 'www.senate.gov']) {
+      expect(RECORD_HOST_CLASSES[host], host).toBe('adapter');
+      expect(() => {
+        assertHostClass(host, 'adapter');
+      }).not.toThrow();
+      expect(() => {
+        assertHostClass(host, 'dataset');
+      }).toThrow('host_class');
+    }
+    expect(() => {
+      assertHostClass('Clerk.House.gov', 'crawl');
+    }).toThrow('host_class');
+  });
+
   it('a listed host with another class is refused', async () => {
     expect(RECORD_HOST_CLASSES['www.govinfo.gov']).toBe('dataset');
     expect(() => {

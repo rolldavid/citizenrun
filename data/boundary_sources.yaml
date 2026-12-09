@@ -125,3 +125,38 @@
   label_field: CITYCOUNCIL_ID
   label_prefix: 'District '
   format: geojson
+- key: mt-butte-silver-bow-commissioner-districts
+  place_geoid: '3011390'
+  url: https://services.arcgis.com/fx7Bgf8S8sf5BcNs/arcgis/rest/services/Commissioner_Districts/FeatureServer/0/query?where=1%3D1&outFields=District&f=geojson
+  publisher: 'Butte-Silver Bow'
+  licence_text: 'No licence is stated on the layer or its ArcGIS Online item "COMMISSIONER DISTRICTS" (licenseInfo null, accessInformation empty), owned by the government''s own GIS account BSB_GIS; the publisher is Butte-Silver Bow itself.'
+  retrieved_on: 2026-12-08
+  label_field: District
+  label_prefix: 'Butte-Silver Bow Commissioner District '
+  format: geojson
+- key: co-denver-council-districts
+  place_geoid: '0820000'
+  url: https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/arcgis/rest/services/ODC_ADMN_COUNCILDIST_A/FeatureServer/3/query?where=DIST_NUM%20IS%20NOT%20NULL&outFields=DIST_NUM&f=geojson
+  publisher: 'City and County of Denver'
+  licence_text: "USE CONSTRAINTS — The City and County of Denver is not responsible and shall not be liable to any user or recipient for damages of any kind arising out of the use of data or information provided by the City and County of Denver, including the installation of the data or information, its use, or the results obtained from its use. ANY DATA OR INFORMATION PROVIDED BY THE City and County of Denver IS PROVIDED AS IS WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED OR IMPLIED, AND THE RECIPIENT HEREBY WAIVES ANY AND ALL SUCH WARRANTIES, INCLUDING, BUT NOT LIMITED TO, ANY WARANTY AS TO THE ACCURACY OR COMPLETENESS OF THE INFORMATION AND THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE. Data or information provided by the City and County of Denver shall be used and relied upon only at the user's sole risk, and the user agrees to indemnify and hold harmless the City and County of Denver, its officials, officers and employees from any liability arising out of the use, reproduction or dissemination of the data/information provided. NOT FOR ENGINEERING PURPOSES."
+  retrieved_on: 2026-12-08
+  label_field: DIST_NUM
+  label_prefix: 'District '
+  format: geojson
+- key: pa-philadelphia-council-districts
+  place_geoid: '4260000'
+  url: https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Council_Districts_2024/FeatureServer/0/query?where=1%3D1&outFields=*&f=geojson
+  publisher: 'City of Philadelphia'
+  licence_text: 'The City of Philadelphia makes no representation about the accuracy of any specific information in this GIS data and is provided “as is” and without Warranty of any kind. Boundaries are self-reported. The user of this data will assume complete responsibility for any and all occurrences resulting from its use or display and will hold the City of Philadelphia harmless from any and all claims, demands, liabilities, obligations, damages, suits, judgments or settlements, including reasonable costs and attorneys’ fees that arise from use of this data.'
+  retrieved_on: 2026-12-08
+  label_field: district
+  label_prefix: 'District '
+  format: geojson
+- key: dc-washington-wards
+  place_geoid: '1150000'
+  url: https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Administrative_Other_Boundaries_WebMercator/MapServer/53/query?where=1%3D1&outFields=NAME&f=geojson
+  publisher: 'District of Columbia Office of Planning'
+  licence_text: 'This work is licensed under a Creative Commons Attribution 4.0 International License.'
+  retrieved_on: 2026-12-08
+  label_field: NAME
+  format: geojson

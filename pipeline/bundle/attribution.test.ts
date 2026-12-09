@@ -174,7 +174,7 @@ describe('attribution', () => {
     expect(renderRootAttribution(sources)).not.toContain('hidden');
   });
 
-  it('the six spike datasets are not credits', async () => {
+  it('the six spike datasets are credits once their data is shown (CTL-81)', async () => {
     const sources = await loadSources();
     const spike = [
       'voteview-rollcalls',
@@ -189,16 +189,8 @@ describe('attribution', () => {
       const found = sources.find((candidate) => candidate.id === id);
       if (found === undefined) throw new Error(`${id} is not in data/sources.yaml`);
       expect(found.kind).toBe('dataset');
-      expect(found.credit).toBe(false);
-      expect(names.has(found.attribution ?? found.publisher)).toBe(
-        sources.some(
-          (other) =>
-            other.credit !== false &&
-            !other.forbidden &&
-            (other.kind === 'dataset' || other.kind === 'photo_source') &&
-            (other.attribution ?? other.publisher) === (found.attribution ?? found.publisher),
-        ),
-      );
+      expect(found.credit).toBeUndefined();
+      expect(names.has(found.attribution ?? found.publisher)).toBe(true);
     }
     expect(SOURCE_CREDITS).toEqual(sourceCredits(sources));
   });

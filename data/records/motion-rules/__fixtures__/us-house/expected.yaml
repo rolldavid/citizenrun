@@ -49,3 +49,103 @@ house_119_2_286.csv:
   kind: passage
   yes_relation: for_measure
   not_counted_reason: null
+house_118_1_136.xml:
+  roll_call: house:118:1:136
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+house_118_1_201.xml:
+  roll_call: house:118:1:201
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+house_119_1_11.xml:
+  roll_call: house:119:1:11
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+house_119_1_20.xml:
+  roll_call: house:119:1:20
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+house_119_1_21.xml:
+  roll_call: house:119:1:21
+  kind: special_rule
+  yes_relation: none
+  not_counted_reason: motion_kind
+house_119_1_24.xml:
+  roll_call: house:119:1:24
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: null
+house_119_1_32.xml:
+  roll_call: house:119:1:32
+  kind: amendment
+  yes_relation: none
+  not_counted_reason: motion_kind
+house_119_1_223.xml:
+  roll_call: house:119:1:223
+  kind: killing
+  yes_relation: stopped_measure
+  not_counted_reason: motion_kind
+house_119_1_345.xml:
+  roll_call: house:119:1:345
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+house_119_2_8.xml:
+  roll_call: house:119:2:8
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: null
+house_119_2_48.xml:
+  roll_call: house:119:2:48
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+house_119_2_85.xml:
+  roll_call: house:119:2:85
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+house_119_2_114.xml:
+  roll_call: house:119:2:114
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+house_119_2_170.xml:
+  roll_call: house:119:2:170
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+house_119_2_199.xml:
+  roll_call: house:119:2:199
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: null
+house_119_2_201.xml:
+  roll_call: house:119:2:201
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+house_119_2_232.xml:
+  roll_call: house:119:2:232
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: no_version
+house_119_2_282.xml:
+  roll_call: house:119:2:282
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: null
+house_119_2_307.xml:
+  roll_call: house:119:2:307
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: null
+house_119_2_323.xml:
+  roll_call: house:119:2:323
+  kind: passage
+  yes_relation: for_measure
+  not_counted_reason: not_contested

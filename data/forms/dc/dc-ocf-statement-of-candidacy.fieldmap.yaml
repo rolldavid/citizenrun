@@ -1,0 +1,40 @@
+form_id: dc-ocf-statement-of-candidacy
+sha256: 66ee95bb8d79f10946bff6f44ea78e32334fc0e61d698482a8ac712c1973db08
+flatten: true
+rows_per_sheet: null
+# The candidate signs on paper; Date is the date of that signature.
+never_fill:
+  - Date
+fields:
+  - {
+      pdf_name: a Name of Candidate,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'Item 2(a).',
+    }
+  - {
+      pdf_name: Street Address No PO Box Permitted,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: 'Item 2(b); the form permits no post office box.',
+    }
+  - {
+      pdf_name: 3 Party Affiliation,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'Item 3.',
+    }
+  - {
+      pdf_name: 4Office Sought,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Item 4.',
+    }

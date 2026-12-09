@@ -1,0 +1,81 @@
+{
+  "jurisdiction": "WY",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "Wyoming Statutes Title 22: Elections",
+      "url": "https://wyoleg.gov/statutes/compress/title22.pdf",
+      "retrievedOn": "2026-12-09",
+      "sha256": "a7d73bc40f51c3f285d0de2477a441730c08662fc842c3fde720d4baa7eb48a9"
+    },
+    {
+      "id": "calendar",
+      "title": "2025 - 2026 Election Calendar",
+      "url": "https://sos.wyo.gov/Elections/Docs/2026/2026_Election_Calendar.pdf",
+      "retrievedOn": "2026-12-09",
+      "sha256": "4f9539dbe25c844ec85bce3c9555865e94571aa0ef7d1a834299638c9709a818"
+    }
+  ],
+  "reports": [
+    {
+      "source": "calendar",
+      "label": "Campaign Finance Filing: Primary Report (Begins; ends Tue Aug 11)",
+      "state": null,
+      "rule": "wy_statement_state",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-08-11",
+      "periodEnd": null,
+      "recorded": {
+        "filingOpens": "2026-08-04"
+      }
+    },
+    {
+      "source": "calendar",
+      "label": "Campaign Finance Filing Deadline: Primary Report Amendments",
+      "state": null,
+      "rule": "wy_amendment_state",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-08-28",
+      "periodEnd": null,
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Campaign Finance Filing: General Report (Begins; ends Tue Oct 27)",
+      "state": null,
+      "rule": "wy_statement_state",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-27",
+      "periodEnd": null,
+      "recorded": {
+        "filingOpens": "2026-10-20"
+      }
+    },
+    {
+      "source": "calendar",
+      "label": "Campaign Finance Filing Deadline: General Election Report Amendments",
+      "state": null,
+      "rule": "wy_amendment_state",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-11-13",
+      "periodEnd": null,
+      "recorded": {}
+    }
+  ],
+  "notModeled": [],
+  "conflicts": []
+}

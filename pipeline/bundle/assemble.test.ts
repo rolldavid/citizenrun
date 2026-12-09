@@ -1,5 +1,11 @@
-import type { BElectorContest } from '@citizenrun/shared';
-import { BPartySchema } from '@citizenrun/shared';
+import type { BCampaignLink, BElectorContest, BFinanceReportDeadline } from '@citizenrun/shared';
+import {
+  BCampaignLinkSchema,
+  BFinanceReportDeadlineSchema,
+  BPartySchema,
+  campaignLinkSourceKey,
+  financeReportSourceKey,
+} from '@citizenrun/shared';
 import type { BFiling, BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { SourceSnapshot } from '../filings/state-files.ts';
@@ -1001,5 +1007,113 @@ describe('derived facts', () => {
     // after stage 8's.
     expect(state?.facts).toEqual([...(input.filings?.facts ?? []), vacancy]);
     expect(state?.counts['fact_row_missing']).toBe(1);
+  });
+});
+
+describe('finance report deadlines and campaign links', () => {
+  const CHECKED = '2026-11-20T00:00:00.000Z';
+  const STATUTE = 'https://example.test/zz/statutes/finance';
+
+  function report(state: string, dueOn: string): BFinanceReportDeadline {
+    const parts = {
+      state,
+      level: 'county' as const,
+      election_date: '2026-11-03',
+      election_kind: 'general' as const,
+      rule_id: 'zz_pre_general_county',
+      due_on: dueOn,
+    };
+    return BFinanceReportDeadlineSchema.parse({
+      source_key: financeReportSourceKey(parts),
+      ...parts,
+      office_type_ids: null,
+      name: 'Pre-General Report',
+      period_start: null,
+      period_end: null,
+      filed_with: 'local_filing_officer',
+      agency_name: 'County clerk',
+      citation: 'ZZ Stat. 1-1',
+      source_url: STATUTE,
+      quote: 'Each candidate files a report ten days before the general election.',
+      calendar_source_url: null,
+      calendar_agrees: null,
+      checked_at: CHECKED,
+      field_meta: {},
+    });
+  }
+
+  function link(subject: string, url: string): BCampaignLink {
+    return BCampaignLinkSchema.parse({
+      source_key: campaignLinkSourceKey(subject, 'website', url),
+      subject_key: subject,
+      kind: 'website',
+      url,
+      source_kind: 'fec_form1',
+      source_url: 'https://example.test/zz/form1',
+      reachable: true,
+      checked_at: CHECKED,
+      field_meta: {},
+    });
+  }
+
+  function withStages(
+    state: string,
+    reports: readonly BFinanceReportDeadline[],
+    links: readonly BCampaignLink[],
+  ): StateInputs {
+    return {
+      ...stateInputs({ state }),
+      financeReports: {
+        meta: stageMeta('s05-finance-reports', state),
+        finance_report_deadlines: reports,
+      },
+      campaignLinks: { meta: stageMeta('s08-campaign-links', state), campaign_links: links },
+    };
+  }
+
+  it("both files carry each state's rows, sorted by key", () => {
+    const zz = withStages(
+      'ZZ',
+      [report('ZZ', '2026-10-24'), report('ZZ', '2026-10-20')],
+      [link('bioguide:Z000002', 'https://zz-campaign.example.test/')],
+    );
+    const yy = withStages(
+      'YY',
+      [report('YY', '2026-10-24')],
+      [link('bioguide:Z000001', 'https://yy-campaign.example.test/')],
+    );
+    const out = assemble({ ...inputs(zz), states: [zz, yy] });
+    expect(out.states[0]?.rows.finance_report_deadlines?.map((row) => row.due_on)).toEqual([
+      '2026-10-20',
+      '2026-10-24',
+    ]);
+    const rows = combineRows(out.states);
+    expect(rows.finance_report_deadlines?.map((row) => row.source_key)).toEqual([
+      'YY|county|2026-11-03|general|zz_pre_general_county|2026-10-24',
+      'ZZ|county|2026-11-03|general|zz_pre_general_county|2026-10-20',
+      'ZZ|county|2026-11-03|general|zz_pre_general_county|2026-10-24',
+    ]);
+    expect(rows.campaign_links?.map((row) => row.url)).toEqual([
+      'https://yy-campaign.example.test/',
+      'https://zz-campaign.example.test/',
+    ]);
+    for (const row of rows.finance_report_deadlines ?? []) {
+      expect(BFinanceReportDeadlineSchema.safeParse(row).success).toBe(true);
+    }
+  });
+
+  it('a link two states carry is written once', () => {
+    const same = link('bioguide:Z000001', 'https://campaign.example.test/');
+    const zz = withStages('ZZ', [], [same]);
+    const yy = withStages('YY', [], [same]);
+    const rows = combineRows(assemble({ ...inputs(zz), states: [zz, yy] }).states);
+    expect(rows.campaign_links).toEqual([same]);
+  });
+
+  it('a state with no output of either stage has none', () => {
+    const out = assemble(inputs(stateInputs()));
+    expect(out.states[0]?.rows.finance_report_deadlines).toEqual([]);
+    expect(out.states[0]?.rows.campaign_links).toEqual([]);
+    expect(combineRows(out.states).campaign_links).toEqual([]);
   });
 });

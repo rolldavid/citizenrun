@@ -3,6 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative } from 'node:path';
 import {
+  ISSUE_IDS,
   IsoDateSchema,
   SafeUrlSchema,
   SourceKeySchema,
@@ -27,6 +28,13 @@ import {
 } from '@citizenrun/shared/kinds';
 import { FEC_HOSTS, hostAllowed, scanDisplayName } from '@citizenrun/shared/record';
 import { z } from 'zod';
+import {
+  collectProblems,
+  dataFileLabel,
+  parseDataFile,
+  readIfPresentSync,
+  yamlFilesSync,
+} from './data-files-yaml.ts';
 import { DataFileError, parseYamlWith } from './yaml.ts';
 
 /** The folder of the funding files, under the repository root. */
@@ -46,7 +54,7 @@ const FecEntityKeySchema = z
 const PERSON_KEY = /^(bioguide|openstates|wikidata|irs990|roster):\S/;
 
 /** A people key or `filing:<filing key>`. */
-const PersonKeySchema = SourceKeySchema.refine(
+export const PersonKeySchema = SourceKeySchema.refine(
   (key) => PERSON_KEY.test(key) || /^filing:\S/.test(key),
   'not a people key or filing:<filing key>',
 );
@@ -514,6 +522,114 @@ export const RowCorrectionsFileSchema = z
   .superRefine(onePer((entry) => entry.row, 'one entry per row'));
 export type RowCorrection = z.infer<typeof RowCorrectionSchema>;
 
+// --- data/funding/identity-terms.yaml (DATA-funding-identity-terms) ---
+
+export const IdentityTermsFileSchema = z
+  .strictObject({
+    version: z.literal(1),
+    identity_terms: z
+      .array(
+        z
+          .string()
+          .max(60)
+          .regex(/^[A-Z]+( [A-Z]+)*$/, 'not upper-case letters and spaces'),
+      )
+      .min(1)
+      .max(500),
+  })
+  .superRefine((file, ctx) => {
+    const seen = new Set<string>();
+    file.identity_terms.forEach((term, i) => {
+      if (seen.has(term)) issue(ctx, ['identity_terms', i], 'duplicate term');
+      seen.add(term);
+    });
+  });
+export type IdentityTermsFile = z.infer<typeof IdentityTermsFileSchema>;
+
+// --- data/funding/topics/<issue id>.yaml (DATA-funding-topics) ---
+
+const TopicDecisionSchema = z
+  .strictObject({
+    entity: FecEntityKeySchema,
+    status: z.enum(['listed', 'rejected', 'withdrawn']),
+    // `described_by` is not a basis (L-33).
+    basis: z.enum(['name', 'own_statement', 'connected_org_statement']),
+    term: z
+      .string()
+      .max(60)
+      .regex(/^[A-Z][A-Z0-9]*$/, 'not one whole upper-case word')
+      .nullable(),
+    quote: QuoteSchema.nullable(),
+    quote_url: HttpsUrlSchema.nullable(),
+    read_on: IsoDateSchema.nullable(),
+    saved_copy_sha256: Sha256Schema.nullable(),
+    connected_org: z
+      .strictObject({ name: text(300), source: z.enum(['form1', 'api', 'bulk_cm']) })
+      .nullable(),
+    decided_on: IsoDateSchema,
+  })
+  .superRefine((decision, ctx) => {
+    if ((decision.term !== null) !== (decision.basis === 'name')) {
+      issue(ctx, ['term'], 'term is given exactly when the basis is name');
+    }
+    if ((decision.connected_org !== null) !== (decision.basis === 'connected_org_statement')) {
+      issue(
+        ctx,
+        ['connected_org'],
+        'connected_org is given exactly when the basis is connected_org_statement',
+      );
+    }
+    if (decision.status === 'listed' && decision.basis !== 'name') {
+      for (const key of ['quote', 'quote_url', 'read_on', 'saved_copy_sha256'] as const) {
+        if (decision[key] === null)
+          issue(ctx, [key], 'a listed statement carries its quote, URL, date read and saved copy');
+      }
+    }
+  });
+export type TopicDecision = z.infer<typeof TopicDecisionSchema>;
+
+export const FundingTopicsFileSchema = z
+  .strictObject({
+    issue: z.enum(ISSUE_IDS),
+    decisions: z.array(TopicDecisionSchema).max(10_000),
+  })
+  .superRefine((file, ctx) => {
+    const seen = new Set<string>();
+    file.decisions.forEach((decision, i) => {
+      if (seen.has(decision.entity))
+        issue(ctx, ['decisions', i, 'entity'], 'one decision per entity');
+      seen.add(decision.entity);
+    });
+  });
+export type FundingTopicsFile = z.infer<typeof FundingTopicsFileSchema>;
+
+const IDENTITY_TERMS_FILE = 'identity-terms.yaml';
+const TOPICS_DIR = 'topics';
+
+/** `data/funding/identity-terms.yaml`; null when absent. */
+function loadIdentityTerms(dataDir: string): IdentityTermsFile | null {
+  const path = join(dataDir, 'funding', IDENTITY_TERMS_FILE);
+  const textValue = readIfPresentSync(path);
+  return textValue === null ? null : parseDataFile(textValue, path, IdentityTermsFileSchema);
+}
+
+/** Every `data/funding/topics/<issue id>.yaml` by issue id; an absent folder is an empty map. */
+function loadTopics(dataDir: string): ReadonlyMap<string, FundingTopicsFile> {
+  const folder = join(dataDir, 'funding', TOPICS_DIR);
+  const out = new Map<string, FundingTopicsFile>();
+  collectProblems(yamlFilesSync(folder), (name) => {
+    const path = join(folder, name);
+    const file = parseDataFile(readFileSync(path, 'utf8'), path, FundingTopicsFileSchema);
+    if (name !== `${file.issue}.yaml`) {
+      throw new DataFileError([
+        `${dataFileLabel(path)}: issue: the file is not named after its issue`,
+      ]);
+    }
+    out.set(file.issue, file);
+  });
+  return out;
+}
+
 // --- the ten files together ---
 
 /** The ten funding files, by key, with their file names under data/funding/. */
@@ -537,6 +653,11 @@ type FundingFileKey = keyof typeof FUNDING_FILES;
 
 export type FundingFiles = {
   readonly [K in FundingFileKey]: z.infer<(typeof FUNDING_FILES)[K]['schema']>;
+} & {
+  /** `identity-terms.yaml`; null when absent. */
+  readonly identityTerms: IdentityTermsFile | null;
+  /** `topics/<issue id>.yaml` by issue id; empty when the folder is absent. */
+  readonly topics: ReadonlyMap<string, FundingTopicsFile>;
 };
 
 function deepFreeze<T>(value: T): T {
@@ -583,10 +704,34 @@ export function loadFundingDir(dataDir: string): FundingFiles {
       problems.push(...error.problems);
     }
   }
+  const optional: {
+    identityTerms: IdentityTermsFile | null;
+    topics: ReadonlyMap<string, FundingTopicsFile>;
+  } = {
+    identityTerms: null,
+    topics: new Map(),
+  };
+  for (const load of [
+    () => {
+      optional.identityTerms = loadIdentityTerms(dataDir);
+    },
+    () => {
+      optional.topics = loadTopics(dataDir);
+    },
+  ]) {
+    try {
+      load();
+    } catch (error) {
+      if (!(error instanceof DataFileError)) {
+        throw error;
+      }
+      problems.push(...error.problems);
+    }
+  }
   if (problems.length > 0) {
     throw new DataFileError(problems);
   }
-  return deepFreeze(out as FundingFiles);
+  return deepFreeze({ ...(out as Omit<FundingFiles, 'identityTerms' | 'topics'>), ...optional });
 }
 
 /**

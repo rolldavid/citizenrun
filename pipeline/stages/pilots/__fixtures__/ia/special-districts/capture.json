@@ -1,0 +1,26 @@
+{
+  "state": "IA",
+  "counties": [
+    "19153",
+    "19155",
+    "19185"
+  ],
+  "captured_at": "2026-12-08T16:54:28.827Z",
+  "stage1_finished_at": "2026-12-06T18:18:23.049Z",
+  "stage2_finished_at": null,
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 24,
+    "districts": 35,
+    "district_fallbacks": 20,
+    "geometry": 35,
+    "listing": 23,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept Polk, Pottawattamie and Wayne counties, 20 special districts (one or more per block, four that no block classifies) and the state jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the family has none.",
+    "Set every listing row title to null: the listing names contact people there."
+  ]
+}

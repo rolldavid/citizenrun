@@ -5,10 +5,12 @@ import { execFile, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
 import {
   BDistrictFallbackSchema,
+  BCampaignLinkSchema,
   BDistrictRegistrationSchema,
   BDistrictSchema,
   BElectionSchema,
   BElectorContestSchema,
+  BFinanceReportDeadlineSchema,
   BFilingSchema,
   BFilingTrackSchema,
   BFormSchema,
@@ -869,6 +871,31 @@ export async function runBundle(
         rows: encoded.rows,
       });
       fileRows['district_registrations'] = encoded.rows;
+    }
+    // From revision 15, the report deadlines and the campaign links (B-finance_report_deadlines,
+    // B-campaign_links), after the registered voters.
+    if (FILE_FIRST_REVISION.finance_report_deadlines <= deps.writerRevision) {
+      for (const [name, list, schema] of [
+        [
+          'finance_report_deadlines',
+          rows.finance_report_deadlines ?? [],
+          BFinanceReportDeadlineSchema,
+        ],
+        ['campaign_links', rows.campaign_links ?? [], BCampaignLinkSchema],
+      ] as const) {
+        const encoded = encodeFile(list as readonly unknown[], schema, name);
+        const path = `${name}.ndjson.gz`;
+        await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+        files.push({
+          name,
+          state: null,
+          path,
+          sha256: encoded.sha256,
+          bytes: encoded.bytes.byteLength,
+          rows: encoded.rows,
+        });
+        fileRows[name] = encoded.rows;
+      }
     }
     const rules = new Map<
       string,

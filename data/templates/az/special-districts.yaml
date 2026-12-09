@@ -1,0 +1,368 @@
+schema_version: 1
+state: 'AZ'
+calendar_pages:
+  - url: 'https://www.mohave.gov/departments/elections/candidate-forms/'
+    scope: 'special_district'
+    notes: 'Mohave County Elections: the nonpartisan special district candidate checklist with the filing dates of each general election'
+special_districts:
+  # Fire districts (A.R.S. Title 48, chapter 5). A district board has three or five members by the
+  # board of supervisors' population estimate, or seven by its own vote (48-803(A)), so only the
+  # noncontiguous county island fire districts, whose five-member board 48-852 fixes, have a
+  # count; every other fire district gets the placeholder office (PIPE-expand step 3).
+  - key: 'fire-district'
+    enabling_statute:
+      value: 'A.R.S. Title 48, chapter 5 (fire districts)'
+      source_url: 'https://www.azleg.gov/ars/48/00802.htm'
+      quote: 'Elections, other than special elections to fill a vacancy or elections to merge or dissolve fire districts, shall be held on the first Tuesday after the first Monday in November of the first even numbered year following the year the district is declared organized by the board of supervisors and every two years thereafter on the first Tuesday after the first Monday in November.'
+      citation: 'A.R.S. § 48-802(D)(3)'
+    elected:
+      value: true
+      source_url: 'https://www.azleg.gov/ars/48/00802.htm'
+      quote: 'The person or persons within the district or precinct, as applicable, receiving the highest number of votes shall be declared elected.'
+      citation: 'A.R.S. § 48-802(D)(1)'
+    classifier:
+      function_names: ['24 - LOCAL FIRE PROTECTION']
+      name_patterns: ['^(?!.*\bauthority\b).*\bfire\b']
+    offices:
+      - key: 'county-island-fire-district-board'
+        office_type: 'fire-district-board'
+        applies_to:
+          name_pattern: '\bcounty island fire district$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.azleg.gov/ars/48/00852.htm'
+            quote: 'A fire district formed pursuant to this article shall be governed by a five member elected board'
+            citation: 'A.R.S. § 48-852(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.azleg.gov/ars/48/00803.htm'
+          quote: 'for a noncontiguous county island fire district formed pursuant to section 48-851, the board shall consist of five members.'
+          citation: 'A.R.S. § 48-803(A)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/48/00852.htm'
+          quote: "Thereafter, the term of office of each district board member shall be four years from the first day of the month next following such member's election."
+          citation: 'A.R.S. § 48-852(E)'
+        term_limit_terms: null
+        schedule: 'az_district_fire'
+        track_set: 'az_district_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.azleg.gov/ars/48/00802.htm'
+          quote: 'The names of all nominated persons for office within the district or precinct, as applicable, shall appear on the ballot without partisan designation.'
+          citation: 'A.R.S. § 48-802(D)(6)'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.azleg.gov/ars/48/00852.htm'
+          quote: 'Members of the district board shall serve without compensation, but may be reimbursed for actual expenses incurred in performing duties required by law.'
+          citation: 'A.R.S. § 48-852(C)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector of the fire district, during the whole term'
+            source_url: 'https://www.azleg.gov/ars/48/00802.htm'
+            quote: 'Candidates must be, and during incumbency must remain, qualified electors of the fire district'
+            citation: 'A.R.S. § 48-802(D)(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/48/00852.htm'
+          quote: 'Of the members first elected to the district board, the three people receiving the first, second and third highest number of votes shall be elected to four year terms, and the two people receiving the fourth and fifth highest number of votes shall be elected to two year terms.'
+          citation: 'A.R.S. § 48-852(E)'
+  # Irrigation water delivery districts (chapter 20): every owner of land votes by acreage.
+  - key: 'irrigation-water-delivery-district'
+    enabling_statute:
+      value: 'A.R.S. Title 48, chapter 20 (irrigation water delivery districts)'
+      source_url: 'https://www.azleg.gov/ars/48/03441.htm'
+      quote: 'The management and control of an irrigation water delivery district is vested in a board of trustees which shall consist of three persons who are landowners within the district.'
+      citation: 'A.R.S. § 48-3441(A)'
+    elected:
+      value: false
+      source_url: 'https://www.azleg.gov/ars/48/03444.htm'
+      quote: 'Every owner of land within the district shall be qualified to vote at the election and shall be entitled to cast one vote for each one-fifth acre of land owned by him.'
+      citation: 'A.R.S. § 48-3444(D)'
+    classifier:
+      function_names:
+        - '64 - IRRIGATION'
+        - '91 - WATER SUPPLY UTILITY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns: ['\biwdd\b|water deliv|irrigation water dist']
+    offices: []
+  # Irrigation and water conservation districts (chapter 19): only holders of title to land vote.
+  - key: 'irrigation-district'
+    enabling_statute:
+      value: 'A.R.S. Title 48, chapter 19 (irrigation and water conservation districts)'
+      source_url: 'https://www.azleg.gov/ars/48/02901.htm'
+      quote: 'All irrigation districts organized under the laws of this state are declared to be municipal corporations for all purposes.'
+      citation: 'A.R.S. § 48-2901'
+    elected:
+      value: false
+      source_url: 'https://www.azleg.gov/ars/48/02917.htm'
+      quote: 'He is a holder of title or evidence of title, including receipts or other evidence of the rights of entry-men on lands under any law of the United States or this state, to land in the district, and has possessed such qualifications for ninety days immediately preceding the date of such election.'
+      citation: 'A.R.S. § 48-2917(A)(1)'
+    classifier:
+      function_names:
+        - '64 - IRRIGATION'
+        - '51 - DRAINAGE'
+        - '91 - WATER SUPPLY UTILITY'
+        - '92 - ELECTRIC POWER UTILITY'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns: ['\birrigation\b.*\bdist(rict)?\b']
+    offices: []
+  # Hospital districts (chapter 13): five directors with four-year terms, elected in even years.
+  # Of the three dates 48-1908(B) allows, only the November general election is a consolidated
+  # election date the board of supervisors may hold an election on (16-204, 16-205(B)).
+  - key: 'hospital-district'
+    enabling_statute:
+      value: 'A.R.S. Title 48, chapter 13 (hospital districts)'
+      source_url: 'https://www.azleg.gov/ars/48/01908.htm'
+      quote: 'The board of directors of the district shall be composed of five citizens who are resident real property owners within the district, none of whom is an elective or appointive state, county or city official.'
+      citation: 'A.R.S. § 48-1908(A)'
+    elected:
+      value: true
+      source_url: 'https://www.azleg.gov/ars/48/01908.htm'
+      quote: 'Candidates for a district board office shall file nominating petitions with the board of supervisors as prescribed by title 16, chapter 3.'
+      citation: 'A.R.S. § 48-1908(C)'
+    classifier:
+      function_names: ['40 - HOSPITALS', '32 - HEALTH']
+      name_patterns: ['^(?!.*special health care).*\bhospital district\b']
+    offices:
+      - key: 'hospital-district-directors'
+        office_type: 'hospital-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.azleg.gov/ars/48/01908.htm'
+            quote: 'The board of directors of the district shall be composed of five citizens who are resident real property owners within the district, none of whom is an elective or appointive state, county or city official.'
+            citation: 'A.R.S. § 48-1908(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.azleg.gov/ars/48/01908.htm'
+          quote: 'The board of directors of the district shall be composed of five citizens who are resident real property owners within the district, none of whom is an elective or appointive state, county or city official.'
+          citation: 'A.R.S. § 48-1908(A)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/48/01908.htm'
+          quote: 'Directors shall serve four year terms beginning on the first day of the month immediately following declaration of election to office.'
+          citation: 'A.R.S. § 48-1908(B)'
+        term_limit_terms: null
+        schedule: 'az_district_hospital'
+        track_set: 'az_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a resident real property owner within the district who holds no elective or appointive state, county or city office'
+            source_url: 'https://www.azleg.gov/ars/48/01908.htm'
+            quote: 'The board of directors of the district shall be composed of five citizens who are resident real property owners within the district, none of whom is an elective or appointive state, county or city official.'
+            citation: 'A.R.S. § 48-1908(A)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/48/01908.htm'
+          quote: 'Elections shall be held on either the fourth Tuesday in February, the second Tuesday in June or the first Tuesday after the first Monday in November of every even numbered year.'
+          citation: 'A.R.S. § 48-1908(B)'
+  # Special health care districts (chapter 31): five directors elected on the dates of 16-204;
+  # staggered four-year terms in the county of two million or more, unstaggered elsewhere.
+  - key: 'special-health-care-district'
+    enabling_statute:
+      value: 'A.R.S. Title 48, chapter 31 (special health care districts)'
+      source_url: 'https://www.azleg.gov/ars/48/05502.htm'
+      quote: 'The board of directors of a special health care district organized under this chapter shall consist of five citizens who are resident real property owners in the district and who are qualified electors in the district, and none of whom is an elective or appointive state or county official.'
+      citation: 'A.R.S. § 48-5502(A)'
+    elected:
+      value: true
+      source_url: 'https://www.azleg.gov/ars/48/05503.htm'
+      quote: 'Elections shall be held as prescribed in section 16-204.'
+      citation: 'A.R.S. § 48-5503(C)'
+    classifier:
+      function_names: ['40 - HOSPITALS', '32 - HEALTH']
+      name_patterns: ['\bspecial health care district\b']
+    offices:
+      - key: 'maricopa-special-health-care-district-directors'
+        office_type: 'hospital-district-board'
+        applies_to:
+          name_pattern: '^Maricopa County Special Health Care District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.azleg.gov/ars/48/05502.htm'
+            quote: 'The board of directors of a special health care district organized under this chapter shall consist of five citizens who are resident real property owners in the district and who are qualified electors in the district, and none of whom is an elective or appointive state or county official.'
+            citation: 'A.R.S. § 48-5502(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.azleg.gov/ars/48/05502.htm'
+          quote: 'The board of directors of a special health care district organized under this chapter shall consist of five citizens who are resident real property owners in the district and who are qualified electors in the district, and none of whom is an elective or appointive state or county official.'
+          citation: 'A.R.S. § 48-5502(A)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/48/05503.htm'
+          quote: 'For a special health care district established pursuant to section 48-5501.01 in a county with a population of two million or more persons, directors shall serve staggered four year terms of office beginning on the first Monday immediately following the declaration of election to office.'
+          citation: 'A.R.S. § 48-5503(A)'
+        term_limit_terms: null
+        schedule: 'az_district_general'
+        track_set: 'az_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a resident real property owner and qualified elector in the district who holds no elective or appointive state or county office'
+            source_url: 'https://www.azleg.gov/ars/48/05502.htm'
+            quote: 'The board of directors of a special health care district organized under this chapter shall consist of five citizens who are resident real property owners in the district and who are qualified electors in the district, and none of whom is an elective or appointive state or county official.'
+            citation: 'A.R.S. § 48-5502(A)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/48/05503.htm'
+          quote: 'For a special health care district established pursuant to section 48-5501.01 in a county with a population of two million or more persons, directors shall serve staggered four year terms of office beginning on the first Monday immediately following the declaration of election to office.'
+          citation: 'A.R.S. § 48-5503(A)'
+      - key: 'special-health-care-district-directors'
+        office_type: 'hospital-district-board'
+        applies_to:
+          name_pattern: '^(?!Maricopa County Special Health Care District$).*$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.azleg.gov/ars/48/05502.htm'
+            quote: 'The board of directors of a special health care district organized under this chapter shall consist of five citizens who are resident real property owners in the district and who are qualified electors in the district, and none of whom is an elective or appointive state or county official.'
+            citation: 'A.R.S. § 48-5502(A)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.azleg.gov/ars/48/05502.htm'
+          quote: 'The board of directors of a special health care district organized under this chapter shall consist of five citizens who are resident real property owners in the district and who are qualified electors in the district, and none of whom is an elective or appointive state or county official.'
+          citation: 'A.R.S. § 48-5502(A)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/48/05503.htm'
+          quote: 'For all other special health care districts, directors shall serve nonstaggered four year terms of office beginning on the first Monday immediately following the declaration of election to office.'
+          citation: 'A.R.S. § 48-5503(B)'
+        term_limit_terms: null
+        schedule: 'az_district_general'
+        track_set: 'az_district_nonpartisan'
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a resident real property owner and qualified elector in the district who holds no elective or appointive state or county office'
+            source_url: 'https://www.azleg.gov/ars/48/05502.htm'
+            quote: 'The board of directors of a special health care district organized under this chapter shall consist of five citizens who are resident real property owners in the district and who are qualified electors in the district, and none of whom is an elective or appointive state or county official.'
+            citation: 'A.R.S. § 48-5502(A)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # Electrical districts (chapter 12): the property taxpayers who own land in the district vote.
+  - key: 'electrical-district'
+    enabling_statute:
+      value: 'A.R.S. Title 48, chapter 12 (electrical districts)'
+      source_url: 'https://www.azleg.gov/ars/48/01742.htm'
+      quote: 'The annual election of directors shall be held on the second Saturday in January of each year.'
+      citation: 'A.R.S. § 48-1742(A)'
+    elected:
+      value: false
+      source_url: 'https://www.azleg.gov/ars/48/01713.htm'
+      quote: 'The property taxpayers of the district who own real property in the district that is or may be beneficially served by the district and who possess the qualifications required of electors under the general election laws, except as to residency.'
+      citation: 'A.R.S. § 48-1713(A)(1)'
+    classifier:
+      function_names: ['92 - ELECTRIC POWER UTILITY']
+      name_patterns: ['\belectric(al)? district\b']
+    offices: []
+  # The regional transportation authority (chapter 30): its board is the regional council's members.
+  - key: 'regional-transportation-authority'
+    enabling_statute:
+      value: 'A.R.S. Title 48, chapter 30 (regional transportation authority)'
+      source_url: 'https://www.azleg.gov/ars/48/05302.htm'
+      quote: 'A regional transportation authority is established in a county with a population of more than four hundred thousand but less than one million two hundred thousand persons.'
+      citation: 'A.R.S. § 48-5302(A)'
+    elected:
+      value: false
+      source_url: 'https://www.azleg.gov/ars/48/05303.htm'
+      quote: 'The government of the authority is vested in a board of directors composed of the members of the regional council of governments that are from the county that established the authority'
+      citation: 'A.R.S. § 48-5303(A)'
+    classifier:
+      function_names: ['99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['\bregional transportation authority\b']
+    offices: []
+  # Agricultural improvement districts (chapter 17): only owners of record of real property vote.
+  - key: 'agricultural-improvement-district'
+    enabling_statute:
+      value: 'A.R.S. Title 48, chapter 17 (agricultural improvement districts)'
+      source_url: 'https://www.azleg.gov/ars/48/02383.htm'
+      quote: 'The petition for organization of the district may provide that each owner of land shall have one vote, or may provide for voting on an acreage basis.'
+      citation: 'A.R.S. § 48-2383(A)'
+    elected:
+      value: false
+      source_url: 'https://www.azleg.gov/ars/48/02309.htm'
+      quote: "The owner of record is the owner of the real property on the one hundredth day before the election as shown on the records of the county recorder's office."
+      citation: 'A.R.S. § 48-2309(B)'
+    classifier:
+      function_names: ['92 - ELECTRIC POWER UTILITY']
+      name_patterns: ['\bagricultural improvement\b']
+    offices: []
+  # Power districts (chapter 11): only owners of taxed real property in the district vote.
+  - key: 'power-district'
+    enabling_statute:
+      value: 'A.R.S. Title 48, chapter 11 (power districts)'
+      source_url: 'https://www.azleg.gov/ars/48/01571.htm'
+      quote: 'The regular election of the district for the purpose of electing a board of directors shall be held on the first Tuesday after the first Monday in December of each alternate year'
+      citation: 'A.R.S. § 48-1571'
+    elected:
+      value: false
+      source_url: 'https://www.azleg.gov/ars/48/01508.htm'
+      quote: 'No person shall be entitled to vote at any election held under the provisions of this chapter unless he possesses all the qualifications required of electors for state offices under the general election laws, and is the owner of real property located within the boundaries of the district on which he has paid taxes as shown by the county tax roll next preceding the date of the election.'
+      citation: 'A.R.S. § 48-1508(A)'
+    classifier:
+      function_names: ['92 - ELECTRIC POWER UTILITY']
+      name_patterns: ['\bpower district\b']
+    offices: []

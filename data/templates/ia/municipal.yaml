@@ -1,0 +1,266 @@
+# Iowa: municipalities and townships (the municipal fragment, D-950).
+schema_version: 1
+state: IA
+government_types:
+  - key: city
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.legis.iowa.gov/docs/code/376.1.pdf
+      quote: A city shall hold a regular city election on the first Tuesday after the first Monday in November of each odd-numbered year.
+      citation: Iowa Code § 376.1(1)
+    offices:
+      # The City of Des Moines: a mayor, two members at large and one member from each of four wards,
+      # as the city's own council page states them.
+      - key: des-moines-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Des Moines city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.dsm.city/government/city_council/index.php
+            quote: The City of Des Moines government operates in a Council-Manager form of government, where Des Moines voters elect a Mayor, two at-large representatives, and a representative from each of the city's four wards.
+            citation: City of Des Moines, City Council
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.dsm.city/government/city_council/index.php
+          quote: The City of Des Moines government operates in a Council-Manager form of government, where Des Moines voters elect a Mayor, two at-large representatives, and a representative from each of the city's four wards.
+          citation: City of Des Moines, City Council
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ia_muni_regular
+        track_set: ia_muni_petition
+        partisan:
+          value: false
+          source_url: https://www.legis.iowa.gov/docs/code/376.5.pdf
+          quote: The published notice must list the names of all candidates, and must not contain any party designations.
+          citation: Iowa Code § 376.5
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: eligible elector of the city
+            source_url: https://www.legis.iowa.gov/docs/code/376.4.pdf
+            quote: An eligible elector of a city may become a candidate for an elective city office
+            citation: Iowa Code § 376.4(1)(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: des-moines-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Des Moines city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.dsm.city/government/city_council/index.php
+            quote: The City of Des Moines government operates in a Council-Manager form of government, where Des Moines voters elect a Mayor, two at-large representatives, and a representative from each of the city's four wards.
+            citation: City of Des Moines, City Council
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://www.dsm.city/government/city_council/index.php
+          quote: The City of Des Moines government operates in a Council-Manager form of government, where Des Moines voters elect a Mayor, two at-large representatives, and a representative from each of the city's four wards.
+          citation: City of Des Moines, City Council
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ia_muni_regular
+        track_set: ia_muni_petition
+        partisan:
+          value: false
+          source_url: https://www.legis.iowa.gov/docs/code/376.5.pdf
+          quote: The published notice must list the names of all candidates, and must not contain any party designations.
+          citation: Iowa Code § 376.5
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: eligible elector of the city
+            source_url: https://www.legis.iowa.gov/docs/code/376.4.pdf
+            quote: An eligible elector of a city may become a candidate for an elective city office
+            citation: Iowa Code § 376.4(1)(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: des-moines-council-wards
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Des Moines city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 4
+            source_url: https://www.dsm.city/government/city_council/index.php
+            quote: The City of Des Moines government operates in a Council-Manager form of government, where Des Moines voters elect a Mayor, two at-large representatives, and a representative from each of the city's four wards.
+            citation: City of Des Moines, City Council
+          label_pattern: Ward {n}
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ia_muni_regular
+        track_set: ia_muni_petition
+        partisan:
+          value: false
+          source_url: https://www.legis.iowa.gov/docs/code/376.5.pdf
+          quote: The published notice must list the names of all candidates, and must not contain any party designations.
+          citation: Iowa Code § 376.5
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: eligible elector of the city
+            source_url: https://www.legis.iowa.gov/docs/code/376.4.pdf
+            quote: An eligible elector of a city may become a candidate for an elective city office
+            citation: Iowa Code § 376.4(1)(a)
+          - kind: residency
+            value: resident of the ward when the petition is filed and at the election
+            source_url: https://www.legis.iowa.gov/docs/code/376.4.pdf
+            quote: An individual is not eligible for election from a ward unless the individual is a resident of the ward at the time the individual files the petition and at the time of election.
+            citation: Iowa Code § 376.4(1)(b)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Every other city: the mayor-council form a city has from its incorporation until it adopts
+      # another (Iowa Code 372.1(2)), with the mayor and five council members at large of 372.4(1)(a)
+      # and the two-year terms of 376.2(2).
+      - key: mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?!Des Moines city$).* city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.legis.iowa.gov/docs/code/372.4.pdf
+            quote: A city governed by the mayor-council form has a mayor and five council members elected at large, unless the council representation plan is changed pursuant to section 372.13, subsection 11.
+            citation: Iowa Code § 372.4(1)(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.legis.iowa.gov/docs/code/372.4.pdf
+          quote: A city governed by the mayor-council form has a mayor and five council members elected at large, unless the council representation plan is changed pursuant to section 372.13, subsection 11.
+          citation: Iowa Code § 372.4(1)(a)
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.legis.iowa.gov/docs/code/376.2.pdf
+          quote: Except as otherwise provided by state law or the city charter, terms for elective offices are two years.
+          citation: Iowa Code § 376.2(2)
+        term_limit_terms: null
+        schedule: ia_muni_regular
+        track_set: ia_muni_petition
+        partisan:
+          value: false
+          source_url: https://www.legis.iowa.gov/docs/code/376.5.pdf
+          quote: The published notice must list the names of all candidates, and must not contain any party designations.
+          citation: Iowa Code § 376.5
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: eligible elector of the city
+            source_url: https://www.legis.iowa.gov/docs/code/376.4.pdf
+            quote: An eligible elector of a city may become a candidate for an elective city office
+            citation: Iowa Code § 376.4(1)(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?!Des Moines city$).* city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.legis.iowa.gov/docs/code/372.4.pdf
+            quote: A city governed by the mayor-council form has a mayor and five council members elected at large, unless the council representation plan is changed pursuant to section 372.13, subsection 11.
+            citation: Iowa Code § 372.4(1)(a)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.legis.iowa.gov/docs/code/372.4.pdf
+          quote: A city governed by the mayor-council form has a mayor and five council members elected at large, unless the council representation plan is changed pursuant to section 372.13, subsection 11.
+          citation: Iowa Code § 372.4(1)(a)
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.legis.iowa.gov/docs/code/376.2.pdf
+          quote: Except as otherwise provided by state law or the city charter, terms for elective offices are two years.
+          citation: Iowa Code § 376.2(2)
+        term_limit_terms: null
+        schedule: ia_muni_regular
+        track_set: ia_muni_petition
+        partisan:
+          value: false
+          source_url: https://www.legis.iowa.gov/docs/code/376.5.pdf
+          quote: The published notice must list the names of all candidates, and must not contain any party designations.
+          citation: Iowa Code § 376.5
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: eligible elector of the city
+            source_url: https://www.legis.iowa.gov/docs/code/376.4.pdf
+            quote: An eligible elector of a city may become a candidate for an elective city office
+            citation: Iowa Code § 376.4(1)(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+calendar_pages:
+  - url: https://www.polkcountyiowa.gov/county-auditor/
+    scope: city
+    notes: The Polk County Auditor, commissioner of elections for Des Moines and the county's other cities.
+  - url: https://johnsoncountyiowa.gov/november-4-2025-city-and-school-election
+    scope: city
+    notes: The Johnson County Auditor's page for the regular city election, with each city's filing periods and offices.

@@ -18,6 +18,7 @@ import type {
   ElectionView,
   FieldMeta,
   FilingTrack,
+  FinanceReportView,
   RunPlan,
   RunPlanStep,
   RunPlanTemplate,
@@ -30,6 +31,7 @@ import { loadElectionViews } from '../civic/loaders.ts';
 import type { CivicReadContext } from '../civic/loaders.ts';
 import { filingStatusFor } from '../offices/filing-status.ts';
 import { ballotOptions, loadBallotContext, selectBallot } from './ballot-select.ts';
+import { loadRunPlanFinanceReports } from './finance-reports.ts';
 import type { BallotContext, BallotSelection } from './ballot-select.ts';
 import { sheetsToPrint } from './petition.ts';
 
@@ -75,6 +77,8 @@ export type RunPlanContext = {
   selection: BallotSelection;
   election: ElectionView | null;
   rowsPerSheet: number | null;
+  /** The selected election's report deadlines (loadRunPlanFinanceReports). */
+  financeReports: FinanceReportView[];
 };
 
 type StoredEligibility = {
@@ -214,7 +218,7 @@ function rowsPerSheetOf(fieldMap: Record<string, unknown> | null): number | null
   return typeof value === 'number' && Number.isInteger(value) && value >= 1 ? value : null;
 }
 
-/** The four reads of L-run-plan: the office, the ballot context (unless given), the selected election and the petition form. */
+/** The reads of L-run-plan: the office, the ballot context (unless given), the selected election, its report deadlines and the petition form. */
 export async function loadRunPlanContext(
   db: Db | Tx,
   declaration: RunPlanDeclaration,
@@ -233,6 +237,13 @@ export async function loadRunPlanContext(
     electionId === null
       ? null
       : ((await loadElectionViews(db, { ids: [electionId], now, ctx })).get(electionId) ?? null);
+  const financeReports = await loadRunPlanFinanceReports(db, {
+    officeId: declaration.officeId,
+    election:
+      election === null ? null : { electionDate: election.electionDate, kind: election.kind },
+    now,
+    ctx,
+  });
   const petitionForm = forms.find((form) => form.kind === 'petition');
   return {
     declaration,
@@ -241,6 +252,7 @@ export async function loadRunPlanContext(
     selection,
     election,
     rowsPerSheet: petitionForm === undefined ? null : rowsPerSheetOf(petitionForm.fieldMap),
+    financeReports,
   };
 }
 
@@ -469,10 +481,11 @@ export function assembleRunPlan(
     ]),
     noticeKey: 'common:confirmBeforeFiling',
     filed: planState.filed,
+    financeReports: ctx.financeReports,
   };
 }
 
-/** The RunPlan of one declaration (L-run-plan); reads four times at most and writes nothing. */
+/** The RunPlan of one declaration (L-run-plan); reads five times at most and writes nothing. */
 export async function buildRunPlan(
   db: Db | Tx,
   declaration: RunPlanDeclaration,

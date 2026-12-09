@@ -67,3 +67,8 @@ families:
     examples:
       counted: []
       not_counted: []
+money:
+  subject: Israel
+  scan_terms: []
+  exclusions: []
+  approved_on: null

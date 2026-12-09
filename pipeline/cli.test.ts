@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { RunRecordSchema } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SampleTooLarge } from './bundle/sample.ts';
@@ -19,6 +19,7 @@ import type { DataBucket } from './lib/bucket.ts';
 import { validateDataFiles } from './lib/data-files.ts';
 import { dataDir, repoRoot } from './lib/paths.ts';
 import type { StageModule, StageOptions } from './lib/runner.ts';
+import type { OpenstatesStageOptions } from './records/openstates.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { captureLogger } from './testing/capture-log.ts';
 import { FakeAi } from './testing/fakes/ai.ts';
@@ -214,6 +215,8 @@ describe('the command line', () => {
         'contests',
         'expand',
         'deadlines',
+        'finance-reports',
+        'campaign-links',
         'people',
         'local-bodies',
         'results',
@@ -265,6 +268,8 @@ describe('the command line', () => {
         'owner-saves load',
         'owner-saves list',
         'ops-snapshot',
+        'records-congress',
+        'records-openstates',
       ].sort(),
     );
   });
@@ -1118,7 +1123,11 @@ describe('contests-measure', () => {
 describe('the data files at the start of every command', () => {
   it('a phrase file with an altered seed stops any command with exit 1 naming the power', async () => {
     const copy = join(dir, 'data');
-    await cp(dataDir(), copy, { recursive: true });
+    // The data files' check never reads a `__fixtures__/` folder, so the copy leaves them out.
+    await cp(dataDir(), copy, {
+      recursive: true,
+      filter: (source) => !source.split(sep).includes('__fixtures__'),
+    });
     const file = join(copy, 'power-phrases.yaml');
     const text = await readFile(file, 'utf8');
     await writeFile(file, text.replace('who decides sentences', 'who decides the sentences'));
@@ -1479,5 +1488,129 @@ describe('the run record', () => {
       expect(events(lines, 'cli.done')).toHaveLength(1);
     }
     expect(bucketCalls.records).toEqual([]);
+  });
+});
+
+describe('the records ingest commands', () => {
+  /** Both ingest stages as stubs that record each state they run and the options they were made with. */
+  function recordsStubs() {
+    const made: OpenstatesStageOptions[] = [];
+    const ran: string[] = [];
+    const stub = (id: 's13-records-congress' | 's13-records-openstates'): StageModule => ({
+      id,
+      milestone: 15,
+      blockingChecks: [],
+      states: () => Promise.resolve([]),
+      run(_ctx, state) {
+        ran.push(`${id}:${state}`);
+        return Promise.resolve({ files: [], checks: [], datasets: {} });
+      },
+    });
+    const recordsStages = (opts: OpenstatesStageOptions) => {
+      made.push(opts);
+      return { congress: stub('s13-records-congress'), openstates: stub('s13-records-openstates') };
+    };
+    return { made, ran, recordsStages };
+  }
+
+  it('records-openstates without --state exits 2', async () => {
+    const stubs = recordsStubs();
+    const { deps } = fixtureDeps({ recordsStages: stubs.recordsStages });
+    expect(await main(['records-openstates'], deps)).toBe(2);
+    expect(await main(['records-openstates', '--dry-run'], deps)).toBe(2);
+    expect(stubs.ran).toEqual([]);
+  });
+
+  it('--from-restore without --month exits 2', async () => {
+    const stubs = recordsStubs();
+    const { deps, lines } = fixtureDeps({ recordsStages: stubs.recordsStages });
+    expect(await main(['records-openstates', '--state', 'NC', '--from-restore', dir], deps)).toBe(
+      2,
+    );
+    expect(events(lines, 'cli.missing_month')).toHaveLength(1);
+    // A month that is not YYYY-MM, or a month without --from-restore, is a usage error.
+    expect(
+      await main(
+        ['records-openstates', '--state', 'NC', '--from-restore', dir, '--month', '2026-13'],
+        deps,
+      ),
+    ).toBe(2);
+    expect(await main(['records-openstates', '--state', 'NC', '--month', '2026-11'], deps)).toBe(2);
+    expect(stubs.ran).toEqual([]);
+  });
+
+  it('an unknown state exits 2 with cli.bad_state', async () => {
+    const stubs = recordsStubs();
+    const { deps, lines } = fixtureDeps({ recordsStages: stubs.recordsStages });
+    expect(await main(['records-openstates', '--state', 'ZZ'], deps)).toBe(2);
+    expect(await main(['records-openstates', '--state=NC,CA', '--dry-run'], deps)).toBe(2);
+    expect(await main(['records-openstates', '--state', 'all'], deps)).toBe(2);
+    expect(events(lines, 'cli.bad_state')).toHaveLength(3);
+    expect(stubs.ran).toEqual([]);
+  });
+
+  it('records-congress is listed in the usage text', async () => {
+    const { deps } = fixtureDeps();
+    expect(await main(['--help'], deps)).toBe(0);
+    const help = printed.join('\n');
+    expect(help).toContain('  records-congress [--dry-run]\n');
+    expect(help).toContain(
+      '  records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>]',
+    );
+  });
+
+  it('--state pilots --plan-out writes the five pilot states in sort order', async () => {
+    const stubs = recordsStubs();
+    const { deps } = fixtureDeps({
+      recordsStages: stubs.recordsStages,
+      loadEnv: () => {
+        throw new Error('a plan reads no environment');
+      },
+    });
+    const out = join(dir, 'plan.json');
+    expect(await main(['records-openstates', '--state', 'pilots', '--plan-out', out], deps)).toBe(
+      0,
+    );
+    expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({
+      states: ['NC', 'WA', 'TX', 'LA', 'VA'],
+    });
+    const inline = join(dir, 'inline.json');
+    expect(await main(['records-openstates', '--state=pilots', '--plan-out', inline], deps)).toBe(
+      0,
+    );
+    expect(JSON.parse(await readFile(inline, 'utf8'))).toEqual({
+      states: ['NC', 'WA', 'TX', 'LA', 'VA'],
+    });
+    expect(stubs.ran).toEqual([]);
+  });
+
+  it('records-openstates runs the states it names with one stage made for them, and a restore', async () => {
+    bucketCalls.memory = true;
+    const stubs = recordsStubs();
+    const { deps } = fixtureDeps({ recordsStages: stubs.recordsStages });
+    expect(await main(['records-openstates', '--state', 'TX,NC', '--dry-run'], deps)).toBe(0);
+    expect(stubs.made).toEqual([{ states: ['TX', 'NC'], restore: null }]);
+    expect(stubs.ran).toEqual(['s13-records-openstates:TX', 's13-records-openstates:NC']);
+    expect(printed).toContain('dry run TX: done; ');
+    const fetcherless = fixtureDeps({
+      recordsStages: stubs.recordsStages,
+      makeFetcher: () => Promise.reject(new Error('a restore makes no request')),
+    });
+    expect(
+      await main(
+        ['records-openstates', '--state', 'NC', '--from-restore', dir, '--month', '2026-11'],
+        fetcherless.deps,
+      ),
+    ).toBe(0);
+    expect(stubs.made.at(-1)).toEqual({ states: ['NC'], restore: { dir, month: '2026-11' } });
+  });
+
+  it('records-congress runs scope US and refuses --state', async () => {
+    bucketCalls.memory = true;
+    const stubs = recordsStubs();
+    const { deps } = fixtureDeps({ recordsStages: stubs.recordsStages });
+    expect(await main(['records-congress', '--state', 'NC'], deps)).toBe(2);
+    expect(await main(['records-congress', '--dry-run'], deps)).toBe(0);
+    expect(stubs.ran).toEqual(['s13-records-congress:US']);
   });
 });

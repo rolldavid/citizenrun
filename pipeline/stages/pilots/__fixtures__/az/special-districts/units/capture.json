@@ -1,0 +1,27 @@
+{
+  "state": "AZ",
+  "counties": [
+    "04001",
+    "04013",
+    "04019",
+    "04025"
+  ],
+  "captured_at": "2026-12-09T00:29:18.372Z",
+  "stage1_finished_at": "2026-12-06T18:17:41.339Z",
+  "stage2_finished_at": "2026-12-04T11:37:46.395Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 13,
+    "districts": 17,
+    "district_fallbacks": 12,
+    "geometry": 17,
+    "listing": 12,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 04001, 04013, 04019, 04025 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept only 12 special districts: one or more per block of the fragment and one no block classifies.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

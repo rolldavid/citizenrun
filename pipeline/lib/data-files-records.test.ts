@@ -93,6 +93,7 @@ function rubricYaml(
     topic_name: 'Fixture heading',
     topic_name_es: null,
     families: [family(issue, 'fixture-family', familyChange)],
+    money: { subject: 'Fixture heading', scan_terms: [], exclusions: [], approved_on: null },
     ...change,
   });
 }
@@ -252,7 +253,8 @@ describe('the record reference files', () => {
     );
     const broken = rulesYaml((file) => {
       setFirstRule(file, 'match', { question_pattern: '(' });
-      file['version'] = 2026.1;
+      // A bare `2026.1` is read from its source text; a year alone is not a version.
+      file['version'] = 2026;
     });
     await withData({ 'records/motion-rules/us-senate.yaml': broken }, async (dir) => {
       const problems = (await problemsOf(() => loadMotionRules(dir))).join('\n');
@@ -358,7 +360,7 @@ describe('the record reference files', () => {
     });
   });
 
-  it('a rubric with a money block validates and one without validates', async () => {
+  it('a rubric with a money block validates and one without fails', async () => {
     const money = {
       subject: 'Housing costs',
       scan_terms: ['HOUSING', 'TENANTS UNION'],
@@ -372,8 +374,14 @@ describe('the record reference files', () => {
       },
       async (dir) => {
         const files = await loadRubricFiles(dir);
-        expect(files.get('rent-housing')?.money?.scan_terms).toEqual(['HOUSING', 'TENANTS UNION']);
-        expect(files.get('climate')?.money).toBeUndefined();
+        expect(files.get('rent-housing')?.money.scan_terms).toEqual(['HOUSING', 'TENANTS UNION']);
+        expect(files.get('climate')?.money.scan_terms).toEqual([]);
+      },
+    );
+    await withData(
+      { 'rubric/climate.yaml': rubricYaml('climate', { money: undefined }) },
+      async (dir) => {
+        expect((await problemsOf(() => loadRubricFiles(dir))).join('\n')).toContain('money');
       },
     );
     await withData(

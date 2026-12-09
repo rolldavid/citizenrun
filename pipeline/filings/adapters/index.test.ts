@@ -23,21 +23,24 @@ function built(id: string): boolean {
 
 const ids = FILING_ADAPTERS.map((adapter) => adapter.id);
 
-/** The state units with a registered list: the pilot states (D-080), California, Tennessee, Utah, and Colorado, Montana and Nebraska (owner-saved copies). */
+/** The state units with a registered list: the pilot states (D-080), California, Tennessee, Utah, the District of Columbia and West Virginia, and Colorado, Montana, Nebraska and New Hampshire (owner-saved copies). */
 const UNIT_STATES: ReadonlySet<string> = new Set([
   'CA',
   'CO',
+  'DC',
   'IL',
   'LA',
   'MT',
   'NC',
   'NE',
+  'NH',
   'OH',
   'TN',
   'TX',
   'UT',
   'VA',
   'WA',
+  'WV',
 ]);
 
 async function countyEntries(): Promise<readonly SourceEntry[]> {
@@ -57,12 +60,15 @@ describe('the filing adapter registry', () => {
       'ca-sos',
       'co-sos',
       'co-tracer-candidates',
+      'dc-boe-anc',
+      'dc-boe-general',
       'fec',
       'fec-f2',
       ...(built('la-sos') ? ['la-sos'] : []),
       'mt-sos',
       ...(built('nc-sbe') ? ['nc-sbe'] : []),
       'ne-sos',
+      'nh-sos',
       ...(built('tn-sos') ? ['tn-sos'] : []),
       ...usableCounties,
       // The Ethics Commission's filer index is read once, by tx-finance (two sources of one file
@@ -73,6 +79,7 @@ describe('the filing adapter registry', () => {
       'va-elections',
       'wa-finance',
       ...(built('wa-sos') ? ['wa-sos'] : []),
+      'wv-sos',
     ]);
     expect(new Set(ids)).toEqual(expected);
     for (const id of ids) {
@@ -92,6 +99,9 @@ describe('the filing adapter registry', () => {
   it('every registered adapter has a terms entry', async () => {
     const byId = new Map((await loadSources()).map((entry) => [entry.id, entry]));
     expect(ids).toContain('ca-sos');
+    for (const id of ['dc-boe-anc', 'dc-boe-general', 'wv-sos']) {
+      expect(ids).toContain(id);
+    }
     for (const id of ids) {
       const entry = byId.get(id);
       expect(entry, id).toBeDefined();
@@ -107,6 +117,9 @@ describe('the filing adapter registry', () => {
     // Ohio's host refused automation; Illinois's Board is a crawl host with no filing adapter.
     expect(noneIds).toContain('oh-sos');
     expect(none.find((entry) => entry.id === 'oh-sos')?.reason).toBe('blocked');
+    // Pennsylvania's database answered a challenge; Hawaii's terms forbid automated collection.
+    expect(none.find((entry) => entry.id === 'pa-dos')?.reason).toBe('blocked');
+    expect(none.find((entry) => entry.id === 'hi-elections')?.reason).toBe('terms');
     for (const entry of none) {
       expect(ids, entry.id).not.toContain(entry.id);
     }
@@ -131,6 +144,10 @@ describe('the filing adapter registry', () => {
       'co-tracer-candidates': 'single_file',
       'ne-sos': 'single_file',
       'mt-sos': 'form_driven',
+      'nh-sos': 'fragmented',
+      'dc-boe-anc': 'single_file',
+      'dc-boe-general': 'single_file',
+      'wv-sos': 'form_driven',
     };
     for (const [id, adapterClass] of Object.entries(expected)) {
       const adapter = adapterById(id);

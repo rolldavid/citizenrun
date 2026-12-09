@@ -20,6 +20,7 @@ import {
 
 const MONEY = '20261204T120000Z-money';
 const FULL = '20261204T120000Z-full';
+const RECORDS = '20261204T120000Z-records';
 const NOW = new Date('2026-12-04T12:00:00.000Z');
 const dirs: string[] = [];
 
@@ -85,6 +86,8 @@ describe('isPromotableKey', () => {
       'ai-ledger/2026-12/labels-total.json',
       'ai-ledger/2026-12/pipeline-total.json',
       `bundles/${FULL}/offices.ndjson.gz`,
+      `bundles/${RECORDS}/roll_calls.ndjson.gz`,
+      `bundles/${RECORDS}/manifest.json`,
     ]) {
       expect(isPromotableKey(key), key).toBe(true);
     }
@@ -96,7 +99,13 @@ describe('isPromotableKey', () => {
       'funding-private/txn/2026/C99999201/C99999102.ndjson.gz',
       'funding-private/pages/fec:C99999101/' + 'c'.repeat(64) + '.html',
       'notices-private/committee_listed/20261204T120000Z.ndjson.gz',
+      'notices-private/body_go_live/20261204T120000Z.ndjson.gz',
+      'funding-private/equal-treatment/20261204T120000Z-money.json',
       'pipeline-state/funding/last-bundle.json',
+      'pipeline-state/records/version-map/us-house.ndjson.gz',
+      `reports/records/${RECORDS}/recall.json`,
+      'bundles/index/records.json',
+      `bundles/${RECORDS}/../index/records.json`,
       `reports/funding/${MONEY}/filers-by-status.json`,
       'record-reports/2026-12-01/export-1.ndjson.gz',
       'record-overrides/current.ndjson.gz',
@@ -120,7 +129,7 @@ describe('PromoteArtifactSchema', () => {
     files: [],
   };
 
-  it('accepts kind money with a -money version and refuses kind money with a -full version and kind full with a -money version', () => {
+  it('accepts kind money with a -money version and kind records with a -records version, and refuses a kind and version that disagree', () => {
     expect(
       PromoteArtifactSchema.safeParse({ ...base, kind: 'money', version: MONEY }).success,
     ).toBe(true);
@@ -130,7 +139,18 @@ describe('PromoteArtifactSchema', () => {
     expect(PromoteArtifactSchema.safeParse({ ...base, kind: 'full', version: MONEY }).success).toBe(
       false,
     );
-    expect(PromotableVersionSchema.safeParse('20261204T120000Z-records').success).toBe(false);
+    expect(
+      PromoteArtifactSchema.safeParse({ ...base, kind: 'records', version: RECORDS }).success,
+    ).toBe(true);
+    expect(
+      PromoteArtifactSchema.safeParse({ ...base, kind: 'records', version: MONEY }).success,
+    ).toBe(false);
+    expect(
+      PromoteArtifactSchema.safeParse({ ...base, kind: 'money', version: RECORDS }).success,
+    ).toBe(false);
+    expect(PromotableVersionSchema.safeParse(RECORDS).success).toBe(true);
+    expect(PromotableVersionSchema.safeParse(`sample-${RECORDS}`).success).toBe(false);
+    expect(PromotableVersionSchema.safeParse('20261204T120000Z-geometry').success).toBe(false);
   });
 
   it('refuses a listed key that is not promotable and keys out of byte order', () => {

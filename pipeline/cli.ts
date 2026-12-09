@@ -65,6 +65,7 @@ import { FormsSeedError, readFormsState, seedForm, statesForFormsRun } from './f
 import { describeFields, fieldMapSkeleton } from './forms/field-map.ts';
 import { EnvError, loadEnv } from './env.ts';
 import { aiCommands } from './extract/commands.ts';
+import type { LabelCommandDeps } from './extract/commands.ts';
 import { LocalSecondPassError, runLocalSecondPass } from './extract/second-pass-local.ts';
 import type { BakeoffScore, LocalSecondPassResult } from './extract/second-pass-local.ts';
 import { phrasesDraftCommand } from './extract/phrases-draft.ts';
@@ -77,11 +78,13 @@ import {
   hasMarker,
   loadSnapshotSources,
   loadSources,
+  loadRecordsFiles,
+  loadRubricFilesSync,
   loadWaveDates,
   sourceHostRules,
   validateDataFiles,
 } from './lib/data-files.ts';
-import type { SnapshotSource } from './lib/data-files.ts';
+import type { RecordsBodyEntry, RecordsFiles, SnapshotSource } from './lib/data-files.ts';
 import { openBrowserSession } from './lib/fetch/browser.ts';
 import type { BrowserSession } from './lib/fetch/browser.ts';
 import { systemClock } from './lib/fetch/clock.ts';
@@ -94,7 +97,7 @@ import { HOME_COPY_SOURCE, HomeCopyError, assertRemoteTarget, homeCopy } from '.
 import { readSources, runFreshness } from './lib/freshness.ts';
 import { housekeeping } from './lib/housekeeping.ts';
 import { runLocalFetch } from './lib/local-fetch.ts';
-import { repoRoot } from './lib/paths.ts';
+import { dataDir, repoRoot } from './lib/paths.ts';
 import { PIPELINE_STATES } from './lib/states.ts';
 import { ReachabilityReportSchema, probeReachability } from './lib/reachability.ts';
 import type { ReachabilityTarget } from './lib/reachability.ts';
@@ -123,6 +126,8 @@ import { s03Pay } from './stages/s03-pay.ts';
 import type { S03PayModule } from './stages/s03-pay.ts';
 import { s04Expand } from './stages/s04-expand.ts';
 import { s05Deadlines } from './stages/s05-deadlines.ts';
+import { s05FinanceReports } from './stages/s05-finance-reports.ts';
+import { s08CampaignLinks } from './campaign/stage.ts';
 import { DERIVE_CHECK } from './stages/derive/output.ts';
 import { s10Derive } from './stages/s10-derive.ts';
 import {
@@ -141,6 +146,9 @@ import {
 import { spikeLabelsCommand } from './spike/22/commands.ts';
 import { runFecSelftest } from './spike/22/fec-selftest.ts';
 import { spikeLabelSource } from './spike/22/resolver.ts';
+import { BadStateError, parseStateArg, recordsIngestStages } from './records/ingest.ts';
+import { labelQueueKey, recordsLabelSource } from './records/label-queue.ts';
+import type { OpenstatesStageOptions } from './records/openstates.ts';
 import { s07Money } from './stages/s07-money.ts';
 import { REGISTRATION_COUNTS_CHECK, makeS07Registration } from './stages/s07-registration.ts';
 import { runResults, s07Results } from './stages/s07-results.ts';
@@ -184,6 +192,8 @@ export type StageCommandName =
   | 'contests'
   | 'expand'
   | 'deadlines'
+  | 'finance-reports'
+  | 'campaign-links'
   | 'people'
   | 'local-bodies'
   | 'results'
@@ -226,7 +236,11 @@ export type CliDeps = {
   readonly derive?: StageModule;
   /** `registration`: the stage with the command's `--fetch`; makeS07Registration unless a test gives another. */
   readonly registration?: (opts: { readonly fetch: boolean }) => StageModule;
+  /** `records-congress`, `records-openstates`: both ingest stages over the composed records method. */
+  readonly recordsStages?: (openstates: OpenstatesStageOptions) => RecordsStages;
 };
+
+export type RecordsStages = { readonly congress: StageModule; readonly openstates: StageModule };
 
 export type Command = {
   name: string;
@@ -2296,6 +2310,242 @@ const opsSnapshotCommand: Command = {
   },
 };
 
+// --- the records ingest (PIPE-records-congress, PIPE-records-openstates) ---
+
+const RECORDS_CONGRESS_USAGE = 'records-congress [--dry-run]';
+const RECORDS_OPENSTATES_USAGE =
+  'records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>]';
+const RECORDS_OPENSTATES = 'records-openstates';
+const FROM_RESTORE = 'from-restore';
+const MONTH = 'month';
+const RECORDS_OPENSTATES_FLAGS: ReadonlySet<string> = new Set([FROM_RESTORE, MONTH, PLAN_OUT]);
+const RESTORE_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+/**
+ * The records files, validated; null after logging `records.bodies_missing` when
+ * `bodies.yaml` is absent. A broken file prints its problems and is null too.
+ */
+function recordsFilesOrNull(log: Logger): RecordsFiles | null {
+  let files: RecordsFiles;
+  try {
+    files = loadRecordsFiles(repoRoot());
+  } catch (error) {
+    if (error instanceof DataFileError) {
+      for (const problem of error.problems) {
+        console.error(problem);
+      }
+      return null;
+    }
+    throw error;
+  }
+  if (files.bodies === null) {
+    log.error('records.bodies_missing', {});
+    return null;
+  }
+  return files;
+}
+
+/** The repository's ingest stages: the records files and the rubric, composed into the method. */
+function defaultRecordsStages(openstates: OpenstatesStageOptions): RecordsStages {
+  return recordsIngestStages(
+    loadRecordsFiles(repoRoot()),
+    loadRubricFilesSync(dataDir()),
+    openstates,
+  );
+}
+
+/** A dry run's line per state: its status and each file's rows (counts only). */
+function printDryRunSummaries(summaries: Awaited<ReturnType<typeof runStage>>['summaries']): void {
+  for (const summary of summaries) {
+    const files = summary.files.map((file) => `${file.name} ${String(file.rows)}`).join(', ');
+    console.log(`dry run ${summary.state}: ${summary.status}; ${files}`);
+  }
+}
+
+/** `records-congress [--dry-run]`: stage `s13-records-congress` for scope `US`. */
+function recordsCongressCommand(deps: CliDeps): Command {
+  return {
+    name: 'records-congress',
+    usage: RECORDS_CONGRESS_USAGE,
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      if (args.states !== null || args.flags.size > 0) {
+        console.error(`usage: pnpm run pipeline ${RECORDS_CONGRESS_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(recordsFilesOrNull(deps.makeLogger('info')) === null ? 1 : null);
+    },
+    async run(ctx, args) {
+      const stages = (deps.recordsStages ?? defaultRecordsStages)({});
+      const { exitCode, summaries } = await runStage(stages.congress, ctx, ['US'], {
+        dryRun: args.dryRun,
+      });
+      if (args.dryRun) {
+        printDryRunSummaries(summaries);
+      }
+      return exitCode;
+    },
+  };
+}
+
+/** The checked `--state` list of `records-openstates`, or the exit code of its refusal. */
+function openstatesStates(
+  args: ParsedArgs,
+  bodies: readonly RecordsBodyEntry[],
+  log: Logger,
+): readonly string[] | 2 {
+  if (args.states === null) {
+    console.error(`usage: pnpm run pipeline ${RECORDS_OPENSTATES_USAGE}`);
+    return 2;
+  }
+  try {
+    return parseStateArg(args.states === 'all' ? 'all' : args.states.join(','), bodies);
+  } catch (error) {
+    if (error instanceof BadStateError) {
+      log.error('cli.bad_state', {});
+      return 2;
+    }
+    throw error;
+  }
+}
+
+/**
+ * `records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>]`: stage
+ * `s13-records-openstates` for those states, the dump read once for all of them. `--from-restore`
+ * without `--month` exits 2 (`cli.missing_month`); with `--plan-out` it writes the states only.
+ */
+function recordsOpenstatesCommand(deps: CliDeps): Command {
+  const usageExit = (): 2 => {
+    console.error(`usage: pnpm run pipeline ${RECORDS_OPENSTATES_USAGE}`);
+    return 2;
+  };
+  return {
+    name: RECORDS_OPENSTATES,
+    usage: RECORDS_OPENSTATES_USAGE,
+    needsFetcher: (args) => !args.flags.has(FROM_RESTORE) && !args.flags.has(PLAN_OUT),
+    beforeEnv(args) {
+      const log = deps.makeLogger('info');
+      if ([...args.flags.keys()].some((flag) => !RECORDS_OPENSTATES_FLAGS.has(flag))) {
+        return Promise.resolve(usageExit());
+      }
+      const restore = args.flags.get(FROM_RESTORE);
+      const month = args.flags.get(MONTH);
+      if (restore !== undefined && month === undefined) {
+        log.error('cli.missing_month', {});
+        return Promise.resolve(2);
+      }
+      if (
+        (month !== undefined && (restore === undefined || !RESTORE_MONTH.test(month))) ||
+        (restore !== undefined && args.flags.has(PLAN_OUT))
+      ) {
+        return Promise.resolve(usageExit());
+      }
+      const files = recordsFilesOrNull(log);
+      if (files === null) {
+        return Promise.resolve(1);
+      }
+      const states = openstatesStates(args, files.bodies ?? [], log);
+      if (states === 2) {
+        return Promise.resolve(2);
+      }
+      const planOut = args.flags.get(PLAN_OUT);
+      if (planOut !== undefined) {
+        writeFileSync(planOut, `${JSON.stringify({ states })}\n`);
+        return Promise.resolve(0);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args) {
+      const files = recordsFilesOrNull(ctx.log);
+      if (files === null) {
+        return 1;
+      }
+      const states = openstatesStates(args, files.bodies ?? [], ctx.log);
+      if (states === 2) {
+        return 2;
+      }
+      const dir = args.flags.get(FROM_RESTORE);
+      const month = args.flags.get(MONTH);
+      const restore = dir === undefined || month === undefined ? null : { dir, month };
+      const stages = (deps.recordsStages ?? defaultRecordsStages)({ states, restore });
+      const { exitCode, summaries } = await runStage(stages.openstates, ctx, states, {
+        dryRun: args.dryRun,
+      });
+      if (args.dryRun) {
+        printDryRunSummaries(summaries);
+      }
+      return exitCode;
+    },
+  };
+}
+
+/**
+ * Before `parseArgs`: the `--state` value of `records-openstates` (`--state <v>` or `--state=<v>`)
+ * is checked against `bodies.yaml`, and `pilots` becomes the pilot states in `sort` order. Returns
+ * the words, or an exit code: 1 when there is no bodies file (`records.bodies_missing`), 2 for a
+ * state with no Open States body (`cli.bad_state`). Any other command's words are unchanged.
+ */
+function recordsStatesBeforeParse(argv: readonly string[], log: Logger): readonly string[] | 1 | 2 {
+  if (argv[0] !== RECORDS_OPENSTATES) {
+    return argv;
+  }
+  const at = argv.findIndex(
+    (arg) =>
+      arg === '--state' ||
+      arg === '--states' ||
+      arg.startsWith('--state=') ||
+      arg.startsWith('--states='),
+  );
+  const word = at === -1 ? '' : (argv[at] ?? '');
+  const inline = word.includes('=');
+  const value = inline ? word.slice(word.indexOf('=') + 1) : argv[at + 1];
+  if (at === -1 || value === undefined || value === '' || value.startsWith('--')) {
+    // parseArgs and the command refuse a missing value.
+    return argv;
+  }
+  const files = recordsFilesOrNull(log);
+  if (files === null) {
+    return 1;
+  }
+  let states: string;
+  try {
+    states = parseStateArg(value, files.bodies ?? []).join(',');
+  } catch (error) {
+    if (error instanceof BadStateError) {
+      log.error('cli.bad_state', {});
+      return 2;
+    }
+    throw error;
+  }
+  return inline
+    ? [
+        ...argv.slice(0, at),
+        `${word.slice(0, word.indexOf('=') + 1)}${states}`,
+        ...argv.slice(at + 1),
+      ]
+    : [...argv.slice(0, at + 1), states, ...argv.slice(at + 2)];
+}
+
+/**
+ * The label source of `ai-submit --kind label`: an open spike run's resolver and held set for the
+ * entries that run submits itself, the records label source for every other entry.
+ */
+async function recordsAndSpikeLabelSource(ctx: RunContext): ReturnType<LabelCommandDeps['labels']> {
+  const spike = await spikeLabelSource(ctx);
+  const records = await recordsLabelSource(ctx);
+  if (spike === null) {
+    return records;
+  }
+  return {
+    resolve: (entry, cache) =>
+      spike.held.has(labelQueueKey(entry))
+        ? spike.resolve(entry, cache)
+        : records.resolve(entry, cache),
+    vocabulary: records.vocabulary,
+    held: spike.held,
+  };
+}
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
@@ -2327,6 +2577,20 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       needsFetcher: false,
       module: stages.deadlines,
     }),
+    // PIPE-finance-reports: the report deadlines, with a conditional request of each statute and
+    // calendar page; PIPE-campaign-links: the campaign websites and their own links.
+    stageCommand({
+      name: 'finance-reports',
+      states: 'ST,ST|all',
+      needsFetcher: true,
+      module: stages['finance-reports'],
+    }),
+    stageCommand({
+      name: 'campaign-links',
+      states: 'ST,ST|all',
+      needsFetcher: true,
+      module: stages['campaign-links'],
+    }),
     stageCommand({
       name: 'people',
       states: 'ST,ST|all|US',
@@ -2355,10 +2619,13 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     deriveCommand(deps.derive ?? s10Derive),
     bundleCommand(deps),
     sampleCommand(deps),
+    recordsCongressCommand(deps),
+    recordsOpenstatesCommand(deps),
     ...aiCommands({
       aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY),
-      // The spike's open runs hold their own entries (PIPE-spike-labels).
-      labels: spikeLabelSource,
+      // The spike's open runs hold their own entries (PIPE-spike-labels); the records label
+      // source resolves every other entry.
+      labels: recordsAndSpikeLabelSource,
     }),
     spikeLabelsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     spikeFecSelftestCommand(),
@@ -2963,6 +3230,8 @@ export function defaultCliDeps(): CliDeps {
       contests: s03Contests,
       expand: s04Expand,
       deadlines: s05Deadlines,
+      'finance-reports': s05FinanceReports,
+      'campaign-links': s08CampaignLinks,
       people: s09People,
       'local-bodies': s09Local,
       results: s07Results,
@@ -3098,6 +3367,33 @@ function takeReplayState(argv: readonly string[]): { argv: string[]; state: stri
   return { argv: rest, state };
 }
 
+export type CommandContext = {
+  readonly ctx: RunContext;
+  readonly env: PipelineEnv;
+  readonly log: Logger;
+  readonly bucket: DataBucket;
+  readonly fetcher: PipelineFetcher | null;
+  readonly started: Date;
+};
+
+/**
+ * The run context a command runs in: the environment, the home bucket, the fetcher when the
+ * command makes requests (every request then goes through PIPE-fetch) and the run's clock.
+ * Throws EnvError when the environment is invalid.
+ */
+export async function commandContext(
+  deps: CliDeps,
+  opts: { readonly dryRun: boolean; readonly fetcher: boolean },
+): Promise<CommandContext> {
+  const env = deps.loadEnv(deps.makeLogger('info'));
+  const log = deps.makeLogger(env.LOG_LEVEL);
+  const bucket = createDataBucket(dataBucketConfig(env), { dryRun: opts.dryRun, log });
+  const fetcher = opts.fetcher ? await deps.makeFetcher(env, bucket, log) : null;
+  const started = new Date();
+  const ctx = createRunContext({ env, now: started, bucket, fetcher: fetcher ?? NO_FETCHER, log });
+  return { ctx, env, log, bucket, fetcher, started };
+}
+
 /** Runs one command and returns its exit code: 0 done, 1 failed, 2 usage or environment. */
 export async function main(
   argv: readonly string[],
@@ -3116,7 +3412,11 @@ export async function main(
     }
     throw error;
   }
-  const help = takeSwitch(argv, 'help');
+  const expanded = recordsStatesBeforeParse(argv, deps.makeLogger('info'));
+  if (expanded === 1 || expanded === 2) {
+    return expanded;
+  }
+  const help = takeSwitch(expanded, 'help');
   const check = help === null ? null : takeSwitch(help.argv, 'check');
   const due = check === null ? null : takeSwitch(check.argv, DUE);
   const json = due === null ? null : takeSwitch(due.argv, JSON_SWITCH);
@@ -3240,9 +3540,12 @@ export async function main(
     }
   }
 
-  let env;
+  let made: CommandContext;
   try {
-    env = deps.loadEnv(deps.makeLogger('info'));
+    made = await commandContext(deps, {
+      dryRun: args.dryRun,
+      fetcher: command.needsFetcher(args),
+    });
   } catch (error) {
     if (error instanceof EnvError) {
       console.error(error.message);
@@ -3250,11 +3553,7 @@ export async function main(
     }
     throw error;
   }
-  const log = deps.makeLogger(env.LOG_LEVEL);
-  const bucket = createDataBucket(dataBucketConfig(env), { dryRun: args.dryRun, log });
-  const fetcher = command.needsFetcher(args) ? await deps.makeFetcher(env, bucket, log) : null;
-  const started = new Date();
-  const ctx = createRunContext({ env, now: started, bucket, fetcher: fetcher ?? NO_FETCHER, log });
+  const { ctx, env, log, bucket, fetcher, started } = made;
   log.info('cli.start', { command: name, runId: ctx.runId, dryRun: args.dryRun });
   // PIPE-run-records: every run but a dry run leaves one record, written after the command
   // returns or throws; writing it never changes the exit code.

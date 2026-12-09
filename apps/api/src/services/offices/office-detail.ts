@@ -13,6 +13,7 @@ import type {
   Confidence,
   ElectionView,
   FieldMeta,
+  FinanceReportView,
   OfficeDetail,
   OfficeSummary,
   PartyLabel,
@@ -123,6 +124,8 @@ export type OfficeDetailInput = {
   /** The first page of public declared runners (E-OFF-10's rule and order). */
   declaredRunners: PublicDeclarationView[];
   declaredRunnersCount: number;
+  /** loadFinanceReports' list of the office. */
+  financeReports: FinanceReportView[];
 };
 
 // Code-unit order, so the split never depends on the runtime's locale.
@@ -358,6 +361,7 @@ export function buildOfficeDetail(
     // No declaration exists yet, so no one is a declared runner.
     declaredRunners: input.declaredRunners,
     declaredRunnersCount: input.declaredRunnersCount,
+    financeReports: input.financeReports,
     changedAt: row.changedAt,
     fieldMeta,
   };

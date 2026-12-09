@@ -1,2 +1,6 @@
 # Government sites whose terms allow reuse of their photos; a site not listed here allows none.
-[]
+- jurisdiction_key: state:DC
+  host: dc.gov
+  terms_url: https://dc.gov/page/terms-and-conditions-use
+  quote: 'Except for third party content that is copyright protected or for content otherwise noted, content on this site is licensed under a Creative Commons Attribution 3.0 License .'
+  retrieved_on: 2026-12-08

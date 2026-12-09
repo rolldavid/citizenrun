@@ -1,0 +1,291 @@
+# West Virginia's official candidate forms (PIPE-forms, D-334): the Secretary of State's own files,
+# as its election forms page links them (https://sos.wv.gov/election-forms). Candidates for county
+# offices file the same Certificate of Announcement with their county clerk, and municipal
+# candidates file the municipal forms with the municipal recorder or clerk; the forms themselves
+# are the Secretary of State's.
+- id: wv-certificate-of-announcement
+  kind: declaration
+  title: Candidate Certificate of Announcement
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - secretary-of-state
+    - attorney-general
+    - state-treasurer
+    - statewide-executive-other
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+    - county-commission
+    - county-clerk
+    - county-assessor
+    - county-row-other
+    - sheriff
+    - district-attorney
+    - school-board
+    - soil-water-conservation-board
+    - special-district-other
+    - party-committee
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.wv.gov/media/407/download?inline
+  field_map: null
+- id: wv-write-in-certificate-of-announcement
+  kind: declaration
+  title: Write-in Candidate Certificate of Announcement
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - secretary-of-state
+    - attorney-general
+    - state-treasurer
+    - statewide-executive-other
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+    - county-commission
+    - county-clerk
+    - county-assessor
+    - county-row-other
+    - sheriff
+    - district-attorney
+    - school-board
+    - soil-water-conservation-board
+    - special-district-other
+    - party-committee
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://sos.wv.gov/media/408/download?inline
+  field_map: null
+- id: wv-municipal-certificate-of-announcement
+  kind: declaration
+  title: Candidate Certificate of Announcement – Municipal
+  office_types:
+    - mayor
+    - city-council
+    - city-officer
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.wv.gov/media/410/download?inline
+  field_map: data/forms/wv/wv-municipal-certificate-of-announcement.fieldmap.yaml
+- id: wv-municipal-write-in-certificate-of-announcement
+  kind: declaration
+  title: Candidate Certificate of Announcement – Municipal Write-In
+  office_types:
+    - mayor
+    - city-council
+    - city-officer
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://sos.wv.gov/media/403/download?inline
+  field_map: null
+- id: wv-independent-petition
+  kind: petition
+  title: Minor/Independent Party Petition Form
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - secretary-of-state
+    - attorney-general
+    - state-treasurer
+    - statewide-executive-other
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+    - county-commission
+    - county-clerk
+    - county-assessor
+    - county-row-other
+    - sheriff
+    - district-attorney
+    - school-board
+    - soil-water-conservation-board
+    - special-district-other
+    - party-committee
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://sos.wv.gov/media/414/download?inline
+  field_map: null
+- id: wv-municipal-independent-petition
+  kind: petition
+  title: Minor/Independent Party Petitions Form – Municipal
+  office_types:
+    - mayor
+    - city-council
+    - city-officer
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://sos.wv.gov/media/405/download?inline
+  field_map: null
+- id: wv-petition-credentials
+  kind: other
+  title: Official Credentials To Collect Petition Signatures – Federal, State, County
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - secretary-of-state
+    - attorney-general
+    - state-treasurer
+    - statewide-executive-other
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+    - county-commission
+    - county-clerk
+    - county-assessor
+    - county-row-other
+    - sheriff
+    - district-attorney
+    - school-board
+    - soil-water-conservation-board
+    - special-district-other
+    - party-committee
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.wv.gov/media/413/download?inline
+  field_map: null
+- id: wv-municipal-petition-credentials
+  kind: other
+  title: Official Credentials To Collect Petition Signatures – Municipal
+  office_types:
+    - mayor
+    - city-council
+    - city-officer
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.wv.gov/media/404/download?inline
+  field_map: null
+- id: wv-filing-fee-waiver-petition
+  kind: petition
+  title: Filing Fee Waiver – Petition
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - secretary-of-state
+    - attorney-general
+    - state-treasurer
+    - statewide-executive-other
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+    - county-commission
+    - county-clerk
+    - county-assessor
+    - county-row-other
+    - sheriff
+    - district-attorney
+    - mayor
+    - city-council
+    - city-officer
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.wv.gov/media/416/download?inline
+  field_map: data/forms/wv/wv-filing-fee-waiver-petition.fieldmap.yaml
+- id: wv-filing-fee-waiver-oath
+  kind: other
+  title: Filing Fee Waiver – Oath
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - secretary-of-state
+    - attorney-general
+    - state-treasurer
+    - statewide-executive-other
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+    - county-commission
+    - county-clerk
+    - county-assessor
+    - county-row-other
+    - sheriff
+    - district-attorney
+    - mayor
+    - city-council
+    - city-officer
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.wv.gov/media/415/download?inline
+  field_map: null
+- id: wv-nomination-by-convention
+  kind: other
+  title: Nomination by Convention
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.wv.gov/media/411/download?inline
+  field_map: null
+- id: wv-statement-of-withdrawal
+  kind: other
+  title: Candidate Statement of Withdrawal
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.wv.gov/media/409/download?inline
+  field_map: null
+- id: wv-pre-candidacy-registration
+  kind: finance_registration
+  title: Pre-Candidacy Registration
+  office_types:
+    - governor
+    - secretary-of-state
+    - attorney-general
+    - state-treasurer
+    - statewide-executive-other
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+    - county-commission
+    - county-clerk
+    - county-assessor
+    - county-row-other
+    - sheriff
+    - district-attorney
+    - school-board
+    - mayor
+    - city-council
+    - city-officer
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.wv.gov/media/406/download?inline
+  field_map: data/forms/wv/wv-pre-candidacy-registration.fieldmap.yaml
+- id: wv-treasurer-designation
+  kind: finance_registration
+  title: Treasurer or Financial Agent – Designation
+  office_types:
+    - governor
+    - secretary-of-state
+    - attorney-general
+    - state-treasurer
+    - statewide-executive-other
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+    - county-commission
+    - county-clerk
+    - county-assessor
+    - county-row-other
+    - sheriff
+    - district-attorney
+    - school-board
+    - mayor
+    - city-council
+    - city-officer
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.wv.gov/media/398/download?inline
+  field_map: null
