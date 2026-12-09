@@ -4,6 +4,7 @@ import { coRules } from './co.ts';
 import { dcRules } from './dc.ts';
 import { gaRules } from './ga.ts';
 import { hiRules } from './hi.ts';
+import { iaRules } from './ia.ts';
 import { idRules } from './id.ts';
 import { ilRules } from './il.ts';
 import { inRules } from './in.ts';
@@ -36,6 +37,7 @@ export const STATE_MODULES: ReadonlyMap<string, StateRules> = new Map<string, St
   ['DC', dcRules],
   ['GA', gaRules],
   ['HI', hiRules],
+  ['IA', iaRules],
   ['ID', idRules],
   ['IL', ilRules],
   ['IN', inRules],
