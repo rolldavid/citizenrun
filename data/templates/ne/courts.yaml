@@ -22,6 +22,13 @@ statewide:
       quote: 'and every six years thereafter as long as such judge retains office'
       citation: 'Neb. Const. art. V, sec. 21(3)'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -100,6 +107,13 @@ statewide:
       quote: 'and every six years thereafter as long as such judge retains office'
       citation: 'Neb. Const. art. V, sec. 21(3)'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -183,6 +197,13 @@ statewide:
       quote: 'and every six years thereafter as long as such judge retains office'
       citation: 'Neb. Const. art. V, sec. 21(3)'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -255,6 +276,13 @@ statewide:
       quote: 'and every six years thereafter as long as such judge retains office'
       citation: 'Neb. Const. art. V, sec. 21(3)'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -262,7 +290,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=V-9'
+        quote: 'the judges thereof may admit persons charged with felony to a plea of guilty and pass such sentence as may be prescribed by law.'
+        citation: 'Neb. Const. art. V, sec. 9'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -328,6 +366,13 @@ statewide:
       quote: 'and every six years thereafter as long as such judge retains office'
       citation: 'Neb. Const. art. V, sec. 21(3)'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -335,7 +380,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=V-9'
+        quote: 'the judges thereof may admit persons charged with felony to a plea of guilty and pass such sentence as may be prescribed by law.'
+        citation: 'Neb. Const. art. V, sec. 9'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -401,6 +456,13 @@ statewide:
       quote: 'and every six years thereafter as long as such judge retains office'
       citation: 'Neb. Const. art. V, sec. 21(3)'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -408,7 +470,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=V-9'
+        quote: 'the judges thereof may admit persons charged with felony to a plea of guilty and pass such sentence as may be prescribed by law.'
+        citation: 'Neb. Const. art. V, sec. 9'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -474,6 +546,13 @@ statewide:
       quote: 'and every six years thereafter as long as such judge retains office'
       citation: 'Neb. Const. art. V, sec. 21(3)'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -481,7 +560,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=V-9'
+        quote: 'the judges thereof may admit persons charged with felony to a plea of guilty and pass such sentence as may be prescribed by law.'
+        citation: 'Neb. Const. art. V, sec. 9'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -547,6 +636,13 @@ statewide:
       quote: 'and every six years thereafter as long as such judge retains office'
       citation: 'Neb. Const. art. V, sec. 21(3)'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -554,7 +650,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=V-9'
+        quote: 'the judges thereof may admit persons charged with felony to a plea of guilty and pass such sentence as may be prescribed by law.'
+        citation: 'Neb. Const. art. V, sec. 9'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -620,6 +726,13 @@ statewide:
       quote: 'and every six years thereafter as long as such judge retains office'
       citation: 'Neb. Const. art. V, sec. 21(3)'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -627,7 +740,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=V-9'
+        quote: 'the judges thereof may admit persons charged with felony to a plea of guilty and pass such sentence as may be prescribed by law.'
+        citation: 'Neb. Const. art. V, sec. 9'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -693,6 +816,13 @@ statewide:
       quote: 'and every six years thereafter as long as such judge retains office'
       citation: 'Neb. Const. art. V, sec. 21(3)'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -700,7 +830,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=V-9'
+        quote: 'the judges thereof may admit persons charged with felony to a plea of guilty and pass such sentence as may be prescribed by law.'
+        citation: 'Neb. Const. art. V, sec. 9'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -766,6 +906,13 @@ statewide:
       quote: 'and every six years thereafter as long as such judge retains office'
       citation: 'Neb. Const. art. V, sec. 21(3)'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -773,7 +920,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=V-9'
+        quote: 'the judges thereof may admit persons charged with felony to a plea of guilty and pass such sentence as may be prescribed by law.'
+        citation: 'Neb. Const. art. V, sec. 9'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -839,6 +996,13 @@ statewide:
       quote: 'and every six years thereafter as long as such judge retains office'
       citation: 'Neb. Const. art. V, sec. 21(3)'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -846,7 +1010,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=V-9'
+        quote: 'the judges thereof may admit persons charged with felony to a plea of guilty and pass such sentence as may be prescribed by law.'
+        citation: 'Neb. Const. art. V, sec. 9'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -912,6 +1086,13 @@ statewide:
       quote: 'and every six years thereafter as long as such judge retains office'
       citation: 'Neb. Const. art. V, sec. 21(3)'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -919,7 +1100,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=V-9'
+        quote: 'the judges thereof may admit persons charged with felony to a plea of guilty and pass such sentence as may be prescribed by law.'
+        citation: 'Neb. Const. art. V, sec. 9'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -985,6 +1176,13 @@ statewide:
       quote: 'and every six years thereafter as long as such judge retains office'
       citation: 'Neb. Const. art. V, sec. 21(3)'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -992,7 +1190,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=V-9'
+        quote: 'the judges thereof may admit persons charged with felony to a plea of guilty and pass such sentence as may be prescribed by law.'
+        citation: 'Neb. Const. art. V, sec. 9'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -1058,6 +1266,13 @@ statewide:
       quote: 'and every six years thereafter as long as such judge retains office'
       citation: 'Neb. Const. art. V, sec. 21(3)'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -1065,7 +1280,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=V-9'
+        quote: 'the judges thereof may admit persons charged with felony to a plea of guilty and pass such sentence as may be prescribed by law.'
+        citation: 'Neb. Const. art. V, sec. 9'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -1131,6 +1356,13 @@ statewide:
       quote: 'Each judge shall (1) be selected for a term of six years'
       citation: 'Neb. Rev. Stat. 24-820'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -1138,7 +1370,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-517'
+        quote: 'Concurrent original jurisdiction with the district court in any criminal matter classified as a misdemeanor or for any infraction.'
+        citation: 'Neb. Rev. Stat. 24-517(6)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -1204,6 +1446,13 @@ statewide:
       quote: 'Each judge shall (1) be selected for a term of six years'
       citation: 'Neb. Rev. Stat. 24-820'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -1211,7 +1460,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-517'
+        quote: 'Concurrent original jurisdiction with the district court in any criminal matter classified as a misdemeanor or for any infraction.'
+        citation: 'Neb. Rev. Stat. 24-517(6)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -1277,6 +1536,13 @@ statewide:
       quote: 'Each judge shall (1) be selected for a term of six years'
       citation: 'Neb. Rev. Stat. 24-820'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -1284,7 +1550,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-517'
+        quote: 'Concurrent original jurisdiction with the district court in any criminal matter classified as a misdemeanor or for any infraction.'
+        citation: 'Neb. Rev. Stat. 24-517(6)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -1350,6 +1626,13 @@ statewide:
       quote: 'Each judge shall (1) be selected for a term of six years'
       citation: 'Neb. Rev. Stat. 24-820'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -1357,7 +1640,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-517'
+        quote: 'Concurrent original jurisdiction with the district court in any criminal matter classified as a misdemeanor or for any infraction.'
+        citation: 'Neb. Rev. Stat. 24-517(6)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -1423,6 +1716,13 @@ statewide:
       quote: 'Each judge shall (1) be selected for a term of six years'
       citation: 'Neb. Rev. Stat. 24-820'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -1430,7 +1730,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-517'
+        quote: 'Concurrent original jurisdiction with the district court in any criminal matter classified as a misdemeanor or for any infraction.'
+        citation: 'Neb. Rev. Stat. 24-517(6)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -1496,6 +1806,13 @@ statewide:
       quote: 'Each judge shall (1) be selected for a term of six years'
       citation: 'Neb. Rev. Stat. 24-820'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -1503,7 +1820,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-517'
+        quote: 'Concurrent original jurisdiction with the district court in any criminal matter classified as a misdemeanor or for any infraction.'
+        citation: 'Neb. Rev. Stat. 24-517(6)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -1569,6 +1896,13 @@ statewide:
       quote: 'Each judge shall (1) be selected for a term of six years'
       citation: 'Neb. Rev. Stat. 24-820'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -1576,7 +1910,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-517'
+        quote: 'Concurrent original jurisdiction with the district court in any criminal matter classified as a misdemeanor or for any infraction.'
+        citation: 'Neb. Rev. Stat. 24-517(6)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -1642,6 +1986,13 @@ statewide:
       quote: 'Each judge shall (1) be selected for a term of six years'
       citation: 'Neb. Rev. Stat. 24-820'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -1649,7 +2000,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-517'
+        quote: 'Concurrent original jurisdiction with the district court in any criminal matter classified as a misdemeanor or for any infraction.'
+        citation: 'Neb. Rev. Stat. 24-517(6)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -1715,6 +2076,13 @@ statewide:
       quote: 'Each judge shall (1) be selected for a term of six years'
       citation: 'Neb. Rev. Stat. 24-820'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -1722,7 +2090,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-517'
+        quote: 'Concurrent original jurisdiction with the district court in any criminal matter classified as a misdemeanor or for any infraction.'
+        citation: 'Neb. Rev. Stat. 24-517(6)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -1788,6 +2166,13 @@ statewide:
       quote: 'Each judge shall (1) be selected for a term of six years'
       citation: 'Neb. Rev. Stat. 24-820'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -1795,7 +2180,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-517'
+        quote: 'Concurrent original jurisdiction with the district court in any criminal matter classified as a misdemeanor or for any infraction.'
+        citation: 'Neb. Rev. Stat. 24-517(6)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -1861,6 +2256,13 @@ statewide:
       quote: 'Each judge shall (1) be selected for a term of six years'
       citation: 'Neb. Rev. Stat. 24-820'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -1868,7 +2270,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-517'
+        quote: 'Concurrent original jurisdiction with the district court in any criminal matter classified as a misdemeanor or for any infraction.'
+        citation: 'Neb. Rev. Stat. 24-517(6)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -1934,6 +2346,13 @@ statewide:
       quote: 'Each judge shall (1) be selected for a term of six years'
       citation: 'Neb. Rev. Stat. 24-820'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -1941,7 +2360,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-517'
+        quote: 'Concurrent original jurisdiction with the district court in any criminal matter classified as a misdemeanor or for any infraction.'
+        citation: 'Neb. Rev. Stat. 24-517(6)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=25-21,219'
+        quote: 'The district and county courts shall have jurisdiction over complaints of unlawful and forcible entry into lands and tenements and the detention of the same'
+        citation: 'Neb. Rev. Stat. 25-21,219'
     pay: null
     pay_range: null
     benefits: null
@@ -2007,6 +2436,13 @@ statewide:
       quote: 'The term of office of judges of any separate juvenile court, who are approved by the electorate, shall be for six years'
       citation: 'Neb. Rev. Stat. 43-2,116'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -2080,6 +2516,13 @@ statewide:
       quote: 'The term of office of judges of any separate juvenile court, who are approved by the electorate, shall be for six years'
       citation: 'Neb. Rev. Stat. 43-2,116'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -2153,6 +2596,13 @@ statewide:
       quote: 'The term of office of judges of any separate juvenile court, who are approved by the electorate, shall be for six years'
       citation: 'Neb. Rev. Stat. 43-2,116'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -2226,6 +2676,13 @@ statewide:
       quote: 'and the terms of office thereafter shall be for six years'
       citation: 'Neb. Rev. Stat. 48-153(2)'
     term_limit_terms: null
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-817'
+        quote: 'If the majority of the electors voting with regard to said question at said election vote in the affirmative, said judge shall be retained in office for an additional term.'
+        citation: 'Neb. Rev. Stat. 24-817'
+      comparison: 'more_than'
     schedule: 'ne_court_retention'
     track_set: 'ne_court_retention'
     partisan:
@@ -2233,7 +2690,12 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=24-815'
       quote: "the Secretary of State shall cause the question of said judicial officeholder's right to continue in office for an additional term to be submitted to the appropriate electorate at the next general election, on the nonpolitical ballot."
       citation: 'Neb. Rev. Stat. 24-815'
-    powers: []
+    powers:
+      - power: 'labor-law-enforcement'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=48-152'
+        quote: "which court shall have authority to administer and enforce all of the provisions of the Nebraska Workers' Compensation Act"
+        citation: 'Neb. Rev. Stat. 48-152'
     pay: null
     pay_range: null
     benefits: null
