@@ -333,7 +333,13 @@ describe('ExportFile', () => {
     follows: [],
     bookmarks: [],
     declarations: [],
+    posts: [],
+    comments: [],
+    likes: [],
+    blocks: [],
+    reportsFiled: [],
     fieldReportsFiled: [],
+    copyrightStrikes: [],
     recordReportsFiled: [],
     repliesWritten: [],
   };
@@ -350,7 +356,13 @@ describe('ExportFile', () => {
       'follows',
       'bookmarks',
       'declarations',
+      'posts',
+      'comments',
+      'likes',
+      'blocks',
+      'reportsFiled',
       'fieldReportsFiled',
+      'copyrightStrikes',
       'recordReportsFiled',
       'repliesWritten',
     ]);
@@ -396,6 +408,57 @@ describe('ExportFile', () => {
       }).success,
     ).toBe(false);
     expect(ExportFileSchema.safeParse({ ...EMPTY_FILE, bookmarks: undefined }).success).toBe(false);
+  });
+
+  it('ExportFile carries the six social sections', () => {
+    const shape = Object.keys(ExportFileSchema.shape);
+    for (const key of [
+      'posts',
+      'comments',
+      'likes',
+      'blocks',
+      'reportsFiled',
+      'copyrightStrikes',
+    ]) {
+      expect(shape).toContain(key);
+    }
+    const file = {
+      ...EMPTY_FILE,
+      posts: [
+        {
+          id: USER_ID,
+          kind: 'repost',
+          caption: null,
+          status: 'live',
+          createdAt: AT,
+          repostOf: OFFICE_ID,
+          sharedOfficeId: null,
+          tags: [{ targetType: 'office', targetId: OFFICE_ID }],
+          mediaUrls: ['https://example.test/posts/fixture/1080.jpg'],
+        },
+      ],
+      comments: [
+        { id: USER_ID, postId: OFFICE_ID, body: 'Fixture comment', status: 'live', createdAt: AT },
+      ],
+      likes: [{ postId: OFFICE_ID, createdAt: AT }],
+      blocks: [{ handle: 'fixture_handle', createdAt: AT }],
+      reportsFiled: [
+        {
+          targetType: 'post',
+          targetId: OFFICE_ID,
+          reason: 'spam',
+          note: 'Fixture note',
+          status: 'open',
+          createdAt: AT,
+        },
+      ],
+      copyrightStrikes: [{ noticeRef: 'fixture-notice-1', upheldAt: AT, withdrawnAt: AT }],
+    };
+    expect(ExportFileSchema.parse(file)).toEqual(file);
+    const withoutPosts = Object.fromEntries(
+      Object.entries(file).filter(([key]) => key !== 'posts'),
+    );
+    expect(ExportFileSchema.safeParse(withoutPosts).success).toBe(false);
   });
 
   it('the export file holds the record reports the user filed', () => {
@@ -732,7 +795,6 @@ describe('social pieces of Me and ExportFile', () => {
   });
 
   it('the social pieces stand alone', () => {
-    expect(Object.keys(ExportFileSchema.shape)).not.toContain('posts');
     const fields = {
       tagPolicy: 'following',
       bioHeld: false,

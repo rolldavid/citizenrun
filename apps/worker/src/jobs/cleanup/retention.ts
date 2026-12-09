@@ -6,6 +6,7 @@ import {
   uuidFloor,
 } from '@citizenrun/shared';
 import { NoticeRunIdSchema } from '@citizenrun/shared/kinds';
+import { postPrefix } from '@citizenrun/shared/storage';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
@@ -67,6 +68,26 @@ export const TILE_WARMING_GRACE_SECONDS = 7200; // J-cleanup.retention N15
 export const PUSH_TOKEN_UNSEEN_DAYS = 180; // J-cleanup.retention N16
 /** A notification is kept 180 days. */
 export const NOTIFICATION_KEEP_DAYS = 180; // J-cleanup.retention N17
+/** A removed post keeps its media this many days, which a restore may need. */
+export const REMOVED_POST_MEDIA_KEEP_DAYS = 30; // J-cleanup.retention N18
+/** N18 looks back this many days for removed posts, so each night reads a bounded window. */
+export const REMOVED_POST_MEDIA_WINDOW_DAYS = 60; // J-cleanup.retention N18
+/** A decided report is kept a year. */
+export const REPORT_KEEP_YEARS = 1; // J-cleanup.retention N19
+/** A decided report's message copies are cleared ninety days after the decision. */
+export const REPORT_CONTEXT_KEEP_DAYS = 90; // J-cleanup.retention N19
+/** A resolved moderation flag is kept a year. */
+export const MODERATION_FLAG_KEEP_YEARS = 1; // J-cleanup.retention N20
+/** A resolved `allow` verdict is kept ninety days. */
+export const ALLOW_FLAG_KEEP_DAYS = 90; // J-cleanup.retention N20
+/** A removal request keeps its requester's details a year after the decision. */
+export const REMOVAL_REQUESTER_KEEP_YEARS = 1; // J-cleanup.retention N21
+/** An `under_18` ban is kept a year. */
+export const UNDER_18_BAN_KEEP_YEARS = 1; // J-cleanup.retention N22
+/** AI spend rows are kept 24 months. */
+export const AI_SPEND_KEEP_MONTHS = 24; // J-cleanup.retention N23
+/** An expired legal hold's alert repeats at most once in this many seconds, per hold. */
+export const LEGAL_HOLD_ALERT_THROTTLE_SECONDS = 604_800; // J-ops.alert legal_hold_expiring
 /** A record report is kept a year after its decision. */
 export const RECORD_REPORT_KEEP_YEARS = 1; // J-cleanup.retention N31
 /** A record hold is kept a year after its release. */
@@ -130,6 +151,13 @@ export type RetentionRuleId =
   | 'N15'
   | 'N16'
   | 'N17'
+  | 'N18'
+  | 'N19'
+  | 'N20'
+  | 'N21'
+  | 'N22'
+  | 'N23'
+  | 'N24'
   | 'N31'
   | 'N32'
   | 'N33'
@@ -904,6 +932,289 @@ const N17: RetentionRule = {
   },
 };
 
+// The smallest uuid: the first cursor of a keyset loop.
+const NIL_UUID = '00000000-0000-0000-0000-000000000000';
+// The removed posts one N18 batch reads; their objects go in DeleteObjects calls of at most
+// DELETE_BATCH_MAX keys each.
+const N18_POSTS_PER_BATCH = 100;
+
+// Deletes every object of one batch of removed posts and the originals of their uploads, marking
+// each original deleted. Returns the objects deleted and the upload rows marked.
+async function deleteRemovedPostMedia(
+  ctx: JobContext,
+  now: Date,
+  postIds: readonly string[],
+): Promise<number> {
+  let changedRows = 0;
+  for (const postId of postIds) {
+    changedRows += await deletePrefix(ctx.storage.media, postPrefix(postId), {
+      signal: ctx.signal,
+      afterBatch: () => ctx.touch(),
+    });
+  }
+  // index: post_media_position_key, uploads_pkey
+  const originals = await ctx.db.execute<{ id: string; key: string }>(
+    sql`select u.id::text as id, u.key from post_media m join uploads u on u.id = m.upload_id
+        where m.post_id in ${postIds} and u.object_deleted_at is null`,
+    'objects',
+  );
+  if (originals.length === 0) {
+    return changedRows;
+  }
+  await deleteKeys(
+    ctx.storage.media,
+    originals.map((row) => row.key),
+    { signal: ctx.signal, afterBatch: () => ctx.touch() },
+  );
+  return (
+    changedRows +
+    (await changed(
+      ctx,
+      sql`update uploads set object_deleted_at = ${instant(now)}
+          where id in ${originals.map((row) => row.id)} and object_deleted_at is null`,
+    ))
+  );
+}
+
+// J-cleanup.retention N18 (R-134): the media of a post removed between 30 and 60 days ago, so a
+// restore within 30 days still finds it. Posts are read by id after a cursor, so every removed post
+// of the window is visited once a run; a second run deletes nothing.
+const N18: RetentionRule = {
+  id: 'N18',
+  scope: 'nightly',
+  tables: ['posts'],
+  run: async (ctx, now) => {
+    const newest = before(now, REMOVED_POST_MEDIA_KEEP_DAYS * DAY_MS);
+    const oldest = before(now, REMOVED_POST_MEDIA_WINDOW_DAYS * DAY_MS);
+    let cursor = NIL_UUID;
+    let total = 0;
+    for (;;) {
+      if (ctx.signal.aborted) {
+        throw new RetryableJobError('shutdown');
+      }
+      // index: posts_removed
+      const rows = await ctx.db.execute<{ id: string }>(
+        sql`select id::text as id from posts
+            where status = 'removed' and removed_at between ${oldest} and ${newest}
+              and id > ${cursor}::uuid
+            order by id limit ${N18_POSTS_PER_BATCH}`,
+        'objects',
+      );
+      const last = rows.at(-1);
+      if (last === undefined) {
+        return total;
+      }
+      total += await deleteRemovedPostMedia(
+        ctx,
+        now,
+        rows.map((row) => row.id),
+      );
+      await ctx.touch();
+      cursor = last.id;
+    }
+  },
+};
+
+// J-cleanup.retention N19 (T:428, R-108, R-133): decided reports a year after the decision; message
+// copies in `context` ninety days after it; the reporter's address hash once decided.
+const N19: RetentionRule = {
+  id: 'N19',
+  scope: 'nightly',
+  tables: ['reports'],
+  run: async (ctx, now) => {
+    const deleted = await runBatches(
+      () =>
+        // index: reports_decided
+        changed(
+          ctx,
+          sql`delete from reports where id in (
+                select id from reports
+                where decided_at < ${instant(now)} - make_interval(years => ${REPORT_KEEP_YEARS}::int)
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+    const contexts = await runBatches(
+      () =>
+        // index: reports_decided
+        changed(
+          ctx,
+          sql`update reports set context = null, context_cleared_at = ${instant(now)}
+              where id in (
+                select id from reports
+                where decided_at < ${before(now, REPORT_CONTEXT_KEEP_DAYS * DAY_MS)}
+                  and context is not null
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+    const addresses = await runBatches(
+      () =>
+        // index: reports_decided
+        changed(
+          ctx,
+          sql`update reports set reporter_addr_hash = null
+              where id in (
+                select id from reports
+                where decided_at is not null and reporter_addr_hash is not null
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+    return deleted + contexts + addresses;
+  },
+};
+
+// J-cleanup.retention N20 (PC-30): resolved flags a year after resolution, `allow` verdicts after
+// ninety days. An unresolved flag is never deleted by age.
+const N20: RetentionRule = {
+  id: 'N20',
+  scope: 'nightly',
+  tables: ['moderation_flags'],
+  run: async (ctx, now) => {
+    const resolved = await runBatches(
+      () =>
+        // index: moderation_flags_resolved
+        changed(
+          ctx,
+          sql`delete from moderation_flags where id in (
+                select id from moderation_flags
+                where resolved_at < ${instant(now)} - make_interval(years => ${MODERATION_FLAG_KEEP_YEARS}::int)
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+    const allowed = await runBatches(
+      () =>
+        // index: moderation_flags_resolved
+        changed(
+          ctx,
+          sql`delete from moderation_flags where id in (
+                select id from moderation_flags
+                where verdict = 'allow' and resolved_at < ${before(now, ALLOW_FLAG_KEEP_DAYS * DAY_MS)}
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+    return resolved + allowed;
+  },
+};
+
+// J-cleanup.retention N21 (PC-42): a removal request's requester details a year after the decision;
+// the number, kind, target and dates stay.
+const N21: RetentionRule = {
+  id: 'N21',
+  scope: 'nightly',
+  tables: ['removal_requests'],
+  run: (ctx, now) =>
+    runBatches(
+      () =>
+        // index: none: the table is scanned whole (T-removal_requests)
+        changed(
+          ctx,
+          sql`update removal_requests
+              set requester_name = null, requester_contact = null, statement = null,
+                  description = null
+              where id in (
+                select id from removal_requests
+                where decided_at < ${instant(now)} - make_interval(years => ${REMOVAL_REQUESTER_KEEP_YEARS}::int)
+                  and num_nonnulls(requester_name, requester_contact, statement, description) > 0
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    ),
+};
+
+// J-cleanup.retention N22 (PC-44): an `under_18` ban a year after it was made; every other ban is
+// permanent.
+const N22: RetentionRule = {
+  id: 'N22',
+  scope: 'nightly',
+  tables: ['banned_identities'],
+  run: (ctx, now) =>
+    runBatches(
+      () =>
+        // index: none: the table is scanned whole (T-banned_identities)
+        changed(
+          ctx,
+          sql`delete from banned_identities where identity_hash in (
+                select identity_hash from banned_identities
+                where reason = 'under_18'
+                  and created_at < ${instant(now)} - make_interval(years => ${UNDER_18_BAN_KEEP_YEARS}::int)
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    ),
+};
+
+// J-cleanup.retention N23 (PC-44): AI spend rows 24 months after their UTC month.
+const N23: RetentionRule = {
+  id: 'N23',
+  scope: 'nightly',
+  tables: ['ai_spend'],
+  run: (ctx, now) =>
+    runBatches(
+      () =>
+        // index: ai_spend_month
+        changed(
+          ctx,
+          sql`delete from ai_spend where id in (
+                select id from ai_spend
+                where month < (date_trunc('month', ${instant(now)} at time zone 'UTC')
+                               - make_interval(months => ${AI_SPEND_KEEP_MONTHS}::int))::date
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    ),
+};
+
+// J-cleanup.retention N24 (D-075, OPS-alert-legal-hold-expiry): an active hold past its expiry
+// raises `legal_hold_expiring`, at most once a week per hold while it stays active. Nothing is
+// deleted: the admin's destroy action does that. Returns the alerts sent.
+const N24: RetentionRule = {
+  id: 'N24',
+  scope: 'nightly',
+  tables: ['legal_holds'],
+  run: async (ctx, now) => {
+    let cursor = NIL_UUID;
+    let raised = 0;
+    for (;;) {
+      if (ctx.signal.aborted) {
+        throw new RetryableJobError('shutdown');
+      }
+      // index: legal_holds_expires
+      const rows = await ctx.db.execute<{ id: string }>(
+        sql`select id::text as id from legal_holds
+            where status = 'active' and expires_at < ${instant(now)} and id > ${cursor}::uuid
+            order by id limit ${RETENTION_BATCH_MAX}`,
+        'objects',
+      );
+      const last = rows.at(-1);
+      if (last === undefined) {
+        return raised;
+      }
+      for (const row of rows) {
+        const id = await ctx.enqueue(
+          'ops.alert',
+          { kind: 'legal_hold_expiring', values: { holdId: row.id } },
+          {
+            throttle: {
+              seconds: LEGAL_HOLD_ALERT_THROTTLE_SECONDS,
+              key: `legal_hold:${row.id}`,
+            },
+          },
+        );
+        // A null id is a throttled send: this hold already alerted this week.
+        if (id !== null) {
+          raised += 1;
+        }
+      }
+      await ctx.touch();
+      cursor = last.id;
+    }
+  },
+};
+
 // J-cleanup.retention N31: an open report is never deleted by age (its decided_at is null).
 const N31: RetentionRule = {
   id: 'N31',
@@ -1119,6 +1430,13 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   N15,
   N16,
   N17,
+  N18,
+  N19,
+  N20,
+  N21,
+  N22,
+  N23,
+  N24,
   N31,
   N32,
   N33,
