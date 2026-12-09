@@ -42,4 +42,10 @@ export const safety = {
     confirm: 'Block',
     done: 'Blocked. Neither of you will see the other.',
   },
+  // The development preview that draws each overlay from a fixture.
+  preview: {
+    title: 'Safety overlays',
+    intro: 'The report sheet, the block dialog and the share menu, one open in each fixture.',
+    shareAnchor: 'Share anchor',
+  },
 } as const;

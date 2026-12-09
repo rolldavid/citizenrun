@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 import { SafetyOverlays, ShareMenu, safetyFixtures } from '@/features/safety';
 import type { BlockFlow, ReportFlow, ShareMenuViewModel } from '@/lib/view-models/common.types';
@@ -44,18 +45,23 @@ const ANCHOR: ViewStyle = { alignSelf: 'flex-end' };
  * over a plain page. No product screen: it is how the three get their pictures.
  */
 export function SafetyPreviewScreenView({ vm }: { vm: SafetyPreviewViewModel }): JSX.Element {
+  const { t } = useTranslation('safety');
   const anchor = useRef<HostInstance>(null);
   return (
     <Screen
-      appBar={{ variant: 'screen', title: 'Safety overlays', onBack: null }}
+      appBar={{ variant: 'screen', title: t('preview.title'), onBack: null }}
       testID="dev.safety-preview"
     >
       <View style={CONTENT}>
         <Text role="body" tone="secondary">
-          The report sheet, the block dialog and the share menu, one open in each fixture.
+          {t('preview.intro')}
         </Text>
         <View ref={anchor} collapsable={false} style={ANCHOR}>
-          <Button variant="secondary" label="Share anchor" testID="dev.safety-share-anchor" />
+          <Button
+            variant="secondary"
+            label={t('preview.shareAnchor')}
+            testID="dev.safety-share-anchor"
+          />
         </View>
       </View>
       <SafetyOverlays report={vm.report} block={vm.block} />
