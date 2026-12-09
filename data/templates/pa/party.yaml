@@ -22,7 +22,7 @@ party_committee:
     quote: 'Whenever two or more members of a political party shall be elected or appointed, as the rules of the party may provide, as members of a political committee to represent the members of such party in the respective election districts'
     citation: 'Election Code § 812, 25 P.S. § 2842'
   # The term is each party's rules (Election Code § 804 for the State committee, § 807 for the county
-  # committee): no term is written for the block.
+  # committee): no term is written for the block, and no entry has a term start (D-942).
   term_years: null
   # Pennsylvania's primaries are closed to the two parties whose voters elect these offices; the
   # Department of State: "only registered Democrats and Republicans can vote for their party's
@@ -63,6 +63,17 @@ party_committee:
           source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
           quote: 'No person who is not registered and enrolled as a member of a political party shall be entitled to vote at any primary of such party or to be elected or serve as a party officer, or a member or officer of any party committee, or delegate or alternate delegate to any party convention.'
           citation: 'Election Code § 802, 25 P.S. § 2832'
+        # D-942: the affidavit every party-office candidate files with the nomination petition.
+        - kind: 'other'
+          value: 'not a candidate for nomination for the same office of any other party'
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'that he is not a candidate for nomination for the same office of any party other than the one designated in such petition'
+          citation: 'Election Code § 910(f), 25 P.S. § 2870(f)'
+        - kind: 'other'
+          value: 'not a candidate for an office already held whose term does not expire in the same year'
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'that he is not a candidate for an office which he already holds, the term of which is not set to expire in the same year as the office subject to the affidavit'
+          citation: 'Election Code § 910(j), 25 P.S. § 2870(j)'
       job_restrictions: []
       district: null
       wikidata_position: null
@@ -103,6 +114,17 @@ party_committee:
           source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
           quote: 'No person who is not registered and enrolled as a member of a political party shall be entitled to vote at any primary of such party or to be elected or serve as a party officer, or a member or officer of any party committee, or delegate or alternate delegate to any party convention.'
           citation: 'Election Code § 802, 25 P.S. § 2832'
+        # D-942: the affidavit every party-office candidate files with the nomination petition.
+        - kind: 'other'
+          value: 'not a candidate for nomination for the same office of any other party'
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'that he is not a candidate for nomination for the same office of any party other than the one designated in such petition'
+          citation: 'Election Code § 910(f), 25 P.S. § 2870(f)'
+        - kind: 'other'
+          value: 'not a candidate for an office already held whose term does not expire in the same year'
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+          quote: 'that he is not a candidate for an office which he already holds, the term of which is not set to expire in the same year as the office subject to the affidavit'
+          citation: 'Election Code § 910(j), 25 P.S. § 2870(j)'
       job_restrictions: []
       district: null
       wikidata_position: null
