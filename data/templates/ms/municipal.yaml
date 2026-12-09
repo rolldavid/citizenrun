@@ -40,7 +40,17 @@ government_types:
           source_url: https://billstatus.ls.state.ms.us/documents/2021/html/HB/1000-1099/HB1048SG.htm
           quote: (1) Nominations for all municipal officers which are elective shall be made at a primary election, or elections, to be held in the manner prescribed by law.
           citation: Miss. Code Ann. 23-15-309(1)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://billstatus.ls.state.ms.us/documents/2023/html/SB/2700-2799/SB2735PS.htm
+            quote: 'No ordinance or any item or part thereof shall take effect without the mayor''s approval, unless the mayor fails to return an ordinance to the board of aldermen prior to the next meeting of the board, but no later than fifteen (15) days after it has been presented to him, or unless the board of aldermen, upon reconsideration thereof on or after the third day following its return by the mayor, shall, by a vote of two-thirds (2/3) of the members of the board, resolve to override the mayor''s veto.'
+            citation: 'Miss. Code Ann. 21-3-15(2)(b)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://billstatus.ls.state.ms.us/documents/2018/html/HB/1100-1199/HB1114SG.htm
+            quote: 'the mayor and board of aldermen of all municipalities operating under this chapter shall have the power and authority to appoint a street commissioner, and such other officers and employees as may be necessary, and to prescribe the duties and fix the compensation of all such officers and employees.'
+            citation: 'Miss. Code Ann. 21-3-5'
         pay: null
         pay_range: null
         benefits: null
@@ -83,7 +93,32 @@ government_types:
           source_url: https://billstatus.ls.state.ms.us/documents/2021/html/HB/1000-1099/HB1048SG.htm
           quote: (1) Nominations for all municipal officers which are elective shall be made at a primary election, or elections, to be held in the manner prescribed by law.
           citation: Miss. Code Ann. 23-15-309(1)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2700-2799/SB2756IN.htm
+            quote: 'for the purpose of promoting health, safety, morals, or the general welfare of the community, the governing authority of any municipality, and, with respect to the unincorporated part of any county, the governing authority of any county, in its discretion, are empowered to regulate the height, number of stories and size of building and other structures, the percentage of lot that may be occupied, the size of the yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes'
+            citation: 'Miss. Code Ann. 17-1-3(1)'
+          - power: building-energy-codes
+            relevance: 3
+            source_url: https://billstatus.ls.state.ms.us/documents/2023/html/SB/2600-2699/SB2612SG.htm
+            quote: 'Any municipality within the State of Mississippi may, in the discretion of its governing authority, adopt building codes, plumbing codes, electrical codes, gas codes, sanitary codes, or any other codes dealing with general public health, safety or welfare, or a combination of the same, by ordinance, in the manner prescribed in this section.'
+            citation: 'Miss. Code Ann. 21-19-25(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2600-2699/SB2611IN.htm
+            quote: 'The governing authorities of each municipality of this state shall, either at their regular meeting in September of each year or not later than ten (10) days after the final approval of the assessment rolls, levy the municipal ad valorem taxes for the fiscal year next succeeding, and shall, by resolution, fix the tax rate or levy for the municipality and for any other taxing districts of which the municipality may be a part.'
+            citation: 'Miss. Code Ann. 21-33-45'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/3100-3199/SB3116SG.htm
+            quote: 'County boards of supervisors and municipal authorities are hereby authorized and empowered, in their discretion, to grant exemptions from ad valorem taxation, except state ad valorem taxation'
+            citation: 'Miss. Code Ann. 27-31-101(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://billstatus.ls.state.ms.us/documents/2018/html/HB/1100-1199/HB1114SG.htm
+            quote: 'the mayor and board of aldermen of all municipalities operating under this chapter shall have the power and authority to appoint a street commissioner, and such other officers and employees as may be necessary, and to prescribe the duties and fix the compensation of all such officers and employees.'
+            citation: 'Miss. Code Ann. 21-3-5'
         pay: null
         pay_range: null
         benefits: null
