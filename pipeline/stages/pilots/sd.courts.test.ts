@@ -264,7 +264,9 @@ describe('South Dakota courts family', () => {
         'South Dakota Supreme Court Justice, Fourth District (retention)',
         'state-appellate-judge',
         1,
-        1,
+        // A retention question elects nobody outright and is no general (O-E), so the expansion
+        // counts no seat up for it.
+        null,
         8,
         false,
         'tiger:state:46',
@@ -306,7 +308,7 @@ describe('South Dakota courts family', () => {
   it('elections follow the schedules', () => {
     // The Fourth District's seat: retained in 2020, so voted on at the 2028 general (SDCL 16-1-2).
     const fourth = officeSlug('South Dakota Supreme Court Justice, Fourth District (retention)');
-    expect(electionView(fourth)).toEqual([['2028-11-07', 'general', null]]);
+    expect(electionView(fourth)).toEqual([['2028-11-07', 'retention', null]]);
     // Its incumbent asks for the retention ballot by the first Tuesday in August, 1 August 2028.
     const retention = only(electionsOf(run, fourth));
     expect(

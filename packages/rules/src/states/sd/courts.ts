@@ -169,21 +169,24 @@ function circuitContests(year: number): readonly ContestOut[] {
   ];
 }
 
-/** A Supreme Court seat's retention: the general of its anchored year and every eighth year after. */
+/**
+ * A Supreme Court seat's retention: a yes-or-no question (O-E) on the general election day of its
+ * anchored year and every eighth year after.
+ */
 function retentionContests(office: OfficeRef, year: number): readonly ContestOut[] {
   const anchor = RETENTION_ANCHORS.get(office.templateKey);
   if (anchor === undefined) {
     // A seat with no anchored year: its derived cycle's even years (D-942), else none (D-923).
     const cycle = cycleOf(office, undefined);
     return cycle !== undefined && year % 2 === 0 && inCycle(cycle, year)
-      ? [contest(novemberElectionDay(year), 'general', RETENTION_CYCLE)]
+      ? [contest(novemberElectionDay(year), 'retention', RETENTION_CYCLE)]
       : [];
   }
   if (year < anchor.year || (year - anchor.year) % RETENTION_EVERY !== 0) {
     return [];
   }
   const citation = year === anchor.year ? anchor.citation : RETENTION_CYCLE;
-  return [contest(novemberElectionDay(year), 'general', citation)];
+  return [contest(novemberElectionDay(year), 'retention', citation)];
 }
 
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
@@ -355,7 +358,7 @@ function filingTracks(
     // or every candidate when no more than two file for a position (SDCL 12-9-8).
     return contestRef.kind === 'primary' ? [circuitTrack(contestRef.date, holidays)] : [];
   }
-  return contestRef.kind === 'general' ? [retentionTrack(contestRef.date)] : [];
+  return contestRef.kind === 'retention' ? [retentionTrack(contestRef.date)] : [];
 }
 
 // --- run plans (PIPE-runplan-format, D-479, D-614) ---
