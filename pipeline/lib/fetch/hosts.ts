@@ -60,8 +60,8 @@ export function assertPathAllowed(host: string, pathname: string): void {
 /** A blocked host is tried again from CI once this long has passed. */
 export const BLOCKED_RETRY_MS = 30 * 24 * 60 * 60 * 1000;
 
-/** The pipeline variables that hold a key a public API issued the project (D-981). */
-export const API_KEY_VARIABLES = ['FEC_API_KEY'] as const;
+/** The pipeline variables that hold a key a public API issued the project (D-981, D-1005). */
+export const API_KEY_VARIABLES = ['FEC_API_KEY', 'CORPUS_LAW_KEY'] as const;
 export type ApiKeyVariable = (typeof API_KEY_VARIABLES)[number];
 
 /**
@@ -116,6 +116,7 @@ export function keyedApiFor(host: string, rules: SourceHostRules): KeyedApiHost 
  */
 export const KEY_ALSO_REGISTERED_HOSTS: Readonly<Record<ApiKeyVariable, readonly string[]>> = {
   FEC_API_KEY: ['api.congress.gov'],
+  CORPUS_LAW_KEY: [],
 };
 
 /** Every host the key in `variable` is registered for: its keyed_api hosts and the pairs above. */

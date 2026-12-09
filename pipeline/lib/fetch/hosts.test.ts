@@ -3,6 +3,7 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { bucketKeys } from '../bucket.ts';
 import { FetchRequestError, ForbiddenHostError } from './fetcher.ts';
 import {
+  API_KEY_VARIABLES,
   BLOCKED_RETRY_MS,
   DOCQUERY_POSTED_PATH,
   HostRegistry,
@@ -271,6 +272,29 @@ describe('keyed API hosts (D-981)', () => {
     expect(
       keyRegisteredHosts('FEC_API_KEY', { forbiddenHosts: [], resultsHosts: [], keyedApis: [] }),
     ).toEqual(['api.congress.gov']);
+  });
+
+  it('the Corpus Law key is a keyed API variable registered only for its own host (D-1005)', () => {
+    expect(API_KEY_VARIABLES).toEqual(['FEC_API_KEY', 'CORPUS_LAW_KEY']);
+    const withCorpus = {
+      ...rules,
+      keyedApis: [
+        ...rules.keyedApis,
+        {
+          host: 'corpuslaw.us',
+          keyVariable: 'CORPUS_LAW_KEY' as const,
+          keyHeader: 'Authorization',
+          limitPerHour: 960,
+        },
+      ],
+    };
+    expect(keyRegisteredHosts('CORPUS_LAW_KEY', withCorpus)).toEqual(['corpuslaw.us']);
+    expect(keyRegisteredHosts('CORPUS_LAW_KEY', rules)).toEqual([]);
+    expect(keyRegisteredHosts('FEC_API_KEY', withCorpus)).toEqual([
+      'api.open.fec.gov',
+      'api.congress.gov',
+    ]);
+    expect(keyedApiGapMs(960, 2000)).toBe(4167);
   });
 
   it('keyedApiGapMs spaces starts for 90 percent of the hourly limit, never under the floor', () => {

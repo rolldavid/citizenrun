@@ -63,6 +63,8 @@ const FILINGS_REPORT_KEY = /^reports\/filings\/(\d{4}-\d{2}-\d{2})\/[A-Za-z0-9-]
 const PAGE_KEEP_DAYS = 400;
 const MONEY_POINTER = `${bucketKeys.bundlesIndexPrefix()}money.json`;
 const TXN_CYCLE = /^funding-private\/txn\/(\d{4})\//;
+/** Browser probe captures are kept 14 days by LastModified (PIPE-bucket-layout, D-1005). */
+const FIXTURE_CAPTURE_DAYS = 14;
 /** The owner's equal-treatment figures are kept 400 days by LastModified (12a section 13). */
 const EQUAL_TREATMENT_DAYS = 400;
 const VERSION_MAP_FILE = /^pipeline-state\/records\/version-map\/[a-z]{2}-[a-z]+\.ndjson\.gz$/;
@@ -94,6 +96,7 @@ export type HousekeepingReport = {
   readonly fundingTxn: number;
   readonly fundingPages: number;
   readonly equalTreatment: number;
+  readonly fixtureCaptures: number;
 };
 
 /** A delete that would reach a prefix housekeeping never touches. */
@@ -466,7 +469,8 @@ function expiredPages(
  * (PIPE-bucket-layout); the filings runs' `pipeline-state/filings/runs/` records more than 30 days
  * old by LastModified and their `reports/filings/` reports more than 400 days old by their key's
  * date (PIPE-bucket-layout); `reports/runs/` records more than 400 days old by their day folder and
- * dated `reports/ops/` snapshots more than 30 days old by their stamp. Never a key under
+ * dated `reports/ops/` snapshots more than 30 days old by their stamp; `fixtures-capture/` objects
+ * more than 14 days old by LastModified (their keys carry a run id, not a date). Never a key under
  * `bundles/`, `assets/`, `reports/` (but `reports/crawl/`, `reports/runs/`, `reports/filings/` and
  * the dated snapshots; never `reports/ops/latest.json`), `field-reports/`, `pipeline-state/` (but
  * `pipeline-state/crawl/plan/`, `pipeline-state/changes/` and `pipeline-state/filings/runs/`),
@@ -572,6 +576,10 @@ export async function housekeeping(
     .filter((info) => now.getTime() - info.lastModified.getTime() > EQUAL_TREATMENT_DAYS * DAY_MS)
     .map((info) => info.key);
 
+  const fixtureCaptures = (await listAll(bucket, bucketKeys.fixtureCapturePrefix()))
+    .filter((info) => now.getTime() - info.lastModified.getTime() > FIXTURE_CAPTURE_DAYS * DAY_MS)
+    .map((info) => info.key);
+
   const pageObjects = await listAll(bucket, MONEY_PREFIXES.pages);
   const namedKey = bucketKeys.fundingStateKey('pages-named.json');
   const previous = (await bucket.readIndexFile(namedKey, PagesNamedSchema)) ?? {};
@@ -640,6 +648,7 @@ export async function housekeeping(
     ...fundingTxn,
     ...fundingPages,
     ...equalTreatment,
+    ...fixtureCaptures,
   ];
   if (doomed.some((key) => PROTECTED_PREFIXES.some((prefix) => key.startsWith(prefix)))) {
     throw new HousekeepingGuardError();
@@ -693,6 +702,7 @@ export async function housekeeping(
     fundingTxn: fundingTxn.length,
     fundingPages: fundingPages.length,
     equalTreatment: equalTreatment.length,
+    fixtureCaptures: fixtureCaptures.length,
   };
   log.info('housekeeping.done', { ...report });
   return report;

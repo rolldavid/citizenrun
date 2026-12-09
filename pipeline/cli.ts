@@ -3236,6 +3236,7 @@ export function defaultCliDeps(): CliDeps {
       // The registers it enforces are loaded once per command run.
       const sources = await loadSources();
       const register = await loadTimezoneRegister();
+      const hostRules = sourceHostRules(sources);
       return createFetcher({
         transport: nodeTransport,
         clock: systemClock,
@@ -3244,13 +3245,16 @@ export function defaultCliDeps(): CliDeps {
         isCi: env.isCi,
         userAgent: userAgent(pipelineVersion()),
         repoRoot: repoRoot(),
-        hostRules: sourceHostRules(sources),
-        apiKeys: { FEC_API_KEY: env.FEC_API_KEY },
+        hostRules,
+        apiKeys: { FEC_API_KEY: env.FEC_API_KEY, CORPUS_LAW_KEY: env.CORPUS_LAW_KEY ?? null },
         zoneForState: (st) => zoneForState(register, st),
         // no source is marked results_host yet
         electionDatesForState: () => [],
         stateDir: fetchStateDir(),
         hostDailyCap: env.PIPELINE_HOST_DAILY_CAP,
+        browser: env.PIPELINE_BROWSER === true,
+        browserHostCap: env.PIPELINE_BROWSER_HOST_CAP ?? 0,
+        modeRules: hostRules.modeRules,
       });
     },
     filingAdapters: FILING_ADAPTERS,
@@ -3562,6 +3566,15 @@ export async function main(
           gitSha: checkoutSha(),
         }),
       );
+    }
+    // An open browser never keeps the process alive, and a failure to close never replaces the
+    // command's own result.
+    if (fetcher !== null) {
+      try {
+        await fetcher.close();
+      } catch (error) {
+        log.warn('fetch.close_failed', { error: error instanceof Error ? error.name : 'Error' });
+      }
     }
   }
   log.info('cli.done', {

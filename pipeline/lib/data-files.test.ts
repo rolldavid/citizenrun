@@ -51,6 +51,7 @@ import type {
   SnapshotSource,
   SourceEntry,
 } from './data-files.ts';
+import { effectiveMode } from './fetch/modes.ts';
 import { normaliseParty } from './party.ts';
 import { loadReferenceIds, loadRelevanceDefaults } from '../stages/shared/reference.ts';
 import { dataDir, repoRoot } from './paths.ts';
@@ -1066,12 +1067,15 @@ function forbiddenHosts(sources: readonly SourceEntry[]): string[] {
 /** The URLs a snapshot entry's recipe requests, markers left out. */
 function recipeUrls(entry: SnapshotSource): string[] {
   const { recipe } = entry;
+  // A collect recipe names its URLs in its register row, not in the snapshot entry.
   const urls =
     recipe.kind === 'discover_get'
       ? [recipe.page]
       : recipe.kind === 'playwright_export'
         ? [recipe.url, recipe.election_ids_from ?? recipe.url]
-        : [recipe.url];
+        : recipe.kind === 'collect'
+          ? []
+          : [recipe.url];
   return urls
     .filter((value) => !value.startsWith('<'))
     .map((value) => value.replaceAll('{election_id}', '0'));
@@ -1769,5 +1773,267 @@ describe('the parties register', () => {
     }
     const labels = [...Object.values(parties.aliases).flat(), ...parties.nonpartisan];
     expect(new Set(labels).size).toBe(labels.length);
+  });
+});
+
+describe('source modes (D-1005)', () => {
+  const CHECKED = '2026-12-09';
+
+  function expectInvalid(text: string, message: string): void {
+    expect(problemsOf(text, SourcesFileSchema)).toContainEqual(expect.stringContaining(message));
+  }
+
+  function modeRow(overrides: Record<string, string>): string {
+    return sourceYaml({ mode_checked_on: CHECKED, ...overrides });
+  }
+
+  it('a row without a mode is http, and the real register still parses', async () => {
+    const entries = parseYamlWith(sourceYaml(), 'data/fixture.yaml', SourcesFileSchema);
+    expect(entries[0]?.mode).toBe('http');
+    const real = await loadSources();
+    expect(real.length).toBeGreaterThan(400);
+    for (const entry of real) {
+      expect(['http', 'browser', 'browser-local', 'manual']).toContain(entry.mode);
+    }
+  });
+
+  it('accepts a browser row with its reason, date, recipe and refused paths', () => {
+    const text = modeRow({
+      mode: 'browser',
+      mode_reason: 'postback_export',
+      recipe: 'zz-fixture-export',
+      refuse_paths: "['^/voters/', 'VoterFile']",
+      mirror: 'wayback',
+    });
+    expect(problemsOf(text, SourcesFileSchema)).toEqual([]);
+  });
+
+  it('accepts a browser-local and a manual row with an owner item', () => {
+    expect(
+      problemsOf(
+        modeRow({
+          mode: 'browser-local',
+          mode_reason: 'challenge_honest_browser',
+          owner_item: 'zz-fixture-item',
+        }),
+        SourcesFileSchema,
+      ),
+    ).toEqual([]);
+    expect(
+      problemsOf(
+        modeRow({ mode: 'manual', mode_reason: 'terms_forbid', owner_item: 'zz-fixture-item' }),
+        SourcesFileSchema,
+      ),
+    ).toEqual([]);
+  });
+
+  it('browser-local without owner_item is refused', () => {
+    expectInvalid(
+      modeRow({ mode: 'browser-local', mode_reason: 'challenge_honest_browser' }),
+      'a browser-local or manual row needs owner_item and mode_reason',
+    );
+    expectInvalid(
+      modeRow({ mode: 'manual', owner_item: 'zz-fixture-item' }),
+      'a browser-local or manual row needs owner_item and mode_reason',
+    );
+    expectInvalid(modeRow({ mode: 'browser' }), 'a browser row needs mode_reason');
+  });
+
+  it('terms_forbid with mode browser is refused', () => {
+    expectInvalid(
+      modeRow({ mode: 'browser', mode_reason: 'terms_forbid' }),
+      'terms_forbid and login_or_captcha are manual only',
+    );
+    expectInvalid(
+      modeRow({
+        mode: 'browser-local',
+        mode_reason: 'login_or_captcha',
+        owner_item: 'zz-fixture-item',
+      }),
+      'terms_forbid and login_or_captcha are manual only',
+    );
+    expectInvalid(
+      modeRow({ mode: 'browser', mode_reason: 'challenge_honest_browser' }),
+      'challenge_honest_browser is browser-local or manual only',
+    );
+  });
+
+  it('an http row carries only a gap reason', () => {
+    expect(problemsOf(sourceYaml({ mode_reason: 'page_missing' }), SourcesFileSchema)).toEqual([]);
+    expect(problemsOf(sourceYaml({ mode_reason: 'unreachable' }), SourcesFileSchema)).toEqual([]);
+    expectInvalid(
+      sourceYaml({ mode_reason: 'script_rendered' }),
+      'an http row carries only a gap reason',
+    );
+  });
+
+  it('mirror wayback with terms_forbid is refused', () => {
+    expectInvalid(
+      modeRow({
+        mode: 'manual',
+        mode_reason: 'terms_forbid',
+        owner_item: 'zz-fixture-item',
+        mirror: 'wayback',
+      }),
+      'mirror wayback is refused when mode_reason is terms_forbid',
+    );
+    expect(
+      problemsOf(
+        modeRow({
+          mode: 'manual',
+          mode_reason: 'terms_forbid',
+          owner_item: 'zz-fixture-item',
+          mirror: 'corpus_law',
+        }),
+        SourcesFileSchema,
+      ),
+    ).toEqual([]);
+  });
+
+  it('a link_only row with mode browser is refused', () => {
+    expectInvalid(
+      `${modeRow({ mode: 'browser', mode_reason: 'script_rendered' })}\n  link_only: true`,
+      'a forbidden or link_only row is http or manual',
+    );
+    expectInvalid(
+      `${modeRow({ mode: 'browser', mode_reason: 'script_rendered' })}\n  forbidden: true`,
+      'a forbidden or link_only row is http or manual',
+    );
+    expect(
+      problemsOf(
+        `${modeRow({ mode: 'manual', mode_reason: 'terms_forbid', owner_item: 'zz-fixture-item' })}\n  link_only: true`,
+        SourcesFileSchema,
+      ),
+    ).toEqual([]);
+  });
+
+  it('a mode other than http needs mode_checked_on', () => {
+    expectInvalid(
+      sourceYaml({ mode: 'browser', mode_reason: 'script_rendered' }),
+      'mode_checked_on is present when mode is not http',
+    );
+  });
+
+  it('an unknown mode, reason or mirror, a bad owner item, recipe or refused path fail', () => {
+    for (const overrides of [
+      { mode: 'headless', mode_reason: 'script_rendered' },
+      { mode: 'browser', mode_reason: 'rendered' },
+      { mode: 'browser', mode_reason: 'script_rendered', mirror: 'archive_today' },
+      { mode: 'browser', mode_reason: 'script_rendered', recipe: 'ZZ' },
+      { mode: 'browser', mode_reason: 'script_rendered', refuse_paths: "['(unclosed']" },
+      { mode: 'browser', mode_reason: 'script_rendered', refuse_paths: '[]' },
+      {
+        mode: 'browser-local',
+        mode_reason: 'challenge_honest_browser',
+        owner_item: 'Not An Id',
+      },
+    ]) {
+      expect(problemsOf(modeRow(overrides), SourcesFileSchema).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('an Authorization key header is accepted only for CORPUS_LAW_KEY', () => {
+    const corpus = sourceYaml({
+      url: 'https://corpuslaw.us/',
+      fetch_class: 'api',
+      keyed_api: '{ key_variable: CORPUS_LAW_KEY, key_header: Authorization, limit_per_hour: 960 }',
+    });
+    expect(problemsOf(corpus, SourcesFileSchema)).toEqual([]);
+    const entries = parseYamlWith(corpus, 'data/fixture.yaml', SourcesFileSchema);
+    expect(sourceHostRules(entries).keyedApis).toEqual([
+      {
+        host: 'corpuslaw.us',
+        keyVariable: 'CORPUS_LAW_KEY',
+        keyHeader: 'Authorization',
+        limitPerHour: 960,
+      },
+    ]);
+    expectInvalid(
+      sourceYaml({
+        fetch_class: 'api',
+        keyed_api: '{ key_variable: FEC_API_KEY, key_header: Authorization, limit_per_hour: 1000 }',
+      }),
+      'a key header is Authorization only for CORPUS_LAW_KEY',
+    );
+    expectInvalid(
+      sourceYaml({
+        fetch_class: 'api',
+        keyed_api: '{ key_variable: CORPUS_LAW_KEY, key_header: Cookie, limit_per_hour: 960 }',
+      }),
+      'a key header is never Cookie',
+    );
+  });
+
+  it('sourceHostRules gives the mode rules of the rows that set a mode, and none otherwise', () => {
+    const plain = parseYamlWith(sourceYaml(), 'data/fixture.yaml', SourcesFileSchema);
+    expect(sourceHostRules(plain).modeRules).toBeUndefined();
+    const host = sourceYaml({
+      id: 'zz-host',
+      kind: 'crawl_host',
+      url: 'https://www.example.gov/',
+      hosts: '[www.example.gov, files.example.gov]',
+      mode: 'browser',
+      mode_reason: 'script_rendered',
+      mode_checked_on: CHECKED,
+    });
+    const page = sourceYaml({
+      id: 'zz-page',
+      url: 'https://www.example.gov/terms-gated.html',
+      mode: 'manual',
+      mode_reason: 'terms_forbid',
+      mode_checked_on: CHECKED,
+      owner_item: 'zz-fixture-item',
+    });
+    const dataset = sourceYaml({
+      id: 'zz-dataset',
+      url: 'https://data.example.gov/',
+      url_template: 'https://data.example.gov/{yyyy}/list.csv',
+      mode: 'browser',
+      mode_reason: 'form_export',
+      mode_checked_on: CHECKED,
+    });
+    const entries = parseYamlWith(
+      `${host}\n${page}\n${dataset}`,
+      'data/fixture.yaml',
+      SourcesFileSchema,
+    );
+    const rules = sourceHostRules(entries).modeRules;
+    expect(rules).toBeDefined();
+    if (rules === undefined) {
+      return;
+    }
+    expect(effectiveMode('https://files.example.gov/a.pdf', rules, {})).toEqual({
+      mode: 'browser',
+      sourceId: 'zz-host',
+      reason: 'script_rendered',
+    });
+    expect(effectiveMode('https://www.example.gov/terms-gated.html', rules, {}).mode).toBe(
+      'manual',
+    );
+    expect(effectiveMode('https://data.example.gov/2028/list.csv', rules, {}).sourceId).toBe(
+      'zz-dataset',
+    );
+    // A dataset row's mode covers its url and template, not its whole host.
+    expect(effectiveMode('https://data.example.gov/other.csv', rules, {}).mode).toBe('http');
+  });
+});
+
+describe('the collect snapshot recipe (D-1005)', () => {
+  it('a collect recipe names a recipe id', () => {
+    const parsed = parseYamlWith(
+      snapshotYaml('    kind: collect\n    recipe: zz-fixture-list\n'),
+      'data/fixture.yaml',
+      SnapshotSourcesFileSchema,
+    );
+    expect(parsed[0]?.recipe).toEqual({ kind: 'collect', recipe: 'zz-fixture-list' });
+    expect(parsed[0] !== undefined && hasMarker(parsed[0])).toBe(false);
+    for (const recipe of ['ZZ-LIST', 'zz', 'zz_list']) {
+      expect(
+        problemsOf(
+          snapshotYaml(`    kind: collect\n    recipe: ${recipe}\n`),
+          SnapshotSourcesFileSchema,
+        ).length,
+      ).toBeGreaterThan(0);
+    }
   });
 });
