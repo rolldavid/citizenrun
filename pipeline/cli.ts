@@ -96,7 +96,7 @@ import { userAgent } from './lib/fetch/user-agent.ts';
 import { HOME_COPY_SOURCE, HomeCopyError, assertRemoteTarget, homeCopy } from './lib/home-copy.ts';
 import { readSources, runFreshness } from './lib/freshness.ts';
 import { housekeeping } from './lib/housekeeping.ts';
-import { runLocalFetch } from './lib/local-fetch.ts';
+import { runCollectLocal } from './collect/local.ts';
 import { dataDir, repoRoot } from './lib/paths.ts';
 import { PIPELINE_STATES } from './lib/states.ts';
 import { ReachabilityReportSchema, probeReachability } from './lib/reachability.ts';
@@ -244,7 +244,22 @@ export type CliDeps = {
   readonly registration?: (opts: { readonly fetch: boolean }) => StageModule;
   /** `records-congress`, `records-openstates`: both ingest stages over the composed records method. */
   readonly recordsStages?: (openstates: OpenstatesStageOptions) => RecordsStages;
+  /** `collect-local` and its alias `fetch --hosts blocked`: runCollectLocal over the data files unless a test gives another. */
+  readonly collectLocal?: CollectLocalRunner;
 };
+
+/** What `collect-local` and its alias `fetch --hosts blocked` hand the run (A8). */
+export type CollectLocalArgs = {
+  readonly state: string | null;
+  readonly item: string | null;
+  readonly source: string | null;
+};
+
+export type CollectLocalRunner = (
+  ctx: RunContext,
+  local: CollectLocalArgs,
+  fetcher: PipelineFetcher,
+) => Promise<number>;
 
 export type RecordsStages = { readonly congress: StageModule; readonly openstates: StageModule };
 
@@ -2696,6 +2711,118 @@ function browserProbeCommand(): Command {
   };
 }
 
+const COLLECT_LOCAL_USAGE = 'collect-local [--state <ST>] [--item <id>] [--source <id>]';
+const LOCAL_FETCH_USAGE = 'fetch --hosts blocked [--state <ST>]';
+/** An owner item's or a source's id, as `--item` and `--source` take it. */
+const LOCAL_ID = /^[a-z0-9][a-z0-9-]{1,99}$/;
+
+/** The one `--state` of collect-local, null when none is given; undefined when the value is not one state. */
+function localState(args: ParsedArgs): string | null | undefined {
+  if (args.states === null) {
+    return null;
+  }
+  return args.states !== 'all' && args.states.length === 1 ? args.states[0] : undefined;
+}
+
+/** collect-local's arguments, or null for a usage error. */
+function collectLocalArgs(args: ParsedArgs): CollectLocalArgs | null {
+  const state = localState(args);
+  const item = args.flags.get('item') ?? null;
+  const source = args.flags.get('source') ?? null;
+  if (
+    state === undefined ||
+    args.dryRun ||
+    [...args.flags.keys()].some((flag) => flag !== 'item' && flag !== 'source') ||
+    (item !== null && source !== null) ||
+    (item !== null && !LOCAL_ID.test(item)) ||
+    (source !== null && !LOCAL_ID.test(source))
+  ) {
+    return null;
+  }
+  return { state, item, source };
+}
+
+/** `fetch --hosts blocked`'s arguments, the alias of collect-local; null for a usage error. */
+function localFetchArgs(args: ParsedArgs): CollectLocalArgs | null {
+  // The alias keeps its earlier reading of `--state all`: every state.
+  const state = args.states === 'all' ? null : localState(args);
+  if (
+    state === undefined ||
+    args.dryRun ||
+    args.flags.get('hosts') !== 'blocked' ||
+    args.flags.size !== 1
+  ) {
+    return null;
+  }
+  return { state, item: null, source: null };
+}
+
+/** collect-local over the repository's data files, with the owner's folder from OWNER_SAVES_DIR. */
+const collectLocalFromRepo: CollectLocalRunner = async (ctx, local, fetcher) => {
+  const [items, sources, snapshots] = await Promise.all([
+    loadOwnerSaves(),
+    loadSources(),
+    loadSnapshotSources(),
+  ]);
+  const browser = lazyBrowser(fetcher, ctx.log);
+  try {
+    const result = await runCollectLocal(ctx, {
+      fetcher,
+      ...local,
+      dir: ctx.env.OWNER_SAVES_DIR ?? null,
+      items,
+      sources,
+      snapshots,
+      browser: browser.open,
+      print: (line) => {
+        console.log(line);
+      },
+      printError: (line) => {
+        console.error(line);
+      },
+    });
+    return result.exitCode;
+  } finally {
+    await browser.close();
+  }
+};
+
+/**
+ * collect-local (A9), run by both its own name and `fetch --hosts blocked`. It is the owner's
+ * command: in CI it exits 2 before any request.
+ */
+function collectLocalCommand(
+  deps: CliDeps,
+  name: string,
+  usage: string,
+  parse: (args: ParsedArgs) => CollectLocalArgs | null,
+): Command {
+  return {
+    name,
+    usage,
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      if (parse(args) === null) {
+        console.error(`usage: pnpm run pipeline ${usage}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args, fetcher) {
+      const local = parse(args);
+      if (local === null) {
+        console.error(`usage: pnpm run pipeline ${usage}`);
+        return 2;
+      }
+      if (ctx.isCi) {
+        ctx.log.error('collect_local.ci_refused');
+        return 2;
+      }
+      return (deps.collectLocal ?? collectLocalFromRepo)(ctx, local, requireFetcher(fetcher));
+    },
+  };
+}
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
@@ -2832,33 +2959,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
         }
       },
     },
-    {
-      name: 'fetch',
-      usage: 'fetch --hosts blocked [--state <ST>]',
-      needsFetcher: () => true,
-      async run(ctx, args, fetcher) {
-        if (args.flags.get('hosts') !== 'blocked' || args.flags.size !== 1) {
-          console.error('usage: pnpm run pipeline fetch --hosts blocked [--state <ST>]');
-          return 2;
-        }
-        let state: string | null = null;
-        if (args.states !== null && args.states !== 'all') {
-          if (args.states.length !== 1) {
-            console.error('fetch --hosts blocked takes one state');
-            return 2;
-          }
-          state = args.states[0] ?? null;
-        }
-        const snapshots = await loadSnapshotSources();
-        const browser = lazyBrowser(requireFetcher(fetcher), ctx.log);
-        try {
-          const outcome = await runLocalFetch(ctx, { state, snapshots, browser: browser.open });
-          return outcome.exitCode;
-        } finally {
-          await browser.close();
-        }
-      },
-    },
+    collectLocalCommand(deps, 'fetch', LOCAL_FETCH_USAGE, localFetchArgs),
+    collectLocalCommand(deps, 'collect-local', COLLECT_LOCAL_USAGE, collectLocalArgs),
     {
       name: 'snapshots',
       usage: 'snapshots [--state <ST,ST|all>] [--hourly] [--dry-run]',
