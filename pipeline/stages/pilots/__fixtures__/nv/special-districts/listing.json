@@ -1,0 +1,940 @@
+[
+ {
+  "pid6": "108914",
+  "unit_name": "DOUGLAS COUNTY MOSQUITO ABATEMENT DISTRICT",
+  "function_name": "32 - HEALTH",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "108915",
+  "unit_name": "SKYLAND GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "44 - HIGHWAYS",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "108917",
+  "unit_name": "NORTHEAST ELKO CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32007",
+  "active": true
+ },
+ {
+  "pid6": "108918",
+  "unit_name": "DUCK VALLEY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32007",
+  "active": true
+ },
+ {
+  "pid6": "108919",
+  "unit_name": "CLOVER VALLEY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32007",
+  "active": true
+ },
+ {
+  "pid6": "108920",
+  "unit_name": "ELKO TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "32007",
+  "active": true
+ },
+ {
+  "pid6": "108921",
+  "unit_name": "EUREKA COUNTY TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "32011",
+  "active": true
+ },
+ {
+  "pid6": "108923",
+  "unit_name": "WINNEMUCCA RURAL FIRE PROTECTION DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "32013",
+  "active": true
+ },
+ {
+  "pid6": "108924",
+  "unit_name": "PARADISE VALLEY SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "32013",
+  "active": true
+ },
+ {
+  "pid6": "108925",
+  "unit_name": "LINCOLN COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32017",
+  "active": true
+ },
+ {
+  "pid6": "108926",
+  "unit_name": "PAHRANAGAT VALLEY FIRE PROTECTION DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "32017",
+  "active": true
+ },
+ {
+  "pid6": "108929",
+  "unit_name": "TONOPAH CONSERVATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "32023",
+  "active": true
+ },
+ {
+  "pid6": "108932",
+  "unit_name": "WASHOE COUNTY WATER CONSERVANCY DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "32031",
+  "active": true
+ },
+ {
+  "pid6": "108933",
+  "unit_name": "VERDI TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "32031",
+  "active": true
+ },
+ {
+  "pid6": "130694",
+  "unit_name": "STILLWATER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32001",
+  "active": true
+ },
+ {
+  "pid6": "130695",
+  "unit_name": "SOUTHERN NEVADA REGIONAL HOUSING AUTHORITY",
+  "function_name": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "county_geoid": "32003",
+  "active": true
+ },
+ {
+  "pid6": "130696",
+  "unit_name": "MOAPA VALLEY WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "32003",
+  "active": true
+ },
+ {
+  "pid6": "130697",
+  "unit_name": "BIG BEND WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "32003",
+  "active": true
+ },
+ {
+  "pid6": "130699",
+  "unit_name": "LAS VEGAS-CLARK COUNTY LIBRARY DISTRICT",
+  "function_name": "52 - LIBRARIES",
+  "county_geoid": "32003",
+  "active": true
+ },
+ {
+  "pid6": "130700",
+  "unit_name": "EAST FORK SWIMMING POOL DISTRICT",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "130701",
+  "unit_name": "ELK POINT SANITATION DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "130702",
+  "unit_name": "MARLA BAY GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "44 - HIGHWAYS",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "130703",
+  "unit_name": "ZEPHYR COVE GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "130704",
+  "unit_name": "TOPAZ RANCH ESTATES GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "130705",
+  "unit_name": "TAHOE DOUGLAS SEWER DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "130706",
+  "unit_name": "LAMOILLE CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32007",
+  "active": true
+ },
+ {
+  "pid6": "130707",
+  "unit_name": "ELKO-LANDER-EUREKA LIBRARY SYSTEM",
+  "function_name": "52 - LIBRARIES",
+  "county_geoid": "32007",
+  "active": true
+ },
+ {
+  "pid6": "130711",
+  "unit_name": "GOLCONDA FIRE PROTECTION DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "32013",
+  "active": true
+ },
+ {
+  "pid6": "130712",
+  "unit_name": "PARADISE-SONOMA CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32013",
+  "active": true
+ },
+ {
+  "pid6": "130713",
+  "unit_name": "GOLCONDA WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "32013",
+  "active": true
+ },
+ {
+  "pid6": "130714",
+  "unit_name": "PUEBLO FIRE PROTECTION DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "32013",
+  "active": true
+ },
+ {
+  "pid6": "130715",
+  "unit_name": "ALAMO POWER DISTRICT 3",
+  "function_name": "92 - ELECTRIC POWER UTILITY",
+  "county_geoid": "32017",
+  "active": true
+ },
+ {
+  "pid6": "130716",
+  "unit_name": "LINCOLN COUNTY POWER DISTRICT 1",
+  "function_name": "92 - ELECTRIC POWER UTILITY",
+  "county_geoid": "32017",
+  "active": true
+ },
+ {
+  "pid6": "130718",
+  "unit_name": "MASON VALLEY CONSERVATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "32019",
+  "active": true
+ },
+ {
+  "pid6": "130722",
+  "unit_name": "BEATTY WATER AND SANITATION DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "32023",
+  "active": true
+ },
+ {
+  "pid6": "130723",
+  "unit_name": "LOVELOCK MEADOWS WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "32027",
+  "active": true
+ },
+ {
+  "pid6": "130724",
+  "unit_name": "WASHOE-STOREY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32031",
+  "active": true
+ },
+ {
+  "pid6": "130726",
+  "unit_name": "RENO-TAHOE AIRPORT AUTHORITY",
+  "function_name": "01 - AIR TRANSPORTATION",
+  "county_geoid": "32031",
+  "active": true
+ },
+ {
+  "pid6": "130727",
+  "unit_name": "NEVADA TAHOE CONSERVATION DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "32031",
+  "active": true
+ },
+ {
+  "pid6": "139232",
+  "unit_name": "VIRGIN VALLEY WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "32003",
+  "active": true
+ },
+ {
+  "pid6": "139233",
+  "unit_name": "HENDERSON DISTRICT PUBLIC LIBRARIES",
+  "function_name": "52 - LIBRARIES",
+  "county_geoid": "32003",
+  "active": true
+ },
+ {
+  "pid6": "139238",
+  "unit_name": "DENIO TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "32013",
+  "active": true
+ },
+ {
+  "pid6": "139240",
+  "unit_name": "HUMBOLDT COUNTY FIRE PROTECTION DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "32013",
+  "active": true
+ },
+ {
+  "pid6": "139241",
+  "unit_name": "OROVADA FIRE PROTECTION DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "32013",
+  "active": true
+ },
+ {
+  "pid6": "139245",
+  "unit_name": "CENTRAL LYON COUNTY FIRE PROTECTION DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "32019",
+  "active": true
+ },
+ {
+  "pid6": "139251",
+  "unit_name": "GRANDVIEW TERRACE GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "32031",
+  "active": true
+ },
+ {
+  "pid6": "152086",
+  "unit_name": "LAHONTAN CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32001",
+  "active": true
+ },
+ {
+  "pid6": "152087",
+  "unit_name": "CARSON TRUCKEE WATER CONSERVANCY DISTRICT",
+  "function_name": "63 - FLOOD CONTROL",
+  "county_geoid": "32001",
+  "active": true
+ },
+ {
+  "pid6": "152088",
+  "unit_name": "CHURCHILL COUNTY MOSQUITO AND WEED ABATEMENT DISTRICT",
+  "function_name": "32 - HEALTH",
+  "county_geoid": "32001",
+  "active": true
+ },
+ {
+  "pid6": "152090",
+  "unit_name": "OVERTON POWER DISTRICT 5",
+  "function_name": "92 - ELECTRIC POWER UTILITY",
+  "county_geoid": "32003",
+  "active": true
+ },
+ {
+  "pid6": "152091",
+  "unit_name": "CALIFORNIA-NEVADA SUPER SPEED GROUND TRANSPORTATION COMM",
+  "function_name": "94 - PUBLIC MASS TRANSIT UTILITY",
+  "county_geoid": "32003",
+  "active": false
+ },
+ {
+  "pid6": "152093",
+  "unit_name": "SOUTHERN NEVADA CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32003",
+  "active": true
+ },
+ {
+  "pid6": "152095",
+  "unit_name": "CARSON VALLEY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "152096",
+  "unit_name": "TAHOE DOUGLAS FIRE PROTECTION DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "152097",
+  "unit_name": "KINGSBURY GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "152098",
+  "unit_name": "CARSON WATER SUBCONSERVANCY DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "152099",
+  "unit_name": "GARDNERVILLE RANCHOS GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "152100",
+  "unit_name": "MINDEN-GARDNERVILLE SANITATION DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "152101",
+  "unit_name": "ROUND HILL GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "152102",
+  "unit_name": "ZEPHYR KNOLLS GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "44 - HIGHWAYS",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "152103",
+  "unit_name": "LOGAN CREEK ESTATES GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "152104",
+  "unit_name": "OLIVER PARK GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "44 - HIGHWAYS",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "152105",
+  "unit_name": "CAVE ROCK ESTATES GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "152106",
+  "unit_name": "INDIAN HILLS GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "152107",
+  "unit_name": "SIERRA ESTATES GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "152108",
+  "unit_name": "JIGGS CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32007",
+  "active": true
+ },
+ {
+  "pid6": "152109",
+  "unit_name": "OWYHEE CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32007",
+  "active": true
+ },
+ {
+  "pid6": "152111",
+  "unit_name": "STARR VALLEY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32007",
+  "active": true
+ },
+ {
+  "pid6": "152112",
+  "unit_name": "RUBY VALLEY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32007",
+  "active": true
+ },
+ {
+  "pid6": "152113",
+  "unit_name": "TUSCARORA WATER DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "32007",
+  "active": true
+ },
+ {
+  "pid6": "152114",
+  "unit_name": "WEST WENDOVER RECREATION DISTRICT",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "32007",
+  "active": true
+ },
+ {
+  "pid6": "152117",
+  "unit_name": "ESMERALDA SOIL CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32009",
+  "active": true
+ },
+ {
+  "pid6": "152120",
+  "unit_name": "EUREKA CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32011",
+  "active": true
+ },
+ {
+  "pid6": "152121",
+  "unit_name": "MCDERMITT FIRE PROTECTION DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "32013",
+  "active": true
+ },
+ {
+  "pid6": "152122",
+  "unit_name": "PARADISE VALLEY FIRE PROTECTION DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "32013",
+  "active": true
+ },
+ {
+  "pid6": "152123",
+  "unit_name": "OROVADA COMMUNITY SERVICES DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "32013",
+  "active": true
+ },
+ {
+  "pid6": "152127",
+  "unit_name": "MCDERMITT SEWER DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "32013",
+  "active": true
+ },
+ {
+  "pid6": "152128",
+  "unit_name": "LANDER COUNTY GENERAL IMPROVEMENT DISTRICT 1",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "32015",
+  "active": true
+ },
+ {
+  "pid6": "152129",
+  "unit_name": "LANDER COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32015",
+  "active": true
+ },
+ {
+  "pid6": "152132",
+  "unit_name": "PIOCHE FIRE PROTECTION DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "32017",
+  "active": true
+ },
+ {
+  "pid6": "152134",
+  "unit_name": "LINCOLN COUNTY TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "32017",
+  "active": true
+ },
+ {
+  "pid6": "152135",
+  "unit_name": "ALAMO SEWER AND WATER GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "32017",
+  "active": true
+ },
+ {
+  "pid6": "152136",
+  "unit_name": "FERNLEY SWIMMING POOL DISTRICT",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "32019",
+  "active": true
+ },
+ {
+  "pid6": "152137",
+  "unit_name": "MASON VALLEY SWIMMING POOL DISTRICT",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "32019",
+  "active": true
+ },
+ {
+  "pid6": "152140",
+  "unit_name": "STAGECOACH GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "32019",
+  "active": true
+ },
+ {
+  "pid6": "152141",
+  "unit_name": "WALKER RIVER IRRIGATION DISTRICT",
+  "function_name": "59 - OTHER NATURAL RESOURCES",
+  "county_geoid": "32021",
+  "active": true
+ },
+ {
+  "pid6": "152142",
+  "unit_name": "MINERAL TELEVISION DISTRICT 1",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "32021",
+  "active": true
+ },
+ {
+  "pid6": "152144",
+  "unit_name": "PAHRUMP COMMUNITY LIBRARY DISTRICT",
+  "function_name": "52 - LIBRARIES",
+  "county_geoid": "32023",
+  "active": true
+ },
+ {
+  "pid6": "152148",
+  "unit_name": "BIG MEADOW CONSERVATION DISTRICT",
+  "function_name": "97 - NATURAL RESOURCES AND WATER SUPPLY",
+  "county_geoid": "32027",
+  "active": true
+ },
+ {
+  "pid6": "152151",
+  "unit_name": "CANYON GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "32029",
+  "active": true
+ },
+ {
+  "pid6": "152153",
+  "unit_name": "RENO HOUSING AUTHORITY",
+  "function_name": "50 - HOUSING AND COMMUNITY DEVELOPMENT",
+  "county_geoid": "32031",
+  "active": true
+ },
+ {
+  "pid6": "152154",
+  "unit_name": "VYA CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32031",
+  "active": true
+ },
+ {
+  "pid6": "152157",
+  "unit_name": "NORTH LAKE TAHOE FIRE PROTECTION DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "32031",
+  "active": true
+ },
+ {
+  "pid6": "152158",
+  "unit_name": "INCLINE VILLAGE GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "32031",
+  "active": true
+ },
+ {
+  "pid6": "152159",
+  "unit_name": "PALOMINO VALLEY GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "44 - HIGHWAYS",
+  "county_geoid": "32031",
+  "active": true
+ },
+ {
+  "pid6": "152160",
+  "unit_name": "GERLACH GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "99 - OTHER MULTI-FUNCTION DISTRICTS",
+  "county_geoid": "32031",
+  "active": true
+ },
+ {
+  "pid6": "152164",
+  "unit_name": "BAKER SEWER AND WATER GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "32033",
+  "active": true
+ },
+ {
+  "pid6": "152165",
+  "unit_name": "LUND IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "32033",
+  "active": true
+ },
+ {
+  "pid6": "152166",
+  "unit_name": "WHITE PINE COUNTY TELEVISION DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "32033",
+  "active": true
+ },
+ {
+  "pid6": "186509",
+  "unit_name": "SOUTHERN NEVADA WATER AUTHORITY",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "32003",
+  "active": true
+ },
+ {
+  "pid6": "186511",
+  "unit_name": "BEATTY GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "32023",
+  "active": true
+ },
+ {
+  "pid6": "186512",
+  "unit_name": "WHITE PINE COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32033",
+  "active": true
+ },
+ {
+  "pid6": "190872",
+  "unit_name": "BOULDER CITY LIBRARY DISTRICT",
+  "function_name": "52 - LIBRARIES",
+  "county_geoid": "32003",
+  "active": true
+ },
+ {
+  "pid6": "190873",
+  "unit_name": "ELKO CONVENTION AND VISTORS AUTHORITY",
+  "function_name": "61 - PARKS AND RECREATION",
+  "county_geoid": "32007",
+  "active": true
+ },
+ {
+  "pid6": "190874",
+  "unit_name": "QUINN RIVER CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32013",
+  "active": true
+ },
+ {
+  "pid6": "190875",
+  "unit_name": "SMITH VALLEY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32019",
+  "active": true
+ },
+ {
+  "pid6": "192757",
+  "unit_name": "LAKERIDGE GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "44 - HIGHWAYS",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "195201",
+  "unit_name": "TRUCKEE-CARSON IRRIGATION DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "32001",
+  "active": true
+ },
+ {
+  "pid6": "195849",
+  "unit_name": "WALKER LAKE (WATER) GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "32021",
+  "active": true
+ },
+ {
+  "pid6": "196560",
+  "unit_name": "TAHOE RENO INDUSTRIAL GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "44 - HIGHWAYS",
+  "county_geoid": "32029",
+  "active": true
+ },
+ {
+  "pid6": "196561",
+  "unit_name": "NORTH LYON COUNTY FIRE PROTECTION DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "32019",
+  "active": true
+ },
+ {
+  "pid6": "196562",
+  "unit_name": "MASON VALLEY FIRE PROTECTION DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "32019",
+  "active": true
+ },
+ {
+  "pid6": "196563",
+  "unit_name": "SMITH VALLEY FIRE PROTECTION DISTRICT",
+  "function_name": "24 - LOCAL FIRE PROTECTION",
+  "county_geoid": "32019",
+  "active": true
+ },
+ {
+  "pid6": "196564",
+  "unit_name": "SILVER SPRINGS GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "32019",
+  "active": true
+ },
+ {
+  "pid6": "196628",
+  "unit_name": "DAYTON VALLEY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32510",
+  "active": true
+ },
+ {
+  "pid6": "196630",
+  "unit_name": "SOUTHERN NYE COUNTY CONSERVATION DISTRICT",
+  "function_name": "88 - SOIL AND WATER CONSERVATION",
+  "county_geoid": "32003",
+  "active": true
+ },
+ {
+  "pid6": "197158",
+  "unit_name": "TRUCKEE MEADOWS WATER AUTHORITY",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "32031",
+  "active": true
+ },
+ {
+  "pid6": "198211",
+  "unit_name": "SMOKY VALLEY LIBRARY DISTRICT",
+  "function_name": "52 - LIBRARIES",
+  "county_geoid": "32023",
+  "active": true
+ },
+ {
+  "pid6": "198212",
+  "unit_name": "TONOPAH LIBRARY DISTRICT",
+  "function_name": "52 - LIBRARIES",
+  "county_geoid": "32023",
+  "active": true
+ },
+ {
+  "pid6": "198213",
+  "unit_name": "AMARGOSA VALLEY LIBRARY DISTRICT",
+  "function_name": "52 - LIBRARIES",
+  "county_geoid": "32023",
+  "active": true
+ },
+ {
+  "pid6": "198220",
+  "unit_name": "NEVADA COMMISSION FOR THE RECONSTRUCTION OF THE V&T RAILWAY",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "32031",
+  "active": true
+ },
+ {
+  "pid6": "202146",
+  "unit_name": "PERSHING COUNTY WATER CONSERVANCY DISTRICT",
+  "function_name": "64 - IRRIGATION",
+  "county_geoid": "32027",
+  "active": true
+ },
+ {
+  "pid6": "204914",
+  "unit_name": "LANDER COUNTY SEWER AND WATER DISTRICT 2",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "32015",
+  "active": true
+ },
+ {
+  "pid6": "204915",
+  "unit_name": "SUN VALLEY GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "32031",
+  "active": true
+ },
+ {
+  "pid6": "206825",
+  "unit_name": "MOAPA VALLEY TELEVISION MAINTENANCE DISTRICT",
+  "function_name": "03 - MISCELLANEOUS COMMERCIAL ACTIVITIES",
+  "county_geoid": "32003",
+  "active": true
+ },
+ {
+  "pid6": "206826",
+  "unit_name": "ZEPHYR HEIGHTS GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "44 - HIGHWAYS",
+  "county_geoid": "32005",
+  "active": true
+ },
+ {
+  "pid6": "206828",
+  "unit_name": "OROVADA GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "32013",
+  "active": true
+ },
+ {
+  "pid6": "206832",
+  "unit_name": "MCGILL-RUTH WATER AND SEWER GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "98 - SEWERAGE AND WATER SUPPLY",
+  "county_geoid": "32033",
+  "active": true
+ },
+ {
+  "pid6": "217177",
+  "unit_name": "BEATTY LIBRARY DISTRICT",
+  "function_name": "52 - LIBRARIES",
+  "county_geoid": "32023",
+  "active": true
+ },
+ {
+  "pid6": "220013",
+  "unit_name": "COYOTE SPRINGS WATER RESOURCES GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "91 - WATER SUPPLY UTILITY",
+  "county_geoid": "32003",
+  "active": true
+ },
+ {
+  "pid6": "220014",
+  "unit_name": "DEVIL'S GATE GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "32011",
+  "active": true
+ },
+ {
+  "pid6": "220016",
+  "unit_name": "KINGS RIVER GENERAL IMPROVEMENT DISTRICT",
+  "function_name": "89 - OTHER SINGLE FUNCTION DISTRICTS",
+  "county_geoid": "32013",
+  "active": true
+ },
+ {
+  "pid6": "236745",
+  "unit_name": "TRUCKEE RIVER FLOOD MANAGEMENT AUTHORITY",
+  "function_name": "63 - FLOOD CONTROL",
+  "county_geoid": "32031",
+  "active": true
+ },
+ {
+  "pid6": "247628",
+  "unit_name": "DOUGLAS COUNTY LAKE TAHOE SEWER AUTHORITY",
+  "function_name": "80 - SEWERAGE",
+  "county_geoid": "32005",
+  "active": true
+ }
+]
