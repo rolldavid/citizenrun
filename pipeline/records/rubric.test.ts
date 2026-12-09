@@ -52,6 +52,7 @@ function fixtureText(phrases: Partial<Record<'effect' | 'reverse' | 'outcome' | 
     '    sort: 1',
     "    version: '2026.1'",
     '    examples: { counted: [], not_counted: [] }',
+    'money: { subject: Fixture housing costs, scan_terms: [], exclusions: [], approved_on: null }',
     '',
   ].join('\n');
 }
