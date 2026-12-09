@@ -26,6 +26,7 @@ import {
 } from './hosts.ts';
 import type { ApiKeyVariable, BlockReason, SourceHostRules } from './hosts.ts';
 import { DailyCapError, HostLimiter, MIN_GAP_MS } from './rate.ts';
+import type { HostModes, ModeRules } from './modes.ts';
 import { ROBOTS_MAX_BYTES, RobotsCache, robotsDecision } from './robots.ts';
 import type { RobotsRecord, RobotsVerdict } from './robots.ts';
 import type { Transport, TransportResponse } from './transport.ts';
@@ -92,6 +93,14 @@ export type FetcherDeps = {
   stateDir: string;
   /** Requests to one host in one UTC day; 0 means no cap, absent means DAILY_CAP (D-996). */
   hostDailyCap?: number | undefined;
+  /** True in a job that has a browser (PIPELINE_BROWSER, D-1005); absent means none. */
+  browser?: boolean | undefined;
+  /** Page loads per host per process on the browser path; 0 or absent means no cap (D-1005). */
+  browserHostCap?: number | undefined;
+  /** The register's URL-to-mode rules (D-1005); absent means every URL is `http`. */
+  modeRules?: ModeRules | undefined;
+  /** The hosts' recorded collection modes (D-1005); absent means none is recorded. */
+  hostModes?: HostModes | undefined;
 };
 
 export type ChallengeEntry = {
@@ -115,6 +124,8 @@ export interface PipelineFetcher extends Fetcher {
   readonly userAgent: string;
   readonly origin: 'owner_machine' | 'github_runner';
   stoppedHosts(): readonly string[];
+  /** Releases what the fetcher holds open, so the process can end. */
+  close(): Promise<void>;
 }
 
 type Target = { url: URL; upgraded: boolean };
@@ -1201,6 +1212,9 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     },
     stoppedHosts() {
       return [...stopped].sort();
+    },
+    close() {
+      return Promise.resolve();
     },
   };
 }
