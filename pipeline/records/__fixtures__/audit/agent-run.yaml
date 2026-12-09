@@ -1,0 +1,43 @@
+# Fixture audits file: the agent's recall run alone.
+body: us-house
+runs:
+  - run_id: 00000000-0000-4000-8000-000000000001
+    drawn_on: 2027-01-02
+    rubric_version: '2027.1'
+    recall_by: agent
+    labels: []
+    lines: []
+    recall:
+      - { measure: 'congress:119:hr:3000', belongs_under: null }
+      - { measure: 'congress:119:hr:3001', belongs_under: null }
+      - { measure: 'congress:119:hr:3002', belongs_under: null }
+      - { measure: 'congress:119:hr:3003', belongs_under: null }
+      - { measure: 'congress:119:hr:3004', belongs_under: climate }
+      - { measure: 'congress:119:hr:3005', belongs_under: null }
+      - { measure: 'congress:119:hr:3006', belongs_under: null }
+      - { measure: 'congress:119:hr:3007', belongs_under: null }
+      - { measure: 'congress:119:hr:3008', belongs_under: null }
+      - { measure: 'congress:119:hr:3009', belongs_under: null }
+      - { measure: 'congress:119:hr:3010', belongs_under: null }
+      - { measure: 'congress:119:hr:3011', belongs_under: null }
+      - { measure: 'congress:119:hr:3012', belongs_under: null }
+      - { measure: 'congress:119:hr:3013', belongs_under: null }
+      - { measure: 'congress:119:hr:3014', belongs_under: null }
+      - { measure: 'congress:119:hr:3015', belongs_under: null }
+      - { measure: 'congress:119:hr:3016', belongs_under: null }
+      - { measure: 'congress:119:hr:3017', belongs_under: null }
+      - { measure: 'congress:119:hr:3018', belongs_under: null }
+      - { measure: 'congress:119:hr:3019', belongs_under: null }
+      - { measure: 'congress:119:hr:3020', belongs_under: null }
+      - { measure: 'congress:119:hr:3021', belongs_under: null }
+      - { measure: 'congress:119:hr:3022', belongs_under: null }
+      - { measure: 'congress:119:hr:3023', belongs_under: null }
+      - { measure: 'congress:119:hr:3024', belongs_under: null }
+      - { measure: 'congress:119:hr:3025', belongs_under: null }
+      - { measure: 'congress:119:hr:3026', belongs_under: null }
+      - { measure: 'congress:119:hr:3027', belongs_under: null }
+      - { measure: 'congress:119:hr:3028', belongs_under: null }
+      - { measure: 'congress:119:hr:3029', belongs_under: null }
+    composition_signed_on: null
+    result: in_progress
+    monthly: []
