@@ -36,6 +36,7 @@ type OpsAlertName =
   | 'bundleHeld'
   | 'pushCredentials'
   | 'costProjection'
+  | 'legalHoldExpiring'
   | 'moderationDigest'
   | 'stuckItems';
 type CostLineBody =
@@ -121,6 +122,11 @@ function subjectAndBody(
       return {
         subject: t('notifications:opsAlert.costProjection.subject', options),
         body: costLineBody(options.replace, t),
+      };
+    case 'legal_hold_expiring':
+      return {
+        subject: t('notifications:opsAlert.legalHoldExpiring.subject', options),
+        body: t('notifications:opsAlert.legalHoldExpiring.body', options),
       };
     case 'moderation_digest':
       return {

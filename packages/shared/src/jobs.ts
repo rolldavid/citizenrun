@@ -38,10 +38,12 @@ export const JOB_NAMES = [
   'moderate.release',
   'moderate.photo',
   'moderate.sweep',
-  // m5: sent by the media jobs before its handler exists
   'legal.hold',
-  // m5, built early with the dispute clock (D-976)
+  'legal.destroy',
+  // built early with the dispute clock (D-976)
   'reports.sla',
+  'ai.ledger-sync',
+  'replay.log',
   // m14
   'money.poll',
   'money.load',
@@ -59,8 +61,11 @@ export const JOB_NAMES = [
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
-/** A pg-boss queue policy this product uses. */
-export type QueuePolicy = 'standard' | 'singleton' | 'stately';
+/**
+ * A pg-boss queue policy this product uses. `exclusive` keeps one queued-or-active job per
+ * singleton key, which `standard` does not (04's one-hold-per-key rule).
+ */
+export type QueuePolicy = 'standard' | 'singleton' | 'stately' | 'exclusive';
 
 /**
  * Each queue's pg-boss policy, the one place it is written: the worker, the seed and the test
@@ -96,8 +101,11 @@ export const JOB_POLICIES = {
   'moderate.release': 'standard',
   'moderate.photo': 'standard',
   'moderate.sweep': 'stately',
-  'legal.hold': 'standard',
+  'legal.hold': 'exclusive',
+  'legal.destroy': 'standard',
   'reports.sla': 'stately',
+  'ai.ledger-sync': 'stately',
+  'replay.log': 'standard',
   'money.poll': 'singleton',
   'money.load': 'singleton',
   'record-reports.export': 'stately',
@@ -122,6 +130,7 @@ export const OpsAlertKindSchema = z.enum([
   'bundle_held',
   'push_credentials',
   'cost_projection',
+  'legal_hold_expiring',
   'moderation_digest',
   'stuck_items',
   'data_digest',
@@ -434,7 +443,10 @@ export const JOB_PAYLOADS = {
   'moderate.photo': ModeratePhotoPayloadSchema,
   'moderate.sweep': ModerateSweepPayloadSchema,
   'legal.hold': LegalHoldPayloadSchema,
-  'reports.sla': z.object({ scope: z.enum(['hourly', 'digest']) }).strict(),
+  'legal.destroy': LegalDestroyPayloadSchema,
+  'reports.sla': ReportsSlaPayloadSchema,
+  'ai.ledger-sync': AiLedgerSyncPayloadSchema,
+  'replay.log': ReplayLogPayloadSchema,
   'money.poll': Empty,
   'money.load': z.object({ bundleId: Id, mode: z.enum(['new', 'approved', 'reload']) }).strict(),
   'record-reports.export': Empty,

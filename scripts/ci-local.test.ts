@@ -775,6 +775,7 @@ describe('the worker smoke', () => {
       'notify.deadlines',
       'moderate.sweep',
       'reports.sla',
+      'ai.ledger-sync',
       'record-reports.export',
       'record-overrides.export',
       'record-reports.sla',
