@@ -1900,7 +1900,7 @@ describe('the migrations', () => {
     const flags = await rows<{ key: string; enabled: boolean }>(
       sql`select key, enabled from app_flags order by key`,
     );
-    expect(flags).toHaveLength(13);
+    expect(flags).toHaveLength(14);
     expect(Object.fromEntries(flags.map((flag) => [flag.key, flag.enabled]))).toEqual({
       signups_open: true,
       posting_open: true,
@@ -1915,6 +1915,7 @@ describe('the migrations', () => {
       funding_on: false,
       records_on: false,
       topic_lines_on: false,
+      disclosures_on: false,
     });
   });
 
@@ -2343,8 +2344,9 @@ describe('the social and moderation tables', () => {
     expect(Object.fromEntries(launch.map((flag) => [flag.key, flag.enabled]))).toEqual(
       LAUNCH_FLAGS,
     );
-    // The other rows are the feature's switches, which the funding and record migrations insert off.
+    // The other rows are the feature's switches, which the funding, record and document migrations insert off.
     expect(flags.filter((flag) => !(flag.key in LAUNCH_FLAGS))).toEqual([
+      { key: 'disclosures_on', enabled: false, message: null, updated_by: null },
       { key: 'funding_on', enabled: false, message: null, updated_by: null },
       { key: 'records_on', enabled: false, message: null, updated_by: null },
       { key: 'topic_lines_on', enabled: false, message: null, updated_by: null },
@@ -2836,5 +2838,142 @@ describe('the social and moderation tables', () => {
       sql`select updated_by::text from app_flags where key = 'posting_open'`,
     );
     expect(switches).toEqual([{ updated_by: null }]);
+  });
+});
+
+describe('the person documents migration', () => {
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  it('disclosures_on exists and is off; an unknown flag key is still refused; a person_document report with a target id and a person id is stored', async () => {
+    const db = getTestDb();
+    expect(
+      await rows<{ enabled: boolean; message: string | null }>(
+        sql`select enabled, message from app_flags where key = 'disclosures_on'`,
+      ),
+    ).toEqual([{ enabled: false, message: null }]);
+    for (const key of ['disclosures', 'Disclosures_on', 'not_a_flag']) {
+      expect(await violation(db.execute(sql`insert into app_flags (key) values (${key})`))).toEqual(
+        {
+          code: CHECK_VIOLATION,
+          constraint: 'app_flags_key_check',
+        },
+      );
+    }
+
+    const person = await insertPerson(db);
+    const targetId = newId();
+    const report = (id: string, personId: string | null): Promise<unknown> =>
+      db.execute(
+        sql`insert into record_reports (id, channel, target_type, target_id, person_id, target_key,
+                                        source_url, source_host, reason, due_at, election_window)
+            values (${id}::uuid, 'app', 'person_document', ${targetId}::uuid, ${personId}::uuid,
+                    'doc:fixture-ethics:statement-1', 'https://fixture.example.test/documents/1',
+                    'fixture.example.test', 'wrong_person', '2026-06-08T00:00:00Z', false)`,
+      );
+    const reportId = newId();
+    await report(reportId, person.id);
+    expect(
+      await rows<{ target_type: string; person_id: string }>(
+        sql`select target_type, person_id::text from record_reports where id = ${reportId}::uuid`,
+      ),
+    ).toEqual([{ target_type: 'person_document', person_id: person.id }]);
+    expect(await violation(report(newId(), null))).toEqual({
+      code: CHECK_VIOLATION,
+      constraint: 'record_reports_target_parts_check',
+    });
+
+    const holdId = newId();
+    await db.execute(
+      sql`insert into record_holds (id, report_id, target_type, target_id, person_id, target_key, placed_by)
+          values (${holdId}::uuid, ${reportId}::uuid, 'person_document', ${targetId}::uuid,
+                  ${person.id}::uuid, 'doc:fixture-ethics:statement-1', 'report')`,
+    );
+    expect(
+      await violation(
+        db.execute(
+          sql`insert into record_holds (id, target_type, target_id, target_key, placed_by)
+              values (${newId()}::uuid, 'person_document', ${newId()}::uuid, 'doc:fixture-ethics:other', 'admin')`,
+        ),
+      ),
+    ).toEqual({ code: CHECK_VIOLATION, constraint: 'record_holds_target_parts_check' });
+    await db.execute(
+      sql`insert into record_overrides (id, report_id, target_type, target_id, person_id, target_key, action, value)
+          values (${newId()}::uuid, ${reportId}::uuid, 'person_document', ${targetId}::uuid,
+                  ${person.id}::uuid, 'doc:fixture-ethics:statement-1', 'withdraw',
+                  '{"target_type":"person_document","action":"withdraw"}'::jsonb)`,
+    );
+    expect(
+      await violation(
+        db.execute(
+          sql`insert into record_overrides (id, target_type, target_key, action, value)
+              values (${newId()}::uuid, 'person_document', 'doc:fixture-ethics:other', 'withdraw', '{}'::jsonb)`,
+        ),
+      ),
+    ).toEqual({ code: CHECK_VIOLATION, constraint: 'record_overrides_target_check' });
+  });
+
+  it('person_documents refuses a quote on a disclosure, an http link and an unknown kind', async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    type DocumentValues = {
+      source_key: string;
+      family: string;
+      kind: string;
+      quote: string | null;
+      document_url: string;
+    };
+    const insert = (values: Partial<DocumentValues>): Promise<unknown> => {
+      const row: DocumentValues = {
+        source_key: 'doc:fixture-ethics:statement-1',
+        family: 'ethics',
+        kind: 'committee_statement',
+        quote: 'The committee closed its fixture review with no further action.',
+        document_url: 'https://fixture.example.test/documents/1.pdf',
+        ...values,
+      };
+      return db.execute(
+        sql`insert into person_documents (id, source_key, person_id, scope, family, kind, publisher, title,
+                                          quote, document_url, source_url, match_basis, checked_at)
+            values (${newId()}::uuid, ${row.source_key}, ${person.id}::uuid, 'US', ${row.family},
+                    ${row.kind}, 'fixture-ethics', 'Fixture statement', ${row.quote}, ${row.document_url},
+                    'https://fixture.example.test/documents/', 'title_name', now())`,
+      );
+    };
+    await insert({});
+    expect(await rows<{ n: number }>(sql`select count(*)::int as n from person_documents`)).toEqual(
+      [{ n: 1 }],
+    );
+    const cases: [Partial<DocumentValues>, string][] = [
+      [{ source_key: 'doc:fixture-ethics:statement-1' }, 'person_documents_source_key_key'],
+      [{ source_key: 'doc:fixture-ethics:a/b' }, 'person_documents_source_key_check'],
+      [
+        {
+          source_key: 'doc:fixture-ethics:2',
+          family: 'financial_disclosure',
+          kind: 'annual_report',
+        },
+        'person_documents_quote_check',
+      ],
+      [{ source_key: 'doc:fixture-ethics:3', quote: null }, 'person_documents_quote_check'],
+      [
+        { source_key: 'doc:fixture-ethics:4', document_url: 'http://fixture.example.test/4.pdf' },
+        'person_documents_urls_check',
+      ],
+      [{ source_key: 'doc:fixture-ethics:5', kind: 'score' }, 'person_documents_kind_check'],
+    ];
+    for (const [values, constraint] of cases) {
+      const found = await violation(insert(values));
+      expect(found, constraint).toEqual({
+        code: constraint.endsWith('_key') ? UNIQUE_VIOLATION : CHECK_VIOLATION,
+        constraint,
+      });
+    }
   });
 });

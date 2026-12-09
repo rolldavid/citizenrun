@@ -16,10 +16,14 @@ import {
   insertPerson,
 } from '../testing/index.ts';
 import {
+  FIXTURE_DOCUMENT_QUOTE,
+  FIXTURE_DOCUMENT_TEXT,
   FIXTURE_HOUSE,
   baseClaimKey,
   baseRecordsRows,
   claimRow,
+  disclosureDocumentRow,
+  ethicsDocumentRow,
   familyOf,
   labelKeyOf,
   measureKeyOf,
@@ -59,6 +63,8 @@ const CIVIC_TABLES = [
   'person_quotes',
   'label_changes',
 ] as const satisfies readonly CivicTable[];
+
+type DocumentEntries = NonNullable<RecordsFixtureRows['person_documents']>;
 
 const UNPARTED = [
   'record_bodies/',
@@ -678,6 +684,300 @@ describe('loadRecordsBundle', () => {
       fixture: { version: 'sample-20261116T120000Z-records' },
     });
     expect(result.stats.gates.every((gate) => gate.passed)).toBe(true);
-    expect(result.stats.gates).toHaveLength(15);
+    expect(result.stats.gates).toHaveLength(16);
+  });
+
+  describe('person documents', () => {
+    const ETHICS_KEY = 'doc:fixture-ethics:statement-1';
+    const documents = (): DocumentEntries => [
+      { part: '', row: ethicsDocumentRow(world.personA, 'statement-1') },
+      { part: '', row: disclosureDocumentRow(world.personA, '10000001') },
+      { part: '', row: disclosureDocumentRow(world.personB, '10000002') },
+    ];
+    const withDocuments = (entries: DocumentEntries): RecordsFixtureRows => ({
+      ...baseRecordsRows(world),
+      person_documents: entries,
+    });
+    const documentKeys = async (): Promise<string[]> =>
+      (
+        await db.execute<{ source_key: string }>(
+          sql`select source_key from person_documents`,
+          'objects',
+        )
+      )
+        .map((row) => row.source_key)
+        .sort();
+
+    it('person documents load, replace and delete', async () => {
+      const first = await loaded(withDocuments(documents()));
+      expect(first.stats.counts.person_documents).toEqual({
+        rows: 3,
+        inserted: 3,
+        updated: 0,
+        retired: 0,
+      });
+      expect(first.stats.files?.['person_documents/']).toMatch(/^[0-9a-f]{64}$/);
+      const ethics = await one<{
+        id: string;
+        person_id: string;
+        family: string;
+        kind: string;
+        publisher: string;
+        quote: string | null;
+        published_on: string | null;
+        filed_on: string | null;
+        checked: boolean;
+      }>(
+        sql`select id, person_id::text, family, kind, publisher, quote, published_on::text,
+                   filed_on::text, checked_at = '2026-06-01T10:00:00.000Z'::timestamptz as checked
+            from person_documents where source_key = ${ETHICS_KEY}`,
+      );
+      expect(ethics).toEqual({
+        id: civicId('person_documents', ETHICS_KEY),
+        person_id: world.personAId,
+        family: 'ethics',
+        kind: 'committee_statement',
+        publisher: 'fixture-ethics',
+        quote: FIXTURE_DOCUMENT_QUOTE,
+        published_on: '2026-05-01',
+        filed_on: null,
+        checked: true,
+      });
+      const filing = await one<{ person_id: string; quote: string | null; report_year: number }>(
+        sql`select person_id::text, quote, report_year from person_documents
+            where source_key = 'doc:fixture-ethics:10000002'`,
+      );
+      expect(filing).toEqual({ person_id: world.personBId, quote: null, report_year: 2025 });
+
+      const again = await loaded(withDocuments(documents()));
+      expect(again.stats.counts.person_documents).toEqual({
+        rows: 3,
+        inserted: 0,
+        updated: 0,
+        retired: 0,
+      });
+
+      const next = documents().slice(0, 2);
+      next[1] = {
+        part: '',
+        row: disclosureDocumentRow(world.personA, '10000001', {
+          kind: 'amendment',
+          title: 'Fixture amendment',
+        }),
+      };
+      const third = await loaded(withDocuments(next));
+      expect(third.stats.counts.person_documents).toEqual({
+        rows: 2,
+        inserted: 0,
+        updated: 1,
+        retired: 1,
+      });
+      expect(await documentKeys()).toEqual(['doc:fixture-ethics:10000001', ETHICS_KEY]);
+      const amended = await one<{ kind: string; title: string }>(
+        sql`select kind, title from person_documents where source_key = 'doc:fixture-ethics:10000001'`,
+      );
+      expect(amended).toEqual({ kind: 'amendment', title: 'Fixture amendment' });
+
+      const emptied = await loaded(withDocuments([]));
+      expect(emptied.stats.counts.person_documents?.retired).toBe(2);
+      expect(await countRows('person_documents')).toBe(0);
+    });
+
+    it("records_gate_11 refuses a document host outside its publisher's hosts", async () => {
+      const elsewhere: [string, RecordsFixtureRows, RecordsFixtureOptions][] = [
+        [
+          'document_url',
+          withDocuments([
+            ...documents().slice(0, 2),
+            {
+              part: '',
+              row: disclosureDocumentRow(world.personB, '10000002', {
+                document_url: 'https://elsewhere.example.test/10000002.pdf',
+              }),
+            },
+          ]),
+          {},
+        ],
+        [
+          'source_url',
+          withDocuments([
+            ...documents().slice(0, 2),
+            {
+              part: '',
+              row: disclosureDocumentRow(world.personB, '10000002', {
+                source_url: 'https://elsewhere.example.test/',
+              }),
+            },
+          ]),
+          {},
+        ],
+        [
+          'a publisher with no hosts',
+          withDocuments(documents()),
+          { documentPublishers: { 'other-publisher': ['fixture.example.test'] } },
+        ],
+      ];
+      for (const [name, rows, fixture] of elsewhere) {
+        const { bundleId, result } = await load(rows, { fixture });
+        expect(result.status, name).toBe('rejected');
+        expect(firstFailedGate(result), name).toBe('records_gate_11');
+        expect(await stagedCount(db, bundleId)).toBe(0);
+      }
+      const gate = (
+        await load(withDocuments(documents()), {
+          fixture: { documentPublishers: { 'fixture-ethics': ['elsewhere.example.test'] } },
+        })
+      ).result.stats.gates.find((entry) => entry.name === 'records_gate_11');
+      expect(gate).toEqual({
+        name: 'records_gate_11',
+        passed: false,
+        detail: '3 failing rows: person_documents:1, person_documents:2, person_documents:3',
+      });
+      expect(await countRows('person_documents')).toBe(0);
+    });
+
+    it('records_gate_11 refuses a quote not found in its listed text', async () => {
+      const cases: [string, DocumentEntries][] = [
+        [
+          'a quote the text does not hold',
+          [
+            {
+              part: '',
+              row: ethicsDocumentRow(world.personA, 'statement-1', {
+                quote: 'The committee found that Fixture Member One broke a fixture rule.',
+              }),
+            },
+          ],
+        ],
+        [
+          'a text the manifest does not list',
+          [
+            {
+              part: '',
+              row: ethicsDocumentRow(world.personA, 'statement-1', {
+                quote_text_sha256: 'b'.repeat(64),
+              }),
+            },
+          ],
+        ],
+      ];
+      for (const [name, entries] of cases) {
+        const { result } = await load(withDocuments(entries));
+        expect(result.status, name).toBe('rejected');
+        expect(firstFailedGate(result), name).toBe('records_gate_11');
+      }
+      // A listed text whose bytes are not the ones its hash names, the quote still in them.
+      const { result } = await loadRecordsFixture(
+        db,
+        dir,
+        {
+          rows: withDocuments(documents()),
+          options: { version: nextVersion() },
+          edit: (fx) => {
+            const path = fx.manifest.document_texts?.[0]?.path ?? '';
+            const files = new Map(fx.files);
+            files.set(
+              path,
+              new Uint8Array(Buffer.from(`${FIXTURE_DOCUMENT_TEXT}Changed.\n`, 'utf8')),
+            );
+            return { ...fx, files };
+          },
+        },
+        { enqueue },
+      );
+      expect(result.status).toBe('rejected');
+      expect(result.stats.gates.find((entry) => entry.name === 'records_gate_11')?.detail).toBe(
+        '1 failing rows: person_documents:1',
+      );
+      expect(await countRows('person_documents')).toBe(0);
+    });
+
+    it('a records bundle of the previous revision loads and leaves the table untouched', async () => {
+      await loaded(withDocuments(documents()));
+      const before = await documentKeys();
+      const older = await loaded(baseRecordsRows(world), { fixture: { schemaRevision: 15 } });
+      expect(older.stats.counts.person_documents).toEqual({
+        rows: 0,
+        inserted: 0,
+        updated: 0,
+        retired: 0,
+      });
+      expect(older.stats.gates.find((entry) => entry.name === 'records_gate_11')?.passed).toBe(
+        true,
+      );
+      expect(before).toHaveLength(3);
+      expect(await documentKeys()).toEqual(before);
+    });
+
+    it('a person_documents file without its publishers or texts is refused', async () => {
+      for (const field of ['document_publishers', 'document_texts'] as const) {
+        const { result } = await loadRecordsFixture(
+          db,
+          dir,
+          {
+            rows: withDocuments(documents()),
+            options: { version: nextVersion() },
+            edit: (fx) => {
+              const {
+                document_publishers: publishers,
+                document_texts: texts,
+                ...rest
+              } = fx.manifest;
+              const kept =
+                field === 'document_publishers'
+                  ? texts === undefined
+                    ? {}
+                    : { document_texts: texts }
+                  : publishers === undefined
+                    ? {}
+                    : { document_publishers: publishers };
+              return { ...fx, manifest: { ...rest, ...kept } };
+            },
+          },
+          { enqueue },
+        );
+        expect(result.status, field).toBe('rejected');
+        expect(
+          result.stats.gates.find((entry) => !entry.passed),
+          field,
+        ).toEqual({
+          name: 'schema_valid',
+          passed: false,
+          detail: `manifest ${field}`,
+        });
+      }
+    });
+
+    it('a document of a pending filing key is skipped and counted', async () => {
+      const personKey = 'filing:ZZ|fixture-src|2026-11-03|fixture office|Fixture Person';
+      const result = await loaded(
+        withDocuments([
+          ...documents(),
+          {
+            part: '',
+            row: disclosureDocumentRow(personKey, '10000003', { kind: 'candidate_report' }),
+          },
+        ]),
+      );
+      expect(result.stats.pending_filings).toBe(1);
+      expect(await documentKeys()).toHaveLength(3);
+    });
+
+    it("a document's hold is orphaned when the document is gone, and kept", async () => {
+      await loaded(withDocuments(documents()));
+      const holdId = newId();
+      await db.execute(
+        sql`insert into record_holds (id, target_type, target_id, person_id, target_key, placed_by)
+            values (${holdId}::uuid, 'person_document', ${civicId('person_documents', ETHICS_KEY)}::uuid,
+                    ${world.personAId}::uuid, ${ETHICS_KEY}, 'admin')`,
+      );
+      expect((await loaded(withDocuments(documents()))).stats.holds_orphaned).toBe(0);
+      const gone = await loaded(withDocuments(documents().slice(1)));
+      expect(gone.stats.holds_orphaned).toBe(1);
+      const hold = await one<{ status: string }>(
+        sql`select status from record_holds where id = ${holdId}::uuid`,
+      );
+      expect(hold.status).toBe('active');
+    });
   });
 });
