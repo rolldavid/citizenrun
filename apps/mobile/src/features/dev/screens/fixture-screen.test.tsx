@@ -18,6 +18,7 @@ import { correctionsFixtures, howWeCountFixtures } from '@/features/method';
 import { officeFixtures } from '@/features/office';
 import { createFixtures, postFixtures } from '@/features/post';
 import { ownProfileFixtures, personFixtures, userProfileFixtures } from '@/features/profile';
+import { personRecordFixtures, recordSectionFixtures } from '@/features/record';
 import { runPlanFixtures } from '@/features/run';
 import { safetyFixtures } from '@/features/safety';
 import {
@@ -333,6 +334,8 @@ describe('the registry', () => {
       'settings-blocked': Object.keys(settingsBlockedFixtures).sort(),
       'system-suspended': Object.keys(suspendedFixtures).sort(),
       'dev-safety': Object.keys(safetyFixtures).sort(),
+      'c-slug-record': Object.keys(personRecordFixtures).sort(),
+      'record-section': Object.keys(recordSectionFixtures).sort(),
     });
     for (const entry of Object.values(SCREEN_FIXTURES)) {
       expect(entry.fixtures.length).toBeGreaterThan(0);

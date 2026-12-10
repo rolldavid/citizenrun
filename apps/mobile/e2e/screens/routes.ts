@@ -4472,6 +4472,248 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/funding-section/fundingStale',
     auth: 'none',
   },
+  // The person's Record and the Record section alone.
+  {
+    id: 'c-slug-record-person-record-loading',
+    path: '/dev/screens/c-slug-record/personRecordLoading',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-person-record-ready',
+    path: '/dev/screens/c-slug-record/personRecordReady',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-person-record-logged-out',
+    path: '/dev/screens/c-slug-record/personRecordLoggedOut',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-person-record-not-found',
+    path: '/dev/screens/c-slug-record/personRecordNotFound',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-person-record-error',
+    path: '/dev/screens/c-slug-record/personRecordError',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-person-record-offline',
+    path: '/dev/screens/c-slug-record/personRecordOffline',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-person-record-stale',
+    path: '/dev/screens/c-slug-record/personRecordStale',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-loading',
+    path: '/dev/screens/record-section/recordLoading',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-directed',
+    path: '/dev/screens/record-section/recordDirected',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-listed',
+    path: '/dev/screens/record-section/recordListed',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-too-few',
+    path: '/dev/screens/record-section/recordTooFew',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-one-or-two',
+    path: '/dev/screens/record-section/recordOneOrTwo',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-listed-only',
+    path: '/dev/screens/record-section/recordListedOnly',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-both-directions',
+    path: '/dev/screens/record-section/recordBothDirections',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-larger-bills',
+    path: '/dev/screens/record-section/recordLargerBills',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-absences',
+    path: '/dev/screens/record-section/recordAbsences',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-sponsored',
+    path: '/dev/screens/record-section/recordSponsored',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-own-words',
+    path: '/dev/screens/record-section/recordOwnWords',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-own-words-only',
+    path: '/dev/screens/record-section/recordOwnWordsOnly',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-reply',
+    path: '/dev/screens/record-section/recordReply',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-reply-owner',
+    path: '/dev/screens/record-section/recordReplyOwner',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-reply-only',
+    path: '/dev/screens/record-section/recordReplyOnly',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-topic-line-names',
+    path: '/dev/screens/record-section/recordTopicLineNames',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-topic-line-none',
+    path: '/dev/screens/record-section/recordTopicLineNone',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-topic-line-none-unchecked',
+    path: '/dev/screens/record-section/recordTopicLineNoneUnchecked',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-topic-line-under-review',
+    path: '/dev/screens/record-section/recordTopicLineUnderReview',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-topic-line-no-link',
+    path: '/dev/screens/record-section/recordTopicLineNoLink',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-topic-line-window-gap',
+    path: '/dev/screens/record-section/recordTopicLineWindowGap',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-topic-line-race-pending',
+    path: '/dev/screens/record-section/recordTopicLineRacePending',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-topic-line-unchecked-open',
+    path: '/dev/screens/record-section/recordTopicLineUncheckedOpen',
+    auth: 'none',
+    prepare: (page) => page.getByTestId('record.topic-0-money-line').click(),
+  },
+  {
+    id: 'record-section-record-topic-line-not-live',
+    path: '/dev/screens/record-section/recordTopicLineNotLive',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-candidate-topic-lines',
+    path: '/dev/screens/record-section/recordCandidateTopicLines',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-no-votes-yet',
+    path: '/dev/screens/record-section/recordNoVotesYet',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-member-incomplete',
+    path: '/dev/screens/record-section/recordMemberIncomplete',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-no-vote-data',
+    path: '/dev/screens/record-section/recordNoVoteData',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-no-covered-office',
+    path: '/dev/screens/record-section/recordNoCoveredOffice',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-family-under-review',
+    path: '/dev/screens/record-section/recordFamilyUnderReview',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-quote-under-review',
+    path: '/dev/screens/record-section/recordQuoteUnderReview',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-newer-lines',
+    path: '/dev/screens/record-section/recordNewerLines',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-long-phrases',
+    path: '/dev/screens/record-section/recordLongPhrases',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-text-scale',
+    path: '/dev/screens/record-section/recordTextScale?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-all-unknown',
+    path: '/dev/screens/record-section/recordAllUnknown',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-reply-editing',
+    path: '/dev/screens/record-section/recordReplyEditing',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-reply-refused',
+    path: '/dev/screens/record-section/recordReplyRefused',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-quote-history-open',
+    path: '/dev/screens/record-section/recordQuoteHistoryOpen',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-report-claim',
+    path: '/dev/screens/record-section/recordReportClaim',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-error',
+    path: '/dev/screens/record-section/recordError',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-stale',
+    path: '/dev/screens/record-section/recordStale',
+    auth: 'none',
+  },
   {
     id: 'explore-explore-loading',
     path: '/dev/screens/explore/exploreLoading',
@@ -4740,6 +4982,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'committees-id-committee-ready-x130',
     path: '/dev/screens/committees-id/committeeReady?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'record-section-record-directed-x130',
+    path: '/dev/screens/record-section/recordDirected?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-person-record-ready-x130',
+    path: '/dev/screens/c-slug-record/personRecordReady?textScale=1.3',
     auth: 'none',
   },
   {
