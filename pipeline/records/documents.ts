@@ -1,6 +1,7 @@
 // PIPE-records-documents: `records-documents --scope <US|ST[,ST...]|all> [--if-changed]`, stage
 // `s13-records-documents`. For one scope: the readers (US: the House Clerk's financial disclosure
-// index, House Ethics and Senate Ethics; WA: the PDC's enforcement records and F-1 statement index),
+// index, House Ethics and Senate Ethics; WA: the PDC's enforcement records and F-1 statement index;
+// each further state: the two readers of its row of STATE_READERS),
 // the person match (M1 to M4), the grounded quote of each ethics document (Q1), and one
 // `person_documents` row per document and linked person, beside the texts the quotes ground in. The
 // daily change test (D-945) compares the Clerk's current-year edition and each listing's text hash
@@ -23,6 +24,14 @@ import type {
   SeenDocument,
 } from '../sources/house-ethics.ts';
 import type { WaRead, WaReadOptions, WaStatementLink } from '../sources/states/wa-pdc-ethics.ts';
+import { NY_READERS } from '../sources/states/ny-ethics.ts';
+import type {
+  StateEthicsDocument,
+  StateReaders,
+  StateStatementLink,
+  StateStatementsRead,
+} from '../sources/states/ny-ethics.ts';
+import { WV_READERS } from '../sources/states/wv-ethics.ts';
 import type { PeopleFacts } from './own-words-people.ts';
 import {
   buildMemberIndex,
@@ -56,7 +65,7 @@ export const DOCUMENTS_QUEUE_FILE = 'queue-documents.json';
 export const HOUSE_FD_UNKNOWN_CODE = 'house_fd_unknown_code';
 
 /** The scopes with readers: the federal sources, then each state's, in this order. */
-export const DOCUMENT_SCOPES = ['US', 'WA'] as const;
+export const DOCUMENT_SCOPES = ['US', 'WA', 'NY', 'WV'] as const;
 export type DocumentScope = (typeof DOCUMENT_SCOPES)[number];
 
 export function isDocumentScope(value: string): value is DocumentScope {
@@ -67,7 +76,18 @@ export function isDocumentScope(value: string): value is DocumentScope {
 export const SCOPE_STATES: Readonly<Record<DocumentScope, readonly string[]>> = {
   US: ['house-fd', 'house-ethics', 'senate-ethics'],
   WA: ['wa-pdc-enforcement', 'wa-pdc-f1'],
+  NY: ['ny-ethics-enforcement', 'ny-ethics-fds'],
+  WV: ['wv-ethics-decisions', 'wv-ethics-fds'],
 };
+
+/** The states whose readers share one shape: each has an ethics reader and a statement reader. */
+export type StateReaderScope = Exclude<DocumentScope, 'US' | 'WA'>;
+
+/** The state reader table: one row per state, registered by its readers' module. */
+export const STATE_READERS: Readonly<Record<StateReaderScope, StateReaders>> = Object.freeze({
+  NY: NY_READERS,
+  WV: WV_READERS,
+});
 
 // ---- Kinds -------------------------------------------------------------------------------------
 
@@ -191,6 +211,8 @@ export type DocumentsDeps = {
   readonly officeTypeIds: () => Promise<readonly string[]>;
   /** A stored text by its SHA-256 (PIPE-text-extract's cache); null when it is gone. */
   readonly text: (ctx: RunContext, sha: string) => Promise<string | null>;
+  /** The state reader table's rows in place of STATE_READERS' (tests). */
+  readonly stateReaders?: Partial<Readonly<Record<StateReaderScope, StateReaders>>>;
 };
 
 // ---- The report and the queue ------------------------------------------------------------------
@@ -382,11 +404,14 @@ function matchPrinted(
  */
 async function ethicsRows(
   build: Build,
-  read: EthicsRead | WaEnforcementRead,
+  read: {
+    readonly documents: readonly (EthicsDocument | StateEthicsDocument)[];
+    readonly faults: readonly string[];
+  },
   opts: {
     readonly id: string;
     readonly scope: string;
-    readonly link: (name: string, document: EthicsDocument) => MatchResult;
+    readonly link: (name: string, document: { readonly publishedOn: string | null }) => MatchResult;
     readonly family: (personKey: string) => string | null;
   },
 ): Promise<SourceOutcome> {
@@ -454,11 +479,15 @@ async function ethicsRows(
   return { id: opts.id, rows, faults: [...read.faults], counts };
 }
 
-/** Washington F-1 statements: M4 on the filer's name; a link with the index's facts, never contents. */
+/** A state's statements (Washington's F-1 and each further state's): M4 on the filer's name; a link with the index's facts, never contents. */
 function statementRows(
   build: Build,
-  read: WaStatementsRead,
+  read: {
+    readonly statements: readonly (WaStatementLink | StateStatementLink)[];
+    readonly faults: readonly string[];
+  },
   link: (name: string) => MatchResult,
+  opts: { readonly id: string; readonly scope: string } = { id: 'wa-pdc-f1', scope: 'WA' },
 ): SourceOutcome {
   const counts: Counter = { statements: read.statements.length };
   const rows: BPersonDocument[] = [];
@@ -480,11 +509,11 @@ function statementRows(
     rows.push({
       source_key: `doc:${statement.publisher}:${statement.documentId}`,
       person_key: match.personKey,
-      scope: 'WA',
+      scope: opts.scope,
       family: 'financial_disclosure',
       kind: statement.kind,
       publisher: statement.publisher,
-      title: WA_F1_TITLE,
+      title: 'title' in statement ? statement.title : WA_F1_TITLE,
       quote: null,
       report_year: statement.year,
       filed_on: statement.filedOn,
@@ -498,7 +527,7 @@ function statementRows(
       quote_text_sha256: null,
     });
   }
-  return { id: 'wa-pdc-f1', rows, faults: [...read.faults], counts };
+  return { id: opts.id, rows, faults: [...read.faults], counts };
 }
 
 // ---- The change test ---------------------------------------------------------------------------
@@ -544,9 +573,27 @@ export async function scopeChanged(
       });
       return statements.changed && !stopped(statements.faults);
     }
+    case 'NY':
+    case 'WV': {
+      const readers = readersOf(deps, scope);
+      const ethics = await readers.ethics.read(ctx, {
+        prior: prior(readers.ethics.id).listings,
+        readText: () => false,
+      });
+      if (ethics.changed && !stopped(ethics.faults)) return true;
+      const statements = await readers.statements.read(ctx, {
+        prior: prior(readers.statements.id).listings,
+        changeTest: true,
+      });
+      return statements.changed && !stopped(statements.faults);
+    }
     default:
       return assertNever(scope);
   }
+}
+
+function readersOf(deps: DocumentsDeps, scope: StateReaderScope): StateReaders {
+  return deps.stateReaders?.[scope] ?? STATE_READERS[scope];
 }
 
 function assertNever(value: never): never {
@@ -730,6 +777,77 @@ async function buildState(
   return { outcomes, states, unknownCodes: [], datasets };
 }
 
+/** The state a read leaves for the next run: the prior one when it was stopped or read nothing. */
+function nextState(
+  ctx: RunContext,
+  id: string,
+  before: DocumentsState,
+  read: {
+    readonly listings: ListingCheck[];
+    readonly seen?: SeenDocument[];
+    readonly faults: readonly string[];
+  },
+): DocumentsState | null {
+  if (stopped(read.faults) || read.listings.length === 0) return null;
+  return {
+    source: id,
+    checked_at: ctx.now.toISOString(),
+    editions: {},
+    listings: read.listings,
+    seen: read.seen ?? [],
+  };
+}
+
+/**
+ * A state of the reader table: its ethics documents (a document's text is read only when one of its
+ * names links, since M4 links nothing else) and its statement links, both matched by M4.
+ */
+async function buildRegisteredState(
+  build: Build,
+  deps: DocumentsDeps,
+  state: StateReaderScope,
+  prior: (id: string) => DocumentsState,
+): Promise<ScopeBuild> {
+  const { ctx } = build;
+  const readers = readersOf(deps, state);
+  const aliases = deps.aliases(state);
+  const pool = await statePool(build, deps, state);
+  const link = (name: string) => matchStateName(name, aliases, pool);
+  const family = (key: string) => personOf(build.people, key)?.family ?? null;
+  const outcomes: SourceOutcome[] = [];
+  const states: DocumentsState[] = [];
+  const datasets: Datasets = {};
+  const ethicsBefore = prior(readers.ethics.id);
+  const ethics = await readers.ethics.read(ctx, {
+    prior: ethicsBefore.listings,
+    known: seenMap(ethicsBefore, 'documentUrl'),
+    readText: (document) => document.namedPersons.some((name) => isLink(link(name))),
+  });
+  outcomes.push(
+    await ethicsRows(build, ethics, { id: readers.ethics.id, scope: state, link, family }),
+  );
+  const ethicsNext = nextState(ctx, readers.ethics.id, ethicsBefore, ethics);
+  states.push(ethicsNext ?? { ...ethicsBefore, source: readers.ethics.id });
+  const ethicsFirst = ethics.listings[0];
+  if (ethicsNext !== null && ethicsFirst !== undefined) {
+    datasets[readers.ethics.id] = crawlDataset(ctx, ethicsFirst.url);
+  }
+  const statementsBefore = prior(readers.statements.id);
+  const statements: StateStatementsRead = await readers.statements.read(ctx, {
+    prior: statementsBefore.listings,
+  });
+  outcomes.push(
+    statementRows(build, statements, link, { id: readers.statements.id, scope: state }),
+  );
+  const statementsNext = nextState(ctx, readers.statements.id, statementsBefore, statements);
+  states.push(statementsNext ?? { ...statementsBefore, source: readers.statements.id });
+  const statementsFirst = statements.listings[0];
+  if (statementsNext !== null && statementsFirst !== undefined) {
+    datasets[readers.statements.id] = crawlDataset(ctx, statementsFirst.url);
+  }
+  return { outcomes, states, unknownCodes: [], datasets };
+}
+
 function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
 }
@@ -810,7 +928,9 @@ export function makeDocumentsStage(deps: DocumentsDeps, opts: DocumentsStageOpti
       const built =
         scope === 'US'
           ? await buildUs(build, deps, prior)
-          : await buildState(build, deps, scope, prior);
+          : scope === 'WA'
+            ? await buildState(build, deps, scope, prior)
+            : await buildRegisteredState(build, deps, scope, prior);
       const final = finalRows(built.outcomes);
       const shas = new Set(final.rows.map((row) => row.quote_text_sha256));
       const texts: DocumentTextRow[] = [...build.texts.entries()]
