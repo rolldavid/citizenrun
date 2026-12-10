@@ -262,13 +262,47 @@ describe('the Maryland local contest map', () => {
     expect(resolveOffice(text, both)).toBeNull();
   });
 
+  it("Harford's board seats are placed by the councilmanic district's letter", () => {
+    // § 3-6A-01(d)(1)(i): one member from each of the six councilmanic districts, which the list
+    // letters A to F, as the template's seat labels do.
+    const placed = ['A', 'B', 'C', 'D', 'E', 'F'].map((letter) =>
+      resolveOffice(
+        row(
+          `Board of Education, Councilmanic District ${letter}, Harford County`,
+          `Councilmanic District ${letter}`,
+          'Harford County',
+        ),
+        ctx,
+      ),
+    );
+    expect(placed).toEqual([
+      'md-harford-county-public-schools-board-of-education-district-a',
+      'md-harford-county-public-schools-board-of-education-district-b',
+      'md-harford-county-public-schools-board-of-education-district-c',
+      'md-harford-county-public-schools-board-of-education-district-d',
+      'md-harford-county-public-schools-board-of-education-district-e',
+      'md-harford-county-public-schools-board-of-education-district-f',
+    ]);
+  });
+
   it('a district the board does not have, an unknown county and an office outside the rules give null', () => {
-    // Harford's board seats are numbered in the template; the list letters them.
+    // Harford has six councilmanic districts, A to F.
     expect(
       resolveOffice(
         row(
-          'Board of Education, Councilmanic District A, Harford County',
-          'Councilmanic District A',
+          'Board of Education, Councilmanic District G, Harford County',
+          'Councilmanic District G',
+          'Harford County',
+        ),
+        ctx,
+      ),
+    ).toBeNull();
+    // A numbered district names none of Harford's lettered seats.
+    expect(
+      resolveOffice(
+        row(
+          'Board of Education, Councilmanic District 1, Harford County',
+          'Councilmanic District 1',
           'Harford County',
         ),
         ctx,
