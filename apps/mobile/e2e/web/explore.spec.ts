@@ -204,7 +204,10 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     await page.goBack();
     await expect(page).toHaveURL(/\/explore$/);
     await expect(cell).toBeVisible();
-    expect(await cell.boundingBox(), 'the grid is where it was').toEqual(before);
+    // The page lays the screen out again once it is shown; the grid then stands where it was.
+    await expect
+      .poll(() => cell.boundingBox(), { message: 'the grid is where it was' })
+      .toEqual(before);
     await expectNoA11yViolations(page);
   });
 
