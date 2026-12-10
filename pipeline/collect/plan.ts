@@ -4,7 +4,8 @@
 // groups into at most 20 shards, largest first, so that a host belongs to exactly one shard and
 // its spacing holds across the matrix's jobs. A row whose terms forbid automated collection is
 // never collected from its own host, nor through Wayback (D-1005, D-987); Corpus Law, a publisher of the
-// law under its own terms, may still serve it.
+// law under its own terms, may still serve it. A row whose terms are not read yet is not rendered in
+// the browser until they are (ruling R2): it is dropped as `terms_unread` and counted.
 import { IsoInstantSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import { BucketJsonError, BucketKeyError } from '../lib/bucket.ts';
@@ -53,16 +54,27 @@ export type PlanFilter = {
   readonly source: string | null;
 };
 
+/** Why a source asked for by id is not collected. */
+export type DroppedSource = {
+  readonly sourceId: string;
+  readonly reason:
+    'not_in_register' | 'local_only' | 'terms_forbid' | 'terms_unread' | 'not_planned';
+};
+
+/** Why a register row the filter admits is not planned. */
+export type DropReason = Exclude<DroppedSource['reason'], 'not_in_register'>;
+
+/** The plan's summary: the entries planned and, by reason, the admitted rows it leaves out. */
+export type CollectPlanSummary = {
+  readonly planned: number;
+  readonly dropped: Readonly<Record<DropReason, number>>;
+};
+
 export type CollectPlan = {
   readonly entries: readonly CollectPlanEntry[];
   /** Each shard's source ids, sorted; no shard is empty. */
   readonly shards: readonly (readonly string[])[];
-};
-
-/** Why a source asked for by id is not collected. */
-export type DroppedSource = {
-  readonly sourceId: string;
-  readonly reason: 'not_in_register' | 'local_only' | 'terms_forbid' | 'not_planned';
+  readonly summary: CollectPlanSummary;
 };
 
 function byteOrder(a: string, b: string): number {
@@ -106,10 +118,7 @@ function isLocal(mode: SourceMode): boolean {
 }
 
 /** Why a row is not planned, or its entry. */
-function decide(
-  row: SourceEntry,
-  inputs: PlanInputs,
-): CollectPlanEntry | Exclude<DroppedSource['reason'], 'not_in_register'> {
+function decide(row: SourceEntry, inputs: PlanInputs): CollectPlanEntry | DropReason {
   const mode = liveMode(row, inputs.rules, inputs.hostModes);
   const termsForbid = row.mode_reason === 'terms_forbid';
   const neverFetched = row.forbidden || row.link_only === true;
@@ -144,6 +153,11 @@ function decide(
   if (neverFetched) {
     return 'not_planned';
   }
+  if (mode === 'browser' && row.terms_read_on === null) {
+    // Ruling R2: a host's terms are read before the browser's first request to it. Until the row
+    // records the reading, the weekly collection does not render it (nor run its recipe).
+    return 'terms_unread';
+  }
   const own = hostOf(row.url);
   const ownHosts = own === null ? [] : [own];
   if (row.recipe !== undefined) {
@@ -165,24 +179,56 @@ export function planEntryFor(row: SourceEntry, inputs: PlanInputs): CollectPlanE
   return typeof decided === 'string' ? null : decided;
 }
 
-function admitted(entry: CollectPlanEntry, filter: PlanFilter): boolean {
-  if (filter.source !== null && entry.sourceId !== filter.source) {
+/** True when the filter takes a source of this id and state (the row's, else its recipe's). */
+function admitted(
+  source: { readonly sourceId: string; readonly state: string | null },
+  filter: PlanFilter,
+): boolean {
+  if (filter.source !== null && source.sourceId !== filter.source) {
     return false;
   }
   if (filter.states === 'all') {
     return true;
   }
-  return entry.state !== null && filter.states.includes(entry.state);
+  return source.state !== null && filter.states.includes(source.state);
+}
+
+/** The state a row is filtered by: its own, else its recipe's; null when it names none. */
+function stateOf(row: SourceEntry, inputs: PlanInputs): string | null {
+  const recipe = row.recipe === undefined ? undefined : inputs.recipes.get(row.recipe);
+  return row.state ?? recipe?.state ?? null;
+}
+
+/** Every admitted row's decision: its entry, or why it is left out. */
+function decisions(
+  inputs: PlanInputs,
+  filter: PlanFilter,
+): { entries: CollectPlanEntry[]; summary: CollectPlanSummary } {
+  const entries: CollectPlanEntry[] = [];
+  const dropped: Record<DropReason, number> = {
+    local_only: 0,
+    terms_forbid: 0,
+    terms_unread: 0,
+    not_planned: 0,
+  };
+  for (const row of inputs.rows) {
+    if (!admitted({ sourceId: row.id, state: stateOf(row, inputs) }, filter)) {
+      continue;
+    }
+    const decided = decide(row, inputs);
+    if (typeof decided === 'string') {
+      dropped[decided] += 1;
+    } else {
+      entries.push(decided);
+    }
+  }
+  entries.sort((a, b) => byteOrder(a.sourceId, b.sourceId));
+  return { entries, summary: { planned: entries.length, dropped } };
 }
 
 /** The plan's entries for the filter, in source id order. */
 export function planEntries(inputs: PlanInputs, filter: PlanFilter): CollectPlanEntry[] {
-  return inputs.rows
-    .flatMap((row) => {
-      const entry = planEntryFor(row, inputs);
-      return entry === null || !admitted(entry, filter) ? [] : [entry];
-    })
-    .sort((a, b) => byteOrder(a.sourceId, b.sourceId));
+  return decisions(inputs, filter).entries;
 }
 
 /**
@@ -260,8 +306,8 @@ export function planCollect(
   filter: PlanFilter,
   maxShards: number = MAX_COLLECT_SHARDS,
 ): CollectPlan {
-  const entries = planEntries(inputs, filter);
-  return { entries, shards: packShards(entries, maxShards) };
+  const { entries, summary } = decisions(inputs, filter);
+  return { entries, shards: packShards(entries, maxShards), summary };
 }
 
 /**

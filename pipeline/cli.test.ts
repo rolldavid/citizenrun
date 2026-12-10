@@ -1548,8 +1548,14 @@ describe('collect', () => {
         ci_status: 'reachable',
         notes: null,
         state,
+        // A browser page is rendered only once its terms are read (ruling R2).
         ...(browser
-          ? { mode: 'browser', mode_reason: 'script_rendered', mode_checked_on: '2026-12-09' }
+          ? {
+              terms_read_on: '2026-12-09',
+              mode: 'browser',
+              mode_reason: 'script_rendered',
+              mode_checked_on: '2026-12-09',
+            }
           : {}),
       });
     return [
