@@ -1,6 +1,7 @@
 // Step 1 of the bundle writer: the newest complete output of every stage and state it merges.
 import {
   BCampaignLinkSchema,
+  BCommitteeMembershipSchema,
   BDistrictFallbackSchema,
   BDistrictRegistrationSchema,
   BDistrictSchema,
@@ -12,6 +13,7 @@ import {
   BGeometrySchema,
   BGivenNameAliasSchema,
   BJurisdictionSchema,
+  BLegislativeCommitteeSchema,
   BOfficePowerSchema,
   BOfficeSchema,
   BOfficeholderSchema,
@@ -24,6 +26,7 @@ import {
 } from '@citizenrun/shared';
 import type {
   BCampaignLink,
+  BCommitteeMembership,
   BDistrict,
   BDistrictFallback,
   BDistrictRegistration,
@@ -35,6 +38,7 @@ import type {
   BGeometry,
   BGivenNameAlias,
   BJurisdiction,
+  BLegislativeCommittee,
   BOffice,
   BOfficePower,
   BOfficeholder,
@@ -174,6 +178,8 @@ export type StateInputs = {
     readonly people: readonly BPerson[];
     readonly person_aliases: readonly BPersonAlias[];
     readonly officeholders: readonly BOfficeholder[];
+    readonly legislative_committees?: readonly BLegislativeCommittee[];
+    readonly committee_memberships?: readonly BCommitteeMembership[];
     readonly assets: readonly AssetRow[];
     /** The party labels the people's sources printed; absent or empty without the file. */
     readonly party_labels?: readonly PrintedPartyLabel[];
@@ -459,6 +465,11 @@ async function readState(
       people: await people.rows('people', BPersonSchema),
       person_aliases: await people.rows('person_aliases', BPersonAliasSchema),
       officeholders: await people.rows('officeholders', BOfficeholderSchema),
+      legislative_committees: await people.rows(
+        'legislative_committees',
+        BLegislativeCommitteeSchema,
+      ),
+      committee_memberships: await people.rows('committee_memberships', BCommitteeMembershipSchema),
       assets: await people.rows('assets', AssetRowSchema),
       party_labels: await people.rows(PARTY_LABELS_FILE, PartyLabelRowSchema),
     },

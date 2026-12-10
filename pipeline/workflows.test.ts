@@ -1414,6 +1414,7 @@ const BROWSER_JOBS: readonly (readonly [string, string])[] = [
   ['pipeline-filings.yml', 'filings'],
   ['pipeline-local.yml', 'local-bodies'],
   ['pipeline-records.yml', 'weekly-words'],
+  ['pipeline-records.yml', 'weekly-words-states'],
   ['pipeline-records.yml', 'documents'],
   ['pipeline-records.yml', 'dispatch'],
   ['pipeline-snapshots.yml', 'snapshots'],
@@ -2338,10 +2339,17 @@ describe('the records workflow', () => {
       expect(holds(condition(job), weekly), job).toBe(true);
       expect(holds(condition(job), dispatch), job).toBe(true);
     }
-    for (const job of ['weekly-words', 'congress', 'documents', 'dispatch']) {
+    for (const job of [
+      'weekly-words',
+      'weekly-words-states',
+      'congress',
+      'documents',
+      'dispatch',
+    ]) {
       expect(holds(condition(job), dispatch), job).toBe(false);
     }
     expect(holds(condition('weekly-words'), weekly)).toBe(true);
+    expect(holds(condition('weekly-words-states'), weekly)).toBe(true);
     // Only the weekly cron and this command start the states: not another dispatch or cron.
     for (const command of [
       'records-audit',

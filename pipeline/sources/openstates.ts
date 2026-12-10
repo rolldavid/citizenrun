@@ -52,6 +52,7 @@ export const OPENSTATES_READ = [
   'image',
   'links',
   'sources',
+  'wikidata',
 ] as const;
 
 type ReadColumn = (typeof OPENSTATES_READ)[number];
@@ -68,6 +69,7 @@ export type OpenStatesPerson = {
   readonly familyName: string | null;
   readonly links: readonly string[];
   readonly sources: readonly string[];
+  readonly wikidata?: string | null;
 };
 
 const CHAMBERS: ReadonlySet<string> = new Set(['upper', 'lower', 'legislature']);
@@ -79,6 +81,13 @@ function isChamber(value: string): value is OpenStatesChamber {
 function orNull(value: string): string | null {
   const trimmed = value.trim();
   return trimmed === '' ? null : trimmed;
+}
+
+const WIKIDATA_QID = /^Q[1-9]\d{0,15}$/;
+
+function wikidataOrNull(value: string): string | null {
+  const trimmed = value.trim();
+  return WIKIDATA_QID.test(trimmed) ? trimmed : null;
 }
 
 /** A `links` or `sources` cell: URLs separated by `;` (and whitespace), empties removed. */
@@ -142,6 +151,7 @@ export async function parseOpenStatesCsv(
       familyName: orNull(cell('family_name')),
       links: splitUrls(cell('links')),
       sources: splitUrls(cell('sources')),
+      wikidata: wikidataOrNull(cell('wikidata')),
     });
   }
   if (index === null) {
@@ -174,6 +184,61 @@ export function wikipediaUrls(person: OpenStatesPerson): readonly string[] {
     }
   }
   return urls;
+}
+
+const NON_OFFICIAL_HOSTS = new Set([
+  'en.wikipedia.org',
+  'wikipedia.org',
+  'ballotpedia.org',
+  'justfacts.votesmart.org',
+  'votesmart.org',
+  'linkedin.com',
+  'www.linkedin.com',
+  'facebook.com',
+  'www.facebook.com',
+  'twitter.com',
+  'x.com',
+  'instagram.com',
+  'www.instagram.com',
+  'youtube.com',
+  'www.youtube.com',
+  'tiktok.com',
+  'www.tiktok.com',
+  'bsky.app',
+]);
+
+function isGovHost(host: string): boolean {
+  return (
+    host.endsWith('.gov') ||
+    host.endsWith('.us') ||
+    host.includes('.leg.') ||
+    host.includes('legislature.')
+  );
+}
+
+/**
+ * The best safe https website from a person's `links`: prefers official government/legislative
+ * hosts, ignores wiki/reference/social hosts, and falls back to the first remaining https link.
+ */
+export function officialWebsite(links: readonly string[]): string | null {
+  let fallback: string | null = null;
+  for (const raw of links) {
+    const parsed = parseSafeUrl(raw, SOURCE_URL_MAX);
+    if (parsed === null || !parsed.url.startsWith('https://')) {
+      continue;
+    }
+    const host = new URL(parsed.url).hostname.toLowerCase();
+    if (NON_OFFICIAL_HOSTS.has(host)) {
+      continue;
+    }
+    if (isGovHost(host)) {
+      return parsed.url;
+    }
+    if (fallback === null) {
+      fallback = parsed.url;
+    }
+  }
+  return fallback;
 }
 
 /** The state's file for today's edition, downloaded through the fetcher, and its text. */

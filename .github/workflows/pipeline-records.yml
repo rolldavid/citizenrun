@@ -243,7 +243,7 @@ jobs:
     if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '19 8 * * 3' && needs.states-plan.result == 'success' }}
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 360
+    timeout-minutes: 120
     container: mcr.microsoft.com/playwright:v1.65.1-noble
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
@@ -258,17 +258,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - run: pnpm run pipeline own-words
-      - env:
-          STATES: ${{ needs.states-plan.outputs.states }}
-        run: |
-          pattern='^[A-Z]{2}$'
-          list="$(jq -r '.[]' <<< "$STATES")"
-          for ST in $list; do
-            if ! [[ "$ST" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
-          done
-          for ST in $list; do
-            pnpm run pipeline own-words --state "$ST"
-          done
       # The monthly audit draw runs on the first Wednesday of the month.
       - run: |
           day=$((10#$(date -u +%d)))
@@ -277,6 +266,37 @@ jobs:
           else
             echo "not the first Wednesday of the month: no monthly draw"
           fi
+
+  weekly-words-states:
+    needs: states-plan
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '19 8 * * 3' && needs.states-plan.result == 'success' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 180
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        state: ${{ fromJSON(needs.states-plan.outputs.states) }}
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+      PIPELINE_BROWSER: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - env:
+          STATE: ${{ matrix.state }}
+        run: |
+          pattern='^[A-Z]{2}$'
+          if ! [[ "$STATE" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
+          pnpm run pipeline own-words --state "$STATE"
 
   documents:
     needs: reports-pull

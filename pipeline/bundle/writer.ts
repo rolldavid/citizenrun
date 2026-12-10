@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import {
   BDistrictFallbackSchema,
   BCampaignLinkSchema,
+  BCommitteeMembershipSchema,
   BDistrictRegistrationSchema,
   BDistrictSchema,
   BElectionSchema,
@@ -16,6 +17,7 @@ import {
   BFormSchema,
   BGivenNameAliasSchema,
   BJurisdictionSchema,
+  BLegislativeCommitteeSchema,
   BOfficePowerSchema,
   BOfficeSchema,
   BOfficeholderSchema,
@@ -882,6 +884,26 @@ export async function runBundle(
           BFinanceReportDeadlineSchema,
         ],
         ['campaign_links', rows.campaign_links ?? [], BCampaignLinkSchema],
+      ] as const) {
+        const encoded = encodeFile(list as readonly unknown[], schema, name);
+        const path = `${name}.ndjson.gz`;
+        await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+        files.push({
+          name,
+          state: null,
+          path,
+          sha256: encoded.sha256,
+          bytes: encoded.bytes.byteLength,
+          rows: encoded.rows,
+        });
+        fileRows[name] = encoded.rows;
+      }
+    }
+    // From revision 17, legislative committees and memberships from Open States people data.
+    if (FILE_FIRST_REVISION.legislative_committees <= deps.writerRevision) {
+      for (const [name, list, schema] of [
+        ['legislative_committees', rows.legislative_committees ?? [], BLegislativeCommitteeSchema],
+        ['committee_memberships', rows.committee_memberships ?? [], BCommitteeMembershipSchema],
       ] as const) {
         const encoded = encodeFile(list as readonly unknown[], schema, name);
         const path = `${name}.ndjson.gz`;

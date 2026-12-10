@@ -119,6 +119,7 @@ describe('pipeline-records workflow', () => {
       'states-ingest',
       'states-build',
       'weekly-words',
+      'weekly-words-states',
       'documents',
       'dispatch',
     ]) {
@@ -127,7 +128,14 @@ describe('pipeline-records workflow', () => {
   });
 
   it('jobs that need a job that may be skipped start their condition with !cancelled()', () => {
-    for (const id of ['congress', 'states-build', 'weekly-words', 'documents', 'promote']) {
+    for (const id of [
+      'congress',
+      'states-build',
+      'weekly-words',
+      'weekly-words-states',
+      'documents',
+      'promote',
+    ]) {
       expect(condition(job(RECORDS, id)), id).toMatch(/^\$\{\{\s*!cancelled\(\)\s*&&/);
     }
     // In both workflows, a job that waits on reports-pull (skipped until production exists).
@@ -315,7 +323,7 @@ describe('pipeline-records workflow', () => {
     expect(source).not.toContain('ANTHROPIC_API_KEY');
     expect(source).not.toContain('AI_LABELS_BUDGET_USD');
     expect(source).not.toContain('FEC_API_KEY');
-    const browserJobs = new Set(['weekly-words', 'documents', 'dispatch']);
+    const browserJobs = new Set(['weekly-words', 'weekly-words-states', 'documents', 'dispatch']);
     for (const [id, value] of Object.entries(jobs(RECORDS))) {
       const env = asMap(value.env, `${id} env`);
       const expected = [
@@ -461,6 +469,19 @@ describe('pipeline-records workflow', () => {
     expect(job(RECORDS, 'weekly-words').needs).toBe('states-plan');
     expect(condition(job(RECORDS, 'weekly-words'))).toBe(
       `\${{ !cancelled() && ${STAGING_READY} && ${weekly} && needs.states-plan.result == 'success' }}`,
+    );
+    expect(job(RECORDS, 'weekly-words-states').needs).toBe('states-plan');
+    expect(condition(job(RECORDS, 'weekly-words-states'))).toBe(
+      `\${{ !cancelled() && ${STAGING_READY} && ${weekly} && needs.states-plan.result == 'success' }}`,
+    );
+    const wordsStatesStrategy = asMap(
+      job(RECORDS, 'weekly-words-states').strategy,
+      'weekly-words-states strategy',
+    );
+    expect(wordsStatesStrategy['max-parallel']).toBe(5);
+    expect(wordsStatesStrategy['fail-fast']).toBe(false);
+    expect(asMap(wordsStatesStrategy.matrix, 'weekly-words-states matrix').state).toBe(
+      '${{ fromJSON(needs.states-plan.outputs.states) }}',
     );
     // No other job names the command but to exclude it, and no step runs it.
     for (const [id, value] of Object.entries(jobs(RECORDS))) {

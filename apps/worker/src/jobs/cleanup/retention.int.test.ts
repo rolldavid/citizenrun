@@ -161,6 +161,8 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   person_aliases: 'permanent',
   given_name_aliases: 'permanent',
   officeholders: 'permanent',
+  legislative_committees: 'permanent',
+  committee_memberships: 'permanent',
   candidacies: 'permanent',
   candidacy_filings: 'permanent',
   unmatched_filings: 'permanent',

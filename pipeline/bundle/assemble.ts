@@ -3,6 +3,7 @@
 import { BPartySchema } from '@citizenrun/shared';
 import type {
   BCampaignLink,
+  BCommitteeMembership,
   BDistrict,
   BDistrictFallback,
   BDistrictRegistration,
@@ -15,6 +16,7 @@ import type {
   BGeometry,
   BGivenNameAlias,
   BJurisdiction,
+  BLegislativeCommittee,
   BOffice,
   BOfficePower,
   BOfficeholder,
@@ -58,6 +60,10 @@ export type AssembledRows = {
   finance_report_deadlines?: BFinanceReportDeadline[];
   /** The campaign-links stage's links (B-campaign_links), written from revision 15; sorted by key. */
   campaign_links?: BCampaignLink[];
+  /** Stage 9's Open States legislative committees, written from revision 17; sorted by key. */
+  legislative_committees?: BLegislativeCommittee[];
+  /** Stage 9's Open States committee memberships, written from revision 17; sorted by key. */
+  committee_memberships?: BCommitteeMembership[];
 };
 
 /** The files a full bundle carries, in BundleFileNameSchema's order; a writer emits those of its revision (filesOfRevision). */
@@ -179,6 +185,8 @@ export function emptyRows(): AssembledRows {
     district_registrations: [],
     finance_report_deadlines: [],
     campaign_links: [],
+    legislative_committees: [],
+    committee_memberships: [],
   };
 }
 
@@ -203,6 +211,12 @@ export function combineRows(
     states.flatMap(({ rows }) => rows.finance_report_deadlines ?? []),
   );
   out.campaign_links = uniqueByKey(states.flatMap(({ rows }) => rows.campaign_links ?? []));
+  out.legislative_committees = uniqueByKey(
+    states.flatMap(({ rows }) => rows.legislative_committees ?? []),
+  );
+  out.committee_memberships = uniqueByKey(
+    states.flatMap(({ rows }) => rows.committee_memberships ?? []),
+  );
   out.given_name_aliases.push(...givenNameAliases);
   out.power_phrases.push(...(national.powerPhrases ?? []));
   out.search_synonyms.push(...(national.searchSynonyms ?? []));
@@ -318,6 +332,15 @@ function assembleState(input: StateInputs): {
   ];
   rows.person_aliases = s09.person_aliases.filter((alias) => members.has(alias.person_key));
   rows.officeholders = [...known.officeholders, ...coops.officeholders, ...keptHolders];
+  const committeeRows = s09.legislative_committees ?? [];
+  const committeeKeys = new Set(committeeRows.map((c) => c.source_key));
+  const statePeopleKeys = new Set(rows.people.map((p) => p.source_key));
+  rows.legislative_committees = committeeRows.map((c) =>
+    c.parent_key !== null && !committeeKeys.has(c.parent_key) ? { ...c, parent_key: null } : c,
+  );
+  rows.committee_memberships = (s09.committee_memberships ?? []).filter(
+    (m) => committeeKeys.has(m.committee_key) && statePeopleKeys.has(m.person_key),
+  );
 
   // Stage 9b's local holders beside stage 9's (PIPE-local-bodies): a holder of an office in the
   // bundle, and the person it names; a person key another stage already wrote keeps that row.

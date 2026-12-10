@@ -13,7 +13,42 @@ import { buildContext } from './build-testing.ts';
 import { DumpCursorSchema } from './rows.ts';
 import type { DumpCursor } from './rows.ts';
 
-const PILOTS = ['NC', 'WA', 'TX', 'LA', 'VA'];
+const PILOTS = [
+  'NC',
+  'WA',
+  'TX',
+  'LA',
+  'VA',
+  'AZ',
+  'CA',
+  'CO',
+  'DC',
+  'GA',
+  'HI',
+  'IA',
+  'ID',
+  'IL',
+  'IN',
+  'MA',
+  'MD',
+  'ME',
+  'MN',
+  'MO',
+  'MS',
+  'MT',
+  'NE',
+  'NJ',
+  'NM',
+  'NV',
+  'NY',
+  'OH',
+  'PA',
+  'SC',
+  'SD',
+  'TN',
+  'UT',
+  'WV',
+];
 const LOCATED: LocatedDump = {
   month: '2026-12',
   url: 'https://dump.example.test/2026-12-public.pgdump',
@@ -45,7 +80,7 @@ describe('records-dump-check', () => {
   it('prints new and the pilot states in body order', async () => {
     const result = await check(createMemoryBucket());
     expect(result).toEqual({ isNew: true, states: PILOTS });
-    expect(dumpCheckLines(result)).toEqual(['new=true', 'states=["NC","WA","TX","LA","VA"]']);
+    expect(dumpCheckLines(result)).toEqual(['new=true', `states=${JSON.stringify(PILOTS)}`]);
   });
 
   it("every listed state's entry equal to the located month and Last-Modified gives new=false; one state missing or different gives new=true", async () => {

@@ -1,7 +1,12 @@
 // Stage 9 (PIPE-people-photos): officeholders with licence-checked photos, statewide holders,
 // every person's aliases, every holder's party with its proof (PIPE-party, D-944) and, under `US`,
 // the national given-name aliases.
-import { BOfficeholderSchema, BPersonSchema, BResultSchema } from '@citizenrun/shared';
+import {
+  BJurisdictionSchema,
+  BOfficeholderSchema,
+  BPersonSchema,
+  BResultSchema,
+} from '@citizenrun/shared';
 import type { BOfficeholder, BPerson, PhotoRecord } from '@citizenrun/shared';
 import { z } from 'zod';
 import { HolderRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
@@ -30,13 +35,19 @@ import {
 } from '../sources/fec.ts';
 import type { WeballRow } from '../sources/fec.ts';
 import { NICKNAMES_DATASET, NicknamesUnpinnedError, loadNicknames } from '../sources/nicknames.ts';
+import { loadCommittees } from '../sources/openstates-committees.ts';
+import type { CommitteeEntry } from '../sources/openstates-committees.ts';
 import {
   LEGISLATURE_PATH,
   OPENSTATES_PEOPLE_DATASET,
+  executiveOfficeType,
+  isCurrentRole,
   loadExecutives,
   readTarGz,
 } from '../sources/openstates-executive.ts';
 import type { ExecutivePerson } from '../sources/openstates-executive.ts';
+import { loadMunicipalities } from '../sources/openstates-municipalities.ts';
+import type { MunicipalityPerson } from '../sources/openstates-municipalities.ts';
 import { WikidataQueryError, currentHolders } from '../sources/wikidata.ts';
 import type { WikidataHolder } from '../sources/wikidata.ts';
 import { readTemplateOutput } from '../templates/output.ts';
@@ -63,6 +74,8 @@ export const S09_FILES = {
   people: 'people',
   personAliases: 'person_aliases',
   officeholders: 'officeholders',
+  legislativeCommittees: 'legislative_committees',
+  committeeMemberships: 'committee_memberships',
   assets: 'assets',
   givenNameAliases: 'given_name_aliases',
   /** Stage-internal: the party labels the sources printed, for B-parties (A5). */
@@ -568,31 +581,63 @@ async function runState(
   const holderRows =
     (await loadStageRows(ctx, 's06-extract', state, S06_EXTRACT_FILES.holders, HolderRowSchema)) ??
     [];
+  const jurisdictions =
+    (await loadStageRows(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema)) ?? [];
   const offices = statewideOffices(state, template, officeRefs);
   const datasets: Record<string, StageResult['datasets'][string]> = {};
 
-  // The executive files are read only when the state has an office they hold.
+  // The executive files are required when the state has an executive office; committees and
+  // municipalities come from the same tarball whenever available.
+  const needsExecutives = offices.some(({ entry }) => executiveRoleOf(entry) !== null);
+  const wantsOpenStatesTarball =
+    needsExecutives ||
+    knownPeople.some((person) => person.source_key.startsWith('openstates:')) ||
+    officeRefs.some((ref) => ref.jurisdiction_kind === 'city' && ref.office_type_id === 'mayor');
   let executives: readonly ExecutivePerson[] = [];
-  if (offices.some(({ entry }) => executiveRoleOf(entry) !== null)) {
+  let municipalities: readonly MunicipalityPerson[] = [];
+  let committees: readonly CommitteeEntry[] = [];
+  if (wantsOpenStatesTarball) {
     try {
       const loaded = await loadExecutives(ctx);
       executives = loaded.people.filter((person) => person.state === state);
+      const [loadedMunicipalities, loadedCommittees] = await Promise.all([
+        loadMunicipalities(ctx),
+        loadCommittees(ctx),
+      ]);
+      municipalities = loadedMunicipalities.people.filter((person) => person.state === state);
+      committees = loadedCommittees.committees.filter((committee) => committee.state === state);
       datasets[OPENSTATES_PEOPLE_DATASET] = {
         ...datasetEntry(ctx, OPENSTATES_PEOPLE_DATASET, loaded.edition),
         edition: loaded.commit,
       };
     } catch (error) {
       if (error instanceof DatasetUnavailableError) {
-        return failed(`${DATASET_UNAVAILABLE}:${error.dataset}`, error.reason);
+        if (needsExecutives) {
+          return failed(`${DATASET_UNAVAILABLE}:${error.dataset}`, error.reason);
+        }
+        ctx.log.warn('people.openstates_people_unavailable', { state, reason: error.reason });
+      } else {
+        throw error;
       }
-      throw error;
     }
   }
 
   const wikidata = new Map<string, readonly WikidataHolder[]>();
   let wikidataFailed = 0;
   for (const { entry } of offices) {
-    if (executiveRoleOf(entry) !== null || entry.wikidata_position === null) {
+    if (entry.wikidata_position === null) {
+      continue;
+    }
+    const role = executiveRoleOf(entry);
+    const hasOpenStatesExecutive =
+      role !== null &&
+      executives.some((person) =>
+        person.roles.some(
+          (r) => executiveOfficeType(r.type) === role && isCurrentRole(r, ctx.today),
+        ),
+      );
+    // Avoid querying Wikidata when Open States already has a current holder for this role.
+    if (hasOpenStatesExecutive) {
       continue;
     }
     try {
@@ -625,6 +670,9 @@ async function runState(
     template,
     officeRefs,
     executives,
+    municipalities,
+    jurisdictions,
+    committees,
     wikidata,
     parties,
     holderRows,
@@ -648,6 +696,8 @@ async function runState(
     await opts.out.writeRows(S09_FILES.people, people),
     await opts.out.writeRows(S09_FILES.personAliases, built.aliases),
     await opts.out.writeRows(S09_FILES.officeholders, built.officeholders),
+    await opts.out.writeRows(S09_FILES.legislativeCommittees, built.committees),
+    await opts.out.writeRows(S09_FILES.committeeMemberships, built.committeeMemberships),
     await opts.out.writeRows(S09_FILES.assets, assets),
     await opts.out.writeRows(S09_FILES.partyLabels, party.labels),
   ];

@@ -16,6 +16,7 @@ const PERSON_KEYS = [
   'links',
   'name',
   'sources',
+  'wikidata',
 ];
 
 async function colorado() {

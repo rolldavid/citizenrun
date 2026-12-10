@@ -48,7 +48,9 @@ jobs:
           STATES: ${{ inputs.states || 'all' }}
         run: pnpm run pipeline snapshots --state "$STATES"
       - if: inputs.command == 'reachability'
-        run: pnpm run pipeline reachability --states NC,WA,TX,LA,VA --out reachability.json
+        env:
+          STATES: ${{ inputs.states || 'all' }}
+        run: pnpm run pipeline reachability --states "$STATES" --out reachability.json
       # The report holds status codes and flags only: no body content and no list (D-116).
       - if: inputs.command == 'reachability'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

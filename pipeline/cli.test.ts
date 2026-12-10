@@ -1988,7 +1988,7 @@ describe('the records ingest commands', () => {
     const stubs = recordsStubs();
     const { deps, lines } = fixtureDeps({ recordsStages: stubs.recordsStages });
     expect(await main(['records-openstates', '--state', 'ZZ'], deps)).toBe(2);
-    expect(await main(['records-openstates', '--state=NC,CA', '--dry-run'], deps)).toBe(2);
+    expect(await main(['records-openstates', '--state=NC,WY', '--dry-run'], deps)).toBe(2);
     expect(await main(['records-openstates', '--state', 'all'], deps)).toBe(2);
     expect(events(lines, 'cli.bad_state')).toHaveLength(3);
     expect(stubs.ran).toEqual([]);
@@ -2006,7 +2006,43 @@ describe('the records ingest commands', () => {
     expect(help).toContain('  records-local --daily [--dry-run]\n');
   });
 
-  it('--state pilots --plan-out writes the five pilot states in sort order', async () => {
+  it('--state pilots --plan-out writes the configured Open States states in sort order', async () => {
+    const expectedStates = [
+      'NC',
+      'WA',
+      'TX',
+      'LA',
+      'VA',
+      'AZ',
+      'CA',
+      'CO',
+      'DC',
+      'GA',
+      'HI',
+      'IA',
+      'ID',
+      'IL',
+      'IN',
+      'MA',
+      'MD',
+      'ME',
+      'MN',
+      'MO',
+      'MS',
+      'MT',
+      'NE',
+      'NJ',
+      'NM',
+      'NV',
+      'NY',
+      'OH',
+      'PA',
+      'SC',
+      'SD',
+      'TN',
+      'UT',
+      'WV',
+    ];
     const stubs = recordsStubs();
     const { deps } = fixtureDeps({
       recordsStages: stubs.recordsStages,
@@ -2019,14 +2055,14 @@ describe('the records ingest commands', () => {
       0,
     );
     expect(JSON.parse(await readFile(out, 'utf8'))).toEqual({
-      states: ['NC', 'WA', 'TX', 'LA', 'VA'],
+      states: expectedStates,
     });
     const inline = join(dir, 'inline.json');
     expect(await main(['records-openstates', '--state=pilots', '--plan-out', inline], deps)).toBe(
       0,
     );
     expect(JSON.parse(await readFile(inline, 'utf8'))).toEqual({
-      states: ['NC', 'WA', 'TX', 'LA', 'VA'],
+      states: expectedStates,
     });
     expect(stubs.ran).toEqual([]);
   });

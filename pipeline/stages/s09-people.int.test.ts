@@ -289,6 +289,8 @@ describe('stage 9', () => {
       S09_FILES.people,
       S09_FILES.personAliases,
       S09_FILES.officeholders,
+      S09_FILES.legislativeCommittees,
+      S09_FILES.committeeMemberships,
       S09_FILES.assets,
       S09_FILES.partyLabels,
     ]);

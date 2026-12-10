@@ -1356,7 +1356,9 @@ export async function extractOwnSiteContext(
             ? `${st}-house`
             : row['classification'] === 'upper'
               ? `${st}-senate`
-              : null;
+              : row['classification'] === 'legislature'
+                ? `${st}-legislature`
+                : null;
         if (key !== null && bodyKeys.has(key) && id !== '') {
           chambers[key] = id;
           chamberOrgs.add(id);

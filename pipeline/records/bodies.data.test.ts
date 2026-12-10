@@ -20,8 +20,9 @@ function strings(value: unknown): string[] {
 }
 
 describe('data/records/bodies.yaml', () => {
-  it("twelve bodies in O-48's order", () => {
-    expect(bodies().map((entry) => [entry.key, entry.sort])).toEqual([
+  it("pilot bodies lead in O-48's order, followed by every remaining template state", () => {
+    const entries = bodies();
+    expect(entries.slice(0, 12).map((entry) => [entry.key, entry.sort])).toEqual([
       ['us-house', 10],
       ['us-senate', 20],
       ['nc-house', 110],
@@ -35,7 +36,11 @@ describe('data/records/bodies.yaml', () => {
       ['va-house', 510],
       ['va-senate', 520],
     ]);
-    const sorts = bodies().map((entry) => entry.sort);
+    // 2 Congress chambers + 32 bicameral template states (64) + 2 unicameral (DC, NE) = 68 bodies.
+    expect(entries).toHaveLength(68);
+    expect(entries.map((entry) => entry.key)).toContain('ne-legislature');
+    expect(entries.map((entry) => entry.key)).toContain('dc-legislature');
+    const sorts = entries.map((entry) => entry.sort);
     expect(sorts).toEqual([...sorts].sort((a, b) => a - b));
   });
 
@@ -55,7 +60,7 @@ describe('data/records/bodies.yaml', () => {
     const congress = bodies().filter((entry) => entry.tier === 'congress');
     const states = bodies().filter((entry) => entry.tier === 'state');
     expect(congress.map((entry) => entry.screen)).toEqual([null, null]);
-    expect(states).toHaveLength(10);
+    expect(states).toHaveLength(66);
     const screens = new Set(states.map((entry) => entry.screen));
     expect(screens.size).toBe(1);
     expect(['on', 'off']).toContain([...screens][0]);
