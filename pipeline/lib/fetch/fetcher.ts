@@ -192,7 +192,14 @@ type Attempt =
   | { kind: 'body'; status: number; headers: Headers; body: Uint8Array }
   | { kind: 'redirect'; status: number; location: string }
   | { kind: 'retry'; status: number; retryAfterMs: number | null; waitMs: number | null }
-  | { kind: 'block'; status: number; reason: BlockReason; marker?: ChallengeMarker };
+  | {
+      kind: 'block';
+      status: number;
+      reason: BlockReason;
+      marker?: ChallengeMarker;
+      /** The challenge seen on a 403, 429 or 503; it decides the strike and is never returned. */
+      strikeMarker?: ChallengeMarker;
+    };
 
 /**
  * What robots.txt says of a request, as the fetch.done line records it (D-982): `disallowed_read`
@@ -745,9 +752,9 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
             },
           };
         }
-        const marker = classifyChallenge({ status, bodyHead: scanned });
-        if (marker !== null) {
-          return { kind: 'block', status, reason: 'challenge', marker };
+        const strikeMarker = classifyChallenge({ status, bodyHead: scanned });
+        if (strikeMarker !== null) {
+          return { kind: 'block', status, reason: 'challenge', strikeMarker };
         }
         if (status === 403) {
           const head = fetchClass === 'api' ? bodyHeadOf(scan) : undefined;
@@ -1245,7 +1252,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
             outcome.status,
             outcome.reason,
             entry,
-            strikesHost(outcome.marker, outcome.status, req.class, keyed),
+            strikesHost(outcome.marker ?? outcome.strikeMarker, outcome.status, req.class, keyed),
           );
           return {
             kind: 'challenge',
