@@ -6,12 +6,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { gaRules } from '@citizenrun/rules/states/ga';
 import { gaPartyPart } from '@citizenrun/rules/states/ga/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -22,6 +24,7 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-12-04';
 const NOW = new Date('2026-12-04T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ga', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ga');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ga', 'party');
 
 /** The two parties of the county boards' 19 May 2026 general primary sample ballots. */
@@ -212,5 +215,75 @@ describe('Georgia party family', () => {
       }
     }
     expect(run.deadlines.tracks).toEqual([]);
+  });
+});
+
+/** Ga. Const. art. II, § II, ¶ III: the state's one common eligibility row (statewide.yaml). */
+const COMMON_ROW = {
+  kind: 'registered_voter',
+  value:
+    'a registered voter; not convicted of a felony involving moral turpitude unless civil rights are restored and ten years have passed since the sentence',
+  quote:
+    'No person who is not a registered voter; who has been convicted of a felony involving moral turpitude, unless that person’s civil rights have been restored and at least ten years have elapsed from the date of the completion of the sentence without a subsequent conviction of another felony involving moral turpitude;',
+  source_url:
+    'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0',
+} as const;
+
+describe('Georgia statute pass, party', () => {
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'GA',
+      officeTypeIds,
+      powerIds,
+      rules: gaRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: gaRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged folder carries the fragment's committee as the fragment writes it.
+    expect(asWritten(merged.party_committee)).toEqual(asWritten(committee));
+    const [written] = committee.offices;
+    // Written explicitly: no section of Title 21 fixes when a committee member's term begins.
+    expect(written && 'term_start' in written).toBe(true);
+    expect(written?.term_start).toBeNull();
+
+    const [entry] = merged.party_committee.offices;
+    expect(entry?.key).toBe('county-executive-committee-member');
+    expect(entry?.term_start).toBeNull();
+    expect(entry?.term_years).toBeNull();
+    expect(mergedRun.template.template.party_committee.offices[0]?.term_start).toBeNull();
+    // Title 21 states no qualification for a committee member, so the entry adds no row.
+    expect(entry?.eligibility).toEqual([]);
+    expect(entry?.job_restrictions).toEqual([]);
+
+    for (const [geoid, name] of COUNTIES) {
+      for (const party of PARTIES) {
+        const offices = officesOf(mergedRun, `party:GA:${geoid}:${party}`);
+        expect(offices.map((o) => [o.office_type_id, o.term_years, o.party_selection])).toEqual([
+          ['party-committee', null, 'party_meeting'],
+        ]);
+        const [office] = offices;
+        expect(office?.title.startsWith(name)).toBe(true);
+        // Only the state's common row reaches the office; the harness grounds nothing, so low.
+        expect(office?.eligibility).toEqual([{ ...COMMON_ROW, confidence: 'low' }]);
+        expect(electionsOf(mergedRun, office?.slug ?? '')).toEqual([]);
+      }
+    }
   });
 });
