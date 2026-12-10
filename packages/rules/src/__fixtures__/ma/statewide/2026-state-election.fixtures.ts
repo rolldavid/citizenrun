@@ -5,7 +5,6 @@
 // party"); federal and statewide non-party candidates July 28, August 25 and August 28; every
 // filing by 5:00 p.m. One independent case per office on the 2026 ballot.
 import type { RulesFixture } from '../../../types.ts';
-import { GUIDE_2026 } from './calendars.ts';
 import { DISTRICT_OFFICES, FEDERAL_AND_STATEWIDE_OFFICES, caseKey } from './offices.ts';
 
 const DISTRICT =
@@ -18,7 +17,12 @@ const GENERAL = { date: '2026-11-03', kind: 'general', party: null } as const;
 
 export const fixture: RulesFixture = {
   state: 'MA',
-  source: GUIDE_2026,
+  source: {
+    title: "Secretary of the Commonwealth of Massachusetts, A Candidate's Guide to Running for Office in 2026",
+    url: 'https://www.sec.state.ma.us/divisions/elections/download/getting-on-the-ballot/Candidates-Guide-2026.pdf',
+    retrievedOn: '2026-12-08',
+    sha256: '9e4dfea9047591a83e9360196c7874f9999e9940c742c20e7c0e22787ce878f5',
+  },
   contests: [],
   cases: [
     ...DISTRICT_OFFICES.map((office) => ({

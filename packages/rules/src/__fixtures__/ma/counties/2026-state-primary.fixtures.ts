@@ -2,7 +2,6 @@
 // publishes its dates and its deadlines for district and county candidates (PIPE-rules-fixtures).
 // One party-primary case per partisan county office type.
 import type { RulesFixture } from '../../../types.ts';
-import { GUIDE_2026 } from './calendars.ts';
 import { NORFOLK_COMMISSIONER, NORFOLK_OFFICES } from './offices.ts';
 
 const DEADLINES =
@@ -10,7 +9,12 @@ const DEADLINES =
 
 export const fixture: RulesFixture = {
   state: 'MA',
-  source: GUIDE_2026,
+  source: {
+    title: "Secretary of the Commonwealth of Massachusetts, A Candidate's Guide to Running for Office in 2026",
+    url: 'https://www.sec.state.ma.us/divisions/elections/download/getting-on-the-ballot/Candidates-Guide-2026.pdf',
+    retrievedOn: '2026-12-07',
+    sha256: '9e4dfea9047591a83e9360196c7874f9999e9940c742c20e7c0e22787ce878f5',
+  },
   contests: [
     {
       id: 'ma-2026-county-commissioner-contests',

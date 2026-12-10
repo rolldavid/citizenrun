@@ -1,7 +1,7 @@
 // The ward and town committees at the March 3, 2020 presidential primary, from the Secretary of
 // the Commonwealth's 2020 calendar for ward and town committees.
 import type { RulesFixture } from '../../../types.ts';
-import { CALENDAR_2020, WARD_TOWN_COMMITTEE_MEMBER } from './offices.ts';
+import { WARD_TOWN_COMMITTEE_MEMBER } from './offices.ts';
 
 const PRIMARY = 'PRESIDENTIAL PRIMARY Tuesday, March 3, 2020';
 const REGISTRARS =
@@ -11,7 +11,13 @@ const SECRETARY =
 
 export const fixture: RulesFixture = {
   state: 'MA',
-  source: CALENDAR_2020,
+  source: {
+    title:
+      'Secretary of the Commonwealth, Election 2020 Ward and Town Committees (updated 1/10/19), as the Office of Campaign and Political Finance publishes it',
+    url: 'https://ocpf2.blob.core.windows.net/website-content/Ward_and_Town_Committee_brochure_2020.pdf',
+    retrievedOn: '2026-12-07',
+    sha256: 'f6f80b7dee87594066bed84f0ac5cc432f86c29251b9c116254156826984f1e9',
+  },
   contests: [
     {
       id: 'ma-2020-ward-town-committee-contests',

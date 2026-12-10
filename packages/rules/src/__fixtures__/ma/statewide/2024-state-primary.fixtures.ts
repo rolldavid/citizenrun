@@ -6,7 +6,6 @@
 // withdrawals to the candidate's guide, so the cases state none. No Governor or other
 // statewide officer was elected in 2024: the federal offices stand for that column.
 import type { RulesFixture } from '../../../types.ts';
-import { PAGE_2024 } from './calendars.ts';
 import { DISTRICT_OFFICES, FEDERAL_OFFICES, STATE_HOUSE, caseKey } from './offices.ts';
 
 const DATES =
@@ -22,7 +21,13 @@ const PRIMARY = { date: '2024-09-03', kind: 'primary', party: 'libertarian' } as
 
 export const fixture: RulesFixture = {
   state: 'MA',
-  source: PAGE_2024,
+  source: {
+    title:
+      'Secretary of the Commonwealth of Massachusetts, How to Run for Office in 2024 (web.archive.org capture 20240613184033)',
+    url: 'https://www.sec.state.ma.us/divisions/elections/getting-on-the-ballot/how-to-run-for-office.htm',
+    retrievedOn: '2026-12-08',
+    sha256: 'f5ef84a68ad8b0f5f97096345c4663447d911e3414d63c7f57b1b90a73bb1c74',
+  },
   contests: [
     {
       id: 'ma-2024-state-house-contests',

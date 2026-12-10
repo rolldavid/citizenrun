@@ -1,4 +1,8 @@
 // Every fixture of Massachusetts's counties family, in file-name order (PIPE-rules-fixtures rule 1).
+// The Secretary of the Commonwealth's host answers a challenge page to the pipeline's user agent, so
+// each candidate guide is a saved copy, and the 2024 "How to Run for Office in 2024" page the owner's
+// save of its web.archive.org capture of 13 June 2024, whose digest matches the saved bytes (D-987,
+// D-990).
 import type { RulesFixture } from '../../../types.ts';
 import { fixture as election2022 } from './2022-state-election.fixtures.ts';
 import { fixture as primary2022 } from './2022-state-primary.fixtures.ts';

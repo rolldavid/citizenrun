@@ -1,4 +1,8 @@
 // Every fixture of Massachusetts's party family, in file-name order (PIPE-rules-fixtures rule 1).
+// The Secretary of the Commonwealth's own host refuses automated requests, so each calendar is the
+// copy a town clerk or the Office of Campaign and Political Finance publishes, or (2024) the owner's
+// saved copy of the web.archive.org capture of the Secretary's own page, whose digest matches the
+// saved bytes (D-987, D-990).
 import type { RulesFixture } from '../../../types.ts';
 import { fixture as presidential2016 } from './2016-presidential-primary.fixtures.ts';
 import { fixture as presidential2020 } from './2020-presidential-primary.fixtures.ts';
