@@ -92,6 +92,7 @@ function entityInputs(over: Partial<EntityInputs> = {}): EntityInputs {
     groundedQuotes: new Map(),
     previousMajor: new Map(),
     ruleM: FUNDING.ruleM,
+    topicCommitteeIds: new Set(),
     now: FIXTURE_NOW,
     ...over,
   };
@@ -594,6 +595,39 @@ describe('buildEntities', () => {
       connected_org_name: null,
       is_lobbyist_registrant: false,
     });
+    expect(build.missing).toEqual([]);
+  });
+
+  it('a topic committee with no row gets a minimal entity', () => {
+    const without = buildEntities(entityInputs());
+    expect(entityOf(without, 'fec:C99000003')).toBeUndefined();
+    const build = buildEntities(entityInputs({ topicCommitteeIds: new Set(['C99000003']) }));
+    expect(entityOf(build, 'fec:C99000003')).toMatchObject({
+      entity_type: 'fec_committee',
+      fec_committee_id: 'C99000003',
+      name_as_filed: 'FIXTURE TRADE PAC',
+      fec_committee_type: 'Q',
+      fec_designation: 'U',
+      fec_org_type: 'T',
+      connected_org_name: 'FIXTURE TRADE ASSOCIATION',
+      connected_org_source: 'bulk_cm',
+      is_major: false,
+    });
+    expect(Object.keys(entityOf(build, 'fec:C99000003')?.field_meta ?? {}).sort()).toEqual([
+      'connected_org_name',
+      'fec_committee_type',
+      'fec_designation',
+      'fec_org_type',
+      'name_as_filed',
+    ]);
+    expect(build.names.map((n) => n.entity_key)).toContain('fec:C99000003');
+    expect(build.missing).toEqual([]);
+  });
+
+  it('a topic committee absent from cm gets none', () => {
+    const build = buildEntities(entityInputs({ topicCommitteeIds: new Set(['C99000077']) }));
+    expect(entityOf(build, 'fec:C99000077')).toBeUndefined();
+    expect(build.entities).toEqual([]);
     expect(build.missing).toEqual([]);
   });
 

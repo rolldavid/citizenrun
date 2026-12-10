@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { stringify } from 'yaml';
 import { z } from 'zod';
 import {
+  RubricMoneyBlockSchema,
   SourceEntrySchema,
   checkRecordsFiles,
   isPlaceholder,
@@ -661,20 +662,10 @@ describe("the repository's files", () => {
     expect(checkRecordsFiles(files, { rubric })).toEqual([]);
     const funding = loadFundingFiles(repoRoot());
     expect(funding.topics).toBeInstanceOf(Map);
-    for (const issueId of [
-      'climate',
-      'defund-israel',
-      'foreign-wars',
-      'medicare-for-all',
-      'rent-housing',
-    ]) {
-      const file = rubric.get(issueId);
-      expect(file?.money, issueId).toEqual({
-        subject: file?.topic_name,
-        scan_terms: [],
-        exclusions: [],
-        approved_on: null,
-      });
+    expect(rubric.size).toBeGreaterThan(0);
+    for (const [issueId, file] of rubric) {
+      expect(RubricMoneyBlockSchema.safeParse(file.money).success, issueId).toBe(true);
+      expect(file.money.approved_on, issueId).toBeNull();
     }
   });
 

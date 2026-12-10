@@ -1,12 +1,13 @@
 import { assertNever } from '@citizenrun/shared';
-import { useId, useState } from 'react';
-import type { JSX, ReactNode } from 'react';
+import { useId, useRef, useState } from 'react';
+import type { ComponentRef, JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, View } from 'react-native';
 import type { LayoutChangeEvent, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { head } from '@/platform/head';
 import { elevationStyle } from '@/ui/elevation';
 import { motion, useFade, useSheetRise } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -127,6 +128,7 @@ function CompactSheet({
   const { t } = useTranslation('common');
   const titleId = useId();
   const { mounted, shown } = usePresence(open, motion.duration.sheet);
+  const modal = useRef<ComponentRef<typeof Modal>>(null);
   const [frameHeight, setFrameHeight] = useState(0);
   const [outletTop, setOutletTop] = useState(0);
   const rise = useSheetRise(shown);
@@ -142,90 +144,94 @@ function CompactSheet({
   const bar = <View style={[GRABBER, { backgroundColor: theme.color.rule }]} />;
 
   return (
-    <Modal
-      transparent={true}
-      animationType="none"
-      statusBarTranslucent={true}
-      navigationBarTranslucent={true}
-      visible={mounted}
-      onRequestClose={() => {
-        if (dismissible) onClose();
-      }}
-    >
-      <View style={[ROOT, { paddingTop: insets.top }]}>
-        <Animated.View
-          role="dialog"
-          aria-modal={true}
-          aria-labelledby={title === undefined ? undefined : titleId}
-          accessibilityViewIsModal={true}
-          testID={testID}
-          onLayout={(event: LayoutChangeEvent) => {
-            setFrameHeight(event.nativeEvent.layout.height);
-          }}
-          style={[
-            FRAME,
-            heightOf(detent),
-            elevationStyle(theme.name, 'overlay'),
-            {
-              backgroundColor: theme.color.surface,
-              paddingLeft: layout.gutter + insets.left,
-              paddingRight: layout.gutter + insets.right,
-              paddingBottom: space.x6 + insets.bottom,
-            },
-            rise,
-          ]}
-        >
-          {/* Centered on the frame, which is as wide as the window, not on the safe area. */}
-          <View style={[GRABBER_ROW, { marginLeft: -insets.left, marginRight: -insets.right }]}>
+    <>
+      <Modal
+        ref={modal}
+        transparent={true}
+        animationType="none"
+        statusBarTranslucent={true}
+        navigationBarTranslucent={true}
+        visible={mounted}
+        onRequestClose={() => {
+          if (dismissible) onClose();
+        }}
+      >
+        <View style={[ROOT, { paddingTop: insets.top }]}>
+          <Animated.View
+            role="dialog"
+            aria-modal={true}
+            aria-labelledby={title === undefined ? undefined : titleId}
+            accessibilityViewIsModal={true}
+            testID={testID}
+            onLayout={(event: LayoutChangeEvent) => {
+              setFrameHeight(event.nativeEvent.layout.height);
+            }}
+            style={[
+              FRAME,
+              heightOf(detent),
+              elevationStyle(theme.name, 'overlay'),
+              {
+                backgroundColor: theme.color.surface,
+                paddingLeft: layout.gutter + insets.left,
+                paddingRight: layout.gutter + insets.right,
+                paddingBottom: space.x6 + insets.bottom,
+              },
+              rise,
+            ]}
+          >
+            {/* Centered on the frame, which is as wide as the window, not on the safe area. */}
+            <View style={[GRABBER_ROW, { marginLeft: -insets.left, marginRight: -insets.right }]}>
+              {dismissible ? (
+                <Pressable
+                  role="button"
+                  label={t('ui.sheet.close')}
+                  testID={`${testID}-grabber`}
+                  drawn={GRABBER_DRAWN}
+                  radius={radius.full}
+                  onPress={onClose}
+                >
+                  {bar}
+                </Pressable>
+              ) : (
+                bar
+              )}
+            </View>
+            {title === undefined ? null : (
+              <View nativeID={titleId} style={TITLE}>
+                <Text role="title" heading={2}>
+                  {title}
+                </Text>
+              </View>
+            )}
+            {fills ? <View style={CONTENT_FILLS}>{children}</View> : children}
+            <View
+              onLayout={(event: LayoutChangeEvent) => {
+                setOutletTop(event.nativeEvent.layout.y);
+              }}
+            >
+              <ToastOutlet place="sheet" active={open} lift={toastLift} />
+            </View>
+            {hasContent(footer) ? <View style={FOOTER}>{footer}</View> : null}
+          </Animated.View>
+          <Animated.View style={[SCRIM, { backgroundColor: theme.color.scrim }, fade]}>
             {dismissible ? (
               <Pressable
                 role="button"
-                label={t('ui.sheet.close')}
-                testID={`${testID}-grabber`}
-                drawn={GRABBER_DRAWN}
-                radius={radius.full}
+                label={t('ui.close')}
+                feedback="none"
+                // Focus stays inside the frame: a pointer presses the scrim, the keyboard has Escape.
+                focusable={false}
+                testID={`${testID}-scrim`}
                 onPress={onClose}
               >
-                {bar}
+                <View style={{ width: layout.width }} />
               </Pressable>
-            ) : (
-              bar
-            )}
-          </View>
-          {title === undefined ? null : (
-            <View nativeID={titleId} style={TITLE}>
-              <Text role="title" heading={2}>
-                {title}
-              </Text>
-            </View>
-          )}
-          {fills ? <View style={CONTENT_FILLS}>{children}</View> : children}
-          <View
-            onLayout={(event: LayoutChangeEvent) => {
-              setOutletTop(event.nativeEvent.layout.y);
-            }}
-          >
-            <ToastOutlet place="sheet" active={open} lift={toastLift} />
-          </View>
-          {hasContent(footer) ? <View style={FOOTER}>{footer}</View> : null}
-        </Animated.View>
-        <Animated.View style={[SCRIM, { backgroundColor: theme.color.scrim }, fade]}>
-          {dismissible ? (
-            <Pressable
-              role="button"
-              label={t('ui.close')}
-              feedback="none"
-              // Focus stays inside the frame: a pointer presses the scrim, the keyboard has Escape.
-              focusable={false}
-              testID={`${testID}-scrim`}
-              onPress={onClose}
-            >
-              <View style={{ width: layout.width }} />
-            </Pressable>
-          ) : null}
-        </Animated.View>
-      </View>
-    </Modal>
+            ) : null}
+          </Animated.View>
+        </View>
+      </Modal>
+      <head.ModalLayer target={modal} visible={mounted} />
+    </>
   );
 }
 

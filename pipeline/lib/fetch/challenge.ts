@@ -99,6 +99,39 @@ export function classifyChallenge(input: ChallengeInput): ChallengeMarker | null
 }
 
 /**
+ * The challenge kinds that are a page a vendor serves in the host's place, or a reload loop: the
+ * only answers that strike a host (D-1005). `forbidden_first` is a plain 403, never a strike.
+ */
+export const STRIKE_MARKERS: ReadonlySet<ChallengeMarker> = new Set<ChallengeMarker>([
+  'cloudflare',
+  'incapsula',
+  'akamai',
+  'reload_loop',
+]);
+
+/** True when a challenge of this kind strikes its host. */
+export function isStrikeMarker(marker: ChallengeMarker | null | undefined): boolean {
+  return marker !== null && marker !== undefined && STRIKE_MARKERS.has(marker);
+}
+
+/**
+ * True when an answer is a rate limit: any 429, or a 403 whose `x-ratelimit-remaining` is 0 or that
+ * carries `Retry-After`. A rate limit is backed off from; it never strikes or blocks a host.
+ */
+export function isRateLimitAnswer(
+  status: number,
+  header: (name: string) => string | null,
+): boolean {
+  if (status === 429) {
+    return true;
+  }
+  if (status !== 403) {
+    return false;
+  }
+  return header('x-ratelimit-remaining')?.trim() === '0' || header('retry-after') !== null;
+}
+
+/**
  * True when the status and body alone make a challenge: a 403, 429 or 503 with a marker in its
  * first 64 KiB, or an Incapsula marker at any status.
  */

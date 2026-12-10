@@ -15,11 +15,26 @@ const SizesSchema = z.strictObject({
 });
 export type RouteSizes = z.infer<typeof SizesSchema>;
 
-/** The shape of `docs/perf/web-bundle.json` (D-164, D-448, D-822). */
+/**
+ * A route whose budget miss settled (D-711): it passes at or under `bytes`, its measured gzipped
+ * size rounded up to the next 1,000, and fails when it grows past it. `question` is the owner
+ * question the miss waits on (for example O-30); `note`, when present, says what a re-measure's
+ * growth came from. Removing the entry restores `limitBytes`.
+ */
+const SettledSchema = z.strictObject({
+  bytes: z.number().int().positive(),
+  date: z.iso.date(),
+  question: z.string().min(1),
+  note: z.string().min(1).optional(),
+});
+export type SettledMiss = z.infer<typeof SettledSchema>;
+
+/** The shape of `docs/perf/web-bundle.json` (D-164, D-448, D-822, D-711). */
 export const BundleConfigSchema = z.strictObject({
   limitBytes: z.number().int().positive(),
   routes: z.array(z.string().min(1)).min(1),
   lazy: z.array(z.string().min(1)),
+  settled: z.record(z.string(), SettledSchema).optional(),
   baseline: z.record(z.string(), SizesSchema),
 });
 export type BundleConfig = z.infer<typeof BundleConfigSchema>;
@@ -183,20 +198,36 @@ export function sizeGroups(groups: RouteGroups, sizeOf: (name: string) => number
 }
 
 /**
- * One line per failure: a route with no chunk, a route at or over the limit, a route or layout whose
- * chunk list was not found, a chunk the export lacks, a lazy module loaded.
+ * One line per failure: a route with no chunk, a route at or over the limit (or, for a route whose
+ * miss settled, over its settled figure), a route or layout whose chunk list was not found, a chunk
+ * the export lacks, a lazy module loaded, a settled entry for a route the check does not measure.
  */
-export function bundleProblems(measures: readonly RouteMeasure[], limitBytes: number): string[] {
+export function bundleProblems(
+  measures: readonly RouteMeasure[],
+  limitBytes: number,
+  settled: Readonly<Record<string, SettledMiss>> = {},
+): string[] {
   const problems: string[] = [];
+  for (const route of Object.keys(settled).sort()) {
+    if (!measures.some((measure) => measure.route === route)) {
+      problems.push(`settled miss for ${route}: the route is not measured, remove the entry`);
+    }
+  }
   for (const measure of measures) {
     if (measure.routeFile === null) {
       problems.push(
         `route ${measure.route}: no chunk holds ${routeFileCandidates(measure.route).join(', ')}`,
       );
     }
-    if (measure.sizes.total >= limitBytes) {
+    const miss = settled[measure.route];
+    if (miss === undefined && measure.sizes.total >= limitBytes) {
       problems.push(
         `route ${measure.route}: ${String(measure.sizes.total)} gzipped bytes, the limit is under ${String(limitBytes)} (D-448, D-822)`,
+      );
+    }
+    if (miss !== undefined && measure.sizes.total > miss.bytes) {
+      problems.push(
+        `route ${measure.route}: ${String(measure.sizes.total)} gzipped bytes, over its settled miss of ${String(miss.bytes)} (D-711; ${miss.question})`,
       );
     }
     for (const module of measure.unresolved) {
@@ -372,6 +403,19 @@ export function measureBundle(distDir: string, root: string, config: BundleConfi
   });
 }
 
+/** One line per settled miss the check applies, so the miss stays visible in every run. */
+export function settledNotes(measures: readonly RouteMeasure[], config: BundleConfig): string[] {
+  const settled = config.settled ?? {};
+  return measures.flatMap((measure) => {
+    const miss = settled[measure.route];
+    return miss === undefined
+      ? []
+      : [
+          `route ${measure.route}: settled miss since ${miss.date}, allowed up to ${String(miss.bytes)} instead of under ${String(config.limitBytes)}; waits on ${miss.question}`,
+        ];
+  });
+}
+
 /** The table of sizes and the change from the baseline. */
 export function bundleTable(measures: readonly RouteMeasure[], config: BundleConfig): string {
   const rows = measures.map((measure) => {
@@ -434,7 +478,10 @@ export async function main(args: readonly string[]): Promise<number> {
     await writeBaseline(configPath, config, measures);
     console.log('wrote the measured baseline to docs/perf/web-bundle.json');
   }
-  const problems = bundleProblems(measures, config.limitBytes);
+  for (const note of settledNotes(measures, config)) {
+    console.log(note);
+  }
+  const problems = bundleProblems(measures, config.limitBytes, config.settled);
   for (const problem of problems) {
     console.error(problem);
   }

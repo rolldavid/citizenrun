@@ -65,7 +65,20 @@ families:
       not_counted:
         - congress:119:hr:498
 money:
-  subject: Health coverage
-  scan_terms: []
-  exclusions: []
+  subject: 'Public health insurance: one public plan that covers every resident, a public plan people may choose to buy, and public help paying premiums'
+  scan_terms:
+    - MEDICARE
+    - SINGLE PAYER
+    - PUBLIC OPTION
+    - HEALTH INSURANCE
+    - HEALTH PLANS
+    - HEALTH PLAN
+    - HEALTH COVERAGE
+    - UNIVERSAL HEALTH
+    - BLUE CROSS
+    - BLUE SHIELD
+    - PREMIUMS
+    - NURSES
+  exclusions:
+    - UNIVERSAL HEALTH SERVICES
   approved_on: null

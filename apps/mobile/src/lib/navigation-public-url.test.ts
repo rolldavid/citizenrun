@@ -44,4 +44,13 @@ describe('publicPageUrl', () => {
     brandDouble.host = 'example.test';
     expect(publicPageUrl('/privacy')).toBe('https://example.test/privacy');
   });
+
+  it('builds the shareable post, user, person and office pages like the legal pages', () => {
+    sessionFake.setApiOrigin('http://api.test');
+    expect(publicPageUrl('/p/post_1')).toBe('http://api.test/p/post_1');
+    expect(publicPageUrl('/u/test_ames')).toBe('http://api.test/u/test_ames');
+    expect(publicPageUrl('/c/jane-doe')).toBe('http://api.test/c/jane-doe');
+    brandDouble.host = 'example.test';
+    expect(publicPageUrl('/office/ames-mayor')).toBe('https://example.test/office/ames-mayor');
+  });
 });

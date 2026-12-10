@@ -1,4 +1,5 @@
 import type { RootViewModel } from './root.types';
+import { suspendedContentPolicy } from './suspended.fixtures';
 
 // Local, not the shared fixture helpers: the root layout's barrel loads this module in the first chunk.
 const noop = (): void => {};
@@ -17,6 +18,7 @@ export const rootStarting = {
     showGetAppBar: false,
     suspended: null,
   },
+  suspendedScreen: null,
   createDialogOpen: false,
   onNavigate: noop,
   onReselect: noop,
@@ -57,4 +59,23 @@ export const rootAdultsOnly = {
 export const rootAgreements = {
   ...rootSignedIn,
   system: 'agreements',
+} satisfies RootViewModel;
+
+const SUSPENSION = {
+  reason: suspendedContentPolicy.reason,
+  since: suspendedContentPolicy.since,
+};
+
+export const rootSuspended = {
+  ...rootSignedIn,
+  system: 'suspended',
+  shell: { ...rootSignedIn.shell, mode: 'bare', active: null, suspended: SUSPENSION },
+  suspendedScreen: suspendedContentPolicy,
+} satisfies RootViewModel;
+
+export const rootSuspendedBanner = {
+  ...rootSignedIn,
+  system: null,
+  shell: { ...rootSignedIn.shell, suspended: SUSPENSION },
+  suspendedScreen: suspendedContentPolicy,
 } satisfies RootViewModel;

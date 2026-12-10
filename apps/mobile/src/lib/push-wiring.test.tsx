@@ -1,7 +1,10 @@
+import { getGetMeQueryKey } from '@citizenrun/shared/api';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import type { PushData } from '@/platform/push';
+import { queryClient } from '@/platform/query-client';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { pushFake } from '@/test/platform/push';
@@ -186,6 +189,27 @@ describe('usePushWiring', () => {
       pushFake.calls.filter((call) => call.op !== 'register' && call.op !== 'getToken'),
     ).toEqual([{ op: 'initialize', channelIds: CHANNELS }]);
     expect(callsOf('requestPermission')).toEqual([]);
+  });
+
+  it('an admin session makes no admin channel', async () => {
+    // Signed in as an account whose Me.role is admin: an admin_alert is delivered by email only (D-801).
+    queryClient.get().setQueryData(getGetMeQueryKey(), fixtureMe({ role: 'admin' }));
+    act(() => {
+      setSessionPresence('present');
+    });
+    const { rerender, props } = renderWiring({ signedIn: true });
+    await initialized();
+    rerender({ ...props });
+    await settle();
+
+    expect(callsOf('initialize')).toEqual([{ op: 'initialize', channelIds: CHANNELS }]);
+    expect(
+      pushFake.calls.flatMap((call) => (call.op === 'initialize' ? call.channelIds : [])),
+    ).not.toContain('admin');
+    // No other channel call: what remains is this device's registration alone.
+    expect(
+      pushFake.calls.filter((call) => call.op !== 'register' && call.op !== 'getToken'),
+    ).toEqual([{ op: 'initialize', channelIds: CHANNELS }]);
   });
 
   it('registration follows sign-in', async () => {

@@ -1,10 +1,17 @@
 // SCR-explore: the pure parts of the Explore view-model.
-import type { ExploreItem, LngLatBounds, OfficeSummary } from '@citizenrun/shared';
+import type {
+  ExploreItem,
+  LngLatBounds,
+  OfficeSummary,
+  SearchItem,
+  UserSummary,
+} from '@citizenrun/shared';
 import type { ListExploreParams, ListOfficesParams } from '@citizenrun/shared/api';
 
 import type { OfficeToggles, RunOffice } from '@/features/office';
-import type { OfficeEntry, Paged } from '@/lib/view-models/common.types';
+import type { OfficeEntry, Paged, UserEntry } from '@/lib/view-models/common.types';
 import { runStateFor } from '@/lib/view-models/run-state';
+import { buildUserEntry } from '@/lib/view-models/user-href';
 
 import type { MapLevel } from '../map/layers';
 import type { MapSelection, OfficeMapProps } from '../map/office-map.types';
@@ -52,17 +59,48 @@ export function exploreParams(selectedIssueId: string | null): ListExploreParams
   return selectedIssueId === null ? {} : { issue: selectedIssueId };
 }
 
-/** One cell per office item, in order; items of another kind and repeated offices are dropped. */
+/**
+ * One cell per item, in the API's order: an office, or a post with a finished first media item.
+ * A repeated office or post keeps its first place; an item of a kind this build does not draw, and a
+ * post with no media, are dropped.
+ */
 export function cellsOf(
   items: readonly ExploreItem[],
   toEntry: (office: OfficeSummary) => OfficeEntry,
 ): ExploreCell[] {
-  return officeCellsOf(
-    items.flatMap((item) =>
-      // An item of a kind this build does not draw yet is dropped.
-      item.kind === 'office' ? [item.office] : [],
-    ),
-    toEntry,
+  const seen = new Set<string>();
+  const cells: ExploreCell[] = [];
+  for (const item of items) {
+    // A kind this build does not know matches no case and is dropped.
+    switch (item.kind) {
+      case 'office': {
+        const key = `office:${item.office.id}`;
+        if (seen.has(key)) break;
+        seen.add(key);
+        cells.push({ kind: 'office', office: toEntry(item.office) });
+        break;
+      }
+      case 'post': {
+        const key = `post:${item.post.id}`;
+        // A cell draws the first media item's thumbnail, so a post with none has no cell.
+        if (item.post.media.length === 0 || seen.has(key)) break;
+        seen.add(key);
+        cells.push({ kind: 'post', post: item.post, href: `/p/${item.post.id}` });
+        break;
+      }
+    }
+  }
+  return cells;
+}
+
+/** The Accounts rows of a search, in the API's order; items of another kind are not accounts. */
+export function usersOf(
+  items: readonly SearchItem[],
+  viewerId: string | null,
+  onToggleFollow: (user: UserSummary) => void,
+): UserEntry[] {
+  return items.flatMap((item) =>
+    item.kind === 'user' ? [buildUserEntry(item.user, { viewerId, onToggleFollow })] : [],
   );
 }
 

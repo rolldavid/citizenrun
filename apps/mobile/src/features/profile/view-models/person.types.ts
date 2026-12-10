@@ -1,8 +1,17 @@
 import type { PersonDetail } from '@citizenrun/shared';
 
 import type { FundingSectionModel } from '@/features/funding';
-import type { Href } from '@/lib/view-models/common.types';
+import type {
+  BlockFlow,
+  Href,
+  ItemMenu,
+  Paged,
+  ReportFlow,
+  ShareMenuViewModel,
+} from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
+
+import type { PostCell } from './user-profile.types';
 
 /**
  * Block 5b's section as the page draws it inline: the person's own, which the funding feature reads
@@ -22,7 +31,16 @@ export type PersonReadyData = {
   seats: readonly { seat: PersonDetail['seats'][number]; officeHref: Href }[];
   soliciting: boolean; // showsSolicitingControl
   funding: { href: Href; section: PersonFundingSection | null } | null; // null when person.funding is null or the person is retired; section is null when soliciting
+  posts: Paged<PostCell> | null; // E-PPL-02, the posts that tag the person; null while its first page loads or has failed
+  share: (() => void) | null;
+  shareMenu: ShareMenuViewModel; // SCR-c-slug: the share menu (PM-share)
+  menu: ItemMenu; // Share; Report when signed in
+  report: ReportFlow;
+  block: BlockFlow; // a person is not a user until a claim: nothing offers it yet
   onRefresh: () => void;
 };
+
+/** The keys the page's social layer fills in, beside the person builder's. */
+export type PersonSocialKey = 'posts' | 'share' | 'shareMenu' | 'menu' | 'report' | 'block';
 
 export type PersonViewModel = ViewState<PersonReadyData>;

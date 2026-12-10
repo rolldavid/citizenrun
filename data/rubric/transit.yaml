@@ -1,0 +1,60 @@
+# DATA-rubric
+issue: transit
+version: '2026.1'
+topic_name: Public transit
+topic_name_es: null
+families:
+  - id: transit.transit-funding
+    topic_name: Transit funding
+    effect_phrase: fund transit service or its expansion
+    reverse_phrase: cut funding for transit service or its expansion
+    outcome_name: funding for transit service
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: road and highway funding alone; fares; rail manager pay rules; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted:
+        - congress:119:hr:192
+  - id: transit.fare-cuts
+    topic_name: Transit fares
+    effect_phrase: lower or remove transit fares
+    reverse_phrase: raise transit fares or end a fare discount
+    outcome_name: lower transit fares
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: transit funding with no fare change; tolls or parking fees; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 2
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+money:
+  subject: Public transit service, its funding and its fares
+  scan_terms:
+    - TRANSIT
+    - PUBLIC TRANSPORTATION
+    - BUS
+    - BUSES
+    - PASSENGER RAIL
+    - LIGHT RAIL
+    - COMMUTER
+    - COMMUTERS
+    - RIDERS
+    - SUBWAY
+    - AMTRAK
+  exclusions:
+    - MOTORCYCLE RIDERS
+  approved_on: null

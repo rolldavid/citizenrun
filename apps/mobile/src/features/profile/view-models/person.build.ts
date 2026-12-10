@@ -1,6 +1,8 @@
 import type { PersonDetail } from '@citizenrun/shared';
 
-import type { PersonReadyData } from './person.types';
+import type { ItemMenu, ReportFlow } from '@/lib/view-models/common.types';
+
+import type { PersonReadyData, PersonSocialKey } from './person.types';
 import { showsSolicitingControl } from './soliciting';
 
 export type BuildPersonInput = {
@@ -48,7 +50,7 @@ export function buildPerson({
   openExternal,
   onRefresh,
   help = null,
-}: BuildPersonInput): PersonReadyData {
+}: BuildPersonInput): Omit<PersonReadyData, PersonSocialKey> {
   const links = {
     website: opener(person.website, openExternal),
     donate: opener(person.donateUrl, openExternal),
@@ -66,5 +68,28 @@ export function buildPerson({
       ? { href: `/c/${person.slug}/funding`, section: soliciting ? null : { personId: person.id } }
       : null,
     onRefresh,
+  };
+}
+
+/** The page's menu: Share, and Report to a signed-in viewer; a person cannot be blocked. */
+export function personMenu(input: {
+  personId: string;
+  signedIn: boolean;
+  share: () => void;
+  report: Pick<ReportFlow, 'onOpen'>;
+}): ItemMenu {
+  const { personId, report } = input;
+  return {
+    onShare: input.share,
+    onWhy: null,
+    onHide: null,
+    onReport: input.signedIn
+      ? () => {
+          report.onOpen({ type: 'person', id: personId });
+        }
+      : null,
+    onBlock: null,
+    onRemoveTag: null,
+    onDelete: null,
   };
 }

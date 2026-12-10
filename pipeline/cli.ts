@@ -724,7 +724,7 @@ function bundleCommand(deps: CliDeps): Command {
 
 const ALLOW_LINK_ONLY_FORMS = 'allow-link-only-forms';
 const KINDS = 'kinds';
-const SAMPLE_USAGE = `sample-bundle --out <dir> [--${ALLOW_LINK_ONLY_FORMS}] | sample-bundle --${KINDS} money --out <dir>`;
+const SAMPLE_USAGE = `sample-bundle --out <dir> [--${ALLOW_LINK_ONLY_FORMS}] | sample-bundle --${KINDS} money,records --out <dir>`;
 
 /** `--kinds <list>`: the zod message of a bad list, or null when it parses. */
 function kindsProblem(value: string): string | null {
@@ -733,8 +733,10 @@ function kindsProblem(value: string): string | null {
 }
 
 /**
- * `sample-bundle --kinds money --out <dir>`: the sample `money` folder from the published `money`
- * bundle, for the people of `<dir>/full/` (PIPE-sample-money-records). Exit 1 on a SampleError.
+ * `sample-bundle --kinds money,records --out <dir>`: the sample `money` and `records` folders from
+ * the published bundles, for the people of `<dir>/full/` (PIPE-sample-money-records). The builder
+ * logs `sample.money.done`, `sample.records.done` or `sample.records.absent` with its reason; an
+ * absent records folder is a result and exits 0. Exit 1 on a SampleError.
  */
 async function sampleKindsRun(deps: CliDeps, ctx: RunContext, args: ParsedArgs): Promise<number> {
   const out = args.flags.get('out') ?? '';
@@ -742,17 +744,18 @@ async function sampleKindsRun(deps: CliDeps, ctx: RunContext, args: ParsedArgs):
   const root = repoRoot();
   try {
     const result = await deps.buildSampleKinds({
-      store: ctx.bucket,
+      ctx,
       outDir: isAbsolute(out) ? out : resolve(root, out),
       kinds,
-      now: ctx.now,
       gitSha: await deps.bundleDeps().gitSha(root),
-      log: ctx.log,
     });
+    const records = result.records;
     ctx.log.info('sample.result', {
-      status: 'built',
+      status: 'done',
       kinds,
       moneyVersion: result.money?.version ?? null,
+      recordsVersion: records !== null && 'version' in records ? records.version : null,
+      recordsAbsent: records !== null && 'absent' in records ? records.absent : null,
     });
     return 0;
   } catch (error) {

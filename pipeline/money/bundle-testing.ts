@@ -41,12 +41,37 @@ export function buildFiles(gate?: { nn: string; file: string }): Record<string, 
   return out;
 }
 
-/** The passing set as MoneyRows, for the pure gate tests (no filings, label changes or resolutions yet). */
+/** `topic-queues.json` of a fixture set: the topic queue files, one per issue in issue sort order. */
+export const TOPIC_QUEUES_JSON = 'topic-queues.json';
+
+export function fixtureQueues(set = 'pass'): unknown[] {
+  return JSON.parse(
+    readFileSync(join(BUNDLE_FIXTURES, `zz-${set}-${TOPIC_QUEUES_JSON}`), 'utf8'),
+  ) as unknown[];
+}
+
+/**
+ * The passing set's topic files as the build writes them: two listed links (a `name` basis and an
+ * own-words basis), the 19 issue lists (two with a queued committee, none approved) and the queues.
+ */
+export function topicFiles(
+  replace: { links?: string; lists?: string } = {},
+): Record<string, unknown[]> {
+  return {
+    entity_topic_links: fixtureRows(replace.links ?? 'pass', 'entity_topic_links'),
+    issue_money_lists: fixtureRows(replace.lists ?? 'pass', 'issue_money_lists'),
+    [TOPIC_QUEUES_JSON]: fixtureQueues(),
+  };
+}
+
+/** The passing set as MoneyRows with its topic tables, for the pure gate tests (no filings, label changes or resolutions yet). */
 export function passRows(): MoneyRows {
   const rows = emptyMoneyRows() as unknown as Record<string, unknown[]>;
   for (const [file, list] of Object.entries(buildFiles())) {
     rows[file] = list;
   }
+  rows.entity_topic_links = fixtureRows('pass', 'entity_topic_links');
+  rows.issue_money_lists = fixtureRows('pass', 'issue_money_lists');
   return rows as unknown as MoneyRows;
 }
 
@@ -59,7 +84,7 @@ function ndjsonGz(rows: readonly unknown[]): Uint8Array {
   return gzipFixed(rows.map((row) => `${JSON.stringify(row)}\n`).join(''));
 }
 
-/** Writes one stage output for scope US: each file gzipped, then `_meta.json`. */
+/** Writes one stage output for scope US: each file gzipped (a `.json` name as its JSON value), then `_meta.json`. */
 export async function writeStageOutput(
   bucket: DataBucket,
   stage: StageId,
@@ -68,6 +93,12 @@ export async function writeStageOutput(
 ): Promise<StageMeta> {
   const entries: StageMeta['files'] = [];
   for (const [name, rows] of Object.entries(files)) {
+    if (name.endsWith('.json')) {
+      const bytes = Buffer.from(JSON.stringify(rows), 'utf8');
+      await bucket.putBytes(bucketKeys.stageOut(stage, 'US', name), bytes, 'application/json');
+      entries.push({ name, rows: 1, sha256: sha256Hex(bytes) });
+      continue;
+    }
     const bytes = ndjsonGz(rows);
     await bucket.putBytes(
       bucketKeys.stageOut(stage, 'US', `${name}.ndjson.gz`),
@@ -107,8 +138,9 @@ export const BULK_DATASETS: StageMeta['datasets'] = {
 
 /**
  * The inputs of a passing run: the deployed loader at `revision`, the bulk output's meta with its
- * datasets, the raw reader's checks and the `s07-funding` output of the passing set (with `files`
- * replacing any of its files).
+ * datasets, the raw reader's checks and the `s07-funding` output of the passing set with its topic
+ * files (with `files` replacing any of its files; `withoutTopics` writes an output built before
+ * rule P).
  */
 export async function writeBundleInputs(
   bucket: DataBucket,
@@ -116,6 +148,7 @@ export async function writeBundleInputs(
     revision?: number | null;
     files?: Readonly<Record<string, readonly unknown[]>>;
     fundingFinishedAt?: string;
+    withoutTopics?: boolean;
   } = {},
 ): Promise<StageMeta> {
   if (opts.revision !== null) {
@@ -143,6 +176,7 @@ export async function writeBundleInputs(
       filing_facts: fixtureRows('pass', 'filing_facts'),
       report_filers_by_status: fixtureRows('pass', 'report_filers_by_status'),
       queue_links: fixtureRows('pass', 'queue_links'),
+      ...(opts.withoutTopics === true ? {} : topicFiles()),
       ...opts.files,
     },
     opts.fundingFinishedAt === undefined ? {} : { finishedAt: opts.fundingFinishedAt },
@@ -151,16 +185,21 @@ export async function writeBundleInputs(
 
 export const LAST_VERSION = '20261127T120000Z-money';
 
-/** Publishes the fixture's last bundle (`zz-last-*`) with its manifest and pointer; `receipts` replaces its receipts. */
+/**
+ * Publishes the fixture's last bundle (`zz-last-*`) with its manifest and pointer; `receipts`
+ * replaces its receipts, and `topicLinks` adds its `entity_topic_links` file (one listed link).
+ */
 export async function publishLastBundle(
   bucket: DataBucket,
   receipts?: readonly unknown[],
+  opts: { topicLinks?: boolean } = {},
 ): Promise<KindManifest> {
   const files: KindManifest['files'] = [];
   for (const name of [
     'donor_entities',
     'entity_links',
     'money_receipts',
+    ...(opts.topicLinks === true ? (['entity_topic_links'] as const) : []),
     'label_changes',
   ] as const) {
     const rows =

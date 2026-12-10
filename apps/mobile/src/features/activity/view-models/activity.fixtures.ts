@@ -1,18 +1,27 @@
 import { localDateTimeIn } from '@citizenrun/shared';
 import type {
   ActivityOfficeRef,
+  ActivityPostRef,
   NotificationView,
   NotificationsPage,
   UserSummary,
 } from '@citizenrun/shared';
 
 import { noop } from '@/lib/view-models/__fixtures__/common';
+import {
+  FIXTURE_BELL_ID,
+  FIXTURE_DIAZ_ID,
+  FIXTURE_POST_ID,
+  fixturePhotoMedia,
+  fixtureUser as socialUser,
+  fixtureVideoMedia,
+} from '@/lib/view-models/__fixtures__/social';
 
 import { buildActivity } from './activity.build';
 import type { ActivityViewModel } from './activity.types';
 
 // Invented rows for the Activity screen: offices titled Fixture in the state ZZ, users test_ames,
-// test_bell and test_cruz. Every date is relative to the day the module loads in the fixtures' zone,
+// test_bell, test_cruz and test_diaz. Every date is relative to the day the module loads in the fixtures' zone,
 // so a capture reads "Today" and "Yesterday" and a deadline is never in the past by accident.
 
 const ZONE = 'America/New_York';
@@ -140,6 +149,63 @@ function reminder(
   };
 }
 
+// The social rows' actors and posts: the shared social fixtures' accounts and test patterns.
+const S_AMES = socialUser();
+const S_BELL = socialUser({
+  id: FIXTURE_BELL_ID,
+  handle: 'test_bell',
+  name: 'Bell Fixture',
+  avatar: null,
+});
+const S_CRUZ = socialUser({
+  id: fixtureId(53),
+  handle: 'test_cruz',
+  name: 'Cruz Fixture',
+});
+const S_DIAZ = socialUser({
+  id: FIXTURE_DIAZ_ID,
+  handle: 'test_diaz',
+  name: 'Diaz Fixture',
+  avatar: null,
+});
+
+const PHOTO_POST: ActivityPostRef = {
+  id: FIXTURE_POST_ID,
+  kind: 'post',
+  thumb: fixturePhotoMedia(0).display.thumb,
+};
+const SQUARE_POST: ActivityPostRef = {
+  id: fixtureId(70),
+  kind: 'post',
+  thumb: fixturePhotoMedia(1).display.thumb,
+};
+const CLIP_POST: ActivityPostRef = {
+  id: fixtureId(71),
+  kind: 'post',
+  thumb: fixtureVideoMedia().display.thumb,
+};
+
+/** A group of `count` rows by these actors, the newest first; `actorCount` the distinct actors. */
+function social(
+  n: number,
+  createdAt: string,
+  read: boolean,
+  actors: UserSummary[],
+  actorCount = actors.length,
+): Common {
+  return { ...common(n, createdAt, read, actors), count: actorCount, actorCount };
+}
+
+function comment(n: number, postId: string, excerpt: string) {
+  return { id: fixtureId(n), postId, excerpt };
+}
+
+const GROUPED_LIKE: NotificationView = {
+  ...social(6, fixtureInstant(0, '07:50'), true, [S_BELL, S_CRUZ], 3),
+  type: 'like',
+  post: PHOTO_POST,
+};
+
 const MIXED_ITEMS: NotificationView[] = [
   declared(1, fixtureInstant(0, '10:40'), false, AMES, TREASURER),
   declared(2, fixtureInstant(0, '09:15'), true, BELL, SCHOOL_BOARD),
@@ -150,6 +216,7 @@ const MIXED_ITEMS: NotificationView[] = [
     subjectType: 'export',
     subjectId: EXPORT_ID,
   },
+  GROUPED_LIKE,
   reminder(4, fixtureInstant(-1, '09:00'), {
     office: TREASURER,
     declarationId: DECLARATION_ID,
@@ -160,6 +227,71 @@ const MIXED_ITEMS: NotificationView[] = [
     read: true,
   }),
   declared(5, fixtureInstant(-1, '07:30'), true, CRUZ, SCHOOL_BOARD),
+];
+
+const SOCIAL_ITEMS: NotificationView[] = [
+  { ...social(40, fixtureInstant(0, '11:30'), false, [S_AMES]), type: 'like', post: PHOTO_POST },
+  {
+    ...social(41, fixtureInstant(0, '10:20'), false, [S_BELL]),
+    type: 'comment',
+    post: SQUARE_POST,
+    comment: comment(141, SQUARE_POST.id, 'A fixture comment on the square photo, kept short.'),
+  },
+  {
+    ...social(42, fixtureInstant(0, '09:45'), true, [S_CRUZ]),
+    type: 'reply',
+    post: PHOTO_POST,
+    comment: comment(142, PHOTO_POST.id, 'A fixture reply to the first comment.'),
+    parentCommentId: fixtureId(143),
+  },
+  { ...social(43, fixtureInstant(0, '09:10'), true, [S_DIAZ]), type: 'tag', post: CLIP_POST },
+  { ...social(44, fixtureInstant(0, '08:30'), true, [S_AMES]), type: 'follow' },
+  GROUPED_LIKE,
+  { ...social(45, fixtureInstant(-1, '18:00'), true, [S_BELL, S_CRUZ, S_DIAZ], 5), type: 'follow' },
+  {
+    ...common(46, fixtureInstant(-1, '12:00'), true),
+    type: 'report_outcome',
+    reportId: fixtureId(146),
+    outcome: 'dismissed',
+  },
+  {
+    ...common(47, fixtureInstant(-1, '10:00'), true),
+    type: 'report_outcome',
+    reportId: fixtureId(147),
+    outcome: 'actioned',
+  },
+];
+
+const FOLLOW_BACK_ITEMS: NotificationView[] = [
+  {
+    ...social(50, fixtureInstant(0, '10:00'), false, [{ ...S_AMES, viewer: { following: true } }]),
+    type: 'follow',
+  },
+];
+
+function notice(
+  n: number,
+  createdAt: string,
+  kind: Extract<NotificationView, { type: 'account_notice' }>['notice'],
+  subjectType: Extract<NotificationView, { type: 'account_notice' }>['subjectType'],
+): NotificationView {
+  return {
+    // The suspension is the one unread row.
+    ...common(n, createdAt, n !== 60),
+    type: 'account_notice',
+    notice: kind,
+    subjectType,
+    subjectId: fixtureId(100 + n),
+  };
+}
+
+// The suspension's reason is not part of the row: the screen words it from the notice alone.
+const ACCOUNT_NOTICE_ITEMS: NotificationView[] = [
+  notice(60, fixtureInstant(0, '11:00'), 'suspended', 'user'),
+  notice(61, fixtureInstant(0, '09:00'), 'restored', 'user'),
+  notice(62, fixtureInstant(-1, '15:00'), 'content_removed', 'post'),
+  notice(63, fixtureInstant(-1, '13:00'), 'post_failed', 'post'),
+  notice(64, fixtureInstant(-1, '08:00'), 'profile_reset', 'user'),
 ];
 
 const PINNED_ITEMS: NotificationView[] = [
@@ -255,7 +387,12 @@ function ready(
     stale?: boolean;
   } = {},
 ): Ready {
-  const { pinned, days } = buildActivity({ pages: [pageValue], zone: ZONE, onOpen: noop });
+  const { pinned, days } = buildActivity({
+    pages: [pageValue],
+    zone: ZONE,
+    onOpen: noop,
+    onToggleFollow: noop,
+  });
   return {
     status: 'ready',
     data: {
@@ -311,3 +448,9 @@ export const activityMoreFailed = ready(page(MIXED_ITEMS), {
 }) satisfies ActivityViewModel;
 
 export const activityLongText = ready(page(LONG_ITEMS)) satisfies ActivityViewModel;
+
+export const activitySocial = ready(page(SOCIAL_ITEMS)) satisfies ActivityViewModel;
+
+export const activityFollowBack = ready(page(FOLLOW_BACK_ITEMS)) satisfies ActivityViewModel;
+
+export const activityAccountNotices = ready(page(ACCOUNT_NOTICE_ITEMS)) satisfies ActivityViewModel;

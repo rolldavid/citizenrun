@@ -12,7 +12,7 @@ import type { DataBucket } from '../bucket.ts';
 import type { RefusePath } from './browser.ts';
 import { createManifestWriter } from './browser-manifest.ts';
 import { storeRawBody } from './cache.ts';
-import { classifyChallenge, isChallenge } from './challenge.ts';
+import { classifyChallenge, isRateLimitAnswer, isStrikeMarker } from './challenge.ts';
 import type { ChallengeMarker } from './challenge.ts';
 import type { Clock } from './clock.ts';
 import { FetchRequestError, ForbiddenHostError } from './errors.ts';
@@ -32,7 +32,7 @@ import {
 } from './hosts.ts';
 import type { ApiKeyVariable, BlockReason, SourceHostRules } from './hosts.ts';
 import { DailyCapError, HostLimiter, MIN_GAP_MS } from './rate.ts';
-import { readHostModes, recordHostResult } from './host-modes.ts';
+import { readHostModes, recordHostResult, repairHostState } from './host-modes.ts';
 import { NO_MODE_RULES, effectiveMode } from './modes.ts';
 import type { HostModes, ModeRules } from './modes.ts';
 import { ROBOTS_MAX_BYTES, RobotsCache, robotsDecision } from './robots.ts';
@@ -159,7 +159,13 @@ export interface PipelineFetcher extends Fetcher {
   ): Promise<{ verdict: RobotsVerdict; decision: 'allowed' | 'disallowed' | 'absent' }>;
   acquireHostSlot(host: string): Promise<() => void>;
   isForbidden(host: string): boolean;
-  reportChallenge(host: string, status: number, entry: ChallengeEntry): Promise<void>;
+  /** `marker` is the kind of challenge; only a challenge page or a reload loop strikes the host. */
+  reportChallenge(
+    host: string,
+    status: number,
+    entry: ChallengeEntry,
+    marker?: ChallengeMarker,
+  ): Promise<void>;
   readonly userAgent: string;
   readonly origin: 'owner_machine' | 'github_runner';
   stoppedHosts(): readonly string[];
@@ -191,7 +197,14 @@ type Attempt =
   | { kind: 'body'; status: number; headers: Headers; body: Uint8Array }
   | { kind: 'redirect'; status: number; location: string }
   | { kind: 'retry'; status: number; retryAfterMs: number | null; waitMs: number | null }
-  | { kind: 'block'; status: number; reason: BlockReason; marker?: ChallengeMarker };
+  | {
+      kind: 'block';
+      status: number;
+      reason: BlockReason;
+      marker?: ChallengeMarker;
+      /** The challenge seen on a 403, 429 or 503; it decides the strike and is never returned. */
+      strikeMarker?: ChallengeMarker;
+    };
 
 /**
  * What robots.txt says of a request, as the fetch.done line records it (D-982): `disallowed_read`
@@ -335,6 +348,28 @@ function isoAt(ms: number): string {
 }
 
 /**
+ * Whether a challenge strikes its host (D-1005): only a challenge page or a reload loop
+ * (`isStrikeMarker`), never on a 429, and never for a request of the `api` or `dataset` class or one
+ * carrying an API key, which no browser lane could serve. `cls` is null where the class is unknown.
+ */
+export function strikesHost(
+  marker: ChallengeMarker | null | undefined,
+  status: number,
+  cls: FetchClass | null,
+  keyed: boolean,
+): boolean {
+  return isStrikeMarker(marker) && status !== 429 && cls !== 'api' && cls !== 'dataset' && !keyed;
+}
+
+/**
+ * True for a request whose collection mode only a register row may set: an API, a dataset or a
+ * keyed API.
+ */
+export function modeFromRegisterOnly(cls: FetchClass, keyed: boolean): boolean {
+  return cls === 'api' || cls === 'dataset' || keyed;
+}
+
+/**
  * The challenge a 2xx body under CHALLENGE_SCAN_BYTES is, or null (7.1 rule 5): Incapsula serves
  * its interstitial with a 200, and a challenge body is never stored.
  */
@@ -374,16 +409,6 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
   const deferred = new Map<string, number>();
   // Hosts that have answered a request other than robots.txt in this run.
   const contacted = new Set<string>();
-  let registryLoad: Promise<HostRegistry> | null = null;
-
-  const registry = (): Promise<HostRegistry> => {
-    registryLoad ??= (async () => {
-      const loaded = new HostRegistry(bucket);
-      await loaded.load();
-      return loaded;
-    })();
-    return registryLoad;
-  };
 
   const isForbidden = (host: string): boolean => isForbiddenHost(host, deps.hostRules);
 
@@ -482,11 +507,33 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
 
   // The host modes as they stood when the run began: a strike written in this run changes the
   // host's mode for the next run (D-1005).
+  // In CI the first load also repairs the stored state once after D-1005's strike rule
+  // (`repairHostState`): strikes no challenge page backs are dropped and plain-status blocks lifted.
   let modesLoad: Promise<HostModes> | null = null;
   const hostModes = (): Promise<HostModes> => {
     modesLoad ??=
-      deps.hostModes === undefined ? readHostModes(bucket) : Promise.resolve(deps.hostModes);
+      deps.hostModes === undefined
+        ? (async () => {
+            if (deps.isCi) {
+              await repairHostState(bucket, log);
+            }
+            return readHostModes(bucket);
+          })()
+        : Promise.resolve(deps.hostModes);
     return modesLoad;
+  };
+
+  let registryLoad: Promise<HostRegistry> | null = null;
+
+  const registry = (): Promise<HostRegistry> => {
+    registryLoad ??= (async () => {
+      // The registry is read after the host-state repair, which may lift marks in it.
+      await hostModes();
+      const loaded = new HostRegistry(bucket);
+      await loaded.load();
+      return loaded;
+    })();
+    return registryLoad;
   };
   // Hosts struck in this run, and hosts whose strikes this run has already reset.
   const struck = new Set<string>();
@@ -507,12 +554,17 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     await recordHostResult(bucket, host, 'ok', isoAt(clock.now()));
   };
 
-  /** Marks the host in CI and queues the URL; outside CI stops the host for the run (D-087). */
+  /**
+   * Marks the host in CI and queues the URL; outside CI stops the host for the run (D-087). `strike`
+   * is true only for a challenge page or a reload loop on a request a browser could make
+   * (`strikesHost`); a plain status never moves the host's collection mode.
+   */
   const block = async (
     host: string,
     status: number,
     reason: BlockReason,
     entry: ChallengeEntry | null,
+    strike: boolean,
   ): Promise<void> => {
     log.warn('fetch.host_blocked', { host, status, reason, ci: deps.isCi });
     if (!deps.isCi) {
@@ -526,7 +578,10 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     if (entry !== null) {
       await queueForLocalFetch(bucket, host, { ...entry, queued_at: nowIso });
     }
-    // A challenge in CI is a strike against the host (PIPE-host-registry, D-1005).
+    // A challenge page in CI is a strike against the host (PIPE-host-registry, D-1005).
+    if (!strike) {
+      return;
+    }
     struck.add(host);
     reset.delete(host);
     await recordHostResult(bucket, host, 'challenge', nowIso);
@@ -689,8 +744,22 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
           scan = new Uint8Array(0);
         }
         const scanned = Buffer.from(scan).toString('utf8');
-        if (isChallenge(status, scanned)) {
-          return { kind: 'block', status, reason: 'challenge' };
+        // A rate limit is an answer to back off from, never a refusal: no block and no strike.
+        if (status === 403 && isRateLimitAnswer(status, (name) => response.headers.get(name))) {
+          const head = fetchClass === 'api' ? bodyHeadOf(scan) : undefined;
+          return {
+            kind: 'final',
+            result: {
+              kind: 'error',
+              status,
+              reason: 'http_status',
+              ...(head === undefined ? {} : { bodyHead: head }),
+            },
+          };
+        }
+        const strikeMarker = classifyChallenge({ status, bodyHead: scanned });
+        if (strikeMarker !== null) {
+          return { kind: 'block', status, reason: 'challenge', strikeMarker };
         }
         if (status === 403) {
           const head = fetchClass === 'api' ? bodyHeadOf(scan) : undefined;
@@ -1081,7 +1150,13 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         case 'challenge': {
           const status = verdict.status ?? 0;
           trace.status = status;
-          await block(host, status, 'challenge', entry);
+          await block(
+            host,
+            status,
+            'challenge',
+            entry,
+            strikesHost(verdict.marker, status, req.class, keyed),
+          );
           return { kind: 'challenge', status };
         }
         case 'unavailable':
@@ -1172,12 +1247,18 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         case 'retry':
           // The retries are spent. Three 429s in a row after back-off block the host (D-326).
           if (outcome.status === 429 && consecutive429 >= MAX_RETRIES) {
-            await block(host, outcome.status, 'repeated_429', entry);
+            await block(host, outcome.status, 'repeated_429', entry, false);
             return { kind: 'challenge', status: outcome.status };
           }
           return { kind: 'error', status: outcome.status, reason: 'http_status' };
         case 'block':
-          await block(host, outcome.status, outcome.reason, entry);
+          await block(
+            host,
+            outcome.status,
+            outcome.reason,
+            entry,
+            strikesHost(outcome.marker ?? outcome.strikeMarker, outcome.status, req.class, keyed),
+          );
           return {
             kind: 'challenge',
             status: outcome.status,
@@ -1306,10 +1387,16 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     trace: Trace,
   ): Promise<FetchResult | Streamed | null> => {
     const target = parseTarget(req.url);
+    // An API, a dataset or a keyed API is moved only by a register row's mode, never by the
+    // recorded host modes (D-1005).
+    const registerOnly = modeFromRegisterOnly(
+      req.class,
+      carriesApiKey(target.url.hostname.toLowerCase(), req.headers ?? {}),
+    );
     const effective = effectiveMode(
       target.url.href,
       deps.modeRules ?? NO_MODE_RULES,
-      await hostModes(),
+      registerOnly ? {} : await hostModes(),
     );
     if (effective.mode === 'http') {
       return null;
@@ -1495,7 +1582,13 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         case 'absent':
           return { verdict, decision: 'absent' };
         case 'challenge':
-          await block(host, verdict.status ?? 0, 'challenge', null);
+          await block(
+            host,
+            verdict.status ?? 0,
+            'challenge',
+            null,
+            strikesHost(verdict.marker, verdict.status ?? 0, null, false),
+          );
           return { verdict, decision: 'disallowed' };
         case 'unavailable':
           return { verdict, decision: 'disallowed' };
@@ -1505,8 +1598,14 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       return limiter.acquire(host.toLowerCase(), utcDate(clock.now()));
     },
     isForbidden,
-    async reportChallenge(host, status, entry) {
-      await block(host.toLowerCase(), status, 'challenge', entry);
+    async reportChallenge(host, status, entry, marker) {
+      await block(
+        host.toLowerCase(),
+        status,
+        'challenge',
+        entry,
+        strikesHost(marker, status, entry.class, false),
+      );
     },
     stoppedHosts() {
       return [...stopped].sort();

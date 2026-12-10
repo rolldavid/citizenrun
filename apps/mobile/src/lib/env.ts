@@ -1,4 +1,5 @@
 import { parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
+import Constants from 'expo-constants';
 import { z } from 'zod';
 
 export type AppEnv = Readonly<{
@@ -82,4 +83,30 @@ export function getAppEnv(): AppEnv {
     }),
   };
   return cached;
+}
+
+/** The build's own variant and the variant whose API it calls (extra.variant, extra.apiVariant; D-455). */
+export type BuildVariants = { variant: string; apiVariant: string | null };
+
+function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+  return typeof value === 'object' && value !== null;
+}
+
+/** Reads app.config.ts's extra: no variant reads 'development'; an apiVariant that is not a non-empty string reads null. */
+export function readBuildVariants(extra: unknown): BuildVariants {
+  const fields = isRecord(extra) ? extra : {};
+  const variant = fields['variant'];
+  const apiVariant = fields['apiVariant'];
+  return {
+    variant: typeof variant === 'string' && variant !== '' ? variant : 'development',
+    apiVariant: typeof apiVariant === 'string' && apiVariant !== '' ? apiVariant : null,
+  };
+}
+
+/** This build's variants, read once from the app config. */
+export const buildVariants: BuildVariants = readBuildVariants(Constants.expoConfig?.extra);
+
+/** D-455: a build that calls another variant's API offers no Apple sign-in. */
+export function hidesAppleSignIn(v: BuildVariants): boolean {
+  return v.apiVariant !== null && v.apiVariant !== v.variant;
 }

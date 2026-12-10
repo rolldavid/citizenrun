@@ -65,6 +65,20 @@ export const profileEditAvatarPending = readyWith({
   me: meWith({ avatar: fixtureAvatar(), avatarPending: true }),
 }) satisfies SettingsProfileViewModel;
 
+export const profileEditBioHeld = readyWith({
+  me: meWith({ bioHeld: true }),
+}) satisfies SettingsProfileViewModel;
+
+// E-ME-02 answered 422 text_not_allowed on the bio (R-128)
+export const profileEditTextNotAllowed = readyWith({
+  save: { status: 'idle', fields: { bio: 'text_not_allowed' }, errorCode: null },
+}) satisfies SettingsProfileViewModel;
+
+// E-ME-02 answered 422 link_not_allowed_yet (D-474)
+export const profileEditLinkNotAllowedYet = readyWith({
+  save: { status: 'idle', fields: { bio: 'link_not_allowed_yet' }, errorCode: null },
+}) satisfies SettingsProfileViewModel;
+
 export const profileEditLoading = { status: 'loading' } satisfies SettingsProfileViewModel;
 
 export const profileEditError = {

@@ -1,4 +1,11 @@
-import type { OfficeSummary, PersonSummary, UserSummary } from '@citizenrun/shared';
+import type {
+  ErrorCode,
+  OfficeSummary,
+  PersonSummary,
+  PostView,
+  ReportInput,
+  UserSummary,
+} from '@citizenrun/shared';
 
 /** An internal path that passes safeInternalPath. */
 export type Href = string;
@@ -42,3 +49,67 @@ export type Paged<T> = {
   onEndReached: () => void;
   onRetryMore: () => void;
 };
+
+export type PostEntry = {
+  post: PostView; // for a repost, the original (FeedItem.original)
+  href: Href; // '/p/<id>'
+  authorHref: Href;
+  onToggleLike: () => void; // E-POST-04 / E-POST-05, optimistic; acts on the original
+  onToggleRepost: (() => void) | null; // null while reposts are not offered, on one's own post and when logged out
+  onOpenComments: () => void;
+  onShare: () => void; // opens the share menu
+  menu: ItemMenu;
+  itemKey: string; // 'post:<id>'
+};
+
+/** What the three-dot menu of a feed item, a post, a comment, a profile or a message may offer. */
+export type ItemMenu = {
+  onShare: (() => void) | null;
+  onWhy: (() => void) | null; // feed items only
+  onHide: (() => void) | null; // "Not interested": feed items only (E-FEED-03)
+  onReport: (() => void) | null; // opens the report flow
+  onBlock: (() => void) | null; // posts, comments, profiles, messages by another user
+  onRemoveTag: (() => void) | null; // a post that tags the viewer (E-POST-06)
+  onDelete: (() => void) | null; // the viewer's own post or comment, or a comment on the viewer's post
+};
+
+export type ReportTarget = { type: ReportInput['targetType']; id: string };
+export type ReportFlow = {
+  target: ReportTarget | null; // not null: the sheet is open
+  status: 'idle' | 'sending' | 'sent' | 'error';
+  errorCode: ErrorCode | null;
+  onOpen: (target: ReportTarget) => void;
+  onSubmit: (input: { reason: ReportInput['reason']; note: string | null }) => void; // E-SAFE-01
+  onClose: () => void;
+};
+export type BlockFlow = {
+  target: { userId: string; handle: string } | null; // not null: the confirming dialog is open
+  // BlockFlow 'done': E-USR-07 answered 200; target is null again and the overlay shows the block
+  // toast once; onClose returns it to 'idle'
+  status: 'idle' | 'sending' | 'error' | 'done';
+  onOpen: (target: { userId: string; handle: string }) => void;
+  onConfirm: () => void; // E-USR-07
+  onClose: () => void;
+};
+
+/** An item of the share menu's own list, in the menu's order (PM-share). */
+export type ShareMenuItemId = 'shareLink' | 'copyLink';
+/** The share menu, as useShareMenu() of @/lib/share-menu.ts answers it (PM-share). */
+export type ShareMenuViewModel = {
+  open: boolean;
+  items: readonly ShareMenuItemId[]; // what the device can do, in the menu's order
+  notice: { seq: number; kind: 'copied' | 'failed' } | null; // a new seq is a new toast, shown once
+  onSelect: (id: ShareMenuItemId) => void; // runs the item on the share the hook prepared
+  onClose: () => void; // closes the menu and releases every prepared share of that opening
+};
+
+/** A one-shot message for the visual layer's toast; seq rises by one at each new message. */
+export type Notice<K extends string> = { seq: number; kind: K; code: ErrorCode | null } | null;
+/** The confirming dialog of a delete; null while it is closed. */
+export type ConfirmDelete = {
+  kind: 'post' | 'comment';
+  status: 'idle' | 'sending' | 'error';
+  errorCode: ErrorCode | null;
+  onConfirm: () => void; // E-POST-03 for a post, E-CMT-03 for a comment
+  onCancel: () => void;
+} | null;

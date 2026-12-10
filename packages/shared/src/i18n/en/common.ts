@@ -11,6 +11,9 @@ export const common = {
   cancel: 'Cancel',
   yes: 'Yes',
   no: 'No',
+  report: 'Report',
+  block: 'Block @{{handle}}',
+  delete: 'Delete',
   confirmBeforeFiling: 'Confirm with your election office.',
   notVerifiedTag: 'Not verified',
   impact: {
@@ -94,6 +97,7 @@ export const common = {
   },
   device: {
     openSettings: 'Open settings',
+    allow: 'Allow',
     tryAgain: 'Try again',
     location: {
       notice: 'Your location is used once to find your districts, then discarded.',
@@ -109,16 +113,26 @@ export const common = {
         "This sign-in option isn't available right now. Try another way to sign in.",
     },
     photos: { blocked: 'Photo access is off for this app. Allow it in Settings to choose photos.' },
+    camera: {
+      denied: 'Allow camera access to take photos and videos.',
+      blocked: 'Camera access is off for this app. Turn it on in Settings.',
+    },
     map: {
       loadFailed: "The map didn't load.",
       unavailable: "The map can't be shown in this browser. Use the list instead.",
     },
     upload: {
+      tooManyPhotos: 'You can post up to 10 photos. We kept the first 10.',
+      photosOrVideo: 'Choose up to 10 photos or one video.',
+      videoTooLong: 'Videos can be up to 60 seconds. Choose a shorter clip.',
+      videoTooLarge: 'This video is too large to post.',
       unsupportedFormat:
         "This file type isn't supported. Choose a JPEG, PNG or WebP photo, or an MP4, MOV or WebM video.",
       photoTooLarge: 'This photo is too large to post.',
       prepareFailed: "We couldn't prepare this file. Try another one.",
+      preparingVideo: 'Preparing your video…',
       failed: "The upload didn't finish.",
+      dropHere: 'Drop photos or a video to post',
     },
     push: {
       enable: 'Turn on notifications',
@@ -165,6 +179,13 @@ export const common = {
     },
     video: {
       failed: "This video can't play right now.",
+    },
+    share: {
+      share: 'Share',
+      shareLink: 'Share link',
+      copyLink: 'Copy link',
+      copied: 'Link copied',
+      failed: "Couldn't share. Try another way.",
     },
   },
   geo: {
@@ -366,6 +387,8 @@ export const common = {
       unfollow: 'Unfollow did not go through. Try again.',
       bookmark: 'Bookmark was not saved. Try again.',
       unbookmark: 'Bookmark was not removed. Try again.',
+      like: 'Like did not go through. Try again.',
+      unlike: 'Unlike did not go through. Try again.',
       run: 'Run did not go through. Try again.',
     },
     nav: {

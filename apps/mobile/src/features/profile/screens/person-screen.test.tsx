@@ -1,4 +1,6 @@
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { createElement, useImperativeHandle } from 'react';
+import type { ReactElement, ReactNode, Ref } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { personSectionFixtures as sections } from '@/features/funding';
@@ -10,6 +12,56 @@ import type { RenderWithProvidersOptions } from '@/test/render';
 import { color } from '@/ui/tokens';
 
 import { PersonScreenView } from './person-screen';
+
+/** The two methods of the library's list that the page's grid calls. */
+type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
+
+/** What a list hands the list library, as far as the stand-in reads it. */
+type Handed = {
+  ref?: Ref<Handle>;
+  data?: readonly unknown[] | null;
+  renderItem?:
+    ((info: { item: unknown; index: number; target: 'Cell' }) => ReactElement | null) | null;
+  keyExtractor?: (item: unknown, index: number) => string;
+  ListHeaderComponent?: ReactNode;
+  ListFooterComponent?: ReactNode;
+};
+
+// jsdom lays nothing out, so the library draws a header and a footer and no item there. A stand-in
+// that draws every item takes its place.
+vi.mock('@shopify/flash-list', async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+  function StandIn(props: Handed): ReactElement {
+    const { ref, data, renderItem, keyExtractor } = props;
+    // The stand-in draws no scroll element, so there is nothing to scroll and no node to give.
+    useImperativeHandle(
+      ref,
+      () => ({ scrollToOffset: () => undefined, getScrollableNode: () => null }),
+      [],
+    );
+    const items = data ?? [];
+    return createElement(
+      'div',
+      { 'data-stand-in': 'list' },
+      createElement('div', { 'data-part': 'header' }, props.ListHeaderComponent),
+      items.map((item, index) =>
+        createElement(
+          'div',
+          { key: keyExtractor?.(item, index) ?? String(index), 'data-cell': index },
+          renderItem?.({ item, index, target: 'Cell' }),
+        ),
+      ),
+      createElement('div', { 'data-part': 'footer' }, props.ListFooterComponent),
+    );
+  }
+  return { ...actual, FlashList: StandIn };
+});
+
+// The image library does not load in this environment. This stands in for its view: a picture
+// named by nothing.
+vi.mock('expo-image', () => ({
+  Image: (): ReactElement => createElement('div', { 'data-stand-in': 'photo' }),
+}));
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
@@ -51,6 +103,46 @@ function nameOf(element: Element): string {
   return (element.getAttribute('aria-label') ?? element.textContent).trim();
 }
 
+const POST_GRID = 'person.post-grid';
+/** A phone's grid: the screen less its gutters. */
+const PHONE_GRID = 328;
+
+function readsLayout(element: Element): boolean {
+  return typeof Reflect.get(element, '__reactLayoutHandler') === 'function';
+}
+
+/**
+ * Tells an element its size, as the first layout does. jsdom lays nothing out, so the handler the
+ * page keeps on the element is called directly:
+ * https://github.com/necolas/react-native-web/blob/0.21.2/packages/react-native-web/src/modules/useElementLayout/index.js
+ */
+function tell(element: Element, width: number): void {
+  const handler: unknown = Reflect.get(element, '__reactLayoutHandler');
+  if (typeof handler !== 'function') {
+    throw new Error('the element does not read its layout');
+  }
+  Reflect.apply(handler, element, [
+    { nativeEvent: { layout: { x: 0, y: 0, width, height: width } } },
+  ]);
+}
+
+/**
+ * The grid of tagged posts, laid out at this width with the box round it, as a page lays both out
+ * together: the grid draws nothing until it knows how wide it is.
+ */
+function gridAt(width: number): HTMLElement {
+  const part = screen.getAllByTestId(POST_GRID).find(readsLayout);
+  if (part === undefined) {
+    throw new Error('the grid does not read its layout');
+  }
+  const box = part.parentElement;
+  act(() => {
+    if (box !== null && readsLayout(box)) tell(box, width);
+    tell(part, width);
+  });
+  return screen.getByTestId(POST_GRID);
+}
+
 /** Every control the page draws. */
 function controls(): HTMLElement[] {
   return [
@@ -66,6 +158,9 @@ describe('PersonScreenView', () => {
     setViewport(...viewport);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       draw(vm, { theme });
+      if (vm.status === 'ready' && vm.data.posts !== null) {
+        gridAt(viewport[0]);
+      }
       const root =
         vm.status === 'loading'
           ? screen.getByTestId('person.loading')
@@ -101,7 +196,7 @@ describe('PersonScreenView', () => {
   }
 
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(13);
+    expect(Object.keys(FIXTURES)).toHaveLength(17);
     drawsEveryFixture(COMPACT, 'light');
   });
 
@@ -132,8 +227,9 @@ describe('PersonScreenView', () => {
     expect(website.textContent).toBe('carolwynn.example');
     expect(nameOf(website)).toBe('carolwynn.example, opens in your browser');
     expect(website.getAttribute('href')).toBe('https://carolwynn.example');
-    // The back button, the website and the two seats: nothing else can be pressed.
-    expect(controls()).toHaveLength(4);
+    // The back button, the menu, the website and the two seats: nothing else can be pressed.
+    expect(controls()).toHaveLength(5);
+    expect(nameOf(screen.getByTestId('person.more'))).toBe('More actions');
     for (const name of ['Follow', 'Claim this profile', 'Donate', 'Volunteer', "I'll help"]) {
       expect(screen.queryByRole('button', { name }), name).toBeNull();
       expect(screen.queryByRole('link', { name }), name).toBeNull();
@@ -142,6 +238,113 @@ describe('PersonScreenView', () => {
     expect(screen.queryByText(/follower/iu)).toBeNull();
     expect(screen.queryByTestId('person.notice-retired')).toBeNull();
     expect(screen.queryByText('Created from public filings')).toBeNull();
+  });
+
+  it('the menu offers Share and Report', () => {
+    setViewport(...COMPACT);
+    const onShare = vi.fn<() => void>();
+    const onReport = vi.fn<() => void>();
+    const base = dataOf(fixtures.personOfficeholder);
+    draw({
+      status: 'ready',
+      data: { ...base, menu: { ...base.menu, onShare, onReport } },
+      refreshing: false,
+      stale: false,
+    });
+    expect(screen.queryByRole('menu')).toBeNull();
+    fireEvent.click(screen.getByTestId('person.more'));
+    const items = within(screen.getByRole('menu')).getAllByRole('menuitem');
+    expect(items.map((item) => item.getAttribute('data-testid'))).toEqual([
+      'person.menu-share',
+      'person.menu-report',
+    ]);
+    expect(items.map(nameOf)).toEqual(['Share', 'Report']);
+    fireEvent.click(screen.getByTestId('person.menu-report'));
+    expect(onReport).toHaveBeenCalledTimes(1);
+    expect(onShare).not.toHaveBeenCalled();
+  });
+
+  it("a person's menu has no Block", () => {
+    setViewport(...COMPACT);
+    const base = dataOf(fixtures.personOfficeholder);
+    // Even where a view-model offered one: a person from public records is no account to block.
+    draw({
+      status: 'ready',
+      data: { ...base, menu: { ...base.menu, onBlock: vi.fn<() => void>() } },
+      refreshing: false,
+      stale: false,
+    });
+    fireEvent.click(screen.getByTestId('person.more'));
+    const menu = screen.getByRole('menu');
+    expect(within(menu).queryByTestId('person.menu-block')).toBeNull();
+    expect(menu.textContent).not.toMatch(/block/i);
+  });
+
+  it('a visitor is offered Share alone', () => {
+    setViewport(...COMPACT);
+    const base = dataOf(fixtures.personOfficeholder);
+    draw({
+      status: 'ready',
+      data: { ...base, menu: { ...base.menu, onReport: null } },
+      refreshing: false,
+      stale: false,
+    });
+    fireEvent.click(screen.getByTestId('person.more'));
+    expect(within(screen.getByRole('menu')).getAllByRole('menuitem').map(nameOf)).toEqual([
+      'Share',
+    ]);
+  });
+
+  it('the report sheet and the share menu open over the page', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personReportSheet);
+    expect(screen.getByTestId('safety.report-sheet')).toBeTruthy();
+    expect(screen.getByTestId('person.header')).toBeTruthy();
+    draw(fixtures.personShareMenu);
+    expect(screen.getByTestId('safety.share-menu')).toBeTruthy();
+    draw(fixtures.personOfficeholder);
+    expect(screen.queryByTestId('safety.report-sheet')).toBeNull();
+    expect(screen.queryByTestId('safety.share-menu')).toBeNull();
+  });
+
+  it('the posts that tag the person stand under their own heading', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personPosts);
+    const grid = gridAt(PHONE_GRID);
+    // After the offices held, and named for the person: these are not the person's own posts.
+    expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
+      'Carol Wynn',
+      'Offices held',
+      'Posts that tag Carol Wynn',
+    ]);
+    const cells = [...grid.querySelectorAll('[data-cell] [role="link"]')];
+    expect(cells).toHaveLength(6);
+    for (const cell of cells) {
+      expect(cell.getAttribute('href')).toMatch(/^\/p\/[0-9a-f-]+$/);
+      expect(cell.getAttribute('data-testid')).toMatch(/^person\.post-grid-/);
+    }
+    // The page is drawn once: the grid carries it as its first item.
+    expect(screen.getAllByTestId('person.header')).toHaveLength(1);
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  it('a person no post tags says so', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personNoPosts);
+    const grid = gridAt(PHONE_GRID);
+    expect(screen.getByRole('heading', { name: 'No posts tag this person yet.' })).toBeTruthy();
+    expect(grid.querySelectorAll('[data-cell]')).toHaveLength(0);
+    expect(screen.getAllByTestId('person.header')).toHaveLength(1);
+    expect(screen.getAllByTestId(/^person\.seat-/u)).toHaveLength(2);
+  });
+
+  it('the posts never hold the page back', () => {
+    setViewport(...COMPACT);
+    // Until their first page answers, the page ends where it always did.
+    draw(fixtures.personOfficeholder);
+    expect(screen.queryByTestId(POST_GRID)).toBeNull();
+    expect(screen.queryByText(/Posts that tag/)).toBeNull();
+    expect(screen.queryByText('No posts tag this person yet.')).toBeNull();
   });
 
   it('party only where the view-model says so', () => {

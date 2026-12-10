@@ -1,0 +1,58 @@
+# DATA-rubric
+issue: corporate-subsidies
+version: '2026.1'
+topic_name: Business tax breaks and subsidies
+topic_name_es: null
+families:
+  - id: corporate-subsidies.company-incentives
+    topic_name: Incentives for named companies
+    effect_phrase: give a tax break, incentive or subsidy to a named company
+    reverse_phrase: cancel or reduce a tax break, incentive or subsidy given to a named company
+    outcome_name: tax breaks and subsidies for named companies
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: tax changes for all businesses or a whole industry; grants to public bodies; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted:
+        - congress:118:hr:7024
+  - id: corporate-subsidies.incentive-clawbacks
+    topic_name: Incentive clawbacks and disclosure
+    effect_phrase: add clawbacks or disclosure rules to business incentives
+    reverse_phrase: remove clawbacks or disclosure rules from business incentives
+    outcome_name: clawbacks and disclosure rules on business incentives
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: tax audit or filing rules for all taxpayers; campaign disclosure; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 2
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+money:
+  subject: Tax breaks, incentives and subsidies given to businesses, and the clawback and disclosure rules attached to them
+  scan_terms:
+    - SUBSIDIES
+    - SUBSIDY
+    - INCENTIVES
+    - TAX BREAKS
+    - TAX CREDIT
+    - TAX CREDITS
+    - ECONOMIC DEVELOPMENT
+    - CHAMBER OF COMMERCE
+    - TAXPAYERS ASSOCIATION
+    - TAXPAYERS UNION
+  exclusions: []
+  approved_on: null

@@ -48,6 +48,7 @@ vi.mock('@/platform/head', async () => {
       ),
     Title: (props) =>
       headForm.current === 'web' ? <web.head.Title {...props} /> : <native.head.Title {...props} />,
+    ModalLayer: native.head.ModalLayer,
   };
   return { head };
 });

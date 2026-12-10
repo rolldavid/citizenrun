@@ -17,6 +17,7 @@ on:
           - records-build
           - records-documents
           - records-bundle
+          - records-states
         default: records-audit
       body:
         description: Body key (records-audit, records-notice-list)
@@ -56,7 +57,8 @@ concurrency:
 # inputs reach a script only through env, checked against their pattern first.
 jobs:
   reports-pull:
-    if: ${{ vars.RAILWAY_PRODUCTION_READY == 'true' && github.event_name == 'schedule' }}
+    # A dispatch of records-states pulls as the weekly cron does: states-build bundles the exports.
+    if: ${{ vars.RAILWAY_PRODUCTION_READY == 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-states')) }}
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 15
@@ -127,7 +129,9 @@ jobs:
           if-no-files-found: error
 
   states-plan:
-    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '19 8 * * 3' }}
+    # The weekly cron, or a dispatch of records-states; states-ingest and states-build follow its
+    # outputs. The own words and the monthly draw answer the cron only.
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '19 8 * * 3' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-states')) }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 15
@@ -370,7 +374,7 @@ jobs:
         run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/records-artifact"
 
   dispatch:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && vars.RAILWAY_STAGING_READY == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && inputs.command != 'records-states' && vars.RAILWAY_STAGING_READY == 'true' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360

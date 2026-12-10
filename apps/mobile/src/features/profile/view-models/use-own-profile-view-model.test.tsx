@@ -1,5 +1,14 @@
-import type { DeclarationView, Me, OfficeSummary, Page } from '@citizenrun/shared';
+import type {
+  DeclarationView,
+  FollowListItem,
+  Me,
+  OfficeSummary,
+  Page,
+  PostView,
+  UserProfile,
+} from '@citizenrun/shared';
 import {
+  getGetUserQueryKey,
   getListMyBookmarksInfiniteQueryKey,
   getListMyDeclarationsInfiniteQueryKey,
 } from '@citizenrun/shared/api';
@@ -15,6 +24,11 @@ import {
   fixtureOfficeSummary,
 } from '@/lib/view-models/__fixtures__/civic';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import {
+  fixturePost,
+  fixtureUser,
+  fixtureUserProfile,
+} from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, RecordedRequest, StubReply } from '@/test/api-stub';
@@ -25,6 +39,7 @@ import { resetRouterMock, setScreenFocused } from '@/test/router-mock';
 
 import { BOOKMARKS_PAGE_SIZE } from '../data/my-bookmarks';
 import { RUNNING_PAGE_SIZE } from '../data/my-declarations';
+import { USER_POSTS_PAGE_SIZE } from '../data/user-queries';
 
 import type { OwnProfileViewModel } from './own-profile.types';
 import { useOwnProfileViewModel } from './use-own-profile-view-model';
@@ -48,6 +63,9 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 
 const DECLARATIONS = '/v1/me/declarations';
 const BOOKMARKS = '/v1/me/bookmarks';
+const PROFILE = '/v1/users/test_fixture';
+const POSTS = '/v1/users/test_fixture/posts';
+const FOLLOWING = '/v1/users/test_fixture/following';
 
 const OFFICE: OfficeSummary = fixtureOfficeSummary({ slug: 'fixture-county-treasurer' });
 const SAVED: OfficeSummary = fixtureOfficeSummary({
@@ -64,6 +82,21 @@ const SECOND: DeclarationView = fixtureDeclarationDetail(
 
 const RUNNING_PAGE: Page<DeclarationView> = { items: [DECLARATION], nextCursor: null };
 const BOOKMARK_PAGE: Page<OfficeSummary> = { items: [SAVED], nextCursor: null };
+const NO_RUNNING: Page<DeclarationView> = { items: [], nextCursor: null };
+
+// The viewer's own public profile: the counts the header shows.
+const OWN: UserProfile = fixtureUserProfile({
+  id: fixtureMe().id,
+  handle: 'test_fixture',
+  name: 'Fixture Person',
+  counts: { posts: 1, followers: 5, following: 3 },
+  isSelf: true,
+});
+const OWN_POST: PostView = fixturePost({
+  id: '01890000-0000-7000-8000-000000009301',
+  author: fixtureUser({ id: OWN.id, handle: 'test_fixture', name: 'Fixture Person' }),
+});
+const POSTS_PAGE: Page<PostView> = { items: [OWN_POST], nextCursor: null };
 
 let stub: ApiStub;
 
@@ -74,6 +107,8 @@ function answer(
   stub.use([
     { method: 'GET', path: DECLARATIONS, reply: declarations },
     { method: 'GET', path: BOOKMARKS, reply: bookmarks },
+    { method: 'GET', path: PROFILE, reply: json(200, OWN) },
+    { method: 'GET', path: POSTS, reply: json(200, POSTS_PAGE) },
   ]);
 }
 
@@ -149,7 +184,10 @@ describe('useOwnProfileViewModel', () => {
     const data = dataOf(hook.result.current);
     expect(data.me.handle).toBe('test_fixture');
     expect(data.tab).toBe('running');
-    expect(data.tabs).toEqual(['running', 'bookmarks']);
+    expect(data.tabs).toEqual(['posts', 'running', 'bookmarks']);
+    expect(data.profile).toEqual(OWN);
+    expect(data.posts).toBeNull();
+    expect(data.createHref).toBe('/create');
     expect(data.editHref).toBe('/settings/profile');
     expect(data.settingsHref).toBe('/settings');
     expect(data.exploreHref).toBe('/explore');
@@ -167,13 +205,88 @@ describe('useOwnProfileViewModel', () => {
     });
   });
 
-  it('running first even with no declarations', async () => {
-    answer(json(200, { items: [], nextCursor: null }), json(200, BOOKMARK_PAGE));
+  it('the posts tab is the default without a declaration', async () => {
+    answer(json(200, NO_RUNNING), json(200, BOOKMARK_PAGE));
+    const hook = await mount();
+    const data = dataOf(hook.result.current);
+    expect(data.tab).toBe('posts');
+    expect(data.running.status).toBe('end');
+    expect(data.running.items).toEqual([]);
+    expect(requestsTo(POSTS).map((request) => request.query)).toEqual([
+      { limit: String(USER_POSTS_PAGE_SIZE) },
+    ]);
+    expect(data.posts).toMatchObject({
+      items: [{ post: OWN_POST, href: `/p/${OWN_POST.id}` }],
+      status: 'end',
+    });
+  });
+
+  it('Running stays the default with one', async () => {
+    answer(json(200, RUNNING_PAGE), json(200, BOOKMARK_PAGE));
     const hook = await mount();
     const data = dataOf(hook.result.current);
     expect(data.tab).toBe('running');
-    expect(data.running.status).toBe('end');
-    expect(data.running.items).toEqual([]);
+    expect(data.posts).toBeNull();
+    // The grid is not read while its tab is closed.
+    expect(requestsTo(POSTS)).toEqual([]);
+
+    act(() => {
+      dataOf(hook.result.current).onTabChange('posts');
+    });
+    await settle();
+    expect(dataOf(hook.result.current).tab).toBe('posts');
+    expect(requestsTo(POSTS)).toHaveLength(1);
+    expect(dataOf(hook.result.current).posts?.items).toHaveLength(1);
+  });
+
+  it('counts come from the public profile', async () => {
+    answer(json(200, RUNNING_PAGE), json(200, BOOKMARK_PAGE));
+    const hook = await mount();
+    expect(requestsTo(PROFILE)).toHaveLength(1);
+    expect(dataOf(hook.result.current).profile?.counts).toEqual({
+      posts: 1,
+      followers: 5,
+      following: 3,
+    });
+  });
+
+  it('waits for the public profile', async () => {
+    stub.use([
+      { method: 'GET', path: DECLARATIONS, reply: json(200, RUNNING_PAGE) },
+      { method: 'GET', path: BOOKMARKS, reply: json(200, BOOKMARK_PAGE) },
+      { method: 'GET', path: PROFILE, reply: { kind: 'hang' } },
+    ]);
+    const hook = await mount();
+    expect(hook.result.current.status).toBe('loading');
+  });
+
+  it("the owner's following list includes offices", async () => {
+    const followed: FollowListItem[] = [
+      { targetType: 'office', followedAt: '2027-01-10T12:00:00.000Z', office: SAVED },
+      { targetType: 'user', followedAt: '2027-01-09T12:00:00.000Z', user: fixtureUser() },
+    ];
+    stub.use([
+      { method: 'GET', path: DECLARATIONS, reply: json(200, RUNNING_PAGE) },
+      { method: 'GET', path: BOOKMARKS, reply: json(200, BOOKMARK_PAGE) },
+      { method: 'GET', path: PROFILE, reply: json(200, OWN) },
+      { method: 'GET', path: FOLLOWING, reply: json(200, { items: followed, nextCursor: null }) },
+    ]);
+    const hook = await mount();
+    expect(requestsTo(FOLLOWING)).toEqual([]);
+    act(() => {
+      dataOf(hook.result.current).onOpenFollowing();
+    });
+    await settle();
+    expect(requestsTo(FOLLOWING).map((request) => request.query)).toEqual([{ limit: '50' }]);
+    const list = dataOf(hook.result.current).followList;
+    expect(list?.which).toBe('following');
+    // The owner is never capped.
+    expect(list?.capped).toBe(false);
+    expect(list?.list.items.map((row) => row.kind)).toEqual(['office', 'user']);
+    expect(list?.list.items[0]).toMatchObject({
+      kind: 'office',
+      entry: { office: SAVED, href: '/office/fixture-library-trustee' },
+    });
   });
 
   it("the person's choice holds", async () => {
@@ -190,11 +303,9 @@ describe('useOwnProfileViewModel', () => {
     await settle();
     expect(requestsTo(DECLARATIONS)).toHaveLength(2);
     expect(requestsTo(BOOKMARKS)).toHaveLength(2);
-    expect(dataOf(hook.result.current).tab).toBe('bookmarks');
-
-    act(() => {
-      dataOf(hook.result.current).onTabChange('posts');
-    });
+    expect(requestsTo(PROFILE)).toHaveLength(2);
+    // The grid's tab is closed, so a refresh does not ask for it.
+    expect(requestsTo(POSTS)).toEqual([]);
     expect(dataOf(hook.result.current).tab).toBe('bookmarks');
   });
 
@@ -284,6 +395,7 @@ describe('useOwnProfileViewModel', () => {
         pages: [BOOKMARK_PAGE],
         pageParams: [undefined],
       });
+      client.setQueryData(getGetUserQueryKey('test_fixture'), OWN);
       queryClientFake.setOnline(false);
       answer(json(200, RUNNING_PAGE), json(200, BOOKMARK_PAGE));
       const hook = await mount();

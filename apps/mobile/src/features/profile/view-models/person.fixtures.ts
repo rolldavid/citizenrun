@@ -1,8 +1,16 @@
 import type { OfficeRef, PersonDetail } from '@citizenrun/shared';
 
+import {
+  fixtureBlockFlow,
+  fixtureItemMenu,
+  fixtureReportFlow,
+  fixtureShareMenu,
+  fixtureUser,
+} from '@/lib/view-models/__fixtures__/social';
 import { AVATAR_PHOTO_FIXTURE } from '@/ui/components/__fixtures__/avatar-photo';
 
 import type { PersonReadyData, PersonViewModel } from './person.types';
+import { gridCells, pagedOf } from './__fixtures__/profile-parts';
 import { showsSolicitingControl } from './soliciting';
 
 // SCR-c-slug's states. Every person, office and place here is invented: Carol Wynn, the County
@@ -116,6 +124,13 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
     seats: person.seats.map((seat) => ({ seat, officeHref: `/office/${seat.office.slug}` })),
     soliciting: showsSolicitingControl({ links, help: null }),
     funding: null,
+    // The posts block is not drawn until its first page answers.
+    posts: null,
+    share: noop,
+    shareMenu: fixtureShareMenu(),
+    menu: fixtureItemMenu({ onShare: noop, onReport: noop }),
+    report: fixtureReportFlow(),
+    block: fixtureBlockFlow(),
     onRefresh: noop,
   };
 }
@@ -233,3 +248,21 @@ export const personLongName: PersonViewModel = ready(longNameData);
 
 // The same page as personLongName; its capture draws the text 30% larger.
 export const personTextScale: PersonViewModel = ready(longNameData);
+
+// Six posts by an invented account that tag Carol Wynn.
+export const personPosts: PersonViewModel = ready({
+  ...personReadyData,
+  posts: pagedOf(gridCells(fixtureUser(), 6, { idBase: 300 })),
+});
+
+export const personNoPosts: PersonViewModel = ready({ ...personReadyData, posts: pagedOf([]) });
+
+export const personReportSheet: PersonViewModel = ready({
+  ...personReadyData,
+  report: fixtureReportFlow({ target: { type: 'person', id: CAROL_WYNN.id } }),
+});
+
+export const personShareMenu: PersonViewModel = ready({
+  ...personReadyData,
+  shareMenu: fixtureShareMenu({ open: true, items: ['shareLink', 'copyLink'] }),
+});

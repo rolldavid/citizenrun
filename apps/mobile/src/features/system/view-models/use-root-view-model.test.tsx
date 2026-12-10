@@ -19,6 +19,7 @@ import { pushFake } from '@/test/platform/push';
 import { queryClientFake } from '@/test/platform/query-client';
 import { sessionFake } from '@/test/platform/session';
 import { storageFake } from '@/test/platform/storage';
+import { setViewport } from '@/test/render';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 import { FONT_FACES } from '@/ui/fonts';
@@ -27,7 +28,13 @@ import { resetColdStartAgeCheck } from '../data/age-signal';
 import { writeUnreadNotificationsToCache } from '../data/me-unread';
 import { resetSystemState, setThemeChoice } from '../data/system-state';
 
+import { resetCreateDialog } from './create-dialog-store';
+import { resetSuspensionVisit } from './suspension-visit';
+import { useNavigationGuard } from './use-navigation-guard';
 import { useRootViewModel } from './use-root-view-model';
+
+// The window size jsdom starts with, restored after the tests that change it.
+const DEFAULT_VIEWPORT = { width: window.innerWidth, height: window.innerHeight };
 
 const constants = vi.hoisted(() => ({ extra: { variant: 'development' } }));
 const splash = vi.hoisted(() => ({ hidden: 0 }));
@@ -66,6 +73,8 @@ afterEach(() => {
   resetColdStartAgeCheck();
   resetPushWiring();
   resetPushRegistration();
+  resetCreateDialog();
+  resetSuspensionVisit();
   constants.extra.variant = 'development';
 });
 
@@ -543,6 +552,142 @@ describe('useRootViewModel', () => {
       { op: 'initialize', channelIds: ['social', 'messages', 'civic', 'deadlines', 'account'] },
     ]);
     expect(pushFake.calls.filter((call) => call.op === 'requestPermission')).toEqual([]);
+  });
+
+  describe('the create dialog', () => {
+    afterEach(() => {
+      setViewport(DEFAULT_VIEWPORT.width, DEFAULT_VIEWPORT.height);
+    });
+
+    async function signedInHook() {
+      sessionFake.scriptPresence('present');
+      stub.use([meRoute()]);
+      const hook = await readyHook();
+      await waitFor(() => {
+        expect(hook.result.current.shell.signedIn).toBe(true);
+      });
+      return hook;
+    }
+
+    it('Post opens the dialog on a wide screen', async () => {
+      setViewport(800, 1000);
+      const { result } = await signedInHook();
+      expect(result.current.createDialogOpen).toBe(false);
+      act(() => {
+        result.current.onNavigate('post');
+      });
+      expect(result.current.createDialogOpen).toBe(true);
+      expect(routerCalls).toEqual([]);
+
+      // The dialog stays open across a breakpoint change.
+      setViewport(1440, 900);
+      expect(result.current.createDialogOpen).toBe(true);
+
+      act(() => {
+        result.current.onCloseCreateDialog();
+      });
+      expect(result.current.createDialogOpen).toBe(false);
+    });
+
+    it('Post opens the create screen on a phone', async () => {
+      setViewport(400, 800);
+      const { result } = await signedInHook();
+      act(() => {
+        result.current.onNavigate('post');
+      });
+      expect(routerCalls).toEqual([{ op: 'push', path: '/create' }]);
+      expect(result.current.createDialogOpen).toBe(false);
+    });
+
+    it('Post asks a signed-out visitor to sign in at every size', async () => {
+      setViewport(1440, 900);
+      sessionFake.scriptPresence('absent');
+      const { result } = await readyHook();
+      act(() => {
+        result.current.onNavigate('post');
+      });
+      expect(routerCalls).toEqual([{ op: 'push', path: '/sign-in?next=%2Fcreate' }]);
+      expect(result.current.createDialogOpen).toBe(false);
+    });
+
+    it('a direct load of /create on a wide screen opens the dialog on Home', async () => {
+      setViewport(1440, 900);
+      setRoute('/create');
+      sessionFake.scriptPresence('present');
+      stub.use([meRoute()]);
+      const { result } = renderHookWithClient(() => {
+        useNavigationGuard();
+        return useRootViewModel();
+      });
+      await waitFor(() => {
+        expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+      });
+      expect(result.current.createDialogOpen).toBe(true);
+      expect(result.current.shell.active).toBe('home');
+    });
+
+    it('logging out closes the dialog', async () => {
+      setViewport(800, 1000);
+      const { result } = await signedInHook();
+      act(() => {
+        result.current.onNavigate('post');
+      });
+      expect(result.current.createDialogOpen).toBe(true);
+
+      await act(async () => {
+        sessionFake.lastCallbacks()?.onUnauthorized();
+        await Promise.resolve();
+      });
+      await waitFor(() => {
+        expect(getSessionPresence()).toBe('absent');
+      });
+      expect(result.current.createDialogOpen).toBe(false);
+    });
+  });
+
+  describe('the suspended screen', () => {
+    const SUSPENSION = { reason: 'legal', since: '2027-02-01T00:00:00.000Z' } as const;
+
+    it('shows once per visit, then the banner', async () => {
+      sessionFake.scriptPresence('present');
+      stub.use([meRoute(fixtureMe({ status: 'suspended', suspension: SUSPENSION }))]);
+      const { result } = await readyHook();
+      await waitFor(() => {
+        expect(result.current.system).toBe('suspended');
+      });
+      expect(result.current.shell).toMatchObject({
+        mode: 'bare',
+        active: null,
+        suspended: SUSPENSION,
+      });
+      expect(result.current.suspendedScreen).toMatchObject({ reason: 'legal' });
+      // No support address yet: neither the screen nor the banner offers Appeal.
+      expect(result.current.suspendedScreen?.onAppeal).toBeNull();
+
+      act(() => {
+        result.current.suspendedScreen?.onContinue();
+      });
+      expect(result.current.system).toBeNull();
+      expect(result.current.shell).toMatchObject({
+        mode: 'app',
+        active: 'home',
+        suspended: SUSPENSION,
+      });
+      expect(result.current.suspendedScreen).not.toBeNull();
+      expect(linksFake.calls.filter((call) => call.op === 'openMail')).toEqual([]);
+    });
+
+    it('an active account has no screen and no banner', async () => {
+      sessionFake.scriptPresence('present');
+      stub.use([meRoute()]);
+      const { result } = await readyHook();
+      await waitFor(() => {
+        expect(result.current.shell.signedIn).toBe(true);
+      });
+      expect(result.current.system).toBeNull();
+      expect(result.current.shell.suspended).toBeNull();
+      expect(result.current.suspendedScreen).toBeNull();
+    });
   });
 
   it('a tapped push patches the Activity count', async () => {

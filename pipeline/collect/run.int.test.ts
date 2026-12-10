@@ -54,6 +54,7 @@ describe('one collect shard against a test bucket', () => {
           last_result: 'challenge',
           last_checked_at: '2026-12-06T02:40:00.000Z',
           since: '2026-12-06T02:40:00.000Z',
+          strike_basis: 'challenge_page',
         },
       },
       HostModesFileSchema,

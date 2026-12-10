@@ -104,7 +104,9 @@ describe('readRawForCommittees on whole filings', () => {
     ]);
     const { ctx, requests } = await rawContext(bucket, posted);
     const inputs = rawInputs({
-      selection: [{ committeeId: AIPAC_PAC, cycle: 2026, basis: ['bulk_earmark_text'] }],
+      selection: [
+        { committeeId: AIPAC_PAC, cycle: 2026, basis: ['bulk_earmark_text'], topicListed: false },
+      ],
       bulkFileNumbers: new Map([[AIPAC_PAC, [BRIDGE, 2032495]]]),
     });
     await readRawForCommittees(ctx, inputs, {
@@ -167,7 +169,9 @@ describe('readRawForCommittees on whole filings', () => {
     await readRawForCommittees(
       ctx,
       rawInputs({
-        selection: [{ committeeId: FIXTURE_FILER, cycle: 2026, basis: ['line23_gap'] }],
+        selection: [
+          { committeeId: FIXTURE_FILER, cycle: 2026, basis: ['line23_gap'], topicListed: false },
+        ],
         bulkFileNumbers: new Map([[FIXTURE_FILER, [11]]]),
       }),
       { committee: null, backfill: false, elapsedMs: () => 0 },
@@ -186,7 +190,9 @@ describe('readRawForCommittees on whole filings', () => {
     await readRawForCommittees(
       second.ctx,
       rawInputs({
-        selection: [{ committeeId: FIXTURE_FILER, cycle: 2026, basis: ['line23_gap'] }],
+        selection: [
+          { committeeId: FIXTURE_FILER, cycle: 2026, basis: ['line23_gap'], topicListed: false },
+        ],
         bulkFileNumbers: new Map([[FIXTURE_FILER, [11]]]),
         tolerances: [
           {
@@ -203,6 +209,42 @@ describe('readRawForCommittees on whole filings', () => {
     expect(await rowsOf(again, 2026)).toHaveLength(1);
   });
 
+  it('a topic-listed committee is read like a conduit and counted in the run report', async () => {
+    const bucket = createMemoryBucket();
+    const posted = new Map([
+      [
+        12,
+        builtFiling({
+          from: '20250101',
+          through: '20250630',
+          line23: '10000.00',
+          rows: [{ amount: '10000.00', date: '20250301' }],
+        }),
+      ],
+    ]);
+    const { ctx } = await rawContext(bucket, posted);
+    await readRawForCommittees(
+      ctx,
+      rawInputs({
+        selection: [{ committeeId: FIXTURE_FILER, cycle: 2026, basis: [], topicListed: true }],
+        bulkFileNumbers: new Map([[FIXTURE_FILER, [12]]]),
+      }),
+      { committee: null, backfill: false, elapsedMs: () => 0 },
+    );
+    const [line] = await checksOf(bucket, 2026);
+    expect(line).toMatchObject({
+      committeeId: FIXTURE_FILER,
+      outcome: 'reconciled',
+      fileNumbers: [12],
+    });
+    expect(await rowsOf(bucket, 2026)).toHaveLength(1);
+    expect((await reportOf(bucket))?.counts).toMatchObject({
+      committees_selected: 1,
+      reconciled: 1,
+      topic_listed: 1,
+    });
+  });
+
   it('a coverage gap stops rows at the gap and reports it', async () => {
     const bucket = createMemoryBucket();
     const posted = new Map<number, Uint8Array>();
@@ -211,7 +253,9 @@ describe('readRawForCommittees on whole filings', () => {
     await readRawForCommittees(
       ctx,
       rawInputs({
-        selection: [{ committeeId: NORPAC, cycle: 2026, basis: ['bulk_earmark_text'] }],
+        selection: [
+          { committeeId: NORPAC, cycle: 2026, basis: ['bulk_earmark_text'], topicListed: false },
+        ],
         bulkFileNumbers: new Map([[NORPAC, [...NORPAC_2026]]]),
       }),
       { committee: null, backfill: false, elapsedMs: () => 0 },
@@ -246,7 +290,9 @@ describe('readRawForCommittees on whole filings', () => {
     await readRawForCommittees(
       ctx,
       rawInputs({
-        selection: [{ committeeId: NORPAC, cycle: 2026, basis: ['bulk_earmark_text'] }],
+        selection: [
+          { committeeId: NORPAC, cycle: 2026, basis: ['bulk_earmark_text'], topicListed: false },
+        ],
         bulkFileNumbers: new Map([[NORPAC, NORPAC_2026.filter((n) => n !== 1875407)]]),
       }),
       { committee: null, backfill: false, elapsedMs: () => 0 },
@@ -284,7 +330,9 @@ describe('readRawForCommittees on whole filings', () => {
     await readRawForCommittees(
       ctx,
       rawInputs({
-        selection: [{ committeeId: AIPAC_PAC, cycle: 2026, basis: ['bulk_earmark_text'] }],
+        selection: [
+          { committeeId: AIPAC_PAC, cycle: 2026, basis: ['bulk_earmark_text'], topicListed: false },
+        ],
         bulkFileNumbers: new Map([[AIPAC_PAC, [BRIDGE, 2032495]]]),
       }),
       { committee: null, backfill: false, elapsedMs: () => 0 },

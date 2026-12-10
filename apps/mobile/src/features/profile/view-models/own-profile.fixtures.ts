@@ -6,8 +6,16 @@ import { fixtureAvatar, fixtureMe, noop } from '@/lib/view-models/__fixtures__/c
 import type { OfficeActions, OfficeEntry, Paged } from '@/lib/view-models/common.types';
 import { runStateFor } from '@/lib/view-models/run-state';
 
+import { buildFollowerEntries } from './follow-list.build';
 import { OWN_PROFILE_TABS, bookmarkEntry, runningEntry } from './own-profile.build';
 import type { OwnProfileTab, OwnProfileViewModel, RunningEntry } from './own-profile.types';
+import {
+  FOLLOWER_USERS,
+  gridCells,
+  ownProfileOf,
+  pagedOf,
+  summaryOf,
+} from './__fixtures__/profile-parts';
 
 // Invented values for the own profile: offices titled Fixture in the state ZZ and an invented
 // viewer. Every date is relative to the day the module loads in the fixtures' zone, so a deadline
@@ -174,16 +182,26 @@ const RUNNING: readonly RunningEntry[] = [
   FILED_DECLARATION,
 ].map(runningEntry);
 
+/** The counts of the viewer's public profile in every fixture but the empty grid's. */
+const COUNTS = { posts: 12, followers: 48, following: 31 };
+
 function readyData(overrides: Partial<ReadyData> & { tab: OwnProfileTab }): ReadyData {
+  const me = overrides.me ?? VIEWER;
   return {
-    me: VIEWER,
+    me,
+    profile: ownProfileOf(me, COUNTS),
     tabs: OWN_PROFILE_TABS,
+    posts: null,
     running: paged(RUNNING),
     bookmarks: paged(BOOKMARKS.slice(0, 2)),
+    followList: null,
     editHref: '/settings/profile',
     settingsHref: '/settings',
     exploreHref: '/explore',
+    createHref: '/create',
     onTabChange: noop,
+    onOpenFollowers: noop,
+    onOpenFollowing: noop,
     onRefresh: noop,
     ...overrides,
   };
@@ -266,5 +284,36 @@ export const ownProfileLongText = ready(
         ),
       ].map(runningEntry),
     ),
+  }),
+) satisfies OwnProfileViewModel;
+
+export const ownProfilePosts = ready(
+  readyData({ tab: 'posts', posts: pagedOf(gridCells(summaryOf(VIEWER), 12, { idBase: 200 })) }),
+) satisfies OwnProfileViewModel;
+
+export const ownProfilePostsEmpty = ready(
+  readyData({
+    tab: 'posts',
+    profile: ownProfileOf(VIEWER, { ...COUNTS, posts: 0 }),
+    posts: pagedOf([]),
+    running: paged([]),
+  }),
+) satisfies OwnProfileViewModel;
+
+export const ownProfileBioHeld = ready(
+  readyData({ tab: 'running', me: { ...VIEWER, bioHeld: true } }),
+) satisfies OwnProfileViewModel;
+
+export const ownProfileFollowers = ready(
+  readyData({
+    tab: 'running',
+    followList: {
+      which: 'followers',
+      list: pagedOf(
+        buildFollowerEntries(FOLLOWER_USERS, { viewerId: VIEWER.id, onToggleFollow: noop }),
+      ),
+      capped: false,
+      onClose: noop,
+    },
   }),
 ) satisfies OwnProfileViewModel;

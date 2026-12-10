@@ -1,4 +1,5 @@
-import { assertNever } from '@citizenrun/shared';
+import { BRAND, assertNever } from '@citizenrun/shared';
+import type { BrandContacts } from '@citizenrun/shared';
 import { useMemo } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
@@ -7,6 +8,7 @@ import type { ViewStyle } from 'react-native';
 import { useNow } from '@/lib/now';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
+import { FollowButton } from '@/ui/components/follow-button';
 import { List } from '@/ui/components/list';
 import { NotificationRow } from '@/ui/components/notification-row';
 import { Screen } from '@/ui/components/screen';
@@ -58,7 +60,16 @@ function typeOf(item: Item): string {
   return item.kind;
 }
 
-/** One notification, drawn in the form of the list it arrived in; nothing for a kind this build does not draw. */
+// OI-support-email: null until the owner gives the address
+function supportEmailOf(): string | null {
+  const contacts: BrandContacts = BRAND.contacts;
+  return contacts.supportEmail;
+}
+
+/**
+ * One notification, drawn in the form of the list it arrived in; nothing for a kind this build does
+ * not draw. A single new follower's row ends in a small Follow, a target of its own beside the row.
+ */
 function Row({
   row,
   place,
@@ -70,7 +81,21 @@ function Row({
 }): JSX.Element | null {
   const { t } = useActivityT();
   const props = presentActivityRow(row, t, ctx, place);
-  return props === null ? null : <NotificationRow {...props} testID="activity.row" />;
+  if (props === null) {
+    return null;
+  }
+  const { followBack, ...rest } = props;
+  return (
+    <NotificationRow
+      {...rest}
+      action={
+        followBack === null ? null : (
+          <FollowButton size="sm" {...followBack} testID="activity.follow-back" />
+        )
+      }
+      testID="activity.row"
+    />
+  );
 }
 
 /** The ready screen: the pinned notices, then each day's rows under its head, in one list. */
@@ -81,7 +106,10 @@ function ActivityList({ vm }: { vm: ReadyActivity }): JSX.Element {
   const { data } = vm;
   const { zone } = data;
 
-  const ctx = useMemo<ActivityRowCtx>(() => ({ locale, now, zone }), [locale, now, zone]);
+  const ctx = useMemo<ActivityRowCtx>(
+    () => ({ locale, now, zone, supportEmail: supportEmailOf() }),
+    [locale, now, zone],
+  );
   const items = useMemo<Item[]>(
     () => [
       ...data.pinned.map((row): Item => ({ kind: 'pinned', row })),

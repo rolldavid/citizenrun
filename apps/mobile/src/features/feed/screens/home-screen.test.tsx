@@ -1,16 +1,20 @@
 import { BRAND } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { createElement, useImperativeHandle, useLayoutEffect } from 'react';
-import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
+import type { ComponentType, JSX, ReactElement, ReactNode, Ref } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as fixtures from '@/features/feed/view-models/home.fixtures';
 import type { HomeOfficesData, HomeOfficesViewModel } from '@/features/feed/view-models/home.types';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { NowOverrideContext } from '@/lib/now';
+import type { PostEntry } from '@/lib/view-models/common.types';
+import { hapticsFake } from '@/test/platform/haptics';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
+import { ToastHost } from '@/ui/components/toast';
+import { resetHapticGap } from '@/ui/haptic';
 import { motion } from '@/ui/motion';
 import { color, space } from '@/ui/tokens';
 
@@ -148,6 +152,26 @@ function withData(vm: HomeOfficesViewModel, data: Partial<HomeOfficesData>): Rea
   return { ...ready, data: { ...ready.data, ...data } };
 }
 
+/** The screen with the host its toasts are said in. */
+function Page({ vm }: { vm: HomeOfficesViewModel }): JSX.Element {
+  return (
+    <ToastHost>
+      <NowOverrideContext.Provider value={NOW}>
+        <HomeScreenView vm={vm} />
+      </NowOverrideContext.Provider>
+    </ToastHost>
+  );
+}
+
+/** The one own post of a fixture, acted on through these callbacks. */
+function withOwnPost(vm: HomeOfficesViewModel, entry: Partial<PostEntry>): ReadyHome {
+  const own = readyOf(vm).data.ownPosts[0];
+  if (own === undefined) {
+    throw new Error('the fixture has no own post');
+  }
+  return withData(vm, { ownPosts: [{ ...own, ...entry }] });
+}
+
 /** What the screen's list handed the library at its latest render. */
 function handed(): Handed {
   const latest = flash.props.at(-1);
@@ -188,6 +212,8 @@ function nativeWords(card: HTMLElement): string {
 beforeEach(() => {
   markNavigationReady();
   setViewport(...COMPACT);
+  hapticsFake.reset();
+  resetHapticGap();
 });
 
 afterEach(() => {
@@ -198,7 +224,7 @@ afterEach(() => {
 
 describe('HomeScreenView', () => {
   it('renders every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(13);
+    expect(Object.keys(FIXTURES)).toHaveLength(20);
     const errors = vi.spyOn(console, 'error');
     for (const [viewport, theme] of [
       [NARROW, 'light'],
@@ -211,12 +237,12 @@ describe('HomeScreenView', () => {
         const root = draw(vm, { theme });
         const where = `${name} at ${String(viewport[0])}`;
         expect(root.textContent, where).not.toContain('{{');
-        expect(root.textContent, where).not.toMatch(/\b(?:feed|office|common|errors|cards):/u);
+        expect(root.textContent, where).not.toMatch(/\b(?:feed|office|post|common|errors|cards):/u);
         // Every control has a role, a name and an id a test can find it by.
         for (const control of controls()) {
           expect(nameOf(control), where).not.toBe('');
           expect(control.getAttribute('data-testid') ?? '', `${where}: ${nameOf(control)}`).toMatch(
-            /^feed\.[a-z0-9-]+$/u,
+            /^(?:feed|post|safety)\.[a-z0-9-]+$/u,
           );
         }
         const cards = screen.queryAllByTestId('feed.office-card');
@@ -237,12 +263,222 @@ describe('HomeScreenView', () => {
         }
         // No sheet is open until a source row is pressed.
         expect(screen.queryByTestId('feed.sources-sheet'), where).toBeNull();
+        // The row of a post being sent and the viewer's new posts stand only where there are any.
+        const data = vm.status === 'ready' ? vm.data : null;
+        expect(screen.queryByTestId('feed.upload') !== null, where).toBe(
+          data !== null && data.upload !== null && !full,
+        );
+        expect(screen.queryAllByTestId('feed.own-post'), where).toHaveLength(
+          data === null || full ? 0 : data.ownPosts.length,
+        );
+        // Nothing is open over the list.
+        for (const id of ['feed.post-menu', 'feed.delete-dialog', 'safety.share-menu']) {
+          expect(screen.queryByTestId(id), `${where}: ${id}`).toBeNull();
+        }
       }
     }
     cleanup();
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
-  }, 20_000);
+  }, 30_000);
+
+  it('the post being sent stands first, right under the bar', () => {
+    const follows = (earlier: Element, later: Element): boolean =>
+      (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    const nation = readyOf(fixtures.homeOfficesNation);
+    for (const upload of [
+      fixtures.uploadPreparing,
+      fixtures.uploadProgress,
+      fixtures.uploadFailed,
+    ]) {
+      draw(withData(nation, { upload: readyOf(upload).data.upload }));
+      const header = listPart('header');
+      const row = within(header).getByTestId('feed.upload');
+      const [first] = screen.getAllByTestId('feed.office-card');
+      // Under the home bar, above the notice and the first card.
+      expect(follows(within(header).getByRole('img', { name: BRAND.displayName }), row)).toBe(true);
+      expect(follows(row, screen.getByTestId('feed.offices-nationwide'))).toBe(true);
+      expect(first !== undefined && follows(row, first)).toBe(true);
+    }
+    draw(fixtures.uploadPreparing);
+    expect(screen.getByRole('progressbar', { name: 'Preparing your video…' })).toBeTruthy();
+    draw(fixtures.uploadProgress);
+    expect(screen.getByRole('progressbar', { name: 'Uploading 2 of 3' })).toBeTruthy();
+    draw(fixtures.uploadFailed);
+    expect(nameOf(screen.getByTestId('feed.upload-retry'))).toBe('Try again');
+    expect(nameOf(screen.getByTestId('feed.upload-discard'))).toBe('Discard post');
+    draw(fixtures.uploadRefused);
+    expect(screen.queryByTestId('feed.upload-retry')).toBeNull();
+    expect(nameOf(screen.getByTestId('feed.upload-discard'))).toBe('Discard post');
+    // The offices stay in use under it.
+    expect(screen.getAllByTestId('feed.office-card').length).toBeGreaterThan(0);
+  });
+
+  it('postProcessing carries its state and no action row', () => {
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.postProcessing);
+      const where = String(viewport[0]);
+      const card = screen.getByTestId('feed.own-post');
+      expect(listPart('header').contains(card), where).toBe(true);
+      expect(within(card).getByTestId('post.processing').textContent, where).toContain(
+        'Processing',
+      );
+      // No like, comment, repost or share on a post that is not there yet (D-642).
+      expect(within(card).queryByTestId('feed.item'), where).toBeNull();
+      expect(screen.queryByTestId('post.like'), where).toBeNull();
+      expect(screen.queryByTestId('feed.item-like'), where).toBeNull();
+      expect(within(card).queryByRole('button', { name: /^Like/u }), where).toBeNull();
+      // It stands above the offices.
+      const [first] = screen.getAllByTestId('feed.office-card');
+      expect(
+        first !== undefined &&
+          (card.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+        where,
+      ).toBe(true);
+    }
+  });
+
+  it('a held own post keeps its action row, a failed one offers another try', () => {
+    draw(fixtures.postHeld);
+    const held = screen.getByTestId('feed.own-post');
+    expect(within(held).getByTestId('post.state').textContent).not.toBe('');
+    expect(within(held).getByTestId('feed.item')).toBeTruthy();
+    expect(screen.queryByTestId('post.state-retry')).toBeNull();
+
+    const onRetryMedia = vi.fn();
+    draw(withData(fixtures.postFailed, { onRetryMedia }));
+    const failed = screen.getByTestId('feed.own-post');
+    expect(within(failed).getByTestId('post.state').textContent).toContain(
+      'We could not process this post.',
+    );
+    fireEvent.click(screen.getByTestId('post.state-retry'));
+    expect(onRetryMedia).toHaveBeenCalledTimes(1);
+    expect(onRetryMedia).toHaveBeenCalledWith(
+      readyOf(fixtures.postFailed).data.ownPosts[0]?.post.id,
+    );
+  });
+
+  it("an own post's menu offers what its view-model offers", () => {
+    const onDelete = vi.fn();
+    const own = readyOf(fixtures.postProcessing).data.ownPosts[0];
+    if (own === undefined) {
+      throw new Error('the fixture has an own post');
+    }
+    draw(withOwnPost(fixtures.postProcessing, { menu: { ...own.menu, onDelete } }));
+    expect(screen.queryByTestId('feed.post-menu')).toBeNull();
+    fireEvent.click(screen.getByTestId('feed.own-post-menu'));
+    const items = within(screen.getByTestId('feed.post-menu')).getAllByRole('menuitem');
+    // A post that is not live is not shared.
+    expect(items.map(nameOf)).toEqual(['Delete post']);
+    fireEvent.click(items[0] as HTMLElement);
+    expect(onDelete).toHaveBeenCalledTimes(1);
+  });
+
+  it('share asks the view-model, and its menu lists what the device can do', () => {
+    const onShare = vi.fn();
+    draw(withOwnPost(fixtures.postHeld, { onShare }));
+    fireEvent.click(screen.getByTestId('feed.item-share'));
+    expect(onShare).toHaveBeenCalledTimes(1);
+
+    const onSelect = vi.fn();
+    const closed = readyOf(fixtures.postHeld).data.shareMenu;
+    draw(
+      withData(fixtures.postHeld, {
+        shareMenu: { ...closed, open: true, items: ['shareLink', 'copyLink'], onSelect },
+      }),
+    );
+    const items = within(screen.getByTestId('safety.share-menu')).getAllByRole('menuitem');
+    expect(items).toHaveLength(2);
+    fireEvent.click(items[1] as HTMLElement);
+    expect(onSelect).toHaveBeenCalledWith('copyLink');
+  });
+
+  it('the delete question ends in the destructive action', () => {
+    const onConfirm = vi.fn();
+    const onCancel = vi.fn();
+    const confirm = { kind: 'post', status: 'idle', errorCode: null, onConfirm, onCancel } as const;
+    cleanup();
+    const view = renderWithProviders(
+      <Page vm={withData(fixtures.postProcessing, { confirmDelete: confirm })} />,
+    );
+    const dialog = screen.getByTestId('feed.delete-dialog');
+    expect(dialog.getAttribute('role')).toBe('alertdialog');
+    expect(within(dialog).getByRole('heading', { name: 'Delete this post?' })).toBeTruthy();
+    expect(within(dialog).getAllByRole('button').map(nameOf)).toEqual(['Cancel', 'Delete']);
+    expect(document.activeElement).not.toBe(screen.getByTestId('feed.delete-confirm'));
+    fireEvent.click(screen.getByTestId('feed.delete-confirm'));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId('feed.delete-cancel'));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+
+    view.rerender(
+      <Page
+        vm={withData(fixtures.postProcessing, {
+          confirmDelete: { ...confirm, status: 'sending' },
+        })}
+      />,
+    );
+    expect(screen.getByTestId('feed.delete-confirm').getAttribute('aria-busy')).toBe('true');
+    view.rerender(
+      <Page
+        vm={withData(fixtures.postProcessing, {
+          confirmDelete: { ...confirm, status: 'error', errorCode: 'rate_limited' },
+        })}
+      />,
+    );
+    expect(screen.getByTestId('feed.delete-error').textContent).not.toBe('');
+  });
+
+  it('the success haptic plays once per post', () => {
+    cleanup();
+    const view = renderWithProviders(
+      <Page vm={withData(fixtures.homeOfficesMine, { postedSeq: 0 })} />,
+    );
+    expect(hapticsFake.calls).toEqual([]);
+    view.rerender(<Page vm={withData(fixtures.postProcessing, { postedSeq: 1 })} />);
+    expect(hapticsFake.calls).toEqual([{ method: 'notify', kind: 'success' }]);
+    // The same count again plays nothing.
+    view.rerender(<Page vm={withData(fixtures.postProcessing, { postedSeq: 1 })} />);
+    view.rerender(<Page vm={withData(fixtures.postHeld, { postedSeq: 1 })} />);
+    expect(hapticsFake.calls).toHaveLength(1);
+
+    // A count that is already raised when the screen is first drawn plays nothing.
+    hapticsFake.reset();
+    resetHapticGap();
+    draw(fixtures.postProcessing);
+    expect(hapticsFake.calls).toEqual([]);
+    // Nor does the count the screen first reads after it loads.
+    cleanup();
+    const loaded = renderWithProviders(<Page vm={fixtures.homeOfficesLoading} />);
+    loaded.rerender(<Page vm={fixtures.postProcessing} />);
+    expect(hapticsFake.calls).toEqual([]);
+    loaded.rerender(<Page vm={withData(fixtures.postProcessing, { postedSeq: 2 })} />);
+    expect(hapticsFake.calls).toEqual([{ method: 'notify', kind: 'success' }]);
+  });
+
+  it('each notice is said once, in a toast', () => {
+    cleanup();
+    // A notice that stands when the screen is first drawn was said before.
+    const view = renderWithProviders(
+      <Page
+        vm={withData(fixtures.homeOfficesMine, {
+          notice: { seq: 1, kind: 'error', code: 'rate_limited' },
+        })}
+      />,
+    );
+    expect(screen.queryByTestId('toast')).toBeNull();
+    view.rerender(
+      <Page
+        vm={withData(fixtures.homeOfficesMine, {
+          notice: { seq: 2, kind: 'error', code: 'rate_limited' },
+        })}
+      />,
+    );
+    const said = screen.getByTestId('toast').textContent;
+    expect(said).not.toBe('');
+    expect(said).not.toMatch(/errors:/u);
+  });
 
   it('shows three card skeletons while loading', () => {
     const root = draw(fixtures.homeOfficesLoading);

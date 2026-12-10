@@ -399,6 +399,7 @@ describe('pipeline-records workflow', () => {
       'records-build',
       'records-documents',
       'records-bundle',
+      'records-states',
     ]);
     expect(asMap(inputs.draw, 'draw').options).toEqual([
       '',
@@ -410,7 +411,7 @@ describe('pipeline-records workflow', () => {
     expect(asMap(inputs.check, 'check')).toMatchObject({ type: 'boolean', default: false });
     const dispatch = job(RECORDS, 'dispatch');
     expect(condition(dispatch)).toBe(
-      `\${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && ${STAGING_READY} }}`,
+      `\${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && inputs.command != 'records-states' && ${STAGING_READY} }}`,
     );
     const step = steps(dispatch).find((entry) => runOf(entry).includes('"${args[@]}"')) ?? {};
     expect(asMap(step.env, 'env')).toEqual({
@@ -435,6 +436,43 @@ describe('pipeline-records workflow', () => {
     expect(words).toContain('if [ "$day" -le 7 ]; then');
     expect(words).toContain('pnpm run pipeline records-audit --draw monthly');
   });
+  it('the states chain answers the weekly cron and a dispatch of records-states, and the own words the cron only', () => {
+    const weekly = "github.event.schedule == '19 8 * * 3'";
+    const dispatched =
+      "(github.event_name == 'workflow_dispatch' && inputs.command == 'records-states')";
+    expect(condition(job(RECORDS, 'states-plan'))).toBe(
+      `\${{ ${STAGING_READY} && (${weekly} || ${dispatched}) }}`,
+    );
+    // states-build bundles the exports, so a dispatch pulls them as the cron does.
+    expect(condition(job(RECORDS, 'reports-pull'))).toBe(
+      `\${{ ${PRODUCTION_READY} && (github.event_name == 'schedule' || ${dispatched}) }}`,
+    );
+    // The rest of the chain follows states-plan's outputs, whichever started it.
+    expect(job(RECORDS, 'states-ingest').needs).toBe('states-plan');
+    expect(condition(job(RECORDS, 'states-ingest'))).toBe(
+      `\${{ ${STAGING_READY} && needs.states-plan.outputs.new == 'true' }}`,
+    );
+    expect(condition(job(RECORDS, 'states-build'))).toBe(
+      `\${{ !cancelled() && ${STAGING_READY} && needs.states-plan.outputs.new == 'true' && needs.reports-pull.result != 'failure' }}`,
+    );
+    expect(job(RECORDS, 'weekly-words').needs).toBe('states-plan');
+    expect(condition(job(RECORDS, 'weekly-words'))).toBe(
+      `\${{ !cancelled() && ${STAGING_READY} && ${weekly} && needs.states-plan.result == 'success' }}`,
+    );
+    // No other job names the command but to exclude it, and no step runs it.
+    for (const [id, value] of Object.entries(jobs(RECORDS))) {
+      const guard = condition(value);
+      if (id === 'states-plan' || id === 'reports-pull') {
+        expect(guard, id).toContain("inputs.command == 'records-states'");
+      } else if (id === 'dispatch') {
+        expect(guard, id).toContain("inputs.command != 'records-states'");
+      } else {
+        expect(guard, id).not.toContain('records-states');
+      }
+      expect(JSON.stringify(steps(value)), id).not.toContain('records-states');
+    }
+  });
+
   it('the documents job runs daily and builds only on changed=true', () => {
     const documents = job(RECORDS, 'documents');
     expect(condition(documents)).toBe(

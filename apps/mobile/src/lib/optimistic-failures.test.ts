@@ -74,6 +74,18 @@ describe('the optimistic failure store', () => {
     expect(thrown).toBe(1);
   });
 
+  it('like failures reach subscribers', () => {
+    const received: OptimisticFailure[] = [];
+    listen((failure) => received.push(failure));
+
+    reportOptimisticFailure({ action: 'like', code: 'unavailable' });
+    reportOptimisticFailure({ action: 'unlike', code: 'internal' });
+
+    expect(received).toHaveLength(2);
+    expect(received[0]).toMatchObject({ action: 'like', code: 'unavailable' });
+    expect(received[1]).toMatchObject({ action: 'unlike', code: 'internal' });
+  });
+
   it('reports a failure as the toggles do', () => {
     const received: OptimisticFailure[] = [];
     listen((failure) => received.push(failure));

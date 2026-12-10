@@ -412,6 +412,18 @@ describe('PersonRow', () => {
     expect(plain.textContent).toContain('Independent');
   });
 
+  it("the page's text keeps a space between the parts the name lists", () => {
+    // Each part stands in a box of its own; a word space keeps the last word of one off the first
+    // of the next, so the printed text reads as the link's name does.
+    const words = (row: HTMLElement): string => row.textContent.replace(/\s+/g, ' ').trim();
+    expect(words(draw(STATES.tagAndAction))).toContain(
+      'Luis Marrero @luis_marrero Filed Filed Thu, Nov 12',
+    );
+    expect(words(draw(STATES.withAction))).toContain(
+      'Dana Okafor @dana_okafor Running for Fixture Alder City Council',
+    );
+  });
+
   it('an account row', () => {
     const row = draw(STATES.account);
     // One link to the account's page, named with the name and the handle as it is written.

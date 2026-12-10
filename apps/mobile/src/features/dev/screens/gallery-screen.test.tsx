@@ -12,6 +12,7 @@ import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
 import { ToastHost } from '@/ui/components/toast';
 import * as actionRowFixtures from '@/ui/components/action-row.fixtures';
 import * as addressFieldFixtures from '@/ui/components/address-field.fixtures';
+import * as attachmentPreviewFixtures from '@/ui/components/attachment-preview.fixtures';
 import * as avatarStackFixtures from '@/ui/components/avatar-stack.fixtures';
 import * as avatarFixtures from '@/ui/components/avatar.fixtures';
 import * as bannerFixtures from '@/ui/components/banner.fixtures';
@@ -347,6 +348,11 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-Cropper', slug: 'cropper', states: Object.keys(cropperFixtures.STATES) },
   { id: 'C-DropZone', slug: 'drop-zone', states: Object.keys(dropZoneFixtures.STATES) },
   { id: 'C-MediaStrip', slug: 'media-strip', states: Object.keys(mediaStripFixtures.STATES) },
+  {
+    id: 'C-AttachmentPreview',
+    slug: 'attachment-preview',
+    states: Object.keys(attachmentPreviewFixtures.STATES),
+  },
   { id: 'C-Composer', slug: 'composer', states: Object.keys(composerFixtures.STATES) },
   { id: 'C-CommentRow', slug: 'comment-row', states: Object.keys(commentRowFixtures.STATES) },
   { id: 'C-AvatarStack', slug: 'avatar-stack', states: Object.keys(avatarStackFixtures.STATES) },
@@ -683,6 +689,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-Cropper',
       'C-DropZone',
       'C-MediaStrip',
+      'C-AttachmentPreview',
       'C-Composer',
       'C-CommentRow',
       'C-AvatarStack',
@@ -1041,6 +1048,24 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
     expect(screen.getByText('No component named nope.')).toBeDefined();
     // The controls stay.
     expect(screen.getByTestId('gallery.theme-dark')).toBeDefined();
+  });
+
+  it('the attachment preview has its section', () => {
+    draw({ only: 'attachment-preview' });
+    // Its heading stands alone, with a cell for each of its two states.
+    expect(sectionHeadings()).toEqual(['C-AttachmentPreview']);
+    expect(cells().map((cell) => cell.getAttribute('data-testid'))).toEqual([
+      'gallery.cell-attachment-preview-photo',
+      'gallery.cell-attachment-preview-video',
+    ]);
+    for (const state of ['photo', 'video'] as const) {
+      const cell = screen.getByTestId(`gallery.cell-attachment-preview-${state}`);
+      const specimen = screen.getByTestId(attachmentPreviewFixtures.STATES[state].testID);
+      expect(cell.contains(specimen), state).toBe(true);
+    }
+    // In the whole gallery it comes right after the strip of chosen photos.
+    const ids = COMPONENTS.map((component) => component.id);
+    expect(ids[ids.indexOf('C-MediaStrip') + 1]).toBe('C-AttachmentPreview');
   });
 
   it('keeps its heading clear of the status bar', () => {

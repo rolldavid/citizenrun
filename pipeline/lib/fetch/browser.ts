@@ -953,19 +953,29 @@ export function formSessionOn(
     }
   };
 
-  const report = (url: string, status: number, state: string): Promise<void> =>
-    fetcher.reportChallenge(hostOf(url), status, {
-      url,
-      class: 'adapter',
-      state,
-      purpose: 'cache',
-    });
+  const report = (
+    url: string,
+    status: number,
+    state: string,
+    marker: ChallengeMarker,
+  ): Promise<void> =>
+    fetcher.reportChallenge(
+      hostOf(url),
+      status,
+      {
+        url,
+        class: 'adapter',
+        state,
+        purpose: 'cache',
+      },
+      marker,
+    );
 
   /** Ends the step when the page was refused, by the route decision or by a challenge page. */
   const checkPage = async (page: Page, state: string): Promise<void> => {
     const refused = gate.mainAbort();
     if (refused === 'reload_loop') {
-      await report(page.url(), lastMainStatus() ?? 0, state);
+      await report(page.url(), lastMainStatus() ?? 0, state, 'reload_loop');
     }
     if (refused !== null) {
       throw mainDocumentError(refused);
@@ -989,7 +999,7 @@ export function formSessionOn(
       { reloadLoop: false, firstToHost: true },
     );
     if (marker !== null) {
-      await report(page.url(), status, state);
+      await report(page.url(), status, state, marker);
       throw new BrowserExportError('challenge', `http_${String(status)}`, marker);
     }
     throw new BrowserExportError('error', `http_${String(status)}`);
@@ -1008,7 +1018,7 @@ export function formSessionOn(
       await closePage(page);
       const refused = gate.mainAbort() ?? 'failed';
       if (refused === 'reload_loop') {
-        await report(pageUrl, 0, state);
+        await report(pageUrl, 0, state, 'reload_loop');
       }
       throw mainDocumentError(refused);
     }
@@ -1023,7 +1033,7 @@ export function formSessionOn(
       firstToHost: true,
     });
     if (marker !== null) {
-      await report(pageUrl, doc.status, state);
+      await report(pageUrl, doc.status, state, marker);
       await closePage(page);
       throw new BrowserExportError(
         'challenge',

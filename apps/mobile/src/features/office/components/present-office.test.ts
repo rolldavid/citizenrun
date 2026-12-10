@@ -503,7 +503,7 @@ describe('who is running, and the action card', () => {
     expect(running.rows).toEqual([]);
     expect(running.declared?.head).toBe("Says they're running");
     expect(running.declared?.showAll).toBeNull();
-    // Each is a plain person row marked as not verified; neither account has a page to open yet.
+    // Each is a plain person row marked as not verified, and a link to the account's page.
     expect(running.declared?.rows).toEqual([
       {
         image: null,
@@ -512,7 +512,7 @@ describe('who is running, and the action card', () => {
         line: "Says they're running, not verified",
         tag: { label: 'Not verified', variant: 'outline' },
         action: null,
-        href: null,
+        href: '/u/test_ames',
         testID: 'office.declared-runner-0',
       },
       {
@@ -522,7 +522,7 @@ describe('who is running, and the action card', () => {
         line: "Says they're running, not verified",
         tag: { label: 'Not verified', variant: 'outline' },
         action: null,
-        href: null,
+        href: '/u/test_bell',
         testID: 'office.declared-runner-1',
       },
     ]);

@@ -91,6 +91,63 @@ export const SELECTORS = {
     officesNationwide: 'feed.offices-nationwide',
     officesSetLocation: 'feed.offices-set-location',
     officesEmpty: 'feed.offices-empty',
+    // The upload row of a post being sent, and its two actions when it fails.
+    upload: 'feed.upload',
+    uploadRetry: 'feed.upload-retry',
+    uploadDiscard: 'feed.upload-discard',
+    // A post the viewer made in this session, under the app bar.
+    ownPost: 'feed.own-post',
+  },
+  post: {
+    // Create: the pick stage.
+    fileInput: 'post.file-input',
+    capture: 'post.capture',
+    // The drop zone of the dialog is its choose button; the block around it derives its own id.
+    dropZone: 'post.drop-zone',
+    createDialog: 'post.create-dialog',
+    pausedBanner: 'post.paused-banner',
+    // The crop stage, and its ratio switch's options.
+    cropper: 'post.cropper',
+    cropperRatio: derived(
+      'post.cropper',
+      (ratio: 'square' | 'portrait') => `post.cropper-ratio-${ratio}`,
+    ),
+    cropConfirm: 'post.crop-confirm',
+    mediaStrip: 'post.media-strip',
+    // The details stage.
+    captionField: 'post.caption-field',
+    tagRow: 'post.tag-row',
+    tagSheet: 'post.tag-sheet',
+    // The tag sheet's grabber, which draws it down on a phone.
+    tagSheetPart: derived<'grabber'>('post.tag-sheet', () => 'post.tag-sheet-grabber'),
+    // The tag picker in the sheet: its search field, a result row by kind, a chosen tag by its id.
+    tagOffice: 'post.tag-office',
+    tagOfficeSearch: derived<'search'>('post.tag-office', () => 'post.tag-office-search'),
+    tagOfficeResult: derived(
+      'post.tag-office',
+      (kind: 'office' | 'person' | 'user') => `post.tag-office-${kind}`,
+    ),
+    tagOfficeChosen: derived('post.tag-office', (id: string) => `post.tag-office-chosen-${id}`),
+    submit: 'post.submit',
+    discard: 'post.discard',
+    keep: 'post.keep',
+    // The post page, and its dialog form at expanded.
+    card: 'post.card',
+    // The author row of the post page's side pane at expanded; its line under the name holds the age.
+    author: 'post.author',
+    media: 'post.media',
+    processing: 'post.processing',
+    actions: 'post.actions',
+    like: 'post.like',
+    menu: 'post.menu',
+    menuButton: 'post.menu-button',
+    commentRow: 'post.comment-row',
+    // The composer under the comments, and its parts.
+    commentField: derived<'field'>('post.comment', () => 'post.comment-field'),
+    commentSend: derived<'send'>('post.comment', () => 'post.comment-send'),
+    signIn: 'post.sign-in',
+    deleteConfirm: 'post.delete-confirm',
+    dialog: 'post.dialog',
   },
   office: {
     screen: 'office.screen',
@@ -137,6 +194,13 @@ export const SELECTORS = {
     declaredShowAll: 'office.declared-show-all',
     // The funding pointer under each listed person; the list is read by position.
     fundingPointer: 'office.funding-pointer',
+    share: 'office.share',
+    // The posts block that tags the office, and its grid.
+    posts: 'office.posts',
+    postGrid: 'office.post-grid',
+    postsMore: 'office.posts-more',
+    // A declared runner's row menu, which offers Report.
+    runnerMenu: 'office.runner-menu',
   },
   run: {
     // The run plan: a sheet on a phone, a page wider.
@@ -250,6 +314,8 @@ export const SELECTORS = {
     mapUnsupported: 'explore.map-unsupported',
     mapRetry: 'explore.map-retry',
     retry: 'explore.retry',
+    // An account row of search.
+    searchAccount: 'explore.search-account',
   },
   activity: {
     screen: 'activity.screen',
@@ -260,23 +326,37 @@ export const SELECTORS = {
     pushSettings: 'activity.push-settings',
     emptyExplore: 'activity.empty-explore',
     retry: 'activity.retry',
+    // Follow on the row of a single new follower.
+    followBack: 'activity.follow-back',
   },
   profile: {
     screen: 'profile.screen',
     settings: 'profile.settings',
     header: 'profile.header',
     edit: 'profile.edit',
-    // One tab of C-Tabs per value: Running and Bookmarks.
-    tab: derived('profile.tab', (tab: 'running' | 'bookmarks') => 'profile.tab-' + tab),
+    // One tab of C-Tabs per value: Posts, Running and Bookmarks.
+    tab: derived('profile.tab', (tab: 'posts' | 'running' | 'bookmarks') => 'profile.tab-' + tab),
     runningList: 'profile.running-list',
     runningRow: 'profile.running-row',
     bookmarkGrid: 'profile.bookmark-grid',
     bookmarkRow: 'profile.bookmark-row',
     emptyExplore: 'profile.empty-explore',
     retry: 'profile.retry',
+    // Another user's profile, and the viewer's own posts.
+    menu: 'profile.menu',
+    follow: 'profile.follow',
+    followers: 'profile.followers',
+    following: 'profile.following',
+    followList: 'profile.follow-list',
+    unblock: 'profile.unblock',
+    // The grid of posts, and each cell by its post's id.
+    postGrid: 'profile.post-grid',
+    postCell: derived('profile.post-grid', (postId: string) => `profile.post-grid-${postId}`),
   },
   person: {
     screen: 'person.screen',
+    menu: 'person.menu',
+    postGrid: 'person.post-grid',
     // The fixed row that opens the person's Funding where the page shows "I'll help".
     fundingEntry: 'person.funding-entry',
   },
@@ -375,6 +455,9 @@ export const SELECTORS = {
     calendarRotateConfirm: 'settings.calendar-rotate-confirm',
     calendarDisable: 'settings.calendar-disable',
     rowCalendar: 'settings.row-calendar',
+    rowBlocked: 'settings.row-blocked',
+    blockedUnblock: 'settings.blocked-unblock',
+    privacyTags: 'settings.privacy-tags',
     logoutAll: 'settings.logout-all',
     logoutAllDialog: 'settings.logout-all-dialog',
     logoutAllCancel: 'settings.logout-all-cancel',
@@ -383,6 +466,9 @@ export const SELECTORS = {
   shell: {
     // A screen's back button in the app bar.
     appBarBack: 'shell.app-bar-back',
+    // "Open Create": the tab bar's Post item on a phone, the rail's on a wider window.
+    createOpenPhone: derived<'post'>('shell.tab', () => 'shell.tab-post'),
+    createOpenDesktop: derived<'post'>('shell.rail', () => 'shell.rail-post'),
   },
   system: {
     adultsOnly: 'system.adults-only',
@@ -396,6 +482,15 @@ export const SELECTORS = {
     agreementsPrivacy: 'system.agreements-privacy',
     agreementsDelete: 'system.agreements-delete',
     agreementsAgree: 'system.agreements-agree',
+    suspendedAppeal: 'system.suspended-appeal',
+    suspendedContinue: 'system.suspended-continue',
+    suspendedBanner: 'system.suspended-banner',
+  },
+  safety: {
+    reportSheet: 'safety.report-sheet',
+    blockDialog: 'safety.block-dialog',
+    blockConfirm: 'safety.block-confirm',
+    shareMenu: 'safety.share-menu',
   },
   funding: {
     // The section, inline on a person's page or on its own screen.

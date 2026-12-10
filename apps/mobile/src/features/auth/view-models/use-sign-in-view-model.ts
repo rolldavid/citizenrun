@@ -3,6 +3,7 @@ import type { SessionInfo, SignupDetails } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useReducer, useRef } from 'react';
 
+import { buildVariants, hidesAppleSignIn } from '@/lib/env';
 import { publicPageUrl, rememberNext, replaceWith, welcomeHref } from '@/lib/navigation';
 import { failureCode, useIsOnline } from '@/lib/view-models/query';
 import type { ApiFailure, Outcome } from '@/lib/view-models/query';
@@ -299,7 +300,8 @@ export function useSignInViewModel(input: { next: string | null }): SignInViewMo
     stage: state.stage,
     signingUp: isSigningUp(state),
     providersBusy: state.providersBusy,
-    appleButton: providers.appleButton,
+    // D-455: before any other rule
+    appleButton: hidesAppleSignIn(buildVariants) ? null : providers.appleButton,
     googleButton: providers.googleButton,
     notice: state.notice,
     legalLinks: { terms: publicPageUrl('/terms'), privacyPolicy: publicPageUrl('/privacy') },

@@ -58,6 +58,7 @@ const STATUS_LINES: Readonly<Record<string, string>> = {
   handleCharacters: 'Use letters, numbers, underscores and periods.',
   handleDots: "A period can't start or end a handle, or follow another period.",
   handleNoLetter: 'Use at least one letter or number.',
+  handleNotAllowed: 'That handle is not allowed. Try another.',
   handleCheckFailed: 'We could not check that. Try again.',
 };
 
@@ -95,7 +96,7 @@ afterEach(() => {
 
 describe('OnboardingHandleScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(15);
+    expect(Object.keys(FIXTURES)).toHaveLength(16);
     for (const [width, height] of [
       [360, 740],
       [390, 844],
@@ -158,7 +159,13 @@ describe('OnboardingHandleScreenView', () => {
     expect(isDisabled(continueButton())).toBe(true);
     expect(continueButton().textContent).toBe('Pick a handle that is free');
 
-    for (const name of ['handleTaken', 'handleReserved', 'handleTooShort', 'handleChecking']) {
+    for (const name of [
+      'handleTaken',
+      'handleReserved',
+      'handleTooShort',
+      'handleNotAllowed',
+      'handleChecking',
+    ]) {
       draw(fixture(name));
       expect(isDisabled(continueButton()), name).toBe(true);
     }

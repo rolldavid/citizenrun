@@ -93,7 +93,7 @@ describe('presentScopeSentence', () => {
 
   it('the state scope names the state of the first office, when it has a name', () => {
     const [first] = FILTERED.grid.items;
-    if (first === undefined) throw new Error('the fixture has no office');
+    if (first?.kind !== 'office') throw new Error('the fixture has no office');
     const inOhio = {
       ...first,
       office: { ...first.office, office: { ...first.office.office, state: 'OH' } },

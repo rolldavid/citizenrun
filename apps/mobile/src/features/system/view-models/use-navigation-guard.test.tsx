@@ -6,12 +6,17 @@ import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
+import { setViewport } from '@/test/render';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls, setNavigatorReady, setRoute } from '@/test/router-mock';
 
 import { resetSystemState, setBoot, setMinorEnded } from '../data/system-state';
 
+import { isCreateDialogOpen, resetCreateDialog } from './create-dialog-store';
 import { useNavigationGuard } from './use-navigation-guard';
+
+// The window size jsdom starts with, restored after each test.
+const DEFAULT_VIEWPORT = { width: window.innerWidth, height: window.innerHeight };
 
 const constants = vi.hoisted(() => ({ extra: { variant: 'development' } }));
 
@@ -31,6 +36,8 @@ afterEach(() => {
   resetNavigationState();
   resetSessionPresence();
   resetSystemState();
+  resetCreateDialog();
+  setViewport(DEFAULT_VIEWPORT.width, DEFAULT_VIEWPORT.height);
   constants.extra.variant = 'development';
 });
 
@@ -156,6 +163,51 @@ describe('useNavigationGuard', () => {
     });
     await settle();
     expect(routerCalls).toEqual([]);
+  });
+
+  it('opens the create dialog on Home for /create on a wide screen', async () => {
+    setViewport(1440, 900);
+    setBoot('ready');
+    signedIn();
+    setRoute('/create');
+    renderHookWithClient(() => {
+      useNavigationGuard();
+    });
+    await waitFor(() => {
+      expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+    });
+    expect(isCreateDialogOpen()).toBe(true);
+  });
+
+  it('leaves /create to the create screen on a phone', async () => {
+    setViewport(400, 800);
+    setBoot('ready');
+    signedIn();
+    setRoute('/create');
+    renderHookWithClient(() => {
+      useNavigationGuard();
+    });
+    await waitFor(() => {
+      expect(stub.requests).toHaveLength(1);
+    });
+    await settle();
+    expect(routerCalls).toEqual([]);
+    expect(isCreateDialogOpen()).toBe(false);
+  });
+
+  it('opens no dialog for a redirect to / from another path', async () => {
+    constants.extra.variant = 'production';
+    setViewport(1440, 900);
+    setBoot('ready');
+    setSessionPresence('absent');
+    setRoute('/dev/gallery');
+    renderHookWithClient(() => {
+      useNavigationGuard();
+    });
+    await waitFor(() => {
+      expect(routerCalls[0]).toEqual({ op: 'replace', path: '/' });
+    });
+    expect(isCreateDialogOpen()).toBe(false);
   });
 
   it('sends a development route to / in a production build', async () => {

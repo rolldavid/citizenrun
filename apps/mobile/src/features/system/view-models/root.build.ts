@@ -5,6 +5,7 @@ import type { GuardResult, GuardSession } from '@/lib/navigation';
 import type { SessionPresence } from '@/platform/session';
 
 import type { RootViewModel, SystemScreenId } from './root.types';
+import { hasContinued } from './suspension-visit';
 
 // SCR-system-agreements
 export const AGREEMENTS_EXEMPT_PATHS = ['/settings/delete-account', '/settings/export'] as const;
@@ -45,7 +46,26 @@ export function systemScreenFor(input: {
   if (input.upgradeBlocked || guardScreen === 'update') return 'update';
   if (input.minorEnded) return 'adultsOnly';
   if (agreementsNeeded(input.me, input.path)) return 'agreements';
+  if (suspendedScreenShows(input.me)) return 'suspended';
   return null;
+}
+
+/** SCR-system-suspended: the full screen shows until Continue, once per visit for each account. */
+export function suspendedScreenShows(me: Me | null): boolean {
+  return me !== null && me.status === 'suspended' && me.suspension !== null && !hasContinued(me.id);
+}
+
+/** SCR-system-update, SCR-system-adults-only and SCR-system-suspended take the navigator's place. */
+export function systemReplacesNavigator(system: SystemScreenId | null): boolean {
+  return system === 'update' || system === 'adultsOnly' || system === 'suspended';
+}
+
+/** The shell's banner: Me.suspension while the account is suspended. */
+function suspensionOf(me: Me | null): RootViewModel['shell']['suspended'] {
+  if (me === null || me.status !== 'suspended' || me.suspension === null) {
+    return null;
+  }
+  return { reason: me.suspension.reason, since: me.suspension.since };
 }
 
 /** The rail foot's place (D-529): none without a place name, so no count is drawn without one. */
@@ -68,7 +88,7 @@ export function buildShell(input: {
   me: Me | null;
   unreadActivity: number;
 }): RootViewModel['shell'] {
-  const replacesNavigator = input.system === 'update' || input.system === 'adultsOnly';
+  const replacesNavigator = systemReplacesNavigator(input.system);
   return {
     mode: shellModeFor(input.path, replacesNavigator),
     active: replacesNavigator ? null : activeItemFor(input.path),
@@ -76,6 +96,6 @@ export function buildShell(input: {
     place: placeOf(input.me),
     signedIn: input.session.kind === 'ready',
     showGetAppBar: false,
-    suspended: null,
+    suspended: suspensionOf(input.me),
   };
 }

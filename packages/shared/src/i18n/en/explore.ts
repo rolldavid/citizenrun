@@ -5,6 +5,7 @@ export const explore = {
     placeholder: 'Offices or places',
     places: 'Places',
     offices: 'Offices',
+    accounts: 'Accounts',
     empty: 'Nothing found. Try a place, an office or a question such as: who sets electric rates?',
   },
   chips: { label: 'Issues', mine: 'My issues', more: 'More' },

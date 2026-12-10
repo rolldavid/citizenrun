@@ -60,6 +60,8 @@ describe('the office fixtures', () => {
         'officeEntrenched',
         'officeFundingPointers',
         'officePointersOff',
+        'officePosts',
+        'officeReportSheet',
       ].sort(),
     );
   });
@@ -254,5 +256,51 @@ describe('the office fixtures', () => {
     expect(both.declaredRunners.entries.map((each) => each.entry.href)).toEqual([
       '/c/cruz-fixture',
     ]);
+  });
+
+  it('every ready state closes its overlays and offers Share alone in its menu', () => {
+    for (const [name, vm] of Object.entries(officeFixtures)) {
+      if (vm.status !== 'ready') continue;
+      const data = vm.data;
+      expect(data.share, name).not.toBeNull();
+      expect(data.shareMenu.open, name).toBe(false);
+      expect(data.block.target, name).toBeNull();
+      expect(data.menu.onShare, name).not.toBeNull();
+      expect(
+        [
+          data.menu.onWhy,
+          data.menu.onHide,
+          data.menu.onReport,
+          data.menu.onBlock,
+          data.menu.onRemoveTag,
+          data.menu.onDelete,
+        ],
+        name,
+      ).toEqual([null, null, null, null, null, null]);
+      if (name !== 'officeReportSheet') {
+        expect(data.report.target, name).toBeNull();
+      }
+      if (name !== 'officePosts') {
+        expect(data.posts, name).toBeNull();
+      }
+    }
+  });
+
+  it('draws the posts block and the report sheet on a declared runner', () => {
+    const posts = dataOf(officeFixtures.officePosts).posts;
+    expect(posts?.items).toHaveLength(6);
+    // More to load: Show more is offered.
+    expect(posts?.status).toBe('ready');
+    for (const cell of posts?.items ?? []) {
+      expect(cell.href).toBe(`/p/${cell.post.id}`);
+      expect(cell.post.media.length).toBeGreaterThan(0);
+    }
+
+    const sheet = dataOf(officeFixtures.officeReportSheet);
+    const [runner] = sheet.declaredRunners.entries;
+    expect(sheet.report).toMatchObject({
+      target: { type: 'declaration', id: runner?.declaration.id },
+      status: 'idle',
+    });
   });
 });

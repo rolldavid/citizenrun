@@ -16,8 +16,10 @@ import {
 } from '@/features/funding';
 import { correctionsFixtures, howWeCountFixtures } from '@/features/method';
 import { officeFixtures } from '@/features/office';
-import { ownProfileFixtures, personFixtures } from '@/features/profile';
+import { createFixtures, postFixtures } from '@/features/post';
+import { ownProfileFixtures, personFixtures, userProfileFixtures } from '@/features/profile';
 import { runPlanFixtures } from '@/features/run';
+import { safetyFixtures } from '@/features/safety';
 import {
   handleFixtures,
   issuesFixtures,
@@ -29,6 +31,7 @@ import {
   settingsAboutFixtures,
   settingsAccountFixtures,
   settingsAppearanceFixtures,
+  settingsBlockedFixtures,
   settingsCalendarFixtures,
   settingsDeleteAccountFixtures,
   settingsExportFixtures,
@@ -45,6 +48,7 @@ import {
   notFoundFixtures,
   rootFixtures,
   stateUnavailableFixtures,
+  suspendedFixtures,
   systemErrorFixtures,
   systemUpdateFixtures,
 } from '@/features/system';
@@ -323,6 +327,12 @@ describe('the registry', () => {
       'c-slug-funding': Object.keys(personFundingFixtures).sort(),
       'committees-id': Object.keys(committeeFixtures).sort(),
       'funding-section': Object.keys(fundingSectionFixtures).sort(),
+      create: Object.keys(createFixtures).sort(),
+      'p-id': Object.keys(postFixtures).sort(),
+      'u-handle': Object.keys(userProfileFixtures).sort(),
+      'settings-blocked': Object.keys(settingsBlockedFixtures).sort(),
+      'system-suspended': Object.keys(suspendedFixtures).sort(),
+      'dev-safety': Object.keys(safetyFixtures).sort(),
     });
     for (const entry of Object.values(SCREEN_FIXTURES)) {
       expect(entry.fixtures.length).toBeGreaterThan(0);

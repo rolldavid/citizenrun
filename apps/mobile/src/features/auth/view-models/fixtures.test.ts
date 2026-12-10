@@ -14,6 +14,9 @@ describe('the auth fixtures', () => {
         'signInMethodsEmailOnly',
         'signInMethodsBusy',
         'signInMethodsNotice',
+        'signInMethodsBanned',
+        'signInMethodsSignupsClosed',
+        'signInMethodsNoApple',
         'signInEmail',
         'signInEmailSending',
         'signInEmailError',
@@ -40,6 +43,19 @@ describe('the auth fixtures', () => {
     expect(f.signInMethodsNotice.notice).toEqual({
       code: 'account_deleting',
       retryAfterSeconds: null,
+    });
+    expect(f.signInMethodsBanned.notice).toEqual({
+      code: 'account_banned',
+      retryAfterSeconds: null,
+    });
+    expect(f.signInMethodsSignupsClosed.notice).toEqual({
+      code: 'signups_closed',
+      retryAfterSeconds: null,
+    });
+    expect(f.signInMethodsNoApple).toMatchObject({
+      stage: 'methods',
+      appleButton: null,
+      googleButton: FIXTURE_GOOGLE_BUTTON,
     });
     expect(f.signInEmailSending.email.status).toBe('sending');
     expect(f.signInEmailError.email.errorCode).toBe('email_undeliverable');

@@ -11,6 +11,8 @@ import {
   AUTHORIZATION_HOSTS,
   ForbiddenHostError,
   createFetcher,
+  modeFromRegisterOnly,
+  strikesHost,
   termsUnreadSourceIds,
 } from './fetcher.ts';
 import type { BrowserPathOpenOptions } from './fetcher.ts';
@@ -1684,6 +1686,7 @@ describe('collection modes (D-1005)', () => {
           last_result: 'challenge',
           last_checked_at: at,
           since: at,
+          strike_basis: 'challenge_page',
         },
       },
       HostModesFileSchema,
@@ -1793,6 +1796,7 @@ describe('collection modes (D-1005)', () => {
           last_result: 'challenge',
           last_checked_at: '2026-11-29T02:37:00.000Z',
           since: '2026-11-29T02:37:00.000Z',
+          strike_basis: 'challenge_page',
         },
       },
       HostModesFileSchema,
@@ -1867,6 +1871,7 @@ describe('collection modes (D-1005)', () => {
           last_result: 'challenge',
           last_checked_at: '2026-11-24T02:37:00.000Z',
           since: '2026-11-24T02:37:00.000Z',
+          strike_basis: 'challenge_page',
         },
       },
       HostModesFileSchema,
@@ -1980,5 +1985,151 @@ describe('collection modes (D-1005)', () => {
     expect(calls.closed).toBe(1);
     await fetcher.close();
     expect(calls.closed).toBe(1);
+  });
+});
+
+describe('strikes come from challenge pages only (D-1005)', () => {
+  const RATE_LIMITED = {
+    status: 403,
+    headers: { 'content-type': 'application/json', 'x-ratelimit-remaining': '0' },
+    body: '{"message":"API rate limit exceeded for 192.0.2.1."}',
+  };
+
+  it("GitHub's rate-limit 403 is an error: no block, no strike", async () => {
+    const { fetcher, bucket } = await makeFetcher({
+      isCi: true,
+      handler: site(() => RATE_LIMITED),
+    });
+    expect(await fetcher.fetch({ url: PAGE, class: 'api' })).toMatchObject({
+      kind: 'error',
+      status: 403,
+      reason: 'http_status',
+    });
+    expect(await bucket.head(bucketKeys.hosts())).toBeNull();
+    expect(await readHostModes(bucket)).toEqual({});
+  });
+
+  it('a 403 with Retry-After on a first request is an error, not a block', async () => {
+    const { fetcher, bucket } = await makeFetcher({
+      isCi: true,
+      handler: site(() => ({ status: 403, headers: { 'retry-after': '120' }, body: 'slow down' })),
+    });
+    expect(await fetcher.fetch({ url: PAGE, class: 'dataset' })).toEqual({
+      kind: 'error',
+      status: 403,
+      reason: 'http_status',
+    });
+    expect(await bucket.head(bucketKeys.hosts())).toBeNull();
+    expect(await readHostModes(bucket)).toEqual({});
+  });
+
+  it('three 429s block the host as before but never strike it', async () => {
+    const { fetcher, bucket } = await makeFetcher({
+      isCi: true,
+      handler: site(() => ({ status: 429 })),
+    });
+    expect(await fetcher.fetch({ url: PAGE, class: 'dataset' })).toEqual({
+      kind: 'challenge',
+      status: 429,
+    });
+    const registry = await bucket.getJson(bucketKeys.hosts(), HostRegistrySchema);
+    expect(registry?.[HOST]?.reason).toBe('repeated_429');
+    expect(await readHostModes(bucket)).toEqual({});
+  });
+
+  it('a plain 403 to the first request blocks as before but never strikes', async () => {
+    const { fetcher, bucket } = await makeFetcher({
+      isCi: true,
+      handler: site(() => ({ status: 403, body: 'Forbidden' })),
+    });
+    expect((await fetcher.fetch({ url: PAGE, class: 'crawl' })).kind).toBe('challenge');
+    const registry = await bucket.getJson(bucketKeys.hosts(), HostRegistrySchema);
+    expect(registry?.[HOST]?.reason).toBe('first_request_403');
+    expect(await readHostModes(bucket)).toEqual({});
+  });
+
+  it('a challenge page strikes on a crawl request, not on an api or dataset request', async () => {
+    for (const [cls, strikes] of [
+      ['crawl', true],
+      ['adapter', true],
+      ['api', false],
+      ['dataset', false],
+    ] as const) {
+      const { fetcher, bucket } = await makeFetcher({
+        isCi: true,
+        handler: site(() => ({ status: 403, body: CHALLENGE_BODY })),
+      });
+      expect((await fetcher.fetch({ url: PAGE, class: cls })).kind).toBe('challenge');
+      const registry = await bucket.getJson(bucketKeys.hosts(), HostRegistrySchema);
+      expect(registry?.[HOST]?.reason, cls).toBe('challenge');
+      expect(HOST in (await readHostModes(bucket)), cls).toBe(strikes);
+    }
+  });
+
+  it('reportChallenge strikes for a challenge page or a reload loop, never for forbidden_first', async () => {
+    const entry = { url: PAGE, class: 'adapter' as const, state: 'WA', purpose: 'cache' };
+    for (const [marker, strikes] of [
+      ['cloudflare', true],
+      ['reload_loop', true],
+      ['forbidden_first', false],
+      [undefined, false],
+    ] as const) {
+      const { fetcher, bucket } = await makeFetcher({ isCi: true, handler: site(() => ok()) });
+      await fetcher.reportChallenge(HOST, 403, entry, marker);
+      expect(HOST in (await readHostModes(bucket)), String(marker)).toBe(strikes);
+    }
+  });
+
+  it('a host the runs made browser-local is still fetched over HTTP for an api or dataset request', async () => {
+    const bucket = createMemoryBucket();
+    await bucket.putJson(
+      bucketKeys.browserHostModes(),
+      {
+        [HOST]: {
+          mode: 'browser-local',
+          consecutive_challenges: 2,
+          last_result: 'challenge',
+          last_checked_at: '2026-11-29T02:37:00.000Z',
+          since: '2026-11-29T02:37:00.000Z',
+          strike_basis: 'challenge_page',
+        },
+      },
+      HostModesFileSchema,
+    );
+    const { fetcher, transport } = await modeFetcher({ bucket, browser: false });
+    expect((await fetcher.fetch({ url: PAGE, class: 'api' })).kind).toBe('ok');
+    expect((await fetcher.fetch({ url: `https://${HOST}/data.csv`, class: 'dataset' })).kind).toBe(
+      'ok',
+    );
+    expect(await fetcher.fetch({ url: `https://${HOST}/news`, class: 'crawl' })).toEqual({
+      kind: 'disallowed',
+      reason: 'local_only',
+    });
+    expect(transport.pages(HOST).map((req) => req.path)).toEqual(['/page', '/data.csv']);
+  });
+
+  it('a register row still sets the mode of an api request', async () => {
+    const { fetcher, transport } = await modeFetcher({
+      rules: [modeRule('browser')],
+      browser: false,
+    });
+    expect(await fetcher.fetch({ url: PAGE, class: 'api' })).toEqual({
+      kind: 'disallowed',
+      reason: 'needs_browser',
+    });
+    expect(transport.requests).toEqual([]);
+  });
+
+  it('the strike and register-only rules, case by case', () => {
+    expect(strikesHost('cloudflare', 403, 'crawl', false)).toBe(true);
+    expect(strikesHost('cloudflare', 429, 'crawl', false)).toBe(false);
+    expect(strikesHost('cloudflare', 403, 'crawl', true)).toBe(false);
+    expect(strikesHost('akamai', 403, null, false)).toBe(true);
+    expect(strikesHost('forbidden_first', 403, 'crawl', false)).toBe(false);
+    expect(strikesHost(undefined, 403, 'adapter', false)).toBe(false);
+    expect(modeFromRegisterOnly('api', false)).toBe(true);
+    expect(modeFromRegisterOnly('dataset', false)).toBe(true);
+    expect(modeFromRegisterOnly('crawl', true)).toBe(true);
+    expect(modeFromRegisterOnly('adapter', false)).toBe(false);
   });
 });
