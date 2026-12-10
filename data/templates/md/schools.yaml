@@ -867,7 +867,7 @@ government_types:
             source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-6A-01&enactments=false'
             quote: 'One member shall be elected from each of the six councilmanic districts only by the voters of that councilmanic district; and'
             citation: 'Md. Code, Educ. § 3-6A-01(d)(1)(i)'
-          label_pattern: 'District {n}'
+          label_pattern: 'District {letter}'
         body_size:
           value: 9
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-6A-01&enactments=false'
