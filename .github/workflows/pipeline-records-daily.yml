@@ -1,0 +1,267 @@
+# The records runs on the daily clock (D-945): Congress every two hours, the state legislatures
+# and the local bodies once a day. This workflow shares the concurrency group of
+# pipeline-records.yml, so one records publisher runs at a time, and its name is that group's,
+# as the workflow rules require of every scheduled workflow.
+name: pipeline-records
+
+on:
+  schedule:
+    - cron: '23 1-23/2 * * *' # every two hours: Congress the same day
+    - cron: '41 11 * * *' # daily, after the daily crawl: the states, then the local bodies
+  workflow_dispatch:
+    inputs:
+      command:
+        description: Part to run
+        type: choice
+        options: [congress, states, local]
+        default: congress
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-records
+  cancel-in-progress: false
+
+# The staging jobs read the staging Environment's data bucket and run once staging exists; the
+# promotion runs once production exists (D-561). Logs print counts only, and no artifact holds a
+# file from raw/, funding-private/ or notices-private/ (D-116). The Open States key reaches only
+# the step of the states matrix that reads the API, in a header (OI-openstates-key).
+jobs:
+  congress:
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '23 1-23/2 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'congress')) }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 60
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    outputs:
+      version: ${{ steps.published.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # Standard output also carries the logger's lines; only the changed= line reaches the output.
+      - id: today
+        shell: bash
+        run: pnpm -s run pipeline records-congress --today | grep -E '^changed=(true|false)$' >> "$GITHUB_OUTPUT"
+      - if: ${{ steps.today.outputs.changed == 'true' }}
+        run: pnpm run pipeline records-build --scope US
+      - if: ${{ steps.today.outputs.changed == 'true' }}
+        run: pnpm run pipeline records-bundle --artifact-dir "$RUNNER_TEMP/records-artifact"
+      # The version comes from the artifact file records-bundle writes only for a published bundle;
+      # version= (empty) when nothing was published.
+      - id: published
+        if: ${{ !cancelled() }}
+        run: |
+          f="$RUNNER_TEMP/records-artifact/promote.json"
+          pattern='^[0-9]{8}T[0-9]{6}Z-records$'
+          v=''
+          if [ -f "$f" ]; then v="$(jq -r .version "$f")"; fi
+          if [[ "$v" =~ $pattern ]]; then echo "version=$v" >> "$GITHUB_OUTPUT"; else echo "version=" >> "$GITHUB_OUTPUT"; fi
+      - if: ${{ steps.published.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: records-${{ steps.published.outputs.version }}
+          path: ${{ runner.temp }}/records-artifact
+          retention-days: 1
+          if-no-files-found: error
+
+  states-plan:
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '41 11 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'states')) }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 15
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    outputs:
+      states: ${{ steps.plan.outputs.states }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # Standard output also carries the logger's lines; only the states= line reaches the output.
+      - id: plan
+        shell: bash
+        run: pnpm -s run pipeline records-daily-plan | grep -E '^states=\[.*\]$' >> "$GITHUB_OUTPUT"
+
+  states:
+    needs: states-plan
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && needs.states-plan.outputs.states != '[]' && needs.states-plan.outputs.states != '' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 360
+    strategy:
+      matrix:
+        state: ${{ fromJSON(needs.states-plan.outputs.states) }}
+      max-parallel: 5
+      fail-fast: false
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # Without the key the state's own site is read where its parser exists, and nothing otherwise.
+      - env:
+          STATE: ${{ matrix.state }}
+          OPENSTATES_API_KEY: ${{ secrets.OPENSTATES_API_KEY }}
+        run: |
+          pattern='^[A-Z]{2}$'
+          if ! [[ "$STATE" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
+          pnpm run pipeline records-openstates --daily --state "$STATE"
+
+  states-build:
+    needs: [states-plan, states]
+    # A failed matrix job must not skip this job: a state's build reads its last good outputs.
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.states-plan.result == 'success' && needs.states-plan.outputs.states != '[]' && needs.states-plan.outputs.states != '' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 180
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    outputs:
+      version: ${{ steps.published.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - env:
+          STATES: ${{ needs.states-plan.outputs.states }}
+        run: |
+          pattern='^[A-Z]{2}$'
+          list="$(jq -r '.[]' <<< "$STATES")"
+          for ST in $list; do
+            if ! [[ "$ST" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
+          done
+          for ST in $list; do
+            pnpm run pipeline records-build --scope "$ST"
+          done
+      - run: pnpm run pipeline records-bundle --artifact-dir "$RUNNER_TEMP/records-artifact"
+      # As in congress: version= (empty) when nothing was published.
+      - id: published
+        if: ${{ !cancelled() }}
+        run: |
+          f="$RUNNER_TEMP/records-artifact/promote.json"
+          pattern='^[0-9]{8}T[0-9]{6}Z-records$'
+          v=''
+          if [ -f "$f" ]; then v="$(jq -r .version "$f")"; fi
+          if [[ "$v" =~ $pattern ]]; then echo "version=$v" >> "$GITHUB_OUTPUT"; else echo "version=" >> "$GITHUB_OUTPUT"; fi
+      - if: ${{ steps.published.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: records-${{ steps.published.outputs.version }}
+          path: ${{ runner.temp }}/records-artifact
+          retention-days: 1
+          if-no-files-found: error
+
+  local:
+    needs: states-build
+    # After the states, so one records publisher runs at a time; a failed or skipped states run
+    # must not skip it.
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '41 11 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'local')) }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 180
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    outputs:
+      version: ${{ steps.published.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # Saturday (UTC) is the weekly local run's day, which takes the Legistar host's whole share.
+      - id: local
+        shell: bash
+        run: |
+          if [ "$(date -u +%u)" = '6' ]; then
+            echo "Saturday: no daily local run"
+            echo "states=[]" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          pnpm -s run pipeline records-local --daily | grep -E '^states=\[.*\]$' >> "$GITHUB_OUTPUT"
+      - if: ${{ steps.local.outputs.states != '[]' && steps.local.outputs.states != '' }}
+        env:
+          STATES: ${{ steps.local.outputs.states }}
+        run: |
+          pattern='^[A-Z]{2}$'
+          list="$(jq -r '.[]' <<< "$STATES")"
+          for ST in $list; do
+            if ! [[ "$ST" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
+          done
+          for ST in $list; do
+            pnpm run pipeline records-build --scope "$ST"
+          done
+          pnpm run pipeline records-bundle --artifact-dir "$RUNNER_TEMP/records-artifact"
+      - id: published
+        if: ${{ !cancelled() }}
+        run: |
+          f="$RUNNER_TEMP/records-artifact/promote.json"
+          pattern='^[0-9]{8}T[0-9]{6}Z-records$'
+          v=''
+          if [ -f "$f" ]; then v="$(jq -r .version "$f")"; fi
+          if [[ "$v" =~ $pattern ]]; then echo "version=$v" >> "$GITHUB_OUTPUT"; else echo "version=" >> "$GITHUB_OUTPUT"; fi
+      - if: ${{ steps.published.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: records-${{ steps.published.outputs.version }}
+          path: ${{ runner.temp }}/records-artifact
+          retention-days: 1
+          if-no-files-found: error
+
+  promote:
+    needs: [congress, states-build, local]
+    # Each records bundle is complete, so the newest one of the run is promoted.
+    if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && (needs.congress.outputs.version != '' || needs.states-build.outputs.version != '' || needs.local.outputs.version != '') }}
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 30
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - env:
+          VERSION: ${{ needs.local.outputs.version || needs.states-build.outputs.version || needs.congress.outputs.version }}
+        run: |
+          pattern='^[0-9]{8}T[0-9]{6}Z-records$'
+          if ! [[ "$VERSION" =~ $pattern ]]; then echo "not a records version"; exit 1; fi
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: records-${{ needs.local.outputs.version || needs.states-build.outputs.version || needs.congress.outputs.version }}
+          path: ${{ runner.temp }}/records-artifact
+      - env:
+          VERSION: ${{ needs.local.outputs.version || needs.states-build.outputs.version || needs.congress.outputs.version }}
+        run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/records-artifact"

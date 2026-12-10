@@ -6,7 +6,7 @@ import { sql } from 'drizzle-orm';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 
-// The record context of one request: the three kill switches through the one server flag helper,
+// The record context of one request: the four kill switches through the one server flag helper,
 // and the scope rules and money scopes read here and kept for the helper's 30 seconds, keyed by the
 // database handle, so a rule changed or a load is seen within the same 30 seconds as a switch
 // (PC12C-04).
@@ -73,14 +73,15 @@ function scopesOf(db: Db, now: Date): Promise<Scopes> {
 /** The switches, scope rules and money scopes of this request, read once per request. */
 export async function resolveRecordContext(deps: Deps, now: Date): Promise<RecordContext> {
   const flags = flagsOf(deps);
-  const [fundingOn, recordsOn, topicLinesOn, scopes] = await Promise.all([
+  const [fundingOn, recordsOn, topicLinesOn, disclosuresOn, scopes] = await Promise.all([
     flags.isOn('funding_on'),
     flags.isOn('records_on'),
     flags.isOn('topic_lines_on'),
+    flags.isOn('disclosures_on'),
     scopesOf(deps.db, now),
   ]);
   return {
-    switches: { fundingOn, recordsOn, topicLinesOn },
+    switches: { fundingOn, recordsOn, topicLinesOn, disclosuresOn },
     scopeRules: scopes.scopeRules,
     moneyScopes: scopes.moneyScopes,
   };

@@ -1,0 +1,30 @@
+# DATA-records-daily (Virginia). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for 2025 to 2027, read 2026-12-09. Own source: the
+# legislature's roll-call listing, opened 2026-12-09.
+state: VA
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:va/government'
+  sessions:
+    - id: '2025'
+      name: '2025 Regular Session'
+      start: 2025-01-08
+      end: 2025-02-22
+    - id: '2026'
+      name: '2026 Regular Session'
+      start: 2026-01-14
+      end: 2026-03-14
+    - id: '2026S1'
+      name: '2026, 1st Special Session'
+      start: 2026-04-23
+      end: 2026-05-01
+    - id: '2027'
+      name: '2027 Regular Session'
+      start: 2027-01-13
+      end: 2027-02-27
+own_source:
+  host: lis.virginia.gov
+  listing_url: 'https://lis.virginia.gov/'
+  format: html
+  parser: null
+  reason: 'needs a search: the Legislative Information System is a script application; votes are reached through its bill and vote search'
+chambers: [va-house, va-senate]

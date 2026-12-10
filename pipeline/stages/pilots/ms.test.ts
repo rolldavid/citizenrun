@@ -7,7 +7,9 @@ import { rulesFor } from '@citizenrun/rules';
 import { msRules } from '@citizenrun/rules/states/ms';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
@@ -508,5 +510,178 @@ describe('Mississippi, the merged template', () => {
           .map((c) => `${name}: ${c.name}`),
       ).toEqual([]);
     }
+  });
+});
+
+describe('Mississippi statute pass, merged', () => {
+  // The seven families' fragments merged (D-950) and expanded with the composed module over each
+  // family's saved units: one value each family's pass wrote, worked by hand from its fragment and
+  // the cited sections of the Mississippi Code (the Legislature's prints) and Constitution.
+  const BILLS = 'https://billstatus.ls.state.ms.us/documents/';
+  const CONSTITUTION =
+    'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf';
+
+  type PowerRow = [string, number, string | null, boolean];
+
+  /** The office's power rows: id, relevance, source and whether a quote is carried, by power id. */
+  function powers(run: PilotRun, jurisdictionKey: string, title: string): PowerRow[] {
+    const slug = officeByTitle(run, jurisdictionKey, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url, p.quote !== null])
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  }
+
+  function entry(run: PilotRun, key: string) {
+    const { template } = run.template;
+    const found = [
+      ...template.government_types.flatMap((t) => t.offices),
+      ...template.statewide,
+      ...template.special_districts.flatMap((b) => b.offices),
+    ].find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function startIn(run: PilotRun, key: string, electionYear: number): string | null {
+    const start = entry(run, key).term_start;
+    return start === null ? null : termStartDate(start.value, electionYear);
+  }
+
+  it("statewide: the Treasurer invests the state's funds; the chambers' incompatible offices", () => {
+    const r = capture('statewide');
+    // 27-105-33 (Laws 2024, S.B. 2226) and 25-11-15(2)(a) (2024 H.B. 1590's print).
+    expect(powers(r, STATE, 'Mississippi State Treasurer')).toEqual([
+      ['pension-investment', 2, `${BILLS}2024/html/HB/1500-1599/HB1590CS.htm`, true],
+      ['public-fund-investment', 3, `${BILLS}2024/html/SB/2200-2299/SB2226SG.htm`, true],
+    ]);
+    // 7-1-1's "Tuesday next after the first day of the legislative session" has no rule form:
+    // held, none written.
+    expect(entry(r, 'governor').term_start).toBeNull();
+    // Const. art. 1, sec. 2, added to each chamber's job restrictions beside the wave's rows.
+    for (const chamber of ['state-senate', 'state-house'] as const) {
+      expect(
+        chamberEligibility(r.template, chamber, `state:MS|${chamber}`)
+          ?.filter((e) => e.kind === 'outside_employment_ban')
+          .map((e) => [e.value, e.source_url]),
+        chamber,
+      ).toEqual([
+        [
+          'may not hold an office in the executive or judicial department: accepting one vacates the seat',
+          CONSTITUTION,
+        ],
+      ]);
+    }
+  });
+
+  it('counties: the sheriff keeps the jail; the election commissioners start in January', () => {
+    const r = capture('counties');
+    // 19-25-69(1): the type's one default, now quoted.
+    expect(powers(r, HINDS_COUNTY, 'Hinds County Sheriff')).toEqual([
+      ['jail-and-patrol', 3, `${BILLS}2003/html/HB/0100-0199/HB0150IN.htm`, true],
+    ]);
+    // 23-15-213(1): the first Monday of January after the election; District 2's commissioner,
+    // elected on 2 November 2027, takes office on Monday 3 January 2028.
+    expect(startIn(r, 'election-commissioner-district-2', 2027)).toBe('2028-01-03');
+    // No section read fixes the sheriff's start.
+    expect(entry(r, 'sheriff').term_start).toBeNull();
+  });
+
+  it("municipal: the mayor's veto and the employees' pay; the July start is held", () => {
+    const r = capture('municipal');
+    // 21-3-15(2)(b) and 21-3-5; the rent default is not carried (21-17-5(2)(h)).
+    expect(powers(r, JACKSON_CITY, 'Jackson city Mayor')).toEqual([
+      ['public-employee-bargaining', 2, `${BILLS}2018/html/HB/1100-1199/HB1114SG.htm`, true],
+      ['zoning-land-use', 2, `${BILLS}2023/html/SB/2700-2799/SB2735PS.htm`, true],
+    ]);
+    // 21-15-1's "first day of July ... that is not on a weekend" has no rule form: held.
+    expect(entry(r, 'municipal-mayor').term_start).toBeNull();
+  });
+
+  it("schools: a board's four powers, its January start and $112 a meeting", () => {
+    const r = capture('schools');
+    const title = 'Holmes County Consolidated School District Board of Education, District 1';
+    // 37-7-301(a), (w), (uu) (Laws 2026, S.B. 2294) and 37-57-104(1) (Laws 2024, H.B. 4130).
+    const SB2294 = `${BILLS}2026/html/SB/2200-2299/SB2294SG.htm`;
+    expect(powers(r, HOLMES_CONSOLIDATED, title)).toEqual([
+      ['property-tax-levy', 2, `${BILLS}2024/html/HB/4100-4199/HB4130SG.htm`, true],
+      ['public-employee-bargaining', 2, SB2294, true],
+      ['public-fund-investment', 3, SB2294, true],
+      ['school-governance', 3, SB2294, true],
+    ]);
+    // 37-5-7(4): elected 2 November 2027, in office Monday 3 January 2028.
+    expect(startIn(r, 'holmes-county-board-of-education', 2027)).toBe('2028-01-03');
+    // 37-6-13(1) (Laws 2023, S.B. 2749): $112 a meeting; its ceilings are held, so no maximum.
+    const office = officeByTitle(r, HOLMES_CONSOLIDATED, title);
+    expect([
+      office.pay_kind,
+      office.pay_amount_cents,
+      office.pay_period,
+      office.pay_max_cents,
+      office.pay_max_period,
+    ]).toEqual(['per_meeting', 11200, 'meeting', null, null]);
+  });
+
+  it('special districts: the levee boards fix the acreage tax; the per diem is held', () => {
+    const r = capture('special-districts');
+    // Const. art. 11, sec. 236, on the Secretary of State's other print of the Constitution.
+    const title = 'Mississippi River Levee District Commissioner, Bolivar County';
+    expect(powers(r, MISSISSIPPI_LEVEE, title)).toEqual([
+      [
+        'property-tax-levy',
+        2,
+        'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf',
+        true,
+      ],
+    ]);
+    // No pay written (the Yazoo-Mississippi Delta per diem is held; this district's was not read).
+    const office = officeByTitle(r, MISSISSIPPI_LEVEE, title);
+    expect([office.pay_kind, office.pay_max_cents]).toEqual([null, null]);
+  });
+
+  it('courts: a county court hears evictions; the chancellors keep the unquoted defaults', () => {
+    const r = capture('courts');
+    const HARRISON = 'census:168569';
+    // 9-9-21(1) (2026 H.B. 1668's print): criminal matters assigned (2), unlawful entry and
+    // detainer exclusively (3).
+    const HB1668 = `${BILLS}2026/html/HB/1600-1699/HB1668IN.htm`;
+    expect(powers(r, HARRISON, 'Judge of the County Court of Harrison County')).toEqual([
+      ['bail-and-sentencing', 2, HB1668, true],
+      ['housing-court', 3, HB1668, true],
+    ]);
+    // Const. art. VI, sec. 159 names no power id: the type's two defaults, with no quote.
+    expect(powers(r, STATE, 'Chancellor of the First Chancery Court District')).toEqual([
+      ['bail-and-sentencing', 3, null, false],
+      ['housing-court', 2, null, false],
+    ]);
+    // 9-5-1: January 1 after the election (a 2026 chancellor takes office on 1 January 2027).
+    expect(startIn(r, 'chancellor-district-1', 2026)).toBe('2027-01-01');
+  });
+
+  it("party: a county committee member's temporary-committee qualifications and resignation", () => {
+    const r = capture('party');
+    const office = officeByTitle(
+      r,
+      HINDS_DEMOCRATIC,
+      'Hinds County Democratic Party Executive Committee Member',
+    );
+    // 23-15-1054(1) (Laws 2017, H.B. 467) replaces the Constitution's common qualified-elector row;
+    // 23-15-263(2) (2019 S.B. 2394's print) adds the resignation on qualifying.
+    const HB467 = `${BILLS}2017/html/HB/0400-0499/HB0467SG.htm`;
+    expect(
+      (office.eligibility ?? [])
+        .map((e) => [e.kind, e.source_url])
+        .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1)),
+    ).toEqual([
+      [
+        'other',
+        'https://www.sos.ms.gov/content/documents/Elections/Political%20Party%20Pamphlet.pdf',
+      ],
+      ['party_member', HB467],
+      ['registered_voter', HB467],
+      ['resign_to_run', `${BILLS}2019/html/SB/2300-2399/SB2394IN.htm`],
+    ]);
   });
 });

@@ -435,8 +435,14 @@ function stopFor(error: unknown): One | null {
   }
   if (error instanceof LegistarError) {
     switch (error.reason) {
+      // The browser path's per-host cap is a cap like the daily one.
       case 'daily_cap':
+      case 'host_cap':
         return { kind: 'stop', reason: 'budget' };
+      // A browser URL this run cannot read stops the host like a block (D-1005).
+      case 'needs_browser':
+      case 'local_only':
+        return { kind: 'stop', reason: 'blocked_host' };
       case 'blocked_host':
       case 'election_night':
       case 'election_night_pace':

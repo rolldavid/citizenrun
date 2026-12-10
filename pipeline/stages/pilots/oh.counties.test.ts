@@ -9,13 +9,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ohRules } from '@citizenrun/rules/states/oh';
 import { ohBaseRules } from '@citizenrun/rules/states/oh/base';
 import { ohCountiesPart } from '@citizenrun/rules/states/oh/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
-import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, PowerEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -135,6 +137,9 @@ const COMPLETED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
   sheriff: ['body_size', 'stagger', 'eligibility'],
   'county-recorder': ['body_size', 'stagger', 'pay'],
 };
+
+/** The fields the statute pass filled on a moved entry, each empty in the single file (D-942). */
+const STATUTE_PASS_FIELDS: readonly (keyof OfficeEntry)[] = ['powers'];
 
 /**
  * The corrections: the charters keep the prosecuting attorney elected in both charter counties
@@ -283,7 +288,7 @@ describe('Ohio counties fragment', () => {
       if (old === undefined || now === undefined) {
         throw new Error(`county.${key} is missing`);
       }
-      const completed = COMPLETED[key] ?? [];
+      const completed = [...(COMPLETED[key] ?? []), ...STATUTE_PASS_FIELDS];
       const corrected = CORRECTED[key] ?? {};
       for (const field of Object.keys(old) as (keyof OfficeEntry)[]) {
         if (completed.includes(field)) {
@@ -297,7 +302,13 @@ describe('Ohio counties fragment', () => {
         }
         expect(now[field], `${key}.${field}`).toEqual(old[field]);
       }
-      expect(Object.keys(now).sort(), key).toEqual(Object.keys(old).sort());
+      // The statute pass adds a term start (O-D), a key the single file never wrote.
+      expect(
+        Object.keys(now)
+          .filter((field) => field !== 'term_start')
+          .sort(),
+        key,
+      ).toEqual(Object.keys(old).sort());
     }
     // The fragment's county type holds the moved entries, then the added ones, in that order.
     expect([...after.keys()]).toEqual(COUNTY_KEYS);
@@ -461,5 +472,221 @@ describe('Ohio counties fragment', () => {
     // Sections the module does not compute stay "not known yet"; a charter sets its own pay.
     expect(pay('Mercer County Engineer')).toBeNull();
     expect(officeByTitle(SUMMIT_COUNTY, 'Summit County Executive').pay_annual_cents).toBeNull();
+  });
+});
+
+// The statute pass on the merged template (D-942): the powers the Revised Code and the charters
+// grant (PIPE-data-relevance, amendment A3) and the term starts they fix (O-D), expanded over the
+// same captured counties with the state's composed module. Every expected value is written by hand
+// from the cited sections.
+describe('Ohio statute pass, county', () => {
+  const TEMPLATE = join(TEMPLATES, 'oh');
+  let statute: PilotRun;
+  let merged: StateTemplate;
+
+  beforeAll(async () => {
+    statute = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: ohRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    merged = statute.template.template;
+  }, 60_000);
+
+  function countyEntry(key: string): OfficeEntry {
+    const entry = merged.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (entry === undefined) {
+      throw new Error(`county.${key} is missing`);
+    }
+    return entry;
+  }
+
+  type PowerRow = readonly [string, number, string | null, string | null];
+
+  function byPower(a: PowerRow, b: PowerRow): number {
+    return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+  }
+
+  function powerRows(jurisdictionKey: string, title: string): PowerRow[] {
+    const found = officesOf(statute, jurisdictionKey).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    const slug = found[0].slug;
+    return statute.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  function fromEntry(powers: readonly PowerEntry[]): PowerRow[] {
+    return powers.map((p): PowerRow => [p.power, p.relevance, p.quote, p.source_url]).sort(byPower);
+  }
+
+  it('statute powers carry their quotes', () => {
+    const cases: [string, string, string, [string, number][]][] = [
+      [
+        MERCER_COUNTY,
+        'Mercer County Board of Commissioners',
+        'county-commissioner',
+        [
+          ['assessment-appeals', 2], // R.C. 5715.02: one member of the board of revision
+          ['building-energy-codes', 2], // R.C. 307.37(B)(1)(a): within the state code
+          ['local-transport-funding', 2], // R.C. 5535.01(B): the county roads
+          ['police-jail-budget', 2], // R.C. 307.01(A): provides the jail
+          ['property-tax-levy', 2], // R.C. 5705.03(A): within the statute's limits
+          ['tax-abatements', 2], // R.C. 5709.63(B): with the township's or city's consent
+          ['zoning-land-use', 3], // R.C. 303.02(A): the unincorporated territory
+        ],
+      ],
+      [
+        MERCER_COUNTY,
+        'Mercer County Auditor',
+        'county-auditor',
+        [
+          ['assessment-appeals', 2], // R.C. 5715.02
+          ['property-assessment', 3], // R.C. 5713.01(A): the assessor of all real estate
+        ],
+      ],
+      [
+        MERCER_COUNTY,
+        'Mercer County Treasurer',
+        'county-treasurer',
+        [
+          ['assessment-appeals', 2], // R.C. 5715.02
+          ['public-fund-investment', 2], // R.C. 135.35(A), under the committee's policies
+        ],
+      ],
+      [
+        MERCER_COUNTY,
+        'Mercer County Prosecuting Attorney',
+        'prosecuting-attorney',
+        [['charging-decisions', 3]], // R.C. 309.08(A)
+      ],
+      [MERCER_COUNTY, 'Mercer County Sheriff', 'sheriff', [['jail-and-patrol', 3]]], // R.C. 341.01
+      [
+        SUMMIT_COUNTY,
+        'Summit County Executive',
+        'summit-county-executive',
+        [
+          ['assessment-appeals', 2], // charter sec. 2.03(4)
+          ['police-jail-budget', 2], // sec. 2.03(8): proposes the budget the council adopts
+          ['public-employee-bargaining', 2], // sec. 2.03(11): within the council's pay ranges
+        ],
+      ],
+      [
+        SUMMIT_COUNTY,
+        'Summit County Council, District 1',
+        'summit-council-district',
+        [
+          ['police-jail-budget', 2], // charter sec. 3.03(5): on the executive's proposal
+          ['property-tax-levy', 2], // charter sec. 3.01.1
+          ['public-employee-bargaining', 2], // sec. 3.03(10): the executive bargains
+        ],
+      ],
+      [
+        SUMMIT_COUNTY,
+        'Summit County Council, At Large',
+        'summit-council-at-large',
+        [
+          ['police-jail-budget', 2],
+          ['property-tax-levy', 2],
+          ['public-employee-bargaining', 2],
+        ],
+      ],
+      [
+        CUYAHOGA_COUNTY,
+        'Cuyahoga County Council, District 3',
+        'cuyahoga-council-district-3',
+        [['property-tax-levy', 2]], // charter art. III as Opinion 2009-051 reads it
+      ],
+    ];
+    for (const [jurisdiction, title, key, expected] of cases) {
+      const rows = powerRows(jurisdiction, title);
+      expect(
+        rows.map(([power, relevance]) => [power, relevance]),
+        title,
+      ).toEqual(expected);
+      // Each row carries its entry's quote and source in place of the national defaults.
+      expect(rows, title).toEqual(fromEntry(countyEntry(key).powers));
+      for (const [power, , quote, source] of rows) {
+        expect(quote, `${title} ${power}`).not.toBeNull();
+        expect(source, `${title} ${power}`).toMatch(
+          /^https:\/\/(codes\.ohio\.gov\/ohio-revised-code\/section-|co\.summitoh\.net\/|ohioattorneygeneral\.gov\/)/,
+        );
+      }
+    }
+    // The sheriff's quote, as R.C. 341.01 reads.
+    expect(powerRows(MERCER_COUNTY, 'Mercer County Sheriff')[0]?.[2]).toBe(
+      'The sheriff shall have charge of the county jail and all persons confined therein.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // Summit's fiscal officer (a county-treasurer office) has no power the pass could quote: the
+    // national default of its type, at low with no quote (D-319).
+    expect(countyEntry('summit-fiscal-officer').powers).toEqual([]);
+    expect(powerRows(SUMMIT_COUNTY, 'Summit County Fiscal Officer')).toEqual([
+      ['public-fund-investment', 2, null, null],
+    ]);
+    // A county-row-other office and a county executive with no quoted power have no default.
+    expect(powerRows(MERCER_COUNTY, 'Mercer County Recorder')).toEqual([]);
+    expect(powerRows(CUYAHOGA_COUNTY, 'Cuyahoga County Executive')).toEqual([]);
+    // The auditor's type defaults (election administration) are not carried: Ohio's boards of
+    // elections run elections (R.C. 3501.11).
+    expect(powerRows(MERCER_COUNTY, 'Mercer County Auditor').map(([power]) => power)).not.toContain(
+      'election-administration',
+    );
+  });
+
+  it('terms start as the law says', () => {
+    type Rule = NonNullable<OfficeEntry['term_start']>['value'];
+    const firstMonday = (month: number): Rule => ({
+      month,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    });
+    const january1: Rule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    // [key, rule, an election year, the term's first day]
+    const cases: [string, Rule, number, string][] = [
+      // R.C. 319.01, "the second Monday in March"; Franklin County's 2026 schedule: 3-8-2027.
+      [
+        'county-auditor',
+        { month: 3, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 },
+        2026,
+        '2027-03-08',
+      ],
+      // R.C. 321.01; Franklin County's 2024 schedule: 9-1-2025.
+      ['county-treasurer', firstMonday(9), 2024, '2025-09-01'],
+      // R.C. 309.01, 311.01(A), 317.01, 2303.01, 315.01, 313.01(A); the 2024 schedule: 1-6-2025.
+      ['prosecuting-attorney', firstMonday(1), 2024, '2025-01-06'],
+      ['sheriff', firstMonday(1), 2024, '2025-01-06'],
+      ['county-recorder', firstMonday(1), 2024, '2025-01-06'],
+      ['clerk-of-courts', firstMonday(1), 2024, '2025-01-06'],
+      ['county-engineer', firstMonday(1), 2024, '2025-01-06'],
+      ['county-coroner', firstMonday(1), 2024, '2025-01-06'],
+      // Summit County Charter secs. 2.01, 3.01.1 and 4.01(2)(c): January 1.
+      ['summit-county-executive', january1, 2024, '2025-01-01'],
+      ['summit-council-at-large', january1, 2026, '2027-01-01'],
+      ['summit-council-district', january1, 2024, '2025-01-01'],
+      ['summit-fiscal-officer', january1, 2024, '2025-01-01'],
+    ];
+    for (const [key, rule, year, first] of cases) {
+      const termStart = countyEntry(key).term_start;
+      expect(termStart?.value, key).toEqual(rule);
+      expect(termStartDate(rule, year), key).toBe(first);
+    }
+    expect(countyEntry('sheriff').term_start?.citation).toBe('R.C. 311.01(A)');
+    // R.C. 305.01 starts the commissioners' terms on January 1, 2 and 3 by seat; one rule per
+    // entry cannot hold three days, so none is written. Cuyahoga's charter was not readable.
+    expect(countyEntry('county-commissioner').term_start).toBeNull();
+    expect(countyEntry('cuyahoga-county-executive').term_start).toBeNull();
+    expect(countyEntry('cuyahoga-council-district-1').term_start).toBeNull();
   });
 });

@@ -22,6 +22,7 @@ export type StageId =
   | 's03-pay'
   | 's04-expand'
   | 's05-deadlines'
+  | 's05-finance-reports'
   | 's06-crawl'
   | 's06-extract'
   | 's07-results'
@@ -33,12 +34,18 @@ export type StageId =
   | 's07-funding'
   | 's07-registration'
   | 's08-filings'
+  | 's08-campaign-links'
   | 's09-people'
   | 's09-local'
   | 's11-lean'
   | 's12-forms'
   | 's10-derive'
-  | 's10-bundle';
+  | 's10-bundle'
+  | 's13-records-congress'
+  | 's13-records-openstates'
+  | 's13-records'
+  | 's13-own-words'
+  | 's13-records-documents';
 
 /** A two-letter state code, validated with StateCodeSchema; `US` is the code of the national steps. */
 export type StateCode = string;
@@ -63,9 +70,17 @@ export type StageModule = {
   states(ctx: RunContext): Promise<readonly StateCode[]>;
   /** Process one state (or 'US' for national steps); write stage-out files; return counts. */
   run(ctx: RunContext, state: StateCode, opts: StageOptions): Promise<StageResult>;
+  /**
+   * Called once after the state's `_meta.json` is written; never after a failure, a skip or a
+   * dry run. A stage writes the state it keeps beside its output here, so that state is never
+   * newer than the output it describes.
+   */
+  afterCommit?(ctx: RunContext, state: StateCode): Promise<void>;
 };
 
 export type StageResult = {
+  /** The state had nothing to do: its parts are deleted and its last output is kept (PIPE-runner rule 4). */
+  readonly skipped?: true;
   readonly files: readonly { name: string; rows: number; sha256: string }[];
   readonly checks: readonly { name: string; passed: boolean; detail: string }[];
   readonly datasets: Readonly<
@@ -96,10 +111,21 @@ export interface StageOutput {
       | AsyncIterable<Readonly<Record<string, unknown>>>
       | Iterable<Readonly<Record<string, unknown>>>,
   ): Promise<{ name: string; rows: number; sha256: string }>;
+  /**
+   * Writes one JSON file `<name>` (`report.json`) for the state, validated with `schema` before any
+   * byte is written, through the same part-then-final path; `_meta.json` lists it with `rows: 1`.
+   * The runner's writer always has it; it is optional only so a test's stub writer may leave it out.
+   */
+  writeJson?<T>(
+    name: string,
+    value: T,
+    schema: z.ZodType<T>,
+  ): Promise<{ name: string; rows: 1; sha256: string }>;
 }
 
 const FileEntrySchema = z.strictObject({
-  name: z.string().regex(/^[a-z0-9_]+$/),
+  /** An NDJSON file's name without `.ndjson.gz`, or a JSON file's whole name (`report.json`). */
+  name: z.string().regex(/^([a-z0-9_]+|[a-z0-9][a-z0-9_-]*\.json)$/),
   rows: z.int().min(0),
   sha256: Hex64Schema,
 });
@@ -119,6 +145,7 @@ const StageIdSchema = z.enum([
   's03-pay',
   's04-expand',
   's05-deadlines',
+  's05-finance-reports',
   's06-crawl',
   's06-extract',
   's07-results',
@@ -130,12 +157,18 @@ const StageIdSchema = z.enum([
   's07-funding',
   's07-registration',
   's08-filings',
+  's08-campaign-links',
   's09-people',
   's09-local',
   's11-lean',
   's12-forms',
   's10-derive',
   's10-bundle',
+  's13-records-congress',
+  's13-records-openstates',
+  's13-records',
+  's13-own-words',
+  's13-records-documents',
 ]);
 
 /** `stage-out/<stage>/<ST>/_meta.json`, written last (run semantics 1). */
@@ -179,7 +212,7 @@ export type StageFailed = z.infer<typeof StageFailedSchema>;
 
 export type StateRunSummary = {
   readonly state: string;
-  readonly status: 'done' | 'failed';
+  readonly status: 'done' | 'failed' | 'skipped';
   readonly durationMs: number;
   readonly files: readonly { name: string; rows: number; sha256: string }[];
   readonly failedChecks: readonly string[];
@@ -257,7 +290,14 @@ export function createRunContext(opts: {
 
 const FILE_SUFFIX = '.ndjson.gz';
 const NDJSON_GZ_TYPE = 'application/gzip';
+const JSON_TYPE = 'application/json';
 const FILE_NAME = /^[a-z0-9_]+$/;
+const JSON_FILE_NAME = /^[a-z0-9][a-z0-9_-]*\.json$/;
+
+/** The object name of a listed stage file: a JSON file keeps its name, an NDJSON file gains `.ndjson.gz`. */
+export function stageFileObjectName(name: string): string {
+  return JSON_FILE_NAME.test(name) ? name : `${name}${FILE_SUFFIX}`;
+}
 
 function gitSha(): string | null {
   try {
@@ -282,7 +322,13 @@ function errorClass(error: unknown): string {
   return error instanceof Error ? error.name.slice(0, 100) : 'UnknownError';
 }
 
-type Written = { name: string; rows: number; sha256: string; partKey: string };
+type Written = {
+  name: string;
+  rows: number;
+  sha256: string;
+  partKey: string;
+  contentType: string;
+};
 
 function createOutput(
   bucket: DataBucket,
@@ -299,7 +345,7 @@ function createOutput(
       const partKey = bucketKeys.stagePart(stage, state, `${name}${FILE_SUFFIX}`, runId);
       const writer = new NdjsonGzWriter();
       const upload = bucket.putStream(partKey, writer.readable, NDJSON_GZ_TYPE);
-      const entry: Written = { name, rows: 0, sha256: '', partKey };
+      const entry: Written = { name, rows: 0, sha256: '', partKey, contentType: NDJSON_GZ_TYPE };
       written.push(entry);
       const fill = async () => {
         for await (const row of rows as AsyncIterable<Readonly<Record<string, unknown>>>) {
@@ -314,6 +360,20 @@ function createOutput(
       entry.rows = result.rows;
       entry.sha256 = result.sha256;
       return { name, rows: result.rows, sha256: result.sha256 };
+    },
+    async writeJson(name, value, schema) {
+      if (!JSON_FILE_NAME.test(name) || written.some((file) => file.name === name)) {
+        throw new StageOutputNameError(`a stage writes each file name once: ${name}`);
+      }
+      // Validated before any part is written.
+      schema.parse(value);
+      const bytes = Buffer.from(JSON.stringify(value));
+      const partKey = bucketKeys.stagePart(stage, state, name, runId);
+      const entry: Written = { name, rows: 1, sha256: '', partKey, contentType: JSON_TYPE };
+      written.push(entry);
+      const result = await bucket.putBytes(partKey, bytes, JSON_TYPE);
+      entry.sha256 = result.sha256;
+      return { name, rows: 1, sha256: result.sha256 };
     },
   };
 }
@@ -392,6 +452,23 @@ export async function runStage(
     }
 
     const files = written.map(({ name, rows, sha256 }) => ({ name, rows, sha256 }));
+    if (result.skipped === true) {
+      // PIPE-runner rule 4: a skipped state keeps its last output and counts as succeeded.
+      if (!opts.dryRun) {
+        await deleteParts(ctx.bucket, written);
+      }
+      const durationMs = Date.now() - started.getTime();
+      ctx.log.info('stage.skipped', { ...base, durationMs, dryRun: opts.dryRun });
+      summaries.push({
+        state,
+        status: 'skipped',
+        durationMs,
+        files: [],
+        failedChecks: [],
+        errorClass: null,
+      });
+      continue;
+    }
     const failedBlocking = result.checks
       .filter((check) => !check.passed && isBlocking(module, check))
       .map((check) => check.name);
@@ -433,9 +510,9 @@ export async function runStage(
           throw new StageOutputMissingError(module.id, state, file.name);
         }
         await ctx.bucket.putStream(
-          bucketKeys.stageOut(module.id, state, `${file.name}${FILE_SUFFIX}`),
+          bucketKeys.stageOut(module.id, state, stageFileObjectName(file.name)),
           part.body,
-          NDJSON_GZ_TYPE,
+          file.contentType,
         );
       }
       await deleteParts(ctx.bucket, written);
@@ -455,6 +532,44 @@ export async function runStage(
         datasets: { ...result.datasets },
       };
       await ctx.bucket.putJson(bucketKeys.stageMeta(module.id, state), meta, StageMetaSchema);
+      if (module.afterCommit !== undefined) {
+        try {
+          await module.afterCommit(ctx, state);
+        } catch (error) {
+          // The output is committed; the state it keeps beside it is not, so the state fails.
+          const durationMs = Date.now() - started.getTime();
+          const storeStatus = storeHttpStatus(error);
+          ctx.log.error('stage.failed', {
+            ...base,
+            durationMs,
+            errorClass: errorClass(error),
+            afterCommit: true,
+            ...(storeStatus === null ? {} : { storeStatus }),
+          });
+          await ctx.bucket.putJson(
+            bucketKeys.stageFailed(module.id, state, ctx.runId),
+            {
+              stage: module.id,
+              state,
+              run_id: ctx.runId,
+              started_at: started.toISOString(),
+              finished_at: new Date().toISOString(),
+              error: errorClass(error),
+              checks: [],
+            },
+            StageFailedSchema,
+          );
+          summaries.push({
+            state,
+            status: 'failed',
+            durationMs,
+            files,
+            failedChecks: [],
+            errorClass: errorClass(error),
+          });
+          continue;
+        }
+      }
     }
     const fileRows: Record<string, number> = {};
     for (const file of files) {
@@ -471,10 +586,11 @@ export async function runStage(
     });
   }
   const done = summaries.filter((summary) => summary.status === 'done');
+  const failed = summaries.filter((summary) => summary.status === 'failed');
   // PIPE-run-records: the run's record counts the states and the rows kept.
   addRunCounts({
     states_done: done.length,
-    states_failed: summaries.length - done.length,
+    states_failed: failed.length,
     rows_written: done.reduce(
       (sum, summary) => sum + summary.files.reduce((rows, file) => rows + file.rows, 0),
       0,
@@ -518,7 +634,9 @@ export async function* readStageRows<T>(
   if (entry === undefined) {
     throw new StageOutputMissingError(stage, state, name);
   }
-  const found = await bucket.getStream(bucketKeys.stageOut(stage, state, `${name}${FILE_SUFFIX}`));
+  const found = await bucket.getStream(
+    bucketKeys.stageOut(stage, state, stageFileObjectName(name)),
+  );
   if (found === null) {
     throw new StageOutputMissingError(stage, state, name);
   }
@@ -546,7 +664,7 @@ export async function verifyStageOutput(
   }
   for (const file of meta.files) {
     const found = await bucket.getStream(
-      bucketKeys.stageOut(stage, state, `${file.name}${FILE_SUFFIX}`),
+      bucketKeys.stageOut(stage, state, stageFileObjectName(file.name)),
     );
     if (found === null) {
       return false;

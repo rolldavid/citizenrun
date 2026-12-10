@@ -1,5 +1,7 @@
 import {
+  aiSpend,
   authChallenges,
+  bannedIdentities,
   bundleChanges,
   dataExports,
   dataOpsRuns,
@@ -7,10 +9,14 @@ import {
   dataOwnerUploads,
   fieldReports,
   emailCodes,
+  legalHolds,
+  moderationFlags,
   notifications,
   pushTickets,
   pushTokens,
   rateLimits,
+  removalRequests,
+  reports,
   reservedHandles,
   searchLog,
   sessions,
@@ -25,19 +31,27 @@ import {
   getTestDb,
   getTestObject,
   idAt,
+  insertAiSpend,
   insertAppEvent,
+  insertBannedIdentity,
   insertBundleChange,
   insertClientError,
   insertDataBundle,
   insertDataExport,
   insertFieldReport,
+  insertLegalHold,
+  insertModerationFlag,
   insertNotification,
+  insertPost,
+  insertPostMedia,
   insertPushTicket,
   insertPushToken,
   insertRateCounter,
   insertRecordHold,
   insertRecordOverride,
   insertRecordReport,
+  insertRemovalRequest,
+  insertReport,
   insertSearchLogRow,
   insertTileVersion,
   insertUpload,
@@ -89,6 +103,13 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   N15: 'N15 deletes tile prefixes that are not served',
   N16: 'N16 push tokens unseen for 180 days are deleted',
   N17: 'N17 notifications are kept 180 days',
+  N18: "N18 deletes a removed post's objects at 31 days and keeps them at 29",
+  N19: 'N19 deletes a report decided 366 days ago and keeps one at 364',
+  N20: 'N20 deletes flags resolved a year ago and allow verdicts after 90 days',
+  N21: "N21 clears a request's contact fields a year after the decision and keeps the number, kind and dates",
+  N22: 'N22 deletes an under_18 ban at a year and keeps a spam ban',
+  N23: 'N23 deletes ai_spend of 25 months ago and keeps 23',
+  N24: 'N24 raises legal_hold_expiring for an expired active hold, once a week, and deletes nothing',
   N31: 'N31 record reports a year after the decision',
   N32: 'N32 record holds a year after their release',
   N33: 'N33 record overrides a year after their retirement',
@@ -133,6 +154,8 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   elections: 'permanent',
   results: 'permanent',
   elector_contests: 'permanent',
+  finance_report_deadlines: 'permanent',
+  campaign_links: 'permanent',
   people: 'permanent',
   parties: 'permanent',
   person_aliases: 'permanent',
@@ -192,12 +215,13 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   position_claims: { none: 'replaced by each records bundle load' },
   position_claim_evidence: { none: 'replaced by each records bundle load' },
   person_quotes: { none: 'replaced by each records bundle load' },
+  person_documents: { none: 'replaced by each records bundle load' },
   person_replies: 'until_account_deleted',
   record_scope_rules: 'permanent',
   // The switches, the removal log and the dispute tables.
   app_flags: 'permanent',
   suppressions: 'permanent',
-  removal_requests: { none: 'pending: cleanup rule' },
+  removal_requests: { rules: ['N21'] },
   record_reports: { rules: ['N31'] },
   record_holds: { rules: ['N32'] },
   record_overrides: { rules: ['N33'] },
@@ -216,12 +240,12 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   likes: { none: 'kept until unliked or either account is deleted' },
   comments: { none: 'kept until deleted by its author, the post author or with an account' },
   blocks: { none: 'kept until unblocked or either account is deleted' },
-  posts: { none: 'pending: cleanup rule' },
-  reports: { none: 'pending: cleanup rule' },
-  moderation_flags: { none: 'pending: cleanup rule' },
-  banned_identities: { none: 'pending: cleanup rule' },
-  ai_spend: { none: 'pending: cleanup rule' },
-  legal_holds: { none: 'pending: cleanup rule' },
+  posts: { rules: ['N18'] },
+  reports: { rules: ['N19'] },
+  moderation_flags: { rules: ['N20'] },
+  banned_identities: { rules: ['N22'] },
+  ai_spend: { rules: ['N23'] },
+  legal_holds: { rules: ['N24'] },
 };
 
 let sequence = 0;
@@ -482,6 +506,24 @@ async function insertUnfinishedUser(createdAt: Date): Promise<string> {
 
 async function putObject(key: string): Promise<void> {
   await putTestObject('media', key, new TextEncoder().encode('fixture object'), 'image/jpeg');
+}
+
+// A removed post whose one photo has its two objects in `media` and its original under incoming/.
+async function insertRemovedPostWithMedia(
+  removedAt: Date,
+): Promise<{ postId: string; keys: string[]; uploadId: string; originalKey: string }> {
+  const post = await insertPost(getTestDb(), { status: 'removed', removedAt });
+  const upload = await insertUpload(getTestDb(), {
+    userId: post.authorId,
+    purpose: 'post',
+    consumedAt: removedAt,
+  });
+  const media = await insertPostMedia(getTestDb(), { postId: post.id, uploadId: upload.id });
+  const keys = [media.objectKey, ...(media.thumbKey === null ? [] : [media.thumbKey])];
+  for (const key of [...keys, upload.key]) {
+    await putObject(key);
+  }
+  return { postId: post.id, keys: keys.sort(), uploadId: upload.id, originalKey: upload.key };
 }
 
 // One tile object under the prefix of `version`, at an offices tile key.
@@ -1531,6 +1573,319 @@ describe('J-cleanup.retention', () => {
     expect(ruleRows()['N17']).toBe(1);
   });
 
+  it(RULE_CASES.N18, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const gone = await insertRemovedPostWithMedia(shift(now, -31 * DAY_MS));
+    const kept = await insertRemovedPostWithMedia(shift(now, -29 * DAY_MS));
+    // Past the 60-day window an earlier run already emptied the post: it is not read again.
+    const past = await insertRemovedPostWithMedia(shift(now, -61 * DAY_MS));
+    const live = await insertPost(getTestDb(), { createdAt: shift(now, -40 * DAY_MS) });
+    await putObject(`posts/${live.id}/fixture/1080.jpg`);
+
+    await runScope('nightly', clock);
+
+    expect(await listTestKeys('media', `posts/${gone.postId}/`)).toEqual([]);
+    expect(await objectExists(gone.originalKey)).toBe(false);
+    const [marked] = await getTestDb()
+      .select({ objectDeletedAt: uploads.objectDeletedAt })
+      .from(uploads)
+      .where(eq(uploads.id, gone.uploadId));
+    expect(marked?.objectDeletedAt?.getTime()).toBe(now.getTime());
+    for (const other of [kept, past]) {
+      expect(await listTestKeys('media', `posts/${other.postId}/`)).toEqual(other.keys);
+      expect(await objectExists(other.originalKey)).toBe(true);
+      const [row] = await getTestDb()
+        .select({ objectDeletedAt: uploads.objectDeletedAt })
+        .from(uploads)
+        .where(eq(uploads.id, other.uploadId));
+      expect(row?.objectDeletedAt).toBeNull();
+    }
+    expect(await listTestKeys('media', `posts/${live.id}/`)).toHaveLength(1);
+    // The two derivatives and the original's row.
+    expect(ruleRows()['N18']).toBe(3);
+    // The rows stay: a removed post is kept, only its media goes.
+    expect(await count('posts')).toBe(4);
+  });
+
+  it(RULE_CASES.N19, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const gone = await insertReport(getTestDb(), {
+      status: 'actioned',
+      decidedAt: shift(now, -366 * DAY_MS - HOUR_MS),
+    });
+    const kept = await insertReport(getTestDb(), {
+      status: 'dismissed',
+      decidedAt: shift(now, -364 * DAY_MS),
+    });
+    const open = await insertReport(getTestDb(), { createdAt: shift(now, -3 * 365 * DAY_MS) });
+
+    await runScope('nightly', clock);
+
+    const ids = new Set(
+      (await getTestDb().select({ id: reports.id }).from(reports)).map((row) => row.id),
+    );
+    expect({ gone: ids.has(gone.id), kept: ids.has(kept.id), open: ids.has(open.id) }).toEqual({
+      gone: false,
+      kept: true,
+      open: true,
+    });
+    expect(ruleRows()['N19']).toBe(1);
+  });
+
+  it('N19 clears context at 91 days and keeps it at 89', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const context = { fixture: true };
+    const cleared = await insertReport(getTestDb(), {
+      status: 'actioned',
+      decidedAt: shift(now, -91 * DAY_MS),
+      context,
+    });
+    const kept = await insertReport(getTestDb(), {
+      status: 'actioned',
+      decidedAt: shift(now, -89 * DAY_MS),
+      context,
+    });
+    const open = await insertReport(getTestDb(), { context });
+
+    await runScope('nightly', clock);
+
+    const rows = await getTestDb()
+      .select({
+        id: reports.id,
+        context: reports.context,
+        contextClearedAt: reports.contextClearedAt,
+      })
+      .from(reports);
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    expect(byId.get(cleared.id)).toEqual({ id: cleared.id, context: null, contextClearedAt: now });
+    expect(byId.get(kept.id)).toEqual({ id: kept.id, context, contextClearedAt: null });
+    expect(byId.get(open.id)).toEqual({ id: open.id, context, contextClearedAt: null });
+    expect(ruleRows()['N19']).toBe(1);
+  });
+
+  it('N19 clears reporter_addr_hash of a decided report', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const decided = await insertReport(getTestDb(), {
+      status: 'dismissed',
+      decidedAt: shift(now, -MINUTE_MS),
+      reporterAddrHash: fixture('addr-hash'),
+    });
+    const open = await insertReport(getTestDb(), { reporterAddrHash: fixture('addr-hash') });
+
+    await runScope('nightly', clock);
+
+    const rows = await getTestDb()
+      .select({ id: reports.id, hash: reports.reporterAddrHash })
+      .from(reports);
+    const byId = new Map(rows.map((row) => [row.id, row.hash]));
+    expect(byId.get(decided.id)).toBeNull();
+    expect(byId.get(open.id)).toBe(open.reporterAddrHash);
+    expect(ruleRows()['N19']).toBe(1);
+  });
+
+  it(RULE_CASES.N20, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const yearGone = await insertModerationFlag(getTestDb(), {
+      resolution: 'removed',
+      resolvedAt: shift(now, -366 * DAY_MS - HOUR_MS),
+    });
+    const yearKept = await insertModerationFlag(getTestDb(), {
+      resolution: 'released',
+      resolvedAt: shift(now, -364 * DAY_MS),
+    });
+    const allowGone = await insertModerationFlag(getTestDb(), {
+      verdict: 'allow',
+      source: 'ai',
+      resolvedAt: shift(now, -91 * DAY_MS),
+    });
+    const allowKept = await insertModerationFlag(getTestDb(), {
+      verdict: 'allow',
+      source: 'ai',
+      resolvedAt: shift(now, -89 * DAY_MS),
+    });
+    const open = await insertModerationFlag(getTestDb(), {
+      createdAt: shift(now, -3 * 365 * DAY_MS),
+    });
+
+    await runScope('nightly', clock);
+
+    const ids = new Set(
+      (await getTestDb().select({ id: moderationFlags.id }).from(moderationFlags)).map(
+        (row) => row.id,
+      ),
+    );
+    expect({
+      yearGone: ids.has(yearGone.id),
+      yearKept: ids.has(yearKept.id),
+      allowGone: ids.has(allowGone.id),
+      allowKept: ids.has(allowKept.id),
+      open: ids.has(open.id),
+    }).toEqual({ yearGone: false, yearKept: true, allowGone: false, allowKept: true, open: true });
+    expect(ruleRows()['N20']).toBe(2);
+  });
+
+  it(RULE_CASES.N21, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const yearAgo = yearsBefore(now, 1);
+    const details = {
+      statement: `Fixture statement ${marker()}`,
+      description: `Fixture description ${marker()}`,
+    };
+    const cleared = await insertRemovalRequest(getTestDb(), {
+      ...details,
+      status: 'upheld',
+      decidedAt: shift(yearAgo, -MINUTE_MS),
+    });
+    const kept = await insertRemovalRequest(getTestDb(), {
+      ...details,
+      status: 'rejected',
+      decidedAt: shift(yearAgo, MINUTE_MS),
+    });
+    const open = await insertRemovalRequest(getTestDb(), {
+      ...details,
+      receivedAt: shift(now, -3 * 365 * DAY_MS),
+    });
+
+    await runScope('nightly', clock);
+
+    const rows = await getTestDb().select().from(removalRequests);
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    expect(byId.get(cleared.id)).toEqual({
+      ...cleared,
+      requesterName: null,
+      requesterContact: null,
+      statement: null,
+      description: null,
+    });
+    // The number, kind, status and dates stay.
+    expect(byId.get(cleared.id)?.number).toBe(cleared.number);
+    expect(byId.get(kept.id)).toEqual(kept);
+    expect(byId.get(open.id)).toEqual(open);
+    expect(ruleRows()['N21']).toBe(1);
+  });
+
+  it(RULE_CASES.N22, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const gone = await insertBannedIdentity(getTestDb(), {
+      reason: 'under_18',
+      createdAt: shift(now, -366 * DAY_MS - HOUR_MS),
+    });
+    const young = await insertBannedIdentity(getTestDb(), {
+      reason: 'under_18',
+      createdAt: shift(now, -364 * DAY_MS),
+    });
+    const spam = await insertBannedIdentity(getTestDb(), {
+      reason: 'spam',
+      kind: 'email',
+      createdAt: shift(now, -3 * 365 * DAY_MS),
+    });
+
+    await runScope('nightly', clock);
+
+    const left = (
+      await getTestDb().select({ hash: bannedIdentities.identityHash }).from(bannedIdentities)
+    ).map((row) => row.hash);
+    expect(left.sort()).toEqual([young.identityHash, spam.identityHash].sort());
+    expect(left).not.toContain(gone.identityHash);
+    expect(ruleRows()['N22']).toBe(1);
+  });
+
+  it(RULE_CASES.N23, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const gone = await insertAiSpend(getTestDb(), { month: isoDay(monthStart(now, 25)) });
+    const edge = await insertAiSpend(getTestDb(), { month: isoDay(monthStart(now, 24)) });
+    const kept = await insertAiSpend(getTestDb(), { month: isoDay(monthStart(now, 23)) });
+
+    await runScope('nightly', clock);
+
+    const ids = (await getTestDb().select({ id: aiSpend.id }).from(aiSpend)).map((row) => row.id);
+    expect(ids.sort()).toEqual([edge.id, kept.id].sort());
+    expect(ids).not.toContain(gone.id);
+    expect(ruleRows()['N23']).toBe(1);
+  });
+
+  it(RULE_CASES.N24, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const first = await insertLegalHold(getTestDb(), {
+      expiresAt: shift(now, -MINUTE_MS),
+      objectKeys: [`holds/${newId()}/original.jpg`],
+    });
+    const second = await insertLegalHold(getTestDb(), { expiresAt: shift(now, -30 * DAY_MS) });
+    const legalKey = first.objectKeys[0] ?? '';
+    await putTestObject('legal', legalKey, new TextEncoder().encode('fixture'), 'image/jpeg');
+    const before = await getTestDb().select().from(legalHolds);
+
+    await runScope('nightly', clock);
+
+    // One alert per hold, each under its own throttle key.
+    const alerts = await peekQueue('ops.alert');
+    expect(
+      alerts
+        .map((alert) => ({ data: alert.data, key: alert.singletonKey }))
+        .sort((a, b) => (a.key ?? '').localeCompare(b.key ?? '')),
+    ).toEqual(
+      [first.id, second.id]
+        .map((holdId) => ({
+          data: { kind: 'legal_hold_expiring', values: { holdId } },
+          key: `legal_hold:${holdId}`,
+        }))
+        .sort((a, b) => a.key.localeCompare(b.key)),
+    );
+    expect(ruleRows()['N24']).toBe(2);
+
+    // The next night, within the week, raises nothing more.
+    captureLogs().clear();
+    await runScope('nightly', clock);
+    expect(await peekQueue('ops.alert')).toHaveLength(2);
+    expect(ruleRows()['N24']).toBe(0);
+
+    // Nothing is deleted or changed.
+    expect(await getTestDb().select().from(legalHolds)).toEqual(before);
+    expect(await getTestObject('legal', legalKey)).not.toBeNull();
+  });
+
+  it('a destroyed or unexpired hold raises nothing', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    await insertLegalHold(getTestDb(), {
+      status: 'destroyed',
+      expiresAt: shift(now, -DAY_MS),
+    });
+    await insertLegalHold(getTestDb(), { expiresAt: shift(now, MINUTE_MS) });
+
+    await runScope('nightly', clock);
+
+    expect(await peekQueue('ops.alert')).toEqual([]);
+    expect(ruleRows()['N24']).toBe(0);
+    expect(await count('legal_holds')).toBe(2);
+  });
+
+  it('replay entries under replay/ are not touched', async () => {
+    const clock = new FakeClock();
+    const old = isoDay(shift(clock.now(), -400 * DAY_MS));
+    const keys = [
+      `replay/deletions/${old}/${newId()}.json`,
+      `replay/moderation/${old}/${newId()}.json`,
+    ];
+    for (const key of keys) {
+      await putTestObject('backups', key, new TextEncoder().encode('{}'), 'application/json');
+    }
+
+    await runScope('hourly', clock);
+    await runScope('nightly', clock);
+
+    expect(await listTestKeys('backups', 'replay/')).toEqual([...keys].sort());
+  });
+
   it(RULE_CASES.H10, async () => {
     const clock = new FakeClock();
     const now = clock.now();
@@ -1745,6 +2100,27 @@ describe('J-cleanup.retention', () => {
     await insertDataOpsRun(now);
     await insertDataOpsSnapshot(shift(now, -31 * DAY_MS));
     await insertDataOpsSnapshot(now);
+    // N3 runs before N18, so the original N18 marks has a recent id and outlives a second run.
+    await insertRemovedPostWithMedia(shift(now, -31 * DAY_MS));
+    await insertRemovedPostWithMedia(shift(now, -DAY_MS));
+    await insertReport(getTestDb(), { status: 'dismissed', decidedAt: yearsBefore(now, 2) });
+    await insertReport(getTestDb(), { status: 'dismissed', decidedAt: now });
+    await insertModerationFlag(getTestDb(), {
+      resolution: 'released',
+      resolvedAt: yearsBefore(now, 2),
+    });
+    await insertModerationFlag(getTestDb(), { resolution: 'released', resolvedAt: now });
+    await insertRemovalRequest(getTestDb(), { status: 'upheld', decidedAt: yearsBefore(now, 2) });
+    await insertRemovalRequest(getTestDb(), { status: 'upheld', decidedAt: now });
+    await insertBannedIdentity(getTestDb(), {
+      reason: 'under_18',
+      createdAt: yearsBefore(now, 2),
+    });
+    await insertBannedIdentity(getTestDb(), { reason: 'under_18', createdAt: now });
+    await insertAiSpend(getTestDb(), { month: isoDay(monthStart(now, 30)) });
+    await insertAiSpend(getTestDb(), { month: isoDay(monthStart(now, 0)) });
+    await insertLegalHold(getTestDb(), { expiresAt: shift(now, -DAY_MS) });
+    await insertLegalHold(getTestDb(), { expiresAt: shift(now, DAY_MS) });
 
     const tables = Object.keys(RETENTION_CLASSIFICATION).filter(
       (table) => table !== 'spatial_ref_sys',
@@ -1802,6 +2178,13 @@ describe('J-cleanup.retention', () => {
       'N15',
       'N16',
       'N17',
+      'N18',
+      'N19',
+      'N20',
+      'N21',
+      'N22',
+      'N23',
+      'N24',
       'N31',
       'N32',
       'N33',
@@ -1842,6 +2225,7 @@ describe('J-cleanup.retention', () => {
         }
       } else if (typeof classification === 'object') {
         expect(classification.none.trim().length, table).toBeGreaterThan(0);
+        expect(classification.none.startsWith('pending:'), table).toBe(false);
       }
     }
     expect(unknownRules).toEqual([]);

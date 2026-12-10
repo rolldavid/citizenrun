@@ -14,6 +14,7 @@ import {
   allowedHostsFor,
   bodyStageShown,
   claimKey,
+  documentsShown,
   fundingNoneKey,
   fundingShown,
   itemUrl,
@@ -112,6 +113,7 @@ const RECORD_TARGET_TYPES = [
   'person_quote',
   'topic_line',
   'entity_topic_link',
+  'person_document',
 ] as const;
 type RecordOnlyTargetType = (typeof RECORD_TARGET_TYPES)[number];
 const RECORD_TARGET_SET: ReadonlySet<string> = new Set(RECORD_TARGET_TYPES);
@@ -886,6 +888,60 @@ async function resolvePersonQuote(
   };
 }
 
+/** A person document's key (12a 1.3): `doc:<source id>:<document id>`. */
+const PERSON_DOCUMENT_KEY = /^doc:[a-z0-9-]+:[A-Za-z0-9._-]{1,120}$/;
+
+async function resolvePersonDocument(
+  tx: Db | Tx,
+  ctx: RecordContext,
+  targetKey: string,
+): Promise<ResolvedTarget> {
+  if (!PERSON_DOCUMENT_KEY.test(targetKey)) {
+    return recordMissing('person_document', targetKey);
+  }
+  // index: person_documents_source_key_key, people_pkey
+  const [row] = await tx.execute<{
+    id: string;
+    person_id: string;
+    document_url: string;
+    source_url: string;
+    slug: string;
+  }>(
+    sql`select d.id, d.person_id, d.document_url, d.source_url, p.slug
+        from person_documents d
+        join people p on p.id = d.person_id
+        where d.source_key = ${targetKey}`,
+    'objects',
+  );
+  if (row === undefined) {
+    return recordMissing('person_document', targetKey);
+  }
+  const target = { targetType: 'person_document' as const, targetKey };
+  const shows =
+    documentsShown(ctx, true) && !withdrawn(await activeOverridesFor(tx, [target]), target);
+  return {
+    ...NO_RECORD_FIELDS,
+    ...target,
+    targetId: row.id,
+    personId: row.person_id,
+    personIds: [row.person_id],
+    personSlug: row.slug,
+    entityId: null,
+    committeeFecId: null,
+    cycle: null,
+    exists: true,
+    shows,
+    // The cited page must be on the document's own hosts: the filed document's or its listing's.
+    allowedHosts: allowedHostsFor('person_document', {
+      ...NO_HOST_FACTS,
+      documentHosts: hostsOf([row.document_url, row.source_url]),
+    }),
+    clockPersonIds: [row.person_id],
+    // A person document has no item link (E-REC-11): it is reported by its target alone.
+    itemUrl: null,
+  };
+}
+
 async function resolveTopicLine(
   tx: Db | Tx,
   ctx: RecordContext,
@@ -1026,6 +1082,8 @@ export async function resolveRecordTarget(
       return resolveTopicLine(tx, ctx, target.targetKey);
     case 'entity_topic_link':
       return resolveEntityTopicLink(tx, ctx, target.targetKey);
+    case 'person_document':
+      return resolvePersonDocument(tx, ctx, target.targetKey);
   }
 }
 

@@ -3,11 +3,26 @@
 // to `reports/funding/<version>/`, each queue under `queues/`. Ids, codes, counts, dates and cents
 // only: no individual's name, transaction id or memo text reaches any of these files. Pure.
 import { IsoDateSchema, IsoInstantSchema } from '@citizenrun/shared';
-import { CycleSchema, FecCandidateIdSchema, FecCommitteeIdSchema } from '@citizenrun/shared/kinds';
+import { ROW_FLOOR_CENTS } from '@citizenrun/shared/funding';
+import {
+  CycleSchema,
+  EqualTreatmentSchema,
+  FecCandidateIdSchema,
+  FecCommitteeIdSchema,
+} from '@citizenrun/shared/kinds';
 import { z } from 'zod';
 import { queuesOverItemised } from './status.ts';
+import type { BEntityTopicLink, BIssueMoneyList, TopicQueueFile } from './topics.ts';
 import { LinkQueueItemSchema } from './types.ts';
-import type { BMoneyFiler, LinkQueueItem, RawCheckLine } from './types.ts';
+import type {
+  BDonorEntity,
+  BFinanceFilerLink,
+  BMoneyFiler,
+  BMoneyPersonCycle,
+  BMoneyReceipt,
+  LinkQueueItem,
+  RawCheckLine,
+} from './types.ts';
 
 const Count = z.int().min(0);
 const Cents = z.int().min(-Number.MAX_SAFE_INTEGER).max(Number.MAX_SAFE_INTEGER);
@@ -357,4 +372,260 @@ export function buildReports(input: ReportInputs): { name: ReportName; json: unk
     name: report.name,
     json: REPORT_SCHEMAS[report.name].parse(report.json),
   }));
+}
+
+// ---------------------------------------------------------------------------------------------
+// The equal-treatment report and the topic queues (PIPE-money-reports, rule P)
+
+export type EqualTreatment = z.infer<typeof EqualTreatmentSchema>;
+
+export type EqualTreatmentInput = {
+  /** The bundle's issue lists, in issue sort order (the owner's copy keeps that order). */
+  lists: readonly BIssueMoneyList[];
+  links: readonly BEntityTopicLink[];
+  entities: readonly BDonorEntity[];
+  receipts: readonly BMoneyReceipt[];
+  financeLinks: readonly BFinanceFilerLink[];
+  personCycles: readonly BMoneyPersonCycle[];
+  partyOf: (personKey: string) => string | null;
+  asOf: string;
+};
+
+/** The owner's per-committee figures: private, never in a bundle, a report, the artifact or a log. */
+export type OwnerEqualTreatment = {
+  version: string;
+  as_of: string;
+  issues: Array<{
+    issue_id: string;
+    committees: Array<{
+      entity_key: string;
+      fec_id: string;
+      name_as_filed: string;
+      cycles: Array<{
+        cycle: number;
+        channels: Array<{
+          channel: string;
+          by_party: PartyCell[];
+        }>;
+      }>;
+    }>;
+  }>;
+};
+
+type PartyCell = { party: string; rows: number; cents: number; small_group_rows: number };
+
+const NAMING_CHANNELS: ReadonlySet<string> = new Set(['direct', 'earmarked_through']);
+const CONTRIBUTION_CHANNELS: ReadonlySet<string> = new Set([
+  'direct',
+  'earmarked_through',
+  'via_jfc',
+  'jfc_transfer',
+  'bundled_3l',
+]);
+const SPENDING_CHANNELS: ReadonlySet<string> = new Set([
+  'ie_support',
+  'ie_oppose',
+  'comm_cost_support',
+  'comm_cost_oppose',
+  'ec',
+]);
+const NO_PARTY = 'none';
+
+const linkKey = (committeeId: string, scope: string, cycle: number) =>
+  `${committeeId}|${scope}|${String(cycle)}`;
+
+/**
+ * The people a receipt names on a topic line (L-money-topic-line step 7): a `direct` or
+ * `earmarked_through` row to a campaign, at least ROW_FLOOR_CENTS or a small group, whose recipient
+ * committee has a P or A campaign link to the person in the row's cycle, where the person's
+ * federal cycle is covered and inside the window (`window_first_cycle` at or below the cycle).
+ */
+export function topicLinePersons(input: {
+  financeLinks: readonly BFinanceFilerLink[];
+  personCycles: readonly BMoneyPersonCycle[];
+}): (row: BMoneyReceipt) => string[] {
+  const campaign = new Map<string, string[]>();
+  for (const link of input.financeLinks) {
+    if (
+      link.filer_kind === 'fec_committee' &&
+      link.fec_committee_id !== null &&
+      (link.fec_designation === 'P' || link.fec_designation === 'A') &&
+      link.link_kind === 'campaign'
+    ) {
+      const key = linkKey(link.fec_committee_id, link.scope, link.cycle);
+      const list = campaign.get(key) ?? [];
+      list.push(link.person_key);
+      campaign.set(key, list);
+    }
+  }
+  const covered = new Set(
+    input.personCycles
+      .filter(
+        (p) => p.scope === 'federal' && p.coverage === 'covered' && p.window_first_cycle <= p.cycle,
+      )
+      .map((p) => `${p.person_key}|${String(p.cycle)}`),
+  );
+  return (row) => {
+    if (
+      !NAMING_CHANNELS.has(row.channel) ||
+      row.recipient_kind !== 'campaign' ||
+      row.recipient_committee_id === null ||
+      !(row.small_group || (row.amount_net_cents ?? 0) >= ROW_FLOOR_CENTS)
+    ) {
+      return [];
+    }
+    const persons = campaign.get(linkKey(row.recipient_committee_id, row.scope, row.cycle)) ?? [];
+    return [...new Set(persons)]
+      .filter((person) => covered.has(`${person}|${String(row.cycle)}`))
+      .sort(byText);
+  };
+}
+
+function receiptsByEntity(receipts: readonly BMoneyReceipt[]): Map<string, BMoneyReceipt[]> {
+  const out = new Map<string, BMoneyReceipt[]>();
+  for (const row of receipts) {
+    const list = out.get(row.entity_key) ?? [];
+    list.push(row);
+    out.set(row.entity_key, list);
+  }
+  return out;
+}
+
+const listedOf = (links: readonly BEntityTopicLink[], issueId: string): BEntityTopicLink[] =>
+  links.filter((link) => link.issue_id === issueId && link.status === 'listed');
+
+function sortedRecord(record: Record<string, number>): Record<string, number> {
+  return Object.fromEntries(Object.entries(record).sort(([a], [b]) => byText(a, b)));
+}
+
+/**
+ * The published aggregate of each issue (EqualTreatmentSchema), by issue id: its listed committees
+ * and, per party key or `none`, the people whose topic line would name at least one of them. Every
+ * issue of `lists` has one, an issue with no listed committee included.
+ */
+export function equalTreatmentAggregates(input: EqualTreatmentInput): Map<string, EqualTreatment> {
+  const personsOf = topicLinePersons(input);
+  const byEntity = receiptsByEntity(input.receipts);
+  const out = new Map<string, EqualTreatment>();
+  for (const list of input.lists) {
+    const listed = listedOf(input.links, list.issue_id);
+    const people = new Set<string>();
+    for (const link of listed) {
+      for (const row of byEntity.get(link.entity_key) ?? []) {
+        for (const person of personsOf(row)) {
+          people.add(person);
+        }
+      }
+    }
+    const byParty: Record<string, number> = {};
+    for (const person of people) {
+      const party = input.partyOf(person) ?? NO_PARTY;
+      byParty[party] = (byParty[party] ?? 0) + 1;
+    }
+    out.set(
+      list.issue_id,
+      EqualTreatmentSchema.parse({
+        committees_listed: listed.length,
+        people_named: sortedRecord(byParty),
+        as_of: input.asOf,
+      }),
+    );
+  }
+  return out;
+}
+
+const FEC_ENTITY = /^fec:(C\d{8})$/;
+
+/**
+ * The owner's private copy: for every listed committee of every issue, per cycle and channel of
+ * its rows, per recipient party, the rows, the sum of the non-null net cents and the small-group
+ * rows. A contribution reaches its person through the recipient committee's link of the cycle, a
+ * spending row through its candidate's. No person key, person name or row key is in it.
+ */
+export function equalTreatmentOwnerCopy(
+  input: EqualTreatmentInput & { version: string },
+): OwnerEqualTreatment {
+  const committeeLinks = new Map<string, string[]>();
+  const candidateLinks = new Map<string, string[]>();
+  for (const link of input.financeLinks) {
+    const target =
+      link.filer_kind === 'fec_committee' && link.fec_committee_id !== null
+        ? { map: committeeLinks, id: link.fec_committee_id }
+        : link.filer_kind === 'fec_candidate' && link.fec_candidate_id !== null
+          ? { map: candidateLinks, id: link.fec_candidate_id }
+          : null;
+    if (target !== null) {
+      const key = linkKey(target.id, link.scope, link.cycle);
+      const list = target.map.get(key) ?? [];
+      list.push(link.person_key);
+      target.map.set(key, list);
+    }
+  }
+  const partiesOf = (row: BMoneyReceipt): string[] => {
+    let persons: string[] = [];
+    if (CONTRIBUTION_CHANNELS.has(row.channel) && row.recipient_committee_id !== null) {
+      persons = committeeLinks.get(linkKey(row.recipient_committee_id, row.scope, row.cycle)) ?? [];
+    } else if (SPENDING_CHANNELS.has(row.channel) && row.candidate_id !== null) {
+      persons = candidateLinks.get(linkKey(row.candidate_id, row.scope, row.cycle)) ?? [];
+    }
+    const parties = new Set(persons.map((person) => input.partyOf(person) ?? NO_PARTY));
+    return parties.size === 0 ? [NO_PARTY] : [...parties].sort(byText);
+  };
+  const entities = new Map(input.entities.map((entity) => [entity.source_key, entity]));
+  const byEntity = receiptsByEntity(input.receipts);
+  const issues: OwnerEqualTreatment['issues'] = [];
+  for (const list of input.lists) {
+    const committees: OwnerEqualTreatment['issues'][number]['committees'] = [];
+    for (const link of listedOf(input.links, list.issue_id)) {
+      const entity = entities.get(link.entity_key);
+      const fecId =
+        entity?.fec_committee_id ?? FEC_ENTITY.exec(link.entity_key)?.[1] ?? link.entity_key;
+      const cells = new Map<string, { rows: number; cents: number; small_group_rows: number }>();
+      for (const row of byEntity.get(link.entity_key) ?? []) {
+        for (const party of partiesOf(row)) {
+          const key = JSON.stringify([row.cycle, row.channel, party]);
+          const cell = cells.get(key) ?? { rows: 0, cents: 0, small_group_rows: 0 };
+          cell.rows += 1;
+          cell.cents += row.amount_net_cents ?? 0;
+          cell.small_group_rows += row.small_group ? 1 : 0;
+          cells.set(key, cell);
+        }
+      }
+      const cycles = new Map<number, Map<string, PartyCell[]>>();
+      for (const [key, cell] of cells) {
+        const [cycle, channel, party] = JSON.parse(key) as [number, string, string];
+        const channels = cycles.get(cycle) ?? new Map<string, PartyCell[]>();
+        const parties = channels.get(channel) ?? [];
+        parties.push({ party, ...cell });
+        channels.set(channel, parties);
+        cycles.set(cycle, channels);
+      }
+      committees.push({
+        entity_key: link.entity_key,
+        fec_id: fecId,
+        name_as_filed: entity?.name_as_filed ?? '',
+        cycles: [...cycles.entries()]
+          .sort(([a], [b]) => a - b)
+          .map(([cycle, channels]) => ({
+            cycle,
+            channels: [...channels.entries()]
+              .sort(([a], [b]) => byText(a, b))
+              .map(([channel, byParty]) => ({
+                channel,
+                by_party: byParty.sort((a, b) => byText(a.party, b.party)),
+              })),
+          })),
+      });
+    }
+    committees.sort((a, b) => byText(a.fec_id, b.fec_id));
+    issues.push({ issue_id: list.issue_id, committees });
+  }
+  return { version: input.version, as_of: input.asOf, issues };
+}
+
+/** The topic queues as report entries, `topics/<issue id>` each, the file unchanged. */
+export function topicQueueReports(
+  queues: readonly TopicQueueFile[],
+): Array<{ name: string; json: unknown }> {
+  return queues.map((queue) => ({ name: `topics/${queue.issue_id}`, json: queue }));
 }

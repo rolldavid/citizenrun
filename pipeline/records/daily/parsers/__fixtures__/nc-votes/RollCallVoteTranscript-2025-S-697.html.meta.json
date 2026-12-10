@@ -1,0 +1,11 @@
+{
+  "url": "https://www.ncleg.gov/Legislation/Votes/RollCallVoteTranscript/2025/S/697",
+  "fetchedAt": "2026-12-10T00:54:29.446Z",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "c74ef7020771793f69999ac87b2251b10387e556481a739dd46e4d1129448c37",
+  "transformations": [
+    "kept the <main> element byte for byte and removed everything before and after it (the head, scripts, navigation and footer)",
+    "wrote each CRLF line ending as LF, the repository line ending"
+  ],
+  "sha256": "724fb93246d7890c8f29afabf600926005a4294d367c61e803e16ebb482c3b1a"
+}

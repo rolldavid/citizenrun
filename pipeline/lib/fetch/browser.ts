@@ -1,13 +1,17 @@
-// A headless browser for form-driven sources only (D-325 class b): pages whose list a visitor gets
-// by pressing an export control. Images, fonts and media are never loaded. Every request the page
-// makes passes `decideRoute`, so forbidden hosts, the host slot and the daily cap hold for each of
-// them (D-331); robots.txt is read but refuses nothing (D-982); a challenge, including one served in
-// place of robots.txt, stops the host as the fetcher's own requests do (D-087).
+// The browser the pipeline reads pages with (D-325 class b, D-1005): form-driven sources whose list
+// a visitor gets by pressing an export control, and the shared browser path's pages. It is an honest
+// browser: the fetcher's user agent, no launch argument that changes an automation marker, no stored
+// state, and service workers blocked. Images, fonts and media are never loaded. Every request the
+// page makes passes `decideRoute`, so forbidden hosts, the source's refused paths, the host slot and
+// the daily cap hold for each of them (D-331); robots.txt is read but refuses nothing (D-982); a
+// challenge, including one served in place of robots.txt and a reload loop, stops the host as the
+// fetcher's own requests do (D-087), and is never left to clear.
 import { load } from 'cheerio';
 import { chromium } from 'playwright';
-import type { Browser, BrowserContext, Locator, Page, Request, Route } from 'playwright';
+import type { Browser, BrowserContext, Locator, Page } from 'playwright';
 import type { Logger } from '@citizenrun/shared';
-import { isChallenge } from './challenge.ts';
+import { classifyChallenge } from './challenge.ts';
+import type { ChallengeMarker } from './challenge.ts';
 import type { PipelineFetcher, RobotsRecordValue } from './fetcher.ts';
 import { DailyCapError } from './rate.ts';
 
@@ -46,7 +50,8 @@ export type RouteAbortReason =
   | 'other_host'
   | 'page_closed'
   | 'challenge'
-  | 'daily_cap';
+  | 'daily_cap'
+  | 'reload_loop';
 
 export type RouteDecision =
   | { readonly action: 'abort'; readonly reason: RouteAbortReason }
@@ -66,6 +71,45 @@ function abort(reason: RouteAbortReason): RouteDecision {
  * refuses the request.
  */
 export type RefusePath = (host: string, path: string) => boolean;
+
+/** The parts of a register row that say which paths of its hosts are never requested. */
+export type RefusePathRow = {
+  readonly url: string;
+  readonly hosts?: readonly string[] | undefined;
+  readonly refuse_paths?: readonly string[] | undefined;
+};
+
+/**
+ * The register's `refuse_paths` as one `RefusePath` (D-1005): a request to a row's hosts (its
+ * `hosts`, else its `url`'s host) whose path and query match one of the row's patterns, in any case,
+ * is refused. Rows without `refuse_paths` refuse nothing.
+ */
+export function refusePathFromRows(rows: readonly RefusePathRow[]): RefusePath {
+  const byHost = new Map<string, RegExp[]>();
+  for (const row of rows) {
+    if (row.refuse_paths === undefined || row.refuse_paths.length === 0) {
+      continue;
+    }
+    let hosts: readonly string[];
+    try {
+      hosts = row.hosts ?? [new URL(row.url).hostname];
+    } catch {
+      continue;
+    }
+    const patterns = row.refuse_paths.map((source) => new RegExp(source, 'i'));
+    for (const host of hosts) {
+      const name = host.toLowerCase();
+      byHost.set(name, [...(byHost.get(name) ?? []), ...patterns]);
+    }
+  }
+  return (host, path) => (byHost.get(host.toLowerCase()) ?? []).some((re) => re.test(path));
+}
+
+/** Refuses what any of `checks` refuses. */
+export function anyRefusePath(...checks: readonly (RefusePath | undefined)[]): RefusePath {
+  const given = checks.filter((check): check is RefusePath => check !== undefined);
+  return (host, path) => given.some((check) => check(host, path));
+}
 
 /**
  * The route handler's decision for one request: aborted when it is an image, font or media
@@ -139,11 +183,18 @@ export class BrowserExportError extends Error {
   override readonly name = 'BrowserExportError';
   readonly result: 'disallowed' | 'challenge' | 'error';
   readonly reason: string;
+  /** The kind of challenge, when the result is one and its kind is known (7.1 rule 5). */
+  readonly marker: ChallengeMarker | null;
 
-  constructor(result: 'disallowed' | 'challenge' | 'error', reason: string) {
+  constructor(
+    result: 'disallowed' | 'challenge' | 'error',
+    reason: string,
+    marker: ChallengeMarker | null = null,
+  ) {
     super(`${result}: ${reason}`);
     this.result = result;
     this.reason = reason;
+    this.marker = marker;
   }
 }
 
@@ -152,6 +203,8 @@ export function mainDocumentError(reason: RouteAbortReason | 'failed'): BrowserE
   switch (reason) {
     case 'challenge':
       return new BrowserExportError('challenge', 'robots_challenge');
+    case 'reload_loop':
+      return new BrowserExportError('challenge', 'reload_loop', 'reload_loop');
     case 'refused_path':
       return new BrowserExportError('disallowed', 'refused_path');
     case 'daily_cap':
@@ -431,7 +484,8 @@ export async function readTablePagesOn(
   return pages;
 }
 
-function hostOf(url: string): string {
+/** The lower-case host of a URL, or '' when it is not one. */
+export function hostOf(url: string): string {
   try {
     return new URL(url).hostname.toLowerCase();
   } catch {
@@ -439,13 +493,305 @@ function hostOf(url: string): string {
   }
 }
 
+/** The parts of a request the route gate reads: a Playwright request, or a test's fake. */
+export interface GateRequest {
+  url(): string;
+  method(): string;
+  resourceType(): string;
+  isNavigationRequest(): boolean;
+  frame(): { parentFrame(): unknown; page(): { isClosed(): boolean } };
+}
+
+/** The parts of a route the gate uses: a Playwright route, or a test's fake. */
+export interface GateRoute {
+  request(): GateRequest;
+  abort(errorCode?: string): Promise<void>;
+  continue(): Promise<void>;
+}
+
 /** Whether the page that made `request` has closed (false when the request has no page). */
-function pageOfRequestClosed(request: Request): boolean {
+function pageOfRequestClosed(request: GateRequest): boolean {
   try {
     return request.frame().page().isClosed();
   } catch {
     return false;
   }
+}
+
+function isMainDocument(request: GateRequest): boolean {
+  try {
+    return request.isNavigationRequest() && request.frame().parentFrame() === null;
+  } catch {
+    // A service worker's request has no frame.
+    return false;
+  }
+}
+
+/** A URL without its fragment, as the reload guard compares it. */
+function withoutFragment(url: string): string {
+  const at = url.indexOf('#');
+  return at < 0 ? url : url.slice(0, at);
+}
+
+/**
+ * The route handler of a browser context, with what it learned during the current page load or
+ * form step. Every request passes `decideRoute` and holds its host's slot until it ends. A second
+ * main-frame GET of the same URL within one step is a reload loop (7.1 rule 5): it is aborted, never
+ * left to clear.
+ */
+export interface RouteGate {
+  handle(route: GateRoute): Promise<void>;
+  /** Gives back the slot a request holds; called when the request ends. */
+  release(request: GateRequest): void;
+  /** Gives back every slot: pages are used one at a time, so a closed page holds none. */
+  releaseAll(): void;
+  /** Starts a page load or a form step: the refusals and the reload count start again. */
+  begin(): void;
+  /** Forgets a refused main document once its page has loaded. */
+  clearMainAbort(): void;
+  /** Why the step's main document was refused, if it was. */
+  mainAbort(): RouteAbortReason | 'failed' | null;
+  /** Whether any request of the step was refused by its path. */
+  pathRefused(): boolean;
+  /** Why the step's latest request to `url` was refused, or null when it was not. */
+  refusalOf(url: string): RouteAbortReason | 'failed' | null;
+  /** Whether the step's main document was requested twice. */
+  reloadLoop(): boolean;
+}
+
+export type RouteGateOptions = {
+  /** Paths never requested; a refused request ends a form step as `refused_path`. */
+  readonly refusePath?: RefusePath | undefined;
+  /** With hosts, a request to any other host (a page's analytics) is aborted without being sent. */
+  readonly hosts?: readonly string[] | undefined;
+};
+
+export function createRouteGate(
+  deps: RouteDeps,
+  log: Logger,
+  opts: RouteGateOptions = {},
+): RouteGate {
+  const hosts =
+    opts.hosts === undefined ? undefined : new Set(opts.hosts.map((host) => host.toLowerCase()));
+  const held = new Map<GateRequest, { give: () => void; timer: ReturnType<typeof setTimeout> }>();
+  const mainGets = new Map<string, number>();
+  const refusals = new Map<string, RouteAbortReason | 'failed'>();
+  let mainAbort: RouteAbortReason | 'failed' | null = null;
+  let pathRefused = false;
+  let reload = false;
+
+  const release = (request: GateRequest): void => {
+    const slot = held.get(request);
+    if (slot !== undefined) {
+      held.delete(request);
+      clearTimeout(slot.timer);
+      slot.give();
+    }
+  };
+
+  const refuse = async (
+    route: GateRoute,
+    request: GateRequest,
+    main: boolean,
+    reason: RouteAbortReason | 'failed',
+  ): Promise<void> => {
+    if (main) {
+      mainAbort = reason;
+    }
+    if (reason === 'refused_path') {
+      pathRefused = true;
+    }
+    refusals.set(withoutFragment(request.url()), reason);
+    if (reason !== 'resource_type' && reason !== 'failed') {
+      log.info('browser.request_refused', {
+        host: hostOf(request.url()),
+        resourceType: request.resourceType(),
+        reason,
+      });
+    }
+    await route.abort(reason === 'failed' ? 'failed' : 'blockedbyclient').catch(() => undefined);
+  };
+
+  return {
+    async handle(route) {
+      const request = route.request();
+      const main = isMainDocument(request);
+      if (main && request.method() === 'GET') {
+        const url = withoutFragment(request.url());
+        const seen = (mainGets.get(url) ?? 0) + 1;
+        mainGets.set(url, seen);
+        if (seen >= 2) {
+          reload = true;
+          await refuse(route, request, true, 'reload_loop');
+          return;
+        }
+      }
+      let decision: RouteDecision;
+      try {
+        decision = await decideRoute(
+          {
+            url: request.url(),
+            resourceType: request.resourceType(),
+            pageClosed: () => pageOfRequestClosed(request),
+          },
+          deps,
+          opts.refusePath,
+          hosts,
+        );
+      } catch {
+        await refuse(route, request, main, 'failed');
+        return;
+      }
+      if (decision.action === 'abort') {
+        await refuse(route, request, main, decision.reason);
+        return;
+      }
+      if (decision.robots === 'disallowed_read') {
+        // Recorded, never refused (D-982).
+        log.info('browser.request_read', {
+          host: hostOf(request.url()),
+          resourceType: request.resourceType(),
+          robots: decision.robots,
+        });
+      }
+      const timer = setTimeout(() => {
+        release(request);
+      }, SLOT_HOLD_MAX_MS);
+      timer.unref();
+      held.set(request, { give: decision.release, timer });
+      try {
+        await route.continue();
+      } catch {
+        release(request);
+      }
+    },
+    release,
+    releaseAll() {
+      for (const request of [...held.keys()]) {
+        release(request);
+      }
+    },
+    begin() {
+      mainAbort = null;
+      pathRefused = false;
+      reload = false;
+      mainGets.clear();
+      refusals.clear();
+    },
+    clearMainAbort() {
+      mainAbort = null;
+    },
+    mainAbort: () => mainAbort,
+    pathRefused: () => pathRefused,
+    refusalOf: (url) => refusals.get(withoutFragment(url)) ?? null,
+    reloadLoop: () => reload,
+  };
+}
+
+/** Routes every request of `context` through the gate; pop-ups and downloads are covered too. */
+export async function installGate(context: BrowserContext, gate: RouteGate): Promise<void> {
+  await context.route('**/*', (route) => gate.handle(route));
+  context.on('requestfinished', (request) => {
+    gate.release(request);
+  });
+  context.on('requestfailed', (request) => {
+    gate.release(request);
+  });
+}
+
+/**
+ * Launches the browser (PIPE-browser): Playwright's bundled Chromium, headless, unless `headed`.
+ * With `channel: 'chrome'` (collect-local) it is the installed Chrome, falling back to the bundled
+ * Chromium. No launch argument changes an automation marker (D-1005).
+ */
+export async function launchBrowser(
+  opts: { readonly headed?: boolean; readonly channel?: 'chrome' } = {},
+): Promise<Browser> {
+  const headless = opts.headed !== true;
+  if (opts.channel !== undefined) {
+    try {
+      return await chromium.launch({ headless, channel: opts.channel });
+    } catch {
+      // The installed browser is missing: the bundled Chromium serves.
+    }
+  }
+  return chromium.launch({ headless });
+}
+
+/**
+ * A context that identifies itself with the fetcher's user agent and keeps Playwright's default
+ * viewport, locale and time zone: no stored state, downloads accepted, service workers blocked (a
+ * service worker's requests would bypass the gate).
+ */
+export function newHonestContext(browser: Browser, userAgent: string): Promise<BrowserContext> {
+  return browser.newContext({
+    userAgent,
+    acceptDownloads: true,
+    javaScriptEnabled: true,
+    serviceWorkers: 'block',
+  });
+}
+
+/** The parts of a main document's response the challenge check reads. */
+export interface DocumentResponse {
+  status(): number;
+  url(): string;
+  body(): Promise<Buffer>;
+  headersArray(): Promise<{ name: string; value: string }[]>;
+}
+
+/** A main document as read: its status, body, content type and the cookies it sets. */
+export type ReadDocument = {
+  readonly status: number;
+  readonly body: Uint8Array;
+  /** The start of the body as text, as the challenge scan reads it. */
+  readonly bodyHead: string;
+  readonly contentType: string | null;
+  readonly setCookies: readonly string[];
+};
+
+/** Reads a main document's answer; a body that cannot be read (a redirect's) is empty. */
+export async function readDocument(response: DocumentResponse): Promise<ReadDocument> {
+  let body: Uint8Array;
+  try {
+    body = new Uint8Array(await response.body());
+  } catch {
+    body = new Uint8Array(0);
+  }
+  let headers: { name: string; value: string }[];
+  try {
+    headers = await response.headersArray();
+  } catch {
+    headers = [];
+  }
+  const named = (name: string) => headers.filter((header) => header.name.toLowerCase() === name);
+  return {
+    status: response.status(),
+    body,
+    bodyHead: Buffer.from(body.subarray(0, CHALLENGE_SCAN_BYTES)).toString('utf8'),
+    contentType: named('content-type')[0]?.value ?? null,
+    setCookies: named('set-cookie').flatMap((header) => header.value.split('\n')),
+  };
+}
+
+/** The bytes of a main document the challenge scan reads (7.1 rule 5). */
+export const CHALLENGE_SCAN_BYTES = 65_536;
+
+/**
+ * The challenge a main document is, or null (7.1 rule 5): a marker in its body or cookies, a reload
+ * of the same URL, or a 403 when it is the host's first main document.
+ */
+export function documentChallenge(
+  doc: Pick<ReadDocument, 'status' | 'bodyHead' | 'setCookies'>,
+  opts: { readonly reloadLoop: boolean; readonly firstToHost: boolean },
+): ChallengeMarker | null {
+  return classifyChallenge({
+    status: doc.status,
+    bodyHead: doc.bodyHead,
+    setCookies: doc.setCookies,
+    sameUrlReloads: opts.reloadLoop ? 1 : 0,
+    firstRequestToHost: opts.firstToHost,
+  });
 }
 
 /**
@@ -459,17 +805,8 @@ export function downloadOnPageOrPopup<D>(
   return Promise.any([onPage, popup.then((opened) => opened.download())]);
 }
 
-function isMainDocument(request: Request): boolean {
-  try {
-    return request.isNavigationRequest() && request.frame().parentFrame() === null;
-  } catch {
-    // A service worker's request has no frame.
-    return false;
-  }
-}
-
 /** Reads a download's stream into memory, refusing more than `max` bytes. */
-async function readCapped(
+export async function readCapped(
   stream: NodeJS.ReadableStream & { destroy(): void },
   max: number,
 ): Promise<Uint8Array | null> {
@@ -487,133 +824,120 @@ async function readCapped(
   return new Uint8Array(Buffer.concat(chunks));
 }
 
-/**
- * Opens one headless Chromium context with the fetcher's user agent, downloads accepted and no
- * stored state. A request `refusePath` refuses is aborted and ends the step as `refused_path`. With
- * `hosts`, a request to any other host (a page's analytics) is aborted without being sent. The
- * caller closes the session.
- */
-export async function openBrowserSession(
-  fetcher: PipelineFetcher,
-  log: Logger,
-  opts: { refusePath?: RefusePath; hosts?: readonly string[] } = {},
-): Promise<FormBrowserSession> {
-  const hosts =
-    opts.hosts === undefined ? undefined : new Set(opts.hosts.map((host) => host.toLowerCase()));
-  const browser: Browser = await chromium.launch({ headless: true });
-  let context: BrowserContext;
-  try {
-    context = await browser.newContext({
-      userAgent: fetcher.userAgent,
-      acceptDownloads: true,
-      javaScriptEnabled: true,
-      // A service worker's requests would bypass the route below.
-      serviceWorkers: 'block',
-    });
-  } catch (error) {
-    await browser.close();
-    throw error;
+/** The first control on the page whose visible text, name or title is `text`. */
+export async function findControl(page: Page, text: string): Promise<Locator | null> {
+  const candidates = [
+    page.getByRole('button', { name: text }),
+    page.getByRole('link', { name: text }),
+    page.getByText(text, { exact: true }),
+    // An image-style submit control whose only name is its title (a grid's export icon).
+    page.getByTitle(text, { exact: true }),
+  ];
+  for (const candidate of candidates) {
+    if ((await candidate.count()) > 0) {
+      return candidate.first();
+    }
   }
-  const held = new Map<Request, { give: () => void; timer: ReturnType<typeof setTimeout> }>();
+  return null;
+}
+
+/** A control is off when it, or an element around it, is disabled or marked disabled. */
+async function isOff(control: Locator): Promise<boolean> {
+  if (!(await control.isEnabled())) {
+    return true;
+  }
+  if ((await control.getAttribute('aria-disabled')) === 'true') {
+    return true;
+  }
+  const marked = control.locator(
+    'xpath=ancestor-or-self::*[contains(concat(" ", normalize-space(@class), " "), " disabled ")]',
+  );
+  return (await marked.count()) > 0;
+}
+
+/**
+ * Presses the control and reads the download it starts into memory. Never typed into: the control
+ * is pressed as a visitor presses it (7.1 rule 2).
+ */
+export async function pressForDownloadOn(
+  page: Page,
+  buttonText: string,
+  gate: RouteGate,
+  statusOf: (url: string) => number | undefined,
+  maxBytes: number = EXPORT_MAX_BYTES,
+): Promise<ExportResult> {
+  const control = await findControl(page, buttonText);
+  if (control === null) {
+    throw new BrowserExportError('error', 'export_control');
+  }
+  gate.begin();
+  const popups: Page[] = [];
+  const waiting = downloadOnPageOrPopup(
+    page.waitForEvent('download', { timeout: DOWNLOAD_TIMEOUT_MS }),
+    page.waitForEvent('popup', { timeout: DOWNLOAD_TIMEOUT_MS }).then((popup) => {
+      popups.push(popup);
+      return {
+        download: () => popup.waitForEvent('download', { timeout: DOWNLOAD_TIMEOUT_MS }),
+      };
+    }),
+  );
+  waiting.catch(() => undefined);
+  const closePopups = async (): Promise<void> => {
+    for (const popup of popups) {
+      await popup.close().catch(() => undefined);
+    }
+  };
+  try {
+    await control.click();
+  } catch {
+    throw new BrowserExportError('error', 'click');
+  }
+  let download;
+  try {
+    download = await waiting;
+  } catch {
+    await closePopups();
+    if (gate.pathRefused()) {
+      throw new BrowserExportError('disallowed', 'refused_path');
+    }
+    const refused = gate.mainAbort();
+    throw refused === null
+      ? new BrowserExportError('error', 'no_download')
+      : mainDocumentError(refused);
+  }
+  let bytes: Uint8Array | null;
+  try {
+    const stream = await download.createReadStream();
+    bytes = await readCapped(stream, maxBytes);
+  } finally {
+    await closePopups();
+  }
+  if (bytes === null) {
+    await download.cancel();
+    await download.delete().catch(() => undefined);
+    throw new BrowserExportError('error', 'too_large');
+  }
+  const finalUrl = download.url();
+  const suggestedName = download.suggestedFilename();
+  await download.delete();
+  // A download event follows a successful answer; its status is read when the page saw it.
+  const status = statusOf(finalUrl) ?? 200;
+  return { bytes, suggestedName, finalUrl, status };
+}
+
+/**
+ * The form steps over an open context whose requests already pass `gate` (`installGate`). Every
+ * page is closed when its step ends; `close` gives back every slot and leaves the context open.
+ */
+export function formSessionOn(
+  context: BrowserContext,
+  gate: RouteGate,
+  fetcher: Pick<PipelineFetcher, 'reportChallenge'>,
+): FormBrowserSession {
   const statuses = new Map<string, number>();
-  // The reason the current page's main document was refused, if it was.
-  let mainAbort: RouteAbortReason | 'failed' | null = null;
-  // Whether any request of the current page was refused by `refusePath`.
-  let pathRefused = false;
   // The status of the current page's latest main document, a postback's included.
   let mainStatus: number | null = null;
-  // Read through functions: the route handler sets them while a page call is awaited.
-  const refusedMain = (): RouteAbortReason | 'failed' | null => mainAbort;
-  const refusedPath = (): boolean => pathRefused;
   const lastMainStatus = (): number | null => mainStatus;
-
-  const release = (request: Request): void => {
-    const slot = held.get(request);
-    if (slot !== undefined) {
-      held.delete(request);
-      clearTimeout(slot.timer);
-      slot.give();
-    }
-  };
-
-  /** Pages are used one at a time, so once a page is closed none of its requests holds a slot. */
-  const releaseAll = (): void => {
-    for (const request of [...held.keys()]) {
-      release(request);
-    }
-  };
-
-  const closePage = async (page: Page): Promise<void> => {
-    try {
-      await page.close();
-    } finally {
-      releaseAll();
-    }
-  };
-
-  const handle = async (route: Route): Promise<void> => {
-    const request = route.request();
-    const main = isMainDocument(request);
-    let decision: RouteDecision;
-    try {
-      decision = await decideRoute(
-        {
-          url: request.url(),
-          resourceType: request.resourceType(),
-          pageClosed: () => pageOfRequestClosed(request),
-        },
-        fetcher,
-        opts.refusePath,
-        hosts,
-      );
-    } catch {
-      if (main) {
-        mainAbort = 'failed';
-      }
-      await route.abort('failed').catch(() => undefined);
-      return;
-    }
-    if (decision.action === 'abort') {
-      if (main) {
-        mainAbort = decision.reason;
-      }
-      if (decision.reason === 'refused_path') {
-        pathRefused = true;
-      }
-      if (decision.reason !== 'resource_type') {
-        log.info('browser.request_refused', {
-          host: hostOf(request.url()),
-          resourceType: request.resourceType(),
-          reason: decision.reason,
-        });
-      }
-      await route.abort('blockedbyclient').catch(() => undefined);
-      return;
-    }
-    if (decision.robots === 'disallowed_read') {
-      // Recorded, never refused (D-982).
-      log.info('browser.request_read', {
-        host: hostOf(request.url()),
-        resourceType: request.resourceType(),
-        robots: decision.robots,
-      });
-    }
-    const timer = setTimeout(() => {
-      release(request);
-    }, SLOT_HOLD_MAX_MS);
-    timer.unref();
-    held.set(request, { give: decision.release, timer });
-    try {
-      await route.continue();
-    } catch {
-      release(request);
-    }
-  };
-
-  // Routed on the context, so pop-ups and the download request are covered too.
-  await context.route('**/*', handle);
-  context.on('requestfinished', release);
-  context.on('requestfailed', release);
   context.on('response', (response) => {
     statuses.set(response.url(), response.status());
     if (isMainDocument(response.request())) {
@@ -621,13 +945,42 @@ export async function openBrowserSession(
     }
   });
 
+  const closePage = async (page: Page): Promise<void> => {
+    try {
+      await page.close();
+    } finally {
+      gate.releaseAll();
+    }
+  };
+
+  const report = (
+    url: string,
+    status: number,
+    state: string,
+    marker: ChallengeMarker,
+  ): Promise<void> =>
+    fetcher.reportChallenge(
+      hostOf(url),
+      status,
+      {
+        url,
+        class: 'adapter',
+        state,
+        purpose: 'cache',
+      },
+      marker,
+    );
+
   /** Ends the step when the page was refused, by the route decision or by a challenge page. */
   const checkPage = async (page: Page, state: string): Promise<void> => {
-    const refused = refusedMain();
+    const refused = gate.mainAbort();
+    if (refused === 'reload_loop') {
+      await report(page.url(), lastMainStatus() ?? 0, state, 'reload_loop');
+    }
     if (refused !== null) {
       throw mainDocumentError(refused);
     }
-    if (refusedPath()) {
+    if (gate.pathRefused()) {
       throw new BrowserExportError('disallowed', 'refused_path');
     }
     const status = lastMainStatus();
@@ -640,22 +993,21 @@ export async function openBrowserSession(
     } catch {
       text = '';
     }
-    if (isChallenge(status, text) || status === 403) {
-      await fetcher.reportChallenge(hostOf(page.url()), status, {
-        url: page.url(),
-        class: 'adapter',
-        state,
-        purpose: 'cache',
-      });
-      throw new BrowserExportError('challenge', `http_${String(status)}`);
+    // Any 403 to a form step is the host refusing the session.
+    const marker = documentChallenge(
+      { status, bodyHead: text, setCookies: [] },
+      { reloadLoop: false, firstToHost: true },
+    );
+    if (marker !== null) {
+      await report(page.url(), status, state, marker);
+      throw new BrowserExportError('challenge', `http_${String(status)}`, marker);
     }
     throw new BrowserExportError('error', `http_${String(status)}`);
   };
 
   /** Loads a page; a refused main document or a challenge ends the export. */
   const loadPage = async (pageUrl: string, state: string): Promise<Page> => {
-    mainAbort = null;
-    pathRefused = false;
+    gate.begin();
     mainStatus = null;
     statuses.clear();
     const page = await context.newPage();
@@ -664,69 +1016,41 @@ export async function openBrowserSession(
       response = await page.goto(pageUrl, { waitUntil: 'load', timeout: PAGE_LOAD_TIMEOUT_MS });
     } catch {
       await closePage(page);
-      throw mainDocumentError(refusedMain() ?? 'failed');
+      const refused = gate.mainAbort() ?? 'failed';
+      if (refused === 'reload_loop') {
+        await report(pageUrl, 0, state, 'reload_loop');
+      }
+      throw mainDocumentError(refused);
     }
     if (response === null) {
       await closePage(page);
       throw new BrowserExportError('error', 'load');
     }
-    const status = response.status();
-    let text = '';
-    try {
-      text = await response.text();
-    } catch {
-      text = '';
-    }
-    if (isChallenge(status, text) || status === 403) {
-      await fetcher.reportChallenge(hostOf(pageUrl), status, {
-        url: pageUrl,
-        class: 'adapter',
-        state,
-        purpose: 'cache',
-      });
+    const doc = await readDocument(response);
+    const marker = documentChallenge(doc, {
+      reloadLoop: gate.reloadLoop(),
+      // Any 403 to the session's first document is the host refusing it.
+      firstToHost: true,
+    });
+    if (marker !== null) {
+      await report(pageUrl, doc.status, state, marker);
       await closePage(page);
-      throw new BrowserExportError('challenge', `http_${String(status)}`);
+      throw new BrowserExportError(
+        'challenge',
+        marker === 'reload_loop' ? 'reload_loop' : `http_${String(doc.status)}`,
+        marker,
+      );
     }
-    if (status < 200 || status >= 300) {
+    if (doc.status < 200 || doc.status >= 300) {
       await closePage(page);
-      throw new BrowserExportError('error', `http_${String(status)}`);
+      throw new BrowserExportError('error', `http_${String(doc.status)}`);
     }
-    mainAbort = null;
-    if (refusedPath()) {
+    gate.clearMainAbort();
+    if (gate.pathRefused()) {
       await closePage(page);
       throw new BrowserExportError('disallowed', 'refused_path');
     }
     return page;
-  };
-
-  const findControl = async (page: Page, text: string): Promise<Locator | null> => {
-    const candidates = [
-      page.getByRole('button', { name: text }),
-      page.getByRole('link', { name: text }),
-      page.getByText(text, { exact: true }),
-      // An image-style submit control whose only name is its title (a grid's export icon).
-      page.getByTitle(text, { exact: true }),
-    ];
-    for (const candidate of candidates) {
-      if ((await candidate.count()) > 0) {
-        return candidate.first();
-      }
-    }
-    return null;
-  };
-
-  /** A control is off when it, or an element around it, is disabled or marked disabled. */
-  const isOff = async (control: Locator): Promise<boolean> => {
-    if (!(await control.isEnabled())) {
-      return true;
-    }
-    if ((await control.getAttribute('aria-disabled')) === 'true') {
-      return true;
-    }
-    const marked = control.locator(
-      'xpath=ancestor-or-self::*[contains(concat(" ", normalize-space(@class), " "), " disabled ")]',
-    );
-    return (await marked.count()) > 0;
   };
 
   /** Waits for the page's own requests after a choice or a press, then checks it was not refused. */
@@ -738,72 +1062,14 @@ export async function openBrowserSession(
     await checkPage(page, state);
   };
 
-  /** Presses the control and reads the download it starts into memory. */
-  const pressForDownload = async (page: Page, buttonText: string): Promise<ExportResult> => {
-    const control = await findControl(page, buttonText);
-    if (control === null) {
-      throw new BrowserExportError('error', 'export_control');
-    }
-    // Never typed into: the control is pressed as a visitor presses it (7.1 rule 2).
-    const popups: Page[] = [];
-    const waiting = downloadOnPageOrPopup(
-      page.waitForEvent('download', { timeout: DOWNLOAD_TIMEOUT_MS }),
-      page.waitForEvent('popup', { timeout: DOWNLOAD_TIMEOUT_MS }).then((popup) => {
-        popups.push(popup);
-        return {
-          download: () => popup.waitForEvent('download', { timeout: DOWNLOAD_TIMEOUT_MS }),
-        };
-      }),
-    );
-    waiting.catch(() => undefined);
-    const closePopups = async (): Promise<void> => {
-      for (const popup of popups) {
-        await popup.close().catch(() => undefined);
-      }
-    };
-    try {
-      await control.click();
-    } catch {
-      throw new BrowserExportError('error', 'click');
-    }
-    let download;
-    try {
-      download = await waiting;
-    } catch {
-      await closePopups();
-      if (refusedPath()) {
-        throw new BrowserExportError('disallowed', 'refused_path');
-      }
-      const refused = refusedMain();
-      throw refused === null
-        ? new BrowserExportError('error', 'no_download')
-        : mainDocumentError(refused);
-    }
-    let bytes: Uint8Array | null;
-    try {
-      const stream = await download.createReadStream();
-      bytes = await readCapped(stream, EXPORT_MAX_BYTES);
-    } finally {
-      await closePopups();
-    }
-    if (bytes === null) {
-      await download.cancel();
-      await download.delete().catch(() => undefined);
-      throw new BrowserExportError('error', 'too_large');
-    }
-    const finalUrl = download.url();
-    const suggestedName = download.suggestedFilename();
-    await download.delete();
-    // A download event follows a successful answer; its status is read when the page saw it.
-    const status = statuses.get(finalUrl) ?? 200;
-    return { bytes, suggestedName, finalUrl, status };
-  };
+  const statusOf = (url: string): number | undefined => statuses.get(url);
 
   /** The form steps' view of a page of this session. */
   const formPage = (page: Page, state: string): FormPage => ({
     url: () => page.url(),
     content: () => page.content(),
     async selectOption(select, value) {
+      gate.begin();
       try {
         await page
           .locator(select)
@@ -846,6 +1112,7 @@ export async function openBrowserSession(
       if (control === null) {
         throw new BrowserExportError('error', 'control');
       }
+      gate.begin();
       try {
         await control.click();
       } catch {
@@ -853,7 +1120,7 @@ export async function openBrowserSession(
       }
       await settle(page, state);
     },
-    pressForDownload: (text) => pressForDownload(page, text),
+    pressForDownload: (text) => pressForDownloadOn(page, text, gate, statusOf),
   });
 
   return {
@@ -873,7 +1140,7 @@ export async function openBrowserSession(
     async exportDownload({ pageUrl, buttonText, state }) {
       const page = await loadPage(pageUrl, state);
       try {
-        return await pressForDownload(page, buttonText);
+        return await pressForDownloadOn(page, buttonText, gate, statusOf);
       } finally {
         await closePage(page);
       }
@@ -906,8 +1173,40 @@ export async function openBrowserSession(
       }
     },
 
+    close() {
+      gate.releaseAll();
+      return Promise.resolve();
+    },
+  };
+}
+
+/**
+ * Opens one headless Chromium context with the fetcher's user agent, downloads accepted and no
+ * stored state. A request `refusePath` refuses is aborted and ends the step as `refused_path`. With
+ * `hosts`, a request to any other host (a page's analytics) is aborted without being sent. The
+ * caller closes the session.
+ */
+export async function openBrowserSession(
+  fetcher: PipelineFetcher,
+  log: Logger,
+  opts: { refusePath?: RefusePath; hosts?: readonly string[] } = {},
+): Promise<FormBrowserSession> {
+  const browser: Browser = await launchBrowser();
+  let context: BrowserContext;
+  let session: FormBrowserSession;
+  const gate = createRouteGate(fetcher, log, opts);
+  try {
+    context = await newHonestContext(browser, fetcher.userAgent);
+    await installGate(context, gate);
+    session = formSessionOn(context, gate, fetcher);
+  } catch (error) {
+    await browser.close();
+    throw error;
+  }
+  return {
+    ...session,
     async close() {
-      releaseAll();
+      await session.close();
       await context.close();
       await browser.close();
     },

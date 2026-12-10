@@ -1,8 +1,25 @@
 import { BMoneyFilerSchema } from '@citizenrun/shared/kinds';
 import { describe, expect, it } from 'vitest';
-import { REPORT_NAMES, buildReports, differenceBp, reportFileName } from './reports.ts';
-import type { ReportInputs } from './reports.ts';
-import type { BMoneyFiler, RawCheckLine } from './types.ts';
+import { EqualTreatmentSchema } from '@citizenrun/shared/kinds';
+import { passRows } from './bundle-testing.ts';
+import {
+  REPORT_NAMES,
+  buildReports,
+  differenceBp,
+  equalTreatmentAggregates,
+  equalTreatmentOwnerCopy,
+  reportFileName,
+  topicQueueReports,
+} from './reports.ts';
+import type { EqualTreatmentInput, ReportInputs } from './reports.ts';
+import type { BEntityTopicLink, BIssueMoneyList, TopicQueueFile } from './topics.ts';
+import type {
+  BFinanceFilerLink,
+  BMoneyFiler,
+  BMoneyPersonCycle,
+  BMoneyReceipt,
+  RawCheckLine,
+} from './types.ts';
 
 // Hand-made filers of fixture committees (the C99999xxx range); every count below is worked by hand.
 const NOW = '2026-12-04T12:00:00.000Z';
@@ -215,5 +232,341 @@ describe('the funding reports', () => {
     );
     const items = report(all, 'queue-links')['items'] as { kind: string }[];
     expect(items.map((item) => item.kind)).toEqual(['u_link']);
+  });
+});
+
+// The equal-treatment report: hand-made rows of fixture committees and two fixture people. Every
+// count, row and cent below is worked by hand.
+const TEMPLATE = passRows();
+const PERSON_D = 'bioguide:Z000001';
+const PERSON_R = 'bioguide:Z000002';
+const CAMPAIGN = { [PERSON_D]: 'C99999201', [PERSON_R]: 'C99999202' } as const;
+const CANDIDATE = { [PERSON_D]: 'H6ZZ01001', [PERSON_R]: 'H6ZZ01002' } as const;
+const PARTIES: Record<string, string> = { [PERSON_D]: 'democratic', [PERSON_R]: 'republican' };
+
+function first<T>(rows: readonly T[], what: string): T {
+  const row = rows[0];
+  if (row === undefined) throw new Error(`no fixture ${what}`);
+  return row;
+}
+
+function receipt(
+  giver: string,
+  person: keyof typeof CAMPAIGN,
+  over: Partial<BMoneyReceipt> = {},
+): BMoneyReceipt {
+  const channel = over.channel ?? 'direct';
+  const cycle = over.cycle ?? 2026;
+  const recipient = channel.startsWith('ie_') ? null : CAMPAIGN[person];
+  return {
+    ...first(TEMPLATE.money_receipts, 'receipt'),
+    source_key: `fec:${String(cycle)}:${recipient ?? CANDIDATE[person]}:${giver}:${channel}`,
+    entity_key: `fec:${giver}`,
+    committee_id: giver,
+    recipient_committee_id: recipient,
+    candidate_id: recipient === null ? CANDIDATE[person] : null,
+    recipient_kind: recipient === null ? null : 'campaign',
+    channel,
+    cycle,
+    amount_net_cents: 250_000,
+    small_group: false,
+    ...over,
+  };
+}
+
+function campaignLinks(person: keyof typeof CAMPAIGN, cycles = [2024, 2026]): BFinanceFilerLink[] {
+  const template = TEMPLATE.finance_filer_links.find((l) => l.filer_kind === 'fec_committee');
+  const candidate = TEMPLATE.finance_filer_links.find((l) => l.filer_kind === 'fec_candidate');
+  if (template === undefined || candidate === undefined) throw new Error('no fixture link');
+  return cycles.flatMap((cycle) => [
+    {
+      ...template,
+      source_key: `${person}|${CAMPAIGN[person]}|${String(cycle)}`,
+      person_key: person,
+      cycle,
+      fec_committee_id: CAMPAIGN[person],
+      fec_candidate_id: CANDIDATE[person],
+    },
+    {
+      ...candidate,
+      source_key: `${person}|${CANDIDATE[person]}|${String(cycle)}`,
+      person_key: person,
+      cycle,
+      fec_candidate_id: CANDIDATE[person],
+    },
+  ]);
+}
+
+function personCycles(
+  person: string,
+  over: Partial<BMoneyPersonCycle> = {},
+  cycles = [2024, 2026],
+): BMoneyPersonCycle[] {
+  return cycles.map((cycle) => ({
+    ...first(TEMPLATE.money_person_cycles, 'person cycle'),
+    source_key: `${person}|federal|${String(cycle)}`,
+    person_key: person,
+    cycle,
+    coverage: 'covered',
+    window_first_cycle: 2024,
+    ...over,
+  }));
+}
+
+function topicLink(
+  giver: string,
+  issueId: string,
+  status: 'listed' | 'withdrawn' = 'listed',
+): BEntityTopicLink {
+  return {
+    source_key: `fec:${giver}|${issueId}`,
+    entity_key: `fec:${giver}`,
+    issue_id: issueId,
+    basis: 'name',
+    term: 'FIXTURE',
+    quote: null,
+    quote_url: null,
+    quote_read_on: null,
+    saved_copy_sha256: null,
+    connected_org_name: null,
+    connected_org_source: null,
+    status,
+    method: 'owner',
+    reviewed_on: '2026-11-20',
+  };
+}
+
+function issueList(issueId: string): BIssueMoneyList {
+  return {
+    source_key: issueId,
+    issue_id: issueId,
+    subject: `Fixture subject of ${issueId}`,
+    scan_terms: ['FIXTURE'],
+    exclusions: [],
+    queued_count: 0,
+    listed_count: 0,
+    rejected_count: 0,
+    equal_treatment: null,
+    approved_on: null,
+    rubric_version: '2026.1',
+    checked_at: NOW,
+  };
+}
+
+function equalInput(over: Partial<EqualTreatmentInput>): EqualTreatmentInput {
+  return {
+    lists: [issueList('climate')],
+    links: [],
+    entities: TEMPLATE.donor_entities,
+    receipts: [],
+    financeLinks: [...campaignLinks(PERSON_D), ...campaignLinks(PERSON_R)],
+    personCycles: [...personCycles(PERSON_D), ...personCycles(PERSON_R)],
+    partyOf: (person) => PARTIES[person] ?? null,
+    asOf: '2026-12-04',
+    ...over,
+  };
+}
+
+const climate = (input: EqualTreatmentInput) => equalTreatmentAggregates(input).get('climate');
+
+describe('the equal-treatment report', () => {
+  it('people named counts a person once per issue by party', () => {
+    const value = climate(
+      equalInput({
+        links: [topicLink('C99999101', 'climate'), topicLink('C99999102', 'climate')],
+        receipts: [
+          receipt('C99999101', PERSON_D),
+          receipt('C99999102', PERSON_D, { channel: 'earmarked_through' }),
+          receipt('C99999102', PERSON_R),
+          // A committee that is not listed names nobody.
+          receipt('C99999103', PERSON_R, { cycle: 2024 }),
+        ],
+      }),
+    );
+    expect(value).toEqual({
+      committees_listed: 2,
+      people_named: { democratic: 1, republican: 1 },
+      as_of: '2026-12-04',
+    });
+    expect(EqualTreatmentSchema.parse(value)).toEqual(value);
+  });
+
+  it('rows under the floor and spending rows name nobody', () => {
+    const links = [topicLink('C99999101', 'climate')];
+    const under = receipt('C99999101', PERSON_D, { amount_net_cents: 99_999 });
+    const spending = receipt('C99999101', PERSON_R, {
+      channel: 'ie_support',
+      amount_net_cents: 9_000_000,
+    });
+    expect(climate(equalInput({ links, receipts: [under, spending] }))?.people_named).toEqual({});
+    const atFloor = receipt('C99999101', PERSON_D, { amount_net_cents: 100_000 });
+    expect(climate(equalInput({ links, receipts: [atFloor] }))?.people_named).toEqual({
+      democratic: 1,
+    });
+    const small = receipt('C99999101', PERSON_R, {
+      channel: 'earmarked_through',
+      amount_net_cents: null,
+      small_group: true,
+    });
+    expect(
+      climate(equalInput({ links, receipts: [under, spending, small] }))?.people_named,
+    ).toEqual({ republican: 1 });
+  });
+
+  it("a cycle outside the person's window names nobody", () => {
+    const links = [topicLink('C99999101', 'climate')];
+    const receipts = [receipt('C99999101', PERSON_D, { cycle: 2024 })];
+    const outside = equalInput({
+      links,
+      receipts,
+      personCycles: personCycles(PERSON_D, { window_first_cycle: 2026 }),
+    });
+    expect(climate(outside)?.people_named).toEqual({});
+    const uncovered = equalInput({
+      links,
+      receipts,
+      personCycles: personCycles(PERSON_D, { coverage: 'no_committee_link' }),
+    });
+    expect(climate(uncovered)?.people_named).toEqual({});
+    expect(climate(equalInput({ links, receipts }))?.people_named).toEqual({ democratic: 1 });
+  });
+
+  it('a person with no party is counted under none', () => {
+    const value = climate(
+      equalInput({
+        links: [topicLink('C99999101', 'climate')],
+        receipts: [receipt('C99999101', PERSON_D)],
+        partyOf: () => null,
+      }),
+    );
+    expect(value?.people_named).toEqual({ none: 1 });
+  });
+
+  it('an issue with no listed committee still has its object', () => {
+    const all = equalTreatmentAggregates(
+      equalInput({
+        lists: [issueList('climate'), issueList('transit')],
+        links: [topicLink('C99999101', 'climate'), topicLink('C99999102', 'transit', 'withdrawn')],
+        receipts: [receipt('C99999101', PERSON_D), receipt('C99999102', PERSON_R)],
+      }),
+    );
+    expect(all.get('transit')).toEqual({
+      committees_listed: 0,
+      people_named: {},
+      as_of: '2026-12-04',
+    });
+    expect([...all.keys()]).toEqual(['climate', 'transit']);
+  });
+
+  it("the owner's copy has rows and cents by party and no person", () => {
+    const receipts = [
+      receipt('C99999101', PERSON_D),
+      receipt('C99999101', PERSON_D, {
+        source_key: 'fec:2026:C99999201:C99999101:direct:second',
+        amount_net_cents: 150_000,
+      }),
+      receipt('C99999101', PERSON_R, { amount_net_cents: 40_000 }),
+      receipt('C99999101', PERSON_R, { channel: 'ie_support', amount_net_cents: 700_000 }),
+      receipt('C99999101', PERSON_D, {
+        channel: 'earmarked_through',
+        cycle: 2024,
+        amount_net_cents: null,
+        small_group: true,
+      }),
+      // C99999102 is listed on another issue only; its row is not in climate's copy.
+      receipt('C99999102', PERSON_D),
+    ];
+    const copy = equalTreatmentOwnerCopy({
+      ...equalInput({
+        lists: [issueList('climate'), issueList('transit')],
+        links: [topicLink('C99999101', 'climate'), topicLink('C99999102', 'transit')],
+        receipts,
+      }),
+      version: '20261204T120000Z-money',
+    });
+    expect(copy).toEqual({
+      version: '20261204T120000Z-money',
+      as_of: '2026-12-04',
+      issues: [
+        {
+          issue_id: 'climate',
+          committees: [
+            {
+              entity_key: 'fec:C99999101',
+              fec_id: 'C99999101',
+              name_as_filed: 'Fixture Action PAC',
+              cycles: [
+                {
+                  cycle: 2024,
+                  channels: [
+                    {
+                      channel: 'earmarked_through',
+                      by_party: [{ party: 'democratic', rows: 1, cents: 0, small_group_rows: 1 }],
+                    },
+                  ],
+                },
+                {
+                  cycle: 2026,
+                  channels: [
+                    {
+                      channel: 'direct',
+                      by_party: [
+                        { party: 'democratic', rows: 2, cents: 400_000, small_group_rows: 0 },
+                        { party: 'republican', rows: 1, cents: 40_000, small_group_rows: 0 },
+                      ],
+                    },
+                    {
+                      channel: 'ie_support',
+                      by_party: [
+                        { party: 'republican', rows: 1, cents: 700_000, small_group_rows: 0 },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          issue_id: 'transit',
+          committees: [
+            {
+              entity_key: 'fec:C99999102',
+              fec_id: 'C99999102',
+              name_as_filed: 'Fixture Conduit PAC',
+              cycles: [
+                {
+                  cycle: 2026,
+                  channels: [
+                    {
+                      channel: 'direct',
+                      by_party: [
+                        { party: 'democratic', rows: 1, cents: 250_000, small_group_rows: 0 },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    const text = JSON.stringify(copy);
+    for (const forbidden of [PERSON_D, PERSON_R, 'bioguide:', 'fec:2026:', 'fec:2024:']) {
+      expect(text).not.toContain(forbidden);
+    }
+  });
+
+  it('topic queue reports are named by issue', () => {
+    const queues: TopicQueueFile[] = ['climate', 'defund-israel'].map((issueId) => ({
+      issue_id: issueId,
+      built_at: NOW,
+      counts: { queued: 0, listed: 0, rejected: 0 },
+      entries: [],
+    }));
+    const reports = topicQueueReports(queues);
+    expect(reports.map((r) => r.name)).toEqual(['topics/climate', 'topics/defund-israel']);
+    expect(reports[1]?.json).toBe(queues[1]);
   });
 });

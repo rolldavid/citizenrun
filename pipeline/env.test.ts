@@ -2,7 +2,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { EnvError, LABELS_BUDGET_MAX_USD, PipelineEnvSchema, loadEnv } from './env.ts';
+import { aiCommands } from './extract/commands.ts';
+import { fixtureContext } from './extract/queue.fixtures.ts';
+import { parseArgs } from './lib/args.ts';
 import { captureLogger } from './testing/capture-log.ts';
+import { FakeAi } from './testing/fakes/ai.ts';
+import { createMemoryBucket } from './testing/memory-bucket.ts';
 
 const BASE: Readonly<Record<string, string>> = {
   DATA_BUCKET: 'fixture-bucket',
@@ -390,11 +395,143 @@ describe('loadEnv', () => {
     }
   });
 
+  it('the browser switch is off by default and in the example, on only for 1', () => {
+    const { log } = captureLogger();
+    expect(loadEnv(BASE, log).PIPELINE_BROWSER).toBe(false);
+    expect(loadEnv(readExample(), log).PIPELINE_BROWSER).toBe(false);
+    expect(loadEnv({ ...BASE, PIPELINE_BROWSER: '' }, log).PIPELINE_BROWSER).toBe(false);
+    expect(loadEnv({ ...BASE, PIPELINE_BROWSER: '1' }, log).PIPELINE_BROWSER).toBe(true);
+    for (const value of ['0', 'true', 'yes', '2']) {
+      const message = envErrorMessage(() => loadEnv({ ...BASE, PIPELINE_BROWSER: value }, log));
+      expect(message).toContain('PIPELINE_BROWSER');
+    }
+  });
+
+  it('the browser host cap is unset by default, 0 in the example, and a whole number when set', () => {
+    const { log } = captureLogger();
+    expect(loadEnv(BASE, log).PIPELINE_BROWSER_HOST_CAP).toBeUndefined();
+    expect(loadEnv(readExample(), log).PIPELINE_BROWSER_HOST_CAP).toBe(0);
+    expect(
+      loadEnv({ ...BASE, PIPELINE_BROWSER_HOST_CAP: '500' }, log).PIPELINE_BROWSER_HOST_CAP,
+    ).toBe(500);
+    for (const value of ['-1', 'many', '1.5', '1e3', '9999999999']) {
+      const message = envErrorMessage(() =>
+        loadEnv({ ...BASE, PIPELINE_BROWSER_HOST_CAP: value }, log),
+      );
+      expect(message).toContain('PIPELINE_BROWSER_HOST_CAP');
+    }
+  });
+
+  it('the Corpus Law key is optional, empty in the example, kept when set and never logged', () => {
+    const { log, lines } = captureLogger();
+    expect(loadEnv(BASE, log).CORPUS_LAW_KEY).toBeUndefined();
+    expect(loadEnv(readExample(), log).CORPUS_LAW_KEY).toBeUndefined();
+    const env = loadEnv({ ...BASE, CORPUS_LAW_KEY: 'fixture-corpus-key' }, log);
+    expect(env.CORPUS_LAW_KEY).toBe('fixture-corpus-key');
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('fixture-corpus-key');
+    expect(missingLines(lines, 'CORPUS_LAW_KEY')).toEqual([]);
+    const message = envErrorMessage(() =>
+      loadEnv({ ...BASE, CORPUS_LAW_KEY: 'k'.repeat(513) }, log),
+    );
+    expect(message).toContain('CORPUS_LAW_KEY');
+    expect(message).not.toContain('kkkk');
+  });
+
+  it('the Open States key is optional, empty in the example, kept when set and never logged', () => {
+    const { log, lines } = captureLogger();
+    expect(loadEnv(BASE, log).OPENSTATES_API_KEY).toBeUndefined();
+    expect(loadEnv(readExample(), log).OPENSTATES_API_KEY).toBeUndefined();
+    const env = loadEnv({ ...BASE, OPENSTATES_API_KEY: 'fixture-openstates-key' }, log);
+    expect(env.OPENSTATES_API_KEY).toBe('fixture-openstates-key');
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('fixture-openstates-key');
+    const message = envErrorMessage(() =>
+      loadEnv({ ...BASE, OPENSTATES_API_KEY: 'k'.repeat(513) }, log),
+    );
+    expect(message).toContain('OPENSTATES_API_KEY');
+    expect(message).not.toContain('kkkk');
+  });
+
+  it('the Corpus Law monthly cap defaults to 900 and is refused above the quota', () => {
+    const { log } = captureLogger();
+    expect(loadEnv(BASE, log).CORPUS_LAW_MONTHLY_CAP).toBe(900);
+    expect(loadEnv(readExample(), log).CORPUS_LAW_MONTHLY_CAP).toBe(900);
+    expect(loadEnv({ ...BASE, CORPUS_LAW_MONTHLY_CAP: '' }, log).CORPUS_LAW_MONTHLY_CAP).toBe(900);
+    expect(loadEnv({ ...BASE, CORPUS_LAW_MONTHLY_CAP: '0' }, log).CORPUS_LAW_MONTHLY_CAP).toBe(0);
+    expect(loadEnv({ ...BASE, CORPUS_LAW_MONTHLY_CAP: '1000' }, log).CORPUS_LAW_MONTHLY_CAP).toBe(
+      1000,
+    );
+    for (const value of ['1001', '-1', 'many', '1.5', '90000']) {
+      const message = envErrorMessage(() =>
+        loadEnv({ ...BASE, CORPUS_LAW_MONTHLY_CAP: value }, log),
+      );
+      expect(message).toContain('CORPUS_LAW_MONTHLY_CAP');
+    }
+  });
+
   it('a run attempt that is not a positive whole number fails naming it', () => {
     const { log } = captureLogger();
     for (const value of ['0', 'x', '1.5']) {
       const message = envErrorMessage(() => loadEnv({ ...BASE, GITHUB_RUN_ATTEMPT: value }, log));
       expect(message).toContain('GITHUB_RUN_ATTEMPT');
     }
+  });
+});
+
+// The label, screen and own-words call kinds share the labels queue and its one submit,
+// `ai-submit --kind label` (PIPE-ai-label).
+describe('the labels sub-cap in regular use', () => {
+  function labelSubmit() {
+    const submit = aiCommands({ aiFor: () => new FakeAi() }).find((c) => c.name === 'ai-submit');
+    if (submit === undefined) throw new Error('no ai-submit command');
+    return submit;
+  }
+
+  it('the local example holds AI_LABELS_BUDGET_USD=5 and DATA_BUCKET=data', () => {
+    const example = readExample();
+    expect(example['AI_LABELS_BUDGET_USD']).toBe('5');
+    expect(example['DATA_BUCKET']).toBe('data');
+    expect(loadEnv(example, captureLogger().log).AI_LABELS_BUDGET_USD).toBe(5);
+  });
+
+  it('a value above 15 or below 0 is refused naming the variable and not the value', () => {
+    const { log, lines } = captureLogger();
+    for (const value of ['15.5', '-0.5', '-5']) {
+      const message = envErrorMessage(() => loadEnv({ ...BASE, AI_LABELS_BUDGET_USD: value }, log));
+      expect(message).toContain('AI_LABELS_BUDGET_USD');
+      expect(message).not.toContain(value);
+    }
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('15.5');
+  });
+
+  it('a label submit with the key set and AI_LABELS_BUDGET_USD unset fails at start with env.invalid', async () => {
+    const bucket = createMemoryBucket();
+    const { log, lines } = captureLogger();
+    const ctx = fixtureContext(bucket, { log });
+    expect(ctx.env.ANTHROPIC_API_KEY).not.toBeNull();
+    expect(ctx.env.AI_LABELS_BUDGET_USD).toBeNull();
+    lines.length = 0;
+    const code = await labelSubmit().run(ctx, parseArgs(['ai-submit', '--kind', 'label']), null);
+    expect(code).toBe(2);
+    expect(lines.map((line) => line.parsed)).toContainEqual(
+      expect.objectContaining({ event: 'env.invalid', variables: ['AI_LABELS_BUDGET_USD'] }),
+    );
+    expect(bucket.keys()).toEqual([]);
+  });
+
+  it('with the key unset a label submit skips with no_key and exits 0', async () => {
+    const bucket = createMemoryBucket();
+    const { log, lines } = captureLogger();
+    const base = fixtureContext(bucket, { log });
+    const ctx = {
+      ...base,
+      env: { ...base.env, ANTHROPIC_API_KEY: null, AI_LABELS_BUDGET_USD: null },
+    };
+    lines.length = 0;
+    const code = await labelSubmit().run(ctx, parseArgs(['ai-submit', '--kind', 'label']), null);
+    expect(code).toBe(0);
+    expect(lines.map((line) => line.parsed)).toEqual([
+      expect.objectContaining({ event: 'ai.skipped', reason: 'no_key' }),
+    ]);
+    expect(bucket.keys()).toEqual([]);
   });
 });

@@ -60,7 +60,17 @@ special_districts:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
           quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
           citation: '10 ILCS 5/2A-1.2(b)(1)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007026050K12.htm'
+            quote: 'The board of commissioners annually may levy taxes for corporate purposes upon property within the territorial limits of such sanitary district'
+            citation: '70 ILCS 2605/12'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007026050K4.htm'
+            quote: 'The board, through the budget process, shall set the compensation of all the officers and employees of the sanitary district.'
+            citation: '70 ILCS 2605/4'
         pay: null
         pay_range: null
         benefits: null
@@ -138,8 +148,24 @@ special_districts:
         schedule: 'il_consolidated'
         track_set: 'il_consolidated_nonpartisan'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007012050K5-1.htm'
+            quote: 'Each Park District has the power to levy and collect taxes on all the taxable property in the district for all corporate purposes.'
+            citation: '70 ILCS 1205/5-1'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007012050K4-7.htm'
+            quote: 'The board of any park district may employ engineers, attorneys, clerks and other employees, including a police force, as may be required, and may define and prescribe their respective duties and compensation.'
+            citation: '70 ILCS 1205/4-7'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007012050K4-1.htm'
+          quote: 'The members of such governing boards shall act as such without compensation, and each member of the board shall be a legal voter of and reside within such district.'
+          citation: '70 ILCS 1205/4-1'
         pay_range: null
         benefits: null
         eligibility: []
@@ -190,8 +216,24 @@ special_districts:
         schedule: 'il_consolidated'
         track_set: 'il_consolidated_nonpartisan'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007500160K35-5.htm'
+            quote: 'When a district has been organized and established under this Act, the board, upon its formation and qualification of the trustees to serve, may levy an annual public library tax for the establishment, maintenance, and support of a public library or libraries within the district or for contracting for library service.'
+            citation: '75 ILCS 16/35-5(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007500160K30-55.35.htm'
+            quote: 'The administrator may hire other employees deemed necessary by the administrator, fix their compensation, and remove those employees, subject to the approval of the board.'
+            citation: '75 ILCS 16/30-55.35(a)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007500160K30-30.htm'
+          quote: 'Trustees shall serve without compensation but shall be reimbursed from district funds for their actual and necessary expenses incurred in the performance of their duties.'
+          citation: '75 ILCS 16/30-30'
         pay_range: null
         benefits: null
         eligibility: []
@@ -251,6 +293,11 @@ special_districts:
           quote: 'Such members elected after 1983 shall serve for a term of 6 years.'
           citation: '70 ILCS 200/255-65'
         term_limit_terms: null
+        term_start:
+          value: { month: 5, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-54.htm'
+          quote: 'the term of any incumbent serving on December 1, 1980 is extended to the first Monday in the first month following the election of his successor and until the successor has qualified, and the term of the successor in office shall commence on that first Monday.'
+          citation: '10 ILCS 5/2A-54 (applied by 70 ILCS 200/255-90)'
         schedule: 'il_consolidated'
         track_set: 'il_consolidated_nonpartisan'
         partisan:
@@ -258,8 +305,19 @@ special_districts:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
           quote: 'At the consolidated primary election in each odd-numbered year, candidates of political parties shall be nominated for those offices to be filled at the consolidated election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus, and except those offices listed in paragraphs (12) through (17) of subsection (c).'
           citation: '10 ILCS 5/2A-1.2(d)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007002000K255-40.htm'
+            quote: 'For the year 1973 and subsequent years, the Authority has power to levy and collect annually, taxes upon all the taxable property in the metropolitan area'
+            citation: '70 ILCS 200/255-40'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/007002000K2-76.htm'
+          quote: 'The members of the Board shall serve without compensation, but shall be reimbursed for actual expenses incurred by them in the performance of their duties.'
+          citation: '70 ILCS 200/2-76 (incorporated by 70 ILCS 200/255-130)'
         pay_range: null
         benefits: null
         eligibility: []

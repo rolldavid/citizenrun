@@ -493,6 +493,43 @@ describe('discovery', () => {
     }
   });
 
+  it('never walks a records host as a crawl page, even one the inventory lists', async () => {
+    const records = 'clerk.house.gov';
+    const h = await harness({
+      handler: (_req, url) => {
+        if (url.hostname === HOST && url.pathname === '/') {
+          return html(
+            page(
+              'Board home.',
+              [
+                '<a href="/filing">Filing</a>',
+                `<a href="https://${records}/members">Members</a>`,
+                '<a href="/to-records">Roll calls</a>',
+              ].join(''),
+            ),
+          );
+        }
+        if (url.hostname === HOST && url.pathname === '/to-records') {
+          return { status: 302, headers: { location: `https://${records}/votes` } };
+        }
+        return html(page(`Page ${url.pathname}.`));
+      },
+      sites: [
+        site({
+          pages: [
+            { url: `${BASE}/`, page_kind: 'site' },
+            { url: `https://${records}/notice`, page_kind: 'notice' },
+          ],
+        }),
+      ],
+    });
+    const outcome = await run(h);
+    expect(outcome.report.states.NC?.sites_discovered).toBe(1);
+    const recordPaths = h.transport.pages(records).map((req) => req.path);
+    expect(recordPaths).not.toContain('/members');
+    expect(recordPaths).not.toContain('/votes');
+  });
+
   it('keeps a hash and links for a page it only walks through, and a raw body only for a watched non-site page', async () => {
     const key = keyDue('election_authority:zz-fixture-keep');
     const handler: Handler = (req, url) => {

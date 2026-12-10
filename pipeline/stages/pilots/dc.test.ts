@@ -9,6 +9,7 @@ import { dcRules } from '@citizenrun/rules/states/dc';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -293,6 +294,118 @@ describe('District of Columbia, the merged template', () => {
         deadlines.tracks.filter((t) => t.track === 'write_in').map((t) => t.source_key),
         name,
       ).toEqual([]);
+    }
+  });
+});
+
+describe('District of Columbia statute pass, merged', () => {
+  const CODE = 'https://code.dccouncil.gov/us/dc/council/code/sections/';
+
+  /** The office's power rows as [power, relevance, source_url], by power id. */
+  function powerRows(name: Family, jurisdictionKey: string, title: string) {
+    const run = family(name);
+    const found = officesOf(run, jurisdictionKey).filter((o) => o.title === title);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return run.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url])
+      .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
+  }
+
+  it('statewide: the Attorney General prosecutes local offences and the trustees control the Funds', () => {
+    // D.C. Code § 32-1306(a)(2)(A) and § 23-101(a), each shared with another body (2).
+    expect(powerRows('statewide', STATE, 'Attorney General for the District of Columbia')).toEqual([
+      ['charging-decisions', 2, `${CODE}23-101`],
+      ['labor-law-enforcement', 2, `${CODE}32-1306`],
+    ]);
+    // § 1-711(a): the Board's "exclusive authority and discretion" over the Funds (3).
+    expect(
+      powerRows(
+        'statewide',
+        STATE,
+        'District of Columbia Retirement Board, trustees elected by the police, fire and teachers plans',
+      ),
+    ).toEqual([['pension-investment', 3, `${CODE}1-711`]]);
+  });
+
+  it('municipal: a commissioner advises with relevance 1, serves unpaid and starts on 2 January', () => {
+    const run = family('municipal');
+    const title = 'Advisory Neighborhood Commissioner, Single Member District 1A10';
+    // § 1-309.10(a): advice on planning, streets and health only; the twelve defaults are gone.
+    expect(powerRows('municipal', CITY, title)).toEqual([
+      ['local-transport-funding', 1, `${CODE}1-309.10`],
+      ['public-health-programs', 1, `${CODE}1-309.10`],
+      ['zoning-land-use', 1, `${CODE}1-309.10`],
+    ]);
+    // § 1-309.13(o): no compensation for personal services, and no maximum.
+    const [office] = officesOf(run, CITY).filter((o) => o.title === title);
+    expect([
+      office?.pay_kind,
+      office?.pay_amount_cents,
+      office?.pay_period,
+      office?.pay_max_cents,
+      office?.pay_max_period,
+    ]).toEqual(['none', 0, 'year', null, null]);
+    // § 1-309.06(b)(1): a commissioner elected on 3 November 2026 serves from 2 January 2027.
+    const entry = template.government_types
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === 'anc-1a10');
+    expect(entry?.term_start?.citation).toBe('D.C. Code § 1-309.06(b)(1)');
+    expect(entry?.term_start && termStartDate(entry.term_start.value, 2026)).toBe('2027-01-02');
+  });
+
+  it("schools: the Ward 4 member approves the State Superintendent's standards, with no pay written", () => {
+    // § 38-2652(a)(2), shared with the State Superintendent (2); § 1-611.10's 2024 salary is not
+    // today's, so every pay column stays empty.
+    const title = 'State Board of Education, Ward 4';
+    expect(powerRows('schools', CITY, title)).toEqual([
+      ['state-education-policy', 2, `${CODE}38-2652`],
+    ]);
+    const [office] = officesOf(family('schools'), CITY).filter((o) => o.title === title);
+    expect([office?.pay_kind, office?.pay_amount_cents, office?.pay_max_cents]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it('courts: no judge, county set or retention contest reaches the merged run', () => {
+    // §§ 1-204.31 and 1-204.33: the President appoints every judge; a further term follows the
+    // Tenure Commission, not a vote.
+    expect(template.county_sets).toEqual([]);
+    const courtTypes = new Set(['state-appellate-judge', 'trial-judge', 'justice-of-the-peace']);
+    for (const name of FAMILIES) {
+      const run = family(name);
+      expect(
+        run.expand.offices.filter((o) => courtTypes.has(o.office_type_id)),
+        name,
+      ).toEqual([]);
+      expect(
+        run.expand.elections.filter((e) => e.kind === 'retention'),
+        name,
+      ).toEqual([]);
+    }
+  });
+
+  it("party: a committee member must have lived in the District for the election's 90 days", () => {
+    // § 1-1001.08(b)(1)(A), after the wave's rows on both committees.
+    const run = family('party');
+    for (const key of [DEMOCRATIC, REPUBLICAN]) {
+      const [member] = officesOf(run, key);
+      expect(
+        member?.eligibility
+          ?.filter((e) => e.source_url === `${CODE}1-1001.08` && e.kind === 'residency')
+          .map((e) => [e.value, e.quote]),
+        key,
+      ).toEqual([
+        [
+          'a bona fide resident of the District continuously since the start of the 90 days ending on the election date',
+          'No person shall hold elected office pursuant to this section unless the person has been a bona fide resident of the District of Columbia continuously since the beginning of the 90-day period ending on the date of the next election, and is a qualified elector registered under § 1-1001.07.',
+        ],
+      ]);
     }
   });
 });

@@ -9,9 +9,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { mnRules } from '@citizenrun/rules/states/mn';
 import { mnMunicipalPart } from '@citizenrun/rules/states/mn/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -276,5 +279,281 @@ describe('Minnesota municipal family', () => {
     // Paul); no unit takes the per-unit placeholder of a unit no entry places.
     expect(placeholderCount(run, 'city')).toBe(3);
     expect(placeholderCount(run, 'township')).toBe(0);
+  });
+});
+
+// The statute pass (D-942): each municipal and town entry of a core type carries the powers its
+// statute (or, for a charter city, the city's own page on its charter) grants, with the granting
+// sentence; the statutory city's terms start as 412.02 says; the town clerk and treasurer are
+// township officers (O-K) whose pay the town board sets. Run on the merged template with the
+// registered module, over this family's saved units. Expected values are written by hand from the
+// fragment and its cited sections.
+type PowerRow = [power: string, relevance: number];
+
+const REVISOR = 'https://www.revisor.mn.gov/statutes/cite/';
+const MPLS_ROLES =
+  'https://www.minneapolismn.gov/government/charter-and-code-of-ordinances/government-structure/roles-mayor-and-council/';
+const STP_MAYOR = 'https://www.stpaul.gov/departments/mayors-office';
+const NEW_HOPE_COUNCIL = 'https://www.newhopemn.gov/city_hall/city_council';
+const MERGED = join(repoRoot(), 'data', 'templates', 'mn');
+
+const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  // 412.221, subd. 16: the mayor appoints the hospital board with the council's consent.
+  'city-mayor': [['public-hospital-governance', 1]],
+  // The charter's executive mayor: the veto, public safety, bargaining and treasury.
+  'minneapolis-mayor': [
+    ['zoning-land-use', 2],
+    ['property-tax-levy', 2],
+    ['police-jail-budget', 2],
+    ['public-employee-bargaining', 2],
+    ['public-fund-investment', 2],
+  ],
+  'minneapolis-council': [
+    ['zoning-land-use', 3],
+    ['building-energy-codes', 2],
+    ['tax-abatements', 3],
+    ['water-supply-rates', 3],
+    ['property-tax-levy', 2],
+    ['police-jail-budget', 2],
+    ['public-employee-bargaining', 2],
+    ['poll-worker-appointments', 3],
+    ['election-administration', 2],
+    ['public-fund-investment', 2],
+  ],
+  'st-paul-mayor': [
+    ['zoning-land-use', 2],
+    ['property-tax-levy', 2],
+    ['police-jail-budget', 2],
+  ],
+  'new-hope-council': [
+    ['zoning-land-use', 3],
+    ['building-energy-codes', 2],
+    ['tax-abatements', 3],
+    ['water-supply-rates', 3],
+    ['property-tax-levy', 3],
+    ['local-transport-funding', 2],
+    ['public-employee-bargaining', 2],
+    ['poll-worker-appointments', 3],
+    ['election-administration', 2],
+    ['public-fund-investment', 2],
+  ],
+  'town-supervisors': [
+    ['zoning-land-use', 2],
+    ['building-energy-codes', 2],
+    ['tax-abatements', 3],
+    ['water-supply-rates', 3],
+    ['property-tax-levy', 2],
+    ['police-jail-budget', 2],
+    ['local-transport-funding', 2],
+    ['public-employee-bargaining', 3],
+    ['poll-worker-appointments', 3],
+    ['election-administration', 2],
+    ['public-fund-investment', 2],
+  ],
+  'town-clerk': [['election-administration', 2]],
+  'town-treasurer': [['public-fund-investment', 2]],
+};
+// 412.02, subd. 2: "the first Monday in January following the election".
+const FIRST_MONDAY_OF_JANUARY_NEXT_YEAR = {
+  month: 1,
+  day: null,
+  nth_weekday: { n: 1, weekday: 'mon' },
+  year_offset: 1,
+};
+
+/** Rows sorted by their first item, the power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+describe('Minnesota statute pass, municipal', () => {
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: mnRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    template = merged.template.template;
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = template.government_types.flatMap((t) => t.offices).filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(key);
+    return only;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(title);
+    return only;
+  }
+
+  /** An office's power rows by power id, as the expansion writes them. */
+  function powerRows(jurisdictionKey: string, title: string) {
+    const slug = mergedOffice(jurisdictionKey, title).slug;
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  /** The rows the entry's list gives, in the expansion's shape. */
+  function entryRows(key: string) {
+    return byPower(
+      entry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  it('statute powers carry their quotes', () => {
+    const own = new Set(
+      fragment.template.government_types.flatMap((t) => t.offices.map((o) => o.key)),
+    );
+    const hosts = [REVISOR, MPLS_ROLES, STP_MAYOR, NEW_HOPE_COUNCIL];
+    const found: Record<string, PowerRow[]> = {};
+    for (const type of template.government_types) {
+      for (const o of type.offices) {
+        if (!own.has(o.key) || o.powers.length === 0) continue;
+        found[o.key] = o.powers.map((p): PowerRow => [p.power, p.relevance]);
+        for (const p of o.powers) {
+          expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
+          expect(p.citation.trim(), `${o.key} ${p.power}`).not.toBe('');
+          expect(
+            hosts.some((u) => p.source_url.startsWith(u)),
+            p.source_url,
+          ).toBe(true);
+        }
+      }
+    }
+    expect(found).toEqual(STATUTE_POWERS);
+    // A placeholder office gets no power rows (PIPE-expand), so the councils each city sizes carry
+    // none.
+    expect(entry('city-council').powers).toEqual([]);
+    expect(entry('st-paul-council').powers).toEqual([]);
+
+    // The expanded offices carry the entry's quoted rows in place of the national defaults.
+    const cases: [string, string, string][] = [
+      [FALCON_HEIGHTS, 'Falcon Heights city Mayor', 'city-mayor'],
+      [MAPLE_PLAIN, 'Maple Plain city Mayor', 'city-mayor'],
+      [MINNEAPOLIS, 'Minneapolis city Mayor', 'minneapolis-mayor'],
+      [ST_PAUL, 'St. Paul city Mayor', 'st-paul-mayor'],
+      [NEW_HOPE, 'New Hope city Council', 'new-hope-council'],
+      [WHITE_BEAR_TOWNSHIP, 'White Bear township Board of Supervisors', 'town-supervisors'],
+      [WHITE_BEAR_TOWNSHIP, 'White Bear township Clerk', 'town-clerk'],
+      [WHITE_BEAR_TOWNSHIP, 'White Bear township Treasurer', 'town-treasurer'],
+    ];
+    for (const [jurisdiction, title, key] of cases) {
+      expect(powerRows(jurisdiction, title), title).toEqual(entryRows(key));
+      expect(
+        powerRows(jurisdiction, title).map(([power, relevance]) => [power, relevance]),
+        title,
+      ).toEqual(byPower([...(STATUTE_POWERS[key] ?? [])]));
+    }
+    // Every ward member of Minneapolis's council has the council's quoted rows.
+    for (let n = 1; n <= 13; n += 1) {
+      const title = `Minneapolis city Council Member, Ward ${String(n)}`;
+      expect(powerRows(MINNEAPOLIS, title), title).toEqual(entryRows('minneapolis-council'));
+    }
+    // The quotes the expansion carries are the statute's own words.
+    expect(powerRows(FALCON_HEIGHTS, 'Falcon Heights city Mayor')).toEqual([
+      [
+        'public-hospital-governance',
+        1,
+        'The board shall consist of five members, each appointed by the mayor with the consent of the council for a term of five years.',
+        `${REVISOR}412.221`,
+      ],
+    ]);
+    expect(
+      powerRows(WHITE_BEAR_TOWNSHIP, 'White Bear township Board of Supervisors').find(
+        ([power]) => power === 'police-jail-budget',
+      ),
+    ).toEqual([
+      'police-jail-budget',
+      2,
+      'A town board may annually levy the tax it decides is necessary for police and fire protection and apparatus, and to operate and keep up the apparatus.',
+      `${REVISOR}365.18`,
+    ]);
+    // A placeholder council has no rows.
+    expect(powerRows(FALCON_HEIGHTS, 'Falcon Heights city Council')).toEqual([]);
+    expect(powerRows(ST_PAUL, 'St. Paul city Council')).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // New Hope's mayor: its page names no power of the mayor's own, so the entry has none and the
+    // office keeps the mayor's national defaults (data/relevance-defaults.yaml) with no quote.
+    expect(entry('new-hope-mayor').powers).toEqual([]);
+    expect(powerRows(NEW_HOPE, 'New Hope city Mayor')).toEqual([
+      ['public-employee-bargaining', 2, null, null],
+      ['rent-tenant-rules', 3, null, null],
+      ['zoning-land-use', 3, null, null],
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    for (const key of ['city-mayor', 'city-council']) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.source_url, start?.citation], key).toEqual([
+        FIRST_MONDAY_OF_JANUARY_NEXT_YEAR,
+        `${REVISOR}412.02`,
+        'Minn. Stat. 412.02, subd. 2',
+      ]);
+    }
+    // The November 2026 city election seats its officers on Monday 4 January 2027.
+    const rule = entry('city-mayor').term_start?.value;
+    expect(rule === undefined ? null : termStartDate(rule, 2026)).toBe('2027-01-04');
+    // The charter cities' terms are their charters'; no section read fixes the day a March town's
+    // officers take office (367.03, subd. 4 fixes it only for towns electing in November).
+    for (const key of [
+      'minneapolis-mayor',
+      'minneapolis-council',
+      'st-paul-mayor',
+      'st-paul-council',
+      'new-hope-mayor',
+      'new-hope-council',
+      'town-supervisors',
+      'town-clerk',
+      'town-treasurer',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('elected superintendents, regents and township officers: the township officers', () => {
+    for (const key of ['town-clerk', 'town-treasurer']) {
+      const e = entry(key);
+      expect([e.office_type, e.schedule, e.track_set, e.applies_to], key).toEqual([
+        'township-officer',
+        'mn_muni_town_march',
+        'mn_muni_town',
+        null,
+      ]);
+    }
+    expect(
+      officesOf(merged, WHITE_BEAR_TOWNSHIP)
+        .filter((o) => o.office_type_id === 'township-officer')
+        .map((o) => [o.title, o.seats, o.placeholder])
+        .sort(),
+    ).toEqual([
+      ['White Bear township Clerk', 1, false],
+      ['White Bear township Treasurer', 1, false],
+    ]);
+    // 367.05: the town board sets the supervisors', clerk's and treasurer's pay, with no cap, so no
+    // amount and no maximum is stored.
+    for (const key of ['town-supervisors', 'town-clerk', 'town-treasurer']) {
+      expect([entry(key).pay, entry(key).pay_range], key).toEqual([{ local: true }, null]);
+    }
+    for (const title of ['White Bear township Clerk', 'White Bear township Treasurer']) {
+      const o = mergedOffice(WHITE_BEAR_TOWNSHIP, title);
+      expect([o.pay_kind, o.pay_amount_cents, o.pay_max_cents], title).toEqual([null, null, null]);
+    }
   });
 });

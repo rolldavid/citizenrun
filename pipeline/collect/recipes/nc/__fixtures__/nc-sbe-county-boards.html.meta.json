@@ -1,0 +1,14 @@
+{
+  "url": "https://vt.ncsbe.gov/BOEInfo/",
+  "fetchedAt": "2026-12-09T20:17:11.000Z",
+  "sha256": "2c73ae614b2dd04077c1dea35c02a3b74f497bfa31fe547613bbbac9e2bc0b7e",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "725c424e165713c4d98278827df19281317572fc588d04a549d1ae59f47b7ecc",
+  "transformations": [
+    "the page as the pipeline's browser path rendered it (one development read through the fetcher, the pipeline's user agent); the county data is an inline script the server writes into the page",
+    "kept the county select's start tag and its first three options, and the inline script that sets window.boeinfoCountyData, with its first two of 100 counties",
+    "removed from each kept county the director's name, the office email, the phone, extension and fax numbers and the map outline",
+    "the removed fields: DirectorName, Email, OfficePhoneNum, OfficePhoneNumExt, AltPhoneNum, AltPhoneNumExt, FaxNum, Coordinates",
+    "dropped everything else: the head, the other scripts, the map and the page text"
+  ]
+}

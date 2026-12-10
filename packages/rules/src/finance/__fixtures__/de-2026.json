@@ -1,0 +1,113 @@
+{
+  "jurisdiction": "DE",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "15 Del. C. ch. 80, subchapter IV: Public Disclosure",
+      "url": "https://delcode.delaware.gov/title15/c080/sc04/index.html",
+      "retrievedOn": "2026-12-08",
+      "sha256": "24e8763ba95adce90be63230e2d56be26dae4a54bf858fa92bb80907be004ac5"
+    },
+    {
+      "id": "calendar",
+      "title": "2026 Campaign Finance Reporting Periods",
+      "url": "https://elections.delaware.gov/public/calendar/pdfs/2026CampaignFinanceReportingPeriods.pdf",
+      "retrievedOn": "2026-12-08",
+      "sha256": "28149ba6179e985c2a5c3f49f9bff34fbd001ca64c3dda5dc5f82d97e9b2fbf0"
+    }
+  ],
+  "reports": [
+    {
+      "source": "calendar",
+      "label": "30-Day School Board Election Report",
+      "state": null,
+      "rule": "de_30_day",
+      "election": {
+        "date": "2026-05-12",
+        "kind": "general"
+      },
+      "dueOn": "2026-04-14",
+      "periodEnd": "2026-04-12",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "8-Day School Board Election Report",
+      "state": null,
+      "rule": "de_8_day",
+      "election": {
+        "date": "2026-05-12",
+        "kind": "general"
+      },
+      "dueOn": "2026-05-06",
+      "periodEnd": "2026-05-04",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "30-Day Primary Report",
+      "state": null,
+      "rule": "de_30_day",
+      "election": {
+        "date": "2026-09-15",
+        "kind": "primary"
+      },
+      "dueOn": "2026-08-18",
+      "periodEnd": "2026-08-16",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "8-Day Primary Report",
+      "state": null,
+      "rule": "de_8_day",
+      "election": {
+        "date": "2026-09-15",
+        "kind": "primary"
+      },
+      "dueOn": "2026-09-09",
+      "periodEnd": "2026-09-07",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "30-Day General Report",
+      "state": null,
+      "rule": "de_30_day",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-06",
+      "periodEnd": "2026-10-04",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "8-Day General Report",
+      "state": null,
+      "rule": "de_8_day",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-28",
+      "periodEnd": "2026-10-26",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Year End Report",
+      "state": null,
+      "rule": "de_year_end",
+      "election": null,
+      "dueOn": "2027-01-20",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [],
+  "conflicts": []
+}

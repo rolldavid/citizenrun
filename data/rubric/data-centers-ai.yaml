@@ -1,0 +1,74 @@
+# DATA-rubric
+issue: data-centers-ai
+version: '2026.1'
+topic_name: Data centers and AI use
+topic_name_es: null
+families:
+  - id: data-centers-ai.data-center-incentives
+    topic_name: Data center tax breaks and approvals
+    effect_phrase: give tax breaks or zoning approvals to data centers
+    reverse_phrase: end or limit tax breaks or zoning approvals for data centers
+    outcome_name: tax breaks and zoning approvals for data centers
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: tax breaks for all businesses; grid costs of data centers; broadband; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+  - id: data-centers-ai.large-load-costs
+    topic_name: Grid upgrade costs of large users
+    effect_phrase: require large electricity users to pay for the grid upgrades they need
+    reverse_phrase: remove a requirement that large electricity users pay for the grid upgrades they need
+    outcome_name: grid upgrades paid for by large electricity users
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: cost splits across all customers; tax breaks or zoning for data centers; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 2
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+  - id: data-centers-ai.ai-use-rules
+    topic_name: Rules on AI use
+    effect_phrase: set rules on the use of AI by government or employers
+    reverse_phrase: remove or block rules on the use of AI by government or employers
+    outcome_name: rules on the use of AI by government and employers
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: AI research funding alone; crimes involving fake images; privacy rules not naming AI; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 3
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted:
+        - congress:119:s:146
+money:
+  subject: Data centers, the cost of the grid upgrades large electricity users need, and the use of artificial intelligence by government or employers
+  scan_terms:
+    - DATA CENTER
+    - DATA CENTERS
+    - DATACENTER
+    - HYPERSCALE
+    - RATEPAYERS
+    - AI
+    - ARTIFICIAL INTELLIGENCE
+  exclusions:
+    - APPRAISAL INSTITUTE
+  approved_on: null

@@ -548,6 +548,7 @@ export const candidacyViewFusionFixture: CandidacyView = {
   ],
   filedOn: '2027-01-12',
   sourceUrl: 'https://example.test/fixture-list',
+  campaignLinks: [],
 };
 
 /** The person page of that person: the proof of party, and a seat on a nonpartisan board. */
@@ -581,6 +582,7 @@ export const personDetailWithPartyFixture: PersonDetail = {
     },
   ],
   candidacies: [candidacyViewFusionFixture],
+  campaignLinks: [],
   record: null,
   funding: null,
   claimedBy: null,
@@ -664,6 +666,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   candidatesCount: 0,
   declaredRunners: [],
   declaredRunnersCount: 0,
+  financeReports: [],
   changedAt: '2027-01-15T10:00:00.000Z',
   fieldMeta: { termYears: SOURCE },
 };
@@ -815,6 +818,7 @@ export const runPlanFixture: RunPlan = {
   lowestConfidence: 'high',
   noticeKey: 'common:confirmBeforeFiling',
   filed: false,
+  financeReports: [],
 };
 
 export const fillableFormFixture: FormView = {

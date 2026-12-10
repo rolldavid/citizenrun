@@ -84,7 +84,52 @@ government_types:
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec4301.html
+            quote: '"Municipal reviewing authority" means the municipal planning board, agency or office, or if none, the municipal officers.'
+            citation: '30-A M.R.S. 4301(12); subdivision review by the municipal reviewing authority, 4403(1)'
+          - power: property-assessment
+            relevance: 2
+            source_url: https://legislature.maine.gov/statutes/36/title36sec703.html
+            quote: 'If any municipality does not choose assessors and is not a part of a primary assessing area, the members of the select board are the assessors, and each of them must be sworn as an assessor.'
+            citation: '36 M.R.S. 703; 30-A M.R.S. 2526(5)(C)'
+          - power: assessment-appeals
+            relevance: 2
+            source_url: https://legislature.maine.gov/statutes/36/title36sec841.html
+            quote: 'The municipal officers, either upon written application filed after one year but within 3 years from commitment stating the grounds for an abatement or on their own initiative within that time period, may make such reasonable abatement as they consider proper to correct any illegality, error or irregularity in assessment'
+            citation: '36 M.R.S. 841(1)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2671.html
+            quote: 'Except as provided by charter, ordinance or section 2636, subsection 6, the municipal officers may appoint police officers for a definite term, and control and fix their compensation.'
+            citation: '30-A M.R.S. 2671(1)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2671.html
+            quote: 'Except as provided by charter, ordinance or section 2636, subsection 6, the municipal officers may appoint police officers for a definite term, and control and fix their compensation.'
+            citation: '30-A M.R.S. 2671(1)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://legislature.maine.gov/statutes/23/title23sec2701.html
+            quote: 'The road commissioner, under the direction of a majority of the members of the select board, has charge of the repairs of all highways and bridges within the towns and has authority to employ the necessary personnel and equipment and purchase material for the repair of highways and bridges.'
+            citation: '23 M.R.S. 2701'
+          - power: poll-worker-appointments
+            relevance: 3
+            source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec503-A.html
+            quote: 'The municipal officers shall appoint election clerks by May 1st of each general election year to serve at each voting place during the time the polls are open and as counters after the polls close.'
+            citation: '21-A M.R.S. 503-A(3); municipal officers, 21-A M.R.S. 1(26)'
+          - power: election-administration
+            relevance: 2
+            source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec631-A.html
+            quote: 'The municipal officers may, after public notice and hearing held at least 90 days before an election, and subject to the approval of the Secretary of State, consolidate voting places so that more than one voting district votes in the same voting place.'
+            citation: '21-A M.R.S. 631-A(2)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec5706.html
+            quote: 'As directed by the municipal officers, the treasurer shall invest all municipal funds, including reserve funds and trust funds'
+            citation: '30-A M.R.S. 5706; municipal officers, 30-A M.R.S. 2001(10)'
         pay:
           local: true
         pay_range: null
@@ -189,7 +234,57 @@ government_types:
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec4301.html
+            quote: '"Municipal reviewing authority" means the municipal planning board, agency or office, or if none, the municipal officers.'
+            citation: '30-A M.R.S. 4301(12), applied to plantations by 7059 and to plantation assessors by 7007'
+          - power: property-assessment
+            relevance: 3
+            source_url: https://legislature.maine.gov/statutes/36/title36sec708.html
+            quote: 'The assessors and the chief assessor of a primary assessing area shall ascertain as nearly as may be the nature, amount and value as of the first day of each April of the real estate and personal property subject to be taxed'
+            citation: '36 M.R.S. 708, applied to plantations by 30-A M.R.S. 7007'
+          - power: assessment-appeals
+            relevance: 2
+            source_url: https://legislature.maine.gov/statutes/36/title36sec841.html
+            quote: 'The municipal officers, either upon written application filed after one year but within 3 years from commitment stating the grounds for an abatement or on their own initiative within that time period, may make such reasonable abatement as they consider proper to correct any illegality, error or irregularity in assessment'
+            citation: '36 M.R.S. 841(1), applied to plantation assessors by 30-A M.R.S. 7007'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://legislature.maine.gov/statutes/36/title36sec709.html
+            quote: 'The assessors shall assess upon the estates in their municipality all municipal taxes and their due proportion of any state or county tax payable during the municipal year for which municipal taxes are being raised'
+            citation: '36 M.R.S. 709, applied to plantations by 30-A M.R.S. 7007'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2671.html
+            quote: 'Except as provided by charter, ordinance or section 2636, subsection 6, the municipal officers may appoint police officers for a definite term, and control and fix their compensation.'
+            citation: '30-A M.R.S. 2671(1), applied to plantation assessors by 30-A M.R.S. 7007'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec2671.html
+            quote: 'Except as provided by charter, ordinance or section 2636, subsection 6, the municipal officers may appoint police officers for a definite term, and control and fix their compensation.'
+            citation: '30-A M.R.S. 2671(1), applied to plantation assessors by 30-A M.R.S. 7007'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://legislature.maine.gov/statutes/23/title23sec2701.html
+            quote: 'The road commissioner, under the direction of a majority of the members of the select board, has charge of the repairs of all highways and bridges within the towns and has authority to employ the necessary personnel and equipment and purchase material for the repair of highways and bridges.'
+            citation: '23 M.R.S. 2701, applied to plantation assessors by 30-A M.R.S. 7007'
+          - power: poll-worker-appointments
+            relevance: 3
+            source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec503-A.html
+            quote: 'The municipal officers shall appoint election clerks by May 1st of each general election year to serve at each voting place during the time the polls are open and as counters after the polls close.'
+            citation: '21-A M.R.S. 503-A(3); municipal officers include the assessors of a plantation, 21-A M.R.S. 1(26)'
+          - power: election-administration
+            relevance: 2
+            source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec631-A.html
+            quote: 'The municipal officers may, after public notice and hearing held at least 90 days before an election, and subject to the approval of the Secretary of State, consolidate voting places so that more than one voting district votes in the same voting place.'
+            citation: '21-A M.R.S. 631-A(2); municipal officers include the assessors of a plantation, 21-A M.R.S. 1(26)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec5706.html
+            quote: 'As directed by the municipal officers, the treasurer shall invest all municipal funds, including reserve funds and trust funds'
+            citation: '30-A M.R.S. 5706, applied to plantation assessors by 30-A M.R.S. 7007'
         pay:
           local: true
         pay_range: null
@@ -241,8 +336,14 @@ government_types:
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://legislature.maine.gov/statutes/21-A/title21-Asec505.html
+            quote: 'The clerk of the municipality is the supervisor of all elections and is entitled to a reasonable compensation as determined by the municipal officers'
+            citation: '21-A M.R.S. 505; municipality includes a plantation, 21-A M.R.S. 1(27)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -292,7 +393,12 @@ government_types:
         schedule: me_muni_local_date
         track_set: me_muni_local_filing
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://legislature.maine.gov/statutes/30-A/title30-Asec5603.html
+            quote: 'The treasurer shall deposit all cash receipts in the bank within 10 days.'
+            citation: '30-A M.R.S. 5603(2)(C), applied to plantations by 7006(1)(B)'
         pay: null
         pay_range: null
         benefits: null
@@ -344,7 +450,8 @@ government_types:
         track_set: me_muni_local_filing
         partisan: null
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

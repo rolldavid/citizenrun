@@ -1,0 +1,5 @@
+{
+  "url": "https://example.test/zz/legislators-current.csv",
+  "fixture": true,
+  "synthetic": "Hand-written rows in the column layout of legislators-current.csv; every name, id, address and contact form is a fixture value."
+}

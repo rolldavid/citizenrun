@@ -3,20 +3,25 @@ import { passRows, buildFiles, fixtureRows, fundingFiles } from './bundle-testin
 import type { MoneyRows, PreviousBundle } from './bundle-rows.ts';
 import { citedFileNumbers, moneyFilingsFrom } from './bundle-write.ts';
 import {
-  GATE_10_DETAIL,
+  GATE_10_NO_LINKS,
   checkMoneyGates,
   gate03,
   gate05,
   gate07,
+  gate10,
+  gate11,
+  gate12,
   gate14,
   holdExpected,
   personalDataCheck,
   privateFieldNames,
   readerSelftestCheck,
+  topicReferencesCheck,
 } from './gates.ts';
 import type { GateContext } from './gates.ts';
 import { FilingFactSchema, RawCheckLineSchema } from './types.ts';
-import type { BMoneyFiler, BMoneyReceipt } from './types.ts';
+import type { BEntityTopicLink, BIssueMoneyList } from './topics.ts';
+import type { BDonorEntity, BMoneyFiler, BMoneyReceipt } from './types.ts';
 
 const NOW = '2026-12-04T12:00:00.000Z';
 const FACTS = fixtureRows('pass', 'filing_facts').map((row) => FilingFactSchema.parse(row));
@@ -88,14 +93,11 @@ describe('checkMoneyGates on the passing fixture', () => {
     });
   });
 
-  it('records money_gate_10 passed with its exact detail on rows of every kind', () => {
+  it('runs money_gate_10 over the two listed fixture links and passes', () => {
     const rows = finalRows();
-    for (const file of Object.keys(rows) as (keyof MoneyRows)[]) {
-      expect(rows[file].length + 1).toBeGreaterThan(0);
-    }
+    expect(rows.entity_topic_links).toHaveLength(2);
     const gate = checkMoneyGates(rows, CTX).find((g) => g.name === 'money_gate_10');
-    expect(gate).toEqual({ name: 'money_gate_10', passed: true, detail: GATE_10_DETAIL });
-    expect(GATE_10_DETAIL).toBe('no entity_topic_links file at revision 6');
+    expect(gate).toEqual({ name: 'money_gate_10', passed: true, detail: 'checked 2 rows' });
   });
 });
 
@@ -117,7 +119,11 @@ describe('each variant breaks exactly its gate', () => {
 
   it.each(VARIANTS)('money_gate_%s fails alone', (nn, file) => {
     const rows = withFiles(buildFiles({ nn, file }));
-    expect(failing(rows)).toEqual([`money_gate_${nn}`]);
+    // The gate 09 variant makes the listed committee of a fixture topic link a platform, which
+    // money_gate_10 refuses as well (a platform is never listed).
+    expect(failing(rows)).toEqual(
+      nn === '09' ? ['money_gate_09', 'money_gate_10'] : [`money_gate_${nn}`],
+    );
   });
 
   it("names the failing row's key in the detail, never its content", () => {
@@ -285,5 +291,328 @@ describe('the other checks', () => {
       (c) => c.source_key !== 'fec:C99999103|2026|ie_oppose|all',
     );
     expect(failing(rows)).toEqual(['money_gate_13']);
+  });
+});
+
+// Hand-made topic rows on fixture committees (the C99999xxx range): rule P's gates.
+const IDENTITY_TERMS = [
+  'ISRAELI',
+  'PALESTINIAN',
+  'JEWISH',
+  'ARAB',
+  'MUSLIM',
+  'IRANIAN',
+  'LEBANESE',
+];
+const ISSUES = [
+  'rent-housing',
+  'utility-bills',
+  'data-centers-ai',
+  'climate',
+  'corporate-subsidies',
+  'property-taxes',
+  'wages-workers',
+  'policing-justice',
+  'healthcare',
+  'medicare-for-all',
+  'schools',
+  'water-land',
+  'transit',
+  'voting-access',
+  'money-in-politics',
+  'nominations',
+  'public-money',
+  'defund-israel',
+  'foreign-wars',
+];
+const TOPIC_CTX: GateContext = { ...CTX, identityTerms: IDENTITY_TERMS, issueIds: ISSUES };
+
+function entity(id: string, name: string, over: Partial<BDonorEntity> = {}): BDonorEntity {
+  const base = passRows().donor_entities[0];
+  if (base === undefined) throw new Error('no fixture entity');
+  return {
+    ...base,
+    source_key: `fec:${id}`,
+    fec_committee_id: id,
+    name_as_filed: name,
+    display_name: null,
+    display_name_on: null,
+    ...over,
+  };
+}
+
+function nameLink(
+  id: string,
+  term: string,
+  over: Partial<BEntityTopicLink> = {},
+): BEntityTopicLink {
+  return {
+    source_key: `fec:${id}|defund-israel`,
+    entity_key: `fec:${id}`,
+    issue_id: 'defund-israel',
+    basis: 'name',
+    term,
+    quote: null,
+    quote_url: null,
+    quote_read_on: null,
+    saved_copy_sha256: null,
+    connected_org_name: null,
+    connected_org_source: null,
+    status: 'listed',
+    method: 'term_scan',
+    reviewed_on: '2026-11-20',
+    ...over,
+  };
+}
+
+function topicRows(entities: BDonorEntity[], links: BEntityTopicLink[]): MoneyRows {
+  const rows = finalRows();
+  return {
+    ...rows,
+    donor_entities: [...rows.donor_entities, ...entities],
+    entity_topic_links: links,
+  };
+}
+
+function gate10Of(rows: MoneyRows) {
+  return gate10(rows, IDENTITY_TERMS);
+}
+
+function list(issueId: string, over: Partial<BIssueMoneyList> = {}): BIssueMoneyList {
+  return {
+    source_key: issueId,
+    issue_id: issueId,
+    subject: `Fixture subject of ${issueId}`,
+    scan_terms: ['FIXTURE'],
+    exclusions: [],
+    queued_count: 0,
+    listed_count: 0,
+    rejected_count: 0,
+    equal_treatment: null,
+    approved_on: '2026-11-25',
+    rubric_version: '2026.1',
+    checked_at: NOW,
+    ...over,
+  };
+}
+
+/** The passing rows with topic lines live for `federal` and the given issue lists. */
+function liveRows(lists: BIssueMoneyList[], live = true): MoneyRows {
+  const rows = finalRows();
+  return {
+    ...rows,
+    money_scopes: rows.money_scopes.map((scope) => ({ ...scope, topic_lines_live: live })),
+    issue_money_lists: lists,
+  };
+}
+
+const closedLists = () => ISSUES.map((id) => list(id));
+
+describe('money_gate_10 (rule P)', () => {
+  it('gate 10 passes with no topic links', () => {
+    expect(gate10Of({ ...finalRows(), entity_topic_links: [] })).toEqual({
+      name: 'money_gate_10',
+      passed: true,
+      detail: GATE_10_NO_LINKS,
+    });
+    expect(GATE_10_NO_LINKS).toBe('no topic links');
+  });
+
+  it('gate 10 refuses an identity term as a name basis', () => {
+    const link = nameLink('C99999501', 'ISRAELI');
+    const rows = topicRows([entity('C99999501', 'FIXTURE ISRAELI AMERICAN PAC')], [link]);
+    const gate = gate10Of(rows);
+    expect(gate.passed).toBe(false);
+    expect(gate.detail).toContain(link.source_key);
+    // The same term outside the identity list is contained in the name and passes.
+    expect(gate10(rows, []).passed).toBe(true);
+  });
+
+  it("gate 10 refuses a name term absent from the committee's names", () => {
+    const link = nameLink('C99999502', 'PALESTINE');
+    const gate = gate10Of(topicRows([entity('C99999502', 'FIXTURE ISRAEL POLICY PAC')], [link]));
+    expect(gate.passed).toBe(false);
+    expect(gate.detail).toContain(link.source_key);
+    const named = nameLink('C99999502', 'ISRAEL');
+    expect(
+      gate10Of(topicRows([entity('C99999502', 'FIXTURE ISRAEL POLICY PAC')], [named])).passed,
+    ).toBe(true);
+  });
+
+  it('gate 10 accepts a name term contained only in a filed spelling, never inside a longer word', () => {
+    const rows = topicRows(
+      [entity('C99999503', 'FIXTURE AMERICA PAC')],
+      [nameLink('C99999503', 'ISRAEL')],
+    );
+    expect(gate10Of(rows).passed).toBe(false);
+    const spelled = {
+      ...rows,
+      donor_entity_names: [
+        ...rows.donor_entity_names,
+        {
+          source_key: 'fec:C99999503|FIXTURE PRO-ISRAEL AMERICA PAC',
+          entity_key: 'fec:C99999503',
+          spelling: 'FIXTURE PRO-ISRAEL AMERICA PAC',
+          source: 'fec_master' as const,
+        },
+      ],
+    };
+    expect(gate10Of(spelled).passed).toBe(true);
+    const longer = topicRows(
+      [entity('C99999504', 'FIXTURE ISRAELI COALITION PAC')],
+      [nameLink('C99999504', 'ISRAEL')],
+    );
+    expect(gate10(longer, []).passed).toBe(false);
+  });
+
+  it('gate 10 refuses listed party, candidate, leadership and platform committees', () => {
+    const entities = [
+      entity('C99999511', 'FIXTURE ISRAEL PARTY COMMITTEE', { fec_committee_type: 'Y' }),
+      entity('C99999512', 'FIXTURE ISRAEL FOR CONGRESS', { fec_committee_type: 'H' }),
+      entity('C99999513', 'FIXTURE ISRAEL LEADERSHIP PAC', { fec_designation: 'D' }),
+      entity('C99999514', 'FIXTURE ISRAEL GIVING PLATFORM', {
+        is_platform: true,
+        platform_basis: 'own_words',
+      }),
+    ];
+    const links = ['C99999511', 'C99999512', 'C99999513', 'C99999514'].map((id) =>
+      nameLink(id, 'ISRAEL'),
+    );
+    const gate = gate10Of(topicRows(entities, links));
+    expect(gate.passed).toBe(false);
+    expect(gate.detail.startsWith('4 failing of 4')).toBe(true);
+    for (const link of links) expect(gate.detail).toContain(link.source_key);
+  });
+
+  it('gate 10 lets a withdrawn party committee row pass', () => {
+    const rows = topicRows(
+      [entity('C99999511', 'FIXTURE ISRAEL PARTY COMMITTEE', { fec_committee_type: 'Y' })],
+      [nameLink('C99999511', 'ISRAEL', { status: 'withdrawn' })],
+    );
+    expect(gate10Of(rows).passed).toBe(true);
+  });
+
+  it('gate 10 refuses an own-words row without its saved copy', () => {
+    const quote = 'Fixture words about a fixture cause.';
+    const own = nameLink('C99999521', 'ISRAEL', {
+      basis: 'own_statement',
+      term: null,
+      quote,
+      quote_url: 'https://fixture-own.example.test/about',
+      quote_read_on: '2026-11-18',
+      saved_copy_sha256: null,
+    });
+    const gate = gate10Of(topicRows([entity('C99999521', 'FIXTURE CAUSE PAC')], [own]));
+    expect(gate.passed).toBe(false);
+    expect(gate.detail).toContain(own.source_key);
+    expect(gate.detail).not.toContain(quote);
+    const connected = {
+      ...own,
+      basis: 'connected_org_statement' as const,
+      saved_copy_sha256: 'a'.repeat(64),
+    };
+    expect(
+      gate10Of(topicRows([entity('C99999521', 'FIXTURE CAUSE PAC')], [connected])).passed,
+    ).toBe(false);
+  });
+});
+
+describe('money_gate_11 and money_gate_12 with topic lines', () => {
+  const gate11Of = (rows: MoneyRows) => gate11(rows, ISSUES);
+
+  it('gate 11 refuses a live flag with a queued committee', () => {
+    const lists = closedLists().map((l) =>
+      l.issue_id === 'climate' ? { ...l, queued_count: 1 } : l,
+    );
+    const gate = gate11Of(liveRows(lists));
+    expect(gate.passed).toBe(false);
+    expect(gate.detail).toContain('federal');
+  });
+
+  it('gate 11 refuses a live flag with 18 of 19 issues', () => {
+    expect(gate11Of(liveRows(closedLists().slice(1))).passed).toBe(false);
+    expect(gate11Of(liveRows([])).passed).toBe(false);
+  });
+
+  it('gate 11 refuses a live flag with an unapproved block', () => {
+    const lists = closedLists().map((l) =>
+      l.issue_id === 'transit' ? { ...l, approved_on: null } : l,
+    );
+    expect(gate11Of(liveRows(lists)).passed).toBe(false);
+  });
+
+  it('gate 11 passes a live flag when every queue is closed and every block approved', () => {
+    expect(gate11Of(liveRows(closedLists()))).toMatchObject({ passed: true });
+    expect(failing(liveRows(closedLists()), TOPIC_CTX)).toEqual([]);
+  });
+
+  it('gate 11 passes any queue state while the flag is off', () => {
+    const open = closedLists()
+      .slice(2)
+      .map((l) => ({ ...l, queued_count: 4, approved_on: null }));
+    expect(gate11Of(liveRows(open, false)).passed).toBe(true);
+  });
+
+  it('gate 11 refuses a live state scope with no topics match date or a federal scope that is off', () => {
+    const rows = liveRows(closedLists());
+    const federal = rows.money_scopes[0];
+    if (federal === undefined) throw new Error('no fixture scope');
+    const state = { ...federal, source_key: 'NC', scope: 'NC', topics_matched_on: null };
+    expect(gate11Of({ ...rows, money_scopes: [federal, state] }).detail).toContain('NC');
+    const matched = { ...state, topics_matched_on: '2026-11-30' };
+    expect(gate11Of({ ...rows, money_scopes: [federal, matched] }).passed).toBe(true);
+    expect(
+      gate11Of({ ...rows, money_scopes: [{ ...federal, topic_lines_live: false }, matched] })
+        .passed,
+    ).toBe(false);
+  });
+
+  it('gate 12 rejects a covered and an uncovered candidate in one race with topic lines live', () => {
+    const rows = liveRows(closedLists());
+    const [covered] = rows.money_person_cycles.filter((p) => p.cycle === 2026);
+    if (covered === undefined) throw new Error('no fixture person cycle');
+    const race = 'us-house-zz-01|2026-11-03|general|';
+    const other = {
+      ...covered,
+      source_key: 'bioguide:Z000002|federal|2026',
+      person_key: 'bioguide:Z000002',
+      linked_committees: [],
+      candidate_ids: [],
+      coverage: 'no_committee_link' as const,
+      election_key: race,
+    };
+    const raced = {
+      ...rows,
+      money_person_cycles: [
+        ...rows.money_person_cycles.map((p) => (p === covered ? { ...p, election_key: race } : p)),
+        other,
+      ],
+    };
+    const gate = gate12(raced);
+    expect(gate.passed).toBe(false);
+    expect(gate.detail).toContain('bioguide:Z000002|federal|2026');
+    expect(failing(raced, TOPIC_CTX)).toEqual(['money_gate_12']);
+  });
+});
+
+describe('topic_references', () => {
+  it('passes the fixture links and fails a dangling entity, an unknown issue and an issue twice', () => {
+    const rows = finalRows();
+    const keys = new Set(rows.donor_entities.map((e) => e.source_key));
+    expect(
+      topicReferencesCheck(rows.entity_topic_links, keys, rows.issue_money_lists, ISSUES).passed,
+    ).toBe(true);
+    const dangling = nameLink('C99999599', 'ISRAEL');
+    const check = topicReferencesCheck(
+      [...rows.entity_topic_links, dangling],
+      keys,
+      [...rows.issue_money_lists, list('climate'), list('not-an-issue')],
+      ISSUES,
+    );
+    expect(check.name).toBe('topic_references');
+    expect(check.passed).toBe(false);
+    expect(check.detail).toContain(dangling.source_key);
+    expect(check.detail).toContain('issue_money_lists:climate');
+    expect(check.detail).toContain('issue_money_lists:not-an-issue');
   });
 });

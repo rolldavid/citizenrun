@@ -6,6 +6,7 @@
 import {
   AI_MODEL,
   ProviderError,
+  ownWordsCustomId,
   toMessageParams,
   UsageLimitError,
   type AiBatchInfo,
@@ -36,9 +37,14 @@ export type FakeScript =
       readonly usage?: Partial<AiUsage>;
     }
   | { readonly kind: 'json'; readonly value: unknown; readonly usage?: Partial<AiUsage> }
-  | { readonly kind: 'refusal' }
-  | { readonly kind: 'max_tokens' }
-  | { readonly kind: 'schema_error' }
+  | {
+      readonly kind: 'quotes';
+      readonly quotes: readonly { readonly issue: string; readonly quote: string }[];
+      readonly usage?: Partial<AiUsage>;
+    }
+  | { readonly kind: 'refusal'; readonly usage?: Partial<AiUsage> }
+  | { readonly kind: 'max_tokens'; readonly usage?: Partial<AiUsage> }
+  | { readonly kind: 'schema_error'; readonly usage?: Partial<AiUsage> }
   | { readonly kind: 'other_stop'; readonly stopReason: string }
   | { readonly kind: 'errored' }
   | { readonly kind: 'expired' }
@@ -47,9 +53,21 @@ export type FakeScript =
 export type FakeCreateFailure =
   'workspace_limit' | 'organization_limit' | 'tier_limit' | 'server_error' | 'timeout';
 
+/** The call kind a key names: the label kinds by their custom_id prefix (PC12B-53), else a page. */
+export type FakeRequestKind = 'label_a' | 'label_b' | 'issue_screen' | 'own_words' | 'page';
+
+export function requestKindOf(key: string): FakeRequestKind {
+  if (/^L[0-9a-f]{40}A$/.test(key)) return 'label_a';
+  if (/^L[0-9a-f]{40}B$/.test(key)) return 'label_b';
+  if (/^S[0-9a-f]{40}$/.test(key)) return 'issue_screen';
+  if (/^W[0-9a-f]{40}$/.test(key)) return 'own_words';
+  return 'page';
+}
+
 export type FakeRequestRecord = {
   readonly via: 'message' | 'batch' | 'count';
   readonly key: string;
+  readonly kind: FakeRequestKind;
   readonly request: AiRequest;
   /** toMessageParams(AI_MODEL, request) */
   readonly params: unknown;
@@ -117,15 +135,21 @@ function outcomeOf(script: FakeScript, request: AiRequest): AiOutcome | null {
         blocks: [{ text: JSON.stringify(script.value), citedTexts: [] }],
         usage: usageFor(request, script.usage),
       };
+    case 'quotes':
+      return {
+        kind: 'end_turn',
+        blocks: [{ text: JSON.stringify({ quotes: script.quotes }), citedTexts: [] }],
+        usage: usageFor(request, script.usage),
+      };
     case 'refusal':
-      return { kind: 'refusal', usage: usageFor(request, undefined) };
+      return { kind: 'refusal', usage: usageFor(request, script.usage) };
     case 'max_tokens':
-      return { kind: 'max_tokens', usage: usageFor(request, undefined) };
+      return { kind: 'max_tokens', usage: usageFor(request, script.usage) };
     case 'schema_error':
       return {
         kind: 'end_turn',
         blocks: [{ text: '{"findings":"not a list"}', citedTexts: [] }],
-        usage: usageFor(request, undefined),
+        usage: usageFor(request, script.usage),
       };
     case 'other_stop':
       return {
@@ -155,6 +179,11 @@ export class FakeAi implements AiClient {
   /** Scripts the answer for a batch custom_id or a createMessage key; a later script replaces it. */
   script(key: string, outcome: FakeScript): void {
     this.#scripts.set(key, outcome);
+  }
+
+  /** Scripts the own-words answer for the page text with this SHA-256 (its `W` custom_id). */
+  scriptOwnWords(textSha256: string, outcome: FakeScript): void {
+    this.script(ownWordsCustomId(textSha256), outcome);
   }
 
   /** Scripts the answer of a countTokens call with this key; an unscripted count answers the estimate. */
@@ -197,7 +226,13 @@ export class FakeAi implements AiClient {
       this.#throwPendingFailure();
       const script = this.#scripts.get(opts.key);
       if (script === undefined) throw new UnexpectedOutboundCall(`message ${opts.key}`);
-      this.#requests.push({ via: 'message', key: opts.key, request, params });
+      this.#requests.push({
+        via: 'message',
+        key: opts.key,
+        kind: requestKindOf(opts.key),
+        request,
+        params,
+      });
       const outcome = outcomeOf(script, request);
       if (outcome === null) {
         // A batch-only state answers a synchronous call as a failed request.
@@ -215,7 +250,13 @@ export class FakeAi implements AiClient {
     return Promise.resolve().then(() => {
       const params = toMessageParams(AI_MODEL, request);
       this.#throwPendingFailure();
-      this.#requests.push({ via: 'count', key: opts.key, request, params });
+      this.#requests.push({
+        via: 'count',
+        key: opts.key,
+        kind: requestKindOf(opts.key),
+        request,
+        params,
+      });
       return { inputTokens: this.#counts.get(opts.key) ?? request.estimatedPromptTokens };
     });
   }
@@ -240,6 +281,7 @@ export class FakeAi implements AiClient {
         this.#requests.push({
           via: 'batch',
           key: item.customId,
+          kind: requestKindOf(item.customId),
           request: item.request,
           params: params[index],
         });

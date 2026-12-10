@@ -1,4 +1,4 @@
-import type { RecordsFileName } from '@citizenrun/shared/kinds';
+import type { RecordsBundleFileName } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db } from '../client.ts';
@@ -14,12 +14,13 @@ import type { PersonResolution } from './load-money-resolve.ts';
 // parts this load leaves alone. Evidence keys are records_gate_01's, not checked here.
 
 /** The files whose rows name a person by `person_key`. */
-export const PERSON_FILES: readonly RecordsFileName[] = [
+export const PERSON_FILES: readonly RecordsBundleFileName[] = [
   'measure_sponsors',
   'member_votes',
   'record_body_members',
   'position_claims',
   'person_quotes',
+  'person_documents',
 ];
 
 /** The distinct person keys of the staged rows that name a person. */
@@ -73,7 +74,7 @@ export async function firstRecordsFailures(
   query: SQL,
 ): Promise<{ failures: RecordsGateFailure[]; total: number }> {
   const rows = await db.execute<{
-    file: RecordsFileName;
+    file: RecordsBundleFileName;
     part: string;
     line: number;
     total: number;
@@ -101,7 +102,7 @@ export async function checkRecordReferences(
   persons: PersonResolution,
 ): Promise<{ failures: RecordsGateFailure[]; total: number }> {
   const b = input.bundleId;
-  const rows = (file: RecordsFileName): SQL => stagedFile(b, file);
+  const rows = (file: RecordsBundleFileName): SQL => stagedFile(b, file);
   const bodyStaged = (column: string): SQL =>
     sql`exists (select 1 from ${rows('record_bodies')} y where y.source_key = x.data ->> ${column})`;
   const familyStaged = sql`exists (select 1 from ${rows('issue_families')} y
@@ -113,7 +114,7 @@ export async function checkRecordReferences(
   const versionEff = sql`exists (select 1 from eff_versions y where y.key = x.data ->> 'version_key')`;
   const rollCallEff = sql`exists (select 1 from eff_roll_calls y where y.key = x.data ->> 'roll_call_key')`;
   const unknown = sql.param([...persons.unknown]);
-  const person = (file: RecordsFileName, partition: SQL): SQL => sql`
+  const person = (file: RecordsBundleFileName, partition: SQL): SQL => sql`
     select ${file} as file, d.part, d.line
     from (select x.part, x.line, count(*) over (partition by ${partition}, pm.id) as n
           from ${rows(file)} x
@@ -166,6 +167,7 @@ export async function checkRecordReferences(
         'record_body_members',
         'position_claims',
         'person_quotes',
+        'person_documents',
       ])}::text[])
         and (x.data ->> 'person_key') = any(${unknown}::text[])
     union all

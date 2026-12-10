@@ -1,0 +1,14 @@
+{
+  "9001": [
+    { "EventItemId": 71001, "EventItemMatterId": 61001, "EventItemPassedFlag": 1, "EventItemTally": "7:2" },
+    { "EventItemId": 71002, "EventItemMatterId": 61002, "EventItemPassedFlag": 1, "EventItemTally": "9:0" },
+    { "EventItemId": 71003, "EventItemMatterId": null, "EventItemPassedFlag": null, "EventItemTally": null }
+  ],
+  "9002": [
+    { "EventItemId": 72001, "EventItemMatterId": 61003, "EventItemPassedFlag": null, "EventItemTally": null },
+    { "EventItemId": 72002, "EventItemMatterId": 61004, "EventItemPassedFlag": null, "EventItemTally": null }
+  ],
+  "9003": [
+    { "EventItemId": 73001, "EventItemMatterId": 61005, "EventItemPassedFlag": 1, "EventItemTally": "5:4" }
+  ]
+}

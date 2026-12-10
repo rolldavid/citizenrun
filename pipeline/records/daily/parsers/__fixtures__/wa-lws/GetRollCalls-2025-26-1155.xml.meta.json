@@ -1,0 +1,10 @@
+{
+  "url": "https://wslwebservices.leg.wa.gov/legislationservice.asmx/GetRollCalls?billNumber=1155&biennium=2025-26",
+  "fetchedAt": "2026-12-10T00:58:13.847Z",
+  "contentType": "text/xml; charset=utf-8",
+  "originalSha256": "ace9863f68acef5346157912374806e7ab64f03bd54d5fcbcedeb6748caf423a",
+  "transformations": [
+    "wrote each CRLF line ending as LF, the repository line ending"
+  ],
+  "sha256": "1bf3d596789849a83a92f7d0546bae03dccc7c429be810bb2f4f21ea529fe55c"
+}

@@ -1,0 +1,22 @@
+# DATA-records-daily (North Carolina). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for 2025 to 2027, read 2026-12-09. Own source: the
+# legislature's roll-call listing, opened 2026-12-09.
+state: NC
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:nc/government'
+  sessions:
+    - id: '2025'
+      name: '2025-2026 Session'
+      start: 2025-01-11
+      end: 2026-07-01
+    - id: '2025E1'
+      name: '2026 Extra Session 1'
+      start: 2026-10-07
+      end: 2026-10-08
+own_source:
+  host: www.ncleg.gov
+  listing_url: 'https://www.ncleg.gov/Legislation/Votes'
+  format: html
+  parser: nc-votes
+  reason: null
+chambers: [nc-house, nc-senate]

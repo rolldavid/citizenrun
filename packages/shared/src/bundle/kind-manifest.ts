@@ -8,7 +8,12 @@ import {
   SafeUrlSchema,
   text,
 } from './common.ts';
-import { BodyKeySchema, MeasurePartSchema, RubricVersionSchema } from './kinds-common.ts';
+import {
+  BodyKeySchema,
+  HostPatternSchema,
+  MeasurePartSchema,
+  RubricVersionSchema,
+} from './kinds-common.ts';
 
 export const KindFileNameSchema = z.enum([
   'entity_groups',
@@ -38,7 +43,15 @@ export const KindFileNameSchema = z.enum([
   'label_changes',
   'override_resolutions',
   'record_report_resolutions',
+  'person_documents',
 ]);
+
+/** One fetched text an ethics quote grounds in: its SHA-256 (the rows' quote_text_sha256), the UTF-8 object's path and size. */
+export const DocumentTextSchema = z.strictObject({
+  sha256: Hex64Schema,
+  path: RelPathSchema,
+  bytes: z.int().min(1),
+});
 
 export const KindManifestSchema = z.strictObject({
   format: z.literal('citizenrun-bundle'),
@@ -78,6 +91,18 @@ export const KindManifestSchema = z.strictObject({
   checks: z.array(z.strictObject({ name: text(80), passed: z.boolean(), detail: text(2000) })),
   reports_path: RelPathSchema.nullable(), // reports/funding/<version>/ or reports/records/<version>/
   attribution_path: RelPathSchema.nullable(),
+  // From revision 16, a records bundle carrying person_documents: each publisher's official hosts
+  // (from data/sources.yaml) and the texts its ethics quotes ground in (records_gate_11).
+  document_publishers: z
+    .record(
+      z
+        .string()
+        .max(60)
+        .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+      z.array(HostPatternSchema).min(1).max(20),
+    )
+    .optional(),
+  document_texts: z.array(DocumentTextSchema).optional(),
 });
 export type KindManifest = z.infer<typeof KindManifestSchema>;
 

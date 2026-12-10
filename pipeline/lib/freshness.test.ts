@@ -10,6 +10,7 @@ import type { Schedule, SourceEntry } from './data-files.ts';
 import {
   FreshnessReportSchema,
   freshnessRow,
+  notePolls,
   runFreshness,
   scheduleBelowTarget,
   sourceStatus,
@@ -28,6 +29,11 @@ const HOURLY_JOB: Schedule = {
   workflow: 'pipeline-filings.yml',
   job: 'filings',
   cron: '29 * * * *',
+};
+const INTRADAY_JOB: Schedule = {
+  workflow: 'pipeline-records-daily.yml',
+  job: 'congress',
+  cron: '23 1-23/2 * * *',
 };
 const YEARLY_JOB: Schedule = { workflow: 'pipeline-base.yml', job: 'base', cron: '23 6 20 10 *' };
 
@@ -105,6 +111,42 @@ describe('sourceStatus', () => {
     expect(sourceStatus(entry, ago(3), NOW, true)).toBe('stale');
     expect(sourceStatus(entry, ago(1.5), NOW, true)).toBe('fresh');
     expect(sourceStatus(entry, ago(3), NOW, false)).toBe('fresh');
+  });
+
+  it('intraday: fetched 2 hours ago is fresh, 4 hours ago stale', () => {
+    const entry: Entry = { cadence: 'intraday', schedule: INTRADAY_JOB };
+    expect(sourceStatus(entry, ago(2), NOW, false)).toBe('fresh');
+    expect(sourceStatus(entry, ago(4), NOW, false)).toBe('stale');
+  });
+
+  it('intraday needs a poll at least every 3 hours of the day', () => {
+    expect(scheduleBelowTarget({ cadence: 'intraday', schedule: INTRADAY_JOB })).toBe(false);
+    // Once a day, or a gap of 4 hours round midnight, is below the target.
+    expect(scheduleBelowTarget({ cadence: 'intraday', schedule: DAILY_JOB })).toBe(true);
+    expect(
+      scheduleBelowTarget({
+        cadence: 'intraday',
+        schedule: { ...INTRADAY_JOB, cron: '23 2-22/2 * * *' },
+      }),
+    ).toBe(true);
+    // Every two hours from 01:23 to 23:23 meets it, and so does a daily cadence.
+    expect(scheduleBelowTarget({ cadence: 'daily', schedule: INTRADAY_JOB })).toBe(false);
+  });
+
+  it('a records poll is the last fetch of its source', async () => {
+    const bucket = createMemoryBucket();
+    const polled = filingsRunContext({ bucket, now: new Date(ago(2)) });
+    await notePolls(polled, ['house-clerk-votes']);
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const result = await runFreshness(ctx, {
+      check: true,
+      sources: ['house-clerk-votes'],
+      states: 'all',
+      out: null,
+    });
+    expect(result.report.sources).toEqual([
+      expect.objectContaining({ id: 'house-clerk-votes', last_fetch: ago(2), status: 'fresh' }),
+    ]);
   });
 
   it('on publication', () => {
@@ -454,6 +496,37 @@ describe('field families', () => {
     ]);
   });
 
+  it("the records documents stage's datasets count as the last fetch of their source", async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const statusOf = async () => {
+      const result = await runFreshness(ctx, {
+        check: false,
+        sources: ['house-fd'],
+        states: 'all',
+        out: null,
+      });
+      return result.report.sources.map((row) => [row.id, row.last_fetch]);
+    };
+    expect(await statusOf()).toEqual([['house-fd', null]]);
+    await writeOutput(
+      bucket,
+      's13-records-documents',
+      'US',
+      {},
+      {
+        datasets: {
+          'house-fd': {
+            edition: 'f'.repeat(64),
+            downloaded_on: '2027-03-09',
+            source_url: 'https://example.test/fixture-fd.zip',
+          },
+        },
+      },
+    );
+    expect(await statusOf()).toEqual([['house-fd', '2027-03-09T00:00:00.000Z']]);
+  });
+
   it("the daily crawl's page index is the last fetch of crawl-daily", async () => {
     const bucket = createMemoryBucket();
     const ctx = filingsRunContext({ bucket, now: NOW });
@@ -545,6 +618,54 @@ describe('field families', () => {
     expect(await statusOf()).toEqual([
       ['fl-edr-county-salaries', '2027-03-09T00:00:00.000Z', 'fresh'],
       ['fl-statutes', ago(3), 'fresh'],
+    ]);
+  });
+
+  it("the finance reports stage's page checks and the campaign links run are fetches", async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const statusOf = async () => {
+      const result = await runFreshness(ctx, {
+        check: true,
+        sources: ['fec-reporting-dates', 'campaign-links'],
+        states: 'all',
+        out: null,
+      });
+      return result.report.sources.map((row) => [row.id, row.last_fetch, row.status]);
+    };
+    expect(await statusOf()).toEqual([
+      ['fec-reporting-dates', null, 'never_fetched'],
+      ['campaign-links', null, 'never_fetched'],
+    ]);
+    const page = (url: string, checkedAt: string) => ({
+      url,
+      etag: null,
+      last_modified: null,
+      sha256: null,
+      changed: null,
+      checked_at: checkedAt,
+    });
+    await writeOutput(bucket, 's05-finance-reports', 'NC', {
+      pages: [
+        page(
+          'https://www.fec.gov/help-candidates-and-committees/dates-and-deadlines/2026-reporting-dates/2026-quarterly-filers/',
+          daysAgo(3),
+        ),
+      ],
+    });
+    await writeOutput(bucket, 's05-finance-reports', 'VA', {
+      pages: [
+        page(
+          'https://www.fec.gov/help-candidates-and-committees/dates-and-deadlines/2026-reporting-dates/pre-and-post-general-reports-2026/',
+          ago(4),
+        ),
+      ],
+    });
+    // A run's _meta.json finished_at (2027-03-10T05:30Z) is the campaign links' last fetch.
+    await writeOutput(bucket, 's08-campaign-links', 'NC', { campaign_links: [] });
+    expect(await statusOf()).toEqual([
+      ['fec-reporting-dates', ago(4), 'fresh'],
+      ['campaign-links', '2027-03-10T05:30:00.000Z', 'fresh'],
     ]);
   });
 

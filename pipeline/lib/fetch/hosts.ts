@@ -7,10 +7,12 @@ import { FetchRequestError, ForbiddenHostError } from './errors.ts';
 import type { FetchClass } from './types.ts';
 
 /**
- * Never requested, whatever the registers say. Empty: elections.il.gov was listed only because its
- * robots.txt disallows everything (D-325), which no longer limits a request (D-982).
+ * Never requested, whatever the registers say. The Senate's eFD search asks every visitor to accept
+ * its terms before a search (D-331 rule 2, D-942), so it stays out even if its register entry were
+ * lost. elections.il.gov was listed only because its robots.txt disallows everything (D-325), which
+ * no longer limits a request (D-982).
  */
-export const NEVER_FETCHED_HOSTS: readonly string[] = [];
+export const NEVER_FETCHED_HOSTS: readonly string[] = ['efdsearch.senate.gov'];
 
 /**
  * The fetch class of each host of the records and funding sources (PIPE-host-registry). A
@@ -20,11 +22,20 @@ export const RECORD_HOST_CLASSES: Readonly<Record<string, FetchClass>> = {
   'voteview.com': 'dataset',
   'www.govinfo.gov': 'dataset',
   'data.openstates.org': 'dataset',
+  // Roll-call XML files of the House Clerk and the Senate are adapter class.
+  'clerk.house.gov': 'adapter',
+  'www.senate.gov': 'adapter',
   'www.fec.gov': 'dataset',
   'docquery.fec.gov': 'adapter',
   'efilingapps.fec.gov': 'api',
   'api.open.fec.gov': 'api',
   'fecgov.statuspage.io': 'api',
+  // The House Clerk's yearly financial disclosure indexes; the filed PDFs are linked, never fetched.
+  'disclosures-clerk.house.gov': 'dataset',
+  // The ethics committees' listing pages and documents are read as crawl pages.
+  'ethics.house.gov': 'crawl',
+  'conduct.house.gov': 'crawl',
+  'www.ethics.senate.gov': 'crawl',
 };
 
 /** Throws `host_class` when `host` is listed in RECORD_HOST_CLASSES with another class. */
@@ -57,8 +68,8 @@ export function assertPathAllowed(host: string, pathname: string): void {
 /** A blocked host is tried again from CI once this long has passed. */
 export const BLOCKED_RETRY_MS = 30 * 24 * 60 * 60 * 1000;
 
-/** The pipeline variables that hold a key a public API issued the project (D-981). */
-export const API_KEY_VARIABLES = ['FEC_API_KEY'] as const;
+/** The pipeline variables that hold a key a public API issued the project (D-981, D-1005). */
+export const API_KEY_VARIABLES = ['FEC_API_KEY', 'CORPUS_LAW_KEY'] as const;
 export type ApiKeyVariable = (typeof API_KEY_VARIABLES)[number];
 
 /**
@@ -113,6 +124,7 @@ export function keyedApiFor(host: string, rules: SourceHostRules): KeyedApiHost 
  */
 export const KEY_ALSO_REGISTERED_HOSTS: Readonly<Record<ApiKeyVariable, readonly string[]>> = {
   FEC_API_KEY: ['api.congress.gov'],
+  CORPUS_LAW_KEY: [],
 };
 
 /** Every host the key in `variable` is registered for: its keyed_api hosts and the pairs above. */

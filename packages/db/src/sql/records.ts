@@ -776,3 +776,81 @@ export async function issueFamilies(db: Db | Tx): Promise<FamilyRow[]> {
     version: row.version,
   }));
 }
+
+/** A person's document as the records services read it (T-person_documents). */
+export type PersonDocumentReadRow = {
+  id: string;
+  sourceKey: string;
+  personId: string;
+  scope: string;
+  family: 'financial_disclosure' | 'ethics';
+  kind: string;
+  publisher: string;
+  title: string;
+  quote: string | null;
+  reportYear: number | null;
+  filedOn: string | null;
+  publishedOn: string | null;
+  disposition: string | null;
+  documentUrl: string;
+  sourceUrl: string;
+  checkedAt: Date;
+};
+
+type PersonDocumentDbRow = {
+  id: string;
+  source_key: string;
+  person_id: string;
+  scope: string;
+  family: 'financial_disclosure' | 'ethics';
+  kind: string;
+  publisher: string;
+  title: string;
+  quote: string | null;
+  report_year: number | null;
+  filed_on: Date | string | null;
+  published_on: Date | string | null;
+  disposition: string | null;
+  document_url: string;
+  source_url: string;
+  checked_at: Date | string;
+};
+
+/**
+ * A person's documents, each family newest first (published_on for ethics, filed_on for a filing),
+ * then by key; one statement.
+ */
+export async function personDocumentsFor(
+  db: Db | Tx,
+  personId: string,
+): Promise<PersonDocumentReadRow[]> {
+  // index: person_documents_person
+  const rows = await db.execute<PersonDocumentDbRow>(
+    sql`select id, source_key, person_id, scope, family, kind, publisher, title, quote,
+               report_year, filed_on, published_on, disposition, document_url, source_url,
+               checked_at
+        from person_documents
+        where person_id = ${personId}::uuid
+        order by person_id, family, coalesce(published_on, filed_on) desc nulls last,
+                 report_year desc nulls last, source_key`,
+    'objects',
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    sourceKey: row.source_key,
+    personId: row.person_id,
+    scope: row.scope,
+    family: row.family,
+    kind: row.kind,
+    publisher: row.publisher,
+    title: row.title,
+    quote: row.quote,
+    reportYear: row.report_year,
+    filedOn: dateText(row.filed_on),
+    publishedOn: dateText(row.published_on),
+    disposition: row.disposition,
+    documentUrl: row.document_url,
+    sourceUrl: row.source_url,
+    checkedAt: instant(row.checked_at),
+  }));
+}

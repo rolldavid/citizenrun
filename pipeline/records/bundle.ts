@@ -1,0 +1,723 @@
+// PIPE-records-bundle: the newest complete `s13-records` and `s13-own-words` outputs of every scope,
+// with every scope's newest complete `s13-records-documents` output, become one published,
+// complete `records` bundle. In order: the deployed loader's revision, the
+// inputs, the nothing-new rule, the merge, the dispute loop and every active correction with the
+// touched claims recomputed, the stage dates, directions only for `directed` bodies (INV-79), the
+// asymmetry numbers, the change log, the reports, the gates, the byte-stable files,
+// ATTRIBUTION.md, the manifest, the pointer and, with an artifact folder, the promotion artifact;
+// `last-bundle.json` last. The pipeline never writes a database and never places or releases a
+// hold (INV-82). Logs carry counts, scope codes and body keys only.
+import { rm } from 'node:fs/promises';
+import { BUNDLE_SCHEMA_REVISION } from '@citizenrun/shared';
+import { KindManifestSchema, KindPointerSchema } from '@citizenrun/shared/kinds';
+import type { BIssueFamily, BMeasureLabel, KindManifest } from '@citizenrun/shared/kinds';
+import { z } from 'zod';
+import { AttributionSourceMissing } from '../bundle/attribution.ts';
+import type { SourcesFile } from '../bundle/attribution.ts';
+import { BundleRowInvalid } from '../bundle/files.ts';
+import { checkoutGitSha, readLoader, versionStamp } from '../bundle/publish.ts';
+import { recordResolutions, runRecordsDisputeLoop } from '../disputes/records.ts';
+import type { RecordsDisputeOutcome } from '../disputes/records.ts';
+import { applyRecordCorrections } from '../disputes/records-apply.ts';
+import type { RecordsCheckContext } from '../disputes/records-check.ts';
+import { hostOf } from '../disputes/records-types.ts';
+import { bucketKeys, recordsReportKey } from '../lib/bucket.ts';
+import type { RunContext, StageResult } from '../lib/runner.ts';
+import { fairnessSigned } from './claims.ts';
+import {
+  FullBundleInvalidError,
+  FullBundleMissingError,
+  readPeopleFacts,
+} from './own-words-people.ts';
+import type { PeopleFacts } from './own-words-people.ts';
+import { asymmetryNumbers, disputeRate } from './reports.ts';
+import { issueFamilyRows } from './rubric.ts';
+import { writeRecordsArtifact } from './bundle-artifact.ts';
+import {
+  copyDocumentQueues,
+  documentPublishers,
+  documentsGate,
+  documentsPersonalData,
+  encodeDocumentTexts,
+  encodePersonDocuments,
+  mergeDocuments,
+  readDocumentsOutputs,
+} from './bundle-documents.ts';
+import type { DocumentsOutput, EncodedText } from './bundle-documents.ts';
+import {
+  adjustMembers,
+  byteOrder,
+  mergeScopes,
+  recomputeClaims,
+  relinkQuotes,
+  stageDates,
+} from './bundle-assemble.ts';
+import type { FinalRows, MergedRows } from './bundle-assemble.ts';
+import {
+  checkRecordsGates,
+  perBodyChecks,
+  personalDataCheck,
+  rubricPhrasesCheck,
+  schemaValidCheck,
+} from './bundle-gates.ts';
+import type { GateResult } from './bundle-gates.ts';
+import {
+  LastRecordsBundleSchema,
+  PreviousBundleInvalid,
+  inputFingerprint,
+  lastBundleKey,
+  loadRecordsBundleInputs,
+  readOwnWordsQuotes,
+  readPreviousBundle,
+  recordScopes,
+  recordsPointerKey,
+  sameInputs,
+} from './bundle-inputs.ts';
+import type { PreviousBundle, RecordsBundleInputs } from './bundle-inputs.ts';
+import {
+  labelChanges,
+  publishedLabelStates,
+  readLabelsPublished,
+  writeLabelsPublished,
+} from './bundle-labels.ts';
+import { readScopeOutput, SCOPE_REPORT_FILES } from './bundle-rows.ts';
+import type { ScopeReports } from './bundle-rows.ts';
+import { applyVisibility } from './bundle-visibility.ts';
+import {
+  encodeRecordsFiles,
+  filePath,
+  readSourcesFile,
+  recordsManifest,
+  renderRecordsAttribution,
+  rowParts,
+  unionDatasets,
+} from './bundle-write.ts';
+import type { EncodedFile } from './bundle-write.ts';
+
+export { LastRecordsBundleSchema, recordsPointerKey } from './bundle-inputs.ts';
+export type { RecordsBundleInputs } from './bundle-inputs.ts';
+
+export type RecordsBundleOptions = {
+  /** The workflow's `--exports-dir`: a folder laid out as `record-reports/` and `record-overrides/`; null reads the home only. */
+  readonly exportsDir: string | null;
+  /** The folder `--artifact-dir` names; null writes no promotion artifact. */
+  readonly artifactDir: string | null;
+  /** The repository files; `data/` when absent. */
+  readonly inputs?: RecordsBundleInputs;
+  /** data/sources.yaml; read from `data/` when absent. */
+  readonly sources?: SourcesFile;
+};
+
+export type RecordsBundleOutcome = { result: StageResult; published: string | null };
+
+const MANIFEST_FILE = 'manifest.json';
+const ATTRIBUTION_FILE = 'ATTRIBUTION.md';
+const ONE_SECOND_MS = 1000;
+
+type Check = { name: string; passed: boolean; detail: string };
+
+/** The command's exit code: 1 when any check failed (nothing published, or the artifact failed), else 0. */
+export function recordsBundleExitCode(outcome: RecordsBundleOutcome): 0 | 1 {
+  return outcome.result.checks.some((check) => !check.passed) ? 1 : 0;
+}
+
+function outcome(
+  checks: readonly Check[],
+  published: string | null,
+  extra: Partial<Pick<StageResult, 'files' | 'datasets'>> = {},
+): RecordsBundleOutcome {
+  return {
+    result: { files: extra.files ?? [], checks, datasets: extra.datasets ?? {} },
+    published,
+  };
+}
+
+function refused(
+  ctx: RunContext,
+  reason: string,
+  detail = 'nothing written',
+): RecordsBundleOutcome {
+  ctx.log.warn('records.bundle_refused', { reason });
+  return outcome([{ name: reason, passed: false, detail }], null);
+}
+
+/** The first `<stamp>-records` version from `now` whose manifest is not yet in the bucket. */
+async function freeVersion(ctx: RunContext): Promise<string> {
+  for (let at = ctx.now.getTime(); ; at += ONE_SECOND_MS) {
+    const version = `${versionStamp(new Date(at))}-records`;
+    if ((await ctx.bucket.head(bucketKeys.bundleFile(version, MANIFEST_FILE))) === null) {
+      return version;
+    }
+  }
+}
+
+type ScopeOutput = NonNullable<Awaited<ReturnType<typeof readScopeOutput>>> & { scope: string };
+
+/** JSON of a report, as the owner reads it. */
+function reportBytes(value: unknown): Uint8Array {
+  return Buffer.from(`${JSON.stringify(value, null, 2)}\n`, 'utf8');
+}
+
+/** Each scope output's reports, copied under the version, before the gates decide. */
+async function copyScopeReports(
+  ctx: RunContext,
+  version: string,
+  outputs: readonly ScopeOutput[],
+): Promise<number> {
+  let written = 0;
+  for (const output of outputs) {
+    for (const [member, file] of Object.entries(SCOPE_REPORT_FILES) as [
+      keyof ScopeReports,
+      string,
+    ][]) {
+      await ctx.bucket.putBytes(
+        recordsReportKey(version, `${output.scope}/${file}`),
+        reportBytes(output.reports[member]),
+        'application/json',
+      );
+      written += 1;
+    }
+  }
+  return written;
+}
+
+/** The dispute checks by target type and source check, with the results and override sources. */
+function disputeCounts(
+  loop: RecordsDisputeOutcome,
+  resolutions: ReturnType<typeof recordResolutions>,
+): Record<string, unknown> {
+  const byTarget: Record<string, Record<string, number>> = {};
+  const resultOf = new Map(
+    resolutions.reportResolutions.map((row) => [row.report_id, row.result] as const),
+  );
+  for (const report of loop.reports) {
+    const check = loop.checks.get(report.report_id);
+    if (check === undefined) continue;
+    const counts = (byTarget[report.target_type] ??= {});
+    counts[check.sourceCheck] = (counts[check.sourceCheck] ?? 0) + 1;
+    const result = resultOf.get(report.report_id);
+    if (result !== undefined) counts[`result_${result}`] = (counts[`result_${result}`] ?? 0) + 1;
+  }
+  const overrides: Record<string, number> = {};
+  for (const row of resolutions.overrideResolutions) {
+    overrides[row.source] = (overrides[row.source] ?? 0) + 1;
+  }
+  return { by_target: byTarget, overrides, loop: loop.counts };
+}
+
+/** The label keys with an `error` verdict in any owner run or monthly entry of the audits files. */
+function auditErrorLabels(inputs: RecordsBundleInputs): Set<string> {
+  const out = new Set<string>();
+  for (const file of inputs.audits.values()) {
+    for (const run of file.runs) {
+      if (run.recall_by !== 'owner') continue;
+      for (const label of run.labels) if (label.verdict === 'error') out.add(label.label);
+      for (const monthly of run.monthly) {
+        for (const label of monthly.labels) if (label.verdict === 'error') out.add(label.label);
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * The labels a dispute was upheld on: those a `label-overrides.yaml` entry with reason
+ * `dispute_upheld` names, and every label of a measure an active override with a report names.
+ */
+function upheldLabels(
+  inputs: RecordsBundleInputs,
+  loop: RecordsDisputeOutcome,
+  labels: readonly BMeasureLabel[],
+): Set<string> {
+  const out = new Set(
+    inputs.labelOverrides
+      .filter((entry) => entry.reason === 'dispute_upheld')
+      .map((entry) => entry.label),
+  );
+  const measures = new Set(
+    loop.overrides
+      .filter((row) => row.target_type === 'measure_label' && row.report_id !== null)
+      .map((row) => row.target_key),
+  );
+  for (const label of labels) {
+    if (measures.has(label.measure_key)) out.add(label.source_key);
+  }
+  return out;
+}
+
+/** The dispute loop's view of the merged rows (PIPE-dispute-loop steps 2 and 3). */
+function checkContext(
+  merged: MergedRows,
+  people: PeopleFacts,
+  previous: PreviousBundle | null,
+): RecordsCheckContext {
+  const rollCallsByMeasure = new Map<string, MergedRows['roll_calls']>();
+  for (const rollCall of merged.roll_calls) {
+    const list = rollCallsByMeasure.get(rollCall.measure_key) ?? [];
+    list.push(rollCall);
+    rollCallsByMeasure.set(rollCall.measure_key, list);
+  }
+  const quoteHosts = new Map<string, Set<string>>();
+  for (const quote of merged.person_quotes) {
+    const host = hostOf(quote.source_url);
+    if (host === null) continue;
+    const hosts = quoteHosts.get(quote.person_key) ?? new Set<string>();
+    hosts.add(host);
+    quoteHosts.set(quote.person_key, hosts);
+  }
+  const votes = previous === null ? merged.member_votes : previous.rows.member_votes;
+  return {
+    bodies: new Map(merged.record_bodies.map((body) => [body.source_key, body])),
+    rollCalls: new Map(merged.roll_calls.map((rollCall) => [rollCall.source_key, rollCall])),
+    measures: new Map(merged.measures.map((measure) => [measure.source_key, measure])),
+    rollCallsByMeasure,
+    quotes: new Map(merged.person_quotes.map((quote) => [quote.source_key, quote])),
+    publishedVotes: new Map(votes.map((vote) => [vote.source_key, vote])),
+    personSiteHosts: (personKey) => {
+      const hosts = new Set(quoteHosts.get(personKey) ?? []);
+      const site = hostOf(people.websiteOf(personKey));
+      if (site !== null) hosts.add(site);
+      return [...hosts].sort(byteOrder);
+    },
+    lastNameOf: (personKey) => people.lastNameOf(personKey),
+  };
+}
+
+type Loaded = {
+  inputs: RecordsBundleInputs;
+  scopes: string[];
+  bodies: string[];
+  outputs: ScopeOutput[];
+  quotes: { scope: string; rows: FinalRows['person_quotes']; sha256: string }[];
+  documents: DocumentsOutput[];
+  people: PeopleFacts;
+  previous: PreviousBundle | null;
+};
+
+/** Step 1: every input, or the refusal that names what is missing. */
+async function loadInputs(
+  ctx: RunContext,
+  opts: RecordsBundleOptions,
+): Promise<Loaded | RecordsBundleOutcome> {
+  const inputs = opts.inputs ?? (await loadRecordsBundleInputs());
+  const scopes = recordScopes(inputs.bodies);
+  if (scopes.length === 0) {
+    return refused(ctx, 'bodies_missing');
+  }
+  const bodies = [...inputs.bodies].sort((a, b) => a.sort - b.sort).map((body) => body.key);
+  const outputs: ScopeOutput[] = [];
+  for (const scope of scopes) {
+    const output = await readScopeOutput(ctx, scope);
+    if (output === null) {
+      return refused(ctx, `scope_output_missing:${scope}`);
+    }
+    outputs.push({ ...output, scope });
+  }
+  const quotes: Loaded['quotes'] = [];
+  const missing: string[] = [];
+  for (const scope of scopes) {
+    const found = await readOwnWordsQuotes(ctx, scope);
+    if (found === null) {
+      missing.push(scope);
+    } else {
+      quotes.push({ scope, rows: found.rows, sha256: found.sha256 });
+    }
+  }
+  if (missing.length > 0) {
+    ctx.log.info('records.own_words_missing', { scopes: missing });
+  }
+  const documents = await readDocumentsOutputs(ctx);
+  let people: PeopleFacts;
+  let previous: PreviousBundle | null;
+  try {
+    people = await readPeopleFacts(ctx);
+    previous = await readPreviousBundle(ctx);
+  } catch (error) {
+    if (error instanceof FullBundleMissingError) return refused(ctx, 'full_bundle_missing');
+    if (error instanceof FullBundleInvalidError) return refused(ctx, 'full_bundle_invalid');
+    if (error instanceof PreviousBundleInvalid) return refused(ctx, 'previous_bundle_invalid');
+    throw error;
+  }
+  return { inputs, scopes, bodies, outputs, quotes, documents, people, previous };
+}
+
+type Assembled = {
+  rows: FinalRows;
+  families: Map<string, BIssueFamily>;
+  labelState: ReturnType<typeof publishedLabelStates>;
+  reports: Record<string, unknown>;
+};
+
+/** Steps 2 and 3: corrections, recompute, stage dates, visibility, asymmetry and the change log. */
+async function assemble(
+  ctx: RunContext,
+  loaded: Loaded,
+  merged: MergedRows,
+  exportsDir: string | null,
+): Promise<Assembled> {
+  const { inputs, previous } = loaded;
+  const familyRows = issueFamilyRows(inputs.rubric);
+  const families = new Map(familyRows.map((family) => [family.source_key, family]));
+  const loop = await runRecordsDisputeLoop(
+    ctx,
+    checkContext(merged, loaded.people, previous),
+    exportsDir,
+  );
+  const files = { labelOverrides: inputs.labelOverrides, corrections: inputs.corrections };
+  const applied = applyRecordCorrections(
+    {
+      labels: merged.measure_labels,
+      memberVotes: merged.member_votes,
+      quotes: merged.person_quotes,
+      rollCalls: merged.roll_calls,
+      families,
+    },
+    loop.overrides,
+    files,
+    loop.voteFixes,
+    loop.goneQuotes,
+  );
+  const members = adjustMembers(
+    merged.record_body_members,
+    merged.roll_calls,
+    merged.member_votes,
+    applied.memberVotes,
+    applied.touchedBodies,
+  );
+  const claims = recomputeClaims({
+    bodies: merged.record_bodies,
+    claims: merged.position_claims,
+    rows: {
+      families: familyRows,
+      versions: merged.measure_versions,
+      labels: applied.labels,
+      rollCalls: merged.roll_calls,
+      memberVotes: applied.memberVotes,
+      members,
+      measures: merged.measures,
+      sponsors: merged.measure_sponsors,
+    },
+    touched: applied.touchedBodies,
+    fairnessSigned: fairnessSigned(familyRows, inputs.fairness),
+  });
+  const quotes = relinkQuotes(merged.person_quotes, applied.quotes, applied.removedQuotes);
+  const resolutions = recordResolutions(loop, applied, files);
+
+  const auditErrors = auditErrorLabels(inputs);
+  const upheld = upheldLabels(inputs, loop, applied.labels);
+  const asymmetry: Record<string, unknown> = {};
+  const bodies = stageDates(
+    merged.record_bodies,
+    previous?.rows.record_bodies ?? [],
+    ctx.today,
+  ).map((body) => {
+    const numbers =
+      body.stage === 'off'
+        ? null
+        : asymmetryNumbers({
+            body,
+            labels: applied.labels,
+            rollCalls: merged.roll_calls,
+            auditErrors,
+            upheld,
+            asOf: ctx.today,
+          });
+    asymmetry[body.source_key] = numbers;
+    return { ...body, asymmetry: numbers };
+  });
+  const visible = applyVisibility({
+    record_bodies: bodies,
+    measures: merged.measures,
+    measure_labels: applied.labels,
+    roll_calls: merged.roll_calls,
+    position_claims: claims,
+  });
+  const labelState = publishedLabelStates(applied.labels, visible.measure_labels);
+  const changes = labelChanges(
+    await readLabelsPublished(ctx),
+    labelState,
+    applied.labelCauses,
+    previous?.rows.label_changes ?? [],
+    ctx.today,
+    auditErrors,
+  );
+  const upheldByIssue = new Map<string, number>();
+  for (const label of applied.labels) {
+    if (upheld.has(label.source_key)) {
+      upheldByIssue.set(label.issue_id, (upheldByIssue.get(label.issue_id) ?? 0) + 1);
+    }
+  }
+  return {
+    rows: {
+      record_bodies: visible.record_bodies,
+      issue_families: familyRows,
+      measures: merged.measures,
+      measure_versions: merged.measure_versions,
+      measure_labels: visible.measure_labels,
+      measure_sponsors: merged.measure_sponsors,
+      roll_calls: merged.roll_calls,
+      member_votes: applied.memberVotes,
+      record_body_members: members,
+      position_claims: visible.position_claims,
+      person_quotes: quotes,
+      label_changes: changes,
+      override_resolutions: resolutions.overrideResolutions,
+      record_report_resolutions: resolutions.reportResolutions,
+    },
+    families,
+    labelState,
+    reports: {
+      'dispute-rate.json': disputeRate({ labels: applied.labels, upheldByIssue }),
+      'asymmetry.json': { as_of: ctx.today, bodies: asymmetry },
+      'disputes.json': disputeCounts(loop, resolutions),
+    },
+  };
+}
+
+/** Writes the files, the document texts, ATTRIBUTION.md, the manifest and then the pointer. */
+async function publish(
+  ctx: RunContext,
+  version: string,
+  encoded: readonly EncodedFile[],
+  texts: readonly EncodedText[],
+  manifest: KindManifest,
+  attribution: string,
+): Promise<void> {
+  for (const file of encoded) {
+    await ctx.bucket.putBytes(
+      bucketKeys.bundleFile(version, file.path),
+      file.bytes,
+      'application/gzip',
+    );
+  }
+  for (const text of texts) {
+    await ctx.bucket.putBytes(
+      bucketKeys.bundleFile(version, text.entry.path),
+      text.bytes,
+      'text/plain; charset=utf-8',
+    );
+  }
+  await ctx.bucket.putBytes(
+    bucketKeys.bundleFile(version, ATTRIBUTION_FILE),
+    Buffer.from(attribution, 'utf8'),
+    'text/markdown; charset=utf-8',
+  );
+  await ctx.bucket.putJson(
+    bucketKeys.bundleFile(version, MANIFEST_FILE),
+    manifest,
+    KindManifestSchema,
+  );
+  await ctx.bucket.putJson(
+    recordsPointerKey(),
+    {
+      kind: 'records',
+      version,
+      manifest: bucketKeys.bundleFile(version, MANIFEST_FILE),
+      published_at: ctx.now.toISOString(),
+    },
+    KindPointerSchema,
+  );
+}
+
+/**
+ * PIPE-records-bundle. Returns the checks it ran (a failed one names why nothing was published, or
+ * that the promotion artifact failed after the bundle was published) and the published version.
+ */
+export async function runRecordsBundle(
+  ctx: RunContext,
+  opts: RecordsBundleOptions,
+): Promise<RecordsBundleOutcome> {
+  // 1. The deployed loader's revision (PIPE-bundle-writer step 2).
+  const loader = await readLoader(ctx, BUNDLE_SCHEMA_REVISION);
+  if (loader.kind === 'missing') return refused(ctx, 'loader_missing');
+  if (loader.kind === 'too_old') return refused(ctx, 'loader_too_old');
+
+  // 2. Inputs.
+  const loaded = await loadInputs(ctx, opts);
+  if ('result' in loaded) return loaded;
+
+  // 3. Nothing new: the last good bundle stays.
+  const fingerprint = await inputFingerprint(ctx, {
+    scopes: loaded.outputs,
+    ownWords: loaded.quotes,
+    documents: loaded.documents,
+    inputs: loaded.inputs,
+    exportsDir: opts.exportsDir,
+    fullVersion: loaded.people.fullVersion,
+  });
+  const last = await ctx.bucket.readIndexFile(lastBundleKey(), LastRecordsBundleSchema);
+  if (sameInputs(last, fingerprint)) {
+    ctx.log.info('records.bundle_skipped', { reason: 'nothing_new' });
+    return outcome([{ name: 'bundle_skipped', passed: true, detail: 'nothing_new' }], null);
+  }
+  const gitSha = checkoutGitSha();
+  if (gitSha === null) return refused(ctx, 'git_sha_missing');
+
+  // 4. One row set.
+  const merged = mergeScopes(loaded.outputs, loaded.quotes);
+  if (merged.duplicate !== null) return refused(ctx, 'duplicate_key', merged.duplicate);
+  const documents = mergeDocuments(loaded.documents);
+  if (documents.duplicate !== null) return refused(ctx, 'duplicate_key', documents.duplicate);
+  const sources = opts.sources ?? readSourcesFile();
+  const publishers = documentPublishers(documents.rows, sources);
+  const version = await freeVersion(ctx);
+
+  // The rubric's phrases are scanned before its families become rows.
+  const phrases = rubricPhrasesCheck(
+    [...loaded.inputs.rubric.values()].flatMap((file) => file.families),
+  );
+  if (!phrases.passed) {
+    const copied = await copyScopeReports(ctx, version, loaded.outputs);
+    ctx.log.info('records.reports_copied', { version, files: copied });
+    ctx.log.warn('records.bundle_refused', { reason: 'gates', gates: [phrases.name] });
+    return outcome([phrases], null);
+  }
+
+  // 5 to 10: disputes, corrections, recompute, stage dates, visibility, asymmetry, change log.
+  const assembled = await assemble(ctx, loaded, merged.rows, opts.exportsDir);
+  const rows = assembled.rows;
+
+  // 12. The reports, before the gates decide, so a refused bundle still leaves them.
+  let copied = await copyScopeReports(ctx, version, loaded.outputs);
+  copied += await copyDocumentQueues(ctx, version, loaded.documents);
+  for (const [path, value] of Object.entries(assembled.reports)) {
+    await ctx.bucket.putBytes(
+      recordsReportKey(version, path),
+      reportBytes(value),
+      'application/json',
+    );
+    copied += 1;
+  }
+  ctx.log.info('records.reports_copied', { version, files: copied });
+
+  // 11. The gates; the rows parse with their schemas first.
+  const parts = rowParts(rows, merged.measureOrigin);
+  const preliminary: GateResult[] = [schemaValidCheck(rows)];
+  if (parts.unknown.length > 0) {
+    preliminary.push({
+      name: 'parts',
+      passed: false,
+      detail:
+        `failed ${String(parts.unknown.length)}: ${parts.unknown.slice(0, 20).join(', ')}`.slice(
+          0,
+          2000,
+        ),
+    });
+  }
+  const checks: GateResult[] = [
+    ...checkRecordsGates(rows, { families: assembled.families, previous: loaded.previous }),
+    ...perBodyChecks(
+      loaded.bodies,
+      loaded.outputs.flatMap((output) => output.meta.checks),
+    ),
+    documentsGate(documents.rows, {
+      publishers: publishers.block,
+      texts: documents.texts,
+      knownPerson: (key) => loaded.people.known.has(key),
+    }),
+    phrases,
+    personalDataCheck(rows, documentsPersonalData(documents.rows)),
+  ];
+  if (publishers.missing.length > 0) {
+    preliminary.push({
+      name: 'document_publishers',
+      passed: false,
+      detail: `no hosts in data/sources.yaml: ${publishers.missing.slice(0, 20).join(', ')}`,
+    });
+  }
+  const failed = [...preliminary, ...checks].filter((check) => !check.passed);
+  if (failed.length > 0) {
+    ctx.log.warn('records.bundle_refused', {
+      reason: 'gates',
+      gates: failed.map((check) => check.name),
+    });
+    return outcome([...preliminary.filter((check) => !check.passed), ...checks], null);
+  }
+
+  // 13 to 15: the files, ATTRIBUTION.md, the manifest, then the pointer.
+  let encoded: EncodedFile[];
+  let texts: EncodedText[];
+  let manifest: KindManifest;
+  let attribution: string;
+  try {
+    encoded = encodeRecordsFiles(rows, {
+      scopes: loaded.scopes,
+      bodies: loaded.bodies,
+      partOf: parts.partOf,
+    });
+    encoded.push({
+      name: 'person_documents',
+      part: '',
+      path: filePath('person_documents', ''),
+      ...encodePersonDocuments(documents.rows),
+    });
+    texts = encodeDocumentTexts(documents.rows, documents.texts);
+    manifest = recordsManifest({
+      version,
+      createdAt: ctx.now.toISOString(),
+      gitSha,
+      scopes: loaded.scopes,
+      bodies: loaded.bodies,
+      families: rows.issue_families,
+      files: encoded,
+      datasets: unionDatasets([
+        ...loaded.outputs.map((output) => output.meta),
+        ...loaded.documents.map((output) => output.meta),
+      ]),
+      checks,
+      documents: { publishers: publishers.block, texts: texts.map((text) => text.entry) },
+    });
+    attribution = renderRecordsAttribution(manifest, sources);
+  } catch (error) {
+    if (
+      error instanceof BundleRowInvalid ||
+      error instanceof AttributionSourceMissing ||
+      error instanceof z.ZodError
+    ) {
+      return refused(ctx, 'bundle_invalid', error.name);
+    }
+    throw error;
+  }
+  await publish(ctx, version, encoded, texts, manifest, attribution);
+  await writeLabelsPublished(ctx, assembled.labelState);
+  ctx.log.info('records.bundle_published', {
+    version,
+    files: encoded.length,
+    rows: encoded.reduce((sum, file) => sum + file.rows, 0),
+  });
+  const result = {
+    files: encoded.map((file) => ({
+      name: file.part === '' ? file.name : `${file.name}:${file.part}`,
+      rows: file.rows,
+      sha256: file.sha256,
+    })),
+    datasets: manifest.datasets,
+  };
+
+  // 16. The promotion artifact of the bundle just published.
+  if (opts.artifactDir !== null) {
+    try {
+      await writeRecordsArtifact(ctx, { dir: opts.artifactDir, version, manifest });
+    } catch (error) {
+      ctx.log.error('records.artifact_failed', {
+        version,
+        error: error instanceof Error ? error.name : 'unknown',
+      });
+      await rm(opts.artifactDir, { recursive: true, force: true });
+      // last-bundle.json is left as it was, so the next run publishes again with a new artifact.
+      return outcome(
+        [...checks, { name: 'promotion_artifact', passed: false, detail: 'not written' }],
+        version,
+        result,
+      );
+    }
+  }
+
+  // Last: the inputs this bundle was built from, for the next run's nothing-new rule.
+  await ctx.bucket.putJson(
+    lastBundleKey(),
+    { version, inputs: fingerprint, published_at: ctx.now.toISOString() },
+    LastRecordsBundleSchema,
+  );
+  return outcome(checks, version, result);
+}

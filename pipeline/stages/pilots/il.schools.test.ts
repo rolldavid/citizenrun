@@ -12,8 +12,10 @@ import { ilSchoolsPart } from '@citizenrun/rules/states/il/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
-import type { GovernmentType } from '../../templates/schema.ts';
+import type { GovernmentType, OfficeEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -34,6 +36,8 @@ const SINGLE_FILE = join(
   'zz-il.yaml',
 );
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'il', 'schools');
+const MERGED = join(repoRoot(), 'data', 'templates', 'il');
+const ILCS = 'https://ilga.gov/Documents/legislation/ilcs/documents/';
 
 const KANKAKEE_111 = 'census:178958'; // 03 - ELEMENTARY AND SECONDARY
 const BRADLEY_BOURBONNAIS_307 = 'census:178956'; // 02 - SECONDARY ONLY
@@ -139,14 +143,17 @@ describe('Illinois school and education fragment', () => {
       // Every value of the type but its offices is copied as it was.
       expect({ ...after, offices: [] }).toEqual({ ...before, offices: [] });
       // Each office of the single file is copied with every value as it was; the board of
-      // education alone gains its eligibility from 105 ILCS 5/10-10, which the file left empty.
+      // education alone gains its eligibility from 105 ILCS 5/10-10, which the file left empty,
+      // and the statute pass's powers and pay, which the statute pass block checks.
       expect(after.offices.slice(0, before.offices.length).map((o) => o.key)).toEqual(
         before.offices.map((o) => o.key),
       );
       before.offices.forEach((office, i) => {
         const moved = after.offices[i];
         expect(office.eligibility).toEqual([]);
-        expect({ ...moved, eligibility: [] }).toEqual(office);
+        expect(office.powers).toEqual([]);
+        expect(office.pay).toBeNull();
+        expect({ ...moved, eligibility: [], powers: [], pay: null }).toEqual(office);
       });
     }
     const board = fragment.get('school-district')?.offices[0];
@@ -309,5 +316,209 @@ describe('Illinois school and education fragment', () => {
       ['write_in', null, '2027-02-04'],
     ]);
     expect(tracks[0]?.whereToFile?.citation.citation).toBe('110 ILCS 805/3-7.10');
+  });
+});
+
+describe('Illinois statute pass, school', () => {
+  // The merged template (every family's fragment) with the state's registered module, expanded over
+  // the same captured units of Kankakee (17091) and Randolph (17157).
+  let merged: PilotRun;
+  let entries: Map<string, OfficeEntry>;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: ilRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    const template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(MERGED), 'il'));
+    entries = new Map(
+      [...template.government_types.flatMap((g) => g.offices), ...template.statewide].map((o) => [
+        o.key,
+        o,
+      ]),
+    );
+  }, 60_000);
+
+  function powersOf(jurisdictionKey: string, officeType: string) {
+    const office = officesOf(merged, jurisdictionKey).find((o) => o.office_type_id === officeType);
+    expect(office, `${jurisdictionKey} ${officeType}`).toBeDefined();
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === office?.slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  function listed(key: string) {
+    return (entries.get(key)?.powers ?? []).map((p) => [
+      p.power,
+      p.relevance,
+      p.quote,
+      p.source_url,
+    ]);
+  }
+
+  /** The expansion keeps rows in source-key order; the cases compare them by power id. */
+  function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+    return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+  }
+
+  it('statute powers carry their quotes', () => {
+    // The School Code's budget (17-1), levy (17-2) and salary (10-20.7) sections and the Property
+    // Tax Code's abatement section (35 ILCS 200/18-165) for every board of education.
+    expect(listed('board-of-education').map((p) => [p[0], p[1], p[3]])).toEqual([
+      ['school-governance', 3, `${ILCS}010500050K17-1.htm`],
+      ['school-tax-abatements', 2, `${ILCS}003502000K18-165.htm`],
+      ['property-tax-levy', 2, `${ILCS}010500050K17-2.htm`],
+      ['public-employee-bargaining', 2, `${ILCS}010500050K10-20.7.htm`],
+    ]);
+    expect(powersOf(KANKAKEE_111, 'school-board')).toEqual(
+      listed('board-of-education').sort(byPower),
+    );
+    expect(powersOf(BOURBONNAIS_53, 'school-board')).toEqual(
+      listed('board-of-education').sort(byPower),
+    );
+    expect(powersOf(KANKAKEE_111, 'school-board')[2]?.[2]).toBe(
+      'The board of education of each school district under 500,000 inhabitants shall, within or before the first quarter of each fiscal year, adopt and file with the State Board of Education an annual balanced budget which it deems necessary to defray all necessary expenses and liabilities of the district, and in such annual budget shall specify the objects and purposes of each item and amount needed for each object or purpose.',
+    );
+    // The Public Community College Act's budget (3-20.1), levy (3-14) and personnel (3-42)
+    // sections: the community college board type has no national default, so these are its only rows.
+    expect(listed('community-college-trustees').map((p) => [p[0], p[1], p[3]])).toEqual([
+      ['school-governance', 3, `${ILCS}011008050K3-20.1.htm`],
+      ['property-tax-levy', 2, `${ILCS}011008050K3-14.htm`],
+      ['public-employee-bargaining', 2, `${ILCS}011008050K3-42.htm`],
+    ]);
+    expect(powersOf(KANKAKEE_COLLEGE, 'community-college-board')).toEqual(
+      listed('community-college-trustees').sort(byPower),
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The regional boards of school trustees hear boundary petitions (105 ILCS 5/7-6), a power no
+    // id names: their entries list none, so the school-board defaults stay, unquoted, at low.
+    const region = officesOf(merged, STATE).find(
+      (o) => o.title === 'Regional Board of School Trustees of Monroe and Randolph Counties',
+    );
+    expect(entries.get('regional-board-of-school-trustees-roe-45')?.powers).toEqual([]);
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === region?.slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence])
+        .sort(byPower),
+    ).toEqual([
+      ['property-tax-levy', 2, null, null, 'low'],
+      ['public-employee-bargaining', 2, null, null, 'low'],
+      ['school-governance', 3, null, null, 'low'],
+      ['school-tax-abatements', 2, null, null, 'low'],
+    ]);
+    // The superintendent's duties (105 ILCS 5/3-14.21, inspection) name no power id either, and
+    // its type has no default: no row.
+    const superintendent = officesOf(merged, STATE).find(
+      (o) => o.title === 'Regional Superintendent of Schools for Monroe and Randolph Counties',
+    );
+    expect(superintendent).toBeDefined();
+    expect(merged.expand.officePowers.filter((p) => p.office_key === superintendent?.slug)).toEqual(
+      [],
+    );
+  });
+
+  it('terms start as the law says', () => {
+    const statewide = new Map(merged.template.template.statewide.map((o) => [o.key, o]));
+    // 105 ILCS 5/3-1: "shall assume office on the first day of July next after his election".
+    const superintendent = statewide.get('regional-superintendent-roe-45');
+    expect(superintendent?.term_start?.value).toEqual({
+      month: 7,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 1,
+    });
+    expect(superintendent?.term_start?.citation).toBe('105 ILCS 5/3-1');
+    if (superintendent?.term_start) {
+      expect(termStartDate(superintendent.term_start.value, 2026)).toBe('2027-07-01');
+    }
+    // 105 ILCS 5/6-17: six years "from the third Monday of the month following the date of their
+    // election", which is the consolidated election of April (10 ILCS 5/2A-1.1(b)).
+    const trustees = statewide.get('regional-board-of-school-trustees-roe-45');
+    expect(trustees?.term_years?.value).toBe(6);
+    expect(trustees?.term_start?.value).toEqual({
+      month: 5,
+      day: null,
+      nth_weekday: { n: 3, weekday: 'mon' },
+      year_offset: 0,
+    });
+    if (trustees?.term_start) {
+      expect(termStartDate(trustees.term_start.value, 2027)).toBe('2027-05-17');
+    }
+    // Every region's superintendent and board carries the same rule.
+    for (const entry of merged.template.template.statewide) {
+      if (entry.key.startsWith('regional-superintendent-')) {
+        expect(entry.term_start?.value, entry.key).toEqual(superintendent?.term_start?.value);
+      }
+      if (entry.key.startsWith('regional-board-of-school-trustees-')) {
+        expect(entry.term_start?.value, entry.key).toEqual(trustees?.term_start?.value);
+      }
+    }
+    // A board of education organizes "within 40 days after the consolidated election" (105 ILCS
+    // 5/10-16) and the trustees "on or before the 28th day after the election" (110 ILCS 805/3-8):
+    // no fixed day, so no rule.
+    expect(entries.get('board-of-education')?.term_start).toBeNull();
+    expect(entries.get('community-college-trustees')?.term_start).toBeNull();
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 105 ILCS 5/10-10: board members serve "without compensation"; 110 ILCS 805/3-7(e) the same
+    // for trustees. No statute read sets a maximum for either.
+    for (const [key, type] of [
+      [KANKAKEE_111, 'school-board'],
+      [KANKAKEE_COLLEGE, 'community-college-board'],
+    ] as const) {
+      const office = officesOf(merged, key).find((o) => o.office_type_id === type);
+      expect(
+        [
+          office?.pay_kind,
+          office?.pay_amount_cents,
+          office?.pay_period,
+          office?.pay_max_cents,
+          office?.pay_max_period,
+        ],
+        key,
+      ).toEqual(['none', 0, 'year', null, null]);
+    }
+    // The regional superintendent's salary (105 ILCS 5/3-2.5) is indexed each year, so no amount
+    // is written; the regional boards' pay is in no section read.
+    for (const office of officesOf(merged, STATE).filter(
+      (o) => o.office_type_id === 'school-superintendent' || o.title.startsWith('Regional Board'),
+    )) {
+      expect([office.pay_kind, office.pay_max_cents], office.title).toEqual([null, null]);
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // 105 ILCS 5/3-1: a regional superintendent in every region but Cook's.
+    expect(
+      officesOf(merged, STATE)
+        .filter((o) => o.office_type_id === 'school-superintendent')
+        .map((o) => [o.title, o.seats, o.partisan, o.term_years, o.district_key]),
+    ).toEqual([
+      [
+        'Regional Superintendent of Schools for Iroquois and Kankakee Counties',
+        1,
+        true,
+        4,
+        'county_union:IL:il-roe-32',
+      ],
+      [
+        'Regional Superintendent of Schools for Monroe and Randolph Counties',
+        1,
+        true,
+        4,
+        'county_union:IL:il-roe-45',
+      ],
+    ]);
+    // Every public university's board is appointed by the Governor (110 ILCS 310/1, 660/5-15,
+    // 665/10-15, 670/15-15, 675/20-15, 680/25-15, 685/30-15, 690/35-15): no regent is elected.
+    expect([...entries.values()].filter((o) => o.office_type === 'university-regent')).toEqual([]);
   });
 });

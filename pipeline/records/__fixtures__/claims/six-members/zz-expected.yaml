@@ -1,0 +1,68 @@
+# The six members of the worked appendix under the revised rules: the one `votes` claim each
+# member gets over the fixture rows of this folder. Fixture people, real measure-key forms.
+- member: Fixture Member 1
+  person_key: 'bioguide:Z900001'
+  body_key: us-senate
+  family_id: defund-israel.military-aid-israel
+  advances: { for: 0, of: 0, passed: 0 }
+  reverses: { for: 9, of: 9, passed: 0 }
+  k_side: 0
+  m_counted: 9
+  fast_track: 9
+  not_voting: 0
+  category: mostly_against
+- member: Fixture Member 2
+  person_key: 'bioguide:Z900002'
+  body_key: us-senate
+  family_id: defund-israel.military-aid-israel
+  advances: { for: 0, of: 0, passed: 0 }
+  reverses: { for: 0, of: 9, passed: 0 }
+  k_side: 9
+  m_counted: 9
+  fast_track: 9
+  not_voting: 0
+  category: mostly_for
+- member: Fixture Member 3
+  person_key: 'bioguide:Z900003'
+  body_key: us-house
+  family_id: foreign-wars.remove-forces-iran
+  advances: { for: 6, of: 6, passed: 0 }
+  reverses: { for: 0, of: 0, passed: 0 }
+  k_side: 6
+  m_counted: 6
+  fast_track: 0
+  not_voting: 0
+  category: mostly_for
+- member: Fixture Member 4
+  person_key: 'bioguide:Z900004'
+  body_key: us-house
+  family_id: foreign-wars.remove-forces-iran
+  advances: { for: 4, of: 6, passed: 0 }
+  reverses: { for: 0, of: 0, passed: 0 }
+  k_side: 4
+  m_counted: 6
+  fast_track: 0
+  not_voting: 0
+  category: null
+- member: Fixture Member 5
+  person_key: 'bioguide:Z900005'
+  body_key: us-house
+  family_id: climate.emission-limits
+  advances: { for: 0, of: 0, passed: 0 }
+  reverses: { for: 4, of: 4, passed: 4 }
+  k_side: 0
+  m_counted: 4
+  fast_track: 0
+  not_voting: 0
+  category: null
+- member: Fixture Member 6
+  person_key: 'bioguide:Z900006'
+  body_key: us-house
+  family_id: defund-israel.military-aid-israel
+  advances: { for: 1, of: 3, passed: 2 }
+  reverses: { for: 0, of: 0, passed: 0 }
+  k_side: 1
+  m_counted: 3
+  fast_track: 0
+  not_voting: 0
+  category: null

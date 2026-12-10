@@ -15,6 +15,8 @@ import {
 import type { CompletedPart, S3Client } from '@aws-sdk/client-s3';
 import { OWNER_SAVE_FOLDER } from '@citizenrun/shared';
 import type { Logger } from '@citizenrun/shared';
+import { NoticeRunIdSchema } from '@citizenrun/shared/kinds';
+import { parseBodyKey } from '@citizenrun/shared/record';
 import { createS3Client } from '@citizenrun/shared/storage';
 import type { z } from 'zod';
 import type { PipelineEnv } from '../env.ts';
@@ -431,12 +433,35 @@ export const bucketKeys = Object.freeze({
   ownerSaveSidecar: (folder: string, id: string) =>
     `owner-saves/${ownerFolder(folder)}/${saveId(id)}.meta.json`,
   ownerSavesIndex: () => 'pipeline-state/owner-saves/index.json',
+  /** Each host's collection mode and strikes (PIPE-host-registry, D-1005). */
+  browserHostModes: () => 'pipeline-state/browser/host-modes.json',
+  /** One day's browser probe report. */
+  browserProbe: (d: string) => `pipeline-state/browser/probe/${date(d)}.json`,
+  /** One run's provenance rows of rendered pages and downloads (PIPE-browser). */
+  browserManifest: (run: string) => `pipeline-state/browser/manifests/${runId(run)}.ndjson.gz`,
+  /** A collected copy for an authoring stage or a dataset reader; the stamp is `YYYYMMDDTHHMMSSZ`. */
+  collected: (sourceId: string, stamp: string, extension: string) =>
+    `collected/${slug(sourceId)}/${opsStamp(stamp)}.${ext(extension)}`,
+  /** The manifest row of a collected copy, as its sidecar. */
+  collectedMeta: (sourceId: string, stamp: string) =>
+    `collected/${slug(sourceId)}/${opsStamp(stamp)}.meta.json`,
+  /** A probe capture, deleted after 14 days by housekeeping. */
+  fixtureCapture: (run: string, sha256: string, extension: string) =>
+    `fixtures-capture/${runId(run)}/${sha(sha256)}.${ext(extension)}`,
+  /** The Corpus Law calls of one month (D-1005). */
+  corpusLawLedger: (m: string) => `pipeline-state/corpus-law/${month(m)}.json`,
+  /** The coverage difference between two bundle versions. */
+  coverageDiff: (before: string, after: string) =>
+    `reports/coverage-diff/${check(before, VERSION, 'bundle version')}..${check(after, VERSION, 'bundle version')}.json`,
 
   // Listing prefixes.
   runRecordsPrefix: (d?: string) =>
     d === undefined ? 'reports/runs/' : `reports/runs/${date(d)}/`,
   opsPrefix: () => 'reports/ops/',
   ownerSavesPrefix: () => 'owner-saves/',
+  collectedPrefix: (sourceId?: string) =>
+    sourceId === undefined ? 'collected/' : `collected/${slug(sourceId)}/`,
+  fixtureCapturePrefix: () => 'fixtures-capture/',
   rawFilingsPrefix: (st?: string) =>
     st === undefined ? 'raw/filings/' : `raw/filings/${state(st)}/`,
   rawFecFilingsPrefix: () => 'raw/fec-filings/',
@@ -461,6 +486,101 @@ export const bucketKeys = Object.freeze({
   mlPrefix: () => 'ml/',
   modelsPrefix: () => 'models/',
 });
+
+// ---------------------------------------------------------------------------------------------
+// The records prefixes (PIPE-bucket-layout's dated paragraph). `notices-private/` and
+// `funding-private/` are private (INV-86): `isPrivateKey` is true for both.
+
+/** The prefixes the records stages and the notice runs write. */
+export const RECORDS_PREFIXES = {
+  state: 'pipeline-state/records/',
+  findings: 'labels/findings/',
+  reports: 'reports/records/',
+  audit: 'reports/records/audit/',
+  noticesPrivate: 'notices-private/',
+  equalTreatment: 'funding-private/equal-treatment/',
+} as const;
+
+/** The single files of `pipeline-state/records/`. */
+export type RecordsStateName =
+  'labels-published.ndjson.gz' | 'dump-cursor.json' | 'own-words-pages.ndjson.gz';
+
+const RECORDS_STATE_NAMES: ReadonlySet<string> = new Set<RecordsStateName>([
+  'labels-published.ndjson.gz',
+  'dump-cursor.json',
+  'own-words-pages.ndjson.gz',
+]);
+const NOTICE_KINDS: ReadonlySet<string> = new Set(['body_go_live', 'committee_listed']);
+const AUDIT_RUN_ID = /^[0-9a-f-]{36}$/;
+// A `monthly` draw's folder stands in for its run id (PIPE-records-audit).
+const AUDIT_MONTHLY = /^monthly-(\d{4}-\d{2}-\d{2})$/;
+
+function recordsBody(value: string): string {
+  if (parseBodyKey(value) === null) {
+    throw new BucketKeyError('not a valid body key');
+  }
+  return value;
+}
+
+/** `pipeline-state/records/<name>`. */
+export function recordsStateKey(name: RecordsStateName): string {
+  if (!RECORDS_STATE_NAMES.has(name)) {
+    throw new BucketKeyError('not a records state file');
+  }
+  return `${RECORDS_PREFIXES.state}${name}`;
+}
+
+/** `pipeline-state/records/version-map/`, the folder of every body's version map. */
+export function versionMapPrefix(): string {
+  return `${RECORDS_PREFIXES.state}version-map/`;
+}
+
+/** `pipeline-state/records/version-map/<body>.ndjson.gz`. */
+export function versionMapKey(bodyKey: string): string {
+  return `${versionMapPrefix()}${recordsBody(bodyKey)}.ndjson.gz`;
+}
+
+/** `pipeline-state/records/selection/<body>.ndjson.gz`. */
+export function selectionKey(bodyKey: string): string {
+  return `${RECORDS_PREFIXES.state}selection/${recordsBody(bodyKey)}.ndjson.gz`;
+}
+
+/** `reports/records/<version>/<relPath>`. */
+export function recordsReportKey(version: string, relPathValue: string): string {
+  return `${RECORDS_PREFIXES.reports}${check(version, VERSION, 'bundle version')}/${relPath(relPathValue)}`;
+}
+
+/** `reports/records/audit/<body|fairness>/<run id>/<relPath>`; a monthly draw's folder is `monthly-<YYYY-MM-DD>`. */
+export function recordsAuditKey(target: string, runIdValue: string, relPathValue: string): string {
+  const folder = target === 'fairness' ? target : recordsBody(target);
+  const monthly = AUDIT_MONTHLY.exec(runIdValue)?.[1];
+  if (monthly !== undefined) {
+    date(monthly);
+  } else {
+    check(runIdValue, AUDIT_RUN_ID, 'audit run id');
+  }
+  return `${RECORDS_PREFIXES.audit}${folder}/${runIdValue}/${relPath(relPathValue)}`;
+}
+
+/** `notices-private/<kind>/<run id>.ndjson.gz`; private (INV-86, D-588). */
+export function noticeListKey(
+  kind: 'body_go_live' | 'committee_listed',
+  runIdValue: string,
+): string {
+  if (!NOTICE_KINDS.has(kind)) {
+    throw new BucketKeyError('not a notice kind');
+  }
+  if (!NoticeRunIdSchema.safeParse(runIdValue).success) {
+    throw new BucketKeyError('not a valid notice run id');
+  }
+  opsStamp(runIdValue);
+  return `${RECORDS_PREFIXES.noticesPrivate}${kind}/${runIdValue}.ndjson.gz`;
+}
+
+/** `funding-private/equal-treatment/<version>.json`; private (INV-86). */
+export function equalTreatmentKey(version: string): string {
+  return `${RECORDS_PREFIXES.equalTreatment}${check(version, VERSION, 'bundle version')}.json`;
+}
 
 /** Reads the parts of a key back, for the callers that list a prefix and decide per key. */
 export const bucketKeyParts = Object.freeze({

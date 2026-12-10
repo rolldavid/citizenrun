@@ -23,6 +23,19 @@ export * from './prompts/label-v1.ts';
 export * from './prompts/screen-v1.ts';
 export * from './prompts/label-rubric.ts';
 export * from './prompts/screen-issues.ts';
+export * from './prompts/own-words-v1.ts';
+export {
+  OwnWordsInputSchema,
+  buildOwnWordsRequest,
+  ownWordsCustomId,
+  ownWordsJsonSchema,
+  ownWordsOutputSchema,
+  ownWordsUserText,
+  parseOwnWordsResult,
+  toOwnWordsInput,
+  type OwnWordsInput,
+  type OwnWordsParse,
+} from './own-words.ts';
 export * from './screening.ts';
 export {
   MODERATION_POLICY_LINE,

@@ -7,6 +7,7 @@ import {
   STORAGE_CENTS_PER_GB_MONTH,
   STORAGE_THRESHOLD_CENTS,
   UPLOAD_GROWTH_MONTHLY_MAX_BYTES,
+  aiWorkerCostLine,
   emailDayCostLine,
   emailDayLine,
   emailMonthCostLine,
@@ -170,7 +171,7 @@ describe('the upload, email and sign-in cost lines', () => {
     });
   });
 
-  it('the job reads the eight lines in order', () => {
+  it('the job reads the nine lines in order', () => {
     expect(COST_LINES).toEqual([
       storageLine,
       uploadGrowthCostLine,
@@ -180,6 +181,7 @@ describe('the upload, email and sign-in cost lines', () => {
       geocodingCostLine,
       geocodingDayCostLine,
       tileBuildsCostLine,
+      aiWorkerCostLine,
     ]);
     expect(COST_LINES.map((line) => line.line)).toEqual([
       'storage',
@@ -190,6 +192,7 @@ describe('the upload, email and sign-in cost lines', () => {
       'geocoding',
       'geocoding_day',
       'tile_builds',
+      'ai_worker',
     ]);
   });
 });

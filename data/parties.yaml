@@ -2,12 +2,24 @@
 # display name of each key that an official list of parties names (D-944). A key with no entry
 # under names shows the label the most official source printed for it.
 aliases:
-  democratic: [dem, democrat, democratic]
-  republican: [rep, gop, republican]
+  democratic: [dem, democrat, democratic, voteview 100]
+  republican: [rep, gop, republican, voteview 200]
   libertarian: [lib, libertarian]
   green: [gre, grn, green]
   independent:
-    [ind, independent, una, unaffiliated, no party preference, npp, nonaffiliated, ip, nop, un]
+    [
+      ind,
+      independent,
+      una,
+      unaffiliated,
+      no party preference,
+      npp,
+      nonaffiliated,
+      ip,
+      nop,
+      un,
+      voteview 328,
+    ]
   # The FEC's party codes (https://www.fec.gov/campaign-finance-data/party-code-descriptions/,
   # read on 2026-12-05), each to the key of its description; a code whose description names no
   # party is under nonpartisan. NPP keeps its alias above, and D/C is not a label this file holds.

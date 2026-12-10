@@ -1,14 +1,17 @@
 import { looksPersonal } from '@citizenrun/shared';
-import type { KindManifest, RecordsFileName } from '@citizenrun/shared/kinds';
+import { hostMatchesPattern } from '@citizenrun/shared/kinds';
+import type { KindManifest, RecordsBundleFileName } from '@citizenrun/shared/kinds';
 import { countClaim } from '@citizenrun/shared/record';
 import type { ClaimKind, CountedVote, YesMeans } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db } from '../client.ts';
+import { BundleChecksumError, BundlePathError } from './errors.ts';
 import { effectiveRows, evidenceCte, partsOf, stagedFile } from './load-records-effective.ts';
 import { firstRecordsFailures } from './load-records-resolve.ts';
 import { RECORDS_FAILURES_KEPT, recordsFailureDetail } from './load-records-stage.ts';
 import type { RecordsGateFailure } from './load-records-stage.ts';
+import type { KindBundleReader } from './reader.ts';
 
 export type { RecordsGateFailure } from './load-records-stage.ts';
 
@@ -32,6 +35,8 @@ export type RecordsGateContext = {
   readonly persons: ReadonlyMap<string, string>;
   /** `<file>/<part>` of every staged file. */
   readonly stagedParts: ReadonlySet<string>;
+  /** The bundle's reader, for the document texts records_gate_11 reads; without it no text can be read. */
+  readonly reader?: KindBundleReader;
 };
 
 /** The gates of step 5, in the order they run and are recorded. */
@@ -45,6 +50,7 @@ export const RECORDS_GATE_ORDER: readonly string[] = [
   'records_gate_07',
   'records_gate_08',
   'records_gate_09',
+  'records_gate_11',
   'personal_data',
 ];
 
@@ -52,6 +58,8 @@ export const RECORDS_GATE_ORDER: readonly string[] = [
 export const RECORDS_CLAIM_PAGE_ROWS = 1000;
 /** Staged rows the personal-data gate reads in Node are read in pages of this many. */
 export const RECORDS_TEXT_PAGE_ROWS = 5000;
+/** Staged person documents records_gate_11 reads in Node are read in pages of this many. */
+export const RECORDS_DOCUMENT_PAGE_ROWS = 5000;
 /** A body's staged roll calls below this share of its live ones hold the load (records_gate_10). */
 const HOLD_PERCENT = 95;
 
@@ -80,7 +88,8 @@ async function sqlGate(
 const eff = (c: RecordsGateContext): SQL =>
   effectiveRows({ bundleId: c.bundleId, persons: c.persons, stagedParts: c.stagedParts });
 
-const rows = (c: RecordsGateContext, file: RecordsFileName): SQL => stagedFile(c.bundleId, file);
+const rows = (c: RecordsGateContext, file: RecordsBundleFileName): SQL =>
+  stagedFile(c.bundleId, file);
 
 /** records_gate_01: every evidence entry of every staged claim resolves. */
 export async function recordsGate01(c: RecordsGateContext): Promise<RecordsGateResult> {
@@ -370,11 +379,122 @@ export async function recordsGate09(c: RecordsGateContext): Promise<RecordsGateR
 }
 
 /** The fields the personal-data gate reads, by file; never a label's quote, which is bill text. */
-const PERSONAL_FIELDS: readonly (readonly [RecordsFileName, string])[] = [
+const PERSONAL_FIELDS: readonly (readonly [RecordsBundleFileName, string])[] = [
   ['person_quotes', 'quote'],
   ['record_bodies', 'name'],
   ['roll_calls', 'motion_text'],
+  ['person_documents', 'title'],
+  ['person_documents', 'quote'],
 ];
+
+/** The host of an https URL, or null when it does not parse. */
+function hostOf(url: string): string | null {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return null;
+  }
+}
+
+/** The UTF-8 text of a listed document text, read whole against its SHA-256 and size; null when it is missing, differs or is not UTF-8. */
+async function readDocumentText(
+  c: RecordsGateContext,
+  entry: { readonly sha256: string; readonly path: string; readonly bytes: number },
+): Promise<string | null> {
+  if (c.reader === undefined) {
+    return null;
+  }
+  try {
+    const bytes = await c.reader.bytes(entry.path, { sha256: entry.sha256, bytes: entry.bytes });
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch (error) {
+    if (
+      error instanceof BundleChecksumError ||
+      error instanceof BundlePathError ||
+      error instanceof TypeError
+    ) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+type StagedDocument = {
+  part: string;
+  line: number;
+  sha: string;
+  publisher: string;
+  document_url: string;
+  source_url: string;
+  quote: string | null;
+};
+
+/**
+ * records_gate_11 `person_documents`: both URLs' hosts are on the publisher's hosts in the
+ * manifest's `document_publishers`, and an ethics row's quote is a substring of the text its
+ * `quote_text_sha256` names in `document_texts`, read whole and checked against that hash. Rows
+ * come in text-hash order, so each text is read once and only one is held at a time. Parsing,
+ * unique keys and the person key are checked at staging and in `references`.
+ */
+export async function recordsGate11(c: RecordsGateContext): Promise<RecordsGateResult> {
+  const failing: RecordsGateFailure[] = [];
+  if (!c.stagedParts.has('person_documents/')) {
+    return result('records_gate_11', { failures: [], total: 0 });
+  }
+  const publishers = c.manifest.document_publishers ?? {};
+  const texts = new Map((c.manifest.document_texts ?? []).map((entry) => [entry.sha256, entry]));
+  let held: { sha: string; text: string | null } = { sha: '', text: null };
+  let after = { sha: '', part: '', line: 0 };
+  for (;;) {
+    // index: money_records_rows pkey (bundle_id prefix); the staged file is one bundle's documents
+    const page = await c.db.execute<StagedDocument>(
+      sql`select d.part, d.line, d.sha, d.publisher, d.document_url, d.source_url, d.quote
+          from (select s.part, s.line, coalesce(s.data ->> 'quote_text_sha256', '') as sha,
+                       s.data ->> 'publisher' as publisher, s.data ->> 'document_url' as document_url,
+                       s.data ->> 'source_url' as source_url, s.data ->> 'quote' as quote
+                from staging.money_records_rows s
+                where s.bundle_id = ${c.bundleId}::uuid and s.file = 'person_documents') d
+          where (d.sha, d.part, d.line) > (${after.sha}, ${after.part}, ${after.line})
+          order by d.sha, d.part, d.line
+          limit ${RECORDS_DOCUMENT_PAGE_ROWS}`,
+      'objects',
+    );
+    for (const row of page) {
+      const hosts = Object.hasOwn(publishers, row.publisher)
+        ? (publishers[row.publisher] ?? [])
+        : [];
+      const onHosts = (url: string): boolean => {
+        const host = hostOf(url);
+        return host !== null && hosts.some((pattern) => hostMatchesPattern(pattern, host));
+      };
+      let ok = onHosts(row.document_url) && onHosts(row.source_url);
+      if (ok && row.quote !== null) {
+        const entry = texts.get(row.sha);
+        if (held.sha !== row.sha) {
+          held = {
+            sha: row.sha,
+            text: entry === undefined ? null : await readDocumentText(c, entry),
+          };
+        }
+        ok = held.text !== null && held.text.includes(row.quote);
+      }
+      if (!ok) {
+        failing.push({ file: 'person_documents', part: row.part, line: row.line });
+      }
+    }
+    const last = page.at(-1);
+    if (last === undefined || page.length < RECORDS_DOCUMENT_PAGE_ROWS) {
+      break;
+    }
+    after = { sha: last.sha, part: last.part, line: last.line };
+  }
+  // Named in line order, as every other gate names its rows.
+  failing.sort((a, b) => (a.part === b.part ? a.line - b.line : a.part < b.part ? -1 : 1));
+  return result('records_gate_11', {
+    failures: failing.slice(0, RECORDS_FAILURES_KEPT),
+    total: failing.length,
+  });
+}
 
 /** `personal_data`: no staged quote, body name or motion text matches the personal-data patterns. */
 export async function recordsPersonalDataGate(c: RecordsGateContext): Promise<RecordsGateResult> {
@@ -420,6 +540,7 @@ const GATES: Readonly<Record<string, (c: RecordsGateContext) => Promise<RecordsG
   records_gate_07: recordsGate07,
   records_gate_08: recordsGate08,
   records_gate_09: recordsGate09,
+  records_gate_11: recordsGate11,
   personal_data: recordsPersonalDataGate,
 };
 

@@ -29,11 +29,14 @@ import {
   loadMotionRules,
   loadRubricFiles,
   loadScreenKeywords,
+  validateRecordsDir,
 } from './data-files-records.ts';
 import { validateFundingDir } from './data-files-funding.ts';
 import { loadOwnerSaves } from './data-files-owner-saves.ts';
 import { API_KEY_VARIABLES } from './fetch/hosts.ts';
-import type { SourceHostRules } from './fetch/hosts.ts';
+import type { ApiKeyVariable, SourceHostRules } from './fetch/hosts.ts';
+import { HTTP_GAP_REASONS, MODE_REASONS, SOURCE_MODES, compileModeRules } from './fetch/modes.ts';
+import type { ModeRule, ModeRules } from './fetch/modes.ts';
 import type { FetchClass } from './fetch/types.ts';
 import { normaliseParty } from './party.ts';
 import { dataDir } from './paths.ts';
@@ -139,6 +142,8 @@ const ZipFileSchema = z.strictObject({
 
 /** How often a source must be read again to meet its field family's target (PIPE-data-registers, D-945). */
 export const CADENCES = [
+  // Polled several times a day; target: the same day (D-945).
+  'intraday',
   'nightly',
   'hourly_in_filing_window',
   'daily',
@@ -179,22 +184,41 @@ export const PublicationSchema = z.strictObject({
 });
 export type Publication = z.infer<typeof PublicationSchema>;
 
+/** The one key variable whose key travels as a bearer token in Authorization (D-1005). */
+const AUTHORIZATION_KEY_VARIABLES: readonly ApiKeyVariable[] = ['CORPUS_LAW_KEY'];
+
 /**
  * A public API that issued the project a key (D-981): the pipeline variable that holds the key,
  * the request header it travels in (never a URL), and the API's published limit per key and hour.
+ * The header is never Cookie, and Authorization only for the Corpus Law key (D-1005).
  */
-export const KeyedApiSchema = z.strictObject({
-  key_variable: z.enum(API_KEY_VARIABLES),
-  key_header: z
-    .string()
-    .regex(/^[A-Za-z][A-Za-z0-9-]{0,63}$/, 'not a header name')
-    .refine(
-      (name) => !['cookie', 'authorization'].includes(name.toLowerCase()),
-      'a key header is neither Cookie nor Authorization',
-    ),
-  limit_per_hour: z.int().min(1).max(1_000_000),
-});
+export const KeyedApiSchema = z
+  .strictObject({
+    key_variable: z.enum(API_KEY_VARIABLES),
+    key_header: z
+      .string()
+      .regex(/^[A-Za-z][A-Za-z0-9-]{0,63}$/, 'not a header name')
+      .refine((name) => name.toLowerCase() !== 'cookie', 'a key header is never Cookie'),
+    limit_per_hour: z.int().min(1).max(1_000_000),
+  })
+  .superRefine((keyed, ctx) => {
+    if (
+      keyed.key_header.toLowerCase() === 'authorization' &&
+      !AUTHORIZATION_KEY_VARIABLES.includes(keyed.key_variable)
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['key_header'],
+        message: 'a key header is Authorization only for CORPUS_LAW_KEY',
+      });
+    }
+  });
 export type KeyedApi = z.infer<typeof KeyedApiSchema>;
+
+/** A collect recipe id (PIPE-collect). */
+export const COLLECT_RECIPE_ID = /^[a-z0-9][a-z0-9-]{2,80}$/;
+/** An item id of data/owner-saves.yaml. */
+const OWNER_ITEM_ID = /^[a-z0-9][a-z0-9-]{1,99}$/;
 
 export const SourceEntrySchema = z.strictObject({
   id: RegisterIdSchema,
@@ -248,6 +272,29 @@ export const SourceEntrySchema = z.strictObject({
   credit: z.literal(false).optional(),
   /** A source the app links to and the pipeline never fetches; the fetcher treats it as forbidden (D-331). */
   link_only: z.literal(true).optional(),
+  /** How the source is collected (D-1005). */
+  mode: z.enum(SOURCE_MODES).default('http'),
+  /** Why the source has its mode, or why an `http` source has a gap. */
+  mode_reason: z.enum(MODE_REASONS).optional(),
+  mode_checked_on: IsoDateSchema.optional(),
+  /** The data/owner-saves.yaml item the owner saves it through. */
+  owner_item: z.string().regex(OWNER_ITEM_ID).optional(),
+  /** The mirror that serves the source while its live host refuses technically (D-987). */
+  mirror: z.enum(['wayback', 'corpus_law']).optional(),
+  /** Regular expressions over a request's path and query; a match is aborted (no voter file). */
+  refuse_paths: z
+    .array(
+      z
+        .string()
+        .min(1)
+        .max(200)
+        .refine((pattern) => compiles(pattern), 'not a regular expression'),
+    )
+    .min(1)
+    .max(20)
+    .optional(),
+  /** The collect recipe that reads the source (PIPE-collect). */
+  recipe: z.string().regex(COLLECT_RECIPE_ID).optional(),
 });
 export type SourceEntry = z.infer<typeof SourceEntrySchema>;
 
@@ -337,6 +384,9 @@ export const SourcesFileSchema = z
           keyedHosts.add(host);
         }
       }
+      for (const message of modeProblems(entry)) {
+        ctx.addIssue({ code: 'custom', path: [i, 'mode'], message });
+      }
       if (entry.credit === false && entry.kind !== 'dataset') {
         ctx.addIssue({
           code: 'custom',
@@ -413,6 +463,42 @@ export const SourcesFileSchema = z
     });
   });
 
+/** The mode refinements of one row (D-1005), as messages. */
+function modeProblems(entry: SourceEntry): readonly string[] {
+  const problems: string[] = [];
+  const { mode, mode_reason: reason } = entry;
+  if (
+    (mode === 'browser-local' || mode === 'manual') &&
+    (entry.owner_item === undefined || reason === undefined)
+  ) {
+    problems.push('a browser-local or manual row needs owner_item and mode_reason');
+  }
+  if (mode === 'browser' && reason === undefined) {
+    problems.push('a browser row needs mode_reason');
+  }
+  if ((reason === 'terms_forbid' || reason === 'login_or_captcha') && mode !== 'manual') {
+    problems.push('terms_forbid and login_or_captcha are manual only');
+  }
+  if (reason === 'challenge_honest_browser' && mode !== 'browser-local' && mode !== 'manual') {
+    problems.push('challenge_honest_browser is browser-local or manual only');
+  }
+  if (mode === 'http' && reason !== undefined && !HTTP_GAP_REASONS.includes(reason)) {
+    problems.push(
+      'an http row carries only a gap reason: not_enabled, server_error, page_missing or unreachable',
+    );
+  }
+  if ((entry.forbidden || entry.link_only === true) && mode !== 'http' && mode !== 'manual') {
+    problems.push('a forbidden or link_only row is http or manual');
+  }
+  if (entry.mirror === 'wayback' && reason === 'terms_forbid') {
+    problems.push('mirror wayback is refused when mode_reason is terms_forbid');
+  }
+  if (mode !== 'http' && entry.mode_checked_on === undefined) {
+    problems.push('mode_checked_on is present when mode is not http');
+  }
+  return problems;
+}
+
 /** A source the pipeline reads: not forbidden, not link-only, and not a looked-at list with `adapter: none`. */
 export function isReadSource(
   entry: Pick<SourceEntry, 'forbidden' | 'adapter' | 'link_only'>,
@@ -425,11 +511,31 @@ export function sourceHosts(entry: SourceEntry): readonly string[] {
   return entry.hosts ?? [new URL(entry.url).hostname.toLowerCase()];
 }
 
+/** The fetcher's host rules and, when a row sets a mode or a mode reason, its URL-to-mode rules. */
+export type RegisterHostRules = SourceHostRules & { readonly modeRules?: ModeRules };
+
+/** The URL-to-mode rule of a row that sets a mode or a mode reason (D-1005); null for any other. */
+function modeRuleOf(entry: SourceEntry): ModeRule | null {
+  if (entry.mode === 'http' && entry.mode_reason === undefined) {
+    return null;
+  }
+  return Object.freeze({
+    sourceId: entry.id,
+    mode: entry.mode,
+    reason: entry.mode_reason ?? null,
+    checkedOn: entry.mode_checked_on ?? null,
+    url: entry.url,
+    urlTemplate: entry.url_template ?? null,
+    hosts: entry.kind === 'crawl_host' ? sourceHosts(entry) : [],
+  });
+}
+
 /**
- * The fetcher's host rules from the register: forbidden and link-only hosts, results hosts, and
- * the hosts of keyed public APIs that are read (D-981).
+ * The fetcher's host rules from the register: forbidden and link-only hosts, results hosts, the
+ * hosts of keyed public APIs that are read (D-981), and the URL-to-mode rules of the rows that set
+ * a mode (D-1005).
  */
-export function sourceHostRules(entries: readonly SourceEntry[]): SourceHostRules {
+export function sourceHostRules(entries: readonly SourceEntry[]): RegisterHostRules {
   const collect = (keep: (entry: SourceEntry) => boolean): readonly string[] =>
     Object.freeze([...new Set(entries.filter(keep).flatMap(sourceHosts))]);
   // Results hosts whose terms allow reading live returns on election night (D-945).
@@ -440,10 +546,15 @@ export function sourceHostRules(entries: readonly SourceEntry[]): SourceHostRule
     }
     return sourceHosts(entry).map((host) => Object.freeze({ host, pollsCloseLocal: close }));
   });
+  const modeRules = entries.flatMap((entry) => {
+    const rule = modeRuleOf(entry);
+    return rule === null ? [] : [rule];
+  });
   return Object.freeze({
     ...(electionNightHosts.length === 0
       ? {}
       : { electionNightHosts: Object.freeze(electionNightHosts) }),
+    ...(modeRules.length === 0 ? {} : { modeRules: compileModeRules(modeRules) }),
     forbiddenHosts: collect((entry) => entry.forbidden || entry.link_only === true),
     resultsHosts: collect((entry) => entry.results_host),
     keyedApis: Object.freeze(
@@ -735,6 +846,8 @@ export const SnapshotRecipeSchema = z.discriminatedUnion('kind', [
     election_select: RecipeTextSchema.optional(),
     export_button_text: RecipeTextSchema,
   }),
+  // A list a collect recipe archives (PIPE-collect).
+  z.strictObject({ kind: z.literal('collect'), recipe: z.string().regex(COLLECT_RECIPE_ID) }),
 ]);
 export type SnapshotRecipe = z.infer<typeof SnapshotRecipeSchema>;
 
@@ -1302,6 +1415,8 @@ export {
   DisplayNamesFileSchema,
   FUNDING_FILES,
   FundingScopesFileSchema,
+  FundingTopicsFileSchema,
+  IdentityTermsFileSchema,
   GroupsFileSchema,
   HeldSpendersFileSchema,
   LinksFileSchema,
@@ -1318,14 +1433,62 @@ export type {
   DisplayNameEntry,
   DisplayNameFinding,
   FundingFiles,
+  FundingTopicsFile,
   GroupEntry,
+  IdentityTermsFile,
   HeldSpenderEntry,
   LinkEntry,
   PlatformEntry,
   RowCorrection,
   SenateSpecialElection,
   ToleranceEntry,
+  TopicDecision,
 } from './data-files-funding.ts';
+
+// --- data/rubric/ and data/records/ (DATA-rubric, DATA-records-*) ---
+
+export {
+  FAIRNESS_ISSUES,
+  FORBIDDEN_SCAN_TERMS,
+  LABEL_OVERRIDE_REASONS,
+  LabelOverridesFileSchema,
+  MotionRulesFileSchema,
+  OwnWordsSourcesFileSchema,
+  RecordsAuditsFileSchema,
+  RecordsBodiesFileSchema,
+  RecordsCorrectionsFileSchema,
+  RecordsFairnessFileSchema,
+  RubricFileSchema,
+  RubricMoneyBlockSchema,
+  ScanTermSchema,
+  ScreenKeywordsFileSchema,
+  auditBodyKeyOfStem,
+  checkRecordsFiles,
+  isPlaceholder,
+  loadRecordsDir,
+  loadRecordsFiles,
+  loadRubricFilesSync,
+  parseDataYaml,
+  validateRecordsDir,
+} from './data-files-records.ts';
+export type {
+  DataFileFinding,
+  LabelOverrideEntry,
+  LabelOverridesFile,
+  MotionRulesFile,
+  OwnWordsSourcesEntry,
+  OwnWordsSourcesFile,
+  RecordsAuditsFile,
+  RecordsBodiesFile,
+  RecordsBodyEntry,
+  RecordsCheckContext,
+  RecordsCorrectionEntry,
+  RecordsCorrectionsFile,
+  RecordsFairnessFile,
+  RecordsFiles,
+  RubricFile,
+  ScreenKeywordsFile,
+} from './data-files-records.ts';
 
 // --- the start of every command ---
 
@@ -1358,6 +1521,9 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     funding: validateFundingDir,
     // PIPE-owner-saves: the files the owner saves by hand.
     ownerSaves: loadOwnerSaves,
+    // DATA-records-*: the body registry, overrides, corrections, audits, fairness and own-words
+    // sources, then the cross-file rules (the three records loaders above cover their own files).
+    records: validateRecordsDir,
   });
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */

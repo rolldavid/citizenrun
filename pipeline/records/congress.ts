@@ -1,0 +1,1326 @@
+// Stage 13's Congress ingest, `s13-records-congress` (PIPE-records-congress steps 1 to 6): every
+// roll call and member vote of both chambers from the 118th Congress on, from Voteview, checked
+// against the House Clerk's files and, when it answers, the Senate's; the measures, versions,
+// recorded votes and sponsors from GovInfo; the records method's classification, version map and
+// selection; and the voted texts of the selected measures in the text cache. Logs carry counts and
+// keys only, never a member, a bill's text or a quote.
+import {
+  congressMeasureTypeOf,
+  measureVersionKey,
+  parseMeasureKey,
+  parseRollCallKey,
+  rollCallKey,
+} from '@citizenrun/shared/record';
+import type { CongressMeasureType, MemberVoteOption } from '@citizenrun/shared/record';
+import type { z } from 'zod';
+import { storeText } from '../crawlers/text-store.ts';
+import { versionMapKey, selectionKey } from '../lib/bucket.ts';
+import { loadParties, loadRecordsFiles, loadSources } from '../lib/data-files.ts';
+import type { PartiesFile, RecordsBodyEntry } from '../lib/data-files.ts';
+import { repoRoot } from '../lib/paths.ts';
+import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/runner.ts';
+import { datasetEntry } from '../sources/dataset.ts';
+import type { DatasetUse } from '../sources/dataset.ts';
+import {
+  BillTextUnavailable,
+  billTextUrl,
+  loadBillText,
+  sessionOfDate,
+} from '../sources/govinfo-text.ts';
+import { loadBillStatusGroup, newestSummary } from '../sources/govinfo.ts';
+import type { BillStatus } from '../sources/govinfo.ts';
+import { ClerkParseError, clerkUrl, fetchClerkRollCall } from '../sources/house-clerk.ts';
+import {
+  SenateParseError,
+  fetchSenateRollCall,
+  probeSenate,
+  senatePageUrl,
+} from '../sources/senate-lis.ts';
+import type { SenateProbe } from '../sources/senate-lis.ts';
+import {
+  VoteviewHeaderError,
+  congressesInWindow,
+  currentCongress,
+  measureKeyFromBillNumber,
+  readVoteviewCongress,
+} from '../sources/voteview.ts';
+import type { VoteviewMember } from '../sources/voteview.ts';
+import {
+  BodyCounts,
+  bodyOfMeasureType,
+  cleanText,
+  codePoints,
+  congressGovUrl,
+  daysBetween,
+  readPassed,
+  shrinkFailures,
+  talliesFromClerk,
+  talliesFromPartyCodes,
+} from './congress-rows.ts';
+import { loadLegislatorIds, loadPublishedPeopleKeys } from './inputs.ts';
+import { readRecordsRows, writeIngestReport, writeRecordsRows, writeRecordsState } from './io.ts';
+import {
+  ClerkCheckRowSchema,
+  CongressCountRowSchema,
+  RECORDS_INGEST_FILES,
+  RecordsMeasureRowSchema,
+  RecordsMemberServiceRowSchema,
+  RecordsMemberVoteRowSchema,
+  RecordsRecordedVoteRowSchema,
+  RecordsRollCallRowSchema,
+  RecordsSponsorRowSchema,
+  RecordsVersionRowSchema,
+  SelectionRowSchema,
+  VersionMapRowSchema,
+} from './rows.ts';
+import type {
+  ClerkCheckRow,
+  CongressCountRow,
+  RecordsIngestFile,
+  RecordsIngestReport,
+  RecordsMeasureRow,
+  RecordsMemberServiceRow,
+  RecordsRecordedVoteRow,
+  RecordsRollCallRow,
+} from './rows.ts';
+import type {
+  IngestRollCall,
+  RecordsMethod,
+  SelectionRow,
+  VersionMapRow,
+  VersionRow,
+} from './types.ts';
+
+export { readPassed } from './congress-rows.ts';
+
+export const STAGE_ID = 's13-records-congress';
+const SCOPE = 'US';
+const BODIES = ['us-house', 'us-senate'] as const;
+type CongressBody = (typeof BODIES)[number];
+
+/** The window's start when a body's `window_from` is not known yet. */
+export const DEFAULT_WINDOW_FROM = '2023-01-01';
+/** A Clerk-checked roll call older than this is reused from the last good output. */
+export const RECHECK_DAYS = 14;
+
+const MOTION_MAX = 1000;
+const QUESTION_MAX = 300;
+const RESULT_MAX = 200;
+const TITLE_MAX = 2000;
+
+/** The counts the report carries for each body. */
+const COUNT_NAMES = [
+  'roll_calls',
+  'roll_calls_no_measure',
+  'member_votes',
+  'member_votes_person_unknown',
+  'clerk_ok',
+  'clerk_not_yet',
+  'clerk_deferred',
+  'clerk_refused',
+  'clerk_fetch_error',
+  'clerk_disagreements',
+  'clerk_missing_member',
+  'clerk_parse_error',
+  'senate_lis_ok',
+  'senate_parse_error',
+  'lis_unmapped',
+  'measures',
+  'versions',
+  'texts_fetched',
+  'text_missing',
+  'measure_from_clerk',
+  'measure_from_billstatus',
+  'billstatus_missing',
+  'billstatus_shape',
+  'party_code_unmapped',
+  'member_no_bioguide',
+  'voteview_tally_differs',
+  'selected_measures',
+  'result_unread',
+  'window_from_unknown',
+] as const;
+
+/** `data/records/bodies.yaml` is absent: the ingest has no window to read. */
+export class RecordsBodiesMissingError extends Error {
+  override readonly name = 'RecordsBodiesMissingError';
+  readonly code = 'records.bodies_missing';
+
+  constructor() {
+    super('data/records/bodies.yaml is absent');
+  }
+}
+
+/** One roll call while the stage builds it. */
+type Working = {
+  row: IngestRollCall;
+  body: CongressBody;
+  congress: number;
+  session: 1 | 2;
+  number: number;
+  /** Voteview's `vote_desc`, for the Senate's motion text. */
+  description: string;
+  /** Final member votes by person key. */
+  votes: Map<string, MemberVoteOption>;
+};
+
+type MethodState = {
+  versionMaps: Map<CongressBody, readonly VersionMapRow[]>;
+  selections: Map<CongressBody, readonly SelectionRow[]>;
+};
+
+function bodyOfChamber(chamber: 'house' | 'senate'): CongressBody {
+  return chamber === 'house' ? 'us-house' : 'us-senate';
+}
+
+function motionText(question: string, description: string): string {
+  const joined = description.trim() === '' ? question : `${question}: ${description}`;
+  return cleanText(joined, MOTION_MAX) ?? question;
+}
+
+/** The ingest fields of a written roll-call row (the method's fields left out). */
+function ingestFields(row: RecordsRollCallRow): IngestRollCall {
+  return {
+    source_key: row.source_key,
+    body_key: row.body_key,
+    session: row.session,
+    roll_number: row.roll_number,
+    vote_date: row.vote_date,
+    motion_text: row.motion_text,
+    question: row.question,
+    procedure: row.procedure,
+    measure_key: row.measure_key,
+    measure_type: row.measure_type,
+    measure_title: row.measure_title,
+    yes_count: row.yes_count,
+    no_count: row.no_count,
+    present_count: row.present_count,
+    not_voting_count: row.not_voting_count,
+    party_tallies: row.party_tallies,
+    tally_only: row.tally_only,
+    result: row.result,
+    passed: row.passed,
+    source_url: row.source_url,
+    cross_check: row.cross_check,
+    checked_at: row.checked_at,
+  };
+}
+
+function countOptions(votes: ReadonlyMap<string, MemberVoteOption>): {
+  yes: number;
+  no: number;
+  present: number;
+  notVoting: number;
+} {
+  const out = { yes: 0, no: 0, present: 0, notVoting: 0 };
+  for (const option of votes.values()) {
+    if (option === 'yes') out.yes += 1;
+    else if (option === 'no') out.no += 1;
+    else if (option === 'present') out.present += 1;
+    else out.notVoting += 1;
+  }
+  return out;
+}
+
+function byKey<T>(rows: Iterable<T>, key: (row: T) => string): T[] {
+  return [...rows].sort((a, b) => {
+    const ka = key(a);
+    const kb = key(b);
+    return ka < kb ? -1 : ka > kb ? 1 : 0;
+  });
+}
+
+/** The previous good output's rows this run reads (PIPE-runner rule 1). */
+type Previous = {
+  rollCalls: Map<string, RecordsRollCallRow>;
+  clerkChecks: Map<string, ClerkCheckRow>;
+  versions: Map<string, VersionRow>;
+  congressCounts: CongressCountRow[] | null;
+};
+
+async function readPrevious(ctx: RunContext): Promise<Previous> {
+  const rollCalls = new Map<string, RecordsRollCallRow>();
+  for await (const row of readRecordsRows(
+    ctx,
+    STAGE_ID,
+    SCOPE,
+    RECORDS_INGEST_FILES.rollCalls,
+    RecordsRollCallRowSchema,
+  )) {
+    rollCalls.set(row.source_key, row);
+  }
+  const clerkChecks = new Map<string, ClerkCheckRow>();
+  for await (const row of readRecordsRows(
+    ctx,
+    STAGE_ID,
+    SCOPE,
+    RECORDS_INGEST_FILES.clerkChecks,
+    ClerkCheckRowSchema,
+  )) {
+    clerkChecks.set(row.roll_call_key, row);
+  }
+  const versions = new Map<string, VersionRow>();
+  for await (const row of readRecordsRows(
+    ctx,
+    STAGE_ID,
+    SCOPE,
+    RECORDS_INGEST_FILES.versions,
+    RecordsVersionRowSchema,
+  )) {
+    versions.set(row.source_key, row);
+  }
+  let congressCounts: CongressCountRow[] | null = null;
+  for await (const row of readRecordsRows(
+    ctx,
+    STAGE_ID,
+    SCOPE,
+    RECORDS_INGEST_FILES.congressCounts,
+    CongressCountRowSchema,
+  )) {
+    congressCounts ??= [];
+    congressCounts.push(row);
+  }
+  return { rollCalls, clerkChecks, versions, congressCounts };
+}
+
+/** The previous member votes of the roll calls in `keys`, by roll call. */
+async function readPreviousVotes(
+  ctx: RunContext,
+  keys: ReadonlySet<string>,
+): Promise<Map<string, Map<string, MemberVoteOption>>> {
+  const out = new Map<string, Map<string, MemberVoteOption>>();
+  if (keys.size === 0) return out;
+  for await (const row of readRecordsRows(
+    ctx,
+    STAGE_ID,
+    SCOPE,
+    RECORDS_INGEST_FILES.memberVotes,
+    RecordsMemberVoteRowSchema,
+  )) {
+    if (!keys.has(row.roll_call_key)) continue;
+    let votes = out.get(row.roll_call_key);
+    if (votes === undefined) {
+      votes = new Map();
+      out.set(row.roll_call_key, votes);
+    }
+    votes.set(row.person_key, row.option);
+  }
+  return out;
+}
+
+/**
+ * Adds to `working` each previous roll call whose row came from the Clerk or the Senate, whose
+ * key Voteview does not carry this run and whose session is the current one, with its previous
+ * member votes. Returns the keys it added.
+ */
+async function carrySameDay(
+  ctx: RunContext,
+  working: Map<string, Working>,
+  previous: Previous,
+): Promise<Set<string>> {
+  const congress = currentCongress(ctx.today);
+  const session = Number(ctx.today.slice(0, 4)) > 1787 + 2 * congress ? 2 : 1;
+  const keep = new Map<string, { row: RecordsRollCallRow; number: number }>();
+  for (const [key, row] of previous.rollCalls) {
+    if (working.has(key)) continue;
+    if (row.cross_check !== 'clerk' && row.cross_check !== 'senate_lis') continue;
+    const parsed = parseRollCallKey(key);
+    if (parsed === null || parsed.source !== 'congress') continue;
+    if (parsed.congress !== congress || parsed.session !== session) continue;
+    keep.set(key, { row, number: parsed.number });
+  }
+  const votes = await readPreviousVotes(ctx, new Set(keep.keys()));
+  for (const [key, { row, number }] of keep) {
+    working.set(key, {
+      row: ingestFields(row),
+      body: row.body_key === 'us-senate' ? 'us-senate' : 'us-house',
+      congress,
+      session,
+      number,
+      description: row.procedure[0] ?? '',
+      votes: votes.get(key) ?? new Map<string, MemberVoteOption>(),
+    });
+  }
+  return new Set(keep.keys());
+}
+
+function failedCheck(name: string, detail: string): StageResult {
+  return { files: [], checks: [{ name, passed: false, detail }], datasets: {} };
+}
+
+/**
+ * The stage, taking the records method (PIPE-motion-rules, PIPE-version-match,
+ * PIPE-records-select) as a parameter. The version maps and selections of `us-house` and
+ * `us-senate` are written by `afterCommit`, after `_meta.json`.
+ */
+export function createRecordsCongressStage(method: RecordsMethod): StageModule {
+  const pending = new Map<string, MethodState>();
+
+  async function run(ctx: RunContext, state: string, opts: StageOptions): Promise<StageResult> {
+    pending.delete(state);
+    const records = loadRecordsFiles(repoRoot());
+    if (records.bodies === null) {
+      ctx.log.error('records.bodies_missing', { stage: STAGE_ID });
+      throw new RecordsBodiesMissingError();
+    }
+    const counts = new BodyCounts(BODIES, COUNT_NAMES);
+    const windowFrom = new Map<CongressBody, string>();
+    for (const body of BODIES) {
+      const entry: RecordsBodyEntry | undefined = records.bodies.find((row) => row.key === body);
+      if (entry?.window_from === null || entry?.window_from === undefined) {
+        counts.add('window_from_unknown', body);
+        windowFrom.set(body, DEFAULT_WINDOW_FROM);
+      } else {
+        windowFrom.set(body, entry.window_from);
+      }
+    }
+    const [sources, parties] = await Promise.all([loadSources(), loadParties()]);
+    const legislators = await loadLegislatorIds(ctx);
+    const people = await loadPublishedPeopleKeys(ctx);
+    const previous = await readPrevious(ctx);
+    const datasets: Record<string, DatasetUse> = {};
+    const now = ctx.now.toISOString();
+
+    // Steps 1 to 3: Voteview, one IngestRollCall per roll call of the window.
+    const congresses = congressesInWindow(ctx.today);
+    const newestCongress = currentCongress(ctx.today);
+    const working = new Map<string, Working>();
+    const partyCodes = new Map<string, number | null>();
+    for (const congress of congresses) {
+      let files;
+      try {
+        files = await readVoteviewCongress(ctx, congress, sources, congress === newestCongress);
+      } catch (error) {
+        if (!(error instanceof VoteviewHeaderError)) throw error;
+        ctx.log.error('records.voteview_header', { dataset: error.dataset, congress });
+        return failedCheck(
+          'voteview_header',
+          `${error.dataset} HS${String(congress)}: first differing column ${error.column}`,
+        );
+      }
+      if (files.kind === 'empty') {
+        ctx.log.info('records.congress_empty', { congress });
+        continue;
+      }
+      for (const [dataset, edition] of Object.entries(files.editions)) {
+        datasets[`${dataset}:${String(congress)}`] = datasetEntry(ctx, dataset, edition);
+      }
+      buildVoteviewRollCalls(files, {
+        windowFrom,
+        counts,
+        parties,
+        now,
+        working,
+        partyCodes,
+      });
+    }
+
+    // D-945: a roll call read the same day from the Clerk or the Senate that Voteview does not
+    // carry yet is kept while its session is current; Voteview's row replaces it once issued.
+    const carried = await carrySameDay(ctx, working, previous);
+    if (carried.size > 0) ctx.log.info('records.same_day_kept', { rollCalls: carried.size });
+
+    // The roll-call shrink gate, before any per-roll-call request.
+    const congressCounts = congressCountRows(working.values(), congresses);
+    const shrunk = shrinkFailures(congressCounts, previous.congressCounts, newestCongress);
+    if (shrunk.length > 0) {
+      ctx.log.error('records.rollcall_shrink', { failures: shrunk.length });
+      return failedCheck(
+        'rollcall_shrink',
+        shrunk
+          .map(
+            (f) =>
+              `${String(f.congress)} ${f.chamber}: ${String(f.previous)} before, ${String(f.current)} now`,
+          )
+          .join('; '),
+      );
+    }
+
+    // The Clerk's cross-check of every House roll call.
+    const clerkChecks = await crossCheckHouse(ctx, working, previous, parties, counts, now);
+    const fallbacks = new Set<RecordsIngestReport['fallbacks'][number]>();
+    if (clerkChecks.some((row) => row.status === 'deferred')) fallbacks.add('clerk_deferred');
+
+    // The Senate.
+    const senate = await crossCheckSenate(
+      ctx,
+      working,
+      previous,
+      legislators.bioguideByLis,
+      counts,
+    );
+    if (senate.status !== 'ok') fallbacks.add('senate_voteview_only');
+    for (const item of working.values()) {
+      if (item.body !== 'us-senate' || carried.has(item.row.source_key)) continue;
+      const tallies = talliesFromPartyCodes(
+        item.votes.entries(),
+        (person) => partyCodes.get(person) ?? null,
+        parties,
+      );
+      if (tallies === null && item.votes.size > 0) counts.add('party_code_unmapped', item.body);
+      item.row = { ...item.row, party_tallies: tallies };
+    }
+
+    // Measures, versions, recorded votes and sponsors.
+    const statuses = await loadStatuses(ctx, working, counts, datasets);
+    reassignFromBillStatus(working, statuses, counts);
+    const measures = new Map<string, RecordsMeasureRow>();
+    const versions = new Map<string, VersionRow>();
+    const recordedVotes = new Map<string, RecordsRecordedVoteRow>();
+    const sponsors = new Map<
+      string,
+      { measure_key: string; person_key: string; role: 'primary' | 'co' }
+    >();
+    const named = new Set<string>();
+    for (const item of working.values()) {
+      const key = item.row.measure_key;
+      const parsed = key === null ? null : parseMeasureKey(key);
+      if (key === null || parsed === null || parsed.source !== 'congress') {
+        item.row = { ...item.row, measure_key: null, measure_type: null, measure_title: null };
+        counts.add('roll_calls_no_measure', item.body);
+        continue;
+      }
+      named.add(key);
+      const status = statuses.get(key) ?? null;
+      item.row = {
+        ...item.row,
+        measure_type: congressMeasureTypeOf(parsed.type),
+        measure_title: status === null ? null : cleanText(status.title, TITLE_MAX),
+      };
+    }
+    for (const key of [...named].sort()) {
+      const status = statuses.get(key);
+      const parsed = parseMeasureKey(key);
+      if (status === undefined || parsed === null || parsed.source !== 'congress') continue;
+      const body = bodyOfMeasureType(parsed.type);
+      const summary = newestSummary(status);
+      const summarySha =
+        summary === null || opts.dryRun ? null : await storeText(ctx.bucket, summary);
+      measures.set(key, {
+        source_key: key,
+        scope: SCOPE,
+        body_key: body,
+        session: String(parsed.congress),
+        identifier: status.identifier,
+        measure_type: status.measureType,
+        title: cleanText(status.title, TITLE_MAX) ?? status.identifier,
+        source_url: congressGovUrl(key),
+        policy_area: status.policyArea === null ? null : cleanText(status.policyArea, 200),
+        subjects: status.subjects
+          .map((subject) => cleanText(subject, 200))
+          .filter((subject): subject is string => subject !== null)
+          .slice(0, 300),
+        summary_source: summarySha === null ? null : 'crs',
+        summary_sha256: summarySha,
+        checked_at: now,
+      });
+      counts.add('measures', body);
+      for (const version of versionRows(status, parsed.congress, parsed.type, parsed.number)) {
+        if (versions.has(version.source_key)) continue;
+        const before = previous.versions.get(version.source_key);
+        versions.set(
+          version.source_key,
+          before !== undefined && before.text_sha256 !== null
+            ? withTextOf(version, before)
+            : version,
+        );
+        counts.add('versions', body);
+      }
+      for (const vote of status.recordedVotes) {
+        let rollKey: string;
+        try {
+          rollKey = rollCallKey({
+            chamber: vote.chamber === 'House' ? 'house' : 'senate',
+            congress: vote.congress,
+            session: vote.session,
+            number: vote.rollNumber,
+          });
+        } catch (error) {
+          if (!(error instanceof RangeError)) throw error;
+          continue;
+        }
+        recordedVotes.set(`${key}|${rollKey}`, {
+          measure_key: key,
+          roll_call_key: rollKey,
+          chamber: vote.chamber === 'House' ? 'house' : 'senate',
+          vote_date: vote.date,
+        });
+      }
+      for (const sponsor of status.sponsors) {
+        const person = `bioguide:${sponsor.bioguide}`;
+        sponsors.set(`${key}|${person}`, {
+          measure_key: key,
+          person_key: person,
+          role: sponsor.role,
+        });
+      }
+    }
+
+    // The records method, body by body.
+    const decided: RecordsRollCallRow[] = [];
+    const methodState: MethodState = { versionMaps: new Map(), selections: new Map() };
+    const selectedVersions = new Map<string, { session: 1 | 2 }>();
+    for (const body of BODIES) {
+      const rollCalls = byKey(
+        [...working.values()].filter((item) => item.body === body).map((item) => item.row),
+        (row) => row.source_key,
+      );
+      const bodyMeasures = new Set(
+        rollCalls.map((row) => row.measure_key).filter((key): key is string => key !== null),
+      );
+      const bodyVersions = [...versions.values()].filter((row) =>
+        bodyMeasures.has(row.measure_key),
+      );
+      const classified = method.classify({ bodyKey: body, rollCalls });
+      const versionMap = method.tieVersions({
+        bodyKey: body,
+        tier: 'congress',
+        rollCalls: classified,
+        versions: bodyVersions,
+        today: ctx.today,
+      });
+      const rows = method.decide({ bodyKey: body, rollCalls: classified, versionMap });
+      const selection = method.select({ bodyKey: body, tier: 'congress', rollCalls: rows });
+      decided.push(...rows);
+      methodState.versionMaps.set(body, versionMap);
+      methodState.selections.set(body, selection);
+      const selected = new Set(
+        selection.filter((row) => row.selected).map((row) => row.measure_key),
+      );
+      counts.add('selected_measures', body, selected.size);
+      for (const entry of versionMap) {
+        if (entry.version_key === null || entry.measure_key === null) continue;
+        if (!selected.has(entry.measure_key)) continue;
+        const roll = parseRollCallKey(entry.roll_call_key);
+        const session = roll !== null && roll.source === 'congress' && roll.session === 2 ? 2 : 1;
+        if (!selectedVersions.has(entry.version_key)) {
+          selectedVersions.set(entry.version_key, { session });
+        }
+      }
+    }
+
+    // The voted texts of the selected measures.
+    for (const [versionKey, { session }] of [...selectedVersions.entries()].sort(([a], [b]) =>
+      a < b ? -1 : 1,
+    )) {
+      const version = versions.get(versionKey);
+      if (version === undefined || version.text_sha256 !== null) continue;
+      const parsed = parseMeasureKey(version.measure_key);
+      if (parsed === null || parsed.source !== 'congress') continue;
+      const body = bodyOfMeasureType(parsed.type);
+      let text;
+      try {
+        text = await loadBillText(ctx, {
+          congress: parsed.congress,
+          type: parsed.type,
+          number: parsed.number,
+          code: version.version_code,
+          versionDate: version.version_date,
+          ...(version.version_date === null ? { session } : {}),
+        });
+      } catch (error) {
+        if (!(error instanceof BillTextUnavailable)) throw error;
+        counts.add('text_missing', body);
+        continue;
+      }
+      counts.add('texts_fetched', body);
+      const status = statuses.get(version.measure_key);
+      const label = method.textToLabel({
+        tier: 'congress',
+        versionKey,
+        text: text.text,
+        crsSummary: status === undefined ? null : newestSummary(status),
+        labelBlockChars: method.labelBlockChars(),
+      });
+      for (const unit of label.units) {
+        if (!opts.dryRun) await storeText(ctx.bucket, unit.text);
+      }
+      const one = label.units.length === 1 ? label.units[0] : undefined;
+      const many = label.units.length > 1;
+      versions.set(versionKey, {
+        ...version,
+        raw_sha256: text.rawSha256,
+        full_text_sha256: text.textSha256,
+        full_text_chars: codePoints(text.text),
+        text_basis: label.basis,
+        text_sha256: one !== undefined ? one.sha256 : many ? text.textSha256 : null,
+        text_chars: one !== undefined ? codePoints(one.text) : many ? codePoints(text.text) : null,
+        division_text_sha256: many ? label.units.map((unit) => unit.sha256) : [],
+        units_from_summary: label.unitsFromSummary,
+        code_half: label.codeHalf,
+      });
+    }
+    for (const body of BODIES) {
+      const map = methodState.versionMaps.get(body) ?? [];
+      methodState.versionMaps.set(
+        body,
+        map.map((entry) => {
+          const version = entry.version_key === null ? undefined : versions.get(entry.version_key);
+          if (version === undefined || version.text_sha256 === null) return entry;
+          return {
+            ...entry,
+            text_basis: version.text_basis,
+            text_sha256: version.text_sha256,
+            division_text_sha256: version.division_text_sha256,
+            full_text_sha256: version.full_text_sha256,
+            raw_sha256: version.raw_sha256,
+          };
+        }),
+      );
+    }
+
+    // The files.
+    const memberVotes: z.infer<typeof RecordsMemberVoteRowSchema>[] = [];
+    const service = new Map<string, RecordsMemberServiceRow>();
+    for (const item of byKey(working.values(), (w) => w.row.source_key)) {
+      counts.add('roll_calls', item.body);
+      for (const [person, option] of [...item.votes.entries()].sort(([a], [b]) =>
+        a < b ? -1 : 1,
+      )) {
+        memberVotes.push({
+          source_key: `${item.row.source_key}|${person}`,
+          roll_call_key: item.row.source_key,
+          person_key: person,
+          option,
+        });
+        counts.add('member_votes', item.body);
+        if (people !== null && !people.keys.has(person)) {
+          counts.add('member_votes_person_unknown', item.body);
+        }
+        const serviceKey = `${item.body}|${person}`;
+        const held = service.get(serviceKey);
+        const day = item.row.vote_date;
+        if (held === undefined) {
+          service.set(serviceKey, {
+            body_key: item.body,
+            person_key: person,
+            first_day: day,
+            last_day: day,
+            basis: 'voteview_membership',
+          });
+        } else {
+          if (day < held.first_day) held.first_day = day;
+          if (held.last_day === null || day > held.last_day) held.last_day = day;
+        }
+      }
+    }
+    const files: { name: string; rows: number; sha256: string }[] = [];
+    const put = async <T>(name: RecordsIngestFile, schema: z.ZodType<T>, rows: Iterable<T>) => {
+      files.push({ name, ...(await writeRecordsRows(opts.out, name, schema, rows)) });
+    };
+    await put(
+      RECORDS_INGEST_FILES.rollCalls,
+      RecordsRollCallRowSchema,
+      byKey(decided, (row) => row.source_key),
+    );
+    await put(RECORDS_INGEST_FILES.memberVotes, RecordsMemberVoteRowSchema, memberVotes);
+    await put(
+      RECORDS_INGEST_FILES.members,
+      RecordsMemberServiceRowSchema,
+      byKey(service.values(), (row) => `${row.body_key}|${row.person_key}`),
+    );
+    await put(
+      RECORDS_INGEST_FILES.measures,
+      RecordsMeasureRowSchema,
+      byKey(measures.values(), (row) => row.source_key),
+    );
+    await put(
+      RECORDS_INGEST_FILES.versions,
+      RecordsVersionRowSchema,
+      byKey(versions.values(), (row) => row.source_key),
+    );
+    await put(
+      RECORDS_INGEST_FILES.sponsors,
+      RecordsSponsorRowSchema,
+      byKey(
+        [...sponsors.values()].map((row) => ({
+          source_key: `${row.measure_key}|${row.person_key}`,
+          ...row,
+        })),
+        (row) => row.source_key,
+      ),
+    );
+    await put(
+      RECORDS_INGEST_FILES.recordedVotes,
+      RecordsRecordedVoteRowSchema,
+      byKey(recordedVotes.values(), (row) => `${row.measure_key}|${row.roll_call_key}`),
+    );
+    await put(
+      RECORDS_INGEST_FILES.selection,
+      SelectionRowSchema,
+      BODIES.flatMap((body) =>
+        byKey(methodState.selections.get(body) ?? [], (row) => row.measure_key),
+      ),
+    );
+    await put(
+      RECORDS_INGEST_FILES.clerkChecks,
+      ClerkCheckRowSchema,
+      byKey(clerkChecks, (row) => row.roll_call_key),
+    );
+    await put(RECORDS_INGEST_FILES.congressCounts, CongressCountRowSchema, congressCounts);
+
+    // The report.
+    for (const row of decided) {
+      if (row.passed === null) counts.add('result_unread', row.body_key);
+    }
+    const hosts = new Set<string>();
+    for (const row of decided) hosts.add(new URL(row.source_url).hostname);
+    for (const row of measures.values()) {
+      if (row.source_url !== null) hosts.add(new URL(row.source_url).hostname);
+    }
+    for (const row of versions.values()) {
+      if (row.source_url !== null) hosts.add(new URL(row.source_url).hostname);
+    }
+    const newestSenate = newestSenateKey(working);
+    const report: RecordsIngestReport = {
+      stage: STAGE_ID,
+      scope: SCOPE,
+      run_id: ctx.runId.slice(0, 80),
+      transport: 'fetch',
+      counts: counts.record(),
+      rates: {},
+      source_hosts: [...hosts].sort(),
+      fallbacks: [...fallbacks].sort(),
+      senate_lis: {
+        status: senate.status,
+        http_status: senate.httpStatus,
+        roll_call_key: newestSenate,
+        xml_sha256: senate.xmlSha256,
+      },
+    };
+    await writeIngestReport(opts.out, report);
+    ctx.log.info('stage.done', { stage: STAGE_ID, state, ...counts.record() });
+    pending.set(state, methodState);
+    return { files, checks: [], datasets };
+  }
+
+  return {
+    id: STAGE_ID,
+    milestone: 15,
+    blockingChecks: ['voteview_header', 'rollcall_shrink'],
+    states: () => Promise.resolve([SCOPE]),
+    run,
+    async afterCommit(ctx, state) {
+      const held = pending.get(state);
+      pending.delete(state);
+      if (held === undefined) return;
+      for (const body of BODIES) {
+        await writeRecordsState(
+          ctx,
+          versionMapKey(body),
+          held.versionMaps.get(body) ?? [],
+          VersionMapRowSchema,
+        );
+        await writeRecordsState(
+          ctx,
+          selectionKey(body),
+          held.selections.get(body) ?? [],
+          SelectionRowSchema,
+        );
+      }
+    },
+  };
+}
+
+/** Builds one working roll call per Voteview roll call of the window. */
+function buildVoteviewRollCalls(
+  files: Extract<Awaited<ReturnType<typeof readVoteviewCongress>>, { kind: 'ok' }>,
+  into: {
+    windowFrom: ReadonlyMap<CongressBody, string>;
+    counts: BodyCounts;
+    parties: PartiesFile;
+    now: string;
+    working: Map<string, Working>;
+    partyCodes: Map<string, number | null>;
+  },
+): void {
+  const members = new Map<string, VoteviewMember>();
+  // The President's row is skipped, and with it the positions Voteview lists under its icpsr.
+  const president = new Set<number>();
+  for (const member of files.members) {
+    if (member.chamber === 'President') {
+      president.add(member.icpsr);
+      continue;
+    }
+    members.set(`${member.chamber}|${String(member.icpsr)}`, member);
+  }
+  const votesByRoll = new Map<string, (typeof files.votes)[number][]>();
+  for (const vote of files.votes) {
+    if (president.has(vote.icpsr)) continue;
+    const key = `${vote.chamber}|${String(vote.rollnumber)}`;
+    const list = votesByRoll.get(key) ?? [];
+    list.push(vote);
+    votesByRoll.set(key, list);
+  }
+  for (const rc of files.rollCalls) {
+    const chamber = rc.chamber === 'House' ? 'house' : 'senate';
+    const body = bodyOfChamber(chamber);
+    if (rc.date < (into.windowFrom.get(body) ?? DEFAULT_WINDOW_FROM)) continue;
+    const votes = new Map<string, MemberVoteOption>();
+    for (const vote of votesByRoll.get(`${rc.chamber}|${String(rc.rollnumber)}`) ?? []) {
+      const member = members.get(`${vote.chamber}|${String(vote.icpsr)}`);
+      if (member === undefined || member.bioguideId === null) {
+        into.counts.add('member_no_bioguide', body);
+        continue;
+      }
+      const person = `bioguide:${member.bioguideId}`;
+      if (votes.has(person)) continue;
+      votes.set(person, vote.option);
+      into.partyCodes.set(person, member.partyCode);
+    }
+    const tally = countOptions(votes);
+    if (tally.yes !== rc.yea || tally.no !== rc.nay) {
+      into.counts.add('voteview_tally_differs', body);
+    }
+    let tallies = null;
+    if (body === 'us-house') {
+      tallies = talliesFromPartyCodes(
+        votes.entries(),
+        (person) => into.partyCodes.get(person) ?? null,
+        into.parties,
+      );
+      if (tallies === null && votes.size > 0) into.counts.add('party_code_unmapped', body);
+    }
+    const question = cleanText(rc.voteQuestion, QUESTION_MAX) ?? 'Question not given';
+    const result = cleanText(rc.voteResult, RESULT_MAX) ?? 'Result not given';
+    const description = rc.voteDesc;
+    const row: IngestRollCall = {
+      source_key: rc.rollCallKey,
+      body_key: body,
+      session: `${String(rc.congress)}-${String(rc.session)}`,
+      roll_number: String(rc.clerkRollnumber),
+      vote_date: rc.date,
+      motion_text: motionText(question, description),
+      question,
+      procedure: description.trim() === '' ? [] : [description],
+      measure_key: rc.measureKey,
+      measure_type: null,
+      measure_title: null,
+      yes_count: tally.yes,
+      no_count: tally.no,
+      present_count: tally.present,
+      not_voting_count: tally.notVoting,
+      party_tallies: tallies,
+      tally_only: false,
+      result,
+      passed: readPassed(result),
+      source_url:
+        chamber === 'house'
+          ? clerkUrl(rc.congress, rc.session, rc.clerkRollnumber)
+          : senatePageUrl(rc.congress, rc.session, rc.clerkRollnumber),
+      cross_check: 'voteview_only',
+      checked_at: into.now,
+    };
+    into.working.set(rc.rollCallKey, {
+      row,
+      body,
+      congress: rc.congress,
+      session: rc.session,
+      number: rc.clerkRollnumber,
+      description,
+      votes,
+    });
+  }
+}
+
+function congressCountRows(
+  items: Iterable<Working>,
+  congresses: readonly number[],
+): CongressCountRow[] {
+  const counts = new Map<string, number>();
+  for (const item of items) {
+    const key = `${String(item.congress)}|${item.body === 'us-house' ? 'house' : 'senate'}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const rows: CongressCountRow[] = [];
+  for (const congress of congresses) {
+    for (const chamber of ['house', 'senate'] as const) {
+      rows.push({
+        congress,
+        chamber,
+        roll_calls: counts.get(`${String(congress)}|${chamber}`) ?? 0,
+      });
+    }
+  }
+  return rows;
+}
+
+/** The Clerk's file for every House roll call, reusing old checks. */
+async function crossCheckHouse(
+  ctx: RunContext,
+  working: Map<string, Working>,
+  previous: Previous,
+  parties: PartiesFile,
+  counts: BodyCounts,
+  now: string,
+): Promise<ClerkCheckRow[]> {
+  const house = byKey(
+    [...working.values()].filter((item) => item.body === 'us-house'),
+    (item) => item.row.source_key,
+  );
+  const reusable = new Set<string>();
+  for (const item of house) {
+    const check = previous.clerkChecks.get(item.row.source_key);
+    const row = previous.rollCalls.get(item.row.source_key);
+    if (
+      check?.status === 'ok' &&
+      row?.cross_check === 'clerk' &&
+      daysBetween(item.row.vote_date, ctx.today) > RECHECK_DAYS
+    ) {
+      reusable.add(item.row.source_key);
+    }
+  }
+  const previousVotes = await readPreviousVotes(ctx, reusable);
+  const checks: ClerkCheckRow[] = [];
+  let stopped: 'refused' | 'deferred' | null = null;
+  for (const item of house) {
+    const key = item.row.source_key;
+    const check = previous.clerkChecks.get(key);
+    const before = previous.rollCalls.get(key);
+    const votes = previousVotes.get(key);
+    if (reusable.has(key) && check !== undefined && before !== undefined && votes !== undefined) {
+      item.row = ingestFields(before);
+      item.votes = votes;
+      checks.push(check);
+      counts.add('clerk_ok', item.body);
+      continue;
+    }
+    const base = { roll_call_key: key, xml_sha256: null, disagreements: 0, missing_members: 0 };
+    if (stopped !== null) {
+      checks.push({ ...base, status: stopped, fetched_at: null });
+      counts.add(stopped === 'refused' ? 'clerk_refused' : 'clerk_deferred', item.body);
+      continue;
+    }
+    let fetched;
+    try {
+      fetched = await fetchClerkRollCall(ctx, {
+        congress: item.congress,
+        session: item.session,
+        rollNumber: item.number,
+      });
+    } catch (error) {
+      if (!(error instanceof ClerkParseError)) throw error;
+      counts.add('clerk_parse_error', item.body);
+      checks.push({ ...base, status: 'fetch_error', fetched_at: now });
+      continue;
+    }
+    if (fetched.kind !== 'ok') {
+      const status = fetched.kind;
+      checks.push({ ...base, status, fetched_at: now });
+      counts.add(`clerk_${status}`, item.body);
+      if (status === 'refused') {
+        stopped = 'refused';
+        ctx.log.warn('records.clerk_refused', { rollCallKey: key });
+      } else if (status === 'deferred') {
+        stopped = 'deferred';
+      }
+      continue;
+    }
+    const clerk = fetched.rollCall;
+    const clerkVotes = new Map<string, MemberVoteOption>();
+    for (const vote of clerk.votes) {
+      const person = `bioguide:${vote.bioguide}`;
+      if (!clerkVotes.has(person)) clerkVotes.set(person, vote.option);
+    }
+    let disagreements = 0;
+    let missing = 0;
+    for (const [person, option] of clerkVotes) {
+      const voteview = item.votes.get(person);
+      if (voteview !== undefined && voteview !== option) disagreements += 1;
+    }
+    const merged = new Map(clerkVotes);
+    for (const [person, option] of item.votes) {
+      if (!merged.has(person)) {
+        merged.set(person, option);
+        missing += 1;
+      }
+    }
+    item.votes = merged;
+    counts.add('clerk_disagreements', item.body, disagreements);
+    counts.add('clerk_missing_member', item.body, missing);
+    const clerkMeasure = measureKeyFromBillNumber(item.congress, clerk.legisNum);
+    let measure = item.row.measure_key;
+    if (clerkMeasure !== null && clerkMeasure !== measure) {
+      measure = clerkMeasure;
+      counts.add('measure_from_clerk', item.body);
+    }
+    const tallies = talliesFromClerk(clerk.partyTotals, parties);
+    if (tallies === null) counts.add('party_code_unmapped', item.body);
+    const question = cleanText(clerk.question, QUESTION_MAX) ?? item.row.question;
+    const result = cleanText(clerk.result, RESULT_MAX) ?? item.row.result;
+    item.row = {
+      ...item.row,
+      question,
+      motion_text: motionText(question, clerk.description),
+      measure_key: measure,
+      yes_count: clerk.totals.yes,
+      no_count: clerk.totals.no,
+      present_count: clerk.totals.present,
+      not_voting_count: clerk.totals.notVoting,
+      party_tallies: tallies,
+      result,
+      passed: readPassed(result),
+      cross_check: 'clerk',
+    };
+    checks.push({
+      ...base,
+      status: 'ok',
+      xml_sha256: fetched.xmlSha256,
+      disagreements,
+      missing_members: missing,
+      fetched_at: now,
+    });
+    counts.add('clerk_ok', item.body);
+  }
+  return checks;
+}
+
+function newestSenateKey(working: ReadonlyMap<string, Working>): string | null {
+  let best: Working | null = null;
+  for (const item of working.values()) {
+    if (item.body !== 'us-senate') continue;
+    if (
+      best === null ||
+      item.congress > best.congress ||
+      (item.congress === best.congress &&
+        (item.session > best.session ||
+          (item.session === best.session && item.number > best.number)))
+    ) {
+      best = item;
+    }
+  }
+  return best === null ? null : best.row.source_key;
+}
+
+/** The Senate probe, then each Senate roll call's file when the probe answered. */
+async function crossCheckSenate(
+  ctx: RunContext,
+  working: Map<string, Working>,
+  previous: Previous,
+  bioguideByLis: ReadonlyMap<string, string>,
+  counts: BodyCounts,
+): Promise<SenateProbe | { status: 'not_tried'; httpStatus: null; xmlSha256: null }> {
+  const newest = newestSenateKey(working);
+  if (newest === null) {
+    return { status: 'not_tried', httpStatus: null, xmlSha256: null };
+  }
+  const probe = await probeSenate(ctx, newest);
+  ctx.log.info('records.senate_probe', { status: probe.status, httpStatus: probe.httpStatus });
+  if (probe.status !== 'ok') {
+    return probe;
+  }
+  const senate = byKey(
+    [...working.values()].filter((item) => item.body === 'us-senate'),
+    (item) => item.row.source_key,
+  );
+  const reusable = new Set<string>();
+  for (const item of senate) {
+    const before = previous.rollCalls.get(item.row.source_key);
+    if (
+      before?.cross_check === 'senate_lis' &&
+      daysBetween(item.row.vote_date, ctx.today) > RECHECK_DAYS
+    ) {
+      reusable.add(item.row.source_key);
+    }
+  }
+  const previousVotes = await readPreviousVotes(ctx, reusable);
+  let refused = false;
+  for (const item of senate) {
+    const key = item.row.source_key;
+    const before = previous.rollCalls.get(key);
+    const votes = previousVotes.get(key);
+    if (reusable.has(key) && before !== undefined && votes !== undefined) {
+      item.row = ingestFields(before);
+      item.votes = votes;
+      counts.add('senate_lis_ok', item.body);
+      continue;
+    }
+    if (refused) continue;
+    let fetched;
+    try {
+      fetched = await fetchSenateRollCall(ctx, key, bioguideByLis);
+    } catch (error) {
+      if (!(error instanceof SenateParseError)) throw error;
+      counts.add('senate_parse_error', item.body);
+      continue;
+    }
+    if (fetched.kind === 'refused') {
+      refused = true;
+      ctx.log.warn('records.senate_refused', { rollCallKey: key });
+      continue;
+    }
+    if (fetched.kind !== 'ok') continue;
+    const xml = fetched.rollCall;
+    counts.add('lis_unmapped', item.body, xml.lisUnmapped);
+    const merged = new Map<string, MemberVoteOption>();
+    for (const vote of xml.votes) {
+      const person = `bioguide:${vote.bioguide}`;
+      if (!merged.has(person)) merged.set(person, vote.option);
+    }
+    for (const [person, option] of item.votes) {
+      if (!merged.has(person)) merged.set(person, option);
+    }
+    item.votes = merged;
+    const question = cleanText(xml.question, QUESTION_MAX) ?? item.row.question;
+    const result = cleanText(xml.result, RESULT_MAX) ?? item.row.result;
+    item.row = {
+      ...item.row,
+      question,
+      motion_text: motionText(question, item.description),
+      yes_count: xml.counts.yeas,
+      no_count: xml.counts.nays,
+      present_count: xml.counts.present,
+      not_voting_count: xml.counts.absent,
+      result,
+      passed: readPassed(result),
+      cross_check: 'senate_lis',
+    };
+    counts.add('senate_lis_ok', item.body);
+  }
+  return probe;
+}
+
+/** BILLSTATUS for every measure a roll call names, by Congress and type. */
+async function loadStatuses(
+  ctx: RunContext,
+  working: ReadonlyMap<string, Working>,
+  counts: BodyCounts,
+  datasets: Record<string, DatasetUse>,
+): Promise<Map<string, BillStatus>> {
+  const groups = new Map<
+    string,
+    { congress: number; type: CongressMeasureType; numbers: Set<number> }
+  >();
+  for (const item of working.values()) {
+    const parsed = item.row.measure_key === null ? null : parseMeasureKey(item.row.measure_key);
+    if (parsed === null || parsed.source !== 'congress') continue;
+    const id = `${String(parsed.congress)}-${parsed.type}`;
+    const group = groups.get(id) ?? {
+      congress: parsed.congress,
+      type: parsed.type,
+      numbers: new Set(),
+    };
+    group.numbers.add(parsed.number);
+    groups.set(id, group);
+  }
+  const out = new Map<string, BillStatus>();
+  for (const id of [...groups.keys()].sort()) {
+    const group = groups.get(id);
+    if (group === undefined) continue;
+    const loaded = await loadBillStatusGroup(ctx, group.congress, group.type, group.numbers);
+    const body = bodyOfMeasureType(group.type);
+    counts.add('billstatus_missing', body, loaded.counts.missing);
+    counts.add('billstatus_shape', body, loaded.counts.billstatus_shape);
+    if (loaded.edition !== null) {
+      datasets[`govinfo-billstatus:${id}`] = datasetEntry(
+        ctx,
+        'govinfo-billstatus',
+        loaded.edition,
+      );
+    }
+    for (const [key, status] of loaded.statuses) out.set(key, status);
+  }
+  return out;
+}
+
+/**
+ * A BILLSTATUS recorded vote for a roll call whose measure's own status does not list it gives
+ * the roll call that BILLSTATUS measure (PIPE-records-congress), counted `measure_from_billstatus`.
+ */
+function reassignFromBillStatus(
+  working: Map<string, Working>,
+  statuses: ReadonlyMap<string, BillStatus>,
+  counts: BodyCounts,
+): void {
+  const listedBy = new Map<string, string[]>();
+  for (const key of [...statuses.keys()].sort()) {
+    for (const vote of statuses.get(key)?.recordedVotes ?? []) {
+      let rollKey: string;
+      try {
+        rollKey = rollCallKey({
+          chamber: vote.chamber === 'House' ? 'house' : 'senate',
+          congress: vote.congress,
+          session: vote.session,
+          number: vote.rollNumber,
+        });
+      } catch (error) {
+        if (!(error instanceof RangeError)) throw error;
+        continue;
+      }
+      const list = listedBy.get(rollKey) ?? [];
+      list.push(key);
+      listedBy.set(rollKey, list);
+    }
+  }
+  for (const [rollKey, measures] of listedBy) {
+    const item = working.get(rollKey);
+    const first = measures[0];
+    if (item === undefined || first === undefined) continue;
+    const current = item.row.measure_key;
+    if (current !== null && measures.includes(current)) continue;
+    item.row = { ...item.row, measure_key: first };
+    counts.add('measure_from_billstatus', item.body);
+  }
+}
+
+/** One version row per text version of the status, with no text yet. */
+function versionRows(
+  status: BillStatus,
+  congress: number,
+  type: CongressMeasureType,
+  number: number,
+): VersionRow[] {
+  const rows: VersionRow[] = [];
+  for (const version of status.versions) {
+    let key: string;
+    try {
+      key = measureVersionKey(status.measureKey, version.code);
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      continue;
+    }
+    rows.push({
+      source_key: key,
+      measure_key: status.measureKey,
+      version_code: version.code,
+      version_date: version.date,
+      dated_versions: [],
+      source_url:
+        version.date === null
+          ? null
+          : billTextUrl(
+              congress,
+              sessionOfDate(congress, version.date),
+              type,
+              number,
+              version.code,
+            ),
+      raw_sha256: null,
+      full_text_sha256: null,
+      full_text_chars: null,
+      text_basis: null,
+      text_sha256: null,
+      text_chars: null,
+      division_text_sha256: [],
+      units_from_summary: false,
+      code_half: null,
+    });
+  }
+  return rows;
+}
+
+/** A version row with the text fields of the previous output's row for the same version. */
+function withTextOf(version: VersionRow, before: VersionRow): VersionRow {
+  return {
+    ...version,
+    raw_sha256: before.raw_sha256,
+    full_text_sha256: before.full_text_sha256,
+    full_text_chars: before.full_text_chars,
+    text_basis: before.text_basis,
+    text_sha256: before.text_sha256,
+    text_chars: before.text_chars,
+    division_text_sha256: before.division_text_sha256,
+    units_from_summary: before.units_from_summary,
+    code_half: before.code_half,
+  };
+}

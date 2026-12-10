@@ -1,0 +1,22 @@
+# DATA-records-daily (Alabama). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for 2025 to 2027, read 2026-12-09. Own source: the
+# legislature's roll-call listing, opened 2026-12-09.
+state: AL
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:al/government'
+  sessions:
+    - id: '2025rs'
+      name: '2025 Regular Session'
+      start: 2025-02-04
+      end: 2025-05-15
+    - id: '2026rs'
+      name: '2026 Regular Session'
+      start: 2026-01-13
+      end: 2026-04-02
+own_source:
+  host: alaleg.gov
+  listing_url: 'https://alaleg.gov/legislation'
+  format: html
+  parser: null
+  reason: "needs a search: the legislature's pages hold no roll-call listing; a bill's votes are reached through the bill search"
+chambers: [al-house, al-senate]

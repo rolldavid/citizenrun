@@ -1,6 +1,6 @@
 # DATA-rubric
 issue: defund-israel
-version: '2026.1'
+version: '2026.2'
 topic_name: Israel
 topic_name_es: null
 families:
@@ -19,11 +19,10 @@ families:
     country: IL
     audit_full: true
     sort: 1
-    version: '2026.1'
+    version: '2026.2'
     examples:
       counted:
         - congress:119:sjres:41
-        - congress:119:sjres:26
         - congress:118:hr:8034
         - congress:118:hr:6126
       not_counted:
@@ -67,3 +66,14 @@ families:
     examples:
       counted: []
       not_counted: []
+money:
+  subject: United States policy toward Israel or Palestine
+  scan_terms:
+    - ISRAEL
+    - PALESTINE
+    - GAZA
+    - WEST BANK
+    - MIDDLE EAST
+    - AIPAC
+  exclusions: []
+  approved_on: null

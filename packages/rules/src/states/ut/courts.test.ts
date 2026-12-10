@@ -66,7 +66,7 @@ describe('the courts part alone', () => {
 
 const supreme: OfficeRef = fixtureOffice('UT', SUPREME_COURT_JUSTICE, 'supreme court');
 const district: OfficeRef = fixtureOffice('UT', DISTRICT_COURT_JUDGE, 'district court');
-const GENERAL_2026: ContestRef = { date: '2026-11-03', kind: 'general', party: null };
+const RETENTION_2026: ContestRef = { date: '2026-11-03', kind: 'retention', party: null };
 
 describe('Utah courts part', () => {
   it('fixtures reproduce the published calendars', () => {
@@ -78,10 +78,10 @@ describe('Utah courts part', () => {
       ] as const) {
         expect(
           rules.contests({ office, year }).map(({ date, kind, party }) => [date, kind, party]),
-        ).toEqual([[general, 'general', null]]);
+        ).toEqual([[general, 'retention', null]]);
         const tracks = rules.filingTracks({
           office,
-          contest: { date: general, kind: 'general', party: null },
+          contest: { date: general, kind: 'retention', party: null },
         });
         expect(tracks.map((t) => [t.track, t.opensOn?.value, t.closesOn.value])).toEqual([
           ['incumbent', opens, closes],
@@ -180,7 +180,7 @@ describe('Utah courts part', () => {
   });
 
   it('the sitting judge files a declaration with its fee from July 1 to 5 p.m. on July 15', () => {
-    const [track] = rules.filingTracks({ office: district, contest: GENERAL_2026 });
+    const [track] = rules.filingTracks({ office: district, contest: RETENTION_2026 });
     expect(track?.track).toBe('incumbent');
     expect(track?.opensOn?.value).toBe('2026-07-01');
     expect(track?.closesOn.value).toBe('2026-07-15');
@@ -196,7 +196,7 @@ describe('Utah courts part', () => {
     // The fee and the filing office are cited only from the version of the section read.
     const [older] = rules.filingTracks({
       office: district,
-      contest: { date: '2024-11-05', kind: 'general', party: null },
+      contest: { date: '2024-11-05', kind: 'retention', party: null },
     });
     expect(FEE_TEXT_FROM).toBe('2026-03-13');
     expect(older?.fee).toBeNull();
@@ -223,13 +223,13 @@ describe('Utah courts part', () => {
   });
 
   it('the state canvass is the fourth Monday of November', () => {
-    const date = rules.certificationDate({ office: supreme, contest: GENERAL_2026 });
+    const date = rules.certificationDate({ office: supreme, contest: RETENTION_2026 });
     expect(date?.value).toBe('2026-11-23');
     expect(date?.citation.citation).toBe('Utah Code 20A-4-306(1)(a)(i)');
     expect(
       rules.certificationDate({
         office: district,
-        contest: { date: '2024-11-05', kind: 'general', party: null },
+        contest: { date: '2024-11-05', kind: 'retention', party: null },
       })?.value,
     ).toBe('2024-11-25');
   });
@@ -239,7 +239,7 @@ describe('Utah courts part', () => {
     expect(
       rules.filingTracks({
         office: supreme,
-        contest: { date: '2020-11-03', kind: 'general', party: null },
+        contest: { date: '2020-11-03', kind: 'retention', party: null },
       }),
     ).toEqual([]);
     expect(
@@ -264,7 +264,7 @@ describe('Utah courts part', () => {
       derivedCycle: null,
     };
     expect(() =>
-      utCourtsPart.filingTracks({ office: other, contest: GENERAL_2026 }, holidays),
+      utCourtsPart.filingTracks({ office: other, contest: RETENTION_2026 }, holidays),
     ).toThrow(RangeError);
     expect(() => utCourtsPart.contests({ office: other, year: 2026 }, holidays)).toThrow(
       RangeError,
@@ -274,5 +274,62 @@ describe('Utah courts part', () => {
   it('no computed 2028 date in a fixture', () => {
     const text = JSON.stringify(UT_COURTS_FIXTURES);
     expect(text).not.toMatch(/2027-|2028-/);
+  });
+});
+
+describe('Utah courts statute pass', () => {
+  /** The fixtures' declaration case of one office in one year. */
+  function declarationCase(templateKey: string, year: number) {
+    const found = UT_COURTS_FIXTURES.flatMap((f) => f.cases).find(
+      (c) => c.office.templateKey === templateKey && c.contest.date.startsWith(String(year)),
+    );
+    if (found === undefined) {
+      throw new Error(`no declaration case for ${templateKey} in ${String(year)}`);
+    }
+    return found;
+  }
+
+  it('retention contests are retention', () => {
+    // 20A-12-201(1): the unopposed retention question is on the regular general election ballot,
+    // held in each even year (20A-1-201(1)); 20A-12-201(5)(a): more yes than no votes keeps the
+    // judge, so the contest elects nobody outright and carries no party.
+    for (const office of [supreme, district]) {
+      for (const year of [2022, 2024, 2026]) {
+        const contests = rules.contests({ office, year });
+        expect(contests.map((c) => [c.kind, c.party, c.electsOutright])).toEqual([
+          ['retention', null, false],
+        ]);
+        const fixture = declarationCase(office.templateKey, year);
+        for (const contest of contests) {
+          expect(contest.date).toBe(fixture.contest.date);
+          const tracks = rules.filingTracks({
+            office,
+            contest: { date: contest.date, kind: contest.kind, party: contest.party },
+          });
+          expect(
+            tracks.map((t) => ({
+              track: t.track,
+              opensOn: t.opensOn?.value,
+              closesOn: t.closesOn.value,
+            })),
+          ).toEqual(fixture.expect);
+        }
+      }
+    }
+  });
+
+  it('no retention without an anchored year', () => {
+    // No regular general election is held in an odd year (20A-1-201(1)), so no retention question.
+    for (const office of [supreme, district]) {
+      for (const year of [2023, 2025, 2027, 2029]) {
+        expect(rules.contests({ office, year }), String(year)).toEqual([]);
+      }
+    }
+  });
+
+  it('a candidates’ general on the same date is not the retention question', () => {
+    const general: ContestRef = { date: '2026-11-03', kind: 'general', party: null };
+    expect(rules.filingTracks({ office: supreme, contest: general })).toEqual([]);
+    expect(rules.certificationDate({ office: supreme, contest: general })).toBeNull();
   });
 });

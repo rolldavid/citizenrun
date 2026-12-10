@@ -1,0 +1,26 @@
+# DATA-records-daily (Louisiana). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for 2025 to 2027, read 2026-12-09. Own source: the
+# legislature's roll-call listing, opened 2026-12-09.
+state: LA
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:la/government'
+  sessions:
+    - id: '2025'
+      name: '2025 Regular Session'
+      start: 2025-04-14
+      end: 2025-06-12
+    - id: '2025s1'
+      name: '2025 First Extraordinary Session'
+      start: 2025-10-23
+      end: 2025-10-24
+    - id: '2026'
+      name: '2026 Regular Session'
+      start: 2026-03-09
+      end: 2026-06-01
+own_source:
+  host: legis.la.gov
+  listing_url: 'https://legis.la.gov/legis/BillSearch.aspx?sid=current'
+  format: pdf
+  parser: null
+  reason: 'needs a search: a roll call is reached through the bill search, one PDF per vote'
+chambers: [la-house, la-senate]

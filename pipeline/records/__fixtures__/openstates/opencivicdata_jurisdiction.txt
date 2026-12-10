@@ -1,0 +1,4 @@
+COPY public.opencivicdata_jurisdiction (created_at, updated_at, extras, id, name, url, classification, division_id, latest_bill_update, latest_people_update) FROM stdin;
+2017-07-21 05:17:27.754738+00	2020-04-29 05:20:50.176133+00	{}	ocd-jurisdiction/country:us/state:tx/government	Texas	https://capitol.texas.gov/	state	ocd-division/country:us/state:tx	2026-10-31 23:02:02.890525+00	2026-10-20 02:30:10.898907+00
+2017-07-25 04:41:58.664178+00	2026-10-09 00:26:45.684745+00	{}	ocd-jurisdiction/country:us/state:nc/government	North Carolina	http://www.ncleg.net/	state	ocd-division/country:us/state:nc	2026-10-31 23:18:21.840004+00	2026-10-20 19:26:50.083378+00
+2017-07-12 05:28:51.845964+00	2020-04-29 05:04:48.867321+00	{}	ocd-jurisdiction/country:us/district:dc/government	District of Columbia	https://dc.gov	state	ocd-division/country:us/district:dc	2026-10-31 18:54:53.369589+00	2026-10-29 00:22:03.078983+00

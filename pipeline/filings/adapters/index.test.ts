@@ -23,7 +23,7 @@ function built(id: string): boolean {
 
 const ids = FILING_ADAPTERS.map((adapter) => adapter.id);
 
-/** The state units with a registered list: the pilot states (D-080), California, Tennessee, Utah, the District of Columbia and West Virginia, Colorado, Montana and Nebraska (owner-saved copies), and Idaho, Maryland, Missouri and New Mexico. */
+/** The state units with a registered list: the pilot states (D-080), California, Tennessee, Utah, the District of Columbia and West Virginia, Colorado, Montana, Nebraska and New Hampshire (owner-saved copies), and Idaho, Maryland, Missouri and New Mexico. */
 const UNIT_STATES: ReadonlySet<string> = new Set([
   'CA',
   'CO',
@@ -36,6 +36,7 @@ const UNIT_STATES: ReadonlySet<string> = new Set([
   'MT',
   'NC',
   'NE',
+  'NH',
   'NM',
   'OH',
   'TN',
@@ -75,6 +76,7 @@ describe('the filing adapter registry', () => {
       'mt-sos',
       ...(built('nc-sbe') ? ['nc-sbe'] : []),
       'ne-sos',
+      'nh-sos',
       'nm-sos',
       ...(built('tn-sos') ? ['tn-sos'] : []),
       ...usableCounties,
@@ -164,6 +166,7 @@ describe('the filing adapter registry', () => {
       'co-tracer-candidates': 'single_file',
       'ne-sos': 'single_file',
       'mt-sos': 'form_driven',
+      'nh-sos': 'fragmented',
       'dc-boe-anc': 'single_file',
       'dc-boe-general': 'single_file',
       'wv-sos': 'form_driven',

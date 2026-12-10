@@ -15,12 +15,14 @@ import { readAllIndexRows } from '../crawl/daily.ts';
 import { readAttempts } from '../filings/state-files.ts';
 import { PageIndexRowSchema } from '../extract/stage6-files.ts';
 import { PAY_FILES, StatutePageRowSchema } from '../pay/schema.ts';
+import { CAMPAIGN_LINKS_STAGE } from '../campaign/stage.ts';
+import { FinancePageRowSchema, S05_FINANCE_FILES } from '../stages/s05-finance-reports.ts';
 import { openWindowStates } from '../stages/s06-crawl.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
 import { QuoteRowSchema, S03_FILES } from '../templates/output.ts';
-import { bucketKeys } from './bucket.ts';
+import { BucketJsonError, RECORDS_PREFIXES, bucketKeys } from './bucket.ts';
 import { CronError, firesEvery, parseCron } from './cron.ts';
-import type { CronPeriod } from './cron.ts';
+import type { Cron, CronPeriod } from './cron.ts';
 import {
   CADENCES,
   ScheduleSchema,
@@ -121,6 +123,7 @@ const META_STAGES = [
   's11-lean',
   's12-forms',
   's10-bundle',
+  's13-records-documents',
 ] as const satisfies readonly StageId[];
 
 /**
@@ -142,9 +145,14 @@ const PERIOD_DAYS: readonly [CronPeriod, number][] = [
   ['day', 1],
 ];
 
+/** An `intraday` source is fresh while its last fetch is at most this old (D-945). */
+export const INTRADAY_WINDOW_HOURS = 3;
+
 /** How often a schedule must fire for a cadence. */
 function neededPeriod(cadence: Cadence, everyDays: number | null): CronPeriod {
   switch (cadence) {
+    case 'intraday':
+      return 'day';
     case 'hourly_in_filing_window':
       return 'hour';
     case 'nightly':
@@ -164,6 +172,8 @@ function neededPeriod(cadence: Cadence, everyDays: number | null): CronPeriod {
 /** The cadence's window, in milliseconds: a last fetch at most this old is fresh. */
 function cadenceWindowMs(cadence: Cadence, everyDays: number | null, windowOpen: boolean): number {
   switch (cadence) {
+    case 'intraday':
+      return INTRADAY_WINDOW_HOURS * HOUR_MS;
     case 'nightly':
     case 'daily':
       return 30 * HOUR_MS;
@@ -180,6 +190,22 @@ function cadenceWindowMs(cadence: Cadence, everyDays: number | null, windowOpen:
   }
 }
 
+/**
+ * True when a cron leaves more than INTRADAY_WINDOW_HOURS between two firing hours of a day,
+ * counted round midnight: an `intraday` source needs a poll inside each window.
+ */
+function intradayGapTooLong(cron: Cron): boolean {
+  const hours = [...cron.hours].sort((a, b) => a - b);
+  const first = hours[0];
+  if (first === undefined) return true;
+  let previous = first;
+  for (const hour of hours.slice(1)) {
+    if (hour - previous > INTRADAY_WINDOW_HOURS) return true;
+    previous = hour;
+  }
+  return first + 24 - previous > INTRADAY_WINDOW_HOURS;
+}
+
 /** True when the schedule's job runs less often than the cadence needs. */
 export function scheduleBelowTarget(
   entry: Pick<SourceEntry, 'cadence' | 'schedule' | 'publication'>,
@@ -191,7 +217,8 @@ export function scheduleBelowTarget(
   const needed = neededPeriod(cadence, entry.publication?.every_days ?? null);
   let fires: boolean;
   try {
-    fires = firesEvery(parseCron(schedule.cron), needed);
+    const cron = parseCron(schedule.cron);
+    fires = firesEvery(cron, needed) && (cadence !== 'intraday' || !intradayGapTooLong(cron));
   } catch (error) {
     if (error instanceof CronError) {
       return true;
@@ -226,6 +253,41 @@ export function sourceStatus(
   return age <= window ? 'fresh' : 'stale';
 }
 
+/**
+ * `pipeline-state/records/polls.json`: the last poll of each records source read by the same-day
+ * and daily runs (D-945), whose stage output is rewritten only when a run adds a row, so a poll that
+ * found nothing new still counts as a fetch. Written by those commands after a run, never read
+ * from a source.
+ */
+export const RECORDS_POLLS_KEY = `${RECORDS_PREFIXES.state}polls.json`;
+
+export const RecordsPollsSchema = z.strictObject({
+  sources: z.record(z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), IsoInstantSchema),
+});
+export type RecordsPolls = z.infer<typeof RecordsPollsSchema>;
+
+/** The polls file, or an empty one when it is absent or unreadable (logged). */
+export async function readRecordsPolls(
+  ctx: Pick<RunContext, 'bucket' | 'log'>,
+): Promise<RecordsPolls> {
+  try {
+    return (await ctx.bucket.getJson(RECORDS_POLLS_KEY, RecordsPollsSchema)) ?? { sources: {} };
+  } catch (error) {
+    if (!(error instanceof BucketJsonError)) throw error;
+    ctx.log.warn('freshness.unreadable', { file: RECORDS_POLLS_KEY });
+    return { sources: {} };
+  }
+}
+
+/** Records `ctx.now` as the last poll of each source id (a read-modify-write of the polls file). */
+export async function notePolls(ctx: RunContext, sourceIds: readonly string[]): Promise<void> {
+  if (sourceIds.length === 0) return;
+  const current = await readRecordsPolls(ctx);
+  const sources = { ...current.sources };
+  for (const id of sourceIds) sources[id] = ctx.now.toISOString();
+  await ctx.bucket.putJson(RECORDS_POLLS_KEY, { sources }, RecordsPollsSchema);
+}
+
 /** What the home shows was fetched, newest instant per dataset id, source id, host and photo run. */
 export type FetchEvidence = {
   readonly datasets: ReadonlyMap<string, string>;
@@ -236,6 +298,8 @@ export type FetchEvidence = {
   readonly localPhotos: string | null;
   /** The newest `checked_at` of the daily crawl's page index: the last fetch of `crawl-daily`. */
   readonly crawl: string | null;
+  /** The newest campaign links run, which read the Form 1 index and the campaigns' home pages. */
+  readonly campaignLinks: string | null;
 };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -293,6 +357,7 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
   const hosts = new Map<string, string>();
   let people: string | null = null;
   let localPhotos: string | null = null;
+  let campaignLinks: string | null = null;
   for (const stage of META_STAGES) {
     for (const state of await listStageStates(ctx, stage)) {
       const meta = await readStageMeta(ctx.bucket, stage, state);
@@ -330,6 +395,10 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
   for (const [source, attempt] of Object.entries(await readAttempts(ctx.bucket))) {
     if (attempt.outcome === 'not_modified') newer(snapshots, source, attempt.attempted_at);
   }
+  // The records sources polled by the same-day and daily runs (D-945).
+  for (const [source, at] of Object.entries((await readRecordsPolls(ctx)).sources)) {
+    newer(snapshots, source, at);
+  }
   for (const state of await listStageStates(ctx, 's03-templates')) {
     for (const quote of await readRowsQuietly(
       ctx,
@@ -355,6 +424,25 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
       if (host !== null) newer(hosts, host, page.checked_at);
     }
   }
+  // The finance reports stage's daily conditional request of each statute and calendar page.
+  for (const state of await listStageStates(ctx, 's05-finance-reports')) {
+    for (const page of await readRowsQuietly(
+      ctx,
+      's05-finance-reports',
+      state,
+      S05_FINANCE_FILES.pages,
+      FinancePageRowSchema,
+    )) {
+      const host = hostOf(page.url);
+      if (host !== null) newer(hosts, host, page.checked_at);
+    }
+  }
+  for (const state of await listStageStates(ctx, CAMPAIGN_LINKS_STAGE)) {
+    const meta = await readStageMeta(ctx.bucket, CAMPAIGN_LINKS_STAGE, state);
+    if (meta !== null && (campaignLinks === null || meta.finished_at > campaignLinks)) {
+      campaignLinks = meta.finished_at;
+    }
+  }
   for await (const info of ctx.bucket.list(bucketKeys.pagesPrefix())) {
     const found = await ctx.bucket.getStream(info.key);
     if (found === null) continue;
@@ -376,11 +464,13 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
       crawl = page.checked_at;
     }
   }
-  return { datasets, snapshots, hosts, people, localPhotos, crawl };
+  return { datasets, snapshots, hosts, people, localPhotos, crawl, campaignLinks };
 }
 
 /** The register id of the daily crawl, whose fetch evidence is its page index. */
 const CRAWL_DAILY_SOURCE = 'crawl-daily';
+/** The register id of the campaign links run, whose fetch evidence is its stage output. */
+const CAMPAIGN_LINKS_SOURCE = 'campaign-links';
 
 /** The newest fetch of a source the evidence shows, or null when it shows none. */
 export async function lastFetch(
@@ -402,6 +492,7 @@ export async function lastFetch(
   if (entry.kind === 'photo_source') add(seen.people);
   if (entry.id === COMMONS_SOURCE) add(seen.localPhotos);
   if (entry.id === CRAWL_DAILY_SOURCE) add(seen.crawl);
+  if (entry.id === CAMPAIGN_LINKS_SOURCE) add(seen.campaignLinks);
   if (candidates.length === 0) return null;
   return candidates.reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a));
 }

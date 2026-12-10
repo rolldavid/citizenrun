@@ -1,19 +1,28 @@
-import { rateLimits } from '@citizenrun/db';
+import { comments, follows, likes, posts, rateLimits, reports } from '@citizenrun/db';
 import {
+  idAt,
   insertDistrict,
   insertJurisdiction,
   insertOffice,
   insertOfficeholder,
   insertPerson,
+  insertPost,
+  insertUpload,
   insertUser,
+  makeComment,
+  makeFollow,
+  makeLike,
+  makePost,
+  makeReport,
 } from '@citizenrun/db/testing';
-import { newId } from '@citizenrun/shared';
-import { sql } from 'drizzle-orm';
+import { LIMITS, newId } from '@citizenrun/shared';
+import { and, eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { RATE_LIMIT_POLICIES } from '../config/rate-limits.ts';
 import { signIn } from '../testing/auth.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
+import type { TestAuth, TestResponse } from '../testing/request.ts';
 import { checkRateLimitPolicyIn } from './rate-limit.ts';
 import type { RateLimitPolicyTable } from './rate-limit.ts';
 import { readWindow, userKey } from './rate-limit-store.ts';
@@ -242,6 +251,254 @@ describe('rate limits in rate_limits', () => {
     for (const row of await testApp.deps.db.select().from(rateLimits)) {
       expect(row.key).not.toContain('203.0.113');
       expect(row.key).toMatch(/^(u:[0-9a-f-]{36}|ip:[0-9a-f]{64}):[a-z_]+:(1m|1h|1d)$/);
+    }
+  });
+});
+
+// The daily product limits (L-social-limits, D-240): counted from the real rows of
+// the last 24 hours, which factories insert, never by looping the route.
+const SECOND_MS = 1000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
+const NEW_ACCOUNT_AGE_MS = 3 * DAY_MS;
+const ESTABLISHED_AGE_MS = 30 * DAY_MS;
+
+type Daily = { id: string; auth: TestAuth };
+
+// Each request from an address of its own (TEST-NET-2), so no per-address window is shared.
+let nextDailyHost = 1;
+function dailyIp(): string {
+  const ip = `198.51.100.${String(nextDailyHost)}`;
+  nextDailyHost = (nextDailyHost % 254) + 1;
+  return ip;
+}
+
+/** An onboarded user created `ageMs` before the test clock, signed in by bearer. */
+async function agedMember(testApp: TestApp, ageMs: number): Promise<Daily> {
+  const createdAt = new Date(testApp.deps.clock.now().getTime() - ageMs);
+  const user = await insertUser(testApp.deps.db, { createdAt, onboardedAt: createdAt });
+  return { id: user.id, auth: await signIn(testApp.deps.db, user, 'bearer') };
+}
+
+/** `count` times inside the window: the oldest 23 hours before now, the rest seconds before now. */
+function countedTimes(now: Date, count: number): Date[] {
+  return Array.from({ length: count }, (_, index) =>
+    index === 0
+      ? new Date(now.getTime() - 23 * HOUR_MS)
+      : new Date(now.getTime() - index * SECOND_MS),
+  );
+}
+
+/** One daily limit: its rows, a request that adds one, and the viewer's count of rows. */
+type DailyLimit = {
+  name: string;
+  insertRows: (testApp: TestApp, userId: string, times: readonly Date[]) => Promise<void>;
+  send: (testApp: TestApp, viewer: Daily) => Promise<TestResponse>;
+  successStatus: number;
+  count: (testApp: TestApp, userId: string) => Promise<number>;
+};
+
+/** The `n` of a one-row count query. */
+async function firstCount(query: Promise<{ n: number }[]>): Promise<number> {
+  const [row] = await query;
+  return row?.n ?? -1;
+}
+
+const COUNT = sql<number>`count(*)::int`;
+
+const POSTS: DailyLimit = {
+  name: 'posts',
+  insertRows: async (testApp, userId, times) => {
+    await testApp.deps.db
+      .insert(posts)
+      .values(times.map((createdAt) => makePost({ authorId: userId, createdAt })));
+  },
+  send: async (testApp, viewer) => {
+    const upload = await insertUpload(testApp.deps.db, { userId: viewer.id, purpose: 'post' });
+    return testApp.request.post('/v1/posts', {
+      auth: viewer.auth,
+      ip: dailyIp(),
+      body: {
+        id: idAt(testApp.deps.clock.now()),
+        caption: 'Fixture caption.',
+        media: [{ uploadKey: upload.key }],
+      },
+    });
+  },
+  successStatus: 201,
+  count: (testApp, userId) =>
+    firstCount(testApp.deps.db.select({ n: COUNT }).from(posts).where(eq(posts.authorId, userId))),
+};
+
+const COMMENTS: DailyLimit = {
+  name: 'comments',
+  insertRows: async (testApp, userId, times) => {
+    const post = await insertPost(testApp.deps.db, { caption: 'Fixture post.' });
+    await testApp.deps.db
+      .insert(comments)
+      .values(
+        times.map((createdAt) => makeComment({ postId: post.id, authorId: userId, createdAt })),
+      );
+  },
+  send: async (testApp, viewer) => {
+    const post = await insertPost(testApp.deps.db, { caption: 'Fixture post.' });
+    return testApp.request.post(`/v1/posts/${post.id}/comments`, {
+      auth: viewer.auth,
+      ip: dailyIp(),
+      body: { body: 'Fixture comment.' },
+    });
+  },
+  successStatus: 201,
+  count: (testApp, userId) =>
+    firstCount(
+      testApp.deps.db.select({ n: COUNT }).from(comments).where(eq(comments.authorId, userId)),
+    ),
+};
+
+const USER_FOLLOWS: DailyLimit = {
+  name: 'follows of users',
+  insertRows: async (testApp, userId, times) => {
+    await testApp.deps.db
+      .insert(follows)
+      .values(
+        times.map((createdAt) => makeFollow({ followerId: userId, targetType: 'user', createdAt })),
+      );
+  },
+  send: async (testApp, viewer) => {
+    const target = await insertUser(testApp.deps.db);
+    return testApp.request.post(`/v1/users/${target.id}/follow`, {
+      auth: viewer.auth,
+      ip: dailyIp(),
+    });
+  },
+  successStatus: 200,
+  count: (testApp, userId) =>
+    firstCount(
+      testApp.deps.db
+        .select({ n: COUNT })
+        .from(follows)
+        .where(and(eq(follows.followerId, userId), eq(follows.targetType, 'user'))),
+    ),
+};
+
+const LIKES: DailyLimit = {
+  name: 'likes',
+  insertRows: async (testApp, userId, times) => {
+    // One post per like: a user likes a post once.
+    const author = await insertUser(testApp.deps.db);
+    const liked = times.map(() => makePost({ authorId: author.id }));
+    await testApp.deps.db.insert(posts).values(liked);
+    await testApp.deps.db
+      .insert(likes)
+      .values(
+        times.map((createdAt, index) =>
+          makeLike({ userId, postId: liked[index]?.id ?? newId(), createdAt }),
+        ),
+      );
+  },
+  send: async (testApp, viewer) => {
+    const post = await insertPost(testApp.deps.db, { caption: 'Fixture post.' });
+    return testApp.request.post(`/v1/posts/${post.id}/like`, {
+      auth: viewer.auth,
+      ip: dailyIp(),
+    });
+  },
+  successStatus: 200,
+  count: (testApp, userId) =>
+    firstCount(testApp.deps.db.select({ n: COUNT }).from(likes).where(eq(likes.userId, userId))),
+};
+
+const REPORTS: DailyLimit = {
+  name: 'reports',
+  insertRows: async (testApp, userId, times) => {
+    // One target per report: a reporter reports a target once.
+    await testApp.deps.db
+      .insert(reports)
+      .values(
+        times.map((createdAt) => makeReport({ reporterId: userId, targetId: newId(), createdAt })),
+      );
+  },
+  send: async (testApp, viewer) => {
+    const post = await insertPost(testApp.deps.db, { caption: 'Fixture post.' });
+    return testApp.request.post('/v1/reports', {
+      auth: viewer.auth,
+      ip: dailyIp(),
+      body: { targetType: 'post', targetId: post.id, reason: 'spam' },
+    });
+  },
+  successStatus: 201,
+  count: (testApp, userId) =>
+    firstCount(
+      testApp.deps.db.select({ n: COUNT }).from(reports).where(eq(reports.reporterId, userId)),
+    ),
+};
+
+/** The request at the limit succeeds; the next is 429 with the wait until the oldest row leaves. */
+async function expectLimitAt(
+  testApp: TestApp,
+  limit: DailyLimit,
+  ageMs: number,
+  allowed: number,
+): Promise<void> {
+  const label = `${limit.name}, ${String(allowed)} a day`;
+  const viewer = await agedMember(testApp, ageMs);
+  const now = testApp.deps.clock.now();
+  const times = countedTimes(now, allowed - 1);
+  await limit.insertRows(testApp, viewer.id, times);
+
+  const atLimit = await limit.send(testApp, viewer);
+  expect(atLimit.status, label).toBe(limit.successStatus);
+  expect(await limit.count(testApp, viewer.id), label).toBe(allowed);
+
+  const over = await limit.send(testApp, viewer);
+  expect(over.status, label).toBe(429);
+  expect(await over.json(), label).toMatchObject({ error: { code: 'daily_limit_reached' } });
+  const oldest = times[0] ?? now;
+  const wait = Math.ceil((oldest.getTime() + DAY_MS - now.getTime()) / SECOND_MS);
+  expect(wait).toBe(3_600);
+  expect(over.headers.get('retry-after'), label).toBe(String(wait));
+  // The refused request wrote nothing.
+  expect(await limit.count(testApp, viewer.id), label).toBe(allowed);
+}
+
+describe('daily limits from the real rows', () => {
+  it('daily limits count the real rows', async () => {
+    const testApp = await createTestApp();
+    expect(LIMITS.postsPerDay).toEqual({ newAccount: 5, established: 20 });
+    expect(LIMITS.commentsPerDay).toEqual({ newAccount: 30, established: 200 });
+    expect(LIMITS.followsPerDay).toEqual({ newAccount: 100, established: 400 });
+    expect(LIMITS.likesPerDay).toBe(1_000);
+    expect(LIMITS.reportsPerDay).toBe(20);
+    const cases: readonly (readonly [DailyLimit, number, number])[] = [
+      [POSTS, ESTABLISHED_AGE_MS, 20],
+      [POSTS, NEW_ACCOUNT_AGE_MS, 5],
+      [COMMENTS, ESTABLISHED_AGE_MS, 200],
+      [COMMENTS, NEW_ACCOUNT_AGE_MS, 30],
+      [USER_FOLLOWS, ESTABLISHED_AGE_MS, 400],
+      [USER_FOLLOWS, NEW_ACCOUNT_AGE_MS, 100],
+      [LIKES, ESTABLISHED_AGE_MS, 1_000],
+      [REPORTS, ESTABLISHED_AGE_MS, 20],
+    ];
+    for (const [limit, ageMs, allowed] of cases) {
+      await expectLimitAt(testApp, limit, ageMs, allowed);
+    }
+  });
+
+  it('new-account limits use account age', async () => {
+    const testApp = await createTestApp();
+    // Created 6 days 23 hours ago: still new, so 5 posts a day.
+    await expectLimitAt(testApp, POSTS, 6 * DAY_MS + 23 * HOUR_MS, 5);
+    // Created 7 days ago: established, so 20.
+    await expectLimitAt(testApp, POSTS, 7 * DAY_MS, 20);
+    // The same five rows refuse the younger account and not the older one.
+    const now = testApp.deps.clock.now();
+    for (const [ageMs, status] of [
+      [6 * DAY_MS + 23 * HOUR_MS, 429],
+      [7 * DAY_MS, 201],
+    ] as const) {
+      const viewer = await agedMember(testApp, ageMs);
+      await POSTS.insertRows(testApp, viewer.id, countedTimes(now, 5));
+      expect((await POSTS.send(testApp, viewer)).status, String(ageMs)).toBe(status);
     }
   });
 });

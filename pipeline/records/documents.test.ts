@@ -1,0 +1,342 @@
+import { BPersonDocumentSchema } from '@citizenrun/shared/kinds';
+import type { BPersonDocument } from '@citizenrun/shared/kinds';
+import { describe, expect, it } from 'vitest';
+import type { z } from 'zod';
+import { bucketKeys } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
+import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
+import { captureLogger } from '../testing/capture-log.ts';
+import { filingsRunContext } from '../testing/filings.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import {
+  DOCUMENTS_QUEUE_FILE,
+  DOCUMENTS_REPORT_FILE,
+  DOCUMENTS_STAGE,
+  DOCUMENT_TEXTS_FILE,
+  DocumentTextRowSchema,
+  DocumentsQueueSchema,
+  DocumentsReportSchema,
+  DocumentsStateSchema,
+  FD_KIND_BY_CODE,
+  HOUSE_FD_UNKNOWN_CODE,
+  PERSON_DOCUMENTS_FILE,
+  documentIdFor,
+  documentsStateKey,
+  makeDocumentsStage,
+  unknownFdCodes,
+} from './documents.ts';
+import {
+  ANN,
+  CASEY,
+  DREW,
+  LEE,
+  QUOTE_ONE,
+  ROBERT,
+  fdFiling,
+  fixtureDocumentsDeps,
+  fixtureFilings,
+  sha256,
+  TEXT_ONE,
+  TEXT_TWO,
+} from './__fixtures__/documents/zz-documents.ts';
+
+const NOW = '2026-12-08T12:00:00.000Z';
+const LATER = '2026-12-09T12:00:00.000Z';
+
+function context(bucket: DataBucket, now = NOW) {
+  const { log, lines } = captureLogger();
+  return {
+    ctx: filingsRunContext({ bucket, now, runId: `fixture-${now.slice(0, 10)}`, log }),
+    lines,
+  };
+}
+
+async function rowsOf(bucket: DataBucket, scope: string): Promise<BPersonDocument[]> {
+  const out: BPersonDocument[] = [];
+  for await (const row of readStageRows(
+    bucket,
+    DOCUMENTS_STAGE,
+    scope,
+    PERSON_DOCUMENTS_FILE,
+    BPersonDocumentSchema,
+  )) {
+    out.push(row);
+  }
+  return out;
+}
+
+async function jsonOf<T>(bucket: DataBucket, scope: string, file: string, schema: z.ZodType<T>) {
+  return bucket.getJson(bucketKeys.stageOut(DOCUMENTS_STAGE, scope, file), schema);
+}
+
+describe('the filing type codes', () => {
+  it('an unknown filing type code fails the run', async () => {
+    expect(unknownFdCodes([{ filingType: 'P' }, { filingType: 'Q' }, { filingType: 'O' }])).toEqual(
+      ['O', 'Q'],
+    );
+    const bucket = createMemoryBucket();
+    const { deps } = fixtureDocumentsDeps({
+      filings: [...fixtureFilings(), fdFiling({ docId: '20000009', filingType: 'Q' })],
+    });
+    const { ctx } = context(bucket);
+    const run = await runStage(makeDocumentsStage(deps, { ifChanged: false }), ctx, ['US'], {
+      dryRun: false,
+    });
+    expect(run.exitCode).toBe(1);
+    expect(run.summaries[0]?.failedChecks).toEqual([HOUSE_FD_UNKNOWN_CODE]);
+    // The scope keeps its last good output (here none), and its change-test state is not written.
+    expect(await readStageMeta(bucket, DOCUMENTS_STAGE, 'US')).toBeNull();
+    expect(await bucket.getBytes(documentsStateKey('house-fd'))).toBeNull();
+    // Every code the table lists maps one to one to a financial disclosure kind.
+    for (const entry of Object.values(FD_KIND_BY_CODE)) {
+      expect(entry.title.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('records-documents for US', () => {
+  it('links filings and documents, grounds each quote, and writes the texts, report and queue', async () => {
+    const bucket = createMemoryBucket();
+    const { deps } = fixtureDocumentsDeps();
+    const { ctx, lines } = context(bucket);
+    const run = await runStage(makeDocumentsStage(deps, { ifChanged: false }), ctx, ['US'], {
+      dryRun: false,
+    });
+    expect(run.exitCode).toBe(0);
+    const rows = await rowsOf(bucket, 'US');
+    const fd = rows.filter((row) => row.publisher === 'house-fd');
+    // The Member's filing links by seat and nickname; the officer and the other name do not.
+    expect(fd.map((row) => [row.source_key, row.person_key, row.match_basis])).toEqual([
+      ['doc:house-fd:20000001', ROBERT, 'state_district_name'],
+    ]);
+    expect(fd[0]).toMatchObject({
+      family: 'financial_disclosure',
+      kind: 'periodic_transaction_report',
+      quote: null,
+      filing_type_code: 'P',
+      document_url: 'https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20000001.pdf',
+      source_url: 'https://disclosures-clerk.house.gov/public_disc/financial-pdfs/2026FD.zip',
+      checked_at: NOW,
+    });
+    const ethics = rows.filter((row) => row.family === 'ethics');
+    const one = ethics.find((row) => row.quote_text_sha256 === sha256(TEXT_ONE));
+    expect(one).toMatchObject({ person_key: ROBERT, quote: QUOTE_ONE, match_basis: 'title_name' });
+    // Two people named in one document each get a row of it, with the person in the key.
+    const two = ethics.filter((row) => row.quote_text_sha256 === sha256(TEXT_TWO));
+    expect(two.map((row) => row.person_key).sort()).toEqual([ANN, ROBERT].sort());
+    const twoId = two[0]?.source_key.split(':')[2]?.split('.')[0] ?? '';
+    expect(two.map((row) => row.source_key).sort()).toEqual(
+      [ANN, ROBERT].map((key) => `doc:house-ethics:${documentIdFor(twoId, key, true)}`).sort(),
+    );
+    // The statement whose text never names Fixturewell writes no row for her.
+    expect(ethics.filter((row) => row.person_key === ANN)).toHaveLength(1);
+    expect(ethics.find((row) => row.publisher === 'senate-ethics')).toMatchObject({
+      person_key: LEE,
+      kind: 'public_letter',
+    });
+    for (const row of rows) {
+      expect(BPersonDocumentSchema.safeParse(row).success).toBe(true);
+      if (row.quote !== null) expect(row.quote.length).toBeGreaterThanOrEqual(20);
+    }
+    // The texts the quotes ground in, each once.
+    const texts: string[] = [];
+    for await (const row of readStageRows(
+      bucket,
+      DOCUMENTS_STAGE,
+      'US',
+      DOCUMENT_TEXTS_FILE,
+      DocumentTextRowSchema,
+    )) {
+      expect(sha256(row.text)).toBe(row.sha256);
+      for (const ethicsRow of ethics.filter((e) => e.quote_text_sha256 === row.sha256)) {
+        expect(row.text.includes(ethicsRow.quote ?? '\u0000')).toBe(true);
+      }
+      texts.push(row.sha256);
+    }
+    expect(texts.sort()).toEqual([...new Set(ethics.map((r) => r.quote_text_sha256))].sort());
+    const report = await jsonOf(bucket, 'US', DOCUMENTS_REPORT_FILE, DocumentsReportSchema);
+    const fdCounts = report?.sources.find((source) => source.id === 'house-fd')?.counts;
+    expect(fdCounts).toMatchObject({
+      filings: 3,
+      unlinked_no_seat: 1,
+      unlinked_name_disagrees: 1,
+      linked_state_district_name: 1,
+    });
+    // The filing whose seat named a Member with another name is listed by DocID under M1.
+    expect(report?.name_disagrees).toEqual({ m1: ['20000003'], m2: [] });
+    const houseCounts = report?.sources.find((source) => source.id === 'house-ethics')?.counts;
+    expect(houseCounts?.no_quote).toBe(1);
+    expect(await jsonOf(bucket, 'US', DOCUMENTS_QUEUE_FILE, DocumentsQueueSchema)).toEqual({
+      scope: 'US',
+      proposals: [],
+    });
+    // The change-test state is written after the output: hashes and ids, no name.
+    const state = await bucket.getJson(documentsStateKey('house-ethics'), DocumentsStateSchema);
+    expect(state?.listings).toHaveLength(1);
+    expect(JSON.stringify(state)).not.toContain('Fixtureson');
+    const fdState = await bucket.getJson(documentsStateKey('house-fd'), DocumentsStateSchema);
+    expect(fdState?.editions['2026']).toBe('2026-12-01');
+    // Logs carry counts, never a name.
+    expect(JSON.stringify(lines)).not.toContain('Fixturewell');
+    const meta = await readStageMeta(bucket, DOCUMENTS_STAGE, 'US');
+    expect(Object.keys(meta?.datasets ?? {}).sort()).toEqual([
+      'house-ethics',
+      'house-fd',
+      'senate-ethics',
+    ]);
+  });
+
+  it("a candidate report whose seat's filed candidate has another name is listed under M2", async () => {
+    const bucket = createMemoryBucket();
+    const { deps } = fixtureDocumentsDeps({
+      filings: [
+        ...fixtureFilings(),
+        fdFiling({
+          docId: '10000002',
+          filingType: 'C',
+          stateDistrict: 'ZZ07',
+          lastName: 'Fixturefar',
+          firstName: 'Jordan',
+        }),
+        fdFiling({
+          docId: '10000001',
+          filingType: 'C',
+          stateDistrict: 'ZZ07',
+          lastName: 'Fixturefield',
+          firstName: 'Morgan',
+        }),
+      ],
+      over: {
+        fdKinds: {
+          ...FD_KIND_BY_CODE,
+          C: { kind: 'candidate_report', title: 'Fixture Candidate Report' },
+        },
+      },
+    });
+    const { ctx } = context(bucket);
+    const run = await runStage(makeDocumentsStage(deps, { ifChanged: false }), ctx, ['US'], {
+      dryRun: false,
+    });
+    expect(run.exitCode).toBe(0);
+    const report = await jsonOf(bucket, 'US', DOCUMENTS_REPORT_FILE, DocumentsReportSchema);
+    expect(report?.name_disagrees).toEqual({ m1: ['20000003'], m2: ['10000002'] });
+    // The candidate whose name agrees links through the filing key; the other links nobody.
+    const fd = (await rowsOf(bucket, 'US')).filter((row) => row.publisher === 'house-fd');
+    expect(fd.map((row) => [row.source_key, row.person_key])).toEqual([
+      ['doc:house-fd:10000001', 'filing:fixture-zz-07-1'],
+      ['doc:house-fd:20000001', ROBERT],
+    ]);
+  });
+
+  it('--if-changed with every edition unchanged runs nothing and prints changed=false', async () => {
+    const bucket = createMemoryBucket();
+    const first = fixtureDocumentsDeps();
+    const run = await runStage(
+      makeDocumentsStage(first.deps, { ifChanged: true }),
+      context(bucket).ctx,
+      ['US'],
+      { dryRun: false },
+    );
+    // No state yet: the scope runs.
+    expect(run.summaries[0]?.status).toBe('done');
+    const meta = await readStageMeta(bucket, DOCUMENTS_STAGE, 'US');
+    const again = fixtureDocumentsDeps();
+    const second = await runStage(
+      makeDocumentsStage(again.deps, { ifChanged: true }),
+      context(bucket, LATER).ctx,
+      ['US'],
+      { dryRun: false },
+    );
+    expect(second.exitCode).toBe(0);
+    expect(second.summaries[0]?.status).toBe('skipped');
+    // Only the current year's index and the listings' first pages were checked; nothing was read.
+    expect(again.calls.houseFdYears).toEqual([[2026]]);
+    expect(again.calls.checks).toBe(2);
+    expect(again.calls.fullReads).toBe(0);
+    expect(await readStageMeta(bucket, DOCUMENTS_STAGE, 'US')).toEqual(meta);
+    // A changed listing runs the scope again.
+    const changed = fixtureDocumentsDeps({ houseListing: 'fixture listing v2' });
+    const third = await runStage(
+      makeDocumentsStage(changed.deps, { ifChanged: true }),
+      context(bucket, LATER).ctx,
+      ['US'],
+      { dryRun: false },
+    );
+    expect(third.summaries[0]?.status).toBe('done');
+    expect(changed.calls.fullReads).toBe(2);
+  });
+
+  it('a refusal writes no rows for that source and keeps its state', async () => {
+    const bucket = createMemoryBucket();
+    const { deps } = fixtureDocumentsDeps({
+      over: {
+        readSenateEthics: () =>
+          Promise.resolve({
+            documents: [],
+            listings: [],
+            seen: [],
+            changed: false,
+            counts: {
+              listingPages: 0,
+              entries: 0,
+              noMember: 0,
+              fetched: 0,
+              reused: 0,
+              scanned: 0,
+              unreadable: 0,
+            },
+            faults: ['refused'],
+          }),
+      },
+    });
+    const run = await runStage(
+      makeDocumentsStage(deps, { ifChanged: false }),
+      context(bucket).ctx,
+      ['US'],
+      { dryRun: false },
+    );
+    expect(run.exitCode).toBe(0);
+    expect((await rowsOf(bucket, 'US')).some((row) => row.publisher === 'senate-ethics')).toBe(
+      false,
+    );
+    const report = await jsonOf(bucket, 'US', DOCUMENTS_REPORT_FILE, DocumentsReportSchema);
+    expect(report?.sources.find((s) => s.id === 'senate-ethics')?.faults).toEqual(['refused']);
+    const meta = await readStageMeta(bucket, DOCUMENTS_STAGE, 'US');
+    expect(meta?.datasets['senate-ethics']).toBeUndefined();
+  });
+});
+
+describe('records-documents for WA', () => {
+  it('a reviewed alias links the final order and the statement; an officeholder with no alias is proposed', async () => {
+    const bucket = createMemoryBucket();
+    const { deps } = fixtureDocumentsDeps();
+    const run = await runStage(
+      makeDocumentsStage(deps, { ifChanged: false }),
+      context(bucket).ctx,
+      ['WA'],
+      { dryRun: false },
+    );
+    expect(run.exitCode).toBe(0);
+    const rows = await rowsOf(bucket, 'WA');
+    expect(rows.map((row) => [row.publisher, row.kind, row.person_key, row.match_basis])).toEqual([
+      ['wa-pdc-enforcement-attachments', 'state_final_order', CASEY, 'reviewed_alias'],
+      ['wa-pdc-f1', 'statement_of_economic_interest', CASEY, 'reviewed_alias'],
+    ]);
+    expect(rows[0]).toMatchObject({
+      scope: 'WA',
+      disposition: 'Resolved through Statement of Understanding (SOU)',
+    });
+    const queue = await jsonOf(bucket, 'WA', DOCUMENTS_QUEUE_FILE, DocumentsQueueSchema);
+    expect(queue?.proposals).toEqual([
+      {
+        name: 'Drew Fixturemont',
+        publisher: 'wa-pdc-enforcement',
+        basis: 'name_tokens',
+        documents: 1,
+        candidates: [
+          { person_key: DREW, name: 'Drew Fixturemont', shared_tokens: ['DREW', 'FIXTUREMONT'] },
+        ],
+      },
+    ]);
+  });
+});

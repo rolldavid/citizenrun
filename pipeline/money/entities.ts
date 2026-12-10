@@ -85,6 +85,8 @@ export type EntityInputs = {
     { cycle: number; channel: 'direct' | 'independent' | 'earmarked'; cents: number }
   >;
   ruleM: FundingFiles['ruleM'];
+  /** Committees with a topic hit or a listed or withdrawn topic decision (PIPE-money-topics). */
+  topicCommitteeIds: ReadonlySet<string>;
   now: string;
 };
 
@@ -251,6 +253,46 @@ function transferPairs(transfers: readonly CommitteeTxnRow[]): TransferPair[] {
   );
 }
 
+/**
+ * A committee's connected organisation and where it was read: `bulk_cm` when the master's field
+ * is filled, else `api`, else `form1` (not for a joint fundraising representative). A joint
+ * fundraising or candidate committee named in the field is ignored. The one rule `buildEntities`
+ * and the topic step share.
+ */
+export function connectedOrgResolver(
+  inputs: Pick<EntityInputs, 'cm' | 'apiNames' | 'form1'>,
+): (row: CmRow) => { name: string; source: 'bulk_cm' | 'api' | 'form1' } | null {
+  const notAnOrganisation = new Set<string>();
+  for (const row of inputs.cm.values()) {
+    if (row.designation === 'J' || (row.type !== null && CANDIDATE_TYPES.has(row.type))) {
+      notAnOrganisation.add(nameKey(row.name));
+    }
+  }
+  const usableOrg = (value: string | null | undefined): string | null => {
+    const name = orgName(value);
+    return name === null || notAnOrganisation.has(nameKey(name)) ? null : name;
+  };
+  return (row) => {
+    const id = row.committeeId;
+    const form1 = inputs.form1.get(id) ?? null;
+    const relationship =
+      form1?.relationship === null || form1 === null ? null : relationshipOf(form1.relationship);
+    const bulk = usableOrg(row.connectedOrgName);
+    if (bulk !== null) {
+      return { name: bulk, source: 'bulk_cm' };
+    }
+    const api = inputs.apiNames === null ? null : usableOrg(inputs.apiNames.get(id));
+    if (api !== null) {
+      return { name: api, source: 'api' };
+    }
+    const fromForm1 =
+      form1 === null || relationship === 'joint_fundraising_representative'
+        ? null
+        : usableOrg(form1.connectedOrgName);
+    return fromForm1 === null ? null : { name: fromForm1, source: 'form1' };
+  };
+}
+
 /** Builds the entities, their names, groups and links, the receipts mix and the queues. */
 export function buildEntities(inputs: EntityInputs): EntityBuild {
   const buildDate = inputs.now.slice(0, 10);
@@ -275,17 +317,7 @@ export function buildEntities(inputs: EntityInputs): EntityBuild {
   const nameOf = (id: string, cycle: number): string | null =>
     inputs.cm.get(`${String(cycle)}|${id}`)?.name ?? masterOf(id)?.name ?? null;
 
-  // A joint fundraising or candidate committee named as the connected organisation is ignored.
-  const notAnOrganisation = new Set<string>();
-  for (const row of inputs.cm.values()) {
-    if (row.designation === 'J' || (row.type !== null && CANDIDATE_TYPES.has(row.type))) {
-      notAnOrganisation.add(nameKey(row.name));
-    }
-  }
-  const usableOrg = (value: string | null | undefined): string | null => {
-    const name = orgName(value);
-    return name === null || notAnOrganisation.has(nameKey(name)) ? null : name;
-  };
+  const connectedOrgOf = connectedOrgResolver(inputs);
 
   const platformEntry = new Map(inputs.platforms.map((p) => [p.entity, p]));
   const groupOf = new Map<string, FundingFiles['groups'][number]>();
@@ -366,6 +398,13 @@ export function buildEntities(inputs: EntityInputs): EntityBuild {
   }
   for (const entity of groupOf.keys()) {
     committees.add(entity.slice(4));
+  }
+  // From 15, every committee on a topic list or in a topic queue that `cm` holds (a committee it
+  // does not hold is already queued `committee_unknown` by the topic step).
+  for (const id of inputs.topicCommitteeIds) {
+    if (masterOf(id) !== null) {
+      committees.add(id);
+    }
   }
 
   type OrgFact = { name: string; sourceUrl: string; quote: string };
@@ -477,20 +516,7 @@ export function buildEntities(inputs: EntityInputs): EntityBuild {
     const form1 = inputs.form1.get(id) ?? null;
     const relationship =
       form1?.relationship === null || form1 === null ? null : relationshipOf(form1.relationship);
-    let connected: { name: string; source: 'bulk_cm' | 'api' | 'form1' } | null = null;
-    const bulk = usableOrg(row.connectedOrgName);
-    const api = inputs.apiNames === null ? null : usableOrg(inputs.apiNames.get(id));
-    const fromForm1 =
-      form1 === null || relationship === 'joint_fundraising_representative'
-        ? null
-        : usableOrg(form1.connectedOrgName);
-    if (bulk !== null) {
-      connected = { name: bulk, source: 'bulk_cm' };
-    } else if (api !== null) {
-      connected = { name: api, source: 'api' };
-    } else if (fromForm1 !== null) {
-      connected = { name: fromForm1, source: 'form1' };
-    }
+    const connected = connectedOrgOf(row);
     const identity = `CMTE_ID=${id}|CMTE_NM=${row.name}|CMTE_TP=${row.type}|CMTE_DSGN=${row.designation}|ORG_TP=${row.orgType ?? ''}`;
     const proof = (sourceUrl: string, quote = identity) => ({
       source_url: sourceUrl,

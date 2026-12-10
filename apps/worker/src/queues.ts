@@ -7,6 +7,7 @@ import { createJobContext } from './context.ts';
 import type { JobContext, WorkerRuntime } from './context.ts';
 import { accountDelete } from './jobs/account/delete.ts';
 import { accountExport } from './jobs/account/export.ts';
+import { aiLedgerSyncJob } from './jobs/ai/ledger-sync.ts';
 import { fieldReportsExport } from './jobs/bundle/field-reports-export.ts';
 import { bundleLoad } from './jobs/bundle/load.ts';
 import { bundlePoll } from './jobs/bundle/poll.ts';
@@ -17,6 +18,8 @@ import { dataOpsIngest } from './jobs/data-ops/ingest.ts';
 import { dataOpsSaveCopy } from './jobs/data-ops/save-copy.ts';
 import { uploadsCleanup } from './jobs/cleanup/uploads-cleanup.ts';
 import { dbSizeCheck } from './jobs/db/size-check.ts';
+import { legalDestroyJob } from './jobs/legal/destroy.ts';
+import { legalHoldJob } from './jobs/legal/hold.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
 import { mediaProcessVideo } from './jobs/media/process-video.ts';
 import { moderatePhoto } from './jobs/moderate/photo.ts';
@@ -34,6 +37,7 @@ import { connectionsCheckJob } from './jobs/ops/connections-check.ts';
 import { costCheckJob } from './jobs/ops/cost-check.ts';
 import { opsDeadJob } from './jobs/ops/dead.ts';
 import { opsHeartbeatJob } from './jobs/ops/heartbeat.ts';
+import { replayLogJob } from './jobs/ops/replay-log.ts';
 import { moneyLoad } from './jobs/records/money-load.ts';
 import { moneyPoll } from './jobs/records/money-poll.ts';
 import { recordNoticesSend } from './jobs/records/record-notices-send.ts';
@@ -91,7 +95,11 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   moderateRelease,
   moderatePhoto,
   moderateSweep,
+  legalHoldJob,
+  legalDestroyJob,
   reportsSla,
+  aiLedgerSyncJob,
+  replayLogJob,
   moneyPoll,
   moneyLoad,
   recordReportsExport,
@@ -226,8 +234,8 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     key: '',
     missed: 'skip',
   },
-  // The removal requests' 12-hour and 2-hour reminders and their daily overdue alert (D-353).
-  // The key is also the singleton key, so a queued hourly run never refuses the digest.
+  // The 24-hour report clock and the removal requests' 48-hour and business-day clocks (T:963,
+  // D-353). The key is also the singleton key, so a queued hourly run never refuses the digest.
   {
     id: 'S-reports.sla.hourly',
     queue: 'reports.sla',
@@ -244,6 +252,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     data: { scope: 'digest' },
     key: 'digest',
     missed: 'once',
+  },
+  // Hourly: the worker's AI spend to the ledger file and the pipeline's total to its counter (D-283).
+  {
+    id: 'S-ai.ledger-sync',
+    queue: 'ai.ledger-sync',
+    cron: '20 * * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
   },
   // Hourly; a weekly money bundle is loaded within the hour of its publication.
   {

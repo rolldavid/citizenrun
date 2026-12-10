@@ -1,5 +1,5 @@
 import { insertMoneyScope, setRecordScopeRule } from '@citizenrun/db/testing';
-import { fundingShown } from '@citizenrun/shared/record';
+import { documentsShown, fundingShown } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
@@ -26,7 +26,12 @@ async function setFunding(enabled: boolean): Promise<void> {
 describe('resolveRecordContext', () => {
   it('funding is off with the migration rows', async () => {
     const ctx = await context();
-    expect(ctx.switches).toEqual({ fundingOn: false, recordsOn: false, topicLinesOn: false });
+    expect(ctx.switches).toEqual({
+      fundingOn: false,
+      recordsOn: false,
+      topicLinesOn: false,
+      disclosuresOn: false,
+    });
     expect(ctx.moneyScopes.size).toBe(0);
     expect(fundingShown(ctx, 'federal')).toBe(false);
   });
@@ -66,7 +71,12 @@ describe('resolveRecordContext', () => {
 
   it('the record switches and scope rules are read', async () => {
     const before = await context();
-    expect(before.switches).toEqual({ fundingOn: false, recordsOn: false, topicLinesOn: false });
+    expect(before.switches).toEqual({
+      fundingOn: false,
+      recordsOn: false,
+      topicLinesOn: false,
+      disclosuresOn: false,
+    });
     expect(before.scopeRules.size).toBe(57);
     expect(before.scopeRules.get('NC')).toEqual({ lists: 'on', directions: 'off' });
     expect(before.scopeRules.get('LA')).toEqual({ lists: 'on', directions: 'off' });
@@ -78,14 +88,38 @@ describe('resolveRecordContext', () => {
     // Within 30 seconds of the change the cached values stay.
     testApp.deps.clock.advance(29_999);
     const cached = await context();
-    expect(cached.switches).toEqual({ fundingOn: false, recordsOn: false, topicLinesOn: false });
+    expect(cached.switches).toEqual({
+      fundingOn: false,
+      recordsOn: false,
+      topicLinesOn: false,
+      disclosuresOn: false,
+    });
     expect(cached.scopeRules.get('NC')).toEqual({ lists: 'on', directions: 'off' });
     // After 30 seconds the new ones show.
     testApp.deps.clock.advance(1);
     const after = await context();
-    expect(after.switches).toEqual({ fundingOn: false, recordsOn: true, topicLinesOn: true });
+    expect(after.switches).toEqual({
+      fundingOn: false,
+      recordsOn: true,
+      topicLinesOn: true,
+      disclosuresOn: false,
+    });
     expect(after.scopeRules.get('NC')).toEqual({ lists: 'on', directions: 'on' });
     expect(after.scopeRules.get('US')).toEqual({ lists: 'on', directions: 'off' });
+  });
+
+  it('disclosures_on is read as the fourth switch and shows documents only when on', async () => {
+    const off = await context();
+    expect(off.switches.disclosuresOn).toBe(false);
+    expect(documentsShown(off, true)).toBe(false);
+    await testApp.deps.db.execute(
+      sql`update app_flags set enabled = true where key = 'disclosures_on'`,
+    );
+    testApp.deps.clock.advance(30_000);
+    const on = await context();
+    expect(on.switches.disclosuresOn).toBe(true);
+    expect(documentsShown(on, true)).toBe(true);
+    expect(documentsShown(on, false)).toBe(false);
   });
 
   it("records and topic lines are off with the migration's rows", async () => {

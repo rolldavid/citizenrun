@@ -7,12 +7,14 @@ import {
   BMeasureSponsorSchema,
   BMeasureVersionSchema,
   BMemberVoteSchema,
+  BPersonDocumentSchema,
   BPersonQuoteSchema,
   BPositionClaimSchema,
   BRecordBodyMemberSchema,
   BRecordBodySchema,
   BRollCallSchema,
   RECORDS_FILE_PART,
+  RECORDS_FILES_R16,
   RECORDS_FILES_R7,
   RECORDS_ROW_SCHEMAS,
 } from './records-schemas.ts';
@@ -288,7 +290,45 @@ const REPORT_RESOLUTION = {
   checked_at: AT,
 };
 
-const VALID: Record<(typeof RECORDS_FILES_R7)[number], unknown> = {
+const ETHICS_DOCUMENT = {
+  source_key: 'doc:house-ethics:fixture-statement-1',
+  person_key: PERSON,
+  scope: 'US',
+  family: 'ethics',
+  kind: 'committee_statement',
+  publisher: 'house-ethics',
+  title: 'Statement of the Fixture Committee regarding Fixture Member One',
+  quote: 'The Committee closed its review of Fixture Member One without further action.',
+  report_year: null,
+  filed_on: null,
+  published_on: DAY,
+  disposition: null,
+  filing_type_code: null,
+  document_url: 'https://ethics.example.test/statements/1.pdf',
+  source_url: 'https://ethics.example.test/statements',
+  match_basis: 'title_name',
+  checked_at: AT,
+  quote_text_sha256: SHA,
+};
+const DISCLOSURE_DOCUMENT = {
+  ...ETHICS_DOCUMENT,
+  source_key: 'doc:house-fd:10012345',
+  family: 'financial_disclosure',
+  kind: 'annual_report',
+  publisher: 'house-fd',
+  title: 'FD Original',
+  quote: null,
+  report_year: 2025,
+  filed_on: '2026-05-15',
+  published_on: null,
+  filing_type_code: 'O',
+  document_url: 'https://disclosures.example.test/2026/10012345.pdf',
+  source_url: 'https://disclosures.example.test/2026FD.zip',
+  match_basis: 'state_district_name',
+  quote_text_sha256: null,
+};
+
+const VALID: Record<(typeof RECORDS_FILES_R16)[number], unknown> = {
   record_bodies: BODY,
   issue_families: FAMILY_ROW,
   measures: MEASURE_ROW,
@@ -303,6 +343,7 @@ const VALID: Record<(typeof RECORDS_FILES_R7)[number], unknown> = {
   label_changes: LABEL_CHANGE,
   override_resolutions: OVERRIDE_RESOLUTION,
   record_report_resolutions: REPORT_RESOLUTION,
+  person_documents: ETHICS_DOCUMENT,
 };
 
 /** The issue messages of a failed parse; [] when it passes. */
@@ -512,10 +553,35 @@ describe('key sets equal the columns', () => {
         'replaced_by_key',
       ],
     ],
+    [
+      'person_documents',
+      BPersonDocumentSchema,
+      [
+        'source_key',
+        'person_key',
+        'scope',
+        'family',
+        'kind',
+        'publisher',
+        'title',
+        'quote',
+        'report_year',
+        'filed_on',
+        'published_on',
+        'disposition',
+        'filing_type_code',
+        'document_url',
+        'source_url',
+        'match_basis',
+        'checked_at',
+        // bundle-only: the text the quote grounds in
+        'quote_text_sha256',
+      ],
+    ],
   ];
 
-  it('covers the eleven tables', () => {
-    expect(COLUMNS).toHaveLength(11);
+  it('covers the twelve tables', () => {
+    expect(COLUMNS).toHaveLength(12);
   });
 
   it.each(COLUMNS)('%s', (_table, schema, columns) => {
@@ -560,7 +626,7 @@ describe('no private field exists', () => {
 });
 
 describe('one valid row per schema parses', () => {
-  it.each(RECORDS_FILES_R7.map((file) => [file]))('%s', (file) => {
+  it.each(RECORDS_FILES_R16.map((file) => [file]))('%s', (file) => {
     expect(messages(RECORDS_ROW_SCHEMAS[file], VALID[file])).toEqual([]);
   });
 
@@ -616,7 +682,7 @@ describe('one valid row per schema parses', () => {
   });
 
   it('every schema is strict', () => {
-    for (const file of RECORDS_FILES_R7) {
+    for (const file of RECORDS_FILES_R16) {
       const row = VALID[file] as Record<string, unknown>;
       expect(RECORDS_ROW_SCHEMAS[file].safeParse({ ...row, extra: 1 }).success, file).toBe(false);
     }
@@ -964,6 +1030,110 @@ describe('quote refinements', () => {
   });
 });
 
+describe('person document refinements', () => {
+  it('a financial disclosure row and a state final order parse', () => {
+    expect(messages(BPersonDocumentSchema, DISCLOSURE_DOCUMENT)).toEqual([]);
+    expect(
+      messages(BPersonDocumentSchema, {
+        ...ETHICS_DOCUMENT,
+        source_key: 'doc:wa-pdc-enforcement:12345',
+        publisher: 'wa-pdc-enforcement',
+        scope: 'WA',
+        kind: 'state_final_order',
+        disposition: 'Stipulation and order entered',
+        match_basis: 'reviewed_alias',
+      }),
+    ).toEqual([]);
+  });
+
+  failsWith([
+    [
+      'person_documents_quote_check',
+      BPersonDocumentSchema,
+      { ...ETHICS_DOCUMENT, quote: null, quote_text_sha256: null },
+    ],
+    [
+      'person_documents_quote_check',
+      BPersonDocumentSchema,
+      { ...ETHICS_DOCUMENT, quote: 'Too short a quote.' },
+    ],
+    [
+      'person_documents_quote_check',
+      BPersonDocumentSchema,
+      {
+        ...DISCLOSURE_DOCUMENT,
+        quote: 'A disclosure never carries a sentence of the filing.',
+        quote_text_sha256: SHA,
+      },
+    ],
+    [
+      'person_documents_kind_check',
+      BPersonDocumentSchema,
+      { ...DISCLOSURE_DOCUMENT, kind: 'committee_report' },
+    ],
+    [
+      'person_documents_disposition_check',
+      BPersonDocumentSchema,
+      { ...ETHICS_DOCUMENT, disposition: 'Dismissed' },
+    ],
+    [
+      'source_key must be the document key of its publisher',
+      BPersonDocumentSchema,
+      { ...ETHICS_DOCUMENT, source_key: 'doc:senate-ethics:fixture-statement-1' },
+    ],
+    [
+      'person_documents_source_key_check',
+      BPersonDocumentSchema,
+      { ...ETHICS_DOCUMENT, source_key: 'doc:house-ethics:a/b' },
+    ],
+    [
+      'quote_text_sha256 must name the text of a quote, and only then',
+      BPersonDocumentSchema,
+      { ...ETHICS_DOCUMENT, quote_text_sha256: null },
+    ],
+  ]);
+
+  it('an ethics row without a quote is refused', () => {
+    expect(BPersonDocumentSchema.safeParse({ ...ETHICS_DOCUMENT, quote: null }).success).toBe(
+      false,
+    );
+  });
+
+  it('a disclosure row with a quote is refused', () => {
+    expect(
+      BPersonDocumentSchema.safeParse({
+        ...DISCLOSURE_DOCUMENT,
+        quote: 'A disclosure never carries a sentence of the filing.',
+      }).success,
+    ).toBe(false);
+  });
+
+  it('an http URL is refused', () => {
+    for (const field of ['document_url', 'source_url'] as const) {
+      const row = { ...DISCLOSURE_DOCUMENT, [field]: 'http://disclosures.example.test/a.pdf' };
+      expect(BPersonDocumentSchema.safeParse(row).success, field).toBe(false);
+    }
+  });
+
+  it('an unknown kind is refused', () => {
+    for (const kind of ['gift_travel_report', 'score', '']) {
+      expect(BPersonDocumentSchema.safeParse({ ...ETHICS_DOCUMENT, kind }).success, kind).toBe(
+        false,
+      );
+    }
+  });
+
+  it('no field holds an amount, an asset or a transaction', () => {
+    const names = Object.keys(BPersonDocumentSchema.shape);
+    for (const word of ['amount', 'cents', 'asset', 'transaction', 'value', 'spouse']) {
+      expect(
+        names.filter((name) => name.includes(word)),
+        word,
+      ).toEqual([]);
+    }
+  });
+});
+
 describe('files and parts', () => {
   it('RECORDS_FILES_R7 has 14 names in load order', () => {
     expect([...RECORDS_FILES_R7]).toEqual([
@@ -1002,8 +1172,13 @@ describe('files and parts', () => {
     expect(byPart('none')).toHaveLength(6);
   });
 
+  it('RECORDS_FILES_R16 is revision 7 then person_documents, unparted', () => {
+    expect([...RECORDS_FILES_R16]).toEqual([...RECORDS_FILES_R7, 'person_documents']);
+    expect(RECORDS_FILE_PART.person_documents).toBe('none');
+  });
+
   it('every name has a schema', () => {
-    expect(Object.keys(RECORDS_ROW_SCHEMAS)).toEqual([...RECORDS_FILES_R7]);
-    expect(Object.keys(RECORDS_FILE_PART)).toEqual([...RECORDS_FILES_R7]);
+    expect(Object.keys(RECORDS_ROW_SCHEMAS)).toEqual([...RECORDS_FILES_R16]);
+    expect(Object.keys(RECORDS_FILE_PART)).toEqual([...RECORDS_FILES_R16]);
   });
 });

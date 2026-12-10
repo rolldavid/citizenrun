@@ -53,7 +53,42 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-506'
       quote: 'The Governor and Lieutenant Governor shall be elected on the partisan ballot.'
       citation: 'Neb. Rev. Stat. 32-506'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-15'
+        quote: 'Every bill passed by the Legislature, before it becomes a law, shall be presented to the Governor. If he approves he shall sign it, and thereupon it shall become a law, but if he does not approve or reduces any item or items of appropriations, he shall return it with his objections to the Legislature'
+        citation: 'Neb. Const. art. IV, sec. 15'
+      - power: 'assessment-appeals'
+        relevance: 1
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-28'
+        quote: 'The members of the commission shall be appointed by the Governor as provided by law. The commission shall have power to review and equalize assessments of property for taxation within the state'
+        citation: 'Neb. Const. art. IV, sec. 28'
+      - power: 'public-fund-investment'
+        relevance: 1
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=72-1237'
+        quote: 'The council shall consist of five members, appointed by the Governor with the approval of the Legislature.'
+        citation: 'Neb. Rev. Stat. 72-1237(1)'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=72-1237'
+        quote: 'The council shall consist of five members, appointed by the Governor with the approval of the Legislature.'
+        citation: 'Neb. Rev. Stat. 72-1237(1)'
+      - power: 'oil-gas-permits'
+        relevance: 1
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=57-904'
+        quote: 'There is hereby established the Nebraska Oil and Gas Conservation Commission. The commission shall consist of three members to be appointed by the Governor.'
+        citation: 'Neb. Rev. Stat. 57-904'
+      - power: 'utility-resource-plans'
+        relevance: 1
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=70-1003'
+        quote: 'Members of the board shall be appointed by the Governor subject to the approval of the Legislature.'
+        citation: 'Neb. Rev. Stat. 70-1003(1)(b)'
+      - power: 'state-land-leasing'
+        relevance: 1
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=VII-6'
+        quote: 'The general management of all lands set apart for educational purposes shall be vested, under the direction of the Legislature, in a board of five members to be known as the Board of Educational Lands and Funds. The members shall be appointed by the Governor, subject to the approval of the Legislature'
+        citation: 'Neb. Const. art. VII, sec. 6'
     pay: null
     pay_range: null
     benefits: null
@@ -113,7 +148,12 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-506'
       quote: 'The Governor and Lieutenant Governor shall be elected on the partisan ballot.'
       citation: 'Neb. Rev. Stat. 32-506'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=III-10'
+        quote: 'The Lieutenant Governor shall preside, but shall vote only when the Legislature is equally divided.'
+        citation: 'Neb. Const. art. III, sec. 10'
     pay: null
     pay_range: null
     benefits: null
@@ -173,7 +213,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-507'
       quote: 'Such officers shall be elected on the partisan ballot.'
       citation: 'Neb. Rev. Stat. 32-507'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-202'
+        quote: '(1) Supervise the conduct of primary and general elections in this state; (2) Provide training and support for election commissioners, county clerks, and other election officials in providing for day-to-day operations of the office, registration of voters, and the conduct of elections;'
+        citation: 'Neb. Rev. Stat. 32-202(1), (2)'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-201'
+        quote: 'The Secretary of State shall decide disputed points of election law. The decisions shall have the force of law until changed by the courts.'
+        citation: 'Neb. Rev. Stat. 32-201'
     pay: null
     pay_range: null
     benefits: null
@@ -218,7 +268,12 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-507'
       quote: 'Such officers shall be elected on the partisan ballot.'
       citation: 'Neb. Rev. Stat. 32-507'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=84-204'
+        quote: 'The Attorney General and the Department of Justice shall have the same powers and prerogatives in each of the several counties of the state as the county attorneys have in their respective counties.'
+        citation: 'Neb. Rev. Stat. 84-204'
     pay: null
     pay_range: null
     benefits: null
@@ -267,7 +322,12 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-507'
       quote: 'Such officers shall be elected on the partisan ballot.'
       citation: 'Neb. Rev. Stat. 32-507'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-2301'
+        quote: 'The State Treasurer shall deposit, and at all times keep on deposit for safekeeping, in the state or national banks, or some of them doing business in this state and of approved standing and responsibility, the amount of money in his or her hands belonging to the several current funds in the state treasury.'
+        citation: 'Neb. Rev. Stat. 77-2301(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -349,7 +409,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
       quote: 'The commissioners shall be elected on the partisan ballot.'
       citation: 'Neb. Rev. Stat. 32-509(1)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=66-1804'
+        quote: 'The commission shall have full power, authority, and jurisdiction to regulate natural gas public utilities and may do all things necessary and convenient for the exercise of such power, authority, and jurisdiction.'
+        citation: 'Neb. Rev. Stat. 66-1804(1)'
+      - power: 'oil-gas-permits'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=57-1407'
+        quote: 'An application under the Major Oil Pipeline Siting Act shall be approved if the proposed route of the major oil pipeline is determined by the Public Service Commission to be in the public interest.'
+        citation: 'Neb. Rev. Stat. 57-1407(4)'
     pay: null
     pay_range: null
     benefits: null
@@ -396,7 +466,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
       quote: 'The commissioners shall be elected on the partisan ballot.'
       citation: 'Neb. Rev. Stat. 32-509(1)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=66-1804'
+        quote: 'The commission shall have full power, authority, and jurisdiction to regulate natural gas public utilities and may do all things necessary and convenient for the exercise of such power, authority, and jurisdiction.'
+        citation: 'Neb. Rev. Stat. 66-1804(1)'
+      - power: 'oil-gas-permits'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=57-1407'
+        quote: 'An application under the Major Oil Pipeline Siting Act shall be approved if the proposed route of the major oil pipeline is determined by the Public Service Commission to be in the public interest.'
+        citation: 'Neb. Rev. Stat. 57-1407(4)'
     pay: null
     pay_range: null
     benefits: null
@@ -443,7 +523,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
       quote: 'The commissioners shall be elected on the partisan ballot.'
       citation: 'Neb. Rev. Stat. 32-509(1)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=66-1804'
+        quote: 'The commission shall have full power, authority, and jurisdiction to regulate natural gas public utilities and may do all things necessary and convenient for the exercise of such power, authority, and jurisdiction.'
+        citation: 'Neb. Rev. Stat. 66-1804(1)'
+      - power: 'oil-gas-permits'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=57-1407'
+        quote: 'An application under the Major Oil Pipeline Siting Act shall be approved if the proposed route of the major oil pipeline is determined by the Public Service Commission to be in the public interest.'
+        citation: 'Neb. Rev. Stat. 57-1407(4)'
     pay: null
     pay_range: null
     benefits: null
@@ -490,7 +580,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
       quote: 'The commissioners shall be elected on the partisan ballot.'
       citation: 'Neb. Rev. Stat. 32-509(1)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=66-1804'
+        quote: 'The commission shall have full power, authority, and jurisdiction to regulate natural gas public utilities and may do all things necessary and convenient for the exercise of such power, authority, and jurisdiction.'
+        citation: 'Neb. Rev. Stat. 66-1804(1)'
+      - power: 'oil-gas-permits'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=57-1407'
+        quote: 'An application under the Major Oil Pipeline Siting Act shall be approved if the proposed route of the major oil pipeline is determined by the Public Service Commission to be in the public interest.'
+        citation: 'Neb. Rev. Stat. 57-1407(4)'
     pay: null
     pay_range: null
     benefits: null
@@ -537,7 +637,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-509'
       quote: 'The commissioners shall be elected on the partisan ballot.'
       citation: 'Neb. Rev. Stat. 32-509(1)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=66-1804'
+        quote: 'The commission shall have full power, authority, and jurisdiction to regulate natural gas public utilities and may do all things necessary and convenient for the exercise of such power, authority, and jurisdiction.'
+        citation: 'Neb. Rev. Stat. 66-1804(1)'
+      - power: 'oil-gas-permits'
+        relevance: 3
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=57-1407'
+        quote: 'An application under the Major Oil Pipeline Siting Act shall be approved if the proposed route of the major oil pipeline is determined by the Public Service Commission to be in the public interest.'
+        citation: 'Neb. Rev. Stat. 57-1407(4)'
     pay: null
     pay_range: null
     benefits: null
@@ -593,7 +703,22 @@ legislature:
       citation: 'Neb. Const. art. III, sec. 7; Neb. Rev. Stat. 50-123.01'
     schedule: 'ne_legislature'
     track_set: 'ne_nonpartisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=III-1'
+        quote: 'The legislative authority of the state shall be vested in a Legislature consisting of one chamber.'
+        citation: 'Neb. Const. art. III, sec. 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=III-1'
+        quote: 'The legislative authority of the state shall be vested in a Legislature consisting of one chamber.'
+        citation: 'Neb. Const. art. III, sec. 1'
+      - power: 'state-land-leasing'
+        relevance: 1
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=VII-6'
+        quote: 'The general management of all lands set apart for educational purposes shall be vested, under the direction of the Legislature, in a board of five members to be known as the Board of Educational Lands and Funds. The members shall be appointed by the Governor, subject to the approval of the Legislature'
+        citation: 'Neb. Const. art. VII, sec. 6'
     eligibility:
       - kind: 'registered_voter'
         value: 'registered voter on the date of the general election'
@@ -610,7 +735,12 @@ legislature:
         source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=III-8'
         quote: 'No person shall be eligible to the office of member of the Legislature unless on the date of the general election at which he is elected, or on the date of his appointment he is a registered voter, has attained the age of twenty-one years and has resided within the district from which he is elected for the term of one year next before his election, unless he shall have been absent on the public business of the United States or of this State.'
         citation: 'Neb. Const. art. III, sec. 8'
-    job_restrictions: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold an office under the United States or a paid office under Nebraska'
+        source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=III-9'
+        quote: 'No person holding office under the authority of the United States, or any lucrative office under the authority of this state, shall be eligible to or have a seat in the Legislature.'
+        citation: 'Neb. Const. art. III, sec. 9'
 federal:
   us_house:
     partisan:

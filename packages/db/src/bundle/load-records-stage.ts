@@ -3,11 +3,11 @@ import type { CivicTable } from '@citizenrun/shared';
 import {
   KindBundleStatsSchema,
   MeasurePartSchema,
-  RECORDS_FILES_R7,
+  RECORDS_FILES_R16,
   RECORDS_FILE_PART,
   RECORDS_ROW_SCHEMAS,
 } from '@citizenrun/shared/kinds';
-import type { KindManifest, RecordsFileName } from '@citizenrun/shared/kinds';
+import type { KindManifest, RecordsBundleFileName } from '@citizenrun/shared/kinds';
 import { parseLabelChangeKey } from '@citizenrun/shared/funding';
 import {
   bodyMemberKey,
@@ -41,7 +41,7 @@ export const RECORDS_FAILURES_KEPT = 20; // PIPE-records-loader-gates: at most 2
 
 /** A staged line a gate or a check names. */
 export type RecordsGateFailure = {
-  readonly file: RecordsFileName;
+  readonly file: RecordsBundleFileName;
   readonly part: string;
   readonly line: number;
 };
@@ -52,10 +52,11 @@ export const RECORD_TARGET_TYPES: readonly string[] = [
   'measure_label',
   'claim',
   'person_quote',
+  'person_document',
 ];
 
 /** The files whose rows take `civicId(<file>, source_key)` (F1); the other four have no uuid. */
-const CIVIC_FILES: Readonly<Partial<Record<RecordsFileName, CivicTable>>> = {
+const CIVIC_FILES: Readonly<Partial<Record<RecordsBundleFileName, CivicTable>>> = {
   record_bodies: 'record_bodies',
   issue_families: 'issue_families',
   measures: 'measures',
@@ -66,10 +67,11 @@ const CIVIC_FILES: Readonly<Partial<Record<RecordsFileName, CivicTable>>> = {
   position_claims: 'position_claims',
   person_quotes: 'person_quotes',
   label_changes: 'label_changes',
+  person_documents: 'person_documents',
 };
 
-const BODY_FILES = RECORDS_FILES_R7.filter((file) => RECORDS_FILE_PART[file] === 'body');
-const MEASURE_FILES = RECORDS_FILES_R7.filter((file) => RECORDS_FILE_PART[file] === 'measure');
+const BODY_FILES = RECORDS_FILES_R16.filter((file) => RECORDS_FILE_PART[file] === 'body');
+const MEASURE_FILES = RECORDS_FILES_R16.filter((file) => RECORDS_FILE_PART[file] === 'measure');
 
 /** A manifest-level rejection: the gate and its detail. */
 export type ManifestRejection = { readonly gate: string; readonly detail: string };
@@ -94,15 +96,16 @@ export function recordsFailureDetail(
   return `${String(total)} failing rows: ${refs.join(', ')}`;
 }
 
-function isRecordsFile(name: string): name is RecordsFileName {
-  return (RECORDS_FILES_R7 as readonly string[]).includes(name);
+function isRecordsFile(name: string): name is RecordsBundleFileName {
+  return (RECORDS_FILES_R16 as readonly string[]).includes(name);
 }
 
 /**
  * The manifest checks of step 1 after the schema parse, in their order: kind, revision, bodies and
  * rule version, every file a records file with the part its kind takes and listed once, the two
- * unparted files every bundle carries, every body and measure part complete, then the pipeline's
- * own checks. Null when every check passes.
+ * unparted files every bundle carries, the document publishers and texts beside a person_documents
+ * file, every body and measure part complete, then the pipeline's own checks. Null when every
+ * check passes.
  */
 export function checkRecordsManifest(manifest: KindManifest): ManifestRejection | null {
   if (manifest.kind !== 'records') {
@@ -149,6 +152,15 @@ export function checkRecordsManifest(manifest: KindManifest): ManifestRejection 
       return { gate: 'schema_valid', detail: fileKey(name, '') };
     }
   }
+  // A person_documents file needs the publishers' hosts and the quotes' texts (records_gate_11).
+  if (seen.has(fileKey('person_documents', ''))) {
+    if (manifest.document_publishers === undefined) {
+      return { gate: 'schema_valid', detail: 'manifest document_publishers' };
+    }
+    if (manifest.document_texts === undefined) {
+      return { gate: 'schema_valid', detail: 'manifest document_texts' };
+    }
+  }
   for (const body of manifest.bodies) {
     const missing = BODY_FILES.find((name) => !seen.has(fileKey(name, body)));
     if (missing !== undefined) {
@@ -170,7 +182,7 @@ export function checkRecordsManifest(manifest: KindManifest): ManifestRejection 
 
 /** One manifest file chosen for staging. */
 export type ChosenFile = {
-  readonly name: RecordsFileName;
+  readonly name: RecordsBundleFileName;
   readonly part: string;
   readonly path: string;
   readonly sha256: string;
@@ -178,7 +190,7 @@ export type ChosenFile = {
 };
 
 export type RecordsPartChoice = {
-  /** The files to stage, in RECORDS_FILES_R7 order and then by part. */
+  /** The files to stage, in RECORDS_FILES_R16 order and then by part. */
   readonly files: readonly ChosenFile[];
   /** `<file>/<part>` of every staged file. */
   readonly stagedParts: ReadonlySet<string>;
@@ -210,7 +222,7 @@ export async function chooseRecordsParts(
   const stagedParts = new Set<string>();
   const loadedBodies = new Set<string>();
   const loadedMeasureParts = new Set<string>();
-  for (const name of RECORDS_FILES_R7) {
+  for (const name of RECORDS_FILES_R16) {
     const entries = manifest.files
       .filter((file) => file.name === name)
       .sort((a, b) => (a.part < b.part ? -1 : a.part > b.part ? 1 : 0));
@@ -277,7 +289,7 @@ function evidenceKeysParse(entry: unknown): boolean {
 }
 
 /** True when the row's source_key is the key L-record-keys builds from its fields; a builder that throws is a mismatch. */
-export function recordsRowKeyMatches(file: RecordsFileName, row: Row): boolean {
+export function recordsRowKeyMatches(file: RecordsBundleFileName, row: Row): boolean {
   const key = str(row.source_key);
   try {
     switch (file) {
@@ -349,6 +361,7 @@ export function recordsRowKeyMatches(file: RecordsFileName, row: Row): boolean {
       }
       case 'override_resolutions':
       case 'record_report_resolutions':
+      case 'person_documents':
         // Their row schemas already tie source_key to the row's own fields.
         return true;
     }
@@ -358,7 +371,7 @@ export function recordsRowKeyMatches(file: RecordsFileName, row: Row): boolean {
 }
 
 /** The part check: a body file's rows name its body; a measure's scope (or a local client's key) is its part. */
-function partMatches(file: RecordsFileName, part: string, row: Row): boolean {
+function partMatches(file: RecordsBundleFileName, part: string, row: Row): boolean {
   switch (file) {
     case 'roll_calls':
     case 'record_body_members':
@@ -378,13 +391,14 @@ function partMatches(file: RecordsFileName, part: string, row: Row): boolean {
     case 'label_changes':
     case 'override_resolutions':
     case 'record_report_resolutions':
+    case 'person_documents':
       // No body key or scope of their own: a member vote's body is its roll call's.
       return true;
   }
 }
 
 /** The kind check: a records bundle carries measure-label changes and the resolutions of record targets. */
-function kindMatches(file: RecordsFileName, row: Row): boolean {
+function kindMatches(file: RecordsBundleFileName, row: Row): boolean {
   if (file === 'label_changes') {
     return row.subject_type === 'measure_label';
   }
@@ -395,7 +409,7 @@ function kindMatches(file: RecordsFileName, row: Row): boolean {
 }
 
 /** The parsed row of one line, or null when the line is not JSON or fails its strict schema, key, part or kind. */
-function parseRecordsLine(file: RecordsFileName, part: string, text: string): Row | null {
+function parseRecordsLine(file: RecordsBundleFileName, part: string, text: string): Row | null {
   let value: unknown;
   try {
     value = JSON.parse(text);
@@ -429,7 +443,7 @@ export async function clearRecordsStaging(db: Db, bundleId: string): Promise<voi
 async function insertRows(
   db: Db,
   bundleId: string,
-  file: RecordsFileName,
+  file: RecordsBundleFileName,
   part: string,
   rows: readonly StagedRow[],
 ): Promise<void> {
@@ -501,7 +515,7 @@ async function stageRecordsFile(
  */
 async function duplicateKeys(db: Db, bundleId: string): Promise<RecordsGateFailure[]> {
   // index: money_records_rows_key
-  return db.execute<{ file: RecordsFileName; part: string; line: number }>(
+  return db.execute<{ file: RecordsBundleFileName; part: string; line: number }>(
     sql`select d.file, d.part, d.line
         from (select s.file, s.part, s.line,
                      row_number() over (partition by s.file, s.source_key order by s.part, s.line) as n
@@ -513,7 +527,7 @@ async function duplicateKeys(db: Db, bundleId: string): Promise<RecordsGateFailu
   );
 }
 
-/** Stages every chosen file, in RECORDS_FILES_R7 order; a file the manifest does not list leaves its table untouched. */
+/** Stages every chosen file, in RECORDS_FILES_R16 order; a file the manifest does not list leaves its table untouched. */
 export async function stageRecordsFiles(
   db: Db,
   reader: KindBundleReader,
@@ -541,14 +555,14 @@ export async function stageRecordsFiles(
 export async function stagedRowCounts(
   db: Db,
   bundleId: string,
-): Promise<Partial<Record<RecordsFileName, number>>> {
-  const rows = await db.execute<{ file: RecordsFileName; n: number }>(
+): Promise<Partial<Record<RecordsBundleFileName, number>>> {
+  const rows = await db.execute<{ file: RecordsBundleFileName; n: number }>(
     sql`select s.file, count(*)::int as n from staging.money_records_rows s
         where s.bundle_id = ${bundleId}::uuid
         group by s.file`,
     'objects',
   );
-  const counts: Partial<Record<RecordsFileName, number>> = {};
+  const counts: Partial<Record<RecordsBundleFileName, number>> = {};
   for (const row of rows) {
     counts[row.file] = row.n;
   }

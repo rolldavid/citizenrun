@@ -7,10 +7,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { utRules } from '@citizenrun/rules/states/ut';
 import { utCourtsPart } from '@citizenrun/rules/states/ut/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -267,7 +272,7 @@ describe('Utah courts family', () => {
     }
   });
 
-  it('the rules give the retention general and the sitting judge’s declaration', () => {
+  it('the rules give the retention question and the sitting judge’s declaration', () => {
     const office = {
       state: 'UT',
       templateKey: 'supreme-court-justice',
@@ -284,12 +289,202 @@ describe('Utah courts family', () => {
       derivedCycle: null,
     };
     expect(rules.contests({ office, year: 2026 }).map((c) => [c.date, c.kind, c.party])).toEqual([
-      ['2026-11-03', 'general', null],
+      ['2026-11-03', 'retention', null],
     ]);
     expect(
       rules
-        .filingTracks({ office, contest: { date: '2026-11-03', kind: 'general', party: null } })
+        .filingTracks({ office, contest: { date: '2026-11-03', kind: 'retention', party: null } })
         .map((t) => [t.track, t.opensOn?.value, t.closesOn.value, t.fee?.value]),
     ).toEqual([['incumbent', '2026-07-01', '2026-07-15', { kind: 'fixed', cents: 5000 }]]);
+  });
+});
+
+describe('Utah statute pass, court', () => {
+  // The merged template (data/templates/ut/) with the registered module, over the family's capture.
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(join(repoRoot(), 'data', 'templates', 'ut'));
+    template = StateTemplateSchema.parse(parseYaml(text));
+    merged = await runPilotExpansion({
+      templatePath: join(repoRoot(), 'data', 'templates', 'ut'),
+      rules: utRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  const CODE = 'https://le.utah.gov/xcode';
+  const CRIMINAL = {
+    power_id: 'bail-and-sentencing',
+    relevance: 3,
+    quote:
+      'Except as otherwise provided by the Utah Constitution or by statute, the district court has original jurisdiction in all matters civil and criminal.',
+    source_url: `${CODE}/Title78A/Chapter5/C78A-5-S102_2026050620260506.html`,
+  };
+  const EVICTIONS = {
+    power_id: 'housing-court',
+    relevance: 2,
+    quote: 'issue an order of restitution regardless of whether a judgment is entered.',
+    source_url: `${CODE}/Title78B/Chapter6/C78B-6-S811_2026050620260506.html`,
+  };
+
+  function courtEntries() {
+    return template.statewide.filter((e) => COURT_TYPES.has(e.office_type));
+  }
+
+  function office(title: string) {
+    const found = officesOf(merged, STATE_KEY).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function powersOf(title: string) {
+    const slug = office(title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => ({
+        power_id: p.power_id,
+        relevance: p.relevance,
+        quote: p.quote,
+        source_url: p.source_url,
+      }));
+  }
+
+  it('statute powers carry their quotes', () => {
+    // 78A-5-102(1) gives the district court every criminal matter, felonies alone among the
+    // courts; 78B-6-811(1)(a) gives the court of an eviction action the order of restitution.
+    for (const title of [
+      'Judge of the District Court, Second Judicial District',
+      'Judge of the District Court, Sixth Judicial District',
+    ]) {
+      expect(powersOf(title), title).toEqual([CRIMINAL, EVICTIONS]);
+    }
+    const district = courtEntries().filter((e) => e.key.startsWith('district-court-judge-'));
+    expect(district).toHaveLength(8);
+    for (const entry of district) {
+      expect(
+        entry.powers.map((p) => [p.power, p.relevance, p.citation]),
+        entry.key,
+      ).toEqual([
+        ['bail-and-sentencing', 3, 'Utah Code 78A-5-102(1)'],
+        ['housing-court', 2, 'Utah Code 78B-6-811(1)(a)(ii)'],
+      ]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // No id covers the juvenile court's jurisdiction over minors (78A-6-103), so the trial judge's
+    // national defaults stand, unquoted.
+    expect(powersOf('Judge of the Juvenile Court, Second Judicial District')).toEqual([
+      { power_id: 'bail-and-sentencing', relevance: 3, quote: null, source_url: null },
+      { power_id: 'housing-court', relevance: 2, quote: null, source_url: null },
+    ]);
+    // The appellate type has no default and no statute power an id covers: no rows.
+    expect(powersOf('Justice of the Utah Supreme Court')).toEqual([]);
+    expect(powersOf('Judge of the Utah Court of Appeals')).toEqual([]);
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // 78A-1-102(1)(b): "Second Judicial District, which includes Weber, Davis, and Morgan Counties";
+    // 78A-1-103(1): 14 district court judges there. The judicial branch's list of counties within
+    // districts gives the same three counties.
+    const judge = office('Judge of the District Court, Second Judicial District');
+    expect([judge.office_type_id, judge.seats, judge.term_years, judge.district_key]).toEqual([
+      'trial-judge',
+      14,
+      6,
+      'county_union:UT:court-judicial-district-2',
+    ]);
+    const set = template.county_sets.find((s) => s.id === 'court-judicial-district-2');
+    expect(set?.counties).toContain('49029');
+    expect(
+      merged.expand.districts.some(
+        (d) => d.source_key === 'county_union:UT:court-judicial-district-2',
+      ),
+    ).toBe(true);
+    // Kane County lies in the Sixth Judicial District, with two district judges.
+    const sixth = office('Judge of the District Court, Sixth Judicial District');
+    expect([sixth.seats, sixth.term_years, sixth.district_key]).toEqual([
+      2,
+      6,
+      'county_union:UT:court-judicial-district-6',
+    ]);
+    // No court office sits on a county itself: Utah elects no court by one county alone.
+    expect(officesOf(merged, MORGAN).filter((o) => COURT_TYPES.has(o.office_type_id))).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // Each court's term commences on the first Monday in January following the date of election
+    // (78A-3-101(2)(b), 78A-4-102(1)(c), 78A-5-105(1)(b), 78A-5a-201(2), 78A-6-201(1)(b)).
+    const courts = courtEntries();
+    expect(courts).toHaveLength(19);
+    for (const entry of courts) {
+      expect(entry.term_start?.value, entry.key).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 1, weekday: 'mon' },
+        year_offset: 1,
+      });
+      // The same section that fixes the term's length fixes its start.
+      expect([entry.term_start?.citation, entry.term_start?.source_url], entry.key).toEqual([
+        entry.term_years?.citation,
+        entry.term_years?.source_url,
+      ]);
+    }
+    const citations = new Set(courts.map((e) => e.term_start?.citation));
+    expect(citations).toEqual(
+      new Set([
+        'Utah Code 78A-3-101(2)(b)',
+        'Utah Code 78A-4-102(1)(c)',
+        'Utah Code 78A-5a-201(2)',
+        'Utah Code 78A-5-105(1)(b)',
+        'Utah Code 78A-6-201(1)(b)',
+      ]),
+    );
+  });
+
+  it('every justice and judge is retained by more yes than no votes', () => {
+    // 20A-12-201(5)(a) for every justice and judge standing for retention.
+    for (const entry of courtEntries()) {
+      expect(
+        [
+          entry.retention?.threshold_pct.value,
+          entry.retention?.comparison,
+          entry.retention?.threshold_pct.citation,
+        ],
+        entry.key,
+      ).toEqual([50, 'more_than', 'Utah Code 20A-12-201(5)(a)']);
+    }
+  });
+
+  it('the registered rules give the court a retention question and no seat a year', () => {
+    const judge = office('Judge of the District Court, Second Judicial District');
+    const ref = {
+      state: 'UT',
+      templateKey: 'district-court-judge-2',
+      officeTypeId: 'trial-judge',
+      jurisdictionKind: 'state' as const,
+      countyGeoid: null,
+      partisan: false,
+      schedule: 'ut_court_retention',
+      trackSet: 'ut_court_retention',
+      staggerGroup: null,
+      termYears: 6,
+      payAnnualCents: null,
+      population: null,
+      derivedCycle: null,
+    };
+    expect(
+      utRules.contests({ office: ref, year: 2026 }).map((c) => [c.date, c.kind, c.party]),
+    ).toEqual([['2026-11-03', 'retention', null]]);
+    expect(utRules.contests({ office: ref, year: 2027 })).toEqual([]);
+    // Still no seat's year from the sources (D-923): no election in the expansion.
+    expect(electionsOf(merged, judge.slug)).toEqual([]);
   });
 });

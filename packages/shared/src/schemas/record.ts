@@ -283,6 +283,7 @@ export const OverrideValueSchema = z
     }),
     z.strictObject({ targetType: z.literal('member_vote'), action: z.literal('withdraw') }),
     z.strictObject({ targetType: z.literal('person_quote'), action: z.literal('withdraw') }),
+    z.strictObject({ targetType: z.literal('person_document'), action: z.literal('withdraw') }),
     z.strictObject({ targetType: z.literal('topic_line'), action: z.literal('under_review') }),
     z.strictObject({ targetType: z.literal('entity_topic_link'), action: z.literal('withdraw') }),
   ])
@@ -327,6 +328,48 @@ export type PersonQuote = z.infer<typeof PersonQuoteSchema>;
 
 export const PersonQuotePageSchema = pageSchema(PersonQuoteSchema, 'PersonQuotePage');
 export type PersonQuotePage = z.infer<typeof PersonQuotePageSchema>;
+
+/** The two families of a person's documents (T-person_documents `family`). */
+export const PersonDocumentFamilySchema = z
+  .enum(['financial_disclosure', 'ethics'])
+  .meta({ id: 'PersonDocumentFamily' });
+export type PersonDocumentFamily = z.infer<typeof PersonDocumentFamilySchema>;
+
+/**
+ * An official document about a person (E-REC-11): a financial disclosure filing (a link) or an
+ * ethics document (a link with the document's own sentence naming the person). Every text is the
+ * source's own, verbatim; nothing here is a score, a count or a model's sentence (D-942).
+ */
+export const PersonDocumentSchema = z
+  .object({
+    key: z.string().min(1).max(200),
+    family: PersonDocumentFamilySchema,
+    kind: z.string().min(1).max(60),
+    publisher: z.object({ sourceId: z.string().min(1).max(100), name: z.string().min(1).max(400) }),
+    title: z.string().min(1).max(400),
+    quote: z.string().min(1).max(600).nullable(),
+    year: z.number().int().nullable(),
+    date: DateSchema.nullable(),
+    disposition: z.string().min(1).max(200).nullable(),
+    documentUrl: z.url().startsWith('https://'),
+    sourceUrl: z.url().startsWith('https://'),
+    checkedAt: InstantSchema,
+    underReview: z.boolean(),
+    reportTarget: ReportTargetSchema,
+  })
+  .meta({ id: 'PersonDocument' });
+export type PersonDocument = z.infer<typeof PersonDocumentSchema>;
+
+/** A person's documents by family, newest first in each, and the newest check (E-REC-11). */
+export const PersonDocumentsSchema = z
+  .object({
+    personId: z.uuid(),
+    financialDisclosures: z.array(PersonDocumentSchema),
+    ethics: z.array(PersonDocumentSchema),
+    asOf: InstantSchema.nullable(),
+  })
+  .meta({ id: 'PersonDocuments' });
+export type PersonDocuments = z.infer<typeof PersonDocumentsSchema>;
 
 /** The claimed owner's reply on one topic, plain text. */
 export const PersonReplySchema = z

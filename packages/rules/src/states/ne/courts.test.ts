@@ -49,7 +49,7 @@ describe('the courts part alone', () => {
 
 const supreme: OfficeRef = fixtureOffice('NE', SUPREME_COURT_JUDGE, 'supreme court');
 const district: OfficeRef = fixtureOffice('NE', DISTRICT_COURT_JUDGE, 'district court');
-const GENERAL_2026: ContestRef = { date: '2026-11-03', kind: 'general', party: null };
+const RETENTION_2026: ContestRef = { date: '2026-11-03', kind: 'retention', party: null };
 
 describe('Nebraska courts part', () => {
   it('fixtures reproduce the published calendars', () => {
@@ -61,10 +61,10 @@ describe('Nebraska courts part', () => {
       ] as const) {
         expect(
           rules.contests({ office, year }).map(({ date, kind, party }) => [date, kind, party]),
-        ).toEqual([[general, 'general', null]]);
+        ).toEqual([[general, 'retention', null]]);
         const tracks = rules.filingTracks({
           office,
-          contest: { date: general, kind: 'general', party: null },
+          contest: { date: general, kind: 'retention', party: null },
         });
         expect(tracks.map((t) => [t.track, t.closesOn.value])).toEqual([['incumbent', due]]);
       }
@@ -160,7 +160,7 @@ describe('Nebraska courts part', () => {
   });
 
   it('only the sitting judge files, with the Secretary of State, by August 1', () => {
-    const [track] = rules.filingTracks({ office: district, contest: GENERAL_2026 });
+    const [track] = rules.filingTracks({ office: district, contest: RETENTION_2026 });
     expect(track?.track).toBe('incumbent');
     expect(track?.opensOn).toBeNull();
     expect(track?.fee).toBeNull();
@@ -185,13 +185,13 @@ describe('Nebraska courts part', () => {
 
   it('the state canvass is the fourth Monday after the general', () => {
     // 2026-11-03 is a Tuesday: the first Monday after is 9 November, the fourth 30 November.
-    const date = rules.certificationDate({ office: supreme, contest: GENERAL_2026 });
+    const date = rules.certificationDate({ office: supreme, contest: RETENTION_2026 });
     expect(date?.value).toBe('2026-11-30');
     expect(date?.citation.citation).toBe('Neb. Rev. Stat. 32-1037');
     expect(
       rules.certificationDate({
         office: supreme,
-        contest: { date: '2024-11-05', kind: 'general', party: null },
+        contest: { date: '2024-11-05', kind: 'retention', party: null },
       })?.value,
     ).toBe('2024-12-02');
   });
@@ -200,7 +200,7 @@ describe('Nebraska courts part', () => {
     expect(
       rules.filingTracks({
         office: supreme,
-        contest: { date: '2021-11-02', kind: 'general', party: null },
+        contest: { date: '2021-11-02', kind: 'retention', party: null },
       }),
     ).toEqual([]);
     expect(
@@ -209,6 +209,19 @@ describe('Nebraska courts part', () => {
         contest: { date: '2026-05-12', kind: 'primary', party: null },
       }),
     ).toEqual([]);
+    // The general's date as a candidates' general: not the retention question.
+    expect(
+      rules.filingTracks({
+        office: supreme,
+        contest: { date: '2026-11-03', kind: 'general', party: null },
+      }),
+    ).toEqual([]);
+    expect(
+      rules.certificationDate({
+        office: supreme,
+        contest: { date: '2026-11-03', kind: 'general', party: null },
+      }),
+    ).toBeNull();
     expect(FIRST_SERVED_DATE).toBe('2022-01-01');
     const other: OfficeRef = {
       state: 'NE',
@@ -226,7 +239,7 @@ describe('Nebraska courts part', () => {
       derivedCycle: null,
     };
     expect(() =>
-      neCourtsPart.filingTracks({ office: other, contest: GENERAL_2026 }, holidays),
+      neCourtsPart.filingTracks({ office: other, contest: RETENTION_2026 }, holidays),
     ).toThrow(RangeError);
     expect(() => neCourtsPart.contests({ office: other, year: 2026 }, holidays)).toThrow(
       RangeError,
@@ -236,5 +249,51 @@ describe('Nebraska courts part', () => {
   it('no computed 2028 date in a fixture', () => {
     const text = JSON.stringify(NE_COURTS_FIXTURES);
     expect(text).not.toMatch(/2027-12-|2028-0[1-3]-/);
+  });
+});
+
+describe('Nebraska courts statute pass', () => {
+  /** The fixtures' request case of one office in one year. */
+  function requestCase(templateKey: string, year: number) {
+    const found = NE_COURTS_FIXTURES.flatMap((f) => f.cases).find(
+      (c) => c.office.templateKey === templateKey && c.contest.date.startsWith(String(year)),
+    );
+    if (found === undefined) {
+      throw new Error(`no request case for ${templateKey} in ${String(year)}`);
+    }
+    return found;
+  }
+
+  it('retention contests are retention', () => {
+    // 24-815: the question goes to the next general election, held in each even year (32-403);
+    // 24-817: a majority voting yes keeps the judge, so the contest elects nobody outright.
+    for (const office of [supreme, district]) {
+      for (const year of [2022, 2024, 2026]) {
+        const contests = rules.contests({ office, year });
+        expect(contests.map((c) => [c.kind, c.party, c.electsOutright])).toEqual([
+          ['retention', null, false],
+        ]);
+        const fixture = requestCase(office.templateKey, year);
+        for (const contest of contests) {
+          expect(contest.date).toBe(fixture.contest.date);
+          const tracks = rules.filingTracks({
+            office,
+            contest: { date: contest.date, kind: contest.kind, party: contest.party },
+          });
+          expect(tracks.map((t) => ({ track: t.track, closesOn: t.closesOn.value }))).toEqual(
+            fixture.expect,
+          );
+        }
+      }
+    }
+  });
+
+  it('no retention without an anchored year', () => {
+    // No statewide general election is held in an odd year (32-403), so no retention question.
+    for (const office of [supreme, district]) {
+      for (const year of [2023, 2025, 2027, 2029]) {
+        expect(rules.contests({ office, year }), String(year)).toEqual([]);
+      }
+    }
   });
 });

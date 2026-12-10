@@ -8,15 +8,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules } from '@citizenrun/rules';
+import { mnRules } from '@citizenrun/rules/states/mn';
 import { MN_COURT_STATE, mnCourtsPart } from '@citizenrun/rules/states/mn/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -291,5 +293,175 @@ describe('Minnesota courts fragment', () => {
     for (const office of courtOffices(STATE_KEY)) {
       expect(office.partisan, office.title).toBe(false);
     }
+  });
+});
+
+// The statute pass on the merged template (data/templates/mn) with the state's composed rules,
+// over the same captured counties. Every expected value is written by hand from the fragment and
+// Minn. Stat. 609.10, 504B.345, 278.01, 244.11, 480A.02 and 204B.06. Minnesota has no court
+// elected by the voters of one county alone (every district court sits on a judicial district of
+// Minn. Stat. 2.722) and no retention election (Minn. Const. art. VI, secs. 7 and 8).
+describe('Minnesota statute pass, court', () => {
+  const TEMPLATE_DIR = join(repoRoot(), 'data', 'templates', 'mn');
+  const REVISOR = 'https://www.revisor.mn.gov/statutes/cite/';
+  const AGE_LIMIT =
+    'will not turn 70 years of age before the first Monday in January after the election';
+  let statute: PilotRun;
+
+  beforeAll(async () => {
+    statute = await runPilotExpansion({
+      templatePath: TEMPLATE_DIR,
+      rules: mnRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string) {
+    const found = statute.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function officeOf(key: string) {
+    const title = entry(key).title;
+    const found = officesOf(statute, STATE_KEY).find((o) => o.title === title);
+    if (found === undefined) {
+      throw new Error(`no office for ${key}`);
+    }
+    return found;
+  }
+
+  function powersOf(key: string) {
+    return statute.expand.officePowers.filter((p) => p.office_key === officeOf(key).slug);
+  }
+
+  it('statute powers carry their quotes', () => {
+    for (const key of [
+      'district-court-judge-1',
+      'district-court-judge-4',
+      'district-court-judge-6',
+    ]) {
+      expect(
+        powersOf(key).map((p) => [p.power_id, p.relevance, p.source_url]),
+        key,
+      ).toEqual([
+        ['assessment-appeals', 2, `${REVISOR}278.01`],
+        ['bail-and-sentencing', 3, `${REVISOR}609.10`],
+        ['housing-court', 3, `${REVISOR}504B.345`],
+      ]);
+    }
+    expect(
+      powersOf('court-of-appeals-judge').map((p) => [p.power_id, p.relevance, p.source_url]),
+    ).toEqual([['bail-and-sentencing', 2, `${REVISOR}244.11`]]);
+    // Each row's quote is the entry's own, word for word (rows come sorted by power id).
+    for (const key of ['district-court-judge-1', 'court-of-appeals-judge']) {
+      const own = entry(key)
+        .powers.map((p) => [p.power, p.quote, p.source_url])
+        .sort((a, b) => ((a[0] ?? '') < (b[0] ?? '') ? -1 : 1));
+      expect(
+        powersOf(key).map((p) => [p.power_id, p.quote, p.source_url]),
+        key,
+      ).toEqual(own);
+    }
+    expect(
+      powersOf('district-court-judge-1').find((p) => p.power_id === 'housing-court')?.quote,
+    ).toBe(
+      'If the court or jury finds for the plaintiff, the court shall immediately enter judgment that the plaintiff shall have recovery of the premises, and shall tax the costs against the defendant.',
+    );
+    expect(powersOf('court-of-appeals-judge')[0]?.quote).toBe(
+      'The court may dismiss or affirm the appeal, vacate or set aside the sentence imposed or stayed and direct entry of an appropriate sentence or order further proceedings to be had as the court may direct.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The Supreme Court's entries give no powers, and their type has no national default.
+    expect(defaults.get('state-appellate-judge')).toBeUndefined();
+    for (const key of [
+      'chief-justice-of-the-supreme-court',
+      'associate-justice-of-the-supreme-court',
+    ]) {
+      expect(entry(key).powers, key).toEqual([]);
+      expect(powersOf(key), key).toEqual([]);
+    }
+    // A district court's list replaces the trial-judge defaults: housing-court at the statute's 3,
+    // not the default's 2, and every row quoted.
+    expect([...(defaults.get('trial-judge') ?? new Map<string, number>())]).toEqual([
+      ['bail-and-sentencing', 3],
+      ['housing-court', 2],
+    ]);
+    for (const row of powersOf('district-court-judge-4')) {
+      expect(row.quote, row.power_id).not.toBeNull();
+    }
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // Goodhue (27049) is in the First Judicial District, Hennepin (27053) is the Fourth and Cook
+    // (27031) is in the Sixth (Minn. Stat. 2.722, subd. 1).
+    const cases = [
+      ['27049', 'Judge of the District Court, First Judicial District', 36],
+      ['27053', 'Judge of the District Court, Fourth Judicial District', 60],
+      ['27031', 'Judge of the District Court, Sixth Judicial District', 15],
+    ] as const;
+    for (const [geoid, title, seats] of cases) {
+      const set = statute.template.template.county_sets.find((s) => s.counties.includes(geoid));
+      expect(set, geoid).toBeDefined();
+      const union = `county_union:MN:${set?.id ?? ''}`;
+      const offices = officesOf(statute, STATE_KEY).filter((o) => o.district_key === union);
+      expect(
+        offices.map((o) => [o.title, o.office_type_id, o.seats, o.term_years, o.district_key]),
+        geoid,
+      ).toEqual([[title, 'trial-judge', seats, 6, union]]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Minn. Stat. 480A.02, subd. 2: the first Monday of the January after the election.
+    const rule = entry('court-of-appeals-judge').term_start;
+    expect(rule?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    });
+    expect(rule?.citation).toBe('Minn. Stat. 480A.02, subd. 2');
+    expect(rule === null ? null : termStartDate(rule.value, 2026)).toBe('2027-01-04');
+    expect(rule === null ? null : termStartDate(rule.value, 2028)).toBe('2029-01-01');
+    // No statute read fixes the start of a Supreme Court or district court term.
+    for (const key of [
+      'chief-justice-of-the-supreme-court',
+      'associate-justice-of-the-supreme-court',
+      'district-court-judge-1',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('judges carry the affidavit age limit', () => {
+    // Minn. Stat. 204B.06, subd. 4a, clause (2): every judicial candidate states it.
+    const offices = officesOf(statute, STATE_KEY).filter((o) => COURT_TYPES.has(o.office_type_id));
+    expect(offices).toHaveLength(6);
+    for (const office of offices) {
+      expect(office.eligibility ?? [], office.title).toContainEqual(
+        expect.objectContaining({
+          kind: 'other',
+          value: AGE_LIMIT,
+          source_url: `${REVISOR}204B.06`,
+        }),
+      );
+    }
+  });
+
+  it('no court has a retention election', () => {
+    for (const e of statute.template.template.statewide.filter((x) =>
+      COURT_TYPES.has(x.office_type),
+    )) {
+      expect(e.retention, e.key).toBeNull();
+    }
+    expect(statute.expand.elections.filter((e) => e.kind === 'retention')).toEqual([]);
   });
 });

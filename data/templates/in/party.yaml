@@ -5,6 +5,8 @@
 # party's county jurisdictions by name, carries its own schedule (D-318). The number of committeemen in a
 # precinct is not stated in the publications read, so each entry is a placeholder entry with no count.
 # The state convention delegates, also elected at each primary, are not committee seats: recorded, not modelled.
+# Statute pass (D-942): the election code's one qualification for a committeeman candidate is the state party's
+# rules (IC 3-8-1-32); no text read fixes the day a committeeman's term begins, so neither entry has a term start.
 schema_version: 1
 state: 'IN'
 party_committee:

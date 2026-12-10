@@ -6,7 +6,9 @@ import { join } from 'node:path';
 import { rulesFor } from '@citizenrun/rules';
 import { inRules } from '@citizenrun/rules/states/in';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { readTemplateFile } from '../../templates/load.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -261,8 +263,10 @@ describe('Indiana merged template', () => {
       ['Judge, Lawrenceburg City Court', 'trial-judge', 1, false],
     ]);
     expect(datesOf(run, LAWRENCEBURG, 'Judge, Lawrenceburg City Court')).toEqual(ELECTED_2027);
-    // The Court of Appeals' Fourth District: three judges, retention statewide on 3 November 2026,
-    // with no filing track.
+    // The Court of Appeals' Fourth District: three judges, retention statewide on 3 November 2026.
+    // Each judge files the statement that asks for the question by noon 15 July (IC 33-24-2-2,
+    // IC 33-25-2-2; the 2026 calendar). The wave read no statement, so this line expected no track
+    // before the statute pass.
     const appeals = officeByTitle(
       run,
       STATE,
@@ -272,7 +276,14 @@ describe('Indiana merged template', () => {
     const [retention, ...more] = electionsOf(run, appeals.slug);
     expect(more).toEqual([]);
     expect([retention?.election_date, retention?.kind]).toEqual(['2026-11-03', 'retention']);
-    expect(tracksOf(run, retention?.source_key ?? '')).toEqual([]);
+    expect(
+      tracksOf(run, retention?.source_key ?? '').map((t) => [
+        t.track,
+        t.closes_on,
+        t.closes_time,
+        t.where_to_file,
+      ]),
+    ).toEqual([['incumbent', '2026-07-15', '12:00', 'the Indiana Secretary of State']]);
   });
 
   it('precinct committees per county and party', () => {
@@ -313,5 +324,133 @@ describe('Indiana merged template', () => {
         name,
       ).toBe(true);
     }
+  });
+});
+
+// The statute pass on the merged template (D-942, D-950): one value each family wrote into its
+// fragment, read on the merged expansion of the runs above. The special-districts family changed no
+// fragment (no Indiana district board is elected), so it has no case here.
+describe('Indiana statute pass, merged', () => {
+  const SBOA = 'https://www.in.gov/sboa';
+  const COURTS = 'https://www.in.gov/courts';
+
+  function powerRows(run: PilotRun, jurisdictionKey: string, title: string) {
+    const slug = officeByTitle(run, jurisdictionKey, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote]);
+  }
+
+  function governmentEntry(run: PilotRun, typeKey: string, key: string) {
+    const entry = run.template.template.government_types
+      .find((type) => type.key === typeKey)
+      ?.offices.find((o) => o.key === key);
+    if (entry === undefined) {
+      throw new Error(`no entry ${key} of ${typeKey}`);
+    }
+    return entry;
+  }
+
+  it('statewide: the Secretary of State audits by rule, and senators live in their district', () => {
+    // IC 3-12-13-7, as the 2026 Election Administrator's Manual states it: relevance 2, since the
+    // county election boards conduct the audits. The row carries the entry's quote and page.
+    const run = capture('statewide');
+    expect(powerRows(run, STATE, 'Indiana Secretary of State')).toEqual([
+      [
+        'election-administration',
+        2,
+        'https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf',
+        'The Secretary of State shall adopt an order that determines the elections that are subject to a PEA and rules necessary to implement and administer PEA.',
+      ],
+    ]);
+    // IC 3-8-1-13's two residency requirements are two rows since the pass.
+    const residency = chamberEligibility(run.template, 'state-senate', 'state:IN|state-senate')
+      ?.filter((e) => e.kind === 'residency')
+      .map((e) => e.value);
+    expect(residency).toEqual([
+      'resided in Indiana for at least two years before the election',
+      'resided in the senate district for at least one year before the election',
+    ]);
+  });
+
+  it("counties: Harrison County's sheriff keeps the jail", () => {
+    const run = capture('counties');
+    expect(powerRows(run, HARRISON_COUNTY, 'Harrison County Sheriff')).toEqual([
+      [
+        'jail-and-patrol',
+        3,
+        `${SBOA}/political-subdivisions/counties/sheriff`,
+        "The Sheriff's Department provides peace and court security, jail operations, criminal investigations, apprehension of persons charged with criminal activity, and serves warrants and other court documents.",
+      ],
+    ]);
+  });
+
+  it("municipal: North township's board levies, and its trustee's term starts on 1 January", () => {
+    const run = capture('municipal');
+    expect(
+      powerRows(run, NORTH_TOWNSHIP, 'North township Board').map((row) => row.slice(0, 3)),
+    ).toEqual([
+      ['property-tax-levy', 3, `${SBOA}/files/TWPCH-05-2021.pdf`],
+      ['public-employee-bargaining', 3, `${SBOA}/files/TWPCH-02-2021.pdf`],
+    ]);
+    // IC 3-10-2-13 and IC 36-6-4-2: the trustee elected in November 2026 takes office on
+    // 1 January 2027.
+    const termStart = governmentEntry(run, 'township', 'township-trustee').term_start;
+    expect(termStart?.citation).toBe('IC 3-10-2-13; IC 36-6-4-2');
+    expect(termStart && termStartDate(termStart.value, 2026)).toBe('2027-01-01');
+  });
+
+  it("schools: a school board's term starts on 1 January after the election", () => {
+    const run = capture('schools');
+    const termStart = governmentEntry(run, 'school-corporation', 'school-board').term_start;
+    expect(termStart?.value).toEqual({ month: 1, day: 1, nth_weekday: null, year_offset: 1 });
+    expect(termStart?.citation).toBe('IC 3-5-4-11; IC 20-23-4-30');
+    expect(termStart && termStartDate(termStart.value, 2028)).toBe('2029-01-01');
+  });
+
+  it('courts: the circuit judge sentences and hears evictions; the Tax Court judge files a statement', () => {
+    const run = capture('courts');
+    expect(powerRows(run, STATE, 'Judge, Dearborn and Ohio Circuit Court')).toEqual([
+      [
+        'bail-and-sentencing',
+        3,
+        `${COURTS}/files/in-court-structure-chart.txt`,
+        'Trial courts have jurisdiction in all civil and criminal cases and appellate jurisdiction over city and town courts.',
+      ],
+      [
+        'housing-court',
+        2,
+        `${COURTS}/files/small-claims-manual.pdf`,
+        'Landlord and tenant disputes, if the rent due at the time of filing is Ten Thousand dollars ($10,000.00) or less.',
+      ],
+    ]);
+    const tax = officeByTitle(run, STATE, 'Judge, Indiana Tax Court');
+    const [retention, ...more] = electionsOf(run, tax.slug);
+    expect(more).toEqual([]);
+    expect([retention?.election_date, retention?.kind]).toEqual(['2026-11-03', 'retention']);
+    expect(
+      tracksOf(run, retention?.source_key ?? '').map((t) => [
+        t.track,
+        t.closes_on,
+        t.where_to_file,
+      ]),
+    ).toEqual([['incumbent', '2026-07-15', 'the Indiana Secretary of State']]);
+  });
+
+  it('party: a precinct committeeman has no term start, and state party rules qualify him', () => {
+    // The party family found no text fixing a committeeman's term start (D-942); its one entry row
+    // is IC 3-8-1-32, as the 2026 Candidate Guide quotes it.
+    const run = capture('party');
+    for (const entry of run.template.template.party_committee.offices) {
+      expect(entry.term_start, entry.key).toBeNull();
+    }
+    const office = officeByTitle(
+      run,
+      LAKE_DEMOCRATIC,
+      'Lake County Democratic Party Precinct Committeeman',
+    );
+    expect(
+      (office.eligibility ?? []).filter((e) => e.kind === 'party_member').map((e) => e.source_url),
+    ).toEqual(['https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1']);
   });
 });

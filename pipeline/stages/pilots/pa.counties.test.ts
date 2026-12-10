@@ -14,13 +14,14 @@ import {
   PA_COUNTY_PARTISAN,
   paCountiesPart,
 } from '@citizenrun/rules/states/pa/counties';
+import { paRules } from '@citizenrun/rules/states/pa';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { patternMatches } from '../expand/match.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -603,5 +604,258 @@ describe('Pennsylvania counties fragment', () => {
     expect(
       tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
     ).toEqual([['independent', '2027-03-10', '2027-08-02']]);
+  });
+});
+
+// The statute pass (D-942): the merged template (every family's fragment with state.yaml) expanded
+// over the same saved units with the registered module. Power ids and relevance are written by hand
+// from the fragment's entries and the sections they quote.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'pa');
+const LEGIS = 'https://www.legis.state.pa.us/WU01/LI/LI/';
+
+function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+describe('Pennsylvania statute pass, county', () => {
+  let merged: PilotRun;
+  let mergedSmall: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    const expandMerged = async (folder: string) =>
+      runPilotExpansion({
+        templatePath: STATE_TEMPLATE,
+        rules: paRules,
+        units: await loadPilotUnits(folder),
+        today: TODAY,
+        now: NOW,
+      });
+    merged = await expandMerged(UNITS);
+    mergedSmall = await expandMerged(join(UNITS, 'fifth-to-seventh'));
+  }, 120_000);
+
+  function entry(typeKey: string, key: string) {
+    const found = merged.template.template.government_types
+      .filter((t) => t.key === typeKey)
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) throw new Error(`no ${typeKey} entry ${key}`);
+    return found;
+  }
+
+  function mergedOffice(from: PilotRun, unit: string, title: string) {
+    const found = officesOf(from, unit).filter((o) => o.title === title);
+    if (found[0] === undefined || found.length !== 1) throw new Error(`no one office ${title}`);
+    return found[0];
+  }
+
+  function powersOf(from: PilotRun, slug: string) {
+    return from.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The commissioners: county zoning where a municipality has none (MPC sec. 602), LERTA
+  // exemptions (sec. 4(a)), the prison board (61 Pa.C.S. § 1731), health appropriations
+  // (§ 15701), the road tax (§ 16907), the tax rate (§ 14970(a)), the salary board (§ 14723(a)),
+  // the retirement board (County Pension Law sec. 4(b)) and the county board of elections
+  // (Election Code secs. 301 and 302(d)).
+  const COMMISSION: [string, number][] = [
+    ['zoning-land-use', 2],
+    ['tax-abatements', 2],
+    ['police-jail-budget', 2],
+    ['public-health-programs', 2],
+    ['local-transport-funding', 2],
+    ['property-tax-levy', 2],
+    ['public-employee-bargaining', 2],
+    ['pension-investment', 2],
+    ['election-administration', 3],
+    ['poll-worker-appointments', 2],
+  ];
+  const CONTROLLER: [string, number][] = [
+    ['public-employee-bargaining', 2],
+    ['pension-investment', 2],
+  ];
+
+  const CASES: [
+    from: () => PilotRun,
+    unit: string,
+    title: string,
+    typeKey: string,
+    key: string,
+    powers: [string, number][],
+  ][] = [
+    [
+      () => merged,
+      BERKS,
+      'Berks County Commissioners',
+      'county',
+      'county-commissioners',
+      COMMISSION,
+    ],
+    [
+      () => merged,
+      FULTON,
+      'Fulton County Commissioners',
+      'county',
+      'county-commissioners',
+      COMMISSION,
+    ],
+    [() => merged, BERKS, 'Berks County Sheriff', 'county', 'sheriff', [['jail-and-patrol', 2]]],
+    [
+      () => merged,
+      BERKS,
+      'Berks County District Attorney',
+      'county',
+      'district-attorney',
+      [['charging-decisions', 3]],
+    ],
+    [
+      () => merged,
+      FULTON,
+      'Fulton County Treasurer',
+      'county',
+      'treasurer',
+      [
+        ['public-fund-investment', 2],
+        ['pension-investment', 2],
+      ],
+    ],
+    [() => merged, BERKS, 'Berks County Controller', 'county', 'controller', CONTROLLER],
+    [
+      () => mergedSmall,
+      BLAIR,
+      'Blair County Controller',
+      'county',
+      'fifth-class-controller',
+      CONTROLLER,
+    ],
+    [
+      () => merged,
+      PHILADELPHIA,
+      'Philadelphia District Attorney',
+      'city',
+      'philadelphia-district-attorney',
+      [['charging-decisions', 3]],
+    ],
+    [
+      () => merged,
+      PHILADELPHIA,
+      'Philadelphia City Commissioners',
+      'city',
+      'philadelphia-city-commissioners',
+      [
+        ['election-administration', 3],
+        ['poll-worker-appointments', 2],
+      ],
+    ],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [from, unit, title, typeKey, key, powers] of CASES) {
+      const written = entry(typeKey, key);
+      expect(
+        written.powers.map((p) => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      const rows = powersOf(from(), mergedOffice(from(), unit, title).slug);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(byPower),
+        title,
+      ).toEqual(
+        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byPower),
+      );
+      for (const power of written.powers) {
+        expect(power.source_url.startsWith(LEGIS), `${key} ${power.power}`).toBe(true);
+        expect(power.quote.length, `${key} ${power.power}`).toBeGreaterThan(0);
+      }
+    }
+    const da = powersOf(merged, mergedOffice(merged, BERKS, 'Berks County District Attorney').slug);
+    expect(da.map((r) => [r.power_id, r.relevance, r.quote, r.source_url])).toEqual([
+      [
+        'charging-decisions',
+        3,
+        'The district attorney shall sign each bill of indictment and conduct in court each criminal and other prosecution, in the name of the Commonwealth or, if the Commonwealth is a party, that arises in the county for which the district attorney is elected',
+        'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM',
+      ],
+    ]);
+    const elections = powersOf(
+      merged,
+      mergedOffice(merged, BERKS, 'Berks County Commissioners').slug,
+    ).find((r) => r.power_id === 'election-administration');
+    expect(elections?.source_url).toBe(
+      'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM',
+    );
+    expect(entry('county', 'county-commissioners').powers[8]?.citation).toBe(
+      'Election Code (1937 Act 320) sec. 301(a), (b)',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The commissioners' defaults that no section read grants are not carried.
+    const commission = powersOf(
+      merged,
+      mergedOffice(merged, BERKS, 'Berks County Commissioners').slug,
+    );
+    expect(defaults.get('county-commission')?.has('local-wage-labor-standards')).toBe(true);
+    expect(defaults.get('county-commission')?.has('building-energy-codes')).toBe(true);
+    expect(commission.map((r) => r.power_id)).not.toContain('local-wage-labor-standards');
+    expect(commission.map((r) => r.power_id)).not.toContain('building-energy-codes');
+    expect(commission.every((r) => r.quote !== null)).toBe(true);
+    // Philadelphia's sheriff, whose first class county no section read covers, keeps the type's
+    // national default, at low with no quote.
+    expect(entry('city', 'philadelphia-sheriff').powers).toEqual([]);
+    const sheriff = powersOf(
+      merged,
+      mergedOffice(merged, PHILADELPHIA, 'Philadelphia Sheriff').slug,
+    );
+    expect(sheriff.map((r) => [r.power_id, r.relevance, r.quote, r.confidence])).toEqual(
+      [...(defaults.get('sheriff') ?? [])].map(([power, relevance]) => [
+        power,
+        relevance,
+        null,
+        'low',
+      ]),
+    );
+    // Northampton's governing body, set by its charter, is a placeholder office: no statute power
+    // is written for it and the expansion gives it no power rows, defaults included.
+    expect(entry('county', 'home-rule-county-governing-body').powers).toEqual([]);
+    const body = mergedOffice(merged, NORTHAMPTON, 'Northampton County Governing Body');
+    expect(body.placeholder).toBe(true);
+    expect(powersOf(merged, body.slug)).toEqual([]);
+    // The coroner's type (county-row-other) has no national default and the entry no powers.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    expect(entry('county', 'coroner').powers).toEqual([]);
+    expect(
+      powersOf(mergedSmall, mergedOffice(mergedSmall, SNYDER, 'Snyder County Coroner').slug),
+    ).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // Pa. Const. art. IX, sec. 4: county officers' terms begin "on the first Monday of January
+    // next after their election".
+    const rule = { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 };
+    const constitution = 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM';
+    for (const [typeKey, key] of [
+      ['county', 'county-commissioners'],
+      ['county', 'sheriff'],
+      ['county', 'district-attorney'],
+      ['county', 'treasurer'],
+      ['county', 'coroner'],
+      ['county', 'controller'],
+      ['county', 'eighth-class-auditors'],
+      ['county', 'eighth-class-prothonotary-clerk-register-recorder'],
+      ['city', 'philadelphia-district-attorney'],
+      ['city', 'philadelphia-city-commissioners'],
+    ] as const) {
+      const start = entry(typeKey, key).term_start;
+      expect(start?.value, key).toEqual(rule);
+      expect(start?.citation, key).toBe('Pa. Const. art. IX, sec. 4');
+      expect(start?.source_url, key).toBe(constitution);
+    }
+    // No section read fixes when a home-rule county's governing body or a constable takes office.
+    expect(entry('county', 'home-rule-county-governing-body').term_start).toBeNull();
+    expect(entry('city', 'city-constable').term_start).toBeNull();
+    expect(entry('township', 'township-constable').term_start).toBeNull();
   });
 });

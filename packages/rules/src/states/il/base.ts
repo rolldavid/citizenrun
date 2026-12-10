@@ -4,7 +4,9 @@
 // the 2024 acts (P.A. 103-586 and P.A. 103-600) and versioned on them; the one-time 2022 dates of
 // 10 ILCS 5/2A-1.1b; the township caucus certificate of 60 ILCS 1/45-20 (D-667 case 1); write-in
 // declarations; the State holidays of 10 ILCS 5/1-6; the Senate's three groups of 10 ILCS 5/29C-10;
-// and the canvass days of Article 22. Illinois charges no filing fee and the cited sections state no
+// and the canvass days of Article 22. A judge's retention question is a `retention` contest at the
+// general election, with the declaration of candidacy to succeed himself that Ill. Const. art. VI,
+// sec. 12(d) requires as its `incumbent` track (D-942 O-E). Illinois charges no filing fee and the cited sections state no
 // closing hour, so neither is given.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import {
@@ -84,6 +86,8 @@ const TOWNSHIP_CAUCUS = 'il_township_caucus';
 const PRECINCT_COMMITTEE = 'il_precinct_committee';
 const JUDICIAL = 'il_judicial';
 const NO_FILING = 'il_no_filing';
+/** A judge's retention question: the declaration of Ill. Const. art. VI, sec. 12(d). */
+const COURT_RETENTION = 'il_court_retention';
 
 /** The first year the module serves: the earliest published calendar its fixtures reproduce. */
 const FIRST_SERVED_YEAR = 2022;
@@ -210,13 +214,27 @@ function senateContests(office: OfficeRef, year: number): readonly ContestOut[] 
   ];
 }
 
+// Judicial retention (Ill. Const. art. VI, sec. 12(d)): the question is put at the general election
+// (10 ILCS 5/2A-1.1(a)), separately and without party designation (D-942 O-E).
+function retentionContests(year: number): readonly ContestOut[] {
+  return [
+    {
+      date: novemberElectionDay(year),
+      kind: 'retention',
+      party: null,
+      dateCitation: EVEN_YEAR_DATES,
+      electsOutright: false,
+    },
+  ];
+}
+
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertServed(year);
   switch (office.schedule) {
     case GENERAL:
       return isEven(year) && electedOnCycle(office, year) ? evenYearContests(year, true) : [];
     case JUDICIAL_RETENTION:
-      return isEven(year) && electedOnCycle(office, year) ? evenYearContests(year, false) : [];
+      return isEven(year) && electedOnCycle(office, year) ? retentionContests(year) : [];
     case GENERAL_PRIMARY: {
       if (!isEven(year) || !electedOnCycle(office, year)) {
         return [];
@@ -793,6 +811,43 @@ function townshipCaucusTracks(contest: ContestRef): readonly TrackOut[] {
   ];
 }
 
+// The declaration of candidacy to succeed himself (Ill. Const. art. VI, sec. 12(d)): due six months
+// before the general election, which is always the Sunday 184 days before it. The calendars give it
+// on that Sunday, unmoved, and no opening day is stated.
+const CONSTITUTION_1970 = 'https://ilga.gov/commission/lrb/con6.htm';
+const RETENTION_DECLARATION = cite(
+  'Ill. Const. art. VI, sec. 12(d)',
+  CONSTITUTION_1970,
+  '(d) Not less than six months before the general election preceding the expiration of his term of office, a Supreme, Appellate or Circuit Judge who has been elected to that office may file in the office of the Secretary of State a declaration of candidacy to succeed himself.',
+  '1971-07-01',
+);
+/** Six months before a general election in early November: the same day of May, 184 days earlier. */
+const RETENTION_DECLARATION_DAYS = 184;
+
+function retentionDeclarationTracks(contest: ContestRef): readonly TrackOut[] {
+  if (contest.kind !== 'retention') {
+    return [];
+  }
+  return [
+    {
+      track: 'incumbent',
+      opensOn: null,
+      closesOn: computed(
+        daysBefore(contest.date, RETENTION_DECLARATION_DAYS),
+        RETENTION_DECLARATION,
+      ),
+      closesTime: null,
+      petitionOpens: null,
+      petitionDue: null,
+      fee: null,
+      signatures: null,
+      alternatives: [],
+      whereToFile: computed('the Secretary of State', RETENTION_DECLARATION),
+      withdrawalDeadline: null,
+    },
+  ];
+}
+
 function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
   assertServed(yearOf(contest.date));
   switch (office.trackSet) {
@@ -809,6 +864,8 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
       return townshipCaucusTracks(contest);
     case NO_FILING:
       return [];
+    case COURT_RETENTION:
+      return retentionDeclarationTracks(contest);
     default:
       throw new RangeError(`il: unknown track set ${office.trackSet}`);
   }
@@ -835,7 +892,8 @@ const CONSOLIDATED_CANVASS = code(
 );
 
 function certificationDate(office: OfficeRef, contest: ContestRef): Computed<IsoDate> | null {
-  if (contest.kind !== 'general') {
+  // A retention question is on the general election ballot and canvassed with it.
+  if (contest.kind !== 'general' && contest.kind !== 'retention') {
     return null;
   }
   const month = Number(contest.date.slice(5, 7));
@@ -924,7 +982,7 @@ function only(t: RunPlanTemplate): RunPlanTable[number]['versions'] {
 const IL_RUN_PLANS: RunPlanTable = [
   // The township caucus nominee: the caucus certificate is its party_primary track (contract gap 2).
   {
-    officeTypes: ['township-board'],
+    officeTypes: ['township-board', 'township-officer'],
     tracks: ['party_primary'],
     versions: only(runPlanTemplate({ choose_ballot_line: CAUCUS_PAPERS }, false)),
   },
@@ -978,6 +1036,7 @@ export const ilBaseRules: StateRules = {
     PRECINCT_COMMITTEE,
     JUDICIAL,
     NO_FILING,
+    COURT_RETENTION,
   ],
   holidays,
   contests: ({ office, year }) => contests(office, year),

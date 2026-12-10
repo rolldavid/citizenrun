@@ -47,6 +47,17 @@ government_types:
           quote: 'The term of office of a member shall be four years commencing on the first Monday in January and until a successor qualifies.'
           citation: 'Minn. Stat. 123B.09, subd. 1'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/123B.09'
+          quote: 'The term of office of a member shall be four years commencing on the first Monday in January and until a successor qualifies.'
+          citation: 'Minn. Stat. 123B.09, subd. 1'
         schedule: 'mn_school_general'
         track_set: 'mn_school_nonpartisan'
         partisan:
@@ -54,7 +65,27 @@ government_types:
           source_url: 'https://www.revisor.mn.gov/statutes/cite/205A.06'
           quote: 'Upon receipt of the proper filing fee, the clerk shall place the name of the candidate on the official ballot without partisan designation.'
           citation: 'Minn. Stat. 205A.06, subd. 1'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/123B.02'
+            quote: 'The board must have the general charge of the business of the district, the school houses, and of the interests of the schools thereof.'
+            citation: 'Minn. Stat. 123B.02, subd. 1'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/123B.02'
+            quote: 'The board must provide by levy of tax necessary funds for the conduct of schools, the payment of indebtedness, and all proper expenses of the district.'
+            citation: 'Minn. Stat. 123B.02, subd. 8'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/179A.20'
+            quote: "A contract between a school board and an exclusive representative of teachers shall contain the teachers' compensation including fringe benefits for the entire two-year term and shall not contain a wage reopening clause or any other provision for the renegotiation of the teachers' compensation."
+            citation: 'Minn. Stat. 179A.20, subd. 3'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/469.1813'
+            quote: 'The governing body of a political subdivision may grant a current or prospective abatement, by contract or otherwise, of the taxes imposed by the political subdivision on a parcel of property, which may include personal property and machinery, or defer the payments of the taxes and abate the interest and penalty that otherwise would apply'
+            citation: 'Minn. Stat. 469.1813, subd. 1; for a school district the governing body is the school board, 469.1812, subd. 2'
         pay:
           local: true
         pay_range: null
@@ -97,6 +128,17 @@ government_types:
           quote: 'The term of office of each director shall be four years or until a successor is elected and qualified.'
           citation: 'Minn. Stat. 128D.05, subd. 1'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/205A.046'
+          quote: 'The terms of all school board members expire on the first Monday in January of the year in which they expire.'
+          citation: 'Minn. Stat. 205A.046'
         schedule: 'mn_school_primary_general'
         track_set: 'mn_school_primary_nonpartisan'
         partisan:
@@ -104,7 +146,27 @@ government_types:
           source_url: 'https://vote.minneapolismn.gov/candidates/filing-for-office/'
           quote: 'Candidates for Park Board, School Board or Board of Estimate & Taxation cannot use a party or principle.'
           citation: 'Minneapolis Code of Ordinances, Art. III, sec. 3.1(d)(1)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/128D.02'
+            quote: 'The governing body of such school district shall be a board of education, which board shall have the care, management, supervision, conduct, and control of the school district and shall have all the powers and rights of school boards of independent school districts except as otherwise stated.'
+            citation: 'Minn. Stat. 128D.02'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/123B.02'
+            quote: 'The board must provide by levy of tax necessary funds for the conduct of schools, the payment of indebtedness, and all proper expenses of the district.'
+            citation: 'Minn. Stat. 123B.02, subd. 8; the powers of school boards of independent school districts, 128D.02'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/179A.20'
+            quote: "A contract between a school board and an exclusive representative of teachers shall contain the teachers' compensation including fringe benefits for the entire two-year term and shall not contain a wage reopening clause or any other provision for the renegotiation of the teachers' compensation."
+            citation: 'Minn. Stat. 179A.20, subd. 3'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/469.1813'
+            quote: 'The governing body of a political subdivision may grant a current or prospective abatement, by contract or otherwise, of the taxes imposed by the political subdivision on a parcel of property, which may include personal property and machinery, or defer the payments of the taxes and abate the interest and penalty that otherwise would apply'
+            citation: 'Minn. Stat. 469.1813, subd. 1; for a school district the governing body is the school board, 469.1812, subd. 2'
         pay:
           local: true
         pay_range: null
@@ -147,6 +209,17 @@ government_types:
           quote: 'The term of office of each director shall be four years or until a successor is elected and qualified.'
           citation: 'Minn. Stat. 128D.05, subd. 1'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/205A.046'
+          quote: 'The terms of all school board members expire on the first Monday in January of the year in which they expire.'
+          citation: 'Minn. Stat. 205A.046'
         schedule: 'mn_school_primary_general'
         track_set: 'mn_school_primary_nonpartisan'
         partisan:
@@ -154,7 +227,27 @@ government_types:
           source_url: 'https://vote.minneapolismn.gov/candidates/filing-for-office/'
           quote: 'Candidates for Park Board, School Board or Board of Estimate & Taxation cannot use a party or principle.'
           citation: 'Minneapolis Code of Ordinances, Art. III, sec. 3.1(d)(1)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/128D.02'
+            quote: 'The governing body of such school district shall be a board of education, which board shall have the care, management, supervision, conduct, and control of the school district and shall have all the powers and rights of school boards of independent school districts except as otherwise stated.'
+            citation: 'Minn. Stat. 128D.02'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/123B.02'
+            quote: 'The board must provide by levy of tax necessary funds for the conduct of schools, the payment of indebtedness, and all proper expenses of the district.'
+            citation: 'Minn. Stat. 123B.02, subd. 8; the powers of school boards of independent school districts, 128D.02'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/179A.20'
+            quote: "A contract between a school board and an exclusive representative of teachers shall contain the teachers' compensation including fringe benefits for the entire two-year term and shall not contain a wage reopening clause or any other provision for the renegotiation of the teachers' compensation."
+            citation: 'Minn. Stat. 179A.20, subd. 3'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/469.1813'
+            quote: 'The governing body of a political subdivision may grant a current or prospective abatement, by contract or otherwise, of the taxes imposed by the political subdivision on a parcel of property, which may include personal property and machinery, or defer the payments of the taxes and abate the interest and penalty that otherwise would apply'
+            citation: 'Minn. Stat. 469.1813, subd. 1; for a school district the governing body is the school board, 469.1812, subd. 2'
         pay:
           local: true
         pay_range: null
@@ -182,6 +275,17 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/205A.046'
+          quote: 'The terms of all school board members expire on the first Monday in January of the year in which they expire.'
+          citation: 'Minn. Stat. 205A.046'
         schedule: 'mn_school_unknown'
         track_set: 'mn_school_nonpartisan'
         partisan:

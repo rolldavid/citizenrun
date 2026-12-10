@@ -1,0 +1,14 @@
+{
+  "kind": "own_words",
+  "page_url": "https://www.fm1.example.test/news/2026/transit-plan.html",
+  "text_sha256": "82a33694ddbb21fce96e9852a423a714bc5d6052df5cd70ebb736791805ba3c8",
+  "model": "claude-haiku-5-5",
+  "stop": "end_turn",
+  "quotes": [
+    {
+      "issue": "healthcare",
+      "quote": "I support a public option so every family can see a doctor without debt."
+    }
+  ],
+  "dropped": { "ungrounded": 0, "length": 0, "unknown_issue": 0 }
+}

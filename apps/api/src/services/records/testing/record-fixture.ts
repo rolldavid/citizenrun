@@ -457,6 +457,7 @@ export async function turnRecordSwitches(
     records?: boolean;
     topicLines?: boolean;
     funding?: boolean;
+    disclosures?: boolean;
     directions?: readonly string[];
     lists?: Record<string, 'on' | 'off'>;
   },
@@ -465,6 +466,7 @@ export async function turnRecordSwitches(
     ['records_on', s.records],
     ['topic_lines_on', s.topicLines],
     ['funding_on', s.funding],
+    ['disclosures_on', s.disclosures],
   ];
   for (const [key, enabled] of flags) {
     if (enabled !== undefined) {

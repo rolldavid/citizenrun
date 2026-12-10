@@ -4,20 +4,33 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { join as joinPath } from 'node:path';
 import { BUNDLE_SCHEMA_REVISION } from '@citizenrun/shared';
-import { KindManifestSchema, KindPointerSchema } from '@citizenrun/shared/kinds';
+import {
+  EqualTreatmentSchema,
+  KindManifestSchema,
+  KindPointerSchema,
+} from '@citizenrun/shared/kinds';
 import { PromoteArtifactSchema } from '../bundle/promote-artifact.ts';
-import { bucketKeys } from '../lib/bucket.ts';
+import { bucketKeys, equalTreatmentKey } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import { loadRubricFilesSync } from '../lib/data-files-records.ts';
+import { repoRoot } from '../lib/paths.ts';
 import { StageFailedSchema } from '../lib/runner.ts';
+import { greatestRubricVersion } from '../records/bundle-write.ts';
+import { issueFamilyRows } from '../records/rubric.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
 import { LastBundleSchema, moneyBundleExitCode, runMoneyBundle } from './bundle.ts';
 import type { MoneyBundleOutcome } from './bundle.ts';
 import {
+  LAST_VERSION,
   buildFiles,
+  fixtureQueues,
   fixtureRows,
   fundingFiles,
+  ndjsonGz,
   publishLastBundle,
+  topicFiles,
   writeBundleInputs,
   writeStageOutput,
 } from './bundle-testing.ts';
@@ -50,12 +63,32 @@ async function run(
   bucket: DataBucket,
   opts: { artifactDir?: string | null; files?: ReturnType<typeof fundingFiles> } = {},
 ): Promise<MoneyBundleOutcome> {
-  const { ctx } = await rawContext(bucket, new Map());
-  return runMoneyBundle(ctx, {
+  return (await runWithLog(bucket, opts)).outcome;
+}
+
+/** The own-words fixture link's committee page, as the fake web serves it: the quote is gone. */
+const QUOTE_HOST = 'fixture-conduit.example.test';
+
+async function runWithLog(
+  bucket: DataBucket,
+  opts: { artifactDir?: string | null; files?: ReturnType<typeof fundingFiles> } = {},
+): Promise<{ outcome: MoneyBundleOutcome; events: () => Record<string, unknown>[] }> {
+  const { ctx, events } = await rawContext(bucket, new Map(), {
+    other: (url) =>
+      url.hostname === QUOTE_HOST
+        ? {
+            status: 200,
+            headers: { 'content-type': 'text/html' },
+            body: '<html><body><p>Fixture Conduit PAC news of the week.</p></body></html>',
+          }
+        : null,
+  });
+  const outcome = await runMoneyBundle(ctx, {
     exportsDir: null,
     artifactDir: opts.artifactDir ?? null,
     files: opts.files ?? fundingFiles(),
   });
+  return { outcome, events };
 }
 
 async function bundleRows(
@@ -83,9 +116,9 @@ describe('runMoneyBundle', () => {
     await writeBundleInputs(b);
     expect((await run(a)).published).toBe(VERSION);
     expect((await run(b)).published).toBe(VERSION);
-    const keys = await keysOf(a, `bundles/${VERSION}/`);
-    expect(keys.length).toBe(16);
-    expect(await keysOf(b, `bundles/${VERSION}/`)).toEqual(keys);
+    const keys = [...(await keysOf(a, `bundles/${VERSION}/`)), equalTreatmentKey(VERSION)];
+    expect(keys.length).toBe(19);
+    expect([...(await keysOf(b, `bundles/${VERSION}/`)), equalTreatmentKey(VERSION)]).toEqual(keys);
     for (const key of keys) {
       expect(
         Buffer.from((await a.getBytes(key)) ?? []).equals(
@@ -119,12 +152,20 @@ describe('runMoneyBundle', () => {
       const outcome = await run(bucket);
       expect(outcome.published).toBeNull();
       expect(moneyBundleExitCode(outcome)).toBe(1);
-      expect(failedNames(outcome)).toEqual([`money_gate_${nn}`]);
+      // A live flag with queued committees also fails the topic check; a listed committee that
+      // becomes a platform also fails gate 10.
+      const expected =
+        nn === '11'
+          ? ['topic_lines_queue_open', 'money_gate_11']
+          : nn === '09'
+            ? ['money_gate_09', 'money_gate_10']
+            : [`money_gate_${nn}`];
+      expect(failedNames(outcome)).toEqual(expected);
       expect(await keysOf(bucket, 'bundles/')).toEqual(['bundles/index/loader.json']);
     },
   );
 
-  it('the passing fixture records money_gate_10 passed with its revision 6 detail, and every check of the manifest', async () => {
+  it("a bundle carries the two topic files in B-kind-manifest's order", async () => {
     const { bucket } = await getTestBucket('data');
     await writeBundleInputs(bucket);
     const outcome = await run(bucket);
@@ -133,17 +174,30 @@ describe('runMoneyBundle', () => {
       bucketKeys.bundleFile(VERSION, 'manifest.json'),
       KindManifestSchema,
     );
+    expect(manifest?.schema_revision).toBe(BUNDLE_SCHEMA_REVISION);
+    expect(manifest?.rubric_version).toBe(
+      greatestRubricVersion(issueFamilyRows(loadRubricFilesSync(joinPath(repoRoot(), 'data')))),
+    );
+    expect(manifest?.rubric_version).toMatch(/^\d{4}\.\d+$/);
     expect(manifest?.checks.find((c) => c.name === 'money_gate_10')).toEqual({
       name: 'money_gate_10',
       passed: true,
-      detail: 'no entity_topic_links file at revision 6',
+      detail: 'checked 2 rows',
     });
     expect(manifest?.checks.map((c) => c.name)).toEqual([
+      'topic_lines_queue_open',
+      'topic_references',
       ...Array.from({ length: 14 }, (_, i) => `money_gate_${String(i + 1).padStart(2, '0')}`),
       'fec_reader_selftest',
       'personal_data',
     ]);
+    expect(manifest?.checks.slice(0, 2)).toEqual([
+      { name: 'topic_lines_queue_open', passed: true, detail: 'not live' },
+      { name: 'topic_references', passed: true, detail: 'checked 21 rows' },
+    ]);
     expect(manifest?.checks.every((c) => c.passed)).toBe(true);
+    expect(await bundleRows(bucket, VERSION, 'entity_topic_links')).toHaveLength(2);
+    expect(await bundleRows(bucket, VERSION, 'issue_money_lists')).toHaveLength(19);
     expect(manifest?.files.map((f) => f.name)).toEqual([
       'entity_groups',
       'donor_entities',
@@ -156,6 +210,8 @@ describe('runMoneyBundle', () => {
       'money_receipts',
       'money_person_cycles',
       'money_comparisons',
+      'entity_topic_links',
+      'issue_money_lists',
       'label_changes',
       'override_resolutions',
       'record_report_resolutions',
@@ -249,7 +305,7 @@ describe('runMoneyBundle', () => {
       JSON.parse(Buffer.from((await inner.getBytes(manifestKey)) ?? []).toString('utf8')),
     );
     expect(manifest.schema_revision).toBe(BUNDLE_SCHEMA_REVISION);
-    expect(BUNDLE_SCHEMA_REVISION).toBe(14);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(16);
     const pointer = KindPointerSchema.parse(
       JSON.parse(
         Buffer.from((await inner.getBytes('bundles/index/money.json')) ?? []).toString('utf8'),
@@ -315,11 +371,14 @@ describe('runMoneyBundle', () => {
     });
     const outcome = await run(bucket);
     expect(outcome.published).toBeNull();
-    expect(await keysOf(bucket, 'reports/')).toEqual([
-      `reports/funding/${VERSION}/disputes.json`,
-      `reports/funding/${VERSION}/filers-by-status.json`,
-      `reports/funding/${VERSION}/queues/links.json`,
-    ]);
+    expect(await keysOf(bucket, 'reports/')).toEqual(
+      [
+        `reports/funding/${VERSION}/disputes.json`,
+        `reports/funding/${VERSION}/filers-by-status.json`,
+        `reports/funding/${VERSION}/queues/links.json`,
+        ...TOPIC_QUEUE_KEYS(VERSION),
+      ].sort(),
+    );
     const report = JSON.parse(
       Buffer.from(
         (await bucket.getBytes(`reports/funding/${VERSION}/filers-by-status.json`)) ?? [],
@@ -396,7 +455,10 @@ describe('runMoneyBundle', () => {
     await writeBundleInputs(bucket);
     await publishLastBundle(bucket);
     expect((await run(bucket)).published).toBe(VERSION);
-    const changes = await bundleRows(bucket, VERSION, 'label_changes');
+    // The last bundle has no topic file, so the two listed links are logged too (their own test below).
+    const changes = (await bundleRows(bucket, VERSION, 'label_changes')).filter(
+      (c) => c.subject_type !== 'entity_topic_link',
+    );
     // Sorted by source_key in byte order: the new row, then the carried one.
     expect(changes).toEqual([
       {
@@ -426,6 +488,328 @@ describe('runMoneyBundle', () => {
     await run(bucket, { files: reviewed });
     const owner = await bundleRows(bucket, VERSION, 'label_changes');
     expect(owner[0]).toMatchObject({ subject_key: 'fec:C99999101', reason: 'owner_review' });
+  });
+});
+
+const ISSUE_IDS_IN_ORDER = (fixtureQueues() as { issue_id: string }[]).map((q) => q.issue_id);
+const TOPIC_QUEUE_KEYS = (version: string) =>
+  ISSUE_IDS_IN_ORDER.map((id) => `reports/funding/${version}/queues/topics/${id}.json`);
+
+/** The worker's exports of one test: report and override rows written as the worker writes them. */
+async function writeTopicExports(
+  bucket: DataBucket,
+  opts: { reports?: Record<string, unknown>[]; overrides?: Record<string, unknown>[] },
+): Promise<void> {
+  if (opts.reports !== undefined) {
+    await bucket.putBytes(
+      'record-reports/2026-12-02/export-topics.ndjson.gz',
+      ndjsonGz(opts.reports),
+      'application/gzip',
+    );
+  }
+  if (opts.overrides !== undefined) {
+    await bucket.putBytes(
+      'record-overrides/current.ndjson.gz',
+      ndjsonGz(opts.overrides),
+      'application/gzip',
+    );
+  }
+}
+
+const uid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+const NAME_LINK = 'fec:C99999101|climate';
+const OWN_LINK = 'fec:C99999102|healthcare';
+
+function topicOverride(n: number, targetKey: string, reportId: string | null) {
+  return {
+    override_id: uid(n),
+    target_type: 'entity_topic_link',
+    target_key: targetKey,
+    value: { target_type: 'entity_topic_link', action: 'withdraw' },
+    source_url: null,
+    created_at: '2026-12-01T10:00:00.000Z',
+    report_id: reportId,
+  };
+}
+
+describe('the topic tables (rule P)', () => {
+  it('topic_lines_live true with one queued committee refuses to publish', async () => {
+    const { bucket } = await getTestBucket('data');
+    const lists = fixtureRows('closed', 'issue_money_lists').map((l) =>
+      l.issue_id === 'transit' ? { ...l, queued_count: 1 } : l,
+    );
+    await writeBundleInputs(bucket, {
+      files: {
+        money_scopes: buildFiles({ nn: '11', file: 'money_scopes' }).money_scopes ?? [],
+        issue_money_lists: lists,
+      },
+    });
+    await publishLastBundle(bucket);
+    const outcome = await run(bucket);
+    expect(failedNames(outcome)).toEqual(['topic_lines_queue_open', 'money_gate_11']);
+    expect(outcome.result.checks[0]).toEqual({
+      name: 'topic_lines_queue_open',
+      passed: false,
+      detail: 'transit: queued 1',
+    });
+    expect(moneyBundleExitCode(outcome)).toBe(1);
+    expect(outcome.published).toBeNull();
+    expect(await keysOf(bucket, `bundles/${VERSION}/`)).toEqual([]);
+    expect(await bucket.getJson('bundles/index/money.json', KindPointerSchema)).toMatchObject({
+      version: LAST_VERSION,
+    });
+    expect(await bucket.getBytes(equalTreatmentKey(VERSION))).toBeNull();
+  });
+
+  it('topic_lines_live true with every queue closed publishes', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket, {
+      files: {
+        money_scopes: buildFiles({ nn: '11', file: 'money_scopes' }).money_scopes ?? [],
+        issue_money_lists: fixtureRows('closed', 'issue_money_lists'),
+      },
+    });
+    const outcome = await run(bucket);
+    expect(outcome.published).toBe(VERSION);
+    const checks = outcome.result.checks.filter((c) =>
+      ['topic_lines_queue_open', 'money_gate_11'].includes(c.name),
+    );
+    expect(checks).toEqual([
+      { name: 'topic_lines_queue_open', passed: true, detail: 'every queue closed' },
+      { name: 'money_gate_11', passed: true, detail: 'checked 1 rows' },
+    ]);
+  });
+
+  it("equal treatment is published as aggregates and the owner's copy stays private", async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    const dir = await tempDir();
+    const { outcome, events } = await runWithLog(bucket, { artifactDir: dir });
+    expect(outcome.published).toBe(VERSION);
+    const lists = await bundleRows(bucket, VERSION, 'issue_money_lists');
+    for (const list of lists) {
+      EqualTreatmentSchema.parse(list.equal_treatment);
+    }
+    // The listed Action PAC gave $2,500 directly to the covered campaign of bioguide:Z000001 in
+    // 2026, whose party no stage output gives; the own-words committee's rows are earmarked
+    // $6,000 to the same campaign, so the person is named under both issues, once each.
+    expect(lists.find((l) => l.issue_id === 'climate')?.equal_treatment).toEqual({
+      committees_listed: 1,
+      people_named: { none: 1 },
+      as_of: '2026-12-04',
+    });
+    expect(lists.find((l) => l.issue_id === 'transit')?.equal_treatment).toEqual({
+      committees_listed: 0,
+      people_named: {},
+      as_of: '2026-12-04',
+    });
+    const key = equalTreatmentKey(VERSION);
+    expect(key).toBe(`funding-private/equal-treatment/${VERSION}.json`);
+    const copy = JSON.parse(Buffer.from((await bucket.getBytes(key)) ?? []).toString('utf8')) as {
+      issues: { issue_id: string; committees: { name_as_filed: string }[] }[];
+    };
+    expect(copy.issues.map((i) => i.issue_id)).toEqual(ISSUE_IDS_IN_ORDER);
+    const names = copy.issues.flatMap((i) => i.committees.map((c) => c.name_as_filed));
+    expect(names.sort()).toEqual(['Fixture Action PAC', 'Fixture Conduit PAC']);
+    const copyBytes = Buffer.from((await bucket.getBytes(key)) ?? []);
+    for (const prefix of [`bundles/${VERSION}/`, `reports/funding/${VERSION}/`]) {
+      for (const other of await keysOf(bucket, prefix)) {
+        const bytes = Buffer.from((await bucket.getBytes(other)) ?? []);
+        expect(bytes.equals(copyBytes), other).toBe(false);
+        expect(bytes.toString('utf8'), other).not.toContain('"by_party"');
+      }
+    }
+    const artifactFiles = await readdir(dir, { recursive: true });
+    expect(artifactFiles.some((f) => f.includes('funding-private'))).toBe(false);
+    expect(artifactFiles.some((f) => f.includes('equal-treatment'))).toBe(false);
+    const logged = JSON.stringify(events());
+    for (const name of names) expect(logged).not.toContain(name);
+    expect(logged).not.toContain('funding-private');
+    expect(events().filter((e) => e.event === 'money.equal_treatment_written')).toEqual([
+      expect.objectContaining({ version: VERSION, committees: 2 }),
+    ]);
+  });
+
+  it('a withdraw override withdraws the link and logs a dispute change', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    await publishLastBundle(bucket, undefined, { topicLinks: true });
+    await writeTopicExports(bucket, { overrides: [topicOverride(601, NAME_LINK, uid(61))] });
+    const outcome = await run(bucket);
+    expect(outcome.published).toBe(VERSION);
+    const links = await bundleRows(bucket, VERSION, 'entity_topic_links');
+    expect(links.find((l) => l.source_key === NAME_LINK)).toMatchObject({
+      status: 'withdrawn',
+      basis: 'name',
+      term: 'ACTION',
+    });
+    const changes = await bundleRows(bucket, VERSION, 'label_changes');
+    expect(changes.find((c) => c.subject_key === NAME_LINK)).toEqual({
+      source_key: `entity_topic_link|${NAME_LINK}|2026-12-04|1`,
+      subject_type: 'entity_topic_link',
+      subject_key: NAME_LINK,
+      measure_key: null,
+      entity_key: 'fec:C99999101',
+      issue_id: 'climate',
+      old_value: { issue_id: 'climate', status: 'listed', basis: 'name' },
+      new_value: { issue_id: 'climate', status: 'withdrawn', basis: 'name' },
+      reason: 'dispute_upheld',
+      report_id: uid(61),
+      changed_on: '2026-12-04',
+    });
+    const lists = await bundleRows(bucket, VERSION, 'issue_money_lists');
+    expect(lists.find((l) => l.issue_id === 'climate')).toMatchObject({
+      listed_count: 0,
+      equal_treatment: { committees_listed: 0, people_named: {}, as_of: '2026-12-04' },
+    });
+  });
+
+  it('earlier label changes are carried forward', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    await publishLastBundle(bucket, undefined, { topicLinks: true });
+    expect((await run(bucket)).published).toBe(VERSION);
+    const changes = await bundleRows(bucket, VERSION, 'label_changes');
+    const carried = fixtureRows('last', 'label_changes');
+    for (const row of carried) {
+      expect(JSON.stringify(changes.find((c) => c.source_key === row.source_key))).toBe(
+        JSON.stringify(row),
+      );
+    }
+    // The last bundle listed the name link; the own-words link is new.
+    expect(changes.filter((c) => c.subject_type === 'entity_topic_link')).toEqual([
+      expect.objectContaining({
+        subject_key: OWN_LINK,
+        old_value: null,
+        new_value: { issue_id: 'healthcare', status: 'listed', basis: 'own_statement' },
+        reason: 'owner_review',
+        report_id: null,
+      }),
+    ]);
+    expect(changes).toHaveLength(carried.length + 2);
+  });
+
+  it('topic queues are published even when a gate fails', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket, {
+      files: { entity_topic_links: topicFiles({ links: 'gate-10' }).entity_topic_links ?? [] },
+    });
+    const outcome = await run(bucket);
+    expect(failedNames(outcome)).toEqual(['money_gate_10']);
+    expect(outcome.published).toBeNull();
+    const keys = await keysOf(bucket, `reports/funding/${VERSION}/queues/topics/`);
+    expect(keys).toEqual([...TOPIC_QUEUE_KEYS(VERSION)].sort());
+    const queues = fixtureQueues() as { issue_id: string }[];
+    for (const queue of queues) {
+      const bytes = await bucket.getBytes(
+        `reports/funding/${VERSION}/queues/topics/${queue.issue_id}.json`,
+      );
+      expect(JSON.parse(Buffer.from(bytes ?? []).toString('utf8'))).toEqual(queue);
+    }
+    expect(await keysOf(bucket, `bundles/${VERSION}/`)).toEqual([]);
+  });
+
+  it('a build output without the topic files stops the run', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket, { withoutTopics: true });
+    const outcome = await run(bucket);
+    expect(failedNames(outcome)).toEqual(['input_missing:topics']);
+    expect(moneyBundleExitCode(outcome)).toBe(1);
+    expect(await keysOf(bucket, 'bundles/')).toEqual(['bundles/index/loader.json']);
+    expect(await keysOf(bucket, 'reports/')).toEqual([]);
+    expect(await keysOf(bucket, 'funding-private/')).toEqual([]);
+  });
+
+  it('a dangling topic link fails topic_references', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket, {
+      files: { entity_topic_links: topicFiles({ links: 'refs' }).entity_topic_links ?? [] },
+    });
+    const outcome = await run(bucket);
+    expect(failedNames(outcome)).toEqual(['topic_references']);
+    expect(outcome.result.checks[1]?.detail).toContain('fec:C99999199|healthcare');
+    expect(outcome.published).toBeNull();
+    expect(await keysOf(bucket, `bundles/${VERSION}/`)).toEqual([]);
+  });
+
+  it('an entity_topic_link report is checked and resolved in the money bundle', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    await writeTopicExports(bucket, {
+      reports: [
+        {
+          report_id: uid(71),
+          target_type: 'entity_topic_link',
+          target_key: OWN_LINK,
+          measure_key: null,
+          reason: 'wrong_placement',
+          source_url: `https://${QUOTE_HOST}/about`,
+          created_at: '2026-12-02T09:00:00.000Z',
+        },
+      ],
+    });
+    const outcome = await run(bucket);
+    expect(outcome.published).toBe(VERSION);
+    expect(await bundleRows(bucket, VERSION, 'record_report_resolutions')).toEqual([
+      {
+        source_key: uid(71),
+        report_id: uid(71),
+        target_key: OWN_LINK,
+        source_check: 'source_differs',
+        official_value: null,
+        result: 'not_supported',
+        checked_at: '2026-12-04T12:00:00.000Z',
+      },
+    ]);
+  });
+
+  it('a topic override resolves repository through a dated topics entry', async () => {
+    const decided = (decidedOn: string) =>
+      fundingFiles({
+        topics: new Map([
+          [
+            'healthcare',
+            {
+              issue: 'healthcare' as const,
+              decisions: [
+                {
+                  entity: 'fec:C99999102',
+                  status: 'listed' as const,
+                  basis: 'own_statement' as const,
+                  term: null,
+                  quote: 'Fixture Conduit PAC works for lower fixture clinic costs.',
+                  quote_url: `https://${QUOTE_HOST}/about`,
+                  read_on: '2026-11-18',
+                  saved_copy_sha256:
+                    '3f2a6c1d9e8b7a6f5e4d3c2b1a0f9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3a29',
+                  connected_org: null,
+                  decided_on: decidedOn,
+                },
+              ],
+            },
+          ],
+        ]),
+      });
+    const { bucket } = await getTestBucket('data');
+    for (const [files, source] of [
+      [decided('2026-12-02'), 'repository'],
+      [decided('2026-11-20'), 'bucket'],
+      [fundingFiles(), 'bucket'],
+    ] as const) {
+      await resetStorage();
+      await writeBundleInputs(bucket);
+      await writeTopicExports(bucket, { overrides: [topicOverride(602, OWN_LINK, null)] });
+      expect((await run(bucket, { files })).published).toBe(VERSION);
+      expect(await bundleRows(bucket, VERSION, 'override_resolutions')).toEqual([
+        {
+          source_key: uid(602),
+          override_id: uid(602),
+          target_type: 'entity_topic_link',
+          target_key: OWN_LINK,
+          source: source,
+        },
+      ]);
+    }
   });
 });
 

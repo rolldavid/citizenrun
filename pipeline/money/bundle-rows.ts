@@ -6,23 +6,30 @@ import { gunzipSync } from 'node:zlib';
 import {
   BDonorEntitySchema,
   BEntityLinkSchema,
+  BEntityTopicLinkSchema,
+  BIssueMoneyListSchema,
   BLabelChangeSchema,
   BMoneyReceiptSchema,
   KindManifestSchema,
   KindPointerSchema,
-  MONEY_FILES_R6,
+  MONEY_FILES_R7,
 } from '@citizenrun/shared/kinds';
-import type { KindManifest, MoneyFileName } from '@citizenrun/shared/kinds';
+import type { KindManifest, MoneyFileName, MoneyFileNameR7 } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
+import { NdjsonLineError } from '../lib/ndjson.ts';
 import {
   StageOutputMismatchError,
   StageOutputMissingError,
   readStageMeta,
   readStageRows,
+  stageFileObjectName,
 } from '../lib/runner.ts';
 import type { RunContext, StageMeta } from '../lib/runner.ts';
 import { sha256Hex } from '../bundle/files.ts';
+import { TOPIC_LINKS_FILE, TOPIC_LISTS_FILE, TOPIC_QUEUES_FILE } from './build.ts';
+import { TopicQueuesSchema } from './topics.ts';
+import type { BEntityTopicLink, BIssueMoneyList, TopicQueueFile } from './topics.ts';
 import { FilingFactSchema, RawCheckLineSchema } from './types.ts';
 import type {
   BDonorEntity,
@@ -66,8 +73,8 @@ export type BuildFileName = (typeof BUILD_FILES)[number];
 /** The cited-filing facts money-build writes beside the B- files. */
 export const FILING_FACTS_FILE = 'filing_facts';
 
-/** The bundle's files, in load order (B-kind-manifest, revision 6). */
-export const BUNDLE_FILES: readonly MoneyFileName[] = MONEY_FILES_R6;
+/** The bundle's files, in load order (B-kind-manifest): revision 6 and the two topic tables. */
+export const BUNDLE_FILES: readonly MoneyFileNameR7[] = MONEY_FILES_R7;
 
 type MoneyRowTypes = {
   entity_groups: BEntityGroup;
@@ -81,16 +88,18 @@ type MoneyRowTypes = {
   money_receipts: BMoneyReceipt;
   money_person_cycles: BMoneyPersonCycle;
   money_comparisons: BMoneyComparison;
+  entity_topic_links: BEntityTopicLink;
+  issue_money_lists: BIssueMoneyList;
   label_changes: BLabelChange;
   override_resolutions: BOverrideResolution;
   record_report_resolutions: BRecordReportResolution;
 };
 
 /** Every row of one money bundle, by file. Rows read from a build are checked by the gates, not here. */
-export type MoneyRows = { [F in MoneyFileName]: MoneyRowTypes[F][] };
+export type MoneyRows = { [F in MoneyFileNameR7]: MoneyRowTypes[F][] };
 
 export function emptyMoneyRows(): MoneyRows {
-  const out: Partial<Record<MoneyFileName, unknown[]>> = {};
+  const out: Partial<Record<MoneyFileNameR7, unknown[]>> = {};
   for (const name of BUNDLE_FILES) {
     out[name] = [];
   }
@@ -104,7 +113,7 @@ export type PreviousBundle = {
   readonly manifest: KindManifest;
   readonly rows: Pick<
     MoneyRows,
-    'donor_entities' | 'entity_links' | 'money_receipts' | 'label_changes'
+    'donor_entities' | 'entity_links' | 'money_receipts' | 'label_changes' | 'entity_topic_links'
   >;
 };
 
@@ -223,7 +232,7 @@ export class PreviousBundleInvalid extends Error {
 async function previousFile<T>(
   ctx: RunContext,
   manifest: KindManifest,
-  name: MoneyFileName,
+  name: MoneyFileNameR7,
   schema: z.ZodType<T>,
 ): Promise<T[]> {
   const entry = manifest.files.find((file) => file.name === name && file.part === '');
@@ -263,6 +272,74 @@ export async function readPreviousBundle(ctx: RunContext): Promise<PreviousBundl
       entity_links: await previousFile(ctx, manifest, 'entity_links', BEntityLinkSchema),
       money_receipts: await previousFile(ctx, manifest, 'money_receipts', BMoneyReceiptSchema),
       label_changes: await previousFile(ctx, manifest, 'label_changes', BLabelChangeSchema),
+      // A bundle of an earlier revision has no topic file: no previous topic links.
+      entity_topic_links: await previousFile(
+        ctx,
+        manifest,
+        'entity_topic_links',
+        BEntityTopicLinkSchema,
+      ),
     },
   };
+}
+
+/** The build's topic tables and queues (PIPE-money-topics), each row parsed with its schema. */
+export type TopicOutput = {
+  readonly links: BEntityTopicLink[];
+  readonly lists: BIssueMoneyList[];
+  readonly queues: TopicQueueFile[];
+};
+
+/** An s07-funding output built before rule P: without its topic files, or with one that does not match. */
+export class TopicOutputMissing extends Error {
+  override readonly name = 'TopicOutputMissing';
+
+  constructor(file: string) {
+    super(`the s07-funding output lacks ${file}`);
+  }
+}
+
+/**
+ * `entity_topic_links`, `issue_money_lists` and `topic-queues.json` of the s07-funding output
+ * `meta` names, each checked against its SHA-256 and parsed with its schema. Throws
+ * TopicOutputMissing naming the first file absent, mismatched or invalid.
+ */
+export async function readTopicOutput(ctx: RunContext, meta: StageMeta): Promise<TopicOutput> {
+  const names = new Set(meta.files.map((file) => file.name));
+  for (const file of [TOPIC_LINKS_FILE, TOPIC_LISTS_FILE, TOPIC_QUEUES_FILE]) {
+    if (!names.has(file)) {
+      throw new TopicOutputMissing(file);
+    }
+  }
+  const rows = async <T>(file: string, schema: z.ZodType<T>): Promise<T[]> => {
+    try {
+      return await allRows(ctx, FUNDING_STAGE, file, schema);
+    } catch (error) {
+      if (
+        error instanceof StageOutputMismatchError ||
+        error instanceof StageOutputMissingError ||
+        error instanceof NdjsonLineError ||
+        error instanceof z.ZodError
+      ) {
+        throw new TopicOutputMissing(file);
+      }
+      throw error;
+    }
+  };
+  const links = await rows(TOPIC_LINKS_FILE, BEntityTopicLinkSchema);
+  const lists = await rows(TOPIC_LISTS_FILE, BIssueMoneyListSchema);
+  const entry = meta.files.find((file) => file.name === TOPIC_QUEUES_FILE);
+  const bytes = await ctx.bucket.getBytes(
+    bucketKeys.stageOut(FUNDING_STAGE, MONEY_SCOPE, stageFileObjectName(TOPIC_QUEUES_FILE)),
+  );
+  if (bytes === null || entry === undefined || sha256Hex(bytes) !== entry.sha256) {
+    throw new TopicOutputMissing(TOPIC_QUEUES_FILE);
+  }
+  let queues: TopicQueueFile[];
+  try {
+    queues = TopicQueuesSchema.parse(JSON.parse(Buffer.from(bytes).toString('utf8')));
+  } catch {
+    throw new TopicOutputMissing(TOPIC_QUEUES_FILE);
+  }
+  return { links, lists, queues };
 }

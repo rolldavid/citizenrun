@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { msRules } from '@citizenrun/rules/states/ms';
 import {
   MS_COUNTY_ELECTION_COMMISSION,
   MS_COUNTY_GENERAL,
@@ -16,7 +17,8 @@ import {
 } from '@citizenrun/rules/states/ms/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -330,6 +332,196 @@ describe('Mississippi counties fragment', () => {
         officesOf(run, key).filter((o) => o.placeholder),
         key,
       ).toEqual([]);
+    }
+  });
+});
+
+// The statute pass (D-942): the merged template, data/templates/ms/, expanded with the registered
+// module over the same saved county units. Every expected power, relevance, URL and rule below is
+// written by hand from the cited sections, read in the Legislature's own printings of them and in
+// the Secretary of State's print of the Constitution.
+const MERGED = join(repoRoot(), 'data', 'templates', 'ms');
+const BILLS = 'https://billstatus.ls.state.ms.us/documents/';
+const CONSTITUTION =
+  'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf';
+
+type PowerRow = readonly [string, number, string];
+
+/** The board of supervisors' powers, each from the section that grants it. */
+const BOARD: readonly PowerRow[] = [
+  ['zoning-land-use', 3, `${BILLS}2022/html/SB/2001-2099/SB2095SG.htm`],
+  ['building-energy-codes', 2, `${BILLS}2022/html/HB/1100-1199/HB1163SG.htm`],
+  ['tax-abatements', 3, `${BILLS}2026/html/SB/3100-3199/SB3116SG.htm`],
+  ['police-jail-budget', 3, `${BILLS}2026/html/HB/0200-0299/HB0274IN.htm`],
+  ['local-transport-funding', 2, CONSTITUTION],
+  ['property-tax-levy', 2, `${BILLS}2022/html/SB/2400-2499/SB2409IN.htm`],
+  ['assessment-appeals', 2, `${BILLS}2020/html/HB/1200-1299/HB1227PS.htm`],
+];
+/** 23-15-153(1) and 23-15-231: every county election commissioner's powers. */
+const COMMISSIONER: readonly PowerRow[] = [
+  ['election-administration', 2, `${BILLS}2025/html/SB/2600-2699/SB2657SG.htm`],
+  ['poll-worker-appointments', 3, `${BILLS}2026/html/HB/0600-0699/HB0630SG.htm`],
+];
+
+describe('Mississippi statute pass, county', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: msRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function countyEntry(key: string): OfficeEntry {
+    const county = merged.template.template.government_types.find((t) => t.key === 'county');
+    const entry = county?.offices.find((o) => o.key === key);
+    if (entry === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return entry;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    const [first] = found;
+    if (first === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return first;
+  }
+
+  function powerRows(jurisdictionKey: string, title: string) {
+    const slug = mergedOffice(jurisdictionKey, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0));
+  }
+
+  function sorted(rows: readonly PowerRow[]): PowerRow[] {
+    return [...rows].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  }
+
+  it('statute powers carry their quotes', () => {
+    const cases: readonly (readonly [string, string, string, readonly PowerRow[]])[] = [
+      [
+        HINDS_COUNTY,
+        'Hinds County Board of Supervisors, District 1',
+        'board-of-supervisors',
+        BOARD,
+      ],
+      [
+        ISSAQUENA_COUNTY,
+        'Issaquena County Board of Supervisors, District 5',
+        'board-of-supervisors',
+        BOARD,
+      ],
+      [
+        ISSAQUENA_COUNTY,
+        'Issaquena County Sheriff',
+        'sheriff',
+        [['jail-and-patrol', 3, `${BILLS}2003/html/HB/0100-0199/HB0150IN.htm`]],
+      ],
+      [
+        JACKSON_COUNTY,
+        'Jackson County Tax Assessor',
+        'tax-assessor',
+        [['property-assessment', 2, `${BILLS}2025/html/HB/1800-1899/HB1878SG.htm`]],
+      ],
+      [
+        HINDS_COUNTY,
+        'Hinds County Election Commissioner, District 4',
+        'election-commissioner-district-4',
+        COMMISSIONER,
+      ],
+      [
+        JACKSON_COUNTY,
+        'Jackson County Election Commissioner, District 1',
+        'election-commissioner-district-1',
+        COMMISSIONER,
+      ],
+    ];
+    for (const [jurisdiction, title, key, expected] of cases) {
+      const rows = powerRows(jurisdiction, title);
+      expect(
+        rows.map((p) => [p.power_id, p.relevance, p.source_url]),
+        title,
+      ).toEqual(sorted(expected));
+      // Each row carries its entry's own quote, never a national default's empty one.
+      const quotes = new Map(countyEntry(key).powers.map((p) => [p.power, p.quote]));
+      for (const row of rows) {
+        expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+        expect(row.quote, `${title} ${row.power_id}`).toBe(quotes.get(row.power_id));
+      }
+    }
+    // Two quotes as the Legislature prints the sections.
+    expect(powerRows(ISSAQUENA_COUNTY, 'Issaquena County Sheriff')[0]?.quote).toBe(
+      'The sheriff shall have charge of the courthouse and jail of his county, of the premises belonging thereto, and of the prisoners in said jail.',
+    );
+    const polls = powerRows(HINDS_COUNTY, 'Hinds County Election Commissioner, District 4').find(
+      (p) => p.power_id === 'poll-worker-appointments',
+    );
+    expect(polls?.quote).toBe(
+      'Before every election, the election commissioners shall appoint three (3) persons for each voting precinct to be poll managers, one (1) of whom shall be designated by the election commissioners as election bailiff.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The chancery clerk's entry gives no powers and county-row-other has no national default, so
+    // the office has no rows.
+    expect(countyEntry('chancery-clerk').powers).toEqual([]);
+    expect(powerRows(HINDS_COUNTY, 'Hinds County Chancery Clerk')).toEqual([]);
+    // The board's entry replaces the county-commission defaults: those no section read grants
+    // (local-wage-labor-standards, public-health-programs, public-employee-bargaining) are gone,
+    // and every row left has its quote and source.
+    const board = powerRows(JACKSON_COUNTY, 'Jackson County Board of Supervisors, District 2');
+    const ids = board.map((p) => p.power_id);
+    for (const dropped of [
+      'local-wage-labor-standards',
+      'public-health-programs',
+      'public-employee-bargaining',
+    ]) {
+      expect(ids).not.toContain(dropped);
+    }
+    expect(board.every((p) => p.quote !== null && p.source_url !== null)).toBe(true);
+    // The county-clerk default election-rules-enforcement (statewide rules) is not carried by the
+    // election commissioners, and the assessor's default relevance 3 gives way to the statute's 2.
+    expect(
+      powerRows(ISSAQUENA_COUNTY, 'Issaquena County Election Commissioner, District 3').map(
+        (p) => p.power_id,
+      ),
+    ).toEqual(['election-administration', 'poll-worker-appointments']);
+    expect(
+      powerRows(HINDS_COUNTY, 'Hinds County Tax Assessor').map((p) => [p.power_id, p.relevance]),
+    ).toEqual([['property-assessment', 2]]);
+  });
+
+  it('terms start as the law says', () => {
+    // 23-15-213(1): "whose terms of office shall commence on the first Monday of January following
+    // their election".
+    const firstMondayOfJanuaryNextYear = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    for (let n = 1; n <= 5; n++) {
+      const rule = countyEntry(`election-commissioner-district-${String(n)}`).term_start;
+      expect(rule?.value, String(n)).toEqual(firstMondayOfJanuaryNextYear);
+      expect([rule?.source_url, rule?.citation], String(n)).toEqual([
+        `${BILLS}2024/html/SB/2100-2199/SB2144SG.htm`,
+        'Miss. Code Ann. § 23-15-213(1)',
+      ]);
+    }
+    // A District 2 commissioner elected on 2027-11-02 takes office on Monday, 3 January 2028.
+    const rule = countyEntry('election-commissioner-district-2').term_start;
+    expect(rule === null ? null : termStartDate(rule.value, 2027)).toBe('2028-01-03');
+    // No section read fixes when the other county officers' terms begin, so they have none.
+    for (const key of ['board-of-supervisors', 'sheriff', 'tax-assessor', 'chancery-clerk']) {
+      expect(countyEntry(key).term_start, key).toBeNull();
     }
   });
 });

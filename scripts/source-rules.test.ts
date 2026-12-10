@@ -605,3 +605,82 @@ describe('alt text joins', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+/** The worker files that build or pass the `legal` handle, which the scan leaves out. */
+const LEGAL_HANDLE_FILES: ReadonlySet<string> = new Set([
+  'apps/worker/src/lib/storage.ts',
+  'apps/worker/src/main.ts',
+  'apps/worker/src/context.ts',
+  'apps/worker/src/env.ts',
+]);
+/** The only files that reach the `legal` bucket: the hold and its destroy (D-491). */
+const LEGAL_FILES: ReadonlySet<string> = new Set([
+  'apps/worker/src/jobs/legal/hold.ts',
+  'apps/worker/src/jobs/legal/hold-steps.ts',
+  'apps/worker/src/jobs/legal/destroy.ts',
+]);
+/** `storage.legal`, `storage?.legal`, or `legal` destructured from a `storage` object. */
+const LEGAL_HANDLE = /\bstorage\??\.legal\b|\{[^}]*\blegal\b[^}]*\}\s*=\s*[\w.?]*\bstorage\b/;
+const GET_OBJECT = /\bGetObject(?:Command)?\b/g;
+const GET_OBJECT_IMPORT = /^import \{[^}]*\bGetObjectCommand\b[^}]*\} from/gm;
+
+/** The text of `export async function <name>(` up to its closing brace at the start of a line. */
+function functionBody(source: string, name: string): string | null {
+  const start = source.indexOf(`export async function ${name}(`);
+  if (start < 0) {
+    return null;
+  }
+  const end = source.indexOf('\n}\n', start);
+  return end < 0 ? null : source.slice(start, end + 2);
+}
+
+/** Every non-test `.ts` file of the worker and the API but those that build or pass the handle. */
+function legalScanFiles(): string[] {
+  return [...filesUnder('apps/worker/src'), ...filesUnder('apps/api/src')].filter(
+    (file) =>
+      file.endsWith('.ts') &&
+      !file.endsWith('.test.ts') &&
+      !LEGAL_HANDLE_FILES.has(file) &&
+      !file.startsWith('apps/worker/src/testing/'),
+  );
+}
+
+describe('held objects are never read', () => {
+  it('finds the handle written three ways', () => {
+    expect(LEGAL_HANDLE.test('const legal = ctx.storage.legal;')).toBe(true);
+    expect(LEGAL_HANDLE.test('input.storage?.legal')).toBe(true);
+    expect(LEGAL_HANDLE.test('const { media, legal } = ctx.storage;')).toBe(true);
+    expect(LEGAL_HANDLE.test('ctx.storage.media; // a legal hold')).toBe(false);
+  });
+
+  it('cuts out one exported function', () => {
+    const source = 'export async function a() {\n  x;\n}\n\nexport async function b() {\n  y;\n}\n';
+    expect(functionBody(source, 'b')).toBe('export async function b() {\n  y;\n}');
+    expect(functionBody(source, 'c')).toBeNull();
+  });
+
+  it('held objects are never read', () => {
+    const files = legalScanFiles();
+    for (const file of LEGAL_FILES) {
+      expect(files, file).toContain(file);
+    }
+    // The handle appears only in the legal-hold job files, never in the API.
+    const holders = files.filter((file) =>
+      LEGAL_HANDLE.test(readFileSync(join(ROOT, file), 'utf8')),
+    );
+    expect(holders.sort()).toEqual([...LEGAL_FILES].sort());
+    // Within them, GetObject is called only by the copy verification; the command's import is the
+    // one mention outside it.
+    for (const file of LEGAL_FILES) {
+      const source = readFileSync(join(ROOT, file), 'utf8');
+      const all = source.match(GET_OBJECT)?.length ?? 0;
+      const inCopy = functionBody(source, 'copyAndVerify')?.match(GET_OBJECT)?.length ?? 0;
+      const imports = source.match(GET_OBJECT_IMPORT)?.length ?? 0;
+      expect(all - inCopy - imports, file).toBe(0);
+    }
+    const steps = readFileSync(join(ROOT, 'apps/worker/src/jobs/legal/hold-steps.ts'), 'utf8');
+    expect(functionBody(steps, 'copyAndVerify')).toMatch(
+      /new GetObjectCommand\(\{ Bucket: legal\.bucket/,
+    );
+  });
+});

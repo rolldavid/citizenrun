@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { dcRules } from '@citizenrun/rules/states/dc';
 import { dcSpecialDistrictsPart } from '@citizenrun/rules/states/dc/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -138,5 +139,66 @@ describe('District of Columbia special districts', () => {
         .map((ref) => ref.slug),
     );
     expect(run.expand.offices.filter((o) => districtKeys.has(o.slug))).toEqual([]);
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/dc), expanded with the
+// registered District module over the saved unit above. The District elects no special-district
+// board (the transit authority's directors are appointed, and the water, soil and hospital bodies
+// are appointed agencies), so the pass has no entry to give powers, a term start, pay or a maximum:
+// the powers, term-start and district-pay cases have no subject here. These cases hold that, so an
+// entry added later without its statute values fails.
+const MERGED = join(repoRoot(), 'data', 'templates', 'dc');
+
+// The office types of the special-district family.
+const FAMILY_TYPES = new Set([
+  'water-district-board',
+  'soil-water-conservation-board',
+  'hospital-district-board',
+  'transit-board',
+  'public-power-board',
+  'fire-district-board',
+  'special-district-other',
+  'coop-board',
+]);
+
+describe('District of Columbia statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: dcRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  it('no special-district board is elected, so no entry awaits statute values', () => {
+    const template = merged.template.template;
+    expect(
+      template.special_districts.map((b) => [b.key, b.elected.value, b.offices.length]),
+    ).toEqual([['transit-authority', false, 0]]);
+    const entries = [
+      ...template.government_types.flatMap((t) => t.offices),
+      ...template.statewide,
+      ...template.special_districts.flatMap((b) => b.offices),
+    ];
+    expect(entries.filter((o) => FAMILY_TYPES.has(o.office_type)).map((o) => o.key)).toEqual([]);
+  });
+
+  it('the appointed transit board carries no office, powers, pay or maximum', () => {
+    expect(officesOf(merged, WMATA)).toEqual([]);
+    const districtSlugs = new Set(
+      merged.expand.officeRefs
+        .filter((ref) => ref.jurisdiction_kind === 'special_district')
+        .map((ref) => ref.slug),
+    );
+    expect(merged.expand.offices.filter((o) => districtSlugs.has(o.slug))).toEqual([]);
+    expect(
+      merged.expand.offices.filter((o) => FAMILY_TYPES.has(o.office_type_id)).map((o) => o.slug),
+    ).toEqual([]);
+    expect(merged.expand.officePowers.filter((p) => districtSlugs.has(p.office_key))).toEqual([]);
   });
 });

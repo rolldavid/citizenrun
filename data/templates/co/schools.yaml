@@ -48,8 +48,29 @@ government_types:
           source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
           quote: 'A candidate for the office of school director shall not run as a candidate of any political party for that school directorship.'
           citation: 'C.R.S. 1-4-803(4)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+            quote: 'The board of education of each school district shall adopt a budget and an appropriation resolution for each fiscal year, prior to the beginning of the fiscal year.'
+            citation: 'C.R.S. 22-44-103(1)'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+            quote: 'Notwithstanding any law to the contrary, the board of education of a school district may negotiate an incentive payment or credit with a taxpayer that establishes or expands a qualified communication services facility in the school district if the facility serves an unserved or underserved area.'
+            citation: 'C.R.S. 22-40-111(3)(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+            quote: 'the board of education of each school district shall certify to the board of county commissioners of the county wherein said school district is located the separate amounts necessary, in the judgment of said board of education, to be raised from levies against the valuation for assessment of all taxable property located within the boundaries of said school district'
+            citation: 'C.R.S. 22-40-102(1)(b)(I)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+            quote: 'To employ all personnel required to maintain the operations and carry out the educational program of the district and to fix and order paid their compensation.'
+            citation: 'C.R.S. 22-32-109(1)(f)(I)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -102,8 +123,29 @@ government_types:
           source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
           quote: 'A candidate for the office of school director shall not run as a candidate of any political party for that school directorship.'
           citation: 'C.R.S. 1-4-803(4)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+            quote: 'The board of education of each school district shall adopt a budget and an appropriation resolution for each fiscal year, prior to the beginning of the fiscal year.'
+            citation: 'C.R.S. 22-44-103(1)'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+            quote: 'Notwithstanding any law to the contrary, the board of education of a school district may negotiate an incentive payment or credit with a taxpayer that establishes or expands a qualified communication services facility in the school district if the facility serves an unserved or underserved area.'
+            citation: 'C.R.S. 22-40-111(3)(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+            quote: 'the board of education of each school district shall certify to the board of county commissioners of the county wherein said school district is located the separate amounts necessary, in the judgment of said board of education, to be raised from levies against the valuation for assessment of all taxable property located within the boundaries of said school district'
+            citation: 'C.R.S. 22-40-102(1)(b)(I)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+            quote: 'To employ all personnel required to maintain the operations and carry out the educational program of the district and to fix and order paid their compensation.'
+            citation: 'C.R.S. 22-32-109(1)(f)(I)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -140,8 +182,29 @@ government_types:
           source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
           quote: 'A candidate for the office of school director shall not run as a candidate of any political party for that school directorship.'
           citation: 'C.R.S. 1-4-803(4)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+            quote: 'The board of education of each school district shall adopt a budget and an appropriation resolution for each fiscal year, prior to the beginning of the fiscal year.'
+            citation: 'C.R.S. 22-44-103(1)'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+            quote: 'Notwithstanding any law to the contrary, the board of education of a school district may negotiate an incentive payment or credit with a taxpayer that establishes or expands a qualified communication services facility in the school district if the facility serves an unserved or underserved area.'
+            citation: 'C.R.S. 22-40-111(3)(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+            quote: 'the board of education of each school district shall certify to the board of county commissioners of the county wherein said school district is located the separate amounts necessary, in the judgment of said board of education, to be raised from levies against the valuation for assessment of all taxable property located within the boundaries of said school district'
+            citation: 'C.R.S. 22-40-102(1)(b)(I)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://olls.info/crs/crs2026-title-22.pdf'
+            quote: 'To employ all personnel required to maintain the operations and carry out the educational program of the district and to fix and order paid their compensation.'
+            citation: 'C.R.S. 22-32-109(1)(f)(I)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -186,7 +249,12 @@ government_types:
         schedule: 'co_school_board'
         track_set: 'co_school_director'
         partisan: null
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+            quote: 'It is the duty of the board of trustees to determine financial and educational policies and provide for the proper execution of such by selecting competent administrators, instructors, and other personnel for the administration, operation, and maintenance of the institution, to prepare and adopt a budget pursuant to part 1 of article 44 of title 22, C.R.S., to fix tuition and fee rates'
+            citation: 'C.R.S. 23-71-123(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -229,7 +297,12 @@ statewide:
       source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
       quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
       citation: 'C.R.S. 1-4-502(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers'
+        citation: 'C.R.S. 23-20-112(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -276,7 +349,12 @@ statewide:
       source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
       quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
       citation: 'C.R.S. 1-4-502(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers'
+        citation: 'C.R.S. 23-20-112(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -323,7 +401,12 @@ statewide:
       source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
       quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
       citation: 'C.R.S. 1-4-502(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers'
+        citation: 'C.R.S. 23-20-112(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -370,7 +453,12 @@ statewide:
       source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
       quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
       citation: 'C.R.S. 1-4-502(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers'
+        citation: 'C.R.S. 23-20-112(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -417,7 +505,12 @@ statewide:
       source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
       quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
       citation: 'C.R.S. 1-4-502(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers'
+        citation: 'C.R.S. 23-20-112(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -464,7 +557,12 @@ statewide:
       source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
       quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
       citation: 'C.R.S. 1-4-502(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers'
+        citation: 'C.R.S. 23-20-112(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -511,7 +609,12 @@ statewide:
       source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
       quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
       citation: 'C.R.S. 1-4-502(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers'
+        citation: 'C.R.S. 23-20-112(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -558,7 +661,12 @@ statewide:
       source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
       quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
       citation: 'C.R.S. 1-4-502(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers'
+        citation: 'C.R.S. 23-20-112(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -605,7 +713,12 @@ statewide:
       source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
       quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
       citation: 'C.R.S. 1-4-502(1)'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-23.pdf'
+        quote: 'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers'
+        citation: 'C.R.S. 23-20-112(1)'
     pay: null
     pay_range: null
     benefits: null

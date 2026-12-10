@@ -21,6 +21,8 @@ import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
+  GA_CONSOLIDATED_CYCLES,
+  GA_MUNI_CONSOLIDATED,
   GA_MUNI_GENERAL,
   GA_MUNI_NONPARTISAN,
   electedIn,
@@ -137,7 +139,9 @@ describe('Georgia municipal family', () => {
     expect(gaMunicipalPart.family).toBe('municipal');
     expect([...gaMunicipalPart.schedules, ...gaMunicipalPart.trackSets]).toEqual([
       'ga_muni_general',
+      'ga_muni_consolidated',
       'ga_muni_nonpartisan',
+      'ga_muni_consolidated',
     ]);
     for (const id of [...gaMunicipalPart.schedules, ...gaMunicipalPart.trackSets]) {
       expect(id.startsWith('ga_muni_'), id).toBe(true);
@@ -316,5 +320,106 @@ describe('Georgia municipal family', () => {
     const text = JSON.stringify(GA_MUNICIPAL_FIXTURES);
     expect(text.match(/202[789]-\d\d-\d\d/g)).toBeNull();
     expect(text.match(/20\d\d-\d\d-\d\d/g)?.length).toBeGreaterThan(0);
+  });
+});
+
+describe('Georgia consolidated governments', () => {
+  const consolidated = (templateKey: string, overrides: Partial<OfficeRef> = {}): OfficeRef =>
+    office({
+      templateKey,
+      schedule: GA_MUNI_CONSOLIDATED,
+      trackSet: GA_MUNI_CONSOLIDATED,
+      partisan: false,
+      termYears: 4,
+      ...overrides,
+    });
+  const electedYears = (target: OfficeRef) =>
+    [2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030].filter(
+      (year) => contestsOf(target, year).length > 0,
+    );
+
+  it('elects on the general primary of the charter years, with a runoff 28 days later', () => {
+    // 2026: the general primary is Tuesday 19 May (168 days before 3 November), its runoff 16 June.
+    expect(contestsOf(consolidated('augusta-richmond-mayor'), 2026)).toEqual([
+      ['2026-05-19', 'general', null],
+      ['2026-06-16', 'general_runoff', null],
+    ]);
+  });
+
+  it("each office's years follow its charter", () => {
+    // Augusta: even districts from 2010, odd districts from 2012, the mayor from 1998 (§ 1-29).
+    expect(electedYears(consolidated('augusta-richmond-mayor'))).toEqual([2022, 2026, 2030]);
+    expect(electedYears(consolidated('augusta-richmond-commission-district-10'))).toEqual([
+      2022, 2026, 2030,
+    ]);
+    expect(electedYears(consolidated('augusta-richmond-commission-district-9'))).toEqual([
+      2024, 2028,
+    ]);
+    // Columbus: the mayor, the odd districts and Post 9 from 1994; the even districts and Post 10
+    // from 1996 (§ 6-101(2)).
+    expect(electedYears(consolidated('columbus-mayor'))).toEqual([2022, 2026, 2030]);
+    expect(electedYears(consolidated('columbus-council-district-3'))).toEqual([2022, 2026, 2030]);
+    expect(electedYears(consolidated('columbus-council-district-8'))).toEqual([2024, 2028]);
+    expect(electedYears(consolidated('columbus-council-post-10'))).toEqual([2024, 2028]);
+    // Macon-Bibb: the mayor and all nine commissioners from 2016 (§§ 9(c), 10(b)).
+    expect(electedYears(consolidated('macon-bibb-mayor'))).toEqual([2024, 2028]);
+    expect(electedYears(consolidated('macon-bibb-commission-district'))).toEqual([2024, 2028]);
+  });
+
+  it("a charter with no stated year takes the office's derived cycle, else none", () => {
+    expect(GA_CONSOLIDATED_CYCLES['athens-clarke-mayor']).toBeNull();
+    expect(electedYears(consolidated('athens-clarke-mayor'))).toEqual([]);
+    const derivedCycle = {
+      first: 2022,
+      every: 4,
+      citation: {
+        citation: 'a result',
+        sourceUrl: 'https://example.org/result',
+        quote: 'a result',
+        validFrom: '2022-01-01',
+        validTo: null,
+      },
+    };
+    expect(electedYears(consolidated('athens-clarke-mayor', { derivedCycle }))).toEqual([
+      2022, 2026, 2030,
+    ]);
+  });
+
+  it('an office the table does not name is refused', () => {
+    expect(() => contestsOf(consolidated('macon-bibb-sheriff'), 2028)).toThrow(RangeError);
+  });
+
+  it('qualifying is the nonpartisan week eleven weeks before, with the county superintendent', () => {
+    const target = consolidated('columbus-mayor');
+    const tracks = tracksOf(target, { date: '2026-05-19', kind: 'general', party: null });
+    expect(
+      tracks.map((t) => [t.track, t.opensOn?.value, t.closesOn.value, t.closesTime?.value]),
+    ).toEqual([['nonpartisan', '2026-03-02', '2026-03-06', '12:00']]);
+    const [track] = tracks;
+    expect(track?.opensOn?.citation.citation).toBe('O.C.G.A. § 21-2-132(c)(2)');
+    expect(track?.opensOn?.citation.quote).toContain('an office of a consolidated government');
+    expect(track?.fee).toBeNull();
+    expect(track?.whereToFile?.value).toBe('the county election superintendent');
+    // The runoff takes no filing.
+    expect(tracksOf(target, { date: '2026-06-16', kind: 'general_runoff', party: null })).toEqual(
+      [],
+    );
+  });
+
+  it('certification is the Monday after the election or its runoff', () => {
+    // 2028: the Monday after 23 May is Memorial Day (29 May), so the next business day, 30 May.
+    const target = consolidated('macon-bibb-mayor');
+    expect(
+      rules.certificationDate({
+        office: target,
+        contest: { date: '2028-05-23', kind: 'general', party: null },
+      })?.value,
+    ).toBe('2028-05-30');
+    expect(
+      rules.certificationDate({
+        office: target,
+        contest: { date: '2028-06-20', kind: 'general_runoff', party: null },
+      })?.value,
+    ).toBe('2028-06-26');
   });
 });

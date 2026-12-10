@@ -1,0 +1,11 @@
+{
+  "url": "https://corpuslaw.us/api/mcp",
+  "fetchedAt": "2026-12-09T19:48:28.000Z",
+  "sha256": "d1169829e4f5db743a38da8bb9101a6f9848ff1c05425e64d4ff2cb840c658df",
+  "contentType": "application/json",
+  "originalSha256": "7c8b662281e74c8ae6da1d645e7ca35526e7020d794e101b3652b91a2d9e1889",
+  "transformations": [
+    "the answer to tools/call law.get_node for node a99cab9a-b4bd-4400-96b8-4a75c3ccccde",
+    "in the node text (content[0].text and structuredContent.text alike): kept the first 2 of 36 siblings and removed the machine-written summaries"
+  ]
+}

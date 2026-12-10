@@ -45,6 +45,18 @@ type Max = { amount_cents: number; period: string; annual_cap_cents: number | nu
 /** Every pay maximum written, as the statute states it. */
 const MAXIMUMS: readonly [string, string, readonly string[], Max][] = [
   [
+    'CO',
+    'co-special-district-directors',
+    ['fire-district-board', 'water-district-board', 'hospital-district-board'],
+    { amount_cents: 10_000, period: 'meeting', annual_cap_cents: 240_000 },
+  ],
+  [
+    'CO',
+    'co-special-district-directors-other',
+    ['special-district-other'],
+    { amount_cents: 10_000, period: 'meeting', annual_cap_cents: 240_000 },
+  ],
+  [
     'FL',
     'fl-fire-control-district-maximum',
     ['fire-district-board'],
@@ -185,7 +197,7 @@ describe('the statute pay files of FL, CA, OH and CO', () => {
   it('each file parses with its state and the entry count the record lists', () => {
     expect(file('FL').entries).toHaveLength(7);
     expect(file('OH').entries).toHaveLength(3);
-    expect(file('CO').entries).toHaveLength(32);
+    expect(file('CO').entries).toHaveLength(34);
     // Every California page is behind a challenge: nothing is written until a saved copy arrives.
     expect(file('CA').entries).toEqual([]);
   });

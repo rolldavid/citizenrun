@@ -171,6 +171,8 @@
       'supreme court chief justice',
       'supreme court',
       'court of appeals',
+      'associate justice of the supreme court',
+      'chief justice of the supreme court',
       'justice supreme court',
       'judge appellate court',
       'appellate court justice',
@@ -187,6 +189,7 @@
       'county supervisor',
       'board of supervisors',
       'county council',
+      'board of county commissioners',
       'president of the county council',
     ]
 - id: county-executive
@@ -213,7 +216,7 @@
   level: county
   illustration: county-clerk
   electorate: public
-  aliases: ['county clerk', 'county auditor']
+  aliases: ['county clerk', 'county auditor', 'clerk and recorder']
 - id: county-treasurer
   name: 'County treasurer or tax collector'
   level: county
@@ -252,6 +255,16 @@
       'associate county court',
       'juvenile court',
       'probate court',
+      'judge of the court of common pleas, division of domestic relations',
+      'judge of the court of common pleas, domestic relations division',
+      'judge of the court of common pleas, juvenile division',
+      'judge of the court of common pleas, juvenile court division',
+      'judge of the court of common pleas, family court division',
+      'judge of the court of common pleas, domestic relations-juvenile-probate division',
+      'drug court judge',
+      'county court judge',
+      'municipal court judge',
+      'judge of probate',
       'judge of the metropolitan court',
       'magistrate judge',
       'probate judge',
@@ -313,7 +326,15 @@
   level: local
   illustration: township-board
   electorate: public
-  aliases: ['township supervisor', 'township trustee']
+  aliases:
+    [
+      'township supervisor',
+      'township trustee',
+      'town supervisor',
+      'select board',
+      'select board member',
+      'plantation assessor',
+    ]
 - id: township-officer
   name: 'Township clerk, treasurer, assessor or highway commissioner'
   level: local
@@ -332,7 +353,15 @@
   level: local
   illustration: school-board
   electorate: public
-  aliases: ['school board', 'board of education']
+  aliases:
+    [
+      'school board',
+      'board of education',
+      'regional board of school trustees',
+      'school committee',
+      'school director',
+      'board of school directors',
+    ]
 - id: community-college-board
   name: 'Community college trustee'
   level: local
@@ -413,6 +442,7 @@
       'precinct committeewoman',
       'precinct chair',
       'precinct delegate',
+      'precinct committee representative',
       'precinct committeemen',
     ]
 - id: party-committee
@@ -420,4 +450,10 @@
   level: special
   illustration: party-committee
   electorate: party
-  aliases: ['county party committee', 'state party committee']
+  aliases:
+    [
+      'county party committee',
+      'state party committee',
+      'county executive committee member',
+      'state executive committee member',
+    ]

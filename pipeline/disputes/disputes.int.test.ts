@@ -12,6 +12,7 @@ import {
   exportRows,
   fundingFiles,
   ndjsonGz,
+  passRows,
   publishLastBundle,
   writeBundleInputs,
   writeExports,
@@ -20,7 +21,7 @@ import {
 import { builtFiling, rawContext } from '../money/raw-testing.ts';
 import { DisputeFilingsStateSchema } from '../money/types.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
-import { DisputeChecksSchema } from './resolutions.ts';
+import { DisputeChecksSchema, runDisputeLoop } from './resolutions.ts';
 
 const VERSION = '20261204T120000Z-money';
 const R1 = 'fec:2026:C99999201:C99999101:direct';
@@ -145,6 +146,33 @@ describe('the dispute loop inside money-bundle', () => {
     ) as Record<string, number>;
     expect(counts.record_targets_ignored).toBe(1);
     expect(JSON.stringify(counts)).not.toContain(uid(7));
+  });
+
+  it('runDisputeLoop without the topic input still counts topic reports and writes no row for them', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    const topicReport = (n: number, targetType: string, targetKey: string) => ({
+      report_id: uid(n),
+      target_type: targetType,
+      target_key: targetKey,
+      measure_key: null,
+      reason: targetType === 'topic_line' ? 'missing' : 'wrong_placement',
+      source_url: 'https://www.fec.gov/data/committee/C99999301/',
+      created_at: '2026-12-02T09:00:00.000Z',
+    });
+    await bucket.putBytes(
+      'record-reports/2026-12-02/export-topics.ndjson.gz',
+      ndjsonGz([
+        topicReport(31, 'entity_topic_link', 'fec:C99999301|defund-israel'),
+        topicReport(32, 'topic_line', 'bioguide:Z900001|defund-israel'),
+      ]),
+      'application/gzip',
+    );
+    const { ctx, requests } = await rawContext(bucket, new Map([[1000001, FILING_1000001]]));
+    const loop = await runDisputeLoop(ctx, passRows(), null, fundingFiles(), null);
+    expect(loop.reportResolutions).toEqual([]);
+    expect(requests().filter((url) => !url.endsWith('/robots.txt'))).toEqual([]);
+    expect(loop.counts.record_targets_ignored).toBe(2);
   });
 
   it('a check is made once and its resolution is carried in the next bundle without a second fetch', async () => {

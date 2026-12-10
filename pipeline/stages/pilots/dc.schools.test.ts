@@ -8,10 +8,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { dcRules } from '@citizenrun/rules/states/dc';
 import { dcHolidays } from '@citizenrun/rules/states/dc/holidays';
 import { SBOE_AT_LARGE_KEY, SBOE_CYCLES, dcSchoolsPart } from '@citizenrun/rules/states/dc/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -273,5 +278,147 @@ describe('DC school and education boards', () => {
         'District of Columbia Board of Elections',
       ],
     ]);
+  });
+});
+
+describe('District of Columbia statute pass, school', () => {
+  // The merged template (every family's fragment) with the District's registered module, expanded
+  // over the same saved units (the city unit, the public schools, the University and the state).
+  const MERGED = join(repoRoot(), 'data', 'templates', 'dc');
+  const SBOE_FUNCTIONS = 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652';
+  const SBOE_KEYS = [...WARD_KEYS, SBOE_AT_LARGE_KEY];
+  let merged: PilotRun;
+  let entries: Map<string, OfficeEntry>;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: dcRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+    const template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(MERGED), 'dc'));
+    entries = new Map(
+      [
+        ...template.government_types.flatMap((g) => g.offices),
+        ...template.statewide,
+        ...template.special_districts.flatMap((b) => b.offices),
+      ].map((o) => [o.key, o]),
+    );
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = entries.get(key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  /** The State Board of Education offices of the merged run: the eight wards, then at large. */
+  function boardOffices() {
+    const offices = merged.expand.offices.filter(
+      (o) => o.office_type_id === 'state-education-board',
+    );
+    return [...offices].sort((a, b) => a.title.localeCompare(b.title));
+  }
+
+  it('statute powers carry their quotes', () => {
+    // The Board approves the state academic standards the State Superintendent recommends
+    // (D.C. Code § 38-2652(a)(2)): it shares the matter with the State Superintendent, so 2.
+    for (const key of SBOE_KEYS) {
+      expect(
+        entry(key).powers.map((p) => [p.power, p.relevance, p.source_url, p.quote, p.citation]),
+        key,
+      ).toEqual([
+        [
+          'state-education-policy',
+          2,
+          SBOE_FUNCTIONS,
+          'Approve state academic standards, following a recommendation by the State Superintendent of Education',
+          'D.C. Code § 38-2652(a)(2)',
+        ],
+      ]);
+    }
+    // Every ward office and the at-large office carries the list with its quote and source.
+    const offices = boardOffices();
+    expect(offices.map((o) => o.title)).toEqual([
+      'State Board of Education, At-large Member',
+      ...WARDS.map((ward) => `State Board of Education, Ward ${String(ward)}`),
+    ]);
+    for (const office of offices) {
+      expect(
+        merged.expand.officePowers
+          .filter((p) => p.office_key === office.slug)
+          .map((p) => [p.power_id, p.relevance, p.quote, p.source_url]),
+        office.title,
+      ).toEqual([
+        [
+          'state-education-policy',
+          2,
+          'Approve state academic standards, following a recommendation by the State Superintendent of Education',
+          SBOE_FUNCTIONS,
+        ],
+      ]);
+    }
+    // The template stage keeps the list with its quote.
+    const normalised = merged.template.template.statewide.find((o) => o.key === SBOE_AT_LARGE_KEY);
+    expect(normalised?.powers).toEqual(entry(SBOE_AT_LARGE_KEY).powers);
+  });
+
+  it('terms start as the law says', () => {
+    // § 38-2651(d)(3)(A): "The term of office of a member elected in a general election shall
+    // commence at 12:01 p.m. on January 2 of the year following the election."
+    const rule = { month: 1, day: 2, nth_weekday: null, year_offset: 1 };
+    for (const key of SBOE_KEYS) {
+      expect(entry(key).term_start?.value, key).toEqual(rule);
+      expect(entry(key).term_start?.citation, key).toBe('D.C. Code § 38-2651(d)(3)(A)');
+    }
+    const normalised = [
+      ...merged.template.template.government_types.flatMap((g) => g.offices),
+      ...merged.template.template.statewide,
+    ].filter((o) => SBOE_KEYS.includes(o.key));
+    expect(normalised.map((o) => [o.key, o.term_start?.value])).toEqual(
+      SBOE_KEYS.map((key) => [key, rule]),
+    );
+  });
+
+  it('school and district pay and ceilings', () => {
+    // § 1-611.10(a) gives each member $20,000 in 2024 and raises it each later year by the prior
+    // year's Washington-area consumer price index; no section read states the current year's
+    // amount, so no pay and no maximum is written and every pay column stays empty.
+    for (const key of SBOE_KEYS) {
+      expect(entry(key).pay, key).toBeNull();
+      expect(entry(key).pay_range, key).toBeNull();
+    }
+    for (const office of boardOffices()) {
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        office.title,
+      ).toEqual([null, null, null, null, null]);
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // The State Superintendent (§ 38-2601(b)) and the Chancellor (§ 38-174(a)) are appointed, the
+    // University's trustees are appointed or chosen by students and graduates (§ 38-1202.01(c)),
+    // the Mayor governs the public schools (§ 38-172(a)) and the District has no townships: no
+    // entry and no office of these types.
+    const types = new Set([
+      'school-superintendent',
+      'university-regent',
+      'township-officer',
+      'community-college-board',
+      'school-board',
+    ]);
+    expect([...entries.values()].filter((o) => types.has(o.office_type))).toEqual([]);
+    expect(merged.expand.offices.filter((o) => types.has(o.office_type_id))).toEqual([]);
   });
 });

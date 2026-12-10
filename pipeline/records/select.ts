@@ -1,12 +1,7 @@
-// Contested, lopsided or unanimous, and the stored roll-call reason (PIPE-records-select rules 1
-// and 5), and the facts PIPE-spike-labels reads for each roll call of a measure. Pure: no clock, network
-// or bucket.
-import {
-  CONTESTED_MIN_SHARE_BP,
-  openStatesMeasureKey,
-  parseMeasureKey,
-  rollCallKey,
-} from '@citizenrun/shared/record';
+// Contested, lopsided or unanimous, the measures selected for labelling and the stored roll-call
+// reason (PIPE-records-select rules 1, 2, 3 and 5), and the facts PIPE-spike-labels reads for
+// each roll call of a measure. Pure: no clock, network or bucket.
+import { openStatesMeasureKey, parseMeasureKey, rollCallKey } from '@citizenrun/shared/record';
 import type {
   Contest,
   CountabilityInput,
@@ -20,21 +15,77 @@ import type { DumpRow } from '../sources/openstates-dump/tables.ts';
 import type { VoteviewRollCall } from '../sources/voteview.ts';
 import {
   classifyRollCall,
+  contestOf,
   decideMeasure,
   motionInputFromOpenStates,
   motionInputFromVoteview,
   yesRelationOf,
 } from './motion-rules.ts';
 import type { CompiledMotionRules, DecidingInput } from './motion-rules.ts';
+import type { ClassifiedRollCall, SelectionRow } from './types.ts';
 import { tieCongressVersion, tieStateVersion } from './versions.ts';
 
-/** Rule 1: unanimous with no one on the smaller side; contested when it holds 10% or more. */
-export function contestOf(yes: number, no: number): Contest {
-  const smaller = Math.min(yes, no);
-  if (smaller === 0) {
-    return 'unanimous';
+export { contestOf };
+
+/** The kinds whose non-unanimous roll call selects a Congress measure (rule 2). */
+const CONGRESS_SELECTING: ReadonlySet<RollCallKind> = new Set(['passage', 'fast_track', 'killing']);
+
+/**
+ * Steps 3 and 4: one selection row per measure with a roll call in the body (a roll call with no
+ * measure has none). Congress (rule 2): selected `non_unanimous_deciding` with a non-unanimous
+ * `passage`, `fast_track` or `killing` roll call, `procedural_only` when every roll call is
+ * `procedure` and one is non-unanimous; `lopsided_only` when every non-unanimous roll call that
+ * selected it is lopsided (listed and marked, L-10). States (rule 3): selected `contested_floor`
+ * with a contested roll call of any kind but `committee`; lopsided floor votes alone give
+ * `selected: false, lopsided_only: true`. The screen is left for records-build.
+ */
+export function selectMeasures(
+  tier: 'congress' | 'state',
+  bodyKey: string,
+  rollCalls: readonly ClassifiedRollCall[],
+): SelectionRow[] {
+  const byMeasure = new Map<string, ClassifiedRollCall[]>();
+  for (const row of rollCalls) {
+    if (row.body_key !== bodyKey || row.measure_key === null) continue;
+    const list = byMeasure.get(row.measure_key) ?? [];
+    list.push(row);
+    byMeasure.set(row.measure_key, list);
   }
-  return smaller * 10_000 >= CONTESTED_MIN_SHARE_BP * (yes + no) ? 'contested' : 'lopsided';
+  const out: SelectionRow[] = [];
+  for (const measureKey of [...byMeasure.keys()].sort()) {
+    const list = byMeasure.get(measureKey) ?? [];
+    const base = { body_key: bodyKey, measure_key: measureKey, screen: null };
+    if (tier === 'congress') {
+      const deciding = list.filter(
+        (row) => CONGRESS_SELECTING.has(row.kind) && row.contest !== 'unanimous',
+      );
+      const procedural = list.every((row) => row.kind === 'procedure')
+        ? list.filter((row) => row.contest !== 'unanimous')
+        : [];
+      const selecting = deciding.length > 0 ? deciding : procedural;
+      out.push({
+        ...base,
+        selected: selecting.length > 0,
+        basis:
+          deciding.length > 0
+            ? 'non_unanimous_deciding'
+            : procedural.length > 0
+              ? 'procedural_only'
+              : null,
+        lopsided_only: selecting.length > 0 && selecting.every((row) => row.contest === 'lopsided'),
+      });
+    } else {
+      const floor = list.filter((row) => row.kind !== 'committee');
+      const contested = floor.some((row) => row.contest === 'contested');
+      out.push({
+        ...base,
+        selected: contested,
+        basis: contested ? 'contested_floor' : null,
+        lopsided_only: !contested && floor.some((row) => row.contest === 'lopsided'),
+      });
+    }
+  }
+  return out;
 }
 
 /** Rule 5: the first roll-call reason that applies, in L-claim-rule's order; null when none. */

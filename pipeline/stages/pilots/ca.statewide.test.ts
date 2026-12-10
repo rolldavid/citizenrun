@@ -17,7 +17,9 @@ import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
 import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
@@ -74,6 +76,33 @@ const ADDED = [
   'calstrs-k12-member-trustees',
   'calstrs-community-college-member-trustee',
 ];
+
+/** The values the statute pass (D-942) added to the chambers' eligibility lists. */
+const PASS_ELIGIBILITY_VALUES: ReadonlySet<string> = new Set([
+  'an elector',
+  'service of the full term would not exceed the 12-year lifetime limit in the Legislature',
+]);
+
+/**
+ * A moved entry or chamber with the statute pass's fields taken back out: its powers, its term
+ * start, its job restrictions and the eligibility rows the pass added. The single file had none.
+ */
+function withoutStatutePass<
+  T extends {
+    readonly powers: readonly unknown[];
+    readonly eligibility: readonly { readonly value: string }[];
+    readonly job_restrictions: readonly unknown[];
+  },
+>(entry: T): T {
+  const copy: Record<string, unknown> = {
+    ...entry,
+    powers: [],
+    job_restrictions: [],
+    eligibility: entry.eligibility.filter((item) => !PASS_ELIGIBILITY_VALUES.has(item.value)),
+  };
+  delete copy['term_start'];
+  return copy as T; // the same shape with the pass's fields emptied
+}
 
 let fragment: FragmentTemplate;
 let run: PilotRun;
@@ -142,10 +171,16 @@ describe('CA statewide family', () => {
       unknown
     >;
     const statewide = asWritten(StateTemplateSchema.shape.statewide.parse(own['statewide']));
-    // Every statewide entry of the single file, in its order, then the added offices.
-    expect(statewide.slice(0, single.statewide.length)).toEqual(single.statewide);
+    // Every statewide entry of the single file, in its order, then the added offices. The statute
+    // pass (D-942) later added fields to the moved entries; with those removed they are unchanged.
+    expect(statewide.slice(0, single.statewide.length).map(withoutStatutePass)).toEqual(
+      single.statewide,
+    );
     expect(statewide.slice(single.statewide.length).map((entry) => entry.key)).toEqual(ADDED);
-    expect(own['legislature']).toEqual(single.legislature);
+    const legislature = asWritten(
+      StateTemplateSchema.shape.legislature.parse(own['legislature']),
+    ).map(withoutStatutePass);
+    expect(legislature).toEqual(single.legislature);
     expect(own['federal']).toEqual(single.federal);
     expect(own['parties_with_primaries']).toEqual(single.parties_with_primaries);
     expect(own['calendar_pages']).toEqual(single.calendar_pages);
@@ -229,6 +264,224 @@ describe('CA statewide family', () => {
     expect(tracks).toEqual([
       ['nonpartisan', '2026-02-09', '2026-03-06', '17:00'],
       ['write_in', '2026-04-06', '2026-05-19', null],
+    ]);
+  });
+});
+
+describe('California statute pass, statewide', () => {
+  const MERGED = join(repoRoot(), 'data', 'templates', 'ca');
+  const LEGINFO = 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=';
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged template (every family's fragment) with the registered module.
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: caRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return only;
+  }
+
+  function entry(key: string) {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Each office's power ids and relevance, written by hand from the cited sections.
+    const expected: readonly (readonly [string, string, readonly (readonly [string, number])[]])[] =
+      [
+        [
+          'governor',
+          'Governor',
+          [
+            ['state-legislation', 2],
+            ['public-employee-bargaining', 2],
+            ['utility-rates', 1],
+            ['state-education-policy', 1],
+          ],
+        ],
+        [
+          'lieutenant-governor',
+          'Lieutenant Governor',
+          [
+            ['state-legislation', 1],
+            ['state-land-leasing', 2],
+          ],
+        ],
+        [
+          'attorney-general',
+          'Attorney General',
+          [
+            ['charging-decisions', 2],
+            ['labor-law-enforcement', 2],
+          ],
+        ],
+        [
+          'secretary-of-state',
+          'Secretary of State',
+          [
+            ['election-administration', 2],
+            ['election-rules-enforcement', 2],
+          ],
+        ],
+        [
+          'controller',
+          'Controller',
+          [
+            ['public-fund-investment', 2],
+            ['pension-investment', 2],
+            ['state-land-leasing', 2],
+          ],
+        ],
+        [
+          'treasurer',
+          'Treasurer',
+          [
+            ['public-fund-investment', 2],
+            ['pension-investment', 2],
+          ],
+        ],
+        ['insurance-commissioner', 'Insurance Commissioner', [['insurance-rate-review', 3]]],
+        [
+          'board-of-equalization',
+          'Member, State Board of Equalization, District 2',
+          [
+            ['property-assessment', 3],
+            ['assessment-appeals', 2],
+          ],
+        ],
+        [
+          'calpers-retired-member-trustee',
+          "Public Employees' Retirement System Board of Administration, member elected by the retired members",
+          [['pension-investment', 3]],
+        ],
+        [
+          'calstrs-community-college-member-trustee',
+          "Teachers' Retirement Board, member elected by the active community college members",
+          [['pension-investment', 3]],
+        ],
+      ];
+    for (const [key, title, powers] of expected) {
+      const slug = mergedOffice(title).slug;
+      const rows = merged.expand.officePowers.filter((p) => p.office_key === slug);
+      // The statute's list replaces the type's defaults: exactly these rows (in source-key order),
+      // each with the entry's quote and page.
+      const byPower = (a: readonly [string, number], b: readonly [string, number]) =>
+        a[0].localeCompare(b[0]);
+      expect(
+        rows.map((p): readonly [string, number] => [p.power_id, p.relevance]).sort(byPower),
+        title,
+      ).toEqual([...powers].sort(byPower));
+      const written = new Map(entry(key).powers.map((p) => [p.power, p]));
+      for (const row of rows) {
+        expect(row.quote, `${title} ${row.power_id}`).toBe(written.get(row.power_id)?.quote);
+        expect(row.source_url, `${title} ${row.power_id}`).toBe(
+          written.get(row.power_id)?.source_url,
+        );
+        expect(row.source_url?.startsWith(LEGINFO), `${title} ${row.power_id}`).toBe(true);
+      }
+    }
+    // One quote checked word for word against its section, Cal. Ins. Code § 1861.01(c).
+    expect(entry('insurance-commissioner').powers[0]?.quote).toBe(
+      'Commencing November 8, 1989, insurance rates subject to this chapter must be approved by the commissioner prior to their use.',
+    );
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    const expected = [
+      [
+        'residency',
+        'resident of the legislative district for one year and of California for 3 years',
+      ],
+      ['registered_voter', 'an elector'],
+      [
+        'outside_employment_ban',
+        'may not hold any other office or employment under the State other than an elective office during the term',
+      ],
+      ['other', 'United States citizen'],
+      [
+        'other',
+        'service of the full term would not exceed the 12-year lifetime limit in the Legislature',
+      ],
+    ];
+    for (const chamber of ['state-senate', 'state-house']) {
+      const items = chamberEligibility(merged.template, chamber, `state:CA|${chamber}`);
+      expect(
+        items?.map((e) => [e.kind, e.value]),
+        chamber,
+      ).toEqual(expected);
+      // Cal. Const. art. IV, §§ 2(c) and 13.
+      expect(
+        items?.map((e) => e.source_url),
+        chamber,
+      ).toEqual([
+        `${LEGINFO}CONS&sectionNum=SEC.%202.&article=IV`,
+        `${LEGINFO}CONS&sectionNum=SEC.%202.&article=IV`,
+        `${LEGINFO}CONS&sectionNum=SEC.%2013.&article=IV`,
+        `${LEGINFO}CONS&sectionNum=SEC.%202.&article=IV`,
+        `${LEGINFO}CONS&sectionNum=SEC.%202.&article=IV`,
+      ]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Cal. Const. art. IV, § 2(a)(3): "the first Monday in December next following her or his
+    // election", in the year of the election. 1 December 2026 is a Tuesday and 1 December 2028 a
+    // Friday.
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.term_start?.value, chamber.office_type).toEqual({
+        month: 12,
+        day: null,
+        nth_weekday: { n: 1, weekday: 'mon' },
+        year_offset: 0,
+      });
+      expect(chamber.term_start?.citation, chamber.office_type).toBe(
+        'Cal. Const. art. IV, § 2(a)(3)',
+      );
+      const rule = chamber.term_start?.value;
+      if (rule === undefined) {
+        throw new Error(`no term start for ${chamber.office_type}`);
+      }
+      expect([termStartDate(rule, 2026), termStartDate(rule, 2028)]).toEqual([
+        '2026-12-07',
+        '2028-12-04',
+      ]);
+    }
+    // The executive officers hold office "from the Monday after January 1 following the election"
+    // (Cal. Const. art. V, §§ 2, 11), a day the rule's form cannot state: none is written.
+    for (const key of [
+      'governor',
+      'lieutenant-governor',
+      'attorney-general',
+      'secretary-of-state',
+      'controller',
+      'treasurer',
+      'insurance-commissioner',
+      'board-of-equalization',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('the Governor may not hold other public office', () => {
+    expect(entry('governor').job_restrictions.map((r) => [r.kind, r.value, r.citation])).toEqual([
+      ['outside_employment_ban', 'may not hold other public office', 'Cal. Const. art. V, § 2'],
     ]);
   });
 });

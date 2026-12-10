@@ -3,15 +3,18 @@
 // scan. The loader runs every gate again and is authoritative; these stop a bad bundle before it
 // is published. A detail carries counts and, on a failure, the first 20 failing row keys, never a
 // row's content.
-import { looksPersonal } from '@citizenrun/shared';
+import { ISSUE_IDS, looksPersonal } from '@citizenrun/shared';
+import { isIdentityName } from '@citizenrun/shared/funding';
 import { MONEY_ROW_SCHEMAS } from '@citizenrun/shared/kinds';
-import type { MoneyFileName } from '@citizenrun/shared/kinds';
+import type { MoneyFileNameR7 } from '@citizenrun/shared/kinds';
 import { FEC_HOSTS, hostAllowed } from '@citizenrun/shared/record';
 import { z } from 'zod';
 import type { FundingFiles } from '../lib/data-files-funding.ts';
 import { buildComparisons } from './comparisons.ts';
 import type { ComparisonSpender } from './comparisons.ts';
 import type { MoneyRows, PreviousBundle } from './bundle-rows.ts';
+import { containsWords } from './topics.ts';
+import type { BEntityTopicLink, BIssueMoneyList } from './topics.ts';
 import type { BMoneyComparison, BMoneyReceipt, RawCheckLine } from './types.ts';
 
 export type GateResult = { name: string; passed: boolean; detail: string };
@@ -20,6 +23,10 @@ export type GateContext = {
   currentOfficeholders: readonly { personKey: string; officeType: 'us-house' | 'us-senate' }[];
   previous: PreviousBundle | null;
   files: FundingFiles;
+  /** DATA-funding-identity-terms; the funding files' own list when absent. */
+  identityTerms?: readonly string[];
+  /** The issue ids of `data/issues.yaml`; the shared issue list when absent. */
+  issueIds?: readonly string[];
 };
 
 /** The failing keys a detail names. */
@@ -27,8 +34,8 @@ const FAILURES_KEPT = 20;
 const DETAIL_MAX = 2000;
 /** The largest single expenditure a row may hold: $50 million (money_receipts_max_single_check). */
 export const MAX_SINGLE_CENTS = 5_000_000_000;
-/** money_gate_10's detail at revision 6. */
-export const GATE_10_DETAIL = 'no entity_topic_links file at revision 6';
+/** money_gate_10's detail when the bundle holds no topic link. */
+export const GATE_10_NO_LINKS = 'no topic links';
 
 const CONTRIBUTION_CHANNELS: ReadonlySet<string> = new Set([
   'direct',
@@ -389,7 +396,7 @@ function sourceKeyOf(row: unknown): string {
 export function gate08(rows: MoneyRows, personal: GateResult): GateResult {
   const failing: string[] = [];
   let checked = 0;
-  for (const [file, list] of Object.entries(rows) as [MoneyFileName, unknown[]][]) {
+  for (const [file, list] of Object.entries(rows) as [MoneyFileNameR7, unknown[]][]) {
     const schema = MONEY_ROW_SCHEMAS[file];
     for (const row of list) {
       checked += 1;
@@ -428,17 +435,121 @@ export function gate09(rows: MoneyRows): GateResult {
   return gate('money_gate_09', rows.money_receipts.length, failing);
 }
 
-/** money_gate_10 at revision 6: a revision 6 bundle carries no topic links, so it cannot fail. */
-export function gate10(): GateResult {
-  return { name: 'money_gate_10', passed: true, detail: GATE_10_DETAIL };
+/** Committee types and designations never listed on a topic (party X Y Z, candidate H S P, leadership PAC D). */
+const NEVER_LISTED_TYPES: ReadonlySet<string> = new Set(['X', 'Y', 'Z', 'H', 'S', 'P']);
+
+function identityTermsOf(ctx: GateContext): readonly string[] {
+  return ctx.identityTerms ?? ctx.files.identityTerms?.identity_terms ?? [];
 }
 
-/** money_gate_11 at revision 6: no issue has a topic list, so no scope may have its topic lines live. */
-export function gate11(rows: MoneyRows): GateResult {
+function issueIdsOf(ctx: GateContext): readonly string[] {
+  return ctx.issueIds ?? ISSUE_IDS;
+}
+
+/**
+ * money_gate_10 (rule P, L-33, L-44): a listed topic link has its basis and review date, an own
+ * words basis its quote, URL, date read and saved copy, a connected organisation's statement its
+ * name and source; its committee is no party, candidate or leadership committee and no platform;
+ * and, the identity clause the loader trusts this writer for, a `name` basis is never an identity
+ * term and is contained in the committee's name as filed or a filed spelling. A withdrawn row is
+ * never failed for its committee's kind. The detail names keys only, never a quote.
+ */
+export function gate10(rows: MoneyRows, identityTerms: readonly string[]): GateResult {
+  const links = rows.entity_topic_links;
+  if (links.length === 0) {
+    return { name: 'money_gate_10', passed: true, detail: GATE_10_NO_LINKS };
+  }
+  const entities = new Map(rows.donor_entities.map((e) => [e.source_key, e]));
+  const spellings = new Map<string, string[]>();
+  for (const name of rows.donor_entity_names) {
+    const list = spellings.get(name.entity_key) ?? [];
+    list.push(name.spelling);
+    spellings.set(name.entity_key, list);
+  }
+  const failing: string[] = [];
+  for (const link of links) {
+    if (link.status !== 'listed') {
+      continue;
+    }
+    const entity = entities.get(link.entity_key);
+    const ownWords = link.basis === 'own_statement' || link.basis === 'connected_org_statement';
+    const names = [entity?.name_as_filed ?? '', ...(spellings.get(link.entity_key) ?? [])];
+    const bad =
+      (link.basis as string | null) === null ||
+      (link.reviewed_on as string | null) === null ||
+      (ownWords &&
+        (link.quote === null ||
+          link.quote_url === null ||
+          link.quote_read_on === null ||
+          link.saved_copy_sha256 === null)) ||
+      (link.basis === 'connected_org_statement' &&
+        (link.quote === null ||
+          link.connected_org_name === null ||
+          link.connected_org_source === null)) ||
+      NEVER_LISTED_TYPES.has(entity?.fec_committee_type ?? '') ||
+      entity?.fec_designation === 'D' ||
+      entity?.is_platform === true ||
+      (link.basis === 'name' &&
+        (link.term === null ||
+          isIdentityName(link.term, identityTerms) ||
+          !names.some((name) => link.term !== null && containsWords(name, link.term))));
+    if (bad) {
+      failing.push(link.source_key);
+    }
+  }
+  return gate('money_gate_10', links.length, failing);
+}
+
+/**
+ * money_gate_11 (every topic or none, L-31, INV-78): a scope with its topic lines live fails while
+ * any issue has a queued committee, an unapproved money block or no row (all of `issueIds`, not
+ * the rows the bundle holds); a state scope also needs its topics matched and the federal scope live.
+ */
+export function gate11(rows: MoneyRows, issueIds: readonly string[]): GateResult {
+  const lists = rows.issue_money_lists;
+  const issues = new Set(issueIds);
+  const present = new Set(lists.map((l) => l.issue_id).filter((id) => issues.has(id)));
+  const listsOpen =
+    lists.some((l) => l.queued_count > 0 || l.approved_on === null) || present.size < issues.size;
+  const federalLive =
+    rows.money_scopes.find((scope) => scope.scope === 'federal')?.topic_lines_live === true;
   const failing = rows.money_scopes
-    .filter((scope) => scope.topic_lines_live)
+    .filter(
+      (scope) =>
+        scope.topic_lines_live &&
+        (listsOpen ||
+          (scope.scope !== 'federal' && (scope.topics_matched_on === null || !federalLive))),
+    )
     .map((scope) => scope.source_key);
   return gate('money_gate_11', rows.money_scopes.length, failing);
+}
+
+/**
+ * `topic_references`: every topic link's entity is a `donor_entities` row of the bundle, every
+ * issue id of either file is one of `issueIds`, and no issue has two `issue_money_lists` rows.
+ */
+export function topicReferencesCheck(
+  links: readonly BEntityTopicLink[],
+  entityKeys: ReadonlySet<string>,
+  lists: readonly BIssueMoneyList[],
+  issueIds: readonly string[],
+): { name: 'topic_references'; passed: boolean; detail: string } {
+  const issues = new Set(issueIds);
+  const failing: string[] = [];
+  for (const link of links) {
+    if (!entityKeys.has(link.entity_key) || !issues.has(link.issue_id)) {
+      failing.push(link.source_key);
+    }
+  }
+  const seen = new Set<string>();
+  for (const list of lists) {
+    if (!issues.has(list.issue_id) || seen.has(list.issue_id)) {
+      failing.push(`issue_money_lists:${list.issue_id}`);
+    }
+    seen.add(list.issue_id);
+  }
+  const result = gate('topic_references', links.length + lists.length, failing);
+  return { name: 'topic_references', passed: result.passed, detail: result.detail };
 }
 
 /** money_gate_12: every person with rows has a person cycle, a covered federal cycle has a campaign link, and a race is covered for all or none. */
@@ -630,7 +741,7 @@ function* stringFields(value: unknown, path: string): Generator<{ path: string; 
 export function personalDataCheck(rows: MoneyRows): GateResult {
   const hits: string[] = [];
   let checked = 0;
-  for (const [file, list] of Object.entries(rows) as [MoneyFileName, unknown[]][]) {
+  for (const [file, list] of Object.entries(rows) as [MoneyFileNameR7, unknown[]][]) {
     for (const row of list) {
       checked += 1;
       for (const field of stringFields(row, '')) {
@@ -681,8 +792,8 @@ export function checkMoneyGates(rows: MoneyRows, ctx: GateContext): GateResult[]
     gate07(rows),
     gate08(rows, personal),
     gate09(rows),
-    gate10(),
-    gate11(rows),
+    gate10(rows, identityTermsOf(ctx)),
+    gate11(rows, issueIdsOf(ctx)),
     gate12(rows),
     gate13(rows, ctx),
     gate14(rows, ctx.previous),

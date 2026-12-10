@@ -1,0 +1,10 @@
+{
+  "url": "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump",
+  "fetchedAt": "2026-12-09T04:34:31.044Z",
+  "sha256": "83ae21b1a9973d12b8abbfc694db3059a1cec1180de683ce9b162a39d2da22fb",
+  "contentType": "text/plain; charset=utf-8",
+  "originalSha256": "d90bb72e505576fc25ad4a6eec1affba30b518e6cba012e513425039c60f6b3e",
+  "transformations": [
+    "decoded opencivicdata_organization and kept the COPY header and the 10 rows of the chambers and the party organizations the kept rows name"
+  ]
+}

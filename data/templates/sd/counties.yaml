@@ -36,6 +36,11 @@ government_types:
           quote: 'Each organized county shall have a board of commissioners consisting of not less than three nor more than seven members, each of whom shall be elected at a general election only and whose term of office shall be four years commencing on the first Tuesday of January following election.'
           citation: 'SDCL 7-8-1'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: tue }, year_offset: 1 }
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-8-1.html'
+          quote: 'Each organized county shall have a board of commissioners consisting of not less than three nor more than seven members, each of whom shall be elected at a general election only and whose term of office shall be four years commencing on the first Tuesday of January following election.'
+          citation: 'SDCL 7-8-1'
         schedule: 'sd_county_partisan'
         track_set: 'sd_county_partisan'
         partisan:
@@ -43,7 +48,52 @@ government_types:
           source_url: 'https://sdsos.gov/elections-voting/assets/2026%20Documents/2026CountyCandidatesCampaignGuide.pdf'
           quote: '**Candidates must obtain signatures from the political party they are registered to vote with; however, independent candidates may gather signatures from any registered voter.'
           citation: 'South Dakota Secretary of State, County Candidate Campaign Guide 2026 (SDCL 12-6-7)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://sdlegislature.gov/api/Statutes/11-2-13.html'
+            quote: 'For the purpose of promoting health, safety, or the general welfare of the county the board may adopt a zoning ordinance to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of the yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures, and land for trade, industry, residence, flood plain, or other purposes.'
+            citation: 'SDCL 11-2-13'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://sdlegislature.gov/api/Statutes/7-8-20.html'
+            quote: '(17) To enact by ordinance, for any portion of the county which is zoned, certain building codes pursuant to § 11-10-5;'
+            citation: 'SDCL 7-8-20(17)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sdlegislature.gov/api/Statutes/10-12-8.html'
+            quote: 'Within ten days after the first Tuesday in September of each year, the board of county commissioners shall levy the necessary taxes for the current fiscal year on all taxable property in the county. The taxes are based on an itemized estimate of the county expenses for the ensuing year and may not exceed the limitation set forth in § 10-13-35.'
+            citation: 'SDCL 10-12-8'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://sdlegislature.gov/api/Statutes/10-6-137.html'
+            quote: 'The board of county commissioners of the county in which the structure is located may adopt a discretionary formula for assessed value to be used for tax purposes.'
+            citation: 'SDCL 10-6-137'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://sdlegislature.gov/api/Statutes/7-12-9.html'
+            quote: 'If in the judgment of the board of county commissioners, it shall be necessary for the prompt dispatch of business in the office of the sheriff that one or more deputies, jailers or clerks be appointed therein, the board shall by resolution fix the number of such deputies, jailers or clerks and the compensation which they shall receive.'
+            citation: 'SDCL 7-12-9'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://sdlegislature.gov/api/Statutes/28-13-33.html'
+            quote: 'In the case of nonemergency care, the county of residence is liable only to the extent that the board of county commissioners, in good faith, approves an application for assistance.'
+            citation: 'SDCL 28-13-33'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://sdlegislature.gov/api/Statutes/31-12-6.html'
+            quote: 'The county highway system shall be permanently constructed and improved, and shall be maintained and repaired at the expense of the whole county, and the funds necessary therefor shall be levied and collected in the same manner as other county taxes, and it shall be the duty of the board of county commissioners to determine upon and make such levy in the manner now provided by law.'
+            citation: 'SDCL 31-12-6'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://sdlegislature.gov/api/Statutes/7-7-20.html'
+            quote: 'If in the judgment of the board of county commissioners it shall be deemed necessary for the prompt and accurate dispatch of business in the office of the county treasurer, county auditor, county coroner, or register of deeds that deputies or clerks be employed therein, it shall by resolution fix the number of deputies or clerks to be employed, the time of employment, and compensation which they shall receive.'
+            citation: 'SDCL 7-7-20'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://sdlegislature.gov/api/Statutes/10-11-25.html'
+            quote: 'The county commissioners, or a majority of them, constitute a board for the equalization of the assessment of property. Before entering upon the discharge of their duties, each member of the board shall take an oath to fairly and impartially perform the duties of a member of the board. The board shall meet for the purpose of hearing appeals and equalizing the assessments of property.'
+            citation: 'SDCL 10-11-25'
         pay:
           local: true
         pay_range: null
@@ -91,6 +141,11 @@ government_types:
           quote: 'The terms of all such officers shall be four years, or until their successors have been duly elected and qualified.'
           citation: 'SDCL 7-7-1.1'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.html'
+          quote: 'Except when otherwise expressly provided, the regular term of office for all county officers, when elected for a full term, shall commence on the first Monday in January next succeeding their election, except the office of county auditor, the term of which shall begin on the first Monday of March next succeeding his election.'
+          citation: 'SDCL 7-7-1'
         schedule: 'sd_county_partisan'
         track_set: 'sd_county_partisan'
         partisan:
@@ -98,7 +153,12 @@ government_types:
           source_url: 'https://sdlegislature.gov/api/Statutes/12-1-1.1.html'
           quote: "All election laws of this state relating to nomination and election of candidates for office on political ballots shall apply to the nomination and election of a sheriff, county auditor, register of deeds, treasurer, state's attorney, and coroner."
           citation: 'SDCL 12-1-1.1'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://sdlegislature.gov/api/Statutes/7-12-1.html'
+            quote: 'The sheriff shall keep and preserve the peace within the county.'
+            citation: 'SDCL 7-12-1'
         pay:
           local: true
         pay_range: null
@@ -150,6 +210,11 @@ government_types:
           quote: 'The terms of all such officers shall be four years, or until their successors have been duly elected and qualified.'
           citation: 'SDCL 7-7-1.1'
         term_limit_terms: null
+        term_start:
+          value: { month: 3, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.html'
+          quote: 'Except when otherwise expressly provided, the regular term of office for all county officers, when elected for a full term, shall commence on the first Monday in January next succeeding their election, except the office of county auditor, the term of which shall begin on the first Monday of March next succeeding his election.'
+          citation: 'SDCL 7-7-1'
         schedule: 'sd_county_partisan'
         track_set: 'sd_county_partisan'
         partisan:
@@ -157,7 +222,17 @@ government_types:
           source_url: 'https://sdlegislature.gov/api/Statutes/12-1-1.1.html'
           quote: "All election laws of this state relating to nomination and election of candidates for office on political ballots shall apply to the nomination and election of a sheriff, county auditor, register of deeds, treasurer, state's attorney, and coroner."
           citation: 'SDCL 12-1-1.1'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://sdlegislature.gov/api/Statutes/12-1-3.html'
+            quote: '(10) "Person in charge of an election," or "person charged with the conduct of an election," the county auditor in all cases except local elections for a municipality, school district, township, or other political subdivision, in which case it is the officer having the position comparable to the auditor in that unit of government if not specifically designated by law;'
+            citation: 'SDCL 12-1-3(10)'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://sdlegislature.gov/api/Statutes/12-15-1.html'
+            quote: 'The county auditor shall, not less than twenty days before any election, appoint a precinct superintendent and two precinct deputies who shall constitute the precinct election board and a precinct superintendent and two precinct deputies of the counting board if the board is appointed pursuant to § 12-15-14 or 12-15-14.1 for each of the voting precincts or vote centers of the county. Additional precinct deputies may be appointed in increments of two. The county auditor shall make the appointments from lists of names submitted by the county central committee of each party.'
+            citation: 'SDCL 12-15-1'
         pay:
           local: true
         pay_range: null
@@ -199,6 +274,11 @@ government_types:
           quote: 'The terms of all such officers shall be four years, or until their successors have been duly elected and qualified.'
           citation: 'SDCL 7-7-1.1'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.html'
+          quote: 'Except when otherwise expressly provided, the regular term of office for all county officers, when elected for a full term, shall commence on the first Monday in January next succeeding their election, except the office of county auditor, the term of which shall begin on the first Monday of March next succeeding his election.'
+          citation: 'SDCL 7-7-1'
         schedule: 'sd_county_partisan'
         track_set: 'sd_county_partisan'
         partisan:
@@ -248,6 +328,11 @@ government_types:
           quote: 'The terms of all such officers shall be four years, or until their successors have been duly elected and qualified.'
           citation: 'SDCL 7-7-1.1'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.html'
+          quote: 'Except when otherwise expressly provided, the regular term of office for all county officers, when elected for a full term, shall commence on the first Monday in January next succeeding their election, except the office of county auditor, the term of which shall begin on the first Monday of March next succeeding his election.'
+          citation: 'SDCL 7-7-1'
         schedule: 'sd_county_partisan'
         track_set: 'sd_county_partisan'
         partisan:
@@ -255,7 +340,12 @@ government_types:
           source_url: 'https://sdlegislature.gov/api/Statutes/12-1-1.1.html'
           quote: "All election laws of this state relating to nomination and election of candidates for office on political ballots shall apply to the nomination and election of a sheriff, county auditor, register of deeds, treasurer, state's attorney, and coroner."
           citation: 'SDCL 12-1-1.1'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://sdlegislature.gov/api/Statutes/4-5-8.html'
+            quote: 'Investments of public funds as defined in § 4-5-5 shall be made only after the adoption of a proper resolution by the governing board of such county, municipality, township, or school district. Such resolution shall state the investment policies to be followed by the treasurer thereof.'
+            citation: 'SDCL 4-5-8'
         pay:
           local: true
         pay_range: null
@@ -297,6 +387,11 @@ government_types:
           quote: 'The terms of all such officers shall be four years, or until their successors have been duly elected and qualified.'
           citation: 'SDCL 7-7-1.1'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.html'
+          quote: 'Except when otherwise expressly provided, the regular term of office for all county officers, when elected for a full term, shall commence on the first Monday in January next succeeding their election, except the office of county auditor, the term of which shall begin on the first Monday of March next succeeding his election.'
+          citation: 'SDCL 7-7-1'
         schedule: 'sd_county_partisan'
         track_set: 'sd_county_partisan'
         partisan:
@@ -304,7 +399,12 @@ government_types:
           source_url: 'https://sdlegislature.gov/api/Statutes/12-1-1.1.html'
           quote: "All election laws of this state relating to nomination and election of candidates for office on political ballots shall apply to the nomination and election of a sheriff, county auditor, register of deeds, treasurer, state's attorney, and coroner."
           citation: 'SDCL 12-1-1.1'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://sdlegislature.gov/api/Statutes/7-16-9.html'
+            quote: "The state's attorney shall appear in all courts of his county and prosecute and defend on behalf of the state or his county all actions or proceedings, civil or criminal, in which the state or county is interested or a party."
+            citation: 'SDCL 7-16-9'
         pay:
           local: true
         pay_range: null
@@ -356,6 +456,11 @@ government_types:
           quote: 'The terms of all such officers shall be four years, or until their successors have been duly elected and qualified.'
           citation: 'SDCL 7-7-1.1'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://sdlegislature.gov/api/Statutes/7-7-1.html'
+          quote: 'Except when otherwise expressly provided, the regular term of office for all county officers, when elected for a full term, shall commence on the first Monday in January next succeeding their election, except the office of county auditor, the term of which shall begin on the first Monday of March next succeeding his election.'
+          citation: 'SDCL 7-7-1'
         schedule: 'sd_county_partisan'
         track_set: 'sd_county_partisan'
         partisan:

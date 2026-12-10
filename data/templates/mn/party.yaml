@@ -2,6 +2,10 @@
 # A major party's precinct officers and its delegates to county or district conventions are elected at
 # the party's precinct caucus (Minn. Stat. 202A.14), not on a public ballot: the selection is a caucus,
 # and the offices have no election and no filing (D-318).
+# Statute pass (D-942): chapter 202A fixes no day on which a precinct officer's or a delegate's term
+# begins, so no entry has a term_start. Its only rule on who may take part is 202A.16, subd. 4, written
+# below: subdivisions 1 to 3 (eligible voters, residence in the precinct) were repealed by Laws 2023,
+# chapter 62, article 4, section 138, subdivision 3.
 schema_version: 1
 state: MN
 calendar_pages:

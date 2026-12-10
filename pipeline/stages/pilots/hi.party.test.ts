@@ -6,10 +6,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { hiRules } from '@citizenrun/rules/states/hi';
 import { hiPartyPart } from '@citizenrun/rules/states/hi/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { PartyCommitteeSchema } from '../../templates/schema.ts';
 import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -241,5 +244,54 @@ describe('Hawaii party family', () => {
       }
     }
     expect(run.deadlines.tracks).toEqual([]);
+  });
+});
+
+// The statute pass (D-942): HRS chapter 11, part V (§§ 11-61 to 11-65) and chapter 12 fix neither
+// when a party committee officer's term begins nor who may be one, so the pass wrote no term_start
+// and no eligibility row; the merged template and its expansion carry the fragment's empty values.
+describe('Hawaii statute pass, party', () => {
+  let merged: PartyCommittee;
+  let mergedRun: PilotRun;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(join(repoRoot(), 'data', 'templates', 'hi'));
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(text, {
+      state: 'HI',
+      officeTypeIds,
+      powerIds,
+      rules: hiRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template.party_committee;
+    mergedRun = await runPilotExpansion({
+      templatePath: join(repoRoot(), 'data', 'templates', 'hi'),
+      rules: hiRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged template's party block is the fragment's, with the schema's defaults.
+    expect(merged).toEqual(PartyCommitteeSchema.parse(committee));
+    expect(
+      merged.offices.map((o) => [o.key, o.term_start, o.eligibility, o.job_restrictions]),
+    ).toEqual([['county-committee-officer', null, [], []]]);
+    // A saved county's party offices: one officer office per party, with no eligibility row.
+    for (const party of PARTIES) {
+      const key = `party:HI:15003:${party}`;
+      expect(
+        officesOf(mergedRun, key).map((o) => [o.title, o.office_type_id, o.eligibility]),
+        key,
+      ).toEqual([
+        [`Honolulu County ${LABELS[party]} Party Committee Officer`, 'party-committee', []],
+      ]);
+    }
   });
 });

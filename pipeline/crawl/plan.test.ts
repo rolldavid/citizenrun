@@ -257,9 +257,11 @@ describe('the daily crawl workflow', () => {
     expect(flow.on.schedule.map((entry) => entry.cron)).toEqual(['17 4 * * *']);
     expect(flow.jobs.crawl?.strategy?.['max-parallel']).toBe(MAX_SHARDS);
     expect(flow.jobs.crawl?.['timeout-minutes']).toBe(345);
-    for (const job of Object.values(flow.jobs)) {
-      expect(job.container).toBeUndefined();
-    }
+    // The crawl and reground jobs have a browser for the pages the register marks `browser`
+    // (D-1005); the plan job needs none.
+    expect(flow.jobs.plan?.container).toBeUndefined();
+    expect(flow.jobs.crawl?.container).toBe('mcr.microsoft.com/playwright:v1.65.1-noble');
+    expect(flow.jobs.reground?.container).toBe('mcr.microsoft.com/playwright:v1.65.1-noble');
     expect(text).not.toContain('upload-artifact');
   });
 });

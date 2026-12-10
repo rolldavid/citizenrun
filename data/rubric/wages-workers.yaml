@@ -1,0 +1,115 @@
+# DATA-rubric
+issue: wages-workers
+version: '2026.1'
+topic_name: Wages and labor rules
+topic_name_es: null
+families:
+  - id: wages-workers.minimum-wage
+    topic_name: Minimum and prevailing wages
+    effect_phrase: raise the minimum wage or prevailing wages
+    reverse_phrase: lower, freeze or remove a minimum wage or prevailing wage requirement
+    outcome_name: higher minimum and prevailing wages
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: tax credits for workers; public employee pay set in a budget; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+  - id: wages-workers.labor-standards
+    topic_name: Labor standards and enforcement
+    effect_phrase: add labor standards or strengthen their enforcement
+    reverse_phrase: remove or narrow labor standards or their enforcement
+    outcome_name: labor standards and their enforcement
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: retirement plan investment rules; job training; wage levels; collective bargaining; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 2
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:119:hr:3495
+        - congress:119:hr:5267
+      not_counted:
+        - congress:118:hjres:30
+  - id: wages-workers.collective-bargaining-limits
+    topic_name: Limits on collective bargaining
+    effect_phrase: restrict the right of workers to bargain collectively
+    reverse_phrase: restore or expand the right of workers to bargain collectively
+    outcome_name: limits on collective bargaining
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: wage levels; safety or hour rules with no bargaining rule; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 3
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:119:hr:2550
+        - congress:119:hr:5408
+      not_counted: []
+  - id: wages-workers.local-labor-preemption
+    topic_name: Preemption of local labor rules
+    effect_phrase: bar local governments from setting their own labor rules
+    reverse_phrase: allow local governments to set their own labor rules
+    outcome_name: limits on local labor rules
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: preemption on other subjects; state labor standards that keep local rules; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 4
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+money:
+  subject: Wages, labor standards and their enforcement, collective bargaining, and who sets labor rules
+  scan_terms:
+    - WORKERS
+    - WORKER
+    - LABOR
+    - UNION
+    - UNIONS
+    - AFL CIO
+    - TEAMSTERS
+    - WAGE
+    - WAGES
+    - COLLECTIVE BARGAINING
+    - RIGHT TO WORK
+    - MERIT SHOP
+    - EMPLOYERS
+    - CONTRACTORS
+    - RESTAURANT
+    - RESTAURANTS
+    - FRANCHISE
+    - SMALL BUSINESS
+    - INDEPENDENT BUSINESS
+    - RETAIL
+  exclusions:
+    - CREDIT UNION
+    - CREDIT UNIONS
+    - UNION PACIFIC
+    - PERFECT UNION
+    - STUDENT UNION
+    - FARMERS UNION
+    - COOPERATIVE UNION
+  approved_on: null

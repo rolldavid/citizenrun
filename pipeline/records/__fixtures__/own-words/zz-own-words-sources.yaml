@@ -1,0 +1,5 @@
+# A fixture reviewed-sources file for the own-words tests (DATA-records-own-words-sources' shape).
+- person: bioguide:Z900002
+  urls: [https://fm2-campaign.example.test/]
+  source_kind: campaign_site
+  reviewed_on: 2026-12-01

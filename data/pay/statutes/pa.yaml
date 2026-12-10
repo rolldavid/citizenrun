@@ -1,0 +1,130 @@
+# Statute pay file for Pennsylvania (PIPE-pay, D-942). Each entry is read on its official page and
+# its quotes are grounded by the pay stage; a maximum is never pay (D-317).
+schema_version: 1
+state: PA
+entries:
+  - key: 'pa-township-supervisors-to-4999'
+    office_types: ['township-board']
+    applies_to:
+      jurisdiction_kind: 'township'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: 4999
+    pay: null
+    pay_max:
+      amount_cents: 314500
+      period: 'year'
+      annual_cap_cents: 314500
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM'
+      quote: 'Township Population Annual Maximum Compensation not more than 4,999 $3,145 5,000 to 9,999 $4,190 10,000 to 14,999 $5,450 15,000 to 24,999 $6,915 25,000 to 34,999 $7,335 35,000 or more $8,385'
+      citation: '53 P.S. § 65606(a), population not more than 4,999'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Second Class Township Code: the supervisors set their pay by ordinance within this cap; population from the latest official census, and no township need reduce pay after a census decrease.'
+
+  - key: 'pa-township-supervisors-5000-to-9999'
+    office_types: ['township-board']
+    applies_to:
+      jurisdiction_kind: 'township'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 5000
+      population_max: 9999
+    pay: null
+    pay_max:
+      amount_cents: 419000
+      period: 'year'
+      annual_cap_cents: 419000
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM'
+      quote: 'Township Population Annual Maximum Compensation not more than 4,999 $3,145 5,000 to 9,999 $4,190 10,000 to 14,999 $5,450 15,000 to 24,999 $6,915 25,000 to 34,999 $7,335 35,000 or more $8,385'
+      citation: '53 P.S. § 65606(a), population 5,000 to 9,999'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Second Class Township Code: the supervisors set their pay by ordinance within this cap; population from the latest official census, and no township need reduce pay after a census decrease.'
+
+  - key: 'pa-township-supervisors-10000-to-14999'
+    office_types: ['township-board']
+    applies_to:
+      jurisdiction_kind: 'township'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 10000
+      population_max: 14999
+    pay: null
+    pay_max:
+      amount_cents: 545000
+      period: 'year'
+      annual_cap_cents: 545000
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM'
+      quote: 'Township Population Annual Maximum Compensation not more than 4,999 $3,145 5,000 to 9,999 $4,190 10,000 to 14,999 $5,450 15,000 to 24,999 $6,915 25,000 to 34,999 $7,335 35,000 or more $8,385'
+      citation: '53 P.S. § 65606(a), population 10,000 to 14,999'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Second Class Township Code: the supervisors set their pay by ordinance within this cap; population from the latest official census, and no township need reduce pay after a census decrease.'
+
+  - key: 'pa-township-supervisors-15000-to-24999'
+    office_types: ['township-board']
+    applies_to:
+      jurisdiction_kind: 'township'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 15000
+      population_max: 24999
+    pay: null
+    pay_max:
+      amount_cents: 691500
+      period: 'year'
+      annual_cap_cents: 691500
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM'
+      quote: 'Township Population Annual Maximum Compensation not more than 4,999 $3,145 5,000 to 9,999 $4,190 10,000 to 14,999 $5,450 15,000 to 24,999 $6,915 25,000 to 34,999 $7,335 35,000 or more $8,385'
+      citation: '53 P.S. § 65606(a), population 15,000 to 24,999'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Second Class Township Code: the supervisors set their pay by ordinance within this cap; population from the latest official census, and no township need reduce pay after a census decrease.'
+
+  - key: 'pa-township-supervisors-25000-to-34999'
+    office_types: ['township-board']
+    applies_to:
+      jurisdiction_kind: 'township'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 25000
+      population_max: 34999
+    pay: null
+    pay_max:
+      amount_cents: 733500
+      period: 'year'
+      annual_cap_cents: 733500
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM'
+      quote: 'Township Population Annual Maximum Compensation not more than 4,999 $3,145 5,000 to 9,999 $4,190 10,000 to 14,999 $5,450 15,000 to 24,999 $6,915 25,000 to 34,999 $7,335 35,000 or more $8,385'
+      citation: '53 P.S. § 65606(a), population 25,000 to 34,999'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Second Class Township Code: the supervisors set their pay by ordinance within this cap; population from the latest official census, and no township need reduce pay after a census decrease.'
+
+  - key: 'pa-township-supervisors-35000-up'
+    office_types: ['township-board']
+    applies_to:
+      jurisdiction_kind: 'township'
+      special_district_functions: null
+      name_pattern: null
+      population_min: 35000
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 838500
+      period: 'year'
+      annual_cap_cents: 838500
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1933/0/0069..HTM'
+      quote: 'Township Population Annual Maximum Compensation not more than 4,999 $3,145 5,000 to 9,999 $4,190 10,000 to 14,999 $5,450 15,000 to 24,999 $6,915 25,000 to 34,999 $7,335 35,000 or more $8,385'
+      citation: '53 P.S. § 65606(a), population 35,000 or more'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Second Class Township Code: the supervisors set their pay by ordinance within this cap; population from the latest official census, and no township need reduce pay after a census decrease.'

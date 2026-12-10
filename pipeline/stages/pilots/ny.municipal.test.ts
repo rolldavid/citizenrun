@@ -214,6 +214,41 @@ describe('New York municipal family', () => {
     );
   });
 
+  it("New York City's offices carry the Charter's qualifications, dual-office ban and powers", () => {
+    // § 1139: the felony disqualification (with Public Officers Law § 3 kept beside it); § 1115:
+    // no two city or county offices; § 23: council members hold no agency job; §§ 93, 94: the
+    // comptroller's investment roles. The mayor's and council's powers stay on the national
+    // defaults: the saved chapters hold no budget, land-use or rent section.
+    const nyc = typeOf('city').offices.filter((e) => e.key.startsWith('nyc-'));
+    expect(
+      nyc.map((e) => [
+        e.key,
+        e.eligibility.map((row) => row.citation),
+        e.job_restrictions.map((row) => row.citation),
+        e.powers.map((row) => [row.power, row.relevance]),
+      ]),
+    ).toEqual(
+      [
+        ['nyc-mayor', ['New York City Charter § 1115'], []],
+        ['nyc-public-advocate', ['New York City Charter § 1115'], []],
+        [
+          'nyc-comptroller',
+          ['New York City Charter § 1115'],
+          [
+            ['public-fund-investment', 2],
+            ['pension-investment', 1],
+          ],
+        ],
+        ['nyc-council', ['New York City Charter § 23', 'New York City Charter § 1115'], []],
+      ].map(([key, restrictions, powers]) => [
+        key,
+        ['New York City Charter § 1139', 'N.Y. Public Officers Law § 3(1)'],
+        restrictions,
+        powers,
+      ]),
+    );
+  });
+
   it('a village takes its mayor and four trustees', () => {
     // Village Law § 3-301: a mayor and four trustees, elective.
     expect(entriesFor('city', 'Dryden village')).toEqual(['village-mayor', 'village-trustees']);

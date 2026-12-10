@@ -47,6 +47,7 @@ import {
   LEGAL_VERSIONS,
   ListOfficesQuerySchema,
   LogoutBodySchema,
+  ModerateTextPayloadSchema,
   PutPersonReplyBodySchema,
   QueryOfficesBodySchema,
   ReceiveResendWebhookBodySchema,
@@ -85,6 +86,7 @@ import { createTestApp } from './testing/app.ts';
 import type { TestApp } from './testing/app.ts';
 import { signIn } from './testing/auth.ts';
 import { insertIdentity } from './testing/factories.ts';
+import { queuedJobs } from './testing/jobs.ts';
 import { fakeAddressSuggestions, fakeCensusGeocoder } from './testing/fakes/geocoder.ts';
 import { FIXTURE_APPLE, FakeIdentityProviders } from './testing/fakes/identity.ts';
 import { findTextInTables } from './testing/find-in-tables.ts';
@@ -2028,6 +2030,7 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   getRubric: 'Codes, keys and cursors only.',
   getRecordCoverage: 'Codes, keys and cursors only.',
   listPersonQuotes: 'Codes, keys and cursors only.',
+  getPersonDocuments: 'Codes, keys and cursors only.',
   getTopicMoneyList: 'Codes, keys and cursors only.',
   deletePersonReply: 'Codes, keys and cursors only.',
   listUserPosts: 'An opaque cursor the server made.',
@@ -2793,6 +2796,101 @@ describe('the API privacy suite', () => {
       'auth_identities.email',
       'users.email',
     ]);
+  });
+
+  it('captions, comments, bios and report notes are not logged', async () => {
+    const testApp = await createTestApp();
+    const { db, clock } = testApp.deps;
+    // A day-old account, so its caption, comment and bio are each queued for screening.
+    const createdAt = new Date(clock.now().getTime() - 24 * 60 * 60 * 1000);
+    const author = await insertUser(db, {
+      email: 'fixture.social.author@example.test',
+      createdAt,
+      onboardedAt: createdAt,
+    });
+    await insertConsents(db, author.id);
+    const auth = await signIn(db, author, 'bearer');
+    const other = await insertUser(db, { email: 'fixture.social.other@example.test' });
+    const reported = await insertPost(db, { authorId: other.id, caption: 'Fixture post.' });
+    const value = marker();
+    const caption = `Fixture caption ${value}`;
+    const body = `Fixture comment ${value}`;
+    const bio = `Fixture bio ${value}`;
+    const note = `Fixture report ${value}`;
+
+    const upload = await insertUpload(db, { userId: author.id, purpose: 'post' });
+    const postId = idAt(clock.now());
+    const posted = await sendSignedIn(
+      testApp,
+      '/v1/posts',
+      { id: postId, caption, media: [{ uploadKey: upload.key }] },
+      {},
+      auth,
+    );
+    expect(posted.status).toBe(201);
+    const commented = await sendSignedIn(
+      testApp,
+      `/v1/posts/${reported.id}/comments`,
+      { body },
+      {},
+      auth,
+    );
+    expect(commented.status).toBe(201);
+    const edited = await sendSignedIn(testApp, ME, { bio }, { method: 'patch' }, auth);
+    expect(edited.status).toBe(200);
+    const filed = await sendSignedIn(
+      testApp,
+      '/v1/reports',
+      { targetType: 'post', targetId: reported.id, reason: 'spam', note },
+      {},
+      auth,
+    );
+    expect(filed.status).toBe(201);
+
+    // Each value reached its row.
+    const [post] = await getTestDb().select().from(posts).where(eq(posts.id, postId));
+    expect(post?.caption).toBe(caption);
+    const [comment] = await getTestDb()
+      .select()
+      .from(comments)
+      .where(eq(comments.authorId, author.id));
+    expect(comment?.body).toBe(body);
+    const [account] = await getTestDb()
+      .select({ bio: users.bio })
+      .from(users)
+      .where(eq(users.id, author.id));
+    expect(account?.bio).toBe(bio);
+    const [report] = await getTestDb()
+      .select()
+      .from(reports)
+      .where(eq(reports.reporterId, author.id));
+    expect(report?.note).toBe(note);
+
+    // The screening jobs name their text by kind and id only.
+    const screens = await queuedJobs(getTestDb(), 'moderate.text');
+    for (const job of screens) {
+      expect(Object.keys(job.data as Record<string, unknown>).sort()).toEqual([
+        'kind',
+        'reason',
+        'targetId',
+      ]); // a job row's data is an object
+      ModerateTextPayloadSchema.parse(job.data);
+    }
+    expect(screens.map((job) => job.data)).toEqual(
+      expect.arrayContaining([
+        { kind: 'caption', targetId: postId, reason: 'new_account' },
+        { kind: 'comment', targetId: comment?.id, reason: 'new_account' },
+        { kind: 'bio', targetId: author.id, reason: 'new_account' },
+        { kind: 'caption', targetId: reported.id, reason: 'report' },
+      ]),
+    );
+    // No log line and no job payload holds any of the four values.
+    for (const text of [caption, body, bio, note]) {
+      for (const line of testApp.logs) {
+        expect(line.raw).not.toContain(text);
+      }
+    }
+    await expectNothingLeaked(testApp, []);
   });
 
   it('every operation that takes text is listed', async () => {

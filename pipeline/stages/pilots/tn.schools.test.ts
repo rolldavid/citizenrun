@@ -7,10 +7,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { tnRules } from '@citizenrun/rules/states/tn';
 import { tnSchoolsPart } from '@citizenrun/rules/states/tn/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -21,6 +26,11 @@ import type { PilotRun, PilotUnits } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'tn', 'schools.yaml');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'tn', 'schools');
+const MERGED = join(repoRoot(), 'data', 'templates', 'tn');
+const CODE_2025 =
+  'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf';
+const CODE_2026 =
+  'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf';
 const TODAY = '2026-01-15';
 const NOW = new Date('2026-01-15T12:00:00.000Z');
 
@@ -227,5 +237,167 @@ describe('TN school and education boards', () => {
       expect(office.term_years, title).toBeNull();
       expect(office.pay_annual_cents, title).toBeNull();
     }
+  });
+});
+
+describe('Tennessee statute pass, school', () => {
+  // The merged template (every family's fragment) with the state's registered module, expanded over
+  // the same saved units of Carroll (47017) and Shelby (47157).
+  let merged: PilotRun;
+  let entries: Map<string, OfficeEntry>;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: tnRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    const template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(MERGED), 'tn'));
+    entries = new Map(
+      [
+        ...template.government_types.flatMap((g) => g.offices),
+        ...template.statewide,
+        ...template.special_districts.flatMap((b) => b.offices),
+      ].map((o) => [o.key, o]),
+    );
+  }, 120_000);
+
+  /** The expansion keeps rows in source-key order; the cases compare them by power id. */
+  function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+    return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+  }
+
+  function listed(key: string) {
+    return (entries.get(key)?.powers ?? [])
+      .map((p) => [p.power, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  function boardOffice(title: string) {
+    const office = merged.expand.offices.find((o) => o.title === title);
+    if (office === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return office;
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Tenn. Code Ann. 49-2-203(a)(2) (manage and control the schools) and (a)(1) (elect the
+    // teachers and fix their salaries), as the 2025 code volume reenacts the section, for every
+    // local board of education: the county board by district and every board on the placeholder.
+    const expected = [
+      [
+        'public-employee-bargaining',
+        2,
+        'Elect, upon the recommendation of the director of schools, teachers who have attained or are eligible for tenure and fix the salaries of and make written contracts with the teachers',
+        CODE_2025,
+      ],
+      [
+        'school-governance',
+        3,
+        'Manage and control all public schools established or that may be established under its jurisdiction',
+        CODE_2025,
+      ],
+    ];
+    expect(listed('shelby-county-board-of-education')).toEqual(expected);
+    expect(listed('board-of-education')).toEqual(expected);
+    expect(entries.get('board-of-education')?.powers.map((p) => p.citation)).toEqual([
+      'Tenn. Code Ann. 49-2-203(a)(2)',
+      'Tenn. Code Ann. 49-2-203(a)(1)',
+    ]);
+    for (const n of [1, 5, 9]) {
+      const office = boardOffice(`Shelby County Board of Education Member, District ${String(n)}`);
+      expect(
+        merged.expand.officePowers
+          .filter((p) => p.office_key === office.slug)
+          .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+          .sort(byPower),
+        office.title,
+      ).toEqual(expected);
+    }
+    // The statute drops the type's levy and abatement defaults: no row for either.
+    const district1 = boardOffice('Shelby County Board of Education Member, District 1');
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === district1.slug)
+        .map((p) => p.power_id)
+        .filter((id) => id === 'property-tax-levy' || id === 'school-tax-abatements'),
+    ).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // Tenn. Const. art. VII, sec. 5: the term of an officer elected in August "shall be computed
+    // from the first day of September next succeeding his election".
+    const shelby = merged.template.template.government_types
+      .find((t) => t.key === 'school-district')
+      ?.offices.find((o) => o.key === 'shelby-county-board-of-education');
+    expect(shelby?.term_start?.value).toEqual({
+      month: 9,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 0,
+    });
+    expect(shelby?.term_start?.citation).toBe('Tenn. Const. art. VII, sec. 5');
+    if (shelby?.term_start) {
+      expect(termStartDate(shelby.term_start.value, 2026)).toBe('2026-09-01');
+    }
+    // The placeholder covers city and special school district boards, whose private acts and
+    // charters set their own cycles: no rule.
+    expect(entries.get('board-of-education')?.term_start).toBeNull();
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 49-2-202(d): a county board's pay "shall not exceed the compensation fixed for members of
+    // the county legislative body": set by the board's budget under a cap no statute states as a
+    // figure, so pay is the board's own ({ local: true }) and no maximum is written.
+    expect(entries.get('shelby-county-board-of-education')?.pay).toEqual({ local: true });
+    const district1 = boardOffice('Shelby County Board of Education Member, District 1');
+    expect([
+      district1.pay_kind,
+      district1.pay_amount_cents,
+      district1.pay_period,
+      district1.pay_max_cents,
+      district1.pay_max_period,
+    ]).toEqual([null, null, null, null, null]);
+    // A placeholder board takes no pay.
+    const germantown = boardOffice('Germantown Municipal School District Board of Education');
+    expect([germantown.pay_kind, germantown.pay_max_cents]).toEqual([null, null]);
+  });
+
+  it('county board members carry the code qualifications', () => {
+    // 49-2-202(a)(1), (a)(2) and (a)(4) and 49-2-201(a)(1), as the 2026 code volume reenacts them.
+    expect(
+      entries
+        .get('shelby-county-board-of-education')
+        ?.eligibility.map((e) => [e.kind, e.citation, e.source_url]),
+    ).toEqual([
+      ['registered_voter', 'Tenn. Code Ann. 49-2-202(a)(1)', CODE_2026],
+      ['residency', 'Tenn. Code Ann. 49-2-202(a)(1)', CODE_2026],
+      ['residency', 'Tenn. Code Ann. 49-2-201(a)(1)', CODE_2026],
+      ['other', 'Tenn. Code Ann. 49-2-202(a)(4)', CODE_2026],
+      ['other', 'Tenn. Code Ann. 49-2-202(a)(2)', CODE_2026],
+    ]);
+    expect(entries.get('board-of-education')?.eligibility).toEqual([]);
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // 49-2-301(a) converts the elected county superintendent into a director of schools the board
+    // employs; the Board of Regents (49-8-201(a)), the state university boards (49-8-201(f)), the
+    // University of Tennessee trustees (49-9-202(a)) and the State Board of Education (49-1-301(a))
+    // are appointed: the merged template has no office of these types.
+    expect(
+      [...entries.values()]
+        .filter((o) =>
+          [
+            'school-superintendent',
+            'university-regent',
+            'community-college-board',
+            'state-education-board',
+          ].includes(o.office_type),
+        )
+        .map((o) => o.key),
+    ).toEqual([]);
   });
 });
