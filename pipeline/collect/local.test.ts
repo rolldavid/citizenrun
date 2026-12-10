@@ -22,6 +22,8 @@ import { repoRoot } from '../lib/paths.ts';
 import { createRunContext } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
 import type { HostModes } from '../lib/fetch/modes.ts';
+import { HostRegistry, queueForLocalFetch, readQueue } from '../lib/fetch/hosts.ts';
+import type { DataBucket } from '../lib/bucket.ts';
 import { saveIdOf } from '../owner-saves/match.ts';
 import { FIXTURE_ENV, fixtureItem } from '../owner-saves/__fixtures__/zz-fixtures.ts';
 import { captureLogger } from '../testing/capture-log.ts';
@@ -29,11 +31,15 @@ import {
   COLLECT_LOCAL_POLL_MS,
   COLLECT_LOCAL_WAIT_MS,
   CollectLocalUsageError,
+  MANUAL_MODE,
   collectLocalTargets,
+  localGate,
+  readTermsRefusedHosts,
   runCollectLocal,
   savedName,
 } from './local.ts';
 import type { CollectLocalOptions } from './local.ts';
+import type { CollectOutcome, CollectRecipe, CollectedFile } from './types.ts';
 
 const START = '2026-12-09T15:00:00.000Z';
 const ITEM_URL = 'https://www.example.gov/fixture';
@@ -181,16 +187,24 @@ type Ran = Awaited<ReturnType<typeof runCollectLocal>> & {
 type RunOptions = Partial<Omit<CollectLocalOptions, 'fetcher' | 'browser' | 'driver' | 'clock'>> & {
   readonly env?: Partial<PipelineEnv>;
   readonly clock?: TestClock;
+  /** Writes state into the run's bucket before the run: blocked hosts and their queues. */
+  readonly prepare?: (bucket: DataBucket) => Promise<void>;
+  /** Every URL the fetcher was asked for, robots.txt included. */
+  readonly requested?: string[];
 };
 
 async function run(window: FakeWindow, opts: RunOptions = {}): Promise<Ran> {
-  const { env, clock: given, ...rest } = opts;
+  const { env, clock: given, prepare, requested, ...rest } = opts;
   const clock = given ?? new TestClock(START);
   const made = await makeFetcher({
     clock,
     hostDailyCap: 0,
-    handler: (_req, url) => robotsAnswer(url),
+    handler: (_req, url) => {
+      requested?.push(url.href);
+      return robotsAnswer(url);
+    },
   });
+  await prepare?.(made.bucket);
   const { log, lines } = captureLogger();
   const ctx = createRunContext({
     env: { ...FIXTURE_ENV, ...env },
@@ -211,6 +225,7 @@ async function run(window: FakeWindow, opts: RunOptions = {}): Promise<Ran> {
     sources: [LOCAL_ROW],
     snapshots: [],
     hostModes: {},
+    termsRefusedHosts: [],
     browser: (): Promise<BrowserSession> => Promise.reject(new Error('no form session here')),
     driver: window.factory(),
     print: (line) => {
@@ -526,5 +541,218 @@ describe('collectLocalTargets', () => {
         state: null,
       }),
     ).toThrow('source zz-bare-source names no owner item');
+  });
+});
+
+/** A register row of a page whose terms forbid automated collection: the owner saves it by hand. */
+const MANUAL_ROW = sourceRow({
+  id: 'zz-manual-source',
+  url: 'https://manual.example.gov/page',
+  owner_item: 'zz-manual-page',
+  mode: 'manual',
+  mode_reason: 'terms_forbid',
+  mode_checked_on: '2026-12-08',
+});
+const MANUAL_ITEM = fixtureItem({
+  id: 'zz-manual-page',
+  state: 'NC',
+  url: 'https://manual.example.gov/page',
+  save_as: 'zz-manual-page.html',
+});
+
+describe('collect-local never loads a manual or terms-refused page (R2, A9)', () => {
+  it('--item of a manual source is refused as manual_mode and no window opens', async () => {
+    const window = new FakeWindow({ kind: 'document', status: 200, body: COUNCIL });
+    const ran = await run(window, {
+      item: 'zz-manual-page',
+      items: [PAGE_ITEM, MANUAL_ITEM],
+      sources: [LOCAL_ROW, MANUAL_ROW],
+    });
+    expect(ran.items).toEqual([{ item: 'zz-manual-page', result: 'refused', reason: MANUAL_MODE }]);
+    expect(ran.printed).toContain(`  refused zz-manual-page: ${MANUAL_MODE}`);
+    expect(ran.exitCode).toBe(1);
+    expect(window.built).toBe(false);
+    expect(window.navigations).toEqual([]);
+    expect(await filesIn(join(folder, 'nc'))).toEqual([]);
+  });
+
+  it('--source of a page whose host the terms decisions refuse is refused, whatever its mode', async () => {
+    const window = new FakeWindow({ kind: 'document', status: 200, body: COUNCIL });
+    const ran = await run(window, { source: 'zz-local-source', termsRefusedHosts: [HOST] });
+    expect(ran.items).toEqual([{ item: 'zz-local-page', result: 'refused', reason: MANUAL_MODE }]);
+    expect(window.built).toBe(false);
+  });
+
+  it('a default run refuses a browser-local item on a terms-refused host and loads nothing', async () => {
+    const window = new FakeWindow({ kind: 'document', status: 200, body: COUNCIL });
+    const ran = await run(window, { termsRefusedHosts: ['WWW.EXAMPLE.GOV'] });
+    expect(ran.items).toEqual([{ item: 'zz-local-page', result: 'refused', reason: MANUAL_MODE }]);
+    expect(window.navigations).toEqual([]);
+  });
+
+  it('a queued URL on a manual or terms-refused host is left in the queue and never loaded', async () => {
+    const window = new FakeWindow({ kind: 'document', status: 200, body: COUNCIL });
+    const requested: string[] = [];
+    const queued = [
+      'https://manual.example.gov/page',
+      'https://refused.example.gov/page',
+      'https://refused.example.gov/report.pdf',
+    ];
+    const ran = await run(window, {
+      sources: [MANUAL_ROW],
+      items: [MANUAL_ITEM],
+      termsRefusedHosts: ['refused.example.gov'],
+      requested,
+      prepare: async (bucket) => {
+        const registry = new HostRegistry(bucket);
+        await registry.load();
+        for (const host of ['manual.example.gov', 'refused.example.gov']) {
+          registry.markBlocked(host, 403, 'challenge', START);
+        }
+        await registry.save();
+        for (const url of queued) {
+          await queueForLocalFetch(bucket, new URL(url).hostname, {
+            url,
+            class: 'crawl',
+            state: 'NC',
+            purpose: 'cache',
+            queued_at: START,
+          });
+        }
+      },
+    });
+    expect(ran.queue).toEqual({ fetched: 0, left: 3 });
+    expect(window.built).toBe(false);
+    expect(requested).toEqual([]);
+    expect(events(ran.lines, 'local_fetch.refused')).toHaveLength(3);
+    expect(events(ran.lines, 'local_fetch.refused')[0]).toMatchObject({ reason: MANUAL_MODE });
+    expect((await readQueue(ran.ctx.bucket, 'manual.example.gov')).map((e) => e.url)).toEqual(
+      queued.slice(0, 1),
+    );
+    expect((await readQueue(ran.ctx.bucket, 'refused.example.gov')).map((e) => e.url)).toEqual(
+      queued.slice(1),
+    );
+  });
+
+  it('the gate refuses a manual URL, a terms-refused host and a non-URL, and nothing else', () => {
+    const gate = localGate({
+      sources: [LOCAL_ROW, MANUAL_ROW],
+      hostModes: {},
+      termsRefusedHosts: ['refused.example.gov'],
+    });
+    expect(gate.refuses('https://manual.example.gov/page')).toBe(true);
+    expect(gate.refuses('https://refused.example.gov/any')).toBe(true);
+    expect(gate.refuses('not a url')).toBe(true);
+    expect(gate.refuses(ITEM_URL)).toBe(false);
+    expect(gate.refuses('https://manual.example.gov/other')).toBe(false);
+  });
+
+  it("reads the refused hosts from the repository's terms decisions", async () => {
+    const hosts = await readTermsRefusedHosts();
+    expect(hosts).toContain('dos.fl.gov');
+    expect(hosts).toContain('www.cookcountyclerkil.gov');
+  });
+});
+
+/** A file a fake recipe stored. */
+function collected(key: string, bytes: number): CollectedFile {
+  return {
+    key,
+    sha256: '0'.repeat(64),
+    bytes,
+    contentType: 'text/csv',
+    url: 'https://www.example.gov/export',
+    finalUrl: 'https://www.example.gov/export',
+    fetchedAt: START,
+    via: 'browser_local',
+    capture: null,
+  };
+}
+
+function fakeRecipe(
+  kind: CollectRecipe['kind'],
+  sink: CollectRecipe['sink'],
+  outcome: CollectOutcome,
+): CollectRecipe {
+  return {
+    id: 'zz-local-recipe',
+    sourceId: 'zz-local-source',
+    state: 'NC',
+    kind,
+    hosts: [HOST],
+    sink,
+    run: () => Promise.resolve(outcome),
+  };
+}
+
+describe('collect-local, a source with a recipe', () => {
+  const GENERIC = fixtureItem({
+    id: 'zz-local-page',
+    state: 'NC',
+    save_as: 'zz-local-page.html',
+    name_pattern: '^zz-local-page(-[a-z0-9-]+)?\\.(html|pdf|csv|xlsx|xls|zip|txt)$',
+  });
+
+  it('several files are never saved under one name: the item is left multi_file_recipe', async () => {
+    const recipe = fakeRecipe('json', 'collected', {
+      result: 'saved',
+      files: [
+        collected('collected/zz-local-source/2016.csv', 10),
+        collected('collected/zz-local-source/2024.csv', 20),
+      ],
+      rows: null,
+    });
+    const ran = await run(new FakeWindow({ kind: 'document', status: 200, body: COUNCIL }), {
+      items: [GENERIC],
+      recipes: [recipe],
+    });
+    expect(ran.items).toEqual([
+      { item: 'zz-local-page', result: 'left', reason: 'multi_file_recipe' },
+    ]);
+    expect(await filesIn(join(folder, 'nc'))).toEqual([]);
+  });
+
+  it("a bulk export's files stay at their dataset editions: nothing is copied under the item's name", async () => {
+    const recipe = fakeRecipe('json', 'dataset', {
+      result: 'saved',
+      files: [
+        collected('datasets/zz-local/2016-TCON/export.csv', 10),
+        collected('datasets/zz-local/2024-TCON/export.csv', 20),
+      ],
+      rows: null,
+    });
+    const ran = await run(new FakeWindow({ kind: 'document', status: 200, body: COUNCIL }), {
+      items: [GENERIC],
+      recipes: [recipe],
+    });
+    expect(ran.items).toEqual([{ item: 'zz-local-page', result: 'saved', file: null, bytes: 30 }]);
+    expect(ran.printed).toContain('  saved zz-local-page: at the keys its consumer reads');
+    expect(await filesIn(join(folder, 'nc'))).toEqual([]);
+    expect(ran.exitCode).toBe(0);
+  });
+
+  it('a check recipe saves no file, so the page the window shows is the save', async () => {
+    for (const outcome of [
+      { result: 'not_enabled', reason: 'feature_flag_off' },
+      { result: 'saved', files: [], rows: null },
+    ] as const) {
+      const ran = await run(new FakeWindow({ kind: 'document', status: 200, body: COUNCIL }), {
+        items: [GENERIC],
+        recipes: [fakeRecipe('check', 'collected', outcome)],
+      });
+      expect(ran.items).toEqual([
+        {
+          item: 'zz-local-page',
+          result: 'saved',
+          file: { folder: 'nc', name: 'zz-local-page-20261209.html' },
+          bytes: Buffer.byteLength(COUNCIL),
+        },
+      ]);
+      expect(ran.exitCode).toBe(0);
+      expect(events(ran.lines, 'collect_local.check')).toEqual([
+        expect.objectContaining({ host: HOST, result: outcome.result }),
+      ]);
+      await rm(join(folder, 'nc'), { recursive: true, force: true });
+    }
   });
 });
