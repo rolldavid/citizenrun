@@ -543,6 +543,12 @@ export interface RouteGate {
   handle(route: GateRoute): Promise<void>;
   /** Gives back the slot a request holds; called when the request ends. */
   release(request: GateRequest): void;
+  /**
+   * Gives back the slot of a request that failed (the page aborted it). One whose route decision
+   * is still pending is remembered: when the decision returns, its slot is given back at once and
+   * the request is never continued.
+   */
+  fail(request: GateRequest): void;
   /** Gives back every slot: pages are used one at a time, so a closed page holds none. */
   releaseAll(): void;
   /** Starts a page load or a form step: the refusals and the reload count start again. */
@@ -574,6 +580,8 @@ export function createRouteGate(
   const hosts =
     opts.hosts === undefined ? undefined : new Set(opts.hosts.map((host) => host.toLowerCase()));
   const held = new Map<GateRequest, { give: () => void; timer: ReturnType<typeof setTimeout> }>();
+  // Requests the page aborted, by the request itself (Playwright gives one object per request).
+  const failed = new WeakSet<GateRequest>();
   const mainGets = new Map<string, number>();
   const refusals = new Map<string, RouteAbortReason | 'failed'>();
   let mainAbort: RouteAbortReason | 'failed' | null = null;
@@ -646,6 +654,12 @@ export function createRouteGate(
         await refuse(route, request, main, decision.reason);
         return;
       }
+      if (failed.has(request)) {
+        // The page aborted the request while its decision was pending: nothing will report it
+        // finished, so the slot is given back now, not after SLOT_HOLD_MAX_MS.
+        decision.release();
+        return;
+      }
       if (decision.robots === 'disallowed_read') {
         // Recorded, never refused (D-982).
         log.info('browser.request_read', {
@@ -666,6 +680,10 @@ export function createRouteGate(
       }
     },
     release,
+    fail(request) {
+      failed.add(request);
+      release(request);
+    },
     releaseAll() {
       for (const request of [...held.keys()]) {
         release(request);
@@ -695,7 +713,7 @@ export async function installGate(context: BrowserContext, gate: RouteGate): Pro
     gate.release(request);
   });
   context.on('requestfailed', (request) => {
-    gate.release(request);
+    gate.fail(request);
   });
 }
 

@@ -757,6 +757,56 @@ describe('the route gate', () => {
     gate.releaseAll();
     expect(calls.released).toBe(2);
   });
+
+  it('a request that fails while its route decision is pending gives its slot back at once and is never continued', async () => {
+    // Regression: such a request held its host's slot until SLOT_HOLD_MAX_MS, stalling the host.
+    const pending: { grant: (() => void) | null } = { grant: null };
+    const { routeDeps, calls } = deps({
+      slot: () =>
+        new Promise<() => void>((resolve) => {
+          pending.grant = () => {
+            resolve(() => {
+              calls.released += 1;
+            });
+          };
+        }),
+    });
+    const gate = createRouteGate(routeDeps, quiet());
+    gate.begin();
+    const aborted = routed('https://a.example.test/api/poll', { main: false, type: 'xhr' });
+    const handled = gate.handle(aborted.route);
+    // The decision waits for the host slot; meanwhile the page aborts the request.
+    for (let tick = 0; tick < 20 && pending.grant === null; tick += 1) {
+      await Promise.resolve();
+    }
+    expect(calls.slots).toEqual(['a.example.test']);
+    expect(pending.grant).not.toBeNull();
+    gate.fail(aborted.request);
+    expect(calls.released).toBe(0);
+    pending.grant?.();
+    await handled;
+    expect(aborted.outcome.value).toBeNull();
+    expect(calls.released).toBe(1);
+    // Nothing is left held for the request: a late end or a page close gives nothing back twice.
+    gate.release(aborted.request);
+    gate.releaseAll();
+    expect(calls.released).toBe(1);
+    expect(gate.mainAbort()).toBeNull();
+  });
+
+  it('a request that fails after it was continued gives its slot back once', async () => {
+    const { routeDeps, calls } = deps({});
+    const gate = createRouteGate(routeDeps, quiet());
+    const sent = routed('https://a.example.test/api/list', { main: false, type: 'fetch' });
+    await gate.handle(sent.route);
+    expect(sent.outcome.value).toBe('continue');
+    expect(calls.released).toBe(0);
+    gate.fail(sent.request);
+    expect(calls.released).toBe(1);
+    gate.fail(sent.request);
+    gate.releaseAll();
+    expect(calls.released).toBe(1);
+  });
 });
 
 describe('documentChallenge (7.1 rule 5)', () => {
