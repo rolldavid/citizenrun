@@ -1,9 +1,9 @@
 # Alabama: party offices and precinct seats, one fragment of the state template
 # (PIPE-template-schema, D-950). A party's state or county executive committee may require by
 # resolution that its members be elected on the ballot of the gubernatorial primary (Ala. Code
-# § 17-13-45), and both parties' committees are on the 2022 and 2026 primary ballots. Each committee
-# sets its own seats (places, districts and at-large seats per county, § 17-13-44), numbers no
-# entry can state, so each entry is a placeholder (PIPE-expand steps 2 and 6).
+# § 17-13-45), and both parties' committees are on the 2026 primary ballots. Each committee sets
+# its own seats (places, districts and at-large seats per county, § 17-13-44), numbers no entry
+# can state, so each entry is a placeholder (PIPE-expand steps 2 and 6).
 schema_version: 1
 state: 'AL'
 party_committee:
