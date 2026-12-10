@@ -1,0 +1,10 @@
+{
+  "url": "https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_119_2.xml",
+  "fetchedAt": "2026-12-10T00:54:53.000Z",
+  "sha256": "e09a0075958386a7a2ff10653e81ce07c14690f9d93a4a49a206b67034e2fdcc",
+  "contentType": "text/xml",
+  "originalSha256": "24a2b9a18fe24ebc35211a7142c1f7f6ef34b8320916444e4ba5ec8315232892",
+  "transformations": [
+    "kept the vote elements numbered 00275 to 00281 byte for byte, with the document head and tail; every other vote element removed"
+  ]
+}
